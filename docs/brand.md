@@ -4,7 +4,7 @@ Shared palette with the Parallax Labs / AI Education brand. Gender-neutral.
 
 How the palette leans by track (Networking, Cybersecurity) and how much edge a
 design carries by grade band:
-[pathway themes](https://github.com/parallax-labs-vela/.github/blob/main/brand/pathway-themes.md).
+[pathway themes](https://github.com/parallax-labs-hq/.github/blob/main/brand/pathway-themes.md).
 Vela sits at the top of that dial (level 3).
 
 ## Palette

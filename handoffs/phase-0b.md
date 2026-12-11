@@ -7,7 +7,7 @@ Paste everything below the line into a new chat to start Phase 0B.
 # Vela: Phase 0B kickoff (hardware and topology)
 
 You're joining Phase 0B of **Vela**, a SOC teaching platform by Parallax Labs.
-The repo is `parallax-labs-vela/vela`. Read `CLAUDE.md` and `SPEC.md` first;
+The repo is `parallax-labs-hq/vela`. Read `CLAUDE.md` and `SPEC.md` first;
 they are the source of truth. Ask before changing any recorded decision, and
 propose names rather than improvising them.
 

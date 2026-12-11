@@ -1,10 +1,10 @@
 # CLAUDE.md
 
 Instructions for Claude (and any other contributor, human or AI) working in
-`parallax-labs-vela/vela`. Read this before changing anything.
+`parallax-labs-hq/vela`. Read this before changing anything.
 
 > **Read the lab-wide rules first:**
-> [parallax-labs-vela/.github/lab-rules.md](https://github.com/parallax-labs-vela/.github/blob/main/lab-rules.md)
+> [parallax-labs-hq/.github/lab-rules.md](https://github.com/parallax-labs-hq/.github/blob/main/lab-rules.md)
 > (accounts, naming, data, git, commits, attribution). This file adds
 > Vela-specific rules. The hard rules and data rules are repeated here in full
 > on purpose; where the two differ, the stricter rule wins.
@@ -44,7 +44,7 @@ workaround.
 ## 3. Naming conventions
 
 The full table is in
-[lab-rules.md section 4](https://github.com/parallax-labs-vela/.github/blob/main/lab-rules.md#4-naming-conventions).
+[lab-rules.md section 4](https://github.com/parallax-labs-hq/.github/blob/main/lab-rules.md#4-naming-conventions).
 Vela-specific applications:
 
 | Where | Convention | Example |
@@ -88,7 +88,7 @@ possibly rotating credentials.
 
 milo is newer to git: give the exact commands and a one-line explanation of
 each. The cheat sheet and per-repo identity setup are in
-[lab-rules.md section 7](https://github.com/parallax-labs-vela/.github/blob/main/lab-rules.md#7-git-and-commits).
+[lab-rules.md section 7](https://github.com/parallax-labs-hq/.github/blob/main/lab-rules.md#7-git-and-commits).
 
 ## 6. Commit rules
 
