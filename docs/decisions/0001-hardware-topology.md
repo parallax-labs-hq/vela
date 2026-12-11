@@ -1,6 +1,6 @@
 # 0001. Station hardware and network topology
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-11; benchmarks still to run)
 - **Date:** 2026-12-11
 - **Phase:** 0B
 - **Decided by:** parallax
@@ -70,10 +70,9 @@ every station and runs the heavy tools.
 
 ## Decision
 
-*Proposed:* **Option C, hybrid.** 8 GB Raspberry Pi 5 stations, each a
+**Option C, hybrid.** 8 GB Raspberry Pi 5 stations, each a
 complete small SOC, plus one class server built from a spare desktop that
 aggregates events and hosts every tool marked "server" in the inventory.
-(parallax to accept or change.)
 
 ## Station design
 

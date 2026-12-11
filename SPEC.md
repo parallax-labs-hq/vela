@@ -91,12 +91,25 @@ Roles are **permissions within one app**, not separate apps.
 5. **Offline-friendly.** Classrooms can lose internet. Fonts, rules and assets
    are local to the station.
 
-### Hardware (current plan)
+### Hardware and topology (ADR 0001, accepted)
 
-- Raspberry Pi 5 lab stations running Raspberry Pi OS (Trixie) with Docker.
-- The onboard radio hosts the lab access point. A USB radio is the uplink.
-- MikroTik gear for AP Networking (integration *open*).
-- Station names: *open* (idea: bright stars, e.g. VEGA, LYRA, ALTAIR).
+Decision record: [docs/decisions/0001-hardware-topology.md](docs/decisions/0001-hardware-topology.md).
+End-state tools: [docs/tools-inventory.md](docs/tools-inventory.md).
+
+- **Hybrid topology.** Each station is a complete small SOC; a class server,
+  when present, aggregates events and runs the heavy tools.
+- **Stations:** Raspberry Pi 5 **8 GB**, Raspberry Pi OS (Trixie) with
+  Docker, Active Cooler, NVMe via M.2 HAT+.
+- The onboard radio hosts the lab access point (LIVE capture here only). A USB
+  radio is the uplink when a station runs standalone.
+- **Sandbox:** separate network namespace, no route and no bridge off the
+  station; nftables on the station as a second layer.
+- **Class server:** a spare desktop. Minimum 4 cores/16 GB/500 GB SSD;
+  recommended 8 cores/32 GB/1 TB NVMe + HDD, two NICs.
+- **MikroTik** is the class network backbone (lab segment, VLANs, firewall,
+  uplink, mirror port), provisioned by RouterOS scripts in the repo.
+- Station names: *open* (bright stars or stars of the Vela constellation).
+- Benchmarks in ADR 0001 confirm the station budget (*open*).
 
 ### Containers (naming)
 
@@ -203,10 +216,10 @@ Full guide: [docs/brand.md](docs/brand.md).
 
 | # | Question | Phase |
 |---|---|---|
-| 1 | Topology: self-contained Pi, Pi + class server, or hybrid? | 0B |
-| 2 | Can a Pi 5 run Suricata + Zeek together at lab load? | 0B |
+| 1 | ~~Topology~~ **Answered:** hybrid (ADR 0001) | 0B |
+| 2 | Can a Pi 5 run Suricata + Zeek together at lab load? Plan in ADR 0001; run benchmarks on real hardware | 0B → 1 |
 | 3 | Station naming scheme (bright stars?) | 0B |
-| 4 | Role of MikroTik gear in Vela | 0B |
+| 4 | ~~Role of MikroTik gear~~ **Answered:** class network backbone (ADR 0001) | 0B |
 | 5 | Log shipper: Vector or Fluent Bit? | 1 |
 | 6 | Event store and dashboard stack | 1 |
 | 7 | Confirm ECS as the schema base; finalize `vela.*` fields | 1 |
@@ -215,3 +228,6 @@ Full guide: [docs/brand.md](docs/brand.md).
 | 10 | Student acceptable-use agreement full text | before LIVE classroom use |
 | 11 | Proto kernel integration as AI-assisted detection helpers | Later |
 | 12 | ~~Full end-state tools inventory for Vela~~ **Answered in Phase 0B:** [docs/tools-inventory.md](docs/tools-inventory.md) | 0B |
+| 13 | MikroTik models owned; RouterOS script folder and file names | 0B/1 |
+| 14 | Class server name | 1 |
+| 15 | Light station event store that forwards to the server (part of Q6) | 1 |
