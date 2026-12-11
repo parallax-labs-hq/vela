@@ -3,6 +3,12 @@
 Instructions for Claude (and any other contributor, human or AI) working in
 `parallax-labs-vela/vela`. Read this before changing anything.
 
+> **Read the lab-wide rules first:**
+> [parallax-labs-vela/.github/lab-rules.md](https://github.com/parallax-labs-vela/.github/blob/main/lab-rules.md)
+> (accounts, naming, data, git, commits, attribution). This file adds
+> Vela-specific rules. The hard rules and data rules are repeated here in full
+> on purpose; where the two differ, the stricter rule wins.
+
 ## 1. How we collaborate
 
 - **milo decides** pedagogy, policy and naming. **Claude drafts**, researches,
@@ -37,20 +43,17 @@ workaround.
 
 ## 3. Naming conventions
 
+The full table is in
+[lab-rules.md section 4](https://github.com/parallax-labs-vela/.github/blob/main/lab-rules.md#4-naming-conventions).
+Vela-specific applications:
+
 | Where | Convention | Example |
 |---|---|---|
-| GitHub | `parallax-labs-vela/<repo>` | `parallax-labs-vela/vela` |
-| Website | `<product>.parallax-labs.org` | `vela.parallax-labs.org` |
 | Containers | `vela-<component>` | `vela-sensor`, `vela-ui` |
 | Env vars | `VELA_UPPER_SNAKE` | `VELA_MODE=LIVE` |
-| Modes / teams | uppercase keywords | TEST, LIVE, RED, BLUE, PURPLE |
-| Scenarios | `NNN-kebab-name.yaml` | `001-snapgram-port-scan.yaml` |
-| Decision records | `docs/decisions/NNNN-title.md` | `0001-hardware-topology.md` |
-| Handoffs | `handoffs/phase-<id>.md` | `handoffs/phase-0b.md` |
+| Website | `vela.parallax-labs.org` | |
 | Event fields (Vela-specific) | `vela.snake_case` | `vela.mode` |
-| Files and folders | lowercase kebab-case | `classroom-use.md` |
-
-Exceptions by convention: `README.md`, `SPEC.md`, `CLAUDE.md`, `LICENSE`.
+| Scenarios | `scenarios/NNN-kebab-name.yaml` | `001-snapgram-port-scan.yaml` |
 
 ## 4. Data rules (hard rule 3 in practice)
 
@@ -81,55 +84,20 @@ If real data is ever committed, **stop and tell milo.** Deleting it in a new
 commit does not remove it from history; it needs a history rewrite and
 possibly rotating credentials.
 
-## 5. Git guidance (explain every command)
+## 5. Git guidance
 
-milo works on Windows across several machines. Commands below work in
-**Git Bash** (installed with Git for Windows) and mostly in PowerShell too.
-
-### One-time setup on each machine (this repo only)
-
-```bash
-git config user.name "p4r4114x"            # name on your commits, this repo only
-git config user.email "367645209+p4r4114x@users.noreply.github.com"  # GitHub's private noreply address
-git config --get user.email                # check it took
-```
-
-Leaving out `--global` keeps school repos on their own identity.
-
-### Everyday loop
-
-```bash
-git pull                          # get the latest from GitHub before you start
-git status                        # see what changed
-git diff                          # see the exact line changes
-git add <file>                    # stage a file for the next commit
-git diff --staged                 # review exactly what will be committed
-git commit -m "docs: add brand guide"   # save a snapshot with a message
-git push                          # upload your commits to GitHub
-```
-
-### Undo safely
-
-```bash
-git restore <file>           # throw away uncommitted edits to a file
-git restore --staged <file>  # un-stage a file (keeps your edits)
-git log --oneline -10        # see the last 10 commits
-```
-
-Never use `git push --force` on `main` without asking first.
+milo is newer to git: give the exact commands and a one-line explanation of
+each. The cheat sheet and per-repo identity setup are in
+[lab-rules.md section 7](https://github.com/parallax-labs-vela/.github/blob/main/lab-rules.md#7-git-and-commits).
 
 ## 6. Commit rules
 
-- **Phase 0A: commit straight to `main`.** Pull requests start later (proposed:
-  Phase 1, once there is code).
-- One topic per commit. Docs and code changes for the same topic can share a
-  commit.
-- Message format (proposed): `<area>: <imperative summary>` in 72 characters
-  or less. Areas: `docs`, `spec`, `adr`, `brand`, `handoff`, `repo`, and later
+Follow lab-rules.md section 7 (commit straight to `main` for now, `<area>:
+<summary>` messages, `Co-Authored-By` trailer for Claude). Vela-specific:
+
+- Commit areas: `docs`, `spec`, `adr`, `brand`, `handoff`, `repo`, and later
   component names such as `sensor` or `ui`.
-- Commits made with Claude end with:
-  `Co-Authored-By: Claude <noreply@anthropic.com>`
-- Before committing: data-rule check (section 4).
+- Before every commit: the data-rule check in section 4.
 
 ## 7. Phase and handoff workflow
 
