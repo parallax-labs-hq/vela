@@ -1,0 +1,20 @@
+# Vela teaching rules (local SIDs 1100001-1100099). Short, readable, one idea each,
+# so students can open this file and see exactly why an alert fired.
+# They run next to ET Open. Severity: priority 1 = HIGH, 2 = MED, 3 = LOW;
+# "vela_level critical" makes it CRIT in Vela.
+
+alert icmp any any -> any any (msg:"VELA Ping sweep: one host pinging many"; itype:8; threshold: type both, track by_src, count 10, seconds 10; classtype:attempted-recon; priority:2; metadata: mitre_technique_id T1018, mitre_technique_name Remote_System_Discovery; sid:1100001; rev:1;)
+
+alert tcp any any -> any any (msg:"VELA Port scan: many ports probed in a short time"; flow:to_server; flags:S,12; threshold: type both, track by_src, count 25, seconds 10; classtype:attempted-recon; priority:1; metadata: mitre_technique_id T1046, mitre_technique_name Network_Service_Discovery; sid:1100002; rev:1;)
+
+alert tcp any any -> any 22 (msg:"VELA SSH login guessing: many connections to SSH"; flow:to_server; flags:S,12; threshold: type both, track by_src, count 6, seconds 60; classtype:attempted-admin; priority:2; metadata: mitre_technique_id T1110, mitre_technique_name Brute_Force; sid:1100003; rev:1;)
+
+alert http any any -> any any (msg:"VELA Web scanner user-agent seen"; flow:established,to_server; http.user_agent; pcre:"/(sqlmap|nikto|nmap|gobuster|dirbuster)/i"; classtype:web-application-attack; priority:2; metadata: mitre_technique_id T1595, mitre_technique_name Active_Scanning; sid:1100004; rev:1;)
+
+alert http any any -> any any (msg:"VELA SQL injection attempt in a web request"; flow:established,to_server; http.uri; pcre:"/(%27|')(%20|\+|\s)*(or|union|and)(%20|\+|\s)/i"; classtype:web-application-attack; priority:1; metadata: mitre_technique_id T1190, mitre_technique_name Exploit_Public-Facing_Application; sid:1100005; rev:1;)
+
+alert http any any -> any any (msg:"VELA Password sent over plain HTTP"; flow:established,to_server; http.method; content:"POST"; http.request_body; content:"password="; nocase; classtype:policy-violation; priority:2; metadata: mitre_technique_id T1552, mitre_technique_name Unsecured_Credentials; sid:1100006; rev:1;)
+
+alert dns any any -> any any (msg:"VELA DNS lookup of a lab test domain"; dns.query; content:".example"; endswith; threshold: type limit, track by_src, count 1, seconds 120; classtype:misc-activity; priority:3; sid:1100007; rev:1;)
+
+alert http any any -> any any (msg:"VELA Scenario 001 objective reached: data export"; flow:established,to_server; http.uri; content:"/admin/export"; startswith; classtype:successful-admin; priority:1; metadata: mitre_technique_id T1005, mitre_technique_name Data_from_Local_System, vela_level critical; sid:1100008; rev:1;)

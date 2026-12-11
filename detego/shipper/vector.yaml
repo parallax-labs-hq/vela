@@ -1,0 +1,157 @@
+# vela-shipper: Vector reads Suricata's eve.json, turns each line into a Vela
+# event (ECS fields + vela.*), and posts batches to vela-store.
+# Pi 5 cost (estimate): 30-80 MB RAM, a few % of one core at lab traffic.
+# Check it:   vector validate /etc/vector/vector.yaml
+# Unit tests: vector test /etc/vector/vector.yaml   (tests at the bottom)
+
+data_dir: /var/lib/vector
+
+sources:
+  eve:
+    type: file
+    include: ["/var/log/suricata/eve.json"]
+    read_from: end            # start at the end on first run; checkpoints after that
+
+transforms:
+  to_vela:
+    type: remap
+    inputs: [eve]
+    drop_on_abort: true
+    drop_on_error: true
+    source: |
+      e, err = parse_json(.message)
+      if err != null { abort }
+      e = object!(e)
+      t = string(e.event_type) ?? ""
+      # Keep what teaches something; drop the rest (anomaly, fileinfo, etc.) to save the Pi.
+      if !includes(["alert", "dns", "http", "tls", "ssh", "flow", "stats"], t) { abort }
+
+      # Start from an empty event (keeps VRL's types open for the nested fields below).
+      del(.message); del(.file); del(.host); del(.source_type); del(.timestamp)
+      ."@timestamp" = e.timestamp
+      .event.kind = if t == "alert" { "alert" } else if t == "stats" { "metric" } else { "event" }
+      .event.dataset = "suricata." + t
+      .event.module = "suricata"
+      .vela.schema_version = "0.1.0"
+      .vela.mode = get_env_var("VELA_MODE") ?? "TEST"
+      .vela.station = get_env_var("VELA_STATION") ?? "vigil-01"
+      .vela.source = "suricata"
+      .observer.hostname = .vela.station
+      .observer.type = "ids"
+
+      if t == "stats" {
+        .suricata.stats.capture.kernel_packets = e.stats.capture.kernel_packets
+        .suricata.stats.capture.kernel_drops = e.stats.capture.kernel_drops
+      } else {
+        .source.ip = e.src_ip
+        .source.port = e.src_port
+        .destination.ip = e.dest_ip
+        .destination.port = e.dest_port
+        .network.transport = downcase(string(e.proto) ?? "")
+        .network.protocol = e.app_proto
+        .suricata.flow_id = e.flow_id
+      }
+
+      if t == "alert" {
+        # Suricata: 1 = most severe. Vela: 1 LOW, 2 MED, 3 HIGH, 4 CRIT.
+        s = to_int(e.alert.severity) ?? 3
+        sev = if s <= 1 { 3 } else if s == 2 { 2 } else { 1 }
+        meta = string(e.alert.metadata.signature_severity[0]) ?? ""
+        if meta == "Critical" { sev = 4 }
+        if (string(e.alert.metadata.vela_level[0]) ?? "") == "critical" { sev = 4 }
+        .event.severity = sev
+        .rule.name = e.alert.signature
+        .rule.id = to_string(e.alert.signature_id) ?? ""
+        .rule.category = e.alert.category
+        .message = string(e.alert.category) ?? ""
+        tid = string(e.alert.metadata.mitre_technique_id[0]) ?? ""
+        if tid != "" {
+          .threat.framework = "MITRE ATT&CK"
+          .threat.technique.id = tid
+          .threat.technique.name = replace(string(e.alert.metadata.mitre_technique_name[0]) ?? "", "_", " ")
+        }
+      }
+      if t == "dns" {
+        q = e.dns.queries[0].rrname
+        if q == null { q = e.dns.rrname }
+        .dns.question.name = q
+        .dns.type = e.dns.type
+      }
+      if t == "http" {
+        .url.domain = e.http.hostname
+        .url.path = e.http.url
+        .http.request.method = e.http.http_method
+        .http.response.status_code = e.http.status
+        .user_agent.original = e.http.http_user_agent
+      }
+      if t == "tls" {
+        .tls.client.server_name = e.tls.sni
+        .tls.version = e.tls.version
+      }
+      if t == "ssh" {
+        .ssh.client = e.ssh.client.software_version
+      }
+      . = compact(.)
+
+sinks:
+  store:
+    type: http
+    inputs: [to_vela]
+    uri: "${VELA_STORE_URL:-http://127.0.0.1:8040/api/ingest}"
+    method: post
+    encoding:
+      codec: json
+    framing:
+      method: newline_delimited
+    batch:
+      max_events: 500
+      timeout_secs: 1
+    request:
+      retry_attempts: 10
+    buffer:
+      type: memory
+      max_events: 5000
+      when_full: drop_newest   # never let a busy lab run the Pi out of memory
+
+tests:
+  - name: alert becomes a Vela alert
+    inputs:
+      - insert_at: to_vela
+        type: log
+        log_fields:
+          message: '{"timestamp":"2026-12-11T08:00:00.000000+0000","flow_id":1,"event_type":"alert","src_ip":"203.0.113.2","src_port":51000,"dest_ip":"203.0.113.5","dest_port":22,"proto":"TCP","app_proto":"ssh","alert":{"signature_id":9100002,"signature":"VELA SSH login guessing","category":"Attempted Administrator Privilege Gain","severity":2,"metadata":{"mitre_technique_id":["T1110"],"mitre_technique_name":["Brute_Force"]}}}'
+    outputs:
+      - extract_from: to_vela
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.event.kind, "alert")
+              assert_eq!(.event.severity, 2)
+              assert_eq!(.rule.id, "9100002")
+              assert_eq!(.threat.technique.id, "T1110")
+              assert_eq!(.threat.technique.name, "Brute Force")
+              assert_eq!(.source.ip, "203.0.113.2")
+              assert_eq!(.network.transport, "tcp")
+              assert_eq!(.vela.source, "suricata")
+              assert!(includes(["TEST", "LIVE"], .vela.mode))
+  - name: dns query becomes an event
+    inputs:
+      - insert_at: to_vela
+        type: log
+        log_fields:
+          message: '{"timestamp":"2026-12-11T08:00:01.000000+0000","event_type":"dns","src_ip":"203.0.113.3","src_port":40000,"dest_ip":"203.0.113.7","dest_port":53,"proto":"UDP","dns":{"type":"request","queries":[{"rrname":"snapgram.example","rrtype":"A"}]}}'
+    outputs:
+      - extract_from: to_vela
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.event.kind, "event")
+              assert_eq!(.dns.question.name, "snapgram.example")
+  - name: noisy types are dropped
+    inputs:
+      - insert_at: to_vela
+        type: log
+        log_fields:
+          message: '{"timestamp":"2026-12-11T08:00:02.000000+0000","event_type":"anomaly"}'
+    no_outputs_from:
+      - to_vela
