@@ -22,6 +22,8 @@ personal machine mode).
 | `docs/event-schema.md` | Event field reference |
 | `detego/sensor/rules/vela-local.rules` | Vela teaching rules |
 | `scripts/vela-install.sh` | Installer (one script, `--role station` or `--role server`) |
+| `scripts/get-vela.sh` | One-line installer from GitHub (downloads, then runs vela-install.sh) |
+| `--data` (installer option) | Folder for Vela's data and logs, e.g. `/srv/vela` |
 | `scripts/make-offline-bundle.ps1` / `.sh` | USB bundle makers (Windows / Linux) |
 | `scripts/vela-test-link.sh` | Creates the benchmark test link |
 | `scripts/bench/vela-bench.sh` | Benchmark recorder |
@@ -60,7 +62,7 @@ personal machine mode).
 `VELA_HOME_NET`, `VELA_FORWARD_URL`, `VELA_STORE_PORT`, `VELA_STORE_URL`,
 `VELA_RETENTION_HOURS`, `VELA_RULES_ONLINE`, `VELA_STEP_SECONDS`,
 `VELA_REPLAY_MBPS`, `VELA_BENCH_LOAD_MB`, `VELA_BENCH_MBPS`,
-`VELA_DEVICES_JSON`, `VELA_BUNDLE_DIR`, `VELA_DATA_DIR`, `VELA_UI_DIR`.
+`VELA_DEVICES_JSON`, `VELA_BUNDLE_DIR`, `VELA_DATA_ROOT`, `VELA_LOG_ROOT`, `VELA_DATA_DIR`, `VELA_UI_DIR`.
 
 ## Event fields and values
 

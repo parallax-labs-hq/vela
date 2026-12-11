@@ -25,7 +25,7 @@ services:
       VELA_DEVICES_JSON: ${VELA_DEVICES_JSON:-}
       VELA_THERMAL_PATH: /host/thermal/thermal_zone0/temp
     volumes:
-      - /var/lib/vela/store:/var/lib/vela
+      - ${VELA_DATA_ROOT:-/var/lib/vela}/store:/var/lib/vela
       - /sys/class/thermal:/host/thermal:ro
     mem_limit: 256m
 
@@ -48,9 +48,9 @@ services:
     volumes:
       - ../../detego/sensor/vela-sensor.sh:/opt/vela/vela-sensor.sh:ro
       - ../../detego/sensor/rules:/opt/vela/rules:ro
-      - /var/lib/vela/pcap-inbox:/var/lib/vela/pcap-inbox
-      - /var/lib/vela/suricata:/var/lib/suricata
-      - /var/log/vela/suricata:/var/log/suricata
+      - ${VELA_DATA_ROOT:-/var/lib/vela}/pcap-inbox:/var/lib/vela/pcap-inbox
+      - ${VELA_DATA_ROOT:-/var/lib/vela}/suricata:/var/lib/suricata
+      - ${VELA_LOG_ROOT:-/var/log/vela}/suricata:/var/log/suricata
       - ${VELA_BUNDLE_DIR:-/opt/vela-bundle}:/opt/vela-bundle:ro
     mem_limit: 2g
 
@@ -62,8 +62,8 @@ services:
       <<: *vela-env
     volumes:
       - ../../detego/shipper/vector.yaml:/etc/vector/vector.yaml:ro
-      - /var/log/vela/suricata:/var/log/suricata:ro
-      - /var/lib/vela/vector:/var/lib/vector
+      - ${VELA_LOG_ROOT:-/var/log/vela}/suricata:/var/log/suricata:ro
+      - ${VELA_DATA_ROOT:-/var/lib/vela}/vector:/var/lib/vector
     command: ["--config", "/etc/vector/vector.yaml"]
     mem_limit: 256m
 
@@ -84,5 +84,5 @@ services:
       VELA_BENCH_LOAD_MB: ${VELA_BENCH_LOAD_MB:-0}
       VELA_BENCH_MBPS: ${VELA_BENCH_MBPS:-50}
     volumes:
-      - /var/lib/vela/pcap-inbox:/var/lib/vela/pcap-inbox
+      - ${VELA_DATA_ROOT:-/var/lib/vela}/pcap-inbox:/var/lib/vela/pcap-inbox
     mem_limit: 256m

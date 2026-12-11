@@ -136,12 +136,22 @@ Any 64-bit PC with 8 GB RAM or more and an SSD (see
 
 1. Install **Debian 13** from the netinst USB. Hostname `arx`. In software
    selection, tick only **SSH server** and **standard system utilities**.
-2. Plug it into the SOHO switch. Then, from the Vela bundle or a clone:
+2. Plug it into the SOHO switch. Then install Vela one of two ways.
+
+   **With internet (hotspot), one line.** `--data` puts Vela's data on a
+   second disk; leave it out to use `/var/lib/vela`:
 
 ```bash
-sudo bash /mnt/usb/vela-bundle/vela/scripts/vela-install.sh \
-     --role server --name arx --bundle /mnt/usb/vela-bundle
+curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/get-vela.sh | sudo bash -s -- --role server --name arx --data /srv/vela
 ```
+
+   **Offline, from the USB bundle:**
+
+```bash
+sudo bash /mnt/usb/vela-bundle/vela/scripts/vela-install.sh --role server --name arx --bundle /mnt/usb/vela-bundle --data /srv/vela
+```
+
+   The station Pi can use the same one line with `--role station --name vigil-01`.
 
 3. Find its address: `hostname -I`. On **vigil-01**, point the station at it:
 

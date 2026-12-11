@@ -17,5 +17,5 @@ services:
       VELA_RETENTION_HOURS: ${VELA_RETENTION_HOURS:-168}
       VELA_DEVICES_JSON: ${VELA_DEVICES_JSON:-}
     volumes:
-      - /var/lib/vela/store:/var/lib/vela
+      - ${VELA_DATA_ROOT:-/var/lib/vela}/store:/var/lib/vela
     mem_limit: 1g

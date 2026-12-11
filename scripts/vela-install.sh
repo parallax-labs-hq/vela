@@ -7,6 +7,9 @@
 #   Online (phone hotspot):  sudo scripts/vela-install.sh --role station --name vigil-01
 #   Offline (USB bundle):    sudo scripts/vela-install.sh --role station --name vigil-01 --bundle /media/usb/vela-bundle
 #   Class server:            sudo scripts/vela-install.sh --role server  --name arx [--bundle ...]
+#   Data on another disk:    add --data /srv/vela   (default /var/lib/vela, logs /var/log/vela)
+#
+# One line from GitHub (no clone needed): see scripts/get-vela.sh
 #
 # What it does, in order:
 #   1. Installs Docker + Compose (apt online, or static binaries from the bundle)
@@ -18,12 +21,13 @@
 # It never turns on LIVE mode. LIVE is a manual edit with admin sign-off.
 set -euo pipefail
 
-ROLE="" NAME="" BUNDLE=""
+ROLE="" NAME="" BUNDLE="" DATA=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --role) ROLE="$2"; shift 2 ;;
     --name) NAME="$2"; shift 2 ;;
     --bundle) BUNDLE="$(cd "$2" && pwd)"; shift 2 ;;
+    --data) DATA="${2%/}"; shift 2 ;;
     -h|--help) sed -n 2,20p "$0"; exit 0 ;;
     *) echo "unknown option $1" >&2; exit 1 ;;
   esac
@@ -32,6 +36,12 @@ done
 [[ "$ROLE" == station || "$ROLE" == server ]] || { echo "--role station or --role server" >&2; exit 1; }
 [[ -n "$NAME" ]] || NAME=$([[ "$ROLE" == station ]] && echo vigil-01 || echo arx)
 [[ "$NAME" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || { echo "--name: lowercase letters, digits and dashes only" >&2; exit 1; }
+if [[ -n "$DATA" ]]; then
+  [[ "$DATA" == /* ]] || { echo "--data needs a full path, like /srv/vela" >&2; exit 1; }
+  DATA_ROOT="$DATA" LOG_ROOT="$DATA/log"
+else
+  DATA_ROOT=/var/lib/vela LOG_ROOT=/var/log/vela
+fi
 
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 DEST=/opt/vela
@@ -104,18 +114,23 @@ else
   cp "$DEST/deploy/$ROLE/vela.env.example" /etc/vela/vela.env
   sed -i "s/^VELA_STATION=.*/VELA_STATION=$NAME/" /etc/vela/vela.env
   [[ -n "$BUNDLE" ]] && sed -i "s/^VELA_RULES_ONLINE=.*/VELA_RULES_ONLINE=no/" /etc/vela/vela.env
+  printf '\n# Where Vela keeps its data and logs on this machine.\nVELA_DATA_ROOT=%s\nVELA_LOG_ROOT=%s\n' "$DATA_ROOT" "$LOG_ROOT" >> /etc/vela/vela.env
   echo "Wrote /etc/vela/vela.env (TEST mode, name $NAME)"
 fi
 chmod 640 /etc/vela/vela.env
 
 # ---- 4. Folders and log rotation ----------------------------------------------------
 say "4/6 Folders and log rotation"
-mkdir -p /var/lib/vela/{store,pcap-inbox,suricata,vector,bench} /var/log/vela/suricata
+# Use the folders in vela.env if it already names them (rerun keeps your choice).
+DATA_ROOT=$(grep -E '^VELA_DATA_ROOT=' /etc/vela/vela.env | cut -d= -f2- || true); DATA_ROOT=${DATA_ROOT:-/var/lib/vela}
+LOG_ROOT=$(grep -E '^VELA_LOG_ROOT=' /etc/vela/vela.env | cut -d= -f2- || true); LOG_ROOT=${LOG_ROOT:-/var/log/vela}
+mkdir -p "$DATA_ROOT"/{store,pcap-inbox,suricata,vector,bench} "$LOG_ROOT"/suricata
+echo "Data: $DATA_ROOT   Logs: $LOG_ROOT"
 if [[ -n "$BUNDLE" && -d "$BUNDLE/rules" ]]; then
   mkdir -p /opt/vela-bundle/rules && cp "$BUNDLE"/rules/* /opt/vela-bundle/rules/
 fi
-cat > /etc/logrotate.d/vela <<'ROT'
-/var/log/vela/suricata/*.json /var/log/vela/suricata/*.log {
+cat > /etc/logrotate.d/vela <<ROT
+$LOG_ROOT/suricata/*.json $LOG_ROOT/suricata/*.log {
     daily
     rotate 3
     maxsize 500M
@@ -167,7 +182,8 @@ systemctl restart vela.service
 PORT=$(grep -E '^VELA_STORE_PORT=' /etc/vela/vela.env | cut -d= -f2); PORT=${PORT:-8040}
 say "Done"
 echo "Vela is running in TEST mode as $NAME."
-echo "Open http://$(hostname -I 2>/dev/null | awk '{print $1}'):$PORT on a laptop on the same network,"
-echo "or http://localhost:$PORT on this machine."
+echo "Open http://<this machine's lab address>:$PORT on a computer on the lab network."
+echo "This machine's addresses: $(hostname -I 2>/dev/null)"
+echo "Quick check here:  curl -s localhost:$PORT/api/health"
 echo "Check:   sudo systemctl status vela    and    sudo vela-compose -f $DEST/deploy/$ROLE/compose.yaml ps"
 echo "Settings: /etc/vela/vela.env (restart after edits: sudo systemctl restart vela)"
