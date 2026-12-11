@@ -4,6 +4,14 @@ Start Phase 1 in a new thread of the Parallax Labs project. Claude reads this
 file from the repo; you don't need to paste it. (If you ever do start outside
 the project, paste everything inside the code block below.)
 
+> **Progress (2026-12-11, build night):** the station stack is built and
+> tested in TEST mode (ADR 0002, proposed): `detego/`, `deploy/`, `scripts/`,
+> Revelo's live feed, the installer and offline USB bundle, benchmark scripts
+> and [docs/runbooks/phase-1-bring-up.md](../docs/runbooks/phase-1-bring-up.md).
+> Names picked that night await review in
+> [docs/names-to-confirm.md](../docs/names-to-confirm.md). Still to do: run on
+> a real Pi, benchmarks, then LIVE on the lab network.
+
 ```text
 # Vela: Phase 1 kickoff (foundation)
 
@@ -24,10 +32,10 @@ When parallax asks a question, answer it; don't start work unless asked.
 
 ## Where things stand (end of Phase 0B, 2026-12-11)
 - Topology: hybrid (ADR 0001). Each Raspberry Pi 5 8 GB station is a complete
-  small SOC; a class server (`athena`, a spare x86 PC) aggregates events and
+  small SOC; a class server (`arx`, a spare x86 PC) aggregates events and
   runs heavy tools; MikroTik is the class network backbone.
 - Device names (Argo scheme): router + switch `castor` + `pollux`, server
-  `athena`, Wi-Fi AP `aeolus`, stations `argus-01`, `argus-02`, ...
+  `arx`, Wi-Fi AP `specula`, stations `vigil-01`, `vigil-02`, ...
 - Station: onboard radio = lab AP (LIVE capture only here); USB radio =
   uplink when standalone; sandbox in its own namespace with no route out
   (nftables as a second layer).
@@ -39,7 +47,7 @@ When parallax asks a question, answer it; don't start work unless asked.
 - No runnable code yet.
 
 ## Goal of this phase
-One station (`argus-01`) in LIVE mode on the lab network parallax controls:
+One station (`vigil-01`) in LIVE mode on the lab network parallax controls:
 Suricata -> log shipper -> light event store -> minimal dashboard, with
 event schema v0.1 and the LIVE mode banner.
 
@@ -51,7 +59,7 @@ is not). If a pass bar fails, stop and discuss before building.
 
 ## Questions to answer
 1. Log shipper: Vector or Fluent Bit (SPEC Q5). State Pi cost.
-2. Light station event store that can forward to `athena` (SPEC Q6, Q15).
+2. Light station event store that can forward to `arx` (SPEC Q6, Q15).
 3. Dashboard stack (SPEC Q6), matching the SOC wall look.
 4. Confirm ECS as schema base; first `vela.*` fields (SPEC Q7).
 5. Severity hex values, contrast-checked (SPEC Q8).
@@ -68,7 +76,7 @@ is not). If a pass bar fails, stop and discuss before building.
 ## Deliverables
 - Benchmark results in ADR 0001
 - ADR(s) for the shipper and event store/dashboard choices
-- Running Phase 1 stack on `argus-01`, with setup steps a teacher can follow
+- Running Phase 1 stack on `vigil-01`, with setup steps a teacher can follow
 - Updated SPEC.md (sections 5, 6, 10)
 - handoffs/phase-2.md
 ```

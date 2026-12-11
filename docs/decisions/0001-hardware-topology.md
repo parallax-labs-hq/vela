@@ -194,7 +194,8 @@ Standalone stations still work without MikroTik.
 
 > **Update 2026-12-11:** parallax chose neither star option. Device names
 > follow the Argo scheme recorded in SPEC.md section 5 (`castor`, `pollux`,
-> `athena`, `aeolus`, `argus-NN`). The options below are kept as history.
+> `athena`, `aeolus`, `argus-NN`; later the same day stations became
+> `vigil-NN`, the server `arx` and the AP `specula`). The options below are kept as history.
 
 Proposed, for parallax to choose (hostnames lowercase, display uppercase):
 

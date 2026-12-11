@@ -26,19 +26,19 @@
     { name: "Enrichment", tools: [
       { id: "attack", name: "MITRE ATT&CK data", purpose: "Technique lookups, offline", team: "BLUE", host: "station", ram: 0.1, on: true },
       { id: "kev", name: "CISA KEV + EPSS", purpose: "Is this CVE exploited? How likely?", team: "BLUE", host: "station", ram: 0.02, on: false },
-      { id: "cve", name: "CVE mirror", purpose: "CVE lookups offline", team: "BLUE", host: "athena", ram: 0, on: false }
+      { id: "cve", name: "CVE mirror", purpose: "CVE lookups offline", team: "BLUE", host: "arx", ram: 0, on: false }
     ]},
     { name: "Sandbox exercises", tools: [
       { id: "attacker", name: "Attacker container", purpose: "nmap, hydra, sqlmap, curl, netcat", team: "RED", host: "sandbox", ram: 0.4, on: false, red: true },
       { id: "juiceshop", name: "OWASP Juice Shop", purpose: "Vulnerable web target", team: "RED", host: "sandbox", ram: 0.3, on: false, red: true },
       { id: "dvwa", name: "DVWA", purpose: "Vulnerable web target", team: "RED", host: "sandbox", ram: 0.2, on: false, red: true },
-      { id: "metasploit", name: "Metasploit", purpose: "Exploitation exercises", team: "RED", host: "athena", ram: 0, on: false, red: true },
-      { id: "caldera", name: "MITRE Caldera", purpose: "Adversary emulation", team: "PURPLE", host: "athena", ram: 0, on: false, red: true }
+      { id: "metasploit", name: "Metasploit", purpose: "Exploitation exercises", team: "RED", host: "arx", ram: 0, on: false, red: true },
+      { id: "caldera", name: "MITRE Caldera", purpose: "Adversary emulation", team: "PURPLE", host: "arx", ram: 0, on: false, red: true }
     ]},
     { name: "Class tools", tools: [
       { id: "cyberchef", name: "CyberChef", purpose: "Decoding and data wrangling", team: "BLUE", host: "station", ram: 0, on: false },
-      { id: "ctfd", name: "CTFd", purpose: "Scoreboard and challenges", team: "PURPLE", host: "athena", ram: 0, on: false },
-      { id: "aggregation", name: "Class aggregation", purpose: "Collects events from every station", team: "PURPLE", host: "athena", ram: 0, on: true }
+      { id: "ctfd", name: "CTFd", purpose: "Scoreboard and challenges", team: "PURPLE", host: "arx", ram: 0, on: false },
+      { id: "aggregation", name: "Class aggregation", purpose: "Collects events from every station", team: "PURPLE", host: "arx", ram: 0, on: true }
     ]}
   ];
   var BASE_RAM = 0.5 + 0.2 + 0.15; // OS + Docker, dashboard, shipper

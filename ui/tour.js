@@ -37,9 +37,9 @@
     { eyebrow: "The lab", html:
       "<h2>Small, cheap, and rebuildable</h2>" +
       '<div class="cards two">' +
-      '<div class="card"><h3>Stations: ARGUS-01, 02, …</h3><p>A Raspberry Pi 5 per lab team, each a complete small SOC. About <b>$290 to $315</b> per station with storage and cooling.</p></div>' +
-      '<div class="card"><h3>Class server: ATHENA</h3><p>A spare desktop PC that gathers every station\'s events and runs the heavier tools.</p></div>' +
-      '<div class="card"><h3>Network: CASTOR + POLLUX</h3><p>MikroTik router and switch for a separate lab network. <b>AEOLUS</b> is the Wi-Fi access point.</p></div>' +
+      '<div class="card"><h3>Stations: VIGIL-01, 02, …</h3><p>A Raspberry Pi 5 per lab team, each a complete small SOC. About <b>$290 to $315</b> per station with storage and cooling.</p></div>' +
+      '<div class="card"><h3>Class server: ARX</h3><p>A spare desktop PC that gathers every station\'s events and runs the heavier tools.</p></div>' +
+      '<div class="card"><h3>Network: CASTOR + POLLUX</h3><p>MikroTik router and switch for a separate lab network. <b>SPECULA</b> is the Wi-Fi access point.</p></div>' +
       '<div class="card"><h3>Open source</h3><p>Everything is documented so other teachers can rebuild the same lab.</p></div></div>' },
     { eyebrow: "Try it", html:
       "<h2>What you'll see next</h2>" +
