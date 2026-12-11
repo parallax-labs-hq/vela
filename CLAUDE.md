@@ -55,6 +55,11 @@ Vela-specific applications:
 | Event fields (Vela-specific) | `vela.snake_case` | `vela.mode` |
 | Scenarios | `scenarios/NNN-kebab-name.yaml` | `001-snapgram-port-scan.yaml` |
 
+**Fixed vs default names.** Only "Vela" and the three layer names (**Revelo**,
+**Detego**, **Instruo**; see SPEC section 5) are fixed. Every other display
+name (views, modules, devices, including the Argo names) is a default a lab can
+rename in the UI. Defaults are still proposed and approved before use.
+
 ## 4. Data rules (hard rule 3 in practice)
 
 **Never commit:**
@@ -113,5 +118,5 @@ Follow lab-rules.md section 7 (commit straight to `main` for now, `<area>:
 ## 8. Brand rules (summary)
 
 See [docs/brand.md](docs/brand.md). Gradient always cyan → purple → magenta.
-Never color alone. Severity has its own warm scale. TEST dashed + banner,
-LIVE solid + pulsing dot. No DC / Green Lantern references.
+Never color alone. Severity has its own warm scale. TEST dashed rule + banner,
+LIVE solid rule + pulsing dot. No DC / Green Lantern references.

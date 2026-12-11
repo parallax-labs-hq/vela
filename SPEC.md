@@ -53,7 +53,7 @@ mode.**
 | Purpose | Practice in a safe sandbox | Watch the real lab network |
 | Event sources | Scenario engine, pcap replay, attacker/victim containers on an isolated network | Real sensors on the lab network the station is attached to |
 | RED team | Allowed | **Never** |
-| Look | Dashed frame + `TEST · SANDBOX` banner | Solid frame + pulsing dot |
+| Look | `TEST · SANDBOX` banner + dashed rule under the top bar | `LIVE` + pulsing dot + solid rule |
 | Config | `VELA_MODE=TEST` | `VELA_MODE=LIVE` |
 
 ## 4. Roles
@@ -90,6 +90,20 @@ Roles are **permissions within one app**, not separate apps.
    namespace/bridge with no route out. Safety never depends on a UI toggle.
 5. **Offline-friendly.** Classrooms can lose internet. Fonts, rules and assets
    are local to the station.
+
+### The three layers (named 2026-12-11)
+
+Vela has three layers. These names, and "Vela", are **fixed**:
+
+| Layer | Name | Latin | What it is |
+|---|---|---|---|
+| Presentation | **Revelo** | "I unveil" | The screens: views made of dockable modules, one view per monitor (`ui/`) |
+| Monitoring | **Detego** | "I uncover" (root of *detect*) | Sensors, shipper and event store on each station; athena aggregates |
+| Toolkit | **Instruo** | "I equip" (root of *instrument*) | Tools an admin switches on or off (targets, RED tools, lookups, scoreboard) |
+
+**Every other name is a default a lab can rename** in the UI: views, modules
+and devices (including the Argo names). Defaults still follow the naming
+conventions and are proposed for approval.
 
 ### Hardware and topology (ADR 0001, accepted)
 
@@ -158,7 +172,7 @@ Full guide: [docs/brand.md](docs/brand.md).
 - Teams: BLUE = cyan + shield, PURPLE = purple + loop arrows, RED = magenta +
   target. **Never color alone.**
 - Severity: separate warm scale (slate → amber → orange → coral red).
-- TEST = dashed frame + `TEST · SANDBOX` banner. LIVE = solid frame + pulsing dot.
+- TEST = `TEST · SANDBOX` banner + dashed rule under the top bar. LIVE = pulsing dot + solid rule. (No frame around the workspace: it wastes screen space.)
 - Fonts: Space Grotesk, Atkinson Hyperlegible, JetBrains Mono.
 
 ## 9. Roadmap

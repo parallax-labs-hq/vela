@@ -64,10 +64,11 @@ TEST and LIVE must be distinguishable at a glance, from across the room.
 
 | Mode | Frame | Indicator |
 |---|---|---|
-| TEST | **Dashed** border around the workspace | Persistent banner: `TEST · SANDBOX` |
-| LIVE | **Solid** border | **Pulsing dot** next to `LIVE` |
+| TEST | **Dashed** 2px rule under the top bar | Persistent banner: `TEST · SANDBOX` |
+| LIVE | **Solid** 2px rule under the top bar | **Pulsing dot** next to `LIVE` |
 
-The mode treatment must not rely on color alone (dashed vs solid and the
+No frame around the workspace: screen space goes to the modules (parallax,
+2026-12-11). The mode treatment must not rely on color alone (dashed vs solid and the
 banner text carry the meaning). Respect `prefers-reduced-motion`: the LIVE dot
 stops pulsing but stays visible.
 
