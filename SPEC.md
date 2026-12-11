@@ -95,6 +95,7 @@ Roles are **permissions within one app**, not separate apps.
 
 Decision record: [docs/decisions/0001-hardware-topology.md](docs/decisions/0001-hardware-topology.md).
 End-state tools: [docs/tools-inventory.md](docs/tools-inventory.md).
+Equipment list for rebuilding the lab: [docs/reference-lab.md](docs/reference-lab.md).
 
 - **Hybrid topology.** Each station is a complete small SOC; a class server,
   when present, aggregates events and runs the heavy tools.
@@ -228,6 +229,6 @@ Full guide: [docs/brand.md](docs/brand.md).
 | 10 | Student acceptable-use agreement full text | before LIVE classroom use |
 | 11 | Proto kernel integration as AI-assisted detection helpers | Later |
 | 12 | ~~Full end-state tools inventory for Vela~~ **Answered in Phase 0B:** [docs/tools-inventory.md](docs/tools-inventory.md) | 0B |
-| 13 | MikroTik models owned; RouterOS script folder and file names | 0B/1 |
+| 13 | RouterOS provisioning/troubleshooting scripts: folder and file names (deferred by parallax) | Later |
 | 14 | Class server name | 1 |
 | 15 | Light station event store that forwards to the server (part of Q6) | 1 |
