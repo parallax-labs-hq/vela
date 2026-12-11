@@ -1,0 +1,86 @@
+# Names to confirm (Phase 1 build night, 2026-12-11)
+
+parallax asked for a no-prompts build and a list of every name Claude picked,
+to review in one pass. Everything below is **in use now** and easy to change
+until it is confirmed. Mark each row ✅ keep or ✏️ with the new name, and Claude
+renames it everywhere in one commit.
+
+Already approved (not on this list): Vela, Revelo, Detego, Instruo, and the
+device defaults castor, pollux, arx, specula, vigil-NN, and Animus (the
+personal machine mode).
+
+## Folders and files
+
+| Name | What it is |
+|---|---|
+| `detego/` | Monitoring layer code (sensor, shipper, store, replay) |
+| `detego/sensor/`, `detego/shipper/`, `detego/store/`, `detego/replay/` | One folder per container |
+| `deploy/station/`, `deploy/server/` | Compose files and settings templates per role |
+| `scripts/` | Install, bundle and test-link scripts |
+| `scripts/bench/` | Benchmark script |
+| `docs/runbooks/` | Step-by-step guides (first: `phase-1-bring-up.md`) |
+| `docs/event-schema.md` | Event field reference |
+| `detego/sensor/rules/vela-local.rules` | Vela teaching rules |
+| `scripts/vela-install.sh` | Installer (one script, `--role station` or `--role server`) |
+| `scripts/make-offline-bundle.ps1` / `.sh` | USB bundle makers (Windows / Linux) |
+| `scripts/vela-test-link.sh` | Creates the benchmark test link |
+| `scripts/bench/vela-bench.sh` | Benchmark recorder |
+| `ui/feeds/live-feed.js` | Revelo's connection to a real store |
+
+## Containers and images (`vela-<component>`)
+
+| Name | What it is |
+|---|---|
+| `vela-sensor` | Suricata with Vela's safety checks |
+| `vela-shipper` | Vector: eve.json to Vela events |
+| `vela-store` | Event store, live stream and web server for Revelo (station and arx) |
+| `vela-replay` | TEST scenario traffic (synthetic pcaps) |
+| Compose projects `vela` (station) and `vela-server` (arx) | Group names Docker shows |
+
+## On the devices
+
+| Name | What it is |
+|---|---|
+| `/etc/vela/vela.env` | Settings file |
+| `/opt/vela` | Installed copy of the repo |
+| `/opt/vela-bundle` | Rules copied from the USB bundle |
+| `/var/lib/vela/` (`store`, `pcap-inbox`, `suricata`, `vector`, `bench`) | Data folders |
+| `/var/log/vela/suricata` | Suricata logs (rotated daily) |
+| `vela.service` | systemd service that starts Vela at boot |
+| `vela-compose` | Small launcher for `docker compose` |
+| `vela-test0` / `vela-test0-tx` | The two ends of the benchmark test link |
+| USB folder `vela-bundle/` (`docker/`, `images/`, `rules/`, `vela/`) | Offline bundle layout |
+| Port `8040` | Revelo and the store API |
+
+## Environment variables (`VELA_UPPER_SNAKE`)
+
+`VELA_ROLE`, `VELA_MODE`, `VELA_STATION`, `VELA_STATIONS`, `VELA_TEST_SOURCE`
+(`files` / `veth`), `VELA_CAPTURE_IFACE`, `VELA_UPLINK_IFACE`,
+`VELA_LIVE_ACK` (value `lab-network-only`), `VELA_LAB_GATEWAY`,
+`VELA_HOME_NET`, `VELA_FORWARD_URL`, `VELA_STORE_PORT`, `VELA_STORE_URL`,
+`VELA_RETENTION_HOURS`, `VELA_RULES_ONLINE`, `VELA_STEP_SECONDS`,
+`VELA_REPLAY_MBPS`, `VELA_BENCH_LOAD_MB`, `VELA_BENCH_MBPS`,
+`VELA_DEVICES_JSON`, `VELA_BUNDLE_DIR`, `VELA_DATA_DIR`, `VELA_UI_DIR`.
+
+## Event fields and values
+
+| Name | What it is |
+|---|---|
+| `vela.schema_version`, `vela.mode`, `vela.station`, `vela.source`, `vela.scenario_id` | Vela fields on every event |
+| `vela.health.*`, `vela.story.*` | Station health and scenario step |
+| Datasets `vela.health`, `vela.scenario` | Vela's own record types |
+| Severity labels LOW, MED, HIGH, CRIT (1–4) | From SPEC; mapping in ADR 0002 |
+| SIDs 1100001–1100008 | Vela teaching rules (local SID range starts at 1100001) |
+| `vela_level critical` | Rule metadata that makes an alert CRIT |
+
+## Scenario 001 step labels (shown to students)
+
+Quiet, Recon, Password guessing, Web attack, Objective reached.
+
+## In the UI
+
+| Name | Where |
+|---|---|
+| `<STATION> · STATION`, `ARX · CLASS WALL`, `DEMO · SIMULATED DATA` | Top bar, by mode |
+| "No internet threat feed here" note | Threat map in live mode |
+

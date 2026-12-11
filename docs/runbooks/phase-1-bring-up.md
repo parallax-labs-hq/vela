@@ -1,0 +1,265 @@
+# Runbook: bring up vigil-01 and arx (Phase 1)
+
+From a blank Raspberry Pi 5 and a spare PC to a working Vela in **TEST mode**:
+Detego (Suricata + Vector + store) on the Pi, Revelo in a browser, and the
+class wall on `arx`. Then the ADR 0001 benchmarks.
+
+Time: about 45 minutes for the Pi, 1 to 2 hours for `arx`, plus benchmark runs.
+Commands in `this style` run on the Pi or `arx` (Linux) unless marked
+**Windows**.
+
+---
+
+## 0. Where you may run what (read this first)
+
+| Place | Network | Allowed |
+|---|---|---|
+| Your isolated SOHO demo box | Lab network you control, no school uplink | TEST. LIVE only after the classroom-use steps in [classroom-use.md](../classroom-use.md) |
+| School or district CS lab (for example CyberPatriot weekend) | **District network** | **TEST only.** Do not plug any Vela device into a district wall jack, switch or Wi-Fi. Bring the SOHO box and keep Vela on it |
+| Phone hotspot | Internet for installs only | Installs and updates. **Never LIVE capture on the hotspot side** |
+
+> **Hard rule 1:** LIVE mode monitors only the lab network Parallax Labs
+> controls, never the district or school network. In the CS lab, leave
+> `VELA_MODE=TEST` and do not set `VELA_LIVE_ACK`. The sensor refuses LIVE
+> without it, and refuses any interface that carries the default route
+> (the way out to the internet).
+
+TEST mode with `VELA_TEST_SOURCE=files` (the default) uses **no network
+interface at all**: Suricata reads synthetic pcap files from a folder. It is
+safe anywhere, but in the CS lab, keep the gear on your own box anyway.
+
+Students on district computers should **not** browse to the Pi (that would put
+it on the district network). Use a laptop or monitor on the SOHO box.
+
+---
+
+## 1. At home: get the software onto USB (offline bundle)
+
+Do this once, on your Windows PC with internet and Docker Desktop running.
+Format the USB drive **exFAT** (big files do not fit on FAT32).
+
+**Windows (PowerShell):**
+
+```powershell
+cd C:\Users\tuttl\dev\vela
+git pull
+powershell -ExecutionPolicy Bypass -File scripts\make-offline-bundle.ps1 -Out E:\vela-bundle
+```
+
+- `cd` moves into your copy of the repo.
+- `git pull` downloads the latest commits from GitHub.
+- The script downloads Docker for the Pi and for `arx`, builds the Vela images
+  for the Pi's ARM chip (through emulation, so the first build is slow), saves
+  ET Open rules, and copies the repo. Replace `E:` with your USB drive letter.
+
+Expect roughly 1.5 to 2.5 GB. If a download fails, check the Docker version at
+`download.docker.com/linux/static/stable/aarch64/` and rerun with
+`-DockerVersion <version>`.
+
+If you will have the phone hotspot instead, you can skip the bundle: the
+installer downloads everything (section 3B). Making the bundle anyway is a
+good backup.
+
+---
+
+## 2. Flash the Pi
+
+1. Open **Raspberry Pi Imager** on Windows. Device: Raspberry Pi 5.
+   OS: **Raspberry Pi OS Lite (64-bit)**. Storage: your microSD or SSD.
+2. Click **Edit settings** (the gear):
+   - Hostname: `vigil-01`
+   - Username and a password you will remember (not saved anywhere in the repo)
+   - Wireless LAN: only if you will use the phone hotspot for the install
+   - Services: **Enable SSH** with password authentication
+3. Write, put the card in the Pi, plug it into the SOHO switch, power on.
+4. From your laptop on the SOHO network: `ssh <username>@vigil-01.local`
+   (or plug a keyboard and monitor into the Pi).
+
+**Set the clock if there is no internet.** The Pi has no clock battery by
+default, so offline it can boot with the wrong date and alert times will be
+wrong:
+
+```bash
+date                                         # what the Pi thinks the time is
+sudo date -s "2026-12-13 09:00"              # set it (your local time)
+```
+
+---
+
+## 3. Install Vela on the Pi
+
+### 3A. Offline (USB bundle)
+
+```bash
+lsblk                                        # find the USB drive, e.g. sda1
+sudo mkdir -p /mnt/usb && sudo mount /dev/sda1 /mnt/usb
+sudo bash /mnt/usb/vela-bundle/vela/scripts/vela-install.sh \
+     --role station --name vigil-01 --bundle /mnt/usb/vela-bundle
+```
+
+### 3B. Online (phone hotspot)
+
+```bash
+sudo apt update && sudo apt install -y git
+git clone https://github.com/parallax-labs-hq/vela.git
+sudo bash vela/scripts/vela-install.sh --role station --name vigil-01
+```
+
+The installer (`scripts/vela-install.sh`) installs Docker, copies Vela to
+`/opt/vela`, writes `/etc/vela/vela.env` in **TEST** mode, sets up log
+rotation and starts the `vela` service. Rerunning it is safe; it keeps your
+`vela.env`.
+
+### 3C. Check it
+
+```bash
+sudo systemctl status vela                       # should say active (exited)
+sudo vela-compose -f /opt/vela/deploy/station/compose.yaml ps   # 4 containers Up
+curl -s localhost:8040/api/health; echo          # "ok": true, events_stored climbing
+sudo docker logs vela-vela-sensor-1 | head       # "rules loaded", "TEST mode"
+```
+
+Then open `http://vigil-01.local:8040` on a laptop on the SOHO network.
+You should see the TEST banner, the story bar walking through scenario 001
+(Quiet, Recon, Password guessing, Web attack, Objective) and alerts arriving
+every 40 seconds. The **Tour** tab is the admin walkthrough.
+
+If the sensor says "Using Vela teaching rules only", ET Open was not found:
+fine for a demo (the 8 teaching rules drive the scenario).
+
+---
+
+## 4. Bring up `arx` (the class server)
+
+Any 64-bit PC with 8 GB RAM or more and an SSD (see
+[reference-lab.md](../reference-lab.md)).
+
+1. Install **Debian 13** from the netinst USB. Hostname `arx`. In software
+   selection, tick only **SSH server** and **standard system utilities**.
+2. Plug it into the SOHO switch. Then, from the Vela bundle or a clone:
+
+```bash
+sudo bash /mnt/usb/vela-bundle/vela/scripts/vela-install.sh \
+     --role server --name arx --bundle /mnt/usb/vela-bundle
+```
+
+3. Find its address: `hostname -I`. On **vigil-01**, point the station at it:
+
+```bash
+sudo nano /etc/vela/vela.env
+#   VELA_FORWARD_URL=http://<arx address>:8040/api/ingest
+sudo systemctl restart vela
+```
+
+4. Open `http://<arx address>:8040` on the class wall display. The top bar
+   says `ARX · CLASS WALL`; vigil-01's alerts and health appear within seconds.
+   Add more stations to `VELA_STATIONS` in arx's `/etc/vela/vela.env`
+   (comma separated) and restart.
+
+Addresses stay on the devices. Never copy them into the repo (data rule).
+
+---
+
+## 5. Benchmarks (ADR 0001)
+
+Run these on the SOHO box, not on a district network. Traffic is synthetic.
+Each run prints one row to paste into the ADR 0001 results table; the CSV stays
+on the Pi in `/var/lib/vela/bench/`.
+
+Tests 3 and 4 need Zeek, which moved to Phase 2 (ADR 0002). Skip them.
+
+**Test 1: idle (OS + Docker, Vela stopped)**
+
+```bash
+sudo systemctl stop vela
+sudo /opt/vela/scripts/bench/vela-bench.sh 1      # 10 minutes
+```
+
+**Test 2: Suricata + ET Open under replayed traffic.** This uses the isolated
+test link (a virtual cable inside the Pi with no address) so Suricata captures
+packets the way it would in LIVE, without touching any network:
+
+```bash
+sudo /opt/vela/scripts/vela-test-link.sh up
+sudo nano /etc/vela/vela.env
+#   VELA_TEST_SOURCE=veth
+#   VELA_CAPTURE_IFACE=vela-test0
+#   VELA_BENCH_LOAD_MB=100      (background traffic, looped)
+#   VELA_BENCH_MBPS=50          (raise to 100, 200 to find the limit)
+sudo systemctl restart vela
+sudo docker logs -f vela-vela-replay-1            # wait for "benchmark load", then Ctrl+C
+sudo /opt/vela/scripts/bench/vela-bench.sh 2      # 15 minutes
+```
+
+**Test 5: everything + dashboard open.** Same settings as test 2, with the
+Wall view open in a browser on the SOHO network. (The sandbox arrives in a
+later phase; note that in the row.)
+
+```bash
+sudo /opt/vela/scripts/bench/vela-bench.sh 5
+```
+
+**Test 6: one class period of logs.** Same settings; the row shows log growth
+scaled to 50 minutes.
+
+```bash
+sudo /opt/vela/scripts/bench/vela-bench.sh 6      # 50 minutes
+```
+
+**Test 7: sustained heat, Active Cooler on.** Raise `VELA_BENCH_MBPS` to the
+highest rate that passed test 2, restart, then:
+
+```bash
+sudo /opt/vela/scripts/bench/vela-bench.sh 7      # 50 minutes
+```
+
+**Pass bar** (ADR 0001): no throttling (`throttled 0x0`), kernel drops under
+1%, at least 1.5 GB RAM free. The script prints PASS or what to check.
+
+**Back to normal afterwards:**
+
+```bash
+sudo nano /etc/vela/vela.env       # VELA_TEST_SOURCE=files, VELA_CAPTURE_IFACE= (empty), VELA_BENCH_LOAD_MB=0
+sudo systemctl restart vela
+sudo /opt/vela/scripts/vela-test-link.sh down
+```
+
+---
+
+## 6. CyberPatriot weekend plan (5 hours, district CS lab)
+
+Everything stays TEST. Suggested order:
+
+1. Set up the SOHO box (router, switch, Pi, laptop) on a table. No cable to
+   the district network. Power on.
+2. If the Pi is already installed: open `http://vigil-01.local:8040`. Done.
+3. If not: install from the USB bundle (section 3A), about 15 minutes.
+4. If `arx` is ready: section 4.
+5. Show the Tour tab, then the Wall and Analyst views. Try renaming a module
+   or a station from the "Rename things" dialog.
+6. Benchmarks 1, 2 and 6 fit in the 5 hours if the Pi is in place early.
+   The test link never leaves the Pi, so it is fine on the SOHO box in the CS
+   lab; just keep the box off the district network.
+7. Pack up: `sudo systemctl stop vela`, then power off with `sudo poweroff`.
+
+---
+
+## 7. Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| Page does not load | `sudo systemctl status vela`; `curl localhost:8040/api/health` on the Pi |
+| No alerts | `sudo docker logs vela-vela-sensor-1` and `...-replay-1`; is `COMPOSE_PROFILES=test` in vela.env? |
+| `REFUSING:` in the sensor log | Working as designed: the message says which safety check failed |
+| Alerts with odd times | Set the clock (section 2) |
+| Disk filling | `du -sh /var/log/vela /var/lib/vela`; lower `VELA_RETENTION_HOURS` |
+| Docker will not start (offline install) | `journalctl -u docker -n 50` |
+| `\r: command not found` | The repo copy has Windows line endings; reclone or rebuild the bundle after `git pull` |
+
+Useful commands:
+
+```bash
+sudo systemctl restart vela                                      # apply vela.env changes
+sudo vela-compose -f /opt/vela/deploy/station/compose.yaml logs -f --tail 20   # all logs live
+sudo vela-compose -f /opt/vela/deploy/station/compose.yaml down                # stop everything
+```
