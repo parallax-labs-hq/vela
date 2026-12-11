@@ -1,0 +1,102 @@
+# =====================================================================
+# Vela .gitignore
+# HARD RULE 3: No LIVE data in any repo. No pcaps, logs, captures,
+# IP/MAC addresses, hostnames from real networks, or student names.
+# This file is the first line of defense, not the only one. See CLAUDE.md.
+# =====================================================================
+
+# --- Packet captures (any network) ---
+*.pcap
+*.pcapng
+*.cap
+*.dmp
+*.erf
+*.snoop
+*.trc
+
+# Exception: SYNTHETIC captures for TEST scenarios only, generated in
+# the sandbox and reviewed before commit. Must live here and nowhere else.
+!scenarios/pcaps/synthetic/*.pcap
+!scenarios/pcaps/synthetic/*.pcapng
+
+# --- Logs and sensor output ---
+*.log
+*.log.*
+logs/
+log/
+eve.json
+eve*.json
+fast.log
+stats.log
+# Zeek writes per-protocol logs (conn.log, dns.log, ...) and spools
+zeek-logs/
+spool/
+*.zeek-log
+
+# --- Captures, exports, data dirs ---
+captures/
+capture/
+data/
+live/
+exports/
+*.ndjson
+*.jsonl
+*.csv
+*.sqlite
+*.sqlite3
+*.db
+
+# --- Rosters and student info (never commit) ---
+roster*
+students*
+*-roster.*
+grades/
+
+# --- Environment files and secrets ---
+.env
+.env.*
+!.env.example
+*.env
+secrets/
+*.secret
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*.kdbx
+credentials*
+wpa_supplicant*.conf
+hostapd*.conf
+
+# --- Local station config (contains real network details) ---
+stations/*.local.*
+*.local.yaml
+*.local.yml
+*.local.toml
+
+# --- Build output and dependencies ---
+node_modules/
+dist/
+build/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+coverage/
+
+# --- Docker local overrides ---
+docker-compose.override.yml
+compose.override.yaml
+
+# --- Editor and OS junk ---
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini

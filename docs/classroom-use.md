@@ -1,0 +1,43 @@
+# Classroom use: authorization and acceptable use
+
+This is documentation, not code (hard rules 4 and 5). It is not legal advice.
+Schools should run these items past their own administration and policies.
+
+## Before any LIVE monitoring
+
+LIVE mode watches real network traffic. Before Vela runs in LIVE mode in a
+classroom:
+
+1. **Admin sign-off, in writing.** A school administrator approves LIVE
+   monitoring of the specific lab network.
+2. **Scope is the lab network only.** The lab network is the one the teacher
+   physically controls (the Vela station's own access point). Never the
+   district or school network.
+3. **Users know they are being monitored.** Anyone joining the lab network is
+   told that traffic on it is monitored for teaching.
+
+## Student acceptable-use agreement (outline)
+
+Every student signs before using Vela. A full template is an open item. At
+minimum it covers:
+
+- I will use RED team tools **only inside the TEST sandbox**.
+- I will not attempt to reach, scan or attack any network or device outside
+  the sandbox, including the school network, the lab access point and the
+  internet.
+- I will not copy LIVE data (captures, logs, addresses, names) off the station.
+- I understand activity in Vela is logged and reviewed by my teacher.
+- I will report anything that seems to escape the sandbox, right away.
+
+## What Vela enforces technically
+
+The sandbox has no route to the lab AP, the uplink or the school network. This
+is enforced by architecture (network isolation), not a UI setting. See
+[SPEC.md](../SPEC.md), hard rule 2.
+
+## Checklist
+
+- [ ] Employment agreement checked for outside-work / IP clauses
+- [ ] Admin sign-off for LIVE monitoring (date, name, scope)
+- [ ] Student acceptable-use agreement drafted and approved
+- [ ] Notice posted for anyone joining the lab network

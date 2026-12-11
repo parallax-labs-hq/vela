@@ -1,0 +1,86 @@
+# Vela brand guide
+
+Shared palette with the Parallax Labs / AI Education brand. Gender-neutral.
+
+## Palette
+
+| Name | Hex | Use |
+|---|---|---|
+| Cyan | `#22d3ee` | Gradient start, BLUE team |
+| Purple | `#a78bfa` | Gradient middle, PURPLE team |
+| Magenta | `#f472d0` | Gradient end, RED team |
+| Night | `#0f1020` | Dark background, the default dashboard canvas |
+
+**The gradient always runs cyan → purple → magenta.** Never reversed, never
+reordered.
+
+```css
+--vela-cyan:    #22d3ee;
+--vela-purple:  #a78bfa;
+--vela-magenta: #f472d0;
+--vela-night:   #0f1020;
+--vela-gradient: linear-gradient(90deg, #22d3ee, #a78bfa, #f472d0);
+```
+
+## Team colors
+
+Teams follow the gradient. PURPLE sits in the middle because purple team is
+the blend of BLUE and RED.
+
+| Team | Color | Icon | Label |
+|---|---|---|---|
+| BLUE | Cyan `#22d3ee` | Shield | `BLUE` |
+| PURPLE | Purple `#a78bfa` | Loop arrows | `PURPLE` |
+| RED | Magenta `#f472d0` | Target | `RED` |
+
+**Never color alone.** Every team indicator is icon + label + color, for
+colorblind safety. A team color must never be the only thing that tells two
+things apart.
+
+## Severity scale
+
+Severity uses its **own warm scale**, separate from team colors, so "critical"
+never reads as the RED team.
+
+| Level | Color family | Notes |
+|---|---|---|
+| Info / Low | Slate | Calm, low contrast |
+| Medium | Amber | |
+| High | Orange | |
+| Critical | Coral red | Distinct from RED-team magenta |
+
+Exact hex values are an open question (to be chosen and contrast-checked
+against Night `#0f1020` in Phase 1). Severity also always carries a text label
+and/or icon, never color alone.
+
+## Mode treatments
+
+TEST and LIVE must be distinguishable at a glance, from across the room.
+
+| Mode | Frame | Indicator |
+|---|---|---|
+| TEST | **Dashed** border around the workspace | Persistent banner: `TEST · SANDBOX` |
+| LIVE | **Solid** border | **Pulsing dot** next to `LIVE` |
+
+The mode treatment must not rely on color alone (dashed vs solid and the
+banner text carry the meaning). Respect `prefers-reduced-motion`: the LIVE dot
+stops pulsing but stays visible.
+
+## Typography
+
+| Role | Font |
+|---|---|
+| Headings | Space Grotesk |
+| Body | Atkinson Hyperlegible |
+| Code, logs, packets | JetBrains Mono |
+
+All three are open-licensed (SIL Open Font License). Self-host them on Pi
+stations, since classrooms may be offline.
+
+## Naming in public
+
+- Write "Parallax Labs · an independent project".
+- Several unrelated companies use "Parallax Labs" or "Parallax" (including
+  Parallax Inc. in education robotics, and Sanctum Security's "Parallax" cyber
+  range). Never imitate their branding and always use a qualifier.
+- No DC / Green Lantern references or imagery.
