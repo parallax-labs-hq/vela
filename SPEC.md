@@ -214,3 +214,4 @@ Full guide: [docs/brand.md](docs/brand.md).
 | 9 | Scenario file format | 3 |
 | 10 | Student acceptable-use agreement full text | before LIVE classroom use |
 | 11 | Proto kernel integration as AI-assisted detection helpers | Later |
+| 12 | Full end-state tools inventory for Vela (every sensor, service and teaching tool the finished platform includes) | 0B |

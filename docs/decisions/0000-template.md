@@ -3,7 +3,7 @@
 - **Status:** Proposed | Accepted | Superseded by NNNN | Deprecated
 - **Date:** YYYY-MM-DD
 - **Phase:** 0B | 1 | 2 | ...
-- **Decided by:** milo
+- **Decided by:** parallax
 - **Drafted with:** Claude (Anthropic), AI assistant
 
 > Copy this file to `docs/decisions/NNNN-kebab-title.md` with the next number.
@@ -37,7 +37,7 @@ The option chosen, in one or two sentences.
 
 ## Hard-rule check
 
-- [ ] LIVE monitors only the lab network milo controls.
+- [ ] LIVE monitors only the lab network parallax controls.
 - [ ] RED tooling cannot reach outside the sandbox (enforced by architecture).
 - [ ] No LIVE data ends up in the repo.
 - [ ] Fits within Pi 5 resource limits (or says why not).

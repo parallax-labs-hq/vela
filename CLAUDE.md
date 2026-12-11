@@ -11,7 +11,7 @@ Instructions for Claude (and any other contributor, human or AI) working in
 
 ## 1. How we collaborate
 
-- **milo decides** pedagogy, policy and naming. **Claude drafts**, researches,
+- **parallax decides** pedagogy, policy and naming. **Claude drafts**, researches,
   and keeps docs consistent with each other.
 - **Ask before changing any recorded decision** (SPEC.md, docs/decisions/).
 - **Never improvise names.** Propose names and wait for approval. This covers
@@ -19,9 +19,9 @@ Instructions for Claude (and any other contributor, human or AI) working in
 - **Small, reviewable changes.** One topic per commit.
 - **Respect the Pi.** Every technical proposal states its CPU, RAM, storage
   and thermal cost on a Raspberry Pi 5.
-- **Explain git.** milo is newer to git. Whenever a step involves git, give the
+- **Explain git.** parallax is newer to git. Whenever a step involves git, give the
   exact commands and a one-line explanation of each (see section 5).
-- Use they/them for milo unless told otherwise.
+- Use they/them for parallax unless told otherwise.
 
 ## 2. Hard rules (non-negotiable)
 
@@ -68,7 +68,7 @@ Vela-specific applications:
 **How it is enforced:**
 
 - `.gitignore` blocks these file types. Read its header before editing it.
-  **Do not weaken `.gitignore` without milo's approval.**
+  **Do not weaken `.gitignore` without parallax's approval.**
 - The only allowed captures are **synthetic** ones generated in the sandbox,
   stored in `scenarios/pcaps/synthetic/`, and reviewed before commit.
 - In docs and examples, use documentation-only addresses:
@@ -80,13 +80,13 @@ Vela-specific applications:
 - Before every commit, check `git status` and `git diff --staged` for anything
   that looks like real data.
 
-If real data is ever committed, **stop and tell milo.** Deleting it in a new
+If real data is ever committed, **stop and tell parallax.** Deleting it in a new
 commit does not remove it from history; it needs a history rewrite and
 possibly rotating credentials.
 
 ## 5. Git guidance
 
-milo is newer to git: give the exact commands and a one-line explanation of
+parallax is newer to git: give the exact commands and a one-line explanation of
 each. The cheat sheet and per-repo identity setup are in
 [lab-rules.md section 7](https://github.com/parallax-labs-hq/.github/blob/main/lab-rules.md#7-git-and-commits).
 
