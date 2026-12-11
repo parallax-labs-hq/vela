@@ -35,6 +35,20 @@
     return 0;
   }
   var vi = viewFromHash(), view = VIEWS[vi];
+
+  // Mode and source shown in the top bar. Live data comes from vela-store; files use simulated data.
+  var live = feed.name === "live";
+  document.body.classList.toggle("mode-live", feed.mode === "LIVE");
+  document.body.classList.toggle("mode-test", feed.mode !== "LIVE");
+  var banner = document.querySelector(".mode-banner");
+  if (feed.mode === "LIVE") banner.innerHTML = '<span class="live-dot" aria-hidden="true"></span>LIVE';
+  document.getElementById("where").textContent = live
+    ? (feed.role === "server" ? Vela.label(feed.station) + " · CLASS WALL" : Vela.label(feed.station) + " · STATION")
+    : "DEMO · SIMULATED DATA";
+  document.querySelector(".footnote").textContent = live
+    ? (feed.mode === "LIVE" ? "LIVE: the lab network Parallax Labs controls, with admin sign-off. Never a school or district network." : "TEST: synthetic scenario traffic through the real Detego pipeline. No real network data.")
+      + " · Parallax Labs · an independent project"
+    : document.querySelector(".footnote").textContent;
   window.addEventListener("hashchange", function () { if (viewFromHash() !== vi || location.hash.replace("#", "") !== view.slug) location.reload(); });
   window.addEventListener("storage", function (e) { if (e.key === CUSTOM_KEY) location.reload(); });
   document.title = "Vela · " + view.name + " · TEST · SANDBOX";
@@ -149,7 +163,8 @@
     namesDlg.querySelector(".nm-body").innerHTML =
       '<section><h3>Fixed names</h3><p class="dim">Set by Parallax Labs. These are the same in every lab.</p>' +
       '<div class="nm-row fixed"><span class="nm-def">Product</span><span>🔒 Vela</span></div>' +
-      LAYERS.map(function (l) { return '<div class="nm-row fixed"><span class="nm-def">' + l[0] + "</span><span>🔒 " + l[1] + ' <em class="dim">(name pending)</em></span></div>'; }).join("") + "</section>" +
+      '<div class="nm-row fixed"><span class="nm-def">Modes</span><span>🔒 TEST · LIVE · ANIMUS <em class="dim">(Animus: planned)</em></span></div>' +
+      LAYERS.map(function (l) { return '<div class="nm-row fixed"><span class="nm-def">' + l[0] + "</span><span>🔒 " + l[1] + ' <em class="dim">(' + l[2] + ')</em></span></div>'; }).join("") + "</section>" +
       '<section><h3>Views</h3>' + BUILT_IN.map(function (v) { return row("view", v.slug, v.defaultName); }).join("") + '<p class="dim">Your own views: double-click their tab to rename.</p></section>' +
       '<section><h3>Modules</h3>' + MODULES.map(function (id) { return row("module", id, Vela.modules[id].defaultTitle); }).join("") + "</section>" +
       '<section><h3>Devices</h3>' + devs.map(function (d) { return row("device", d.id, d.id.toUpperCase()); }).join("") + "</section>";
@@ -166,6 +181,10 @@
   });
 
   var story = document.getElementById("story");
+  if (live) story.innerHTML = feed.mode === "LIVE"
+    ? '<strong>Watching</strong><span class="text">the lab network. Alerts appear as the sensors see them.</span>'
+    : '<span class="text">Waiting for the TEST scenario (vela-replay)…</span>';
+  feed.on("connection", function (c) { document.body.classList.toggle("disconnected", !c.ok); });
   feed.on("story", function (st) {
     story.innerHTML = '<span class="step">STEP ' + st.step + "/" + st.steps + "</span><strong></strong><span class=\"text\"></span>";
     story.querySelector("strong").textContent = st.label;

@@ -10,7 +10,7 @@
   <header class="topbar">
     <div class="brand">
       <span class="wordmark">VELA</span>
-      <span class="where" id="where">ATHENA · CLASS WALL</span>
+      <span class="where" id="where">ARX · CLASS WALL</span>
     </div>
     <nav class="views" id="view-tabs" aria-label="Views"></nav>
     <div class="story" id="story" role="status" aria-live="polite"><span class="text">Starting the practice scenario…</span></div>
@@ -52,7 +52,10 @@
 
   <!-- Classic scripts (no modules) so the page also opens by double-clicking index.html, offline. -->
   <script src="names.js"></script>
+  <!-- Served by vela-store, this sets window.VELA_CONFIG and the live feed takes over. Opened as a file, it is missing and the demo uses simulated data. -->
+  <script src="api/config.js" onerror="void 0"></script>
   <script src="feeds/simulated-feed.js"></script>
+  <script src="feeds/live-feed.js"></script>
   <script src="modules/world-dots.js"></script>
   <script src="modules/threat-map.js"></script>
   <script src="modules/scenario-steps.js"></script>

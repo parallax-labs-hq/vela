@@ -389,3 +389,10 @@ body.touring .rail { display: none; }
 .nm-foot button { font: 600 14px var(--font-body); color: var(--ink); background: transparent; border: 1px solid var(--panel-edge); border-radius: 6px; padding: 8px 14px; cursor: pointer; }
 .nm-foot .primary { color: #120d1f; border: 0; background: linear-gradient(90deg, var(--vela-purple), var(--vela-magenta)); }
 .tour .card p.latin { font-style: italic; color: var(--vela-purple); margin-bottom: 6px; }
+
+/* LIVE indicator: pulsing dot (stops pulsing with reduced motion, stays visible) */
+.mode-live .mode-banner { background: transparent; color: var(--vela-cyan); border: 1px solid var(--vela-cyan); }
+.live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--vela-cyan); margin-right: 6px; animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.25; } }
+body.disconnected .mode-banner::after { content: " · OFFLINE"; }
+.tm-note { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 360px; text-align: center; font-size: 13px; color: var(--ink-dim); background: rgba(15,16,32,0.85); border: 1px solid var(--panel-edge); border-radius: 6px; padding: 10px 14px; }

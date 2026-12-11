@@ -40,6 +40,12 @@
 
       function frame() {
         requestAnimationFrame(frame);
+      if (feed.name === "live") {
+        var note = document.createElement("div");
+        note.className = "tm-note";
+        note.textContent = "No internet threat feed here: Vela only watches the lab network. This map runs in the simulated demo.";
+        body.querySelector(".fig").appendChild(note);
+      }
         if (!canvas.isConnected) return;
         var w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
         if (!geo || geo.w !== w || geo.h !== h) layout();

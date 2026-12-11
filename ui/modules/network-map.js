@@ -23,11 +23,12 @@
       var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Class network map" }, body);
       var links = el("g", {}, svg), nodes = el("g", {}, svg);
 
-      var pos = { castor: [450, 40], pollux: [450, 140], athena: [190, 140], aeolus: [710, 140] };
-      topo.stations.forEach(function (s, i) { pos[s.id] = [80 + i * 152, 272]; });
+      var pos = { castor: [450, 40], pollux: [450, 140], arx: [190, 140], specula: [710, 140] };
+      var n = topo.stations.length, gap = Math.min(152, 840 / Math.max(1, n));
+      topo.stations.forEach(function (s, i) { pos[s.id] = [W / 2 - (n - 1) * gap / 2 + i * gap, 272]; });
 
       function link(a, b) { el("line", { class: "link", x1: pos[a][0], y1: pos[a][1], x2: pos[b][0], y2: pos[b][1] }, links); }
-      link("castor", "pollux"); link("pollux", "athena"); link("pollux", "aeolus");
+      link("castor", "pollux"); link("pollux", "arx"); link("pollux", "specula");
       topo.stations.forEach(function (s) { link("pollux", s.id); });
 
       var refs = {};
@@ -71,7 +72,7 @@
         clearTimeout(r.timer);
         r.timer = setTimeout(function () { r.worst = 0; r.open = 0; r.g.setAttribute("class", "node"); r.badge.textContent = ""; }, 12000);
       });
-      head.querySelector(".count").textContent = topo.stations.length + " stations";
+      head.querySelector(".count").textContent = topo.stations.length + (topo.stations.length === 1 ? " station" : " stations");
     }
   };
 })();

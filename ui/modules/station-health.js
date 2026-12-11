@@ -1,4 +1,4 @@
-/* Module: station health. CPU, RAM and temperature for each argus station (8 GB Pi 5). */
+/* Module: station health. CPU, RAM and temperature for each vigil station (8 GB Pi 5). */
 (function () {
   "use strict";
   var Vela = window.Vela;
@@ -16,7 +16,7 @@
           return "<tr><td>" + Vela.label(h.station) + "</td>" +
             '<td><span class="meter' + (h.cpu >= 85 ? " warn" : "") + '"><span style="width:' + h.cpu + '%"></span></span>' + h.cpu + "%</td>" +
             "<td>" + h.ram_gb + " / " + h.ram_total_gb + " GB</td>" +
-            "<td>" + h.temp_c + " °C</td>" +
+            "<td>" + (h.temp_c == null ? "n/a" : h.temp_c + " °C") + "</td>" +
             '<td class="state ' + (warm ? "warm" : "ok") + '">' + (warm ? "WARM" : "OK") + "</td></tr>";
         }).join("");
         head.querySelector(".count").textContent = list.filter(function (h) { return h.online; }).length + " online";

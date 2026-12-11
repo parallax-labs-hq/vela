@@ -1,14 +1,21 @@
-# Vela UI (Revelo) — TEST-mode demo
+# Vela UI (Revelo)
 
-The Revelo layer: Vela's screens. This first version runs entirely on
-**simulated data** (`feeds/simulated-feed.js`), so it works before any
-Raspberry Pi is plugged in. No LIVE data, only documentation addresses
-(RFC 5737) and fictional companies (`snapgram.example`, `worstbuy.example`).
+The Revelo layer: Vela's screens. Two ways to run it:
+
+- **Demo:** double-click `index.html`. It runs on **simulated data**
+  (`feeds/simulated-feed.js`), so it works before any Raspberry Pi is plugged in.
+- **Connected:** `vela-store` serves this folder at `http://<station or arx>:8040`.
+  The page then loads `api/config.js`, and `feeds/live-feed.js` swaps the
+  simulated feed for real events (Server-Sent Events from `api/stream`). The
+  top bar shows `VIGIL-01 · STATION` or `ARX · CLASS WALL` and the TEST or LIVE
+  banner of the events it receives.
+
+The demo has no LIVE data, only documentation addresses (RFC 5737) and fictional companies (`snapgram.example`, `worstbuy.example`).
 
 ## Open it
 
 Double-click `index.html`. No install, no server, works offline.
-Or serve the folder from athena with any static web server.
+Connected mode: see [docs/runbooks/phase-1-bring-up.md](../docs/runbooks/phase-1-bring-up.md).
 
 ## What's in it
 
@@ -26,7 +33,7 @@ Or serve the folder from athena with any static web server.
 - Second monitor: open another window and pick a view. Windows share one feed
   and mirror layout changes.
 - "✎ Rename things": every view, module and device name is a default a lab can
-  rename. Only Vela and the three layer names are fixed.
+  rename. Only Vela, the three layer names and the mode names are fixed.
 
 ## Files
 
@@ -41,8 +48,7 @@ Or serve the folder from athena with any static web server.
 | `modules/*.js` | One file per module |
 | `modules/world-dots.js` | World land dot grid from Natural Earth (public domain) |
 
-A later `feeds/live-feed.js` will read real events from Detego with the same
-shapes, so modules don't change.
+| `feeds/live-feed.js` | Real events from vela-store, same shapes, so modules don't change |
 
-**Pi cost:** none on the station today (it's a static page in the browser).
-Serving it from a station later is a few MB of static files.
+**Pi cost:** a few MB of static files served by vela-store; the work happens
+in the viewer's browser.
