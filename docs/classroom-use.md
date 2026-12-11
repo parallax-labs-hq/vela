@@ -29,6 +29,16 @@ minimum it covers:
 - I understand activity in Vela is logged and reviewed by my teacher.
 - I will report anything that seems to escape the sandbox, right away.
 
+## Animus: personal machine mode (planned)
+
+Animus, a planned mode, watches one computer instead of a network (SPEC section 3).
+
+- Monitor only machines you own or are authorized to monitor.
+- A student's own machine needs that student's written consent (and a
+  parent's where school policy requires it), and the student can turn it off.
+- It never captures the network the machine is on.
+- Host data stays on the machine or the lab server, never in a repo.
+
 ## What Vela enforces technically
 
 The sandbox has no route to the lab AP, the uplink or the school network. This

@@ -50,8 +50,17 @@ the unexpected. "Parallax", seeing from two vantage points, names the lab.
 
 ## Status
 
-🚧 **Phase 0A: repo foundations.** No runnable code yet. See [SPEC.md](SPEC.md)
-for the vision, hard rules and roadmap.
+🚧 **Phase 1: foundation.** Runs today in **TEST mode** on synthetic traffic:
+
+- **Demo, no install:** double-click [`ui/index.html`](ui/index.html)
+  (simulated data).
+- **On a Raspberry Pi 5 and a class server:** follow
+  [docs/runbooks/phase-1-bring-up.md](docs/runbooks/phase-1-bring-up.md)
+  (works offline from a USB bundle).
+
+LIVE mode is for **authorized educational networks only**, monitored with
+permission (see [docs/classroom-use.md](docs/classroom-use.md)). See
+[SPEC.md](SPEC.md) for the vision, hard rules and roadmap.
 
 ## Documents
 
@@ -60,6 +69,9 @@ for the vision, hard rules and roadmap.
 - [docs/brand.md](docs/brand.md): palette, team colors, severity scale, mode treatments
 - [docs/classroom-use.md](docs/classroom-use.md): authorization and acceptable use
 - [docs/decisions/](docs/decisions/): architecture decision records
+- [docs/event-schema.md](docs/event-schema.md): event fields (ECS + `vela.*`)
+- [docs/runbooks/](docs/runbooks/): step-by-step setup guides
+- [docs/names-to-confirm.md](docs/names-to-confirm.md): names awaiting approval
 
 ## License
 

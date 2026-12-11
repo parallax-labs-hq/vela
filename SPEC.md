@@ -56,6 +56,30 @@ mode.**
 | Look | `TEST · SANDBOX` banner + dashed rule under the top bar | `LIVE` + pulsing dot + solid rule |
 | Config | `VELA_MODE=TEST` | `VELA_MODE=LIVE` |
 
+### Planned third mode: ANIMUS (personal machine)
+
+Approved by parallax on 2026-12-11 for after Phase 1. **Animus** is Latin for
+"mind, spirit, inner self": Vela looking inward at one machine instead of
+out at a network. Like TEST and LIVE, the mode name is fixed.
+
+| | ANIMUS (personal machine) |
+|---|---|
+| Purpose | Diagnose and monitor **one computer**: a teacher's laptop, a home PC, a student's own machine. No lab gear needed |
+| Event sources | Host telemetry only: osquery (Windows, macOS, Linux), Wazuh agent, Sysmon on Windows. Processes, logins, services, startup items, disk, CPU, temperature |
+| Detego | A host sensor next to (or instead of) the network sensor |
+| Revelo | A "this machine" view: health, recent changes, alerts for that one computer |
+| Instruo | Host actions an admin or owner switches on (scan now, list startup items, export a report) |
+| RED team | **Never** |
+| Network capture | **None.** It watches the machine itself, not the network the machine sits on (that network may be a school or home network, so hard rule 1 still applies) |
+| Look | Its own banner, distinct from TEST and LIVE (to design) |
+| Config | `VELA_MODE=ANIMUS` (proposed) |
+
+Rule (parallax, 2026-12-11): **monitor only machines you own or are
+authorized to monitor; a student's machine needs that student's consent**
+(and a parent's where school policy requires it). Host data follows hard rule
+3: it never enters a repo. Pi cost: none on the stations; it runs on the
+machine being watched (osquery is roughly 50–150 MB RAM).
+
 ## 4. Roles
 
 Roles are **permissions within one app**, not separate apps.
@@ -98,7 +122,7 @@ Vela has three layers. These names, and "Vela", are **fixed**:
 | Layer | Name | Latin | What it is |
 |---|---|---|---|
 | Presentation | **Revelo** | "I unveil" | The screens: views made of dockable modules, one view per monitor (`ui/`) |
-| Monitoring | **Detego** | "I uncover" (root of *detect*) | Sensors, shipper and event store on each station; athena aggregates |
+| Monitoring | **Detego** | "I uncover" (root of *detect*) | Sensors, shipper and event store on each station; arx aggregates |
 | Toolkit | **Instruo** | "I equip" (root of *instrument*) | Tools an admin switches on or off (targets, RED tools, lookups, scoreboard) |
 
 **Every other name is a default a lab can rename** in the UI: views, modules
@@ -123,25 +147,30 @@ Equipment list for rebuilding the lab: [docs/reference-lab.md](docs/reference-la
   recommended 8 cores/32 GB/1 TB NVMe + HDD, two NICs.
 - **MikroTik** is the class network backbone (lab segment, VLANs, firewall,
   uplink, mirror port), provisioned by RouterOS scripts in the repo.
-- **Device names (the Argo scheme, approved 2026-12-11).** Vela is the sail
-  of the ship Argo, so the lab is its crew. Hostnames lowercase, display
-  names uppercase:
+- **Default device names (approved 2026-12-11; defaults a lab can rename).**
+  Hostnames lowercase, display names uppercase:
   - Router + switch (twins): `castor` + `pollux`
-  - Class server: `athena`
-  - Wi-Fi AP: `aeolus`
-  - Stations: `argus-01`, `argus-02`, ... (the hundred-eyed watchman; each
-    station is one of his eyes)
+  - Class server: `arx` (Latin *arx*, the citadel; replaced `athena` on
+    2026-12-11)
+  - Wi-Fi AP: `specula` (Latin *specula*, the watchtower; replaced `aeolus`
+    on 2026-12-11)
+  - Stations: `vigil-01`, `vigil-02`, ... (Latin *vigil*, the night watch;
+    replaced `argus-NN` on 2026-12-11)
 - Benchmarks in ADR 0001 confirm the station budget (*open*).
 
 ### Containers (naming)
 
-Containers follow `vela-<component>`, e.g. `vela-sensor`, `vela-ui`. The full
-component list is decided in Phase 0B/1.
+Containers follow `vela-<component>`. Phase 1 built `vela-sensor`
+(Suricata), `vela-shipper` (Vector), `vela-store` (event store + Revelo web
+server, on stations and arx) and `vela-replay` (TEST traffic); proposed in
+[ADR 0002](docs/decisions/0002-detego-pipeline.md) and listed in
+[docs/names-to-confirm.md](docs/names-to-confirm.md).
 
 ## 6. Event schema principle
 
-- Based on an existing standard: **Elastic Common Schema (ECS)** is the
-  candidate (*open*, confirm in Phase 1).
+- Based on an existing standard: **Elastic Common Schema (ECS)**. Proposed
+  v0.1.0 in [docs/event-schema.md](docs/event-schema.md) (ADR 0002; parallax
+  to confirm).
 - **Versioned.** Every event carries the schema version it was written with.
 - **Every event carries its mode and source.** Proposed Vela-specific fields,
   kept in their own namespace so they never collide with ECS:
@@ -151,7 +180,7 @@ component list is decided in Phase 0B/1.
 | `vela.schema_version` | `0.1.0` | Vela event schema version |
 | `vela.mode` | `TEST` / `LIVE` | Which mode produced the event |
 | `vela.source` | `suricata`, `zeek`, `scenario`, `pcap-replay` | Which sensor/adapter produced it |
-| `vela.station` | `VEGA` | Station that produced it (name *open*) |
+| `vela.station` | `vigil-01` | Station that produced it (a renamable default) |
 | `vela.scenario_id` | `001-snapgram-port-scan` | TEST only |
 
 Standard ECS fields (`@timestamp`, `event.*`, `source.*`, `destination.*`,
@@ -187,7 +216,8 @@ Full guide: [docs/brand.md](docs/brand.md).
 | 4 | RED team: attacker containers, objectives |
 | 5 | PURPLE: joint exercises, detection-gap reports, rule tuning |
 | 6 | Classroom: multiple stations, teacher console, assignments, grading |
-| Later | Automated response, threat intel, host monitoring, Proto integration |
+| After 1 | Animus, the personal machine mode (section 3): host sensor, "this machine" view, host actions |
+| Later | Automated response, threat intel, Proto integration |
 
 ### Phase 0B in detail: hardware and topology
 
@@ -225,7 +255,12 @@ Full guide: [docs/brand.md](docs/brand.md).
 ### Later phases (outline)
 
 - **Phase 1:** one Pi in LIVE mode; Suricata → shipper → event store → minimal
-  dashboard; schema v0.1; mode banner.
+  dashboard; schema v0.1; mode banner. *Status 2026-12-11:* station stack
+  built and tested end to end in TEST mode (ADR 0002, proposed); Revelo reads
+  live events; install, offline bundle, benchmark scripts and the
+  [bring-up runbook](docs/runbooks/phase-1-bring-up.md) are ready. Next: run
+  on a real Pi, benchmarks, then LIVE on the lab network. Zeek moves to
+  Phase 2 (proposed).
 - **Phase 2:** alert queue, triage states, cases, ATT&CK mapping,
   plain-language explanations.
 - **Phase 3:** isolated sandbox network, pcap replay, scenario file format,
@@ -239,17 +274,18 @@ Full guide: [docs/brand.md](docs/brand.md).
 | # | Question | Phase |
 |---|---|---|
 | 1 | ~~Topology~~ **Answered:** hybrid (ADR 0001) | 0B |
-| 2 | Can a Pi 5 run Suricata + Zeek together at lab load? Plan in ADR 0001; run benchmarks on real hardware | 0B → 1 |
+| 2 | Can a Pi 5 run Suricata + Zeek together at lab load? Plan in ADR 0001; scripts and runbook ready ([phase-1-bring-up.md](docs/runbooks/phase-1-bring-up.md)); Zeek tests wait for Phase 2 (ADR 0002, proposed) | 0B → 1 |
 | 3 | ~~Station naming scheme~~ **Answered:** the Argo scheme (section 5) | 0B |
 | 4 | ~~Role of MikroTik gear~~ **Answered:** class network backbone (ADR 0001) | 0B |
-| 5 | Log shipper: Vector or Fluent Bit? | 1 |
-| 6 | Event store and dashboard stack | 1 |
-| 7 | Confirm ECS as the schema base; finalize `vela.*` fields | 1 |
+| 5 | Log shipper: Vector or Fluent Bit? **Proposed:** Vector (ADR 0002) | 1 |
+| 6 | Event store and dashboard stack. **Proposed:** vela-store (SQLite) + Revelo plain HTML/JS (ADR 0002) | 1 |
+| 7 | Confirm ECS as the schema base; finalize `vela.*` fields. **Proposed:** [docs/event-schema.md](docs/event-schema.md) v0.1.0 | 1 |
 | 8 | Exact severity hex values (contrast-checked) | 1 |
 | 9 | Scenario file format | 3 |
 | 10 | Student acceptable-use agreement full text | before LIVE classroom use |
 | 11 | Proto kernel integration as AI-assisted detection helpers | Later |
 | 12 | ~~Full end-state tools inventory for Vela~~ **Answered in Phase 0B:** [docs/tools-inventory.md](docs/tools-inventory.md) | 0B |
 | 13 | RouterOS provisioning/troubleshooting scripts: folder and file names (deferred by parallax) | Later |
-| 14 | ~~Class server name~~ **Answered:** `athena` (section 5) | 0B |
-| 15 | Light station event store that forwards to the server (part of Q6) | 1 |
+| 14 | ~~Class server name~~ **Answered:** `arx` (section 5) | 0B |
+| 15 | Light station event store that forwards to the server (part of Q6). **Proposed:** vela-store forwards to arx (ADR 0002) | 1 |
+| 16 | Animus (personal machine mode): host sensor choice (osquery, Wazuh agent, Sysmon) with RAM/CPU cost; consent form wording for student machines | After 1 |

@@ -55,8 +55,9 @@ Vela-specific applications:
 | Event fields (Vela-specific) | `vela.snake_case` | `vela.mode` |
 | Scenarios | `scenarios/NNN-kebab-name.yaml` | `001-snapgram-port-scan.yaml` |
 
-**Fixed vs default names.** Only "Vela" and the three layer names (**Revelo**,
-**Detego**, **Instruo**; see SPEC section 5) are fixed. Every other display
+**Fixed vs default names.** Only "Vela", the three layer names (**Revelo**,
+**Detego**, **Instruo**; see SPEC section 5) and the mode names (**TEST**,
+**LIVE**, **ANIMUS**; see SPEC section 3) are fixed. Every other display
 name (views, modules, devices, including the Argo names) is a default a lab can
 rename in the UI. Defaults are still proposed and approved before use.
 
