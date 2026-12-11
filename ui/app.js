@@ -1,0 +1,180 @@
+/* Vela UI shell: picks a view from the address (#tour, #wall, ...), builds the panels, starts the feed. */
+(function () {
+  "use strict";
+  var Vela = window.Vela, feed = Vela.feed;
+
+  // Every module, in library order. Each is mounted once and keeps collecting events even when not shown.
+  var MODULES = ["threat-map", "scenario-steps", "alert-queue", "event-rate", "network-map",
+    "station-health", "top-talkers", "attack-techniques", "event-stream", "toolkit-panel"];
+  var ICONS = { "threat-map": "◍", "scenario-steps": "▶", "alert-queue": "!", "event-rate": "▮", "network-map": "◇",
+    "station-health": "♥", "top-talkers": "≡", "attack-techniques": "⌗", "event-stream": "›", "toolkit-panel": "⚙" };
+
+  function L(id) { return { leaf: id }; }
+  function R(r, a, b) { return { split: "row", ratio: r, a: a, b: b }; }
+  function C(r, a, b) { return { split: "col", ratio: r, a: a, b: b }; }
+
+  // Built-in views are starting layouts; each remembers its own changes. People can add their own views too.
+  var BUILT_IN = [
+    { slug: "tour", name: "Tour", tour: true },
+    { slug: "wall", name: "Wall", preset: R(0.66, C(0.7, L("threat-map"), L("event-rate")), C(0.46, L("scenario-steps"), L("alert-queue"))) },
+    { slug: "network", name: "Network", preset: R(0.6, C(0.62, L("network-map"), L("event-stream")), C(0.5, L("station-health"), L("top-talkers"))) },
+    { slug: "analyst", name: "Analyst", preset: R(0.6, L("alert-queue"), C(0.5, L("attack-techniques"), L("top-talkers"))) },
+    { slug: "admin", name: "Admin", preset: R(0.62, L("toolkit-panel"), L("station-health")) }
+  ];
+  var CUSTOM_KEY = "vela.views.custom.v1";
+  function loadCustom() { try { return JSON.parse(localStorage.getItem(CUSTOM_KEY) || "[]"); } catch (e) { return []; } }
+  function saveCustom(list) { try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(list)); } catch (e) {} }
+  var custom = loadCustom();
+  BUILT_IN.forEach(function (v) { v.defaultName = v.name; v.name = Vela.names.get("view", v.slug, v.name); });
+  MODULES.forEach(function (id) { var m = Vela.modules[id]; m.defaultTitle = m.title; m.title = Vela.names.get("module", id, m.title); });
+  var VIEWS = BUILT_IN.concat(custom.map(function (c) { return { slug: c.slug, name: c.name, preset: null, custom: true }; }));
+
+  function viewFromHash() {
+    var h = location.hash.replace("#", "");
+    for (var i = 0; i < VIEWS.length; i++) if (VIEWS[i].slug === h) return i;
+    return 0;
+  }
+  var vi = viewFromHash(), view = VIEWS[vi];
+  window.addEventListener("hashchange", function () { if (viewFromHash() !== vi || location.hash.replace("#", "") !== view.slug) location.reload(); });
+  window.addEventListener("storage", function (e) { if (e.key === CUSTOM_KEY) location.reload(); });
+  document.title = "Vela · " + view.name + " · TEST · SANDBOX";
+
+  // View tabs along the top
+  var tabs = document.getElementById("view-tabs");
+  VIEWS.forEach(function (v, i) {
+    var a = document.createElement("a");
+    a.href = "#" + v.slug; a.textContent = (v.tour ? "▶ " : "") + v.name;
+    if (i === vi) a.setAttribute("aria-current", "page");
+    if (v.custom) {
+      a.className = "custom"; a.title = "Double-click to rename";
+      a.addEventListener("dblclick", function (e) {
+        e.preventDefault(); a.contentEditable = "true"; a.focus();
+        document.getSelection().selectAllChildren(a);
+      });
+      a.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); a.blur(); } });
+      a.addEventListener("blur", function () {
+        if (a.contentEditable !== "true") return;
+        a.contentEditable = "false";
+        var name = a.textContent.trim().slice(0, 24) || v.name;
+        custom.forEach(function (c) { if (c.slug === v.slug) c.name = name; });
+        saveCustom(custom); a.textContent = name; v.name = name;
+      });
+      if (i === vi) {
+        var x = document.createElement("button");
+        x.type = "button"; x.className = "tab-x"; x.textContent = "✕"; x.title = "Delete this view";
+        x.addEventListener("click", function () {
+          custom = custom.filter(function (c) { return c.slug !== v.slug; }); saveCustom(custom);
+          try { localStorage.removeItem("vela.layout.v2." + v.slug); } catch (e) {}
+          location.hash = "#wall";
+        });
+        tabs.appendChild(a); tabs.appendChild(x); return;
+      }
+    }
+    tabs.appendChild(a);
+  });
+  var addView = document.createElement("button");
+  addView.type = "button"; addView.className = "add-view"; addView.textContent = "+ New view";
+  addView.title = "Make an empty view and fill it with modules";
+  addView.addEventListener("click", function () {
+    var n = 1; while (custom.some(function (c) { return c.slug === "view-" + n; })) n++;
+    custom.push({ slug: "view-" + n, name: "My view " + n }); saveCustom(custom);
+    location.hash = "#view-" + n;
+  });
+  tabs.appendChild(addView);
+
+  // One panel per module
+  var panels = {}, rail = document.getElementById("rail"), list = rail.querySelector(".rail-list");
+  MODULES.forEach(function (id) {
+    var mod = Vela.modules[id];
+    var el = document.createElement("section");
+    el.className = "panel"; el.dataset.mod = id;
+    el.innerHTML = '<div class="panel-head" title="Drag to dock. Double-click to expand.">' +
+      '<span class="grip" aria-hidden="true">⠿</span><span class="title">' + mod.title + '</span><span class="count"></span>' +
+      '<button type="button" data-act="menu" aria-label="Dock options">▾</button>' +
+      '<button type="button" data-act="max" aria-label="Expand to fill the view">⤢</button>' +
+      '<button type="button" data-act="close" aria-label="Remove from this view">✕</button>' +
+      '<div class="menu" hidden>' +
+      '<button data-do="fill">Fill view</button><button data-do="left">Left half</button><button data-do="right">Right half</button>' +
+      '<button data-do="top">Top half</button><button data-do="bottom">Bottom half</button><button data-do="close">Remove from view</button></div>' +
+      '</div><div class="panel-caption">' + mod.caption + '</div><div class="panel-body"></div>';
+    mod.mount(el.querySelector(".panel-body"), feed, el.querySelector(".panel-head"), {});
+    panels[id] = { el: el, title: mod.title };
+
+    var b = document.createElement("button");
+    b.type = "button"; b.dataset.mod = id;
+    b.innerHTML = '<span class="ico" aria-hidden="true">' + ICONS[id] + "</span><span>" + mod.title + "</span>";
+    list.appendChild(b);
+  });
+
+  var ws = document.getElementById("workspace");
+  if (view.tour) {
+    document.body.classList.add("touring");
+    Vela.tour(ws, feed);
+  } else {
+    var dock = Vela.Dock({ workspace: ws, rail: rail, panels: panels, preset: view.preset || null,
+      storageKey: "vela.layout.v2." + view.slug });
+
+    // Module library: add or remove modules on this view
+    var lib = document.getElementById("library"), libGrid = lib.querySelector(".lib-grid");
+    function renderLib() {
+      libGrid.innerHTML = MODULES.map(function (id) {
+        var on = dock.isOpen(id), m = Vela.modules[id];
+        return '<div class="lib-card' + (on ? " on" : "") + '"><div class="lib-title"><span class="ico">' + ICONS[id] + "</span>" + m.title + "</div>" +
+          '<p>' + m.caption + '</p><button type="button" data-id="' + id + '">' + (on ? "✓ In this view · Remove" : "+ Add to view") + "</button></div>";
+      }).join("");
+    }
+    libGrid.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-id]"); if (!b) return;
+      if (dock.isOpen(b.dataset.id)) dock.close(b.dataset.id); else dock.open(b.dataset.id);
+      renderLib();
+    });
+    function openLib() { renderLib(); lib.hidden = false; }
+    rail.querySelector("[data-act=library]").addEventListener("click", openLib);
+    lib.querySelector("[data-act=done]").addEventListener("click", function () { lib.hidden = true; });
+    lib.addEventListener("click", function (e) { if (e.target === lib) lib.hidden = true; });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") lib.hidden = true; });
+    ws.addEventListener("click", function (e) { if (e.target.closest("[data-act=open-library]")) openLib(); });
+  }
+
+  // Names dialog: rename views, modules and devices. Vela and the three layers stay fixed.
+  var LAYERS = [["Layer 1", "Revelo", "screens"], ["Layer 2", "Detego", "monitoring"], ["Layer 3", "Instruo", "toolkit"]];
+  var namesDlg = document.getElementById("names");
+  function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function row(kind, id, def) {
+    var cur = Vela.names.get(kind, id, "");
+    return '<label class="nm-row"><span class="nm-def">' + esc(def) + '</span><input type="text" maxlength="28" data-kind="' + kind + '" data-id="' + id + '" placeholder="' + esc(def) + '" value="' + esc(cur) + '"></label>';
+  }
+  function openNames() {
+    var devs = feed.topology.devices.concat(feed.topology.stations);
+    namesDlg.querySelector(".nm-body").innerHTML =
+      '<section><h3>Fixed names</h3><p class="dim">Set by Parallax Labs. These are the same in every lab.</p>' +
+      '<div class="nm-row fixed"><span class="nm-def">Product</span><span>🔒 Vela</span></div>' +
+      LAYERS.map(function (l) { return '<div class="nm-row fixed"><span class="nm-def">' + l[0] + "</span><span>🔒 " + l[1] + ' <em class="dim">(name pending)</em></span></div>'; }).join("") + "</section>" +
+      '<section><h3>Views</h3>' + BUILT_IN.map(function (v) { return row("view", v.slug, v.defaultName); }).join("") + '<p class="dim">Your own views: double-click their tab to rename.</p></section>' +
+      '<section><h3>Modules</h3>' + MODULES.map(function (id) { return row("module", id, Vela.modules[id].defaultTitle); }).join("") + "</section>" +
+      '<section><h3>Devices</h3>' + devs.map(function (d) { return row("device", d.id, d.id.toUpperCase()); }).join("") + "</section>";
+    namesDlg.hidden = false;
+  }
+  rail.querySelector("[data-act=names]").addEventListener("click", openNames);
+  namesDlg.querySelector("[data-act=cancel]").addEventListener("click", function () { namesDlg.hidden = true; });
+  namesDlg.querySelector("[data-act=save]").addEventListener("click", function () {
+    namesDlg.querySelectorAll("input[data-kind]").forEach(function (inp) { Vela.names.set(inp.dataset.kind, inp.dataset.id, inp.value); });
+    Vela.names.save(); location.reload();
+  });
+  namesDlg.querySelector("[data-act=defaults]").addEventListener("click", function () {
+    namesDlg.querySelectorAll("input[data-kind]").forEach(function (inp) { inp.value = ""; });
+  });
+
+  var story = document.getElementById("story");
+  feed.on("story", function (st) {
+    story.innerHTML = '<span class="step">STEP ' + st.step + "/" + st.steps + "</span><strong></strong><span class=\"text\"></span>";
+    story.querySelector("strong").textContent = st.label;
+    story.querySelector(".text").textContent = st.text;
+    story.classList.toggle("attack", !!st.station);
+  });
+
+  var clock = document.getElementById("clock");
+  setInterval(function () { var t = new Date(); clock.textContent = [t.getHours(), t.getMinutes(), t.getSeconds()].map(feed.pad).join(":"); }, 1000);
+
+  feed.start();
+})();

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vela · TEST · SANDBOX</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="mode-test">
+  <header class="topbar">
+    <div class="brand">
+      <span class="wordmark">VELA</span>
+      <span class="where" id="where">ATHENA · CLASS WALL</span>
+    </div>
+    <nav class="views" id="view-tabs" aria-label="Views"></nav>
+    <div class="story" id="story" role="status" aria-live="polite"><span class="text">Starting the practice scenario…</span></div>
+    <div class="status">
+      <span class="mode-banner" role="status">TEST · SANDBOX</span>
+      <span class="clock" id="clock">--:--:--</span>
+    </div>
+  </header>
+
+  <main class="frame" id="frame">
+    <nav class="rail" id="rail" aria-label="Modules">
+      <button type="button" class="lib-btn" data-act="library">+ Add module</button>
+      <div class="rail-head">MODULES</div>
+      <div class="rail-list"></div>
+      <div class="rail-foot"><button type="button" data-act="names">✎ Rename things</button><button type="button" data-act="lock" aria-pressed="false">▣ Lock layout</button><button type="button" data-act="reset">↺ Reset layout</button></div>
+    </nav>
+    <div class="workspace" id="workspace"></div>
+  </main>
+
+  <div class="library" id="library" hidden>
+    <div class="lib-box" role="dialog" aria-label="Module library">
+      <div class="lib-head"><h2>Module library</h2><span class="dim">Add modules to this view or remove them. Changes save automatically.</span><button type="button" data-act="done">Done</button></div>
+      <div class="lib-grid"></div>
+    </div>
+  </div>
+
+  <footer class="footnote">
+    Simulated data only. No LIVE data. Addresses are documentation ranges (RFC 5737).
+    · Parallax Labs · an independent project
+  </footer>
+
+  <div class="library" id="names" hidden>
+    <div class="lib-box nm-box" role="dialog" aria-label="Rename things">
+      <div class="lib-head"><h2>Rename things</h2><span class="dim">Every name below is a default. Type a new one, or leave it blank to keep the default.</span></div>
+      <div class="nm-body"></div>
+      <div class="nm-foot"><button type="button" data-act="defaults">Back to defaults</button><span></span><button type="button" data-act="cancel">Cancel</button><button type="button" class="primary" data-act="save">Save names</button></div>
+    </div>
+  </div>
+
+  <!-- Classic scripts (no modules) so the page also opens by double-clicking index.html, offline. -->
+  <script src="names.js"></script>
+  <script src="feeds/simulated-feed.js"></script>
+  <script src="modules/world-dots.js"></script>
+  <script src="modules/threat-map.js"></script>
+  <script src="modules/scenario-steps.js"></script>
+  <script src="modules/top-talkers.js"></script>
+  <script src="modules/attack-techniques.js"></script>
+  <script src="modules/event-stream.js"></script>
+  <script src="modules/network-map.js"></script>
+  <script src="modules/event-rate.js"></script>
+  <script src="modules/station-health.js"></script>
+  <script src="modules/alert-queue.js"></script>
+  <script src="modules/toolkit-panel.js"></script>
+  <script src="dock.js"></script>
+  <script src="tour.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
