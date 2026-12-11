@@ -109,7 +109,14 @@ Equipment list for rebuilding the lab: [docs/reference-lab.md](docs/reference-la
   recommended 8 cores/32 GB/1 TB NVMe + HDD, two NICs.
 - **MikroTik** is the class network backbone (lab segment, VLANs, firewall,
   uplink, mirror port), provisioned by RouterOS scripts in the repo.
-- Station names: *open* (bright stars or stars of the Vela constellation).
+- **Device names (the Argo scheme, approved 2026-12-11).** Vela is the sail
+  of the ship Argo, so the lab is its crew. Hostnames lowercase, display
+  names uppercase:
+  - Router + switch (twins): `castor` + `pollux`
+  - Class server: `athena`
+  - Wi-Fi AP: `aeolus`
+  - Stations: `argus-01`, `argus-02`, ... (the hundred-eyed watchman; each
+    station is one of his eyes)
 - Benchmarks in ADR 0001 confirm the station budget (*open*).
 
 ### Containers (naming)
@@ -219,7 +226,7 @@ Full guide: [docs/brand.md](docs/brand.md).
 |---|---|---|
 | 1 | ~~Topology~~ **Answered:** hybrid (ADR 0001) | 0B |
 | 2 | Can a Pi 5 run Suricata + Zeek together at lab load? Plan in ADR 0001; run benchmarks on real hardware | 0B → 1 |
-| 3 | Station naming scheme (bright stars?) | 0B |
+| 3 | ~~Station naming scheme~~ **Answered:** the Argo scheme (section 5) | 0B |
 | 4 | ~~Role of MikroTik gear~~ **Answered:** class network backbone (ADR 0001) | 0B |
 | 5 | Log shipper: Vector or Fluent Bit? | 1 |
 | 6 | Event store and dashboard stack | 1 |
@@ -230,5 +237,5 @@ Full guide: [docs/brand.md](docs/brand.md).
 | 11 | Proto kernel integration as AI-assisted detection helpers | Later |
 | 12 | ~~Full end-state tools inventory for Vela~~ **Answered in Phase 0B:** [docs/tools-inventory.md](docs/tools-inventory.md) | 0B |
 | 13 | RouterOS provisioning/troubleshooting scripts: folder and file names (deferred by parallax) | Later |
-| 14 | Class server name | 1 |
+| 14 | ~~Class server name~~ **Answered:** `athena` (section 5) | 0B |
 | 15 | Light station event store that forwards to the server (part of Q6) | 1 |

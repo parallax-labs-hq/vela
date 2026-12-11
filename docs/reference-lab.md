@@ -50,11 +50,11 @@ The budget switch runs SwOS, which is simpler than RouterOS and has 8 ports
 
 | Ports | Connects |
 |---|---|
-| 1–12 | Stations (eth0) |
-| 13 | Class server, lab NIC |
+| 1–12 | Stations `argus-01` to `argus-12` (eth0) |
+| 13 | Class server `athena`, lab NIC |
 | 14 | Class server, second NIC (mirror target, later) |
 | 23 | Teacher device (management VLAN) |
-| 24 | Router |
+| 24 | Router `castor` (this switch is `pollux`) |
 
 VLAN numbers, names and addressing are decided in Phase 1 and shipped as
 scripts; examples in docs use documentation addresses only.
