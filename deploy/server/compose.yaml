@@ -1,0 +1,21 @@
+# Class server (arx): the class-wide store and wall. Stations forward here.
+#   docker compose --env-file /etc/vela/vela.env -f deploy/server/compose.yaml up -d
+# Open http://arx:8040 on the class wall display.
+name: vela-server
+
+services:
+  vela-store:
+    build: { context: ../.., dockerfile: detego/store/Dockerfile }
+    image: vela-store:0.1
+    restart: unless-stopped
+    ports: ["${VELA_STORE_PORT:-8040}:8040"]
+    environment:
+      VELA_ROLE: server
+      VELA_MODE: ${VELA_MODE:-TEST}
+      VELA_STATION: ${VELA_STATION:-arx}
+      VELA_STATIONS: ${VELA_STATIONS:-vigil-01}
+      VELA_RETENTION_HOURS: ${VELA_RETENTION_HOURS:-168}
+      VELA_DEVICES_JSON: ${VELA_DEVICES_JSON:-}
+    volumes:
+      - /var/lib/vela/store:/var/lib/vela
+    mem_limit: 1g

@@ -1,0 +1,88 @@
+# Station stack (vigil-NN): Detego + Revelo on one Raspberry Pi 5.
+#   docker compose --env-file /etc/vela/vela.env -f deploy/station/compose.yaml --profile test up -d   (TEST)
+#   docker compose --env-file /etc/vela/vela.env -f deploy/station/compose.yaml up -d                  (LIVE)
+# Every service uses the host network so the UI is reachable at http://<station>:8040
+# and the sensor can see the capture interface. Nothing here routes or bridges traffic.
+name: vela
+
+x-env: &vela-env
+  VELA_MODE: ${VELA_MODE:-TEST}
+  VELA_STATION: ${VELA_STATION:-vigil-01}
+  VELA_STORE_URL: http://127.0.0.1:${VELA_STORE_PORT:-8040}/api/ingest
+
+services:
+  vela-store:
+    build: { context: ../.., dockerfile: detego/store/Dockerfile }
+    image: vela-store:0.1
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      <<: *vela-env
+      VELA_ROLE: station
+      VELA_STORE_PORT: ${VELA_STORE_PORT:-8040}
+      VELA_FORWARD_URL: ${VELA_FORWARD_URL:-}
+      VELA_RETENTION_HOURS: ${VELA_RETENTION_HOURS:-72}
+      VELA_DEVICES_JSON: ${VELA_DEVICES_JSON:-}
+      VELA_THERMAL_PATH: /host/thermal/thermal_zone0/temp
+    volumes:
+      - /var/lib/vela/store:/var/lib/vela
+      - /sys/class/thermal:/host/thermal:ro
+    mem_limit: 256m
+
+  vela-sensor:
+    image: ${VELA_SURICATA_IMAGE:-jasonish/suricata:8.0}
+    restart: unless-stopped
+    network_mode: host
+    cap_add: [NET_ADMIN, NET_RAW, SYS_NICE]
+    entrypoint: ["/opt/vela/vela-sensor.sh"]
+    environment:
+      <<: *vela-env
+      VELA_TEST_SOURCE: ${VELA_TEST_SOURCE:-files}
+      VELA_CAPTURE_IFACE: ${VELA_CAPTURE_IFACE:-}
+      VELA_UPLINK_IFACE: ${VELA_UPLINK_IFACE:-}
+      VELA_LIVE_ACK: ${VELA_LIVE_ACK:-}
+      VELA_LAB_GATEWAY: ${VELA_LAB_GATEWAY:-no}
+      VELA_HOME_NET: ${VELA_HOME_NET:-}
+      VELA_RULES_ONLINE: ${VELA_RULES_ONLINE:-yes}
+      VELA_PCAP_INBOX: /var/lib/vela/pcap-inbox
+    volumes:
+      - ../../detego/sensor/vela-sensor.sh:/opt/vela/vela-sensor.sh:ro
+      - ../../detego/sensor/rules:/opt/vela/rules:ro
+      - /var/lib/vela/pcap-inbox:/var/lib/vela/pcap-inbox
+      - /var/lib/vela/suricata:/var/lib/suricata
+      - /var/log/vela/suricata:/var/log/suricata
+      - ${VELA_BUNDLE_DIR:-/opt/vela-bundle}:/opt/vela-bundle:ro
+    mem_limit: 2g
+
+  vela-shipper:
+    image: ${VELA_VECTOR_IMAGE:-timberio/vector:0.54.0-debian}
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      <<: *vela-env
+    volumes:
+      - ../../detego/shipper/vector.yaml:/etc/vector/vector.yaml:ro
+      - /var/log/vela/suricata:/var/log/suricata:ro
+      - /var/lib/vela/vector:/var/lib/vector
+    command: ["--config", "/etc/vector/vector.yaml"]
+    mem_limit: 256m
+
+  # TEST only: synthetic scenario traffic. Start with --profile test.
+  vela-replay:
+    profiles: [test]
+    build: { context: ../../detego/replay }
+    image: vela-replay:0.1
+    restart: unless-stopped
+    network_mode: host
+    cap_add: [NET_RAW]
+    environment:
+      <<: *vela-env
+      VELA_TEST_SOURCE: ${VELA_TEST_SOURCE:-files}
+      VELA_PCAP_INBOX: /var/lib/vela/pcap-inbox
+      VELA_STEP_SECONDS: ${VELA_STEP_SECONDS:-40}
+      VELA_REPLAY_MBPS: ${VELA_REPLAY_MBPS:-5}
+      VELA_BENCH_LOAD_MB: ${VELA_BENCH_LOAD_MB:-0}
+      VELA_BENCH_MBPS: ${VELA_BENCH_MBPS:-50}
+    volumes:
+      - /var/lib/vela/pcap-inbox:/var/lib/vela/pcap-inbox
+    mem_limit: 256m
