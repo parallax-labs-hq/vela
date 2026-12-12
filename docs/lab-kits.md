@@ -34,7 +34,7 @@ dedicated lab? See the [Admin Guide: Vela on an existing network](existing-netwo
 
 | Kit (proposed name) | Plain label | Stations | Server | Network gear | Teaches | Builds on |
 |---|---|---|---|---|---|---|
-| **Statio** | Solo station | 1 | none | none (Pi is its own AP) | SOC basics, one sensor | Starter tier |
+| **Statio** | Solo station | 1 + one endpoint | none | none (direct cable) or one small router | SOC basics, one sensor | Starter tier |
 | **Turma** | Team bench | 2–4 | optional | 1 small switch | Shared alerts, comparing stations | Statio |
 | **Castra** | Classroom | 6–12 | arx | castor + pollux (+ specula) | Full SOC, central aggregation | Reference / budget tiers |
 | **Domus** | Home network | 1–2 | optional | 1 consumer Wi-Fi router, flat | What a home/SOHO network looks like, IoT noise | Statio |
@@ -50,12 +50,15 @@ defaults. Addresses, when kits ship, use documentation ranges only.
 
 ### Statio: solo station
 
+Full build guide: [Admin Guide: Statio](lab-kits/statio.md).
+
 ```
-internet (phone hotspot or uplink) -- USB Wi-Fi -- [vigil-01] -- built-in AP -- 1-6 client devices
-                                                    sandbox (inside the Pi)
+phone hotspot (install only) ~~ Wi-Fi ~~ [vigil-01] ==== cable or small router ==== [one endpoint]
+                                          sandbox (inside the Pi)
 ```
 
-One Pi does everything: its own lab Wi-Fi, sensor, store and Revelo. Good for
+One Pi does everything: sensor, store and Revelo, watching one endpoint on
+a wired lab link (the Pi's own access point comes later). Good for
 a proof of concept, a single analyst team, a competition table. Cost: one station (~$300).
 
 ### Turma: team bench

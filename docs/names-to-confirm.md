@@ -115,3 +115,11 @@ on the listed targets only (hard rule 2, SPEC Q22). Latin "of the willing",
 from *volenti non fit iniuria* ("no injury is done to one who consents").
 Said voh-LEN-tee. Licentia, Mandatum, Pactum and Probatio were the other
 options.
+
+## Proposed 2026-12-12: kit guides
+
+| Name | What it is |
+|---|---|
+| `docs/lab-kits/` | One Admin Guide per kit |
+| `docs/lab-kits/statio.md` | Admin Guide for the Statio kit |
+| `vela-lab` | NetworkManager connection name for the station's wired lab link (Statio layout A) |
