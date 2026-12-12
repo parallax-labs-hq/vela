@@ -23,8 +23,7 @@ note: All five sit on the closed lab network that rsw-01 provides.
 
 **Two sittings.** Part A (steps 1 to 12) needs no arx: you build the lab
 and prove the sensor works. Part B (steps 13 to 20) connects arx and
-proves the whole flow. A **station** is this whole setup, like a workbench;
-the devices are the tools on it.
+proves the whole flow. A **station** is Vela's three layers working together on one network: **Detego** (the sensors that watch), **Revelo** (the views arx serves) and **Instruo** (the tools arx provides). arx is the citadel at its center.
 
 > **Why this lab is wired.** A "home router" does three **jobs** in one box:
 > **routing**, **switching** and **wireless** (the access point). Most

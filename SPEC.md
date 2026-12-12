@@ -193,8 +193,7 @@ Equipment list for rebuilding the lab: [docs/reference-lab.md](docs/reference-la
 
   Retired defaults (2026-12-12): castor, pollux, janus, specula, vigil-NN,
   athena, aeolus, argus-NN.
-- **Station:** the whole Vela setup at one site, arx plus every sensor and
-  tool at its disposal (the workbench). The installer's `--role station`
+- **Station:** A station is Vela's three layers working together on one network: Detego (the sensors that watch), Revelo (the views arx serves) and Instruo (the tools arx provides). arx is the citadel at its center. (Defined by parallax 2026-12-12.) The installer's `--role station`
   and the `VELA_STATION` setting still mean "this sensor"; renaming them is
   open (Q24).
 - Benchmarks in ADR 0001 confirm the station budget (*open*).

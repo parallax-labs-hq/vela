@@ -18,8 +18,7 @@ Labs 5 and up are proposals.
   Routing, switching and wireless are **roles** one box can combine (most
   routers switch; Layer 3 switches route). Labs split them into rtr-01,
   sw-01 and ap-01 only when the lab needs it.
-- **Terms.** A **station** is the whole Vela setup at a site, like a
-  workbench. A **sensor** sees only traffic that reaches its own switch
+- **Terms.** A **station** is Vela's three layers working together on one network: **Detego** (the sensors that watch), **Revelo** (the views arx serves) and **Instruo** (the tools arx provides). arx is the citadel at its center. A **sensor** sees only traffic that reaches its own switch
   port, so sensors go on **mirror (SPAN) ports**, one per monitoring point,
   never one per endpoint. The **admin console** is never watched.
 - **Data flow in every lab:** endpoint does something → sensor sees it →
