@@ -213,6 +213,12 @@ on the Pi in `/var/lib/vela/bench/`.
 
 Tests 3 and 4 need Zeek, which moved to Phase 2 (ADR 0002). Skip them.
 
+> **Easier (phase-2 branch):** `scripts/bench/vela-bench-run.sh` does every
+> step below for you, puts the settings back afterwards, protects the disk and
+> cleans up. See [handoffs/phase-2.md](../../handoffs/phase-2.md). The manual
+> steps below write logs very fast under the benchmark load (about 1 GB a
+> minute at 50 Mbps on a fast PC); watch free space with `df -h` during test 6.
+
 **Test 1: idle (OS + Docker, Vela stopped)**
 
 ```bash
