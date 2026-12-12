@@ -134,31 +134,33 @@ fine for a demo (the 8 teaching rules drive the scenario).
 
 ---
 
-## 3D. Starter lab router: MikroTik hAP ax³ as `rsw-01`
+## 3D. Starter lab router: MikroTik RB5009UPr+S+IN as `rsw-01`
 
-The hAP ax³ is one box doing router and switch, wired only. Get **WinBox**
-for Windows from the official page: https://mikrotik.com/download
+The RB5009 is one box doing router and switch (`rsw-01`; `rtr-01` + `sw-01`
+are for kits that split the jobs). It has no Wi-Fi radios. Get **WinBox** for
+Windows from the official page: https://mikrotik.com/download
 
-1. Plug your PC into port 2. Leave port 1 (internet) empty: the lab is closed.
-2. In WinBox, open **Neighbors**, pick the hAP, log in as `admin` with the
+Ports: ether1 (internet) stays **empty**, so the lab is closed. adm-01 (your
+PC) on ether2, sen-N1 on ether3, ep-01 on ether4, arx on ether5.
+
+1. Plug your PC into ether2.
+2. In WinBox, open **Neighbors**, pick the RB5009, log in as `admin` with the
    password on the sticker. Set your own password when asked.
 3. **New Terminal**, paste this one line:
 
 ```
-/system identity set name=rsw-01; /interface wifi disable [find]; /ip dhcp-server network set [find] gateway=""
+/system identity set name=rsw-01; /ip dhcp-server network set [find] gateway=""
 ```
 
-It names the router `rsw-01` (one box doing both router and switch jobs; `rtr-01` + `sw-01` are for kits that split them), turns both radios off, and stops handing out a
-gateway, so lab devices keep their own internet (hotspot or home Wi-Fi)
-instead of routing into a router with no uplink. Keep MikroTik's default lab
-addresses for now.
+It names the router `rsw-01` and stops handing out a gateway, so lab devices
+keep their own internet (hotspot or home Wi-Fi) instead of routing into a
+router with no uplink. Keep MikroTik's default lab addresses for now.
 
-**No hardware mirror port on the hAP ax³.** Its switch chip (IPQ-PPE) does not
-support port mirroring
-([MikroTik switch chip features](https://manual.mikrotik.com/docs/bridging-and-switching/switch-chip-features/)).
-TEST mode does not need one. For LIVE later: a software packet stream (TZSP)
-from the router to `arx`, which costs router CPU, or the CRS switch in
-[reference-lab.md](../reference-lab.md).
+**Hardware mirror port: yes.** The RB5009's switch chip (Marvell 88E6393X)
+supports port mirroring
+([MikroTik switch chip features](https://manual.mikrotik.com/docs/bridging-and-switching/switch-chip-features/)),
+so LIVE capture can later copy lab ports to arx's second NIC at no router CPU
+cost. TEST mode does not need it; leave mirroring off tonight.
 
 ---
 
