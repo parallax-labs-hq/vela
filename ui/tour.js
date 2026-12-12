@@ -20,12 +20,12 @@
       '<div class="cards three">' +
       '<div class="card"><div class="team team-blue">' + SHIELD + " BLUE</div><h3>Defend</h3><p>Watch alerts, figure out what happened, open a case and respond.</p></div>" +
       '<div class="card"><div class="team team-purple">' + LOOP + " PURPLE</div><h3>Improve</h3><p>Compare what RED did with what BLUE caught, then tune the detections.</p></div>" +
-      '<div class="card"><div class="team team-red">' + TARGET + " RED</div><h3>Attack, safely</h3><p>Run practice attacks, only inside a sandbox that cannot reach anything else.</p></div></div>" },
+      '<div class="card"><div class="team team-red">' + TARGET + " RED</div><h3>Attack, safely</h3><p>Run practice attacks inside a sandbox that cannot reach anything else, or on a network whose owner approved a pen test in writing.</p></div></div>" },
     { eyebrow: "Safe by design", html:
       "<h2>Two modes, and hard walls</h2>" +
       '<div class="cards two">' +
       '<div class="card test"><span class="chip chip-test">TEST · SANDBOX</span><h3>Break things safely</h3><p>A practice network on each station with recorded traffic and scenarios. It has no route out, by design of the network, not a setting.</p></div>' +
-      '<div class="card live"><span class="chip chip-live">● LIVE</span><h3>The real lab network</h3><p>Only the lab network Parallax Labs controls, with admin sign-off. Never a school or district network.</p></div></div>' +
+      '<div class="card live"><span class="chip chip-live">● LIVE</span><h3>A real network</h3><p>The lab network Parallax Labs controls, or a network whose owner said yes in writing. Never a school or district network without district IT\'s written permission.</p></div></div>' +
       '<div class="callout"><b>Authorized educational use only.</b> No student data and no real network data ever go in the code. Classroom use needs admin sign-off for LIVE monitoring and a student acceptable-use agreement.</div>' },
     { eyebrow: "How it's built", html:
       "<h2>Three layers</h2>" +

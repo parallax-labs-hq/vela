@@ -46,7 +46,7 @@
     ? (feed.role === "server" ? Vela.label(feed.station) + " · CLASS WALL" : Vela.label(feed.station) + " · STATION")
     : "DEMO · SIMULATED DATA";
   document.querySelector(".footnote").textContent = live
-    ? (feed.mode === "LIVE" ? "LIVE: the lab network Parallax Labs controls, with admin sign-off. Never a school or district network." : "TEST: synthetic scenario traffic through the real Detego pipeline. No real network data.")
+    ? (feed.mode === "LIVE" ? "LIVE: the lab network Parallax Labs controls, or a network whose owner gave written permission. Never a school or district network without district IT's written permission." : "TEST: synthetic scenario traffic through the real Detego pipeline. No real network data.")
       + " · Parallax Labs · an independent project"
     : document.querySelector(".footnote").textContent;
   window.addEventListener("hashchange", function () { if (viewFromHash() !== vi || location.hash.replace("#", "") !== view.slug) location.reload(); });
