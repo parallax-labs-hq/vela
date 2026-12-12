@@ -47,7 +47,7 @@ a microSD card for each Pi · 4 Ethernet cables · an **update network** for ins
 
 ## Part A: build the lab and prove the sensor (no arx)
 
-## Step 1. Flash the sensor's card (sen-N1)
+### Step 1. Flash the sensor's card (sen-N1)
 
 On adm-01, open **Raspberry Pi Imager**
 (get it from https://www.raspberrypi.com/software/). Put the first microSD
@@ -71,7 +71,7 @@ Click **Save**, then **Yes** to write.
 
 **You should see:** "Write Successful" after about 5 minutes.
 
-## Step 2. Flash the endpoint's card (ep-01)
+### Step 2. Flash the endpoint's card (ep-01)
 
 Put the second microSD card in adm-01 and repeat step 1 with two changes:
 
@@ -80,7 +80,7 @@ Put the second microSD card in adm-01 and repeat step 1 with two changes:
 
 **You should see:** "Write Successful".
 
-## Step 3. First boot of sen-N1 (Ethernet unplugged)
+### Step 3. First boot of sen-N1 (Ethernet unplugged)
 
 Put the sen-N1 card in the 4 GB Pi. Fit the Active Cooler. **Do not plug in
 an Ethernet cable yet.** Turn on your update network. Plug in the Pi's power.
@@ -90,7 +90,7 @@ Connect adm-01 to the same update network. Wait 3 minutes.
 **You should see:** the Pi listed as a connected device on your update
 network.
 
-## Step 4. Log in to sen-N1
+### Step 4. Log in to sen-N1
 
 On adm-01, open **PowerShell** and run:
 
@@ -106,7 +106,7 @@ Type **yes** if it asks about a fingerprint, then your password.
 parallax@sen-N1:~ $
 ```
 
-## Step 5. Install Vela on the sensor (one line)
+### Step 5. Install Vela on the sensor (one line)
 
 In the same PowerShell window (you are now on sen-N1), run:
 
@@ -123,12 +123,12 @@ wait, then come back to this window.
 **You should see at the end:** lines starting with "== 6/6" and no red
 error, then the prompt again.
 
-## Step 6. Get WinBox
+### Step 6. Get WinBox
 
 On adm-01, download **WinBox** for Windows from
 https://mikrotik.com/download and open it.
 
-## Step 7. Connect adm-01 to the RB5009
+### Step 7. Connect adm-01 to the RB5009
 
 1. Plug the RB5009 into power.
 2. Plug an Ethernet cable from adm-01 into **port 2** (ether2). Leave
@@ -136,7 +136,7 @@ https://mikrotik.com/download and open it.
 
 adm-01 stays on the update network's Wi-Fi too; that's fine.
 
-## Step 8. Set up rsw-01
+### Step 8. Set up rsw-01
 
 1. In WinBox, open the **Neighbors** tab. Click the router that appears.
    Login: **admin**. Password: the one printed on the router's sticker.
@@ -159,7 +159,7 @@ That named the box rsw-01 and stopped it giving anyone a route to the
 internet. (Its ports can supply PoE power; devices that don't ask for PoE,
 like these Pis and PCs, get none, so that's safe.)
 
-## Step 9. Check the sensor is running
+### Step 9. Check the sensor is running
 
 Back in PowerShell on sen-N1 (after step 5 finished), run:
 
@@ -173,7 +173,7 @@ curl -s localhost:8040/api/health; echo
 "ok": true
 ```
 
-## Step 10. Cable the lab
+### Step 10. Cable the lab
 
 1. Plug an Ethernet cable from sen-N1 into **port 3**.
 2. Put the ep-01 card in the spare Pi, plug an Ethernet cable from it into
@@ -181,7 +181,7 @@ curl -s localhost:8040/api/health; echo
 
 adm-01 stays on port 2. Wait 2 minutes for ep-01 to boot.
 
-## Step 11. Switch the sensor to LIVE
+### Step 11. Switch the sensor to LIVE
 
 In PowerShell on sen-N1, open the settings file:
 
@@ -221,7 +221,7 @@ sudo docker logs vela-vela-sensor-1 | tail -3
 vela-sensor: LIVE mode on lab interface eth0
 ```
 
-## Step 12. Sensor self-check: Hello, network
+### Step 12. Sensor self-check: Hello, network
 
 Open a **second** PowerShell window on adm-01 and log in to the endpoint:
 
@@ -271,7 +271,7 @@ Bring the whole lab (rsw-01, sen-N1, ep-01, cables) to arx. **Plug nothing
 into the school or district network.** arx's lab port connects only to
 rsw-01.
 
-## Step 13. Check Vela on arx
+### Step 13. Check Vela on arx
 
 Log in to arx (keyboard and screen, or ssh) and run:
 
@@ -287,13 +287,13 @@ Vela on arx first (arx needs its update path; see
 curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/get-vela.sh | sudo bash -s -- --role server --name arx --data /srv/vela
 ```
 
-## Step 14. Power up the lab and plug in arx
+### Step 14. Power up the lab and plug in arx
 
 1. Power on rsw-01, sen-N1 and ep-01. Plug adm-01 into port 2 as before.
 2. Plug an Ethernet cable from arx's **lab port** into **port 5** of
    rsw-01.
 
-## Step 15. Find arx's lab address
+### Step 15. Find arx's lab address
 
 In WinBox on adm-01, connect to rsw-01 and open **IP → DHCP Server →
 Leases**.
@@ -302,7 +302,7 @@ Leases**.
 address. Below it's called ARX-ADDRESS; type the real one wherever you see
 that.
 
-## Step 16. Tell arx to expect sen-N1
+### Step 16. Tell arx to expect sen-N1
 
 On arx, open the settings file:
 
@@ -322,7 +322,7 @@ Save (Ctrl+O, Enter, Ctrl+X) and restart:
 sudo systemctl restart vela
 ```
 
-## Step 17. Point sen-N1 at arx
+### Step 17. Point sen-N1 at arx
 
 From adm-01, log in to sen-N1 (ssh parallax@sen-N1.local) and open its
 settings file:
@@ -343,7 +343,7 @@ Save and restart:
 sudo systemctl restart vela
 ```
 
-## Step 18. Open arx's dashboard
+### Step 18. Open arx's dashboard
 
 On adm-01, open a browser and go to (with arx's real address):
 
@@ -354,7 +354,7 @@ http://ARX-ADDRESS:8040
 **You should see:** the top bar says **ARX**, and sen-N1 appears in
 station health within a few seconds.
 
-## Step 19. Hello, World: the whole flow
+### Step 19. Hello, World: the whole flow
 
 On ep-01 (ssh parallax@ep-01.local), run the three lines from step 12
 again.
@@ -366,7 +366,7 @@ source and **sen-N1** as the sensor that saw them.
 and analyzed it, and you viewed it from adm-01. That is a SOC pipeline, end
 to end.
 
-## Step 20. First exercise: what can one sensor see?
+### Step 20. First exercise: what can one sensor see?
 
 1. Write down a guess: will Vela alert when ep-01 talks to **rsw-01**
    instead of sen-N1?
