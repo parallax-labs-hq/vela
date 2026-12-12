@@ -167,7 +167,8 @@ class StoreAPI(unittest.TestCase):
                              "story": {"step": n, "steps": 3, "label": label, "run": "sen-N9-1", "scenario_id": "001-test",
                                        "expect": expect, "started": started, "all": [{}, {}, {}]}}}
         import datetime
-        base = time.time() - 100
+        base = time.time() - 300
+        vs.PIPELINE_LAG = 10 ** 6   # this test ingests a "past" run all at once
         iso = lambda t: datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f+0000")
         def a(eid, tech, t):
             e = alert(eid, tech=tech, ts=iso(t)); e["vela"]["station"] = "sen-N9"; return e
@@ -184,8 +185,19 @@ class StoreAPI(unittest.TestCase):
         self.assertEqual(st["Recon"]["missing"], ["T1018"])
         self.assertEqual(st["Recon"]["triaged"], 1)
         self.assertFalse(st["Password guessing"]["detected"])
-        self.assertEqual(st["Password guessing"]["missing"], ["T1110"])
+        self.assertEqual(st["Password guessing"]["missing"], ["T1110"], "ended over a minute ago: a real gap")
         self.assertEqual((cov["detected"], cov["expected"], cov["score_pct"]), (1, 2, 50))
+        # a step that just started is "waiting", not a gap
+        now_run = step(2, "Recon", {"techniques": ["T1046"]}, time.time() - 5)
+        now_run["vela"]["story"]["run"] = "sen-N9-2"
+        q = step(1, "Quiet", {}, time.time() - 45); q["vela"]["story"]["run"] = "sen-N9-2"
+        self.ingest(q); self.ingest(now_run)
+        live = self.call("GET", "/api/coverage?run=sen-N9-2")[1]["coverage"]
+        self.assertTrue(live["steps"][1]["pending"])
+        self.assertEqual(live["expected"], 0)
+        cls = {x["station"]: x for x in self.call("GET", "/api/coverage/stations")[1]["stations"]}
+        self.assertEqual(cls["sen-N9"]["last_full"]["score_pct"], 50)
+        self.assertEqual([x["pending"] for x in cls["sen-N9"]["current_steps"]], [False, True])
         code, md = self.call("GET", "/api/coverage/report?run=sen-N9-1", raw=True)
         self.assertIn("Detected 1 of 2", md)
         self.assertIn("| 3 Password guessing | T1110 | **no** |", md)

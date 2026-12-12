@@ -43,15 +43,30 @@
           (window.VELA_CONFIG ? '<a class="cov-dl" href="api/coverage/report" target="_blank" rel="noopener">Gap report</a>' : "") + "</div>" +
           '<table><thead><tr><th>Step</th><th>Expected</th><th>Result</th><th>Time to detect</th><th>Alerts</th><th>Triaged</th></tr></thead><tbody>' +
           cov.steps.map(function (s) {
-            var res = s.detected === null ? '<span class="dim">no alert expected</span>' : s.detected ? '<span class="cov-ok">✓ detected</span>'
+            var res = s.pending ? '<span class="dim">waiting for alerts…</span>' : s.detected === null ? '<span class="dim">no alert expected</span>' : s.detected ? '<span class="cov-ok">✓ detected</span>'
               : '<span class="cov-gap">✕ gap' + (s.running ? " (so far)" : "") + "</span>";
             return "<tr><td>" + s.step + " " + esc(s.label) + "</td><td>" + (s.expected.map(function (t) {
               return '<span class="tech' + (s.missing.indexOf(t) >= 0 ? " miss" : "") + '">' + esc(t) + "</span>"; }).join(" ") || "–") + "</td><td>" + res +
               "</td><td>" + (s.time_to_detect_s == null ? "–" : Math.round(s.time_to_detect_s) + " s") + "</td><td>" + s.alerts + "</td><td>" + s.triaged + "</td></tr>";
           }).join("") + "</tbody></table>";
       }
+      function renderClass(list) {
+        head.querySelector(".count").textContent = list.length + " stations";
+        body.innerHTML = '<div class="dim" style="margin-bottom:6px">Class view: each station\'s scenario run. ✓ detected, ✕ gap, … waiting for alerts, · no alert expected.</div>' +
+          '<table><thead><tr><th>Station</th><th>This run</th><th>Steps</th><th>Last full run</th></tr></thead><tbody>' +
+          list.map(function (s) {
+            return "<tr><td>" + esc(Vela.label(s.station)) + "</td><td>" + (s.current.score_pct == null ? "–" : s.current.detected + " / " + s.current.expected) + "</td><td>" +
+              s.current_steps.map(function (x) { return '<span title="' + esc(x.step + " " + x.label) + '" class="' + (x.detected ? "cov-ok" : x.detected === false ? "cov-gap" : "dim") + '">' +
+                (x.detected ? "✓" : x.detected === false ? "✕" : x.pending ? "…" : "·") + "</span>"; }).join(" ") + "</td><td>" +
+              (s.last_full && s.last_full.score_pct != null ? '<b>' + s.last_full.score_pct + "%</b> (" + s.last_full.detected + " / " + s.last_full.expected + ")" : "–") + "</td></tr>";
+          }).join("") + "</tbody></table>";
+      }
       function load() {
         if (demo) { render(demo()); return; }
+        if (feed.role === "server") {
+          fetch("api/coverage/stations").then(function (r) { return r.json(); }).then(function (j) { renderClass(j.stations || []); }).catch(function () {});
+          return;
+        }
         fetch("api/coverage").then(function (r) { return r.json(); }).then(function (j) { render(j.coverage, j.previous); }).catch(function () {});
       }
       feed.on("story", function () { setTimeout(load, 500); });

@@ -682,12 +682,17 @@ def coverage(store, run_doc, now=None):
     were the step's alerts triaged. The PURPLE detection-gap report."""
     now = now or time.time()
     steps = sorted(run_doc["steps"].items(), key=lambda kv: int(kv[0]))
+    starts = [st.get("started") or st["received"] for _, st in steps]
+    durations = [b - a for a, b in zip(starts, starts[1:]) if b > a]
     out, total, hit = [], 0, 0
     for idx, (num, st) in enumerate(steps):
         # Step windows use the scenario clock (packet times), not arrival times:
         # alerts reach the store a few seconds after the packets (sensor + shipper).
         t0 = st.get("started") or st["received"]
-        t1 = (steps[idx + 1][1].get("started") or steps[idx + 1][1]["received"]) if idx + 1 < len(steps) else now + 1
+        if idx + 1 < len(steps):
+            t1 = steps[idx + 1][1].get("started") or steps[idx + 1][1]["received"]
+        else:   # last step so far: assume it lasts as long as the longest earlier step
+            t1 = t0 + max(durations or [60])
         alerts = [(a, r) for a, r in store.alerts_between(run_doc["station"], t0 - 5, t1 + PIPELINE_LAG)
                   if t0 <= _epoch(a.get("@timestamp"), r) < t1]
         want_t = set(st["expect"].get("techniques") or [])
@@ -698,11 +703,15 @@ def coverage(store, run_doc, now=None):
         tri = store.triage_of([a["event"]["id"] for a, _ in alerts if a["event"].get("id")])
         expected = bool(want_t or want_r)
         detected = bool(matched) if expected else None
-        if expected:
+        # Not matched yet but the step ended under a minute ago: alerts may still be on the way.
+        pending = expected and not matched and now - min(t1, now) < 60
+        if pending:
+            detected = None
+        if expected and not pending:
             total += 1
             hit += 1 if detected else 0
         out.append({"step": int(num), "label": st["label"], "expected": sorted(want_t | want_r),
-                    "detected": detected, "missing": sorted(want_t - seen_t) if expected else [],
+                    "detected": detected, "pending": bool(pending), "missing": sorted(want_t - seen_t) if expected and not pending else [],
                     "time_to_detect_s": round(max(0.0, matched[0][1] - t0), 1) if matched else None,
                     "alerts": len(alerts), "triaged": sum(1 for v in tri.values() if v["state"] != "new"),
                     "techniques_seen": sorted(seen_t), "running": idx + 1 == len(steps) and len(steps) < len(run_doc.get("plan") or steps)})
@@ -912,6 +921,20 @@ class Handler(BaseHTTPRequestHandler):
             return self.pcaps(path, args)
         if path == "/api/lookup":
             return self.lookup(args)
+        if path == "/api/coverage/stations":
+            # Class view (arx): each station's current run and its last finished run.
+            by = {}
+            for r in self.store.runs(400):
+                by.setdefault(r["station"], []).append(r)
+            out = []
+            for st, rs in sorted(by.items()):
+                cur = coverage(self.store, rs[0])
+                done = next((coverage(self.store, r) for r in rs[1:]), None)
+                out.append({"station": st, "scenario_id": cur["scenario_id"], "current": {k: cur[k] for k in ("run", "detected", "expected", "score_pct")},
+                            "current_steps": [{k: x[k] for k in ("step", "label", "detected", "pending")} for x in cur["steps"]],
+                            "last_full": {k: done[k] for k in ("run", "detected", "expected", "score_pct")} if done else None,
+                            "runs": len(rs)})
+            return self._send(200, {"stations": out})
         if path in ("/api/coverage", "/api/coverage/report"):
             runs = self.store.runs(50)
             if args.get("run"):
