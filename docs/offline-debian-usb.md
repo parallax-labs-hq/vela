@@ -158,6 +158,91 @@ later.
 The computer restarts into Debian. Log in with the username and password
 you created.
 
+## Part 3A. Optional: a second drive for Vela data
+
+Skip this part if the computer has only one internal drive. If it has a
+second internal SSD, use it for Vela's data (events, captures and logs), so
+the data never fills the system drive. This is how arx is set up.
+
+1. List the drives:
+
+```bash
+lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINTS,MODEL
+```
+
+   Find the second internal drive. Debian is on the drive that has a
+   partition mounted at **/** (often nvme0n1). The second drive is the
+   **other** internal disk of the size you expect, with **nothing** under
+   MOUNTPOINTS (often nvme1n1). The USB drive (sda) is not it.
+
+> **Check the device name twice before the next steps.** They erase the
+> whole drive you name. The commands below use nvme1n1; if your second drive
+> has another name, use that name everywhere instead, including the
+> partition name (nvme1n1p1 becomes, for example, sdb1 for a SATA drive
+> named sdb).
+
+2. Erase any old partitions on it:
+
+```bash
+sudo wipefs --all /dev/nvme1n1
+```
+
+3. Make one partition that fills the drive:
+
+```bash
+printf 'label: gpt\n,,L\n' | sudo sfdisk /dev/nvme1n1
+```
+
+4. Format the partition and name it vela-data:
+
+```bash
+sudo mkfs.ext4 -L vela-data /dev/nvme1n1p1
+```
+
+5. Make the folder it mounts on:
+
+```bash
+sudo mkdir -p /srv/vela
+```
+
+6. Mount it at every start, by its name. The nofail option lets the
+   computer still start if the drive is ever missing:
+
+```bash
+echo 'LABEL=vela-data /srv/vela ext4 defaults,nofail 0 2' | sudo tee -a /etc/fstab
+```
+
+7. Load the change and mount it now:
+
+```bash
+sudo systemctl daemon-reload
+```
+
+```bash
+sudo mount /srv/vela
+```
+
+8. Check it:
+
+```bash
+findmnt /srv/vela
+```
+
+   It shows **/srv/vela** on /dev/nvme1n1p1 (your partition name) with type
+   **ext4**. If it shows nothing, check the line you added with the next
+   command, fix any typing mistake, and repeat steps 7 and 8:
+
+```bash
+cat /etc/fstab
+```
+
+When you install Vela later, add these words to the end of the install line
+so Vela keeps its data on this drive:
+
+```text
+--data /srv/vela
+```
+
 ## Part 4. Add the EXTRAS partition (on the new computer, once per drive)
 
 The image you wrote in Part 2 fills only the first 4 GB of the drive. This
