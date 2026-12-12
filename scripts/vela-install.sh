@@ -104,7 +104,7 @@ if [[ "$SRC" != "$DEST" ]]; then
   mkdir -p "$DEST"
   tar -C "$SRC" --exclude=.git -cf - . | tar -C "$DEST" -xf -
 fi
-chmod +x "$DEST"/scripts/*.sh "$DEST"/scripts/bench/*.sh "$DEST"/detego/sensor/vela-sensor.sh
+chmod +x "$DEST"/scripts/*.sh "$DEST"/scripts/bench/*.sh "$DEST"/detego/sensor/vela-sensor.sh "$DEST"/detego/zeek/vela-zeek.sh
 
 # ---- 3. Settings ------------------------------------------------------------------
 say "3/6 Settings in /etc/vela/vela.env"
@@ -125,13 +125,13 @@ say "4/6 Folders and log rotation"
 # Use the folders in vela.env if it already names them (rerun keeps your choice).
 DATA_ROOT=$(grep -E '^VELA_DATA_ROOT=' /etc/vela/vela.env | cut -d= -f2- || true); DATA_ROOT=${DATA_ROOT:-/var/lib/vela}
 LOG_ROOT=$(grep -E '^VELA_LOG_ROOT=' /etc/vela/vela.env | cut -d= -f2- || true); LOG_ROOT=${LOG_ROOT:-/var/log/vela}
-mkdir -p "$DATA_ROOT"/{store,pcap-inbox,suricata,vector,bench} "$LOG_ROOT"/suricata
+mkdir -p "$DATA_ROOT"/{store,pcap-inbox,suricata,vector,bench} "$LOG_ROOT"/suricata "$LOG_ROOT"/zeek
 echo "Data: $DATA_ROOT   Logs: $LOG_ROOT"
 if [[ -n "$BUNDLE" && -d "$BUNDLE/rules" ]]; then
   mkdir -p /opt/vela-bundle/rules && cp "$BUNDLE"/rules/* /opt/vela-bundle/rules/
 fi
 cat > /etc/logrotate.d/vela <<ROT
-$LOG_ROOT/suricata/*.json $LOG_ROOT/suricata/*.log {
+$LOG_ROOT/suricata/*.json $LOG_ROOT/suricata/*.log $LOG_ROOT/zeek/*.log {
     daily
     rotate 3
     maxsize 500M

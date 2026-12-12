@@ -63,9 +63,36 @@ services:
     volumes:
       - ../../detego/shipper/vector.yaml:/etc/vector/vector.yaml:ro
       - ${VELA_LOG_ROOT:-/var/log/vela}/suricata:/var/log/suricata:ro
+      - ${VELA_LOG_ROOT:-/var/log/vela}/zeek:/var/log/zeek:ro
       - ${VELA_DATA_ROOT:-/var/lib/vela}/vector:/var/lib/vector
     command: ["--config", "/etc/vector/vector.yaml"]
     mem_limit: 256m
+
+  # Optional second sensor: Zeek network logs (conn, dns, http, ssl, ssh, notice).
+  # Off by default. Turn on with COMPOSE_PROFILES=test,zeek (TEST) or zeek (LIVE)
+  # in /etc/vela/vela.env. Same capture rules as Suricata (detego/sensor/vela_guard.py).
+  # Pi 5 cost (estimate, confirm with ADR 0001 tests 3-4): 300-700 MB RAM, about one core under load.
+  vela-zeek:
+    profiles: [zeek]
+    image: ${VELA_ZEEK_IMAGE:-zeek/zeek:lts}
+    restart: unless-stopped
+    network_mode: host
+    cap_add: [NET_ADMIN, NET_RAW]
+    entrypoint: ["/opt/vela/zeek/vela-zeek.sh"]
+    environment:
+      <<: *vela-env
+      VELA_TEST_SOURCE: ${VELA_TEST_SOURCE:-files}
+      VELA_CAPTURE_IFACE: ${VELA_CAPTURE_IFACE:-}
+      VELA_UPLINK_IFACE: ${VELA_UPLINK_IFACE:-}
+      VELA_LIVE_ACK: ${VELA_LIVE_ACK:-}
+      VELA_LAB_GATEWAY: ${VELA_LAB_GATEWAY:-no}
+      VELA_PCAP_INBOX: /var/lib/vela/pcap-inbox
+    volumes:
+      - ../../detego/zeek:/opt/vela/zeek:ro
+      - ../../detego/sensor/vela_guard.py:/opt/vela/vela_guard.py:ro
+      - ${VELA_DATA_ROOT:-/var/lib/vela}/pcap-inbox:/var/lib/vela/pcap-inbox:ro
+      - ${VELA_LOG_ROOT:-/var/log/vela}/zeek:/var/log/zeek
+    mem_limit: 1g
 
   # TEST only: synthetic scenario traffic. Start with --profile test.
   vela-replay:

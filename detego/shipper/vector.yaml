@@ -12,7 +12,110 @@ sources:
     include: ["/var/log/suricata/eve.json"]
     read_from: end            # start at the end on first run; checkpoints after that
 
+  # Zeek (optional, "zeek" compose profile). Missing files are fine: Vector waits for them.
+  zeek:
+    type: file
+    include:
+      - /var/log/zeek/conn.log
+      - /var/log/zeek/dns.log
+      - /var/log/zeek/http.log
+      - /var/log/zeek/ssl.log
+      - /var/log/zeek/ssh.log
+      - /var/log/zeek/notice.log
+    read_from: end
+
 transforms:
+  zeek_to_vela:
+    type: remap
+    inputs: [zeek]
+    drop_on_abort: true
+    drop_on_error: true
+    source: |
+      e, err = parse_json(.message)
+      if err != null { abort }
+      e = object!(e)
+      path = string(.file) ?? ""
+      t = replace(replace(path, r'^.*/', ""), ".log", "")
+      if !includes(["conn", "dns", "http", "ssl", "ssh", "notice"], t) { abort }
+      del(.message); del(.file); del(.host); del(.source_type); del(.timestamp)
+      ."@timestamp" = e.ts
+      .event.kind = if t == "notice" { "alert" } else { "event" }
+      .event.dataset = "zeek." + t
+      .event.module = "zeek"
+      .vela.schema_version = "0.1.0"
+      .vela.mode = get_env_var("VELA_MODE") ?? "TEST"
+      .vela.station = get_env_var("VELA_STATION") ?? "sen-N1"
+      .vela.source = "zeek"
+      .observer.hostname = .vela.station
+      .observer.type = "nsm"
+      .zeek.uid = e.uid
+      if t == "notice" {
+        .source.ip = e.src
+        .destination.ip = e.dst
+        .destination.port = e.p
+      } else {
+        .source.ip = e."id.orig_h"
+        .source.port = e."id.orig_p"
+        .destination.ip = e."id.resp_h"
+        .destination.port = e."id.resp_p"
+      }
+      if t == "conn" {
+        .network.transport = e.proto
+        .network.protocol = e.service
+        .event.duration = e.duration
+        .source.bytes = e.orig_bytes
+        .destination.bytes = e.resp_bytes
+        .zeek.conn_state = e.conn_state
+        .zeek.history = e.history
+      }
+      if t == "dns" {
+        .network.transport = e.proto
+        .network.protocol = "dns"
+        .dns.question.name = e.query
+        .dns.type = "query"
+        .dns.response_code = e.rcode_name
+      }
+      if t == "http" {
+        .network.transport = "tcp"
+        .network.protocol = "http"
+        .url.domain = e.host
+        .url.path = e.uri
+        .http.request.method = e.method
+        .http.response.status_code = e.status_code
+        .user_agent.original = e.user_agent
+      }
+      if t == "ssl" {
+        .network.transport = "tcp"
+        .network.protocol = "tls"
+        .tls.client.server_name = e.server_name
+        .tls.version = e.version
+      }
+      if t == "ssh" {
+        .network.transport = "tcp"
+        .network.protocol = "ssh"
+        .ssh.client = e.client
+        .zeek.ssh.auth_attempts = e.auth_attempts
+      }
+      if t == "notice" {
+        note = string(e.note) ?? "Notice"
+        .rule.name = "ZEEK " + replace(note, "::", ": ")
+        .rule.id = "zeek:" + note
+        .rule.category = "Zeek notice"
+        .message = e.msg
+        .event.severity = 2
+        tid = ""
+        tname = ""
+        if contains(note, "SQL_Injection") { tid = "T1190"; tname = "Exploit Public-Facing Application"; .event.severity = 3 }
+        if contains(note, "Password_Guessing") { tid = "T1110"; tname = "Brute Force" }
+        if contains(note, "Scan") { tid = "T1046"; tname = "Network Service Discovery" }
+        if tid != "" {
+          .threat.framework = "MITRE ATT&CK"
+          .threat.technique.id = tid
+          .threat.technique.name = tname
+        }
+      }
+      . = compact(.)
+
   to_vela:
     type: remap
     inputs: [eve]
@@ -96,7 +199,7 @@ transforms:
 sinks:
   store:
     type: http
-    inputs: [to_vela]
+    inputs: [to_vela, zeek_to_vela]
     uri: "${VELA_STORE_URL:-http://127.0.0.1:8040/api/ingest}"
     method: post
     encoding:
@@ -114,6 +217,51 @@ sinks:
       when_full: drop_newest   # never let a busy lab run the Pi out of memory
 
 tests:
+  - name: zeek conn becomes an event
+    inputs:
+      - insert_at: zeek_to_vela
+        type: log
+        log_fields:
+          file: /var/log/zeek/conn.log
+          message: '{"ts":"2026-12-12T08:19:34.702742Z","uid":"C1","id.orig_h":"203.0.113.2","id.orig_p":46067,"id.resp_h":"203.0.113.6","id.resp_p":22,"proto":"tcp","service":"ssh","duration":0.004,"orig_bytes":24,"resp_bytes":21,"conn_state":"SF"}'
+    outputs:
+      - extract_from: zeek_to_vela
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.event.dataset, "zeek.conn")
+              assert_eq!(.event.kind, "event")
+              assert_eq!(.source.ip, "203.0.113.2")
+              assert_eq!(.destination.port, 22)
+              assert_eq!(.network.protocol, "ssh")
+              assert_eq!(.zeek.conn_state, "SF")
+              assert_eq!(.vela.source, "zeek")
+  - name: zeek sql injection notice becomes an alert
+    inputs:
+      - insert_at: zeek_to_vela
+        type: log
+        log_fields:
+          file: /var/log/zeek/notice.log
+          message: '{"ts":"2026-12-12T08:19:45.996097Z","uid":"C2","note":"HTTP::SQL_Injection_Attacker","msg":"An SQL injection attacker was discovered!","src":"203.0.113.2","dst":"203.0.113.5"}'
+    outputs:
+      - extract_from: zeek_to_vela
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.event.kind, "alert")
+              assert_eq!(.event.severity, 3)
+              assert_eq!(.rule.name, "ZEEK HTTP: SQL_Injection_Attacker")
+              assert_eq!(.threat.technique.id, "T1190")
+              assert_eq!(.source.ip, "203.0.113.2")
+  - name: other zeek logs are dropped
+    inputs:
+      - insert_at: zeek_to_vela
+        type: log
+        log_fields:
+          file: /var/log/zeek/packet_filter.log
+          message: '{"ts":"2026-12-12T08:19:45Z"}'
+    no_outputs_from:
+      - zeek_to_vela
   - name: alert becomes a Vela alert
     inputs:
       - insert_at: to_vela

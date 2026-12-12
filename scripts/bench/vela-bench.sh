@@ -29,7 +29,8 @@ OUT_DIR="$DATA_ROOT/bench"
 INTERVAL=5
 
 case "$TEST" in
-  3|4) echo "Test $TEST needs Zeek. Zeek moved to Phase 2 (ADR 0002); skip it for now."; exit 0 ;;
+  3|4) docker ps --format '{{.Names}}' 2>/dev/null | grep -q zeek || {
+         echo "Test $TEST needs Zeek running. Easiest: sudo bash vela-bench-run.sh $TEST (it turns Zeek on and off for you)."; exit 0; } ;;
 esac
 
 mkdir -p "$OUT_DIR"
