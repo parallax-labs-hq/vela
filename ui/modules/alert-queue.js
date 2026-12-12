@@ -45,7 +45,7 @@
       function show(a) {
         if (!detail) return;
         selected = a.event.id;
-        var tech = a.threat ? a.threat.technique.id + " · " + esc(a.threat.technique.name) : "none";
+        var tech = a.threat ? '<button type="button" class="tech" data-lookup="' + esc(a.threat.technique.id) + '" title="Look up in Lookups">' + esc(a.threat.technique.id) + "</button> · " + esc(a.threat.technique.name) : "none";
         detail.innerHTML = '<span class="sev sev-' + a.event.severity + '">' + SEV[a.event.severity] + "</span>" +
           "<h3>" + esc(a.rule.name) + "</h3>" + explainHtml(a) + triageHtml(a) +
           "<dl><dt>STATION</dt><dd>" + Vela.label(a.vela.station) + "</dd>" +
@@ -87,6 +87,8 @@
         }).catch(function () {});
       }
       if (detail) detail.addEventListener("click", function (e) {
+        var lk = e.target.closest("[data-lookup]");
+        if (lk && Vela.lookup) { Vela.lookup(lk.dataset.lookup); return; }
         var b = e.target.closest("button"), box = e.target.closest(".triage"); if (!b || !box || !blue) return;
         var id = box.dataset.id, note = box.querySelector("textarea").value;
         var a = alerts.find(function (x) { return x.event.id === id; });

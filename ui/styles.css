@@ -298,6 +298,21 @@ body.locked .panel-head .grip { visibility: hidden; }
 .hosts .host .role { color: var(--ink-dim); margin: 2px 0 4px; }
 .hosts .svc { display: inline-block; font-family: var(--font-mono); font-size: 11px; border: 1px solid var(--panel-edge); border-radius: 3px; padding: 0 4px; margin: 0 4px 3px 0; color: var(--vela-cyan); }
 .hosts .seen { font-size: 11px; margin-top: 2px; }
+/* Lookups (Instruo) */
+.panel-body.lookup { display: flex; flex-direction: column; overflow: hidden; }
+.lookup .lk-form { display: flex; gap: 6px; margin-bottom: 8px; }
+.lookup .lk-form input { flex: 1; font: inherit; font-size: 13px; color: var(--ink); background: #0f1124; border: 1px solid var(--panel-edge); border-radius: 4px; padding: 5px 8px; }
+.lookup .lk-form button { font: inherit; font-size: 12px; background: #1b1e36; color: var(--ink); border: 1px solid var(--panel-edge); border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+.lookup .lk-out { flex: 1; min-height: 0; overflow: auto; font-size: 13px; line-height: 1.45; }
+.lookup .lk { background: #0b0c18; border: 1px solid var(--panel-edge); border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; }
+.lookup .lk h3 { font-family: var(--font-head); font-size: 15px; margin: 0 0 4px; }
+.lookup .lk p { margin: 0 0 6px; }
+.lookup .lk a { color: var(--vela-cyan); }
+.lookup .lk-row { display: block; width: 100%; text-align: left; font: inherit; font-size: 13px; color: var(--ink); background: #181a31; border: 0; border-left: 2px solid var(--panel-edge); padding: 6px 8px; margin-bottom: 4px; cursor: pointer; }
+.lookup .lk-row:hover { border-left-color: var(--vela-purple); }
+.lookup .cve { font-family: var(--font-mono); font-size: 12px; color: var(--vela-magenta); }
+.kev { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: #0f1020; background: var(--sev-crit); border-radius: 3px; padding: 0 4px; }
+button.tech { background: none; cursor: pointer; }
 
 .footnote { font-size: 10px; color: var(--ink-faint); text-align: center; padding: 0 0 4px; }
 

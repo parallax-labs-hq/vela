@@ -25,6 +25,19 @@ from pathlib import Path
 
 SCHEMA_VERSION = "0.1.0"
 
+# Instruo lookups (CVE, known exploited, ATT&CK), optional: needs the database
+# built by instruo/lookup/vela_lookup.py. Found next to this file in the image,
+# or in the repo when run from a clone.
+for _p in (Path(__file__).resolve().parent / "instruo-lookup", Path(__file__).resolve().parent.parent.parent / "instruo" / "lookup"):
+    if (_p / "vela_lookup.py").exists():
+        import sys as _sys
+        _sys.path.insert(0, str(_p))
+        break
+try:
+    import vela_lookup
+except ImportError:   # pragma: no cover
+    vela_lookup = None
+
 
 def env(name, default=""):
     return os.environ.get(name, default).strip()
@@ -48,6 +61,7 @@ CFG = {
     # max_events (oldest go first). Retention hours still apply.
     "store_events_per_sec": int(env("VELA_STORE_EVENTS_PER_SEC", "200")),
     "max_events": int(env("VELA_STORE_MAX_EVENTS", "1500000")),
+    "lookup_db": env("VELA_LOOKUP_DB"),
 }
 if CFG["mode"] not in ("TEST", "LIVE"):
     raise SystemExit("VELA_MODE must be TEST or LIVE")
@@ -638,6 +652,8 @@ def case_report(c):
     return "\n".join(out)
 
 
+LOOKUP = {}
+
 # ---------------------------------------------------------------- HTTP
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".md": "text/plain; charset=utf-8"}
@@ -774,11 +790,25 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, self.store.recent(kind, limit))
         if path == "/api/stream":
             return self.stream()
+        if path == "/api/lookup":
+            return self.lookup(args)
         if path == "/api/assets":
             return self._send(200, {"mode": CFG["mode"], "assets": assets_view()})
         if self.blue("GET", path, args):
             return
         return self.static(path)
+
+    def lookup(self, args):
+        from urllib.parse import unquote_plus
+        db = CFG["lookup_db"] or os.path.join(CFG["data_dir"], "instruo", "lookup.sqlite3")
+        if vela_lookup is None or not os.path.exists(db):
+            return self._send(200, {"ready": False, "results": [],
+                                    "how": "Build the lookup database (instruo/lookup/vela_lookup.py build) and copy it to %s" % db})
+        lk = LOOKUP.get(db) or LOOKUP.setdefault(db, vela_lookup.Lookup(db))
+        q = unquote_plus(args.get("q", ""))[:120]
+        if not q:
+            return self._send(200, {"ready": True, "meta": lk.meta(), "results": []})
+        return self._send(200, {"ready": True, "results": lk.search(q)})
 
     def stream(self):
         q = queue.Queue(maxsize=2000)
