@@ -6,11 +6,18 @@ software, security updates and fresh detection rules. This guide lists the
 approved ways to bring them in, so the lab stays closed while it stays
 current.
 
-> **The rule.** Software comes in over a separate **update path**, never
+> **The rule.** The update network is for updates only. **It is never
+> part of a lab.** Software comes in over a separate **update path**, never
 > over the lab network. An update path is either a temporary connection to
 > an **update network** (an internet connection that is not the lab and not
-> a school or district network) or removable media. When the work is done,
-> the update path is closed again.
+> a school or district network) or removable media.
+>
+> - Install and update **before or between** lab sessions, never during one.
+> - While a device is on the update network, it is unplugged from the lab.
+> - When the update is done, close the update path (Wi-Fi off, drive
+>   removed) before the device goes back on the lab network.
+> - No lab activity (dashboards, exercises, captures) ever runs over the
+>   update network.
 
 ## 1. Choose an update path
 
@@ -32,7 +39,7 @@ travel router, or a separate guest network at the administrator's own site.
 
 **Set it up**
 
-- **Raspberry Pi (sen-N1):** in Raspberry Pi Imager, under OS
+- **Raspberry Pi (sen-N1, vela-01):** in Raspberry Pi Imager, under OS
   customisation, enter the update network's name and password in
   **Wireless LAN**. The Pi joins it on first boot.
 - **arx:** plug in a USB Wi-Fi adapter when updating, and unplug it after.
@@ -52,13 +59,14 @@ sudo apt update && sudo apt full-upgrade -y
 
 Runs the operating system's updates on a Pi or on arx.
 
-**Safety built into Vela.** A sensor marks its Wi-Fi as the uplink
+**Safety built into Vela, in case Wi-Fi is left on by mistake.** A sensor marks its Wi-Fi as the uplink
 (VELA_UPLINK_IFACE=wlan0) and refuses to capture it in LIVE mode, so traffic
 on the update network is never recorded. The lab router hands out no
 gateway, so lab devices cannot reach the update network through the sensor.
 
-**When done:** turn the update network off or disconnect from it, and plug
-the lab cable back in.
+**When done:** turn the device's Wi-Fi off (on a Pi: sudo nmcli radio wifi
+off), turn the update network off, and only then plug the lab cable back
+in.
 
 ## 3. Option B: USB offline bundle
 

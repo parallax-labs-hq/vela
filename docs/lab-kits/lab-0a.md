@@ -14,7 +14,7 @@ hour, most of it waiting for the install.
 | Device | Role | Hardware | Qty | Notes |
 |---|---|---|---|---|
 | vela-01 | **Standalone Vela**: sensor, event store and dashboard in one box | Raspberry Pi 5, 4 GB or larger | 1 | [Raspberry Pi 5](https://www.raspberrypi.com/products/raspberry-pi-5/) |
-| adm-01 | **Admin console**: you run everything from here | A Windows PC | 1 | Your own PC with Wi-Fi and a web browser |
+| adm-01 | **Admin console**: you run everything from here | A Windows PC with an Ethernet port | 1 | A USB Ethernet adapter works too |
 
 **Parts**
 
@@ -23,10 +23,10 @@ hour, most of it waiting for the install.
 | Pi power supply | vela-01 | 1 | Official 27 W USB-C. [Product page](https://www.raspberrypi.com/products/27w-power-supply/) |
 | Active Cooler | vela-01 | 1 | Official cooler for Pi 5. [Product page](https://www.raspberrypi.com/products/active-cooler/) |
 | microSD card | vela-01 | 1 | 32 GB or larger, A2 class |
-| Update network | vela-01, adm-01 | 1 | Wi-Fi for the install. See [Getting software into a closed lab](../closed-lab-updates.md) |
+| Ethernet cable | adm-01 to vela-01 | 1 | Cat 6, 1 to 2 m. This one cable is the whole lab network |
 
-No Ethernet cables and no network gear: the Pi and adm-01 meet on the
-update network's Wi-Fi.
+**The lab network** is a single Ethernet cable between adm-01 and vela-01.
+No switch, no router, no internet.
 
 **How the data flows:**
 
@@ -34,13 +34,19 @@ update network's Wi-Fi.
 vela-01 | Practice traffic (TEST) | server    | plays a recorded attack story
 vela-01 | Sensor (Detego)         | appliance | spots the attack
 vela-01 | Dashboard (Revelo)      | server    | stores and shows it
-adm-01  | Admin console           | endpoint  | views it in a web browser
+adm-01  | Admin console           | endpoint  | views it over the lab cable
 note: Everything except adm-01 runs inside one Pi. In TEST mode Vela watches no real traffic.
 ```
 
+> **Before you start: software.** vela-01 needs its software installed
+> once. Installing is not part of the lab: it uses a temporary update path
+> that is closed again before the lab begins (see
+> [Getting software into a closed lab](../closed-lab-updates.md)). Steps 1
+> to 4 install over a temporary Wi-Fi update network; step 7 closes it.
+
 ---
 
-## Build it
+## Install the software
 
 ### Step 1. Flash the card (vela-01)
 
@@ -59,6 +65,7 @@ When it asks about OS customisation, click **Edit settings** and fill in:
 - Hostname: **vela-01**
 - Username: **parallax**, and a password you will remember
 - Wireless LAN: your **update network** name and password, country **US**
+  (for the install only)
 - Locale: time zone **America/Los_Angeles**, keyboard **us**
 - Services tab: **Enable SSH**, use password authentication
 
@@ -68,8 +75,8 @@ Click **Save**, then **Yes** to write.
 
 ### Step 2. First boot
 
-Put the card in the Pi. Fit the Active Cooler. Turn on your update network.
-Plug in the Pi's power.
+Put the card in the Pi. Fit the Active Cooler. **Do not plug in the
+Ethernet cable yet.** Turn on your update network. Plug in the Pi's power.
 
 Connect adm-01 to the same update network. Wait 3 minutes.
 
@@ -109,7 +116,61 @@ It takes **20 to 30 minutes**.
 **You should see at the end:** lines starting with "== 6/6" and no red
 error, then the prompt again.
 
-### Step 5. Check Vela is running
+## Build the lab
+
+### Step 5. Give vela-01 its lab address
+
+Still on vela-01, run this one line:
+
+```
+sudo nmcli con add type ethernet ifname eth0 con-name vela-lab ipv4.method manual ipv4.addresses 192.0.2.10/24 connection.autoconnect-priority 10
+```
+
+It gives vela-01's Ethernet port the fixed lab address 192.0.2.10 and
+makes that the setting the port always uses. (This
+range is reserved for documentation and examples. It is safe here because
+the lab cable connects only two devices and leads nowhere else.)
+
+**You should see:** a line saying the connection "vela-lab" was added.
+
+### Step 6. Cable the lab and give adm-01 its lab address
+
+1. Plug the Ethernet cable into vela-01 and into adm-01.
+2. On adm-01, open **Settings → Network & internet → Ethernet**.
+3. Next to **IP assignment**, click **Edit**, choose **Manual**, turn on
+   **IPv4**, and fill in:
+   - IP address: **192.0.2.1**
+   - Subnet mask: **255.255.255.0**
+   - Gateway and DNS: **leave empty**
+4. Click **Save**.
+
+**You should see:** the Ethernet page shows the IPv4 address 192.0.2.1.
+
+### Step 7. Log in over the lab cable and close the update path
+
+1. In PowerShell, type **exit** to leave the old session.
+2. Disconnect adm-01 from the update network and turn the update network
+   off.
+3. Log in again, this time over the lab cable:
+
+```
+ssh parallax@192.0.2.10
+```
+
+   Type **yes** if it asks about a fingerprint, then your password.
+
+4. Turn vela-01's Wi-Fi off, so it stays off the update network:
+
+```
+sudo nmcli radio wifi off
+```
+
+**You should see:** the prompt ending in parallax@vela-01:~ $ again. From
+now on adm-01 and vela-01 talk only over the lab cable.
+
+## Hello, Vela!
+
+### Step 8. Check Vela is running
 
 In the same window, run:
 
@@ -127,12 +188,12 @@ curl -s localhost:8040/api/health; echo
 "mode": "TEST"
 ```
 
-### Step 6. Open the dashboard: Hello, Vela!
+### Step 9. Open the dashboard: Hello, Vela!
 
 On adm-01, open a web browser and go to:
 
 ```
-http://vela-01.local:8040
+http://192.0.2.10:8040
 ```
 
 **You should see:** the Vela dashboard with the **TEST** banner and a
@@ -143,7 +204,7 @@ as each step plays. Then the story starts again.
 
 **Vela works.**
 
-### Step 7. First exercise: read the story
+### Step 10. First exercise: read the story
 
 1. Wait for the story bar to show **Quiet**.
 2. Watch one full loop (about 4 minutes) without clicking anything.
@@ -172,19 +233,27 @@ sudo shutdown -h now
 
 | Problem | Fix |
 |---|---|
-| ssh can't find vela-01.local | Wait 2 more minutes. Still failing: on your update network's list of connected devices, find the Pi's address and use ssh parallax@ followed by that address |
+| Step 3: ssh can't find vela-01.local | Wait 2 more minutes. Still failing: on your update network's list of connected devices, find the Pi's address and use ssh parallax@ followed by that address |
+| Step 7: ssh to 192.0.2.10 times out | Check the cable is in both devices and that adm-01's Ethernet shows 192.0.2.1. On vela-01 (keyboard and screen), run nmcli con up vela-lab |
 | The install stops with an error | Run the same install line again; it is safe to repeat |
 | Step 5 prints nothing | Vela is still starting. Wait 2 minutes, then run sudo systemctl status vela and check it says "active" |
-| The browser can't open vela-01.local | Check adm-01 is on the same update network. Try http:// followed by the Pi's address and :8040 |
+| The browser can't open the dashboard | Check step 7 works first (ssh over the cable). The address is http://192.0.2.10:8040 |
 | The story bar never moves | Run sudo systemctl restart vela and reload the page after 2 minutes |
 
 ### Why TEST mode only
 
 TEST mode plays recorded, made-up traffic inside the Pi and captures nothing
-from any network, so it is safe on any update network. Watching real
+from any network, not even the lab cable. Watching real
 traffic (LIVE mode) needs a closed lab network that your organization
 controls, with written authorization (hard rule 1 in
 [SPEC.md](../../SPEC.md)).
+
+### Updating vela-01 later
+
+Updates use the update path again, never the lab cable. See
+[Getting software into a closed lab](../closed-lab-updates.md), option A:
+unplug the lab cable, run sudo nmcli radio wifi on, update, then turn Wi-Fi
+off and plug the cable back in.
 
 ### Authorization
 

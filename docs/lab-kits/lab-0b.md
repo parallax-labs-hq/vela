@@ -22,7 +22,13 @@ apart.
 | Active Cooler | ep-01, sen-N1 | 2 | Official cooler for Pi 5. [Product page](https://www.raspberrypi.com/products/active-cooler/) |
 | microSD card | ep-01, sen-N1 | 2 | 32 GB or larger, A2 class |
 | Ethernet cable | adm-01, sen-N1, ep-01, arx to rsw-01 | 4 | Cat 6, 1 to 2 m |
-| Update network | Installs and updates only | 1 | Never the lab network. See [Getting software into a closed lab](../closed-lab-updates.md) |
+
+> **Before you start: software.** The Pis need their software installed
+> once. Installing is not part of the lab: it uses a temporary update path
+> that is closed again before the lab runs (see
+> [Getting software into a closed lab](../closed-lab-updates.md)). Steps 1
+> to 9 install sen-N1 over a temporary Wi-Fi update network; step 10 closes
+> it. arx gets its software the same way before Part B.
 
 **How the data flows:**
 
@@ -144,7 +150,7 @@ https://mikrotik.com/download and open it.
 2. Plug an Ethernet cable from adm-01 into **port 2** (ether2). Leave
    **port 1** (ether1, the internet port) **empty**.
 
-adm-01 stays on the update network's Wi-Fi too; that's fine.
+adm-01 stays on the update network until sen-N1's install finishes. Step 10 closes it.
 
 ### Step 8. Set up rsw-01
 
@@ -190,6 +196,26 @@ curl -s localhost:8040/api/health; echo
    **port 4**, and power it on.
 
 adm-01 stays on port 2. Wait 2 minutes for ep-01 to boot.
+
+Now close the update path. The lab runs on rsw-01's network only:
+
+3. In PowerShell, type **exit** to leave the old session.
+4. Disconnect adm-01 from the update network and turn the update network
+   off.
+5. Log in to sen-N1 again, this time through rsw-01:
+
+```
+ssh parallax@sen-N1.local
+```
+
+6. Turn sen-N1's Wi-Fi off, so it stays off the update network:
+
+```
+sudo nmcli radio wifi off
+```
+
+**You should see:** the prompt ending in parallax@sen-N1:~ $ again. From
+now on every device talks only over the lab network.
 
 ### Step 11. Switch the sensor to LIVE
 
