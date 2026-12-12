@@ -35,6 +35,7 @@ STATION = os.environ.get("VELA_STATION", "sen-N1")
 TX_IFACE = os.environ.get("VELA_REPLAY_TX_IFACE", "vela-test0-tx")
 STEP_SECS = float(os.environ.get("VELA_STEP_SECONDS", "40"))
 PAUSE_SECS = float(os.environ.get("VELA_LOOP_PAUSE_SECONDS", "20"))
+INBOX_KEEP_SECS = 600   # Suricata reads a new file within seconds; keep 10 minutes to be safe
 
 STORY = [
     ("Quiet", "Normal background traffic in {ST}'s sandbox. A few LOW alerts are expected.",
@@ -102,6 +103,26 @@ def emit(i, packets):
         tmp = os.path.join(INBOX, ".writing.pcap")
         wrpcap(tmp, packets)
         os.rename(tmp, os.path.join(INBOX, "step-%d-%d.pcap" % (i + 1, int(time.time()))))  # atomic: Suricata never sees half a file
+        prune_inbox()
+
+
+def prune_inbox(max_age=INBOX_KEEP_SECS):
+    """Suricata runs as an unprivileged user and cannot delete the files this
+    container writes, so replay removes its own pcaps once Suricata has had
+    time to read them. Keeps the inbox from growing on a sensor left running."""
+    cutoff = time.time() - max_age
+    removed = 0
+    for name in os.listdir(INBOX):
+        if not (name.startswith("step-") and name.endswith(".pcap")):
+            continue
+        path = os.path.join(INBOX, name)
+        try:
+            if os.path.getmtime(path) < cutoff:
+                os.unlink(path)
+                removed += 1
+        except OSError:
+            pass
+    return removed
 
 
 def bench_load():

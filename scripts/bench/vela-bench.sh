@@ -21,7 +21,11 @@ MIN_DEFAULT=(0 10 15 15 30 15 50 50)
 MINUTES="${2:-${MIN_DEFAULT[$TEST]}}"
 PORT="${VELA_STORE_PORT:-8040}"
 STATION="${VELA_STATION:-$(hostname -s)}"
-OUT_DIR=/var/lib/vela/bench
+ENV_FILE="${VELA_ENV_FILE:-/etc/vela/vela.env}"
+envget() { [[ -r "$ENV_FILE" ]] && grep -E "^$1=" "$ENV_FILE" | tail -1 | cut -d= -f2-; }
+DATA_ROOT="$(envget VELA_DATA_ROOT)"; DATA_ROOT="${DATA_ROOT:-/var/lib/vela}"
+LOG_ROOT="$(envget VELA_LOG_ROOT)"; LOG_ROOT="${LOG_ROOT:-/var/log/vela}"
+OUT_DIR="$DATA_ROOT/bench"
 INTERVAL=5
 
 case "$TEST" in
@@ -44,7 +48,7 @@ try:
     print(s.get("kernel_packets",""), s.get("kernel_drops",""))
 except Exception: print("", "")' "$STATION" 2>/dev/null || echo " "
 }
-logmb() { du -sm /var/log/vela /var/lib/vela/store 2>/dev/null | awk '{s+=$1}END{print s+0}'; }
+logmb() { du -sm "$LOG_ROOT" "$DATA_ROOT/store" 2>/dev/null | awk '{s+=$1}END{print s+0}'; }
 
 echo "Benchmark $TEST on $STATION for $MINUTES min. Writing $CSV"
 echo "Press Ctrl+C to stop early (the summary still prints)."
