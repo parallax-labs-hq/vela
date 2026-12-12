@@ -26,7 +26,7 @@ dedicated lab? See the [Admin Guide: Vela on an existing network](existing-netwo
   later kits (Campus).
 - **Terms.** In Statio the single station is both sensor and endpoint. A **station** is the whole Vela setup at a site (arx
   plus its vigils). A **vigil** is one tool on that workbench; a network
-  sensor vigil (vigil-n1, vigil-n2 ...) captures traffic and runs Detego and Revelo. An **endpoint** is a machine being
+  sensor vigil (vigil-N1, vigil-N2 ...) captures traffic and runs Detego and Revelo. An **endpoint** is a machine being
   watched (a PC, phone, printer, server). A sensor sees only traffic that
   reaches its own switch port, so in multi-device kits sensors sit on
   **mirror (SPAN) ports**, one per monitoring point, never one per endpoint.
@@ -67,7 +67,7 @@ defaults. Addresses, when kits ship, use documentation ranges only.
 Full build guide: [Admin Guide: Statio](lab-kits/statio.md).
 
 ```
-phone hotspot (install only) ~~ Wi-Fi ~~ [vigil-n1] ==== cable or small router ==== [one endpoint]
+phone hotspot (install only) ~~ Wi-Fi ~~ [vigil-N1] ==== cable or small router ==== [one endpoint]
                                           sandbox (inside the Pi)
 ```
 
@@ -80,7 +80,7 @@ a proof of concept, a single analyst team, a competition table. Cost: one statio
 ```
             [small switch]
      /        |        |        \
- vigil-n1  vigil-n2  vigil-n3  (arx, optional)
+ vigil-N1  vigil-N2  vigil-N3  (arx, optional)
 ```
 
 2–4 stations on one unmanaged or small managed switch, each with its own
@@ -90,7 +90,7 @@ stations in one Revelo view. Cost: stations + a ~$30–120 switch.
 ### Castra: classroom (the reference lab)
 
 ```
-uplink -- [castor router] -- [pollux switch] -- vigil-n1 ... vigil-n12
+uplink -- [castor router] -- [pollux switch] -- vigil-N1 ... vigil-N12
                                    |-- arx (lab NIC + mirror NIC)
                                    |-- specula AP (optional)
                                    |-- admin workstation (management VLAN)
@@ -104,7 +104,7 @@ except Statio, Turma and Domus starts from here.
 ```
 "ISP" (castor or uplink) -- [consumer Wi-Fi router] -- laptops, phones, smart plug, game console (lab-owned)
                                     |
-                                 vigil-n1 (on a mirror port, or as the router's only wired client)
+                                 vigil-N1 (on a mirror port, or as the router's only wired client)
 ```
 
 A flat, one-subnet network like most homes. Analysts see what a typical home
@@ -167,7 +167,7 @@ is the in-lab rehearsal for [external networks](external-networks.md).
 ## 4. Station memory per kit
 
 ADR 0001 sets stations at **Pi 5 8 GB**. Many organizations already own 4 GB or
-2 GB Pi 5s (parallax has 4 × 4 GB and 2 × 2 GB). The vigil-n1 benchmark on a
+2 GB Pi 5s (parallax has 4 × 4 GB and 2 × 2 GB). The vigil-N1 benchmark on a
 4 GB Pi (planned 2026-12-12) decides whether kits may list a 4 GB station,
 for example as a Statio or Turma station with fewer tools switched on. Until
 then every kit lists 8 GB (SPEC Q21).

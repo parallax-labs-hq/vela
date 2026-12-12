@@ -35,7 +35,8 @@ done
 [[ $EUID -eq 0 ]] || { echo "Run with sudo." >&2; exit 1; }
 [[ "$ROLE" == station || "$ROLE" == server ]] || { echo "--role station or --role server" >&2; exit 1; }
 [[ -n "$NAME" ]] || NAME=$([[ "$ROLE" == station ]] && echo vigil-01 || echo arx)
-[[ "$NAME" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || { echo "--name: lowercase letters, digits and dashes only" >&2; exit 1; }
+# Letters (any case, e.g. vigil-N1), digits and dashes. Hostnames ignore case.
+[[ "$NAME" =~ ^[A-Za-z0-9][A-Za-z0-9-]{0,30}$ ]] || { echo "--name: letters, digits and dashes only (no underscores)" >&2; exit 1; }
 if [[ -n "$DATA" ]]; then
   [[ "$DATA" == /* ]] || { echo "--data needs a full path, like /srv/vela" >&2; exit 1; }
   DATA_ROOT="$DATA" LOG_ROOT="$DATA/log"

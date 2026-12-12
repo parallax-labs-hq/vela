@@ -6,7 +6,7 @@ until it is confirmed. Mark each row ✅ keep or ✏️ with the new name, and C
 renames it everywhere in one commit.
 
 Already approved (not on this list): Vela, Revelo, Detego, Instruo, and the
-device defaults castor, pollux, janus (one box doing router + switch, approved 2026-12-12), arx, specula, vigils (vigil- + type letter + number, e.g. vigil-n1; approved 2026-12-12), and Animus (the
+device defaults castor, pollux, janus (one box doing router + switch, approved 2026-12-12), arx, specula, vigils (vigil- + type letter + number, e.g. vigil-N1, type code in capitals; approved 2026-12-12), and Animus (the
 personal machine mode).
 
 ## Folders and files

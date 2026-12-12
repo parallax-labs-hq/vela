@@ -173,17 +173,20 @@ Equipment list for rebuilding the lab: [docs/reference-lab.md](docs/reference-la
   - Vigils (Latin *vigil*, the night watch): the network appliances a
     station has at its disposal, like tools on a workbench. Name =
     `vigil-` + a **type letter** + a number only when needed; an optional
-    second letter sub-categorizes (two letters max). Hostnames lowercase
-    (`vigil-n1`), display uppercase (`VIGIL-N1`). No underscores (not valid
-    in hostnames, RFC 1123). Approved by parallax 2026-12-12; replaced
+    second letter sub-categorizes (two letters max). The type code stays
+    in **capitals** in the hostname: `vigil-N1`, `vigil-RT1` (parallax,
+    2026-12-12; an exception to the lowercase hostname rule). Hostnames are
+    case-insensitive, so vigil-n1 and vigil-N1 reach the same device, and
+    some tools show them in lowercase. No underscores (not valid in
+    hostnames, RFC 1123). Approved by parallax 2026-12-12; replaced
     `vigil-01` style names.
 
     | Letter | Vigil type | Example |
     |---|---|---|
-    | N | Network sensor (lab link or mirror port) | `vigil-n1` |
-    | S | Scanner / discovery | `vigil-s1` |
-    | H | Honeypot | `vigil-h1` |
-    | R | RED-team tool (sandbox, or Volenti networks only) | `vigil-rt1` |
+    | N | Network sensor (lab link or mirror port) | `vigil-N1` |
+    | S | Scanner / discovery | `vigil-S1` |
+    | H | Honeypot | `vigil-H1` |
+    | R | RED-team tool (sandbox, or Volenti networks only) | `vigil-RT1` |
 
 - **Station** (defined 2026-12-12): the whole Vela setup at one site, arx
   plus every vigil and tool at its disposal (the workbench). Note: the
@@ -213,7 +216,7 @@ server, on stations and arx) and `vela-replay` (TEST traffic); proposed in
 | `vela.schema_version` | `0.1.0` | Vela event schema version |
 | `vela.mode` | `TEST` / `LIVE` | Which mode produced the event |
 | `vela.source` | `suricata`, `zeek`, `scenario`, `pcap-replay` | Which sensor/adapter produced it |
-| `vela.station` | `vigil-n1` | Vigil that produced it (a renamable default; field name open, Q24) |
+| `vela.station` | `vigil-N1` | Vigil that produced it (a renamable default; field name open, Q24) |
 | `vela.scenario_id` | `001-snapgram-port-scan` | TEST only |
 
 Standard ECS fields (`@timestamp`, `event.*`, `source.*`, `destination.*`,
@@ -350,7 +353,7 @@ Two later directions, both proposals:
 | 18 | External networks: run under LIVE (plus an authorization record and scope file), or a fourth fixed mode with its own banner and rules? If a new mode, proposed name **Foris** (Latin "outside, out of doors", the opposite of Animus) | Later |
 | 19 | Inventory and site model: devices as data (any number of APs/switches), and a proposed event field `vela.site` for which network an event came from | 2 or later |
 | 20 | Lab kits: confirm or rename the proposed kit names (Statio, Turma, Castra, Domus, Insula, Via, Campus, Incognita), which kits come first, and where kit files live (proposed `kits/<name>/`) | Later |
-| 21 | Station memory: can a Pi 5 4 GB be a kit station (lighter tool set) or a sensor-only node? 2 GB role? Decided by the vigil-n1 4 GB benchmark | 1 |
+| 21 | Station memory: can a Pi 5 4 GB be a kit station (lighter tool set) or a sensor-only node? 2 GB role? Decided by the vigil-N1 4 GB benchmark | 1 |
 | 22 | ~~Latin name for the pen-test mark~~ **Answered 2026-12-12:** **Volenti** (Latin "of the willing", from *volenti non fit iniuria*, "no injury is done to one who consents"; said voh-LEN-tee) | Later |
 | 23 | Volenti details: who may run RED on a marked network (teacher only, or students under supervision), the authorization template, and how the per-target allowlist is loaded | Later |
 | 24 | "Station" now means the whole site setup, so the code's per-device uses (installer `--role station`, `VELA_STATION`, `vela.station`, `deploy/station/`) need new names, e.g. `vigil`. **parallax decides** names | 1 |
