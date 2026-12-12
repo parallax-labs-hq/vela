@@ -26,6 +26,17 @@ apart.
 
 A **Pi kit** or **PC** means a complete working computer, with everything it needs to run ([what's included](../pi-kit.md)). Labs count only Ethernet cables, because the network connections are what Vela monitors.
 
+> **What's real in this lab.** sen-N1 captures real packets on its lab
+> port and analyzes them with a real intrusion detection engine (Suricata,
+> with the ET Open rules and Vela's teaching rules). vela-store keeps the
+> events, streams them to the dashboard and, in Part B, forwards them to
+> arx. Every alert comes from traffic on this lab. Two dashboard modules
+> are demo content: the **world threat map** (always pretend, and labeled
+> so) and the **toolkit** switches (Instruo is not built yet; they only
+> change the page). The **network map** shows a default layout until it is
+> configured. This guide's first run on real hardware is in progress, so if
+> what you see differs from a "You should see" line, report it.
+
 > **Choosing the hardware.** The guide calls every device by its role
 > name. The table shows what we use in our lab; any device that meets the
 > same needs works:

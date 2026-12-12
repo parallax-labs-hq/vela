@@ -37,6 +37,16 @@ adm-01  | Admin console           | endpoint  | views it over the lab cable
 note: Everything except adm-01 runs inside one Pi. In TEST mode Vela watches no real traffic.
 ```
 
+> **What's real in this lab.** The practice attack is made of synthetic
+> packets, but they are analyzed by a real intrusion detection engine
+> (Suricata, with the ET Open rules and Vela's teaching rules), stored by
+> vela-store and streamed live to the dashboard. Every alert you see is a
+> real detection of practice traffic. Two dashboard modules are demo
+> content: the **world threat map** (always pretend, and labeled so) and the
+> **toolkit** switches (Instruo is not built yet; they only change the
+> page). This guide's first run on real hardware is in progress, so if what
+> you see differs from a "You should see" line, report it.
+
 > **Choosing the hardware.** We use a Raspberry Pi 5 (4 GB) as vela-01.
 > Any 64-bit Linux machine works if it has at least 4 GB of memory, a wired
 > Ethernet port and a way to install software. Steps 1 and 2 are Raspberry
