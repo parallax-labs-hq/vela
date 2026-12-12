@@ -1,32 +1,41 @@
-# Admin Guide: Statio ("Hello, World!")
+# Admin Guide: Lab 1, first sensor ("Hello, World!")
 
-The smallest Vela station: one network sensor (sen-N1), one watched
-endpoint (ep-01), one router-and-switch (rsw-01) and your admin console
-(adm-01). A **station** is the whole Vela setup, like a workbench; the
-devices are the tools on it. Follow the steps in order. Each step says what
-to do, the command to run, and what you should see.
+The smallest complete Vela station. Every box has **one job**:
 
-| Device | Role | Hardware |
+| Device | Job | Hardware |
 |---|---|---|
-| sen-N1 | Network sensor: captures traffic, runs the Vela dashboard | Raspberry Pi 5, 4 GB |
-| ep-01 | Endpoint: the machine being watched | A spare Raspberry Pi 5 (2 GB is fine) |
-| rsw-01 | Router and switch in one box | MikroTik hAP ax³ |
-| adm-01 | Admin console: you run everything from here; it is never watched | Your Windows PC |
+| ep-01 | **Endpoint**: the machine being watched | A spare Raspberry Pi 5 (2 GB is fine) |
+| rsw-01 | **Router and switch** in one box: the closed lab network | MikroTik hAP ax³ |
+| sen-N1 | **Sensor**: sees the traffic and sends it to arx | Raspberry Pi 5, 4 GB |
+| arx | **Server**: stores and analyzes events, serves the dashboard | The Vela server PC |
+| adm-01 | **Admin console**: you run everything from here; never watched | Your Windows PC |
+
+**How the data flows:**
+
+```
+ ep-01 does something --> sen-N1 sees it --> arx stores and analyzes it --> adm-01 views it on arx's dashboard
+           (all over the closed lab network on rsw-01)
+```
+
+**Two sittings.** Part A (steps 1 to 12) needs no arx: you build the lab
+and prove the sensor works. Part B (steps 13 to 20) connects arx and
+proves the whole flow. A **station** is this whole setup, like a workbench;
+the devices are the tools on it.
 
 > **Why this lab is wired.** A "home router" does three **jobs** in one box:
-> **routing** (between networks), **switching** (between its own ports) and
-> **wireless** (the access point). Most routers switch to some degree, and
-> many switches route (Layer 3 switches), so think of these as roles, not
-> separate boxes. rsw-01 keeps the routing and switching jobs. Step 8 strips
-> the "home router" of one leg by turning its Wi-Fi off on purpose; not
-> every router has wireless anyway. Later kits split the jobs into rtr-01
-> (router) and sw-01 (switch), and add ap-01 (access point).
+> **routing**, **switching** and **wireless** (the access point). Most
+> routers switch to some degree and many switches route (Layer 3 switches),
+> so think of these as roles, not boxes. rsw-01 keeps routing and
+> switching. Step 8 strips the "home router" of one leg by turning its Wi-Fi
+> off on purpose. Wireless (ap-01) arrives in Lab 3.
 
-**You need:** the four devices above · Active Cooler, 27 W power supply and
-a microSD card for each Pi · 3 Ethernet cables · your phone hotspot (for the
+**You need:** the five devices above · Active Cooler, 27 W power supply and
+a microSD card for each Pi · 4 Ethernet cables · your phone hotspot (Part A
 install only).
 
 ---
+
+## Part A: build the lab and prove the sensor (no arx)
 
 ## Step 1. Flash the sensor's card (sen-N1)
 
@@ -87,13 +96,16 @@ Type **yes** if it asks about a fingerprint, then your password.
 parallax@sen-N1:~ $
 ```
 
-## Step 5. Install Vela (one line)
+## Step 5. Install Vela on the sensor (one line)
 
 In the same PowerShell window (you are now on sen-N1), run:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/get-vela.sh | sudo bash -s -- --role station --name sen-N1
 ```
+
+(In the installer, "--role station" means "this is a sensor". Renaming that
+option is an open item.)
 
 Leave it running. It takes **20 to 30 minutes**. Do steps 6 to 8 while you
 wait, then come back to this window.
@@ -136,7 +148,7 @@ adm-01 stays on the hotspot Wi-Fi too; that's fine.
 That named the box rsw-01, turned its Wi-Fi off, and stopped it giving
 anyone a route to the internet.
 
-## Step 9. Check Vela is running (TEST mode)
+## Step 9. Check the sensor is running
 
 Back in PowerShell on sen-N1 (after step 5 finished), run:
 
@@ -156,27 +168,9 @@ curl -s localhost:8040/api/health; echo
 2. Put the ep-01 card in the spare Pi, plug an Ethernet cable from it into
    **port 4**, and power it on.
 
-adm-01 stays on port 2. All three now share the closed lab network. Wait 2
-minutes for ep-01 to boot.
+adm-01 stays on port 2. Wait 2 minutes for ep-01 to boot.
 
-## Step 11. Open the dashboard: Hello, Vela
-
-On adm-01, open a browser and go to:
-
-```
-http://sen-N1.local:8040
-```
-
-**You should see:**
-
-- A **TEST · SANDBOX** banner with a dashed line under the top bar
-- The story bar moving through Quiet, Recon, Password guessing, Web attack,
-  Objective
-- A new alert about every 40 seconds
-
-**Hello, Vela works.** Vela is installed and running.
-
-## Step 12. Switch to LIVE mode
+## Step 11. Switch the sensor to LIVE
 
 In PowerShell on sen-N1, open the settings file:
 
@@ -216,7 +210,7 @@ sudo docker logs vela-vela-sensor-1 | tail -3
 vela-sensor: LIVE mode on lab interface eth0
 ```
 
-## Step 13. Hello, network
+## Step 12. Sensor self-check: Hello, network
 
 Open a **second** PowerShell window on adm-01 and log in to the endpoint:
 
@@ -238,20 +232,130 @@ curl "http://sen-N1.local:8040/?q=1'%20or%201=1"
 curl -d "user=demo&password=demo" http://sen-N1.local:8040/login
 ```
 
-Look at the dashboard in your browser.
+Until arx is connected, the sensor keeps its own short-term copy, so you can
+check it directly. On adm-01, open a browser and go to:
 
-**You should see:** the banner now says **LIVE** with a pulsing dot, and
-three new alerts with **ep-01's** lab address as the source:
+```
+http://sen-N1.local:8040
+```
+
+**You should see:** a **LIVE** banner and three alerts with ep-01's lab
+address as the source:
 
 - VELA Web scanner user-agent seen
 - VELA SQL injection attempt in a web request
 - VELA Password sent over plain HTTP
 
-**Hello, network works.** The endpoint did something on the lab network,
-and the sensor saw it on the wire. (The three lines only send harmless test
-text. They attack nothing.)
+**The sensor works.** (The three lines only send harmless test text. They
+attack nothing.)
 
-## Step 14. First exercise: what can one sensor see?
+**Stop here if arx isn't with you.** To pack up, run sudo poweroff on
+sen-N1 and ep-01, then unplug everything. Part B picks up from here.
+
+---
+
+## Part B: connect arx and prove the whole flow
+
+Bring the whole lab (rsw-01, sen-N1, ep-01, cables) to arx. **Plug nothing
+into the school or district network.** arx's lab port connects only to
+rsw-01.
+
+## Step 13. Check Vela on arx
+
+Log in to arx (keyboard and screen, or ssh) and run:
+
+```
+sudo systemctl status vela --no-pager | head -3
+```
+
+**You should see:** "active". If it says "could not be found", install
+Vela on arx first (needs internet on arx, for example the USB Wi-Fi on your
+hotspot):
+
+```
+curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/get-vela.sh | sudo bash -s -- --role server --name arx --data /srv/vela
+```
+
+## Step 14. Power up the lab and plug in arx
+
+1. Power on rsw-01, sen-N1 and ep-01. Plug adm-01 into port 2 as before.
+2. Plug an Ethernet cable from arx's **lab port** into **port 5** of
+   rsw-01.
+
+## Step 15. Find arx's lab address
+
+In WinBox on adm-01, connect to rsw-01 and open **IP → DHCP Server →
+Leases**.
+
+**You should see:** a line for arx (and sen-N1, ep-01). Write down arx's
+address. Below it's called ARX-ADDRESS; type the real one wherever you see
+that.
+
+## Step 16. Tell arx to expect sen-N1
+
+On arx, open the settings file:
+
+```
+sudo nano /etc/vela/vela.env
+```
+
+Make sure this line reads:
+
+```
+VELA_STATIONS=sen-N1
+```
+
+Save (Ctrl+O, Enter, Ctrl+X) and restart:
+
+```
+sudo systemctl restart vela
+```
+
+## Step 17. Point sen-N1 at arx
+
+From adm-01, log in to sen-N1 (ssh parallax@sen-N1.local) and open its
+settings file:
+
+```
+sudo nano /etc/vela/vela.env
+```
+
+Set this line, with arx's real address in place of ARX-ADDRESS:
+
+```
+VELA_FORWARD_URL=http://ARX-ADDRESS:8040/api/ingest
+```
+
+Save and restart:
+
+```
+sudo systemctl restart vela
+```
+
+## Step 18. Open arx's dashboard
+
+On adm-01, open a browser and go to (with arx's real address):
+
+```
+http://ARX-ADDRESS:8040
+```
+
+**You should see:** the top bar says **ARX**, and sen-N1 appears in
+station health within a few seconds.
+
+## Step 19. Hello, World: the whole flow
+
+On ep-01 (ssh parallax@ep-01.local), run the three lines from step 12
+again.
+
+**You should see on arx's dashboard:** the three alerts, with ep-01 as the
+source and **sen-N1** as the sensor that saw them.
+
+**Hello, World works.** ep-01 did something, sen-N1 saw it, arx stored
+and analyzed it, and you viewed it from adm-01. That is a SOC pipeline, end
+to end.
+
+## Step 20. First exercise: what can one sensor see?
 
 1. Write down a guess: will Vela alert when ep-01 talks to **rsw-01**
    instead of sen-N1?
@@ -261,19 +365,15 @@ text. They attack nothing.)
 ping -c 4 rsw-01
 ```
 
-3. Look at the dashboard.
+3. Look at arx's dashboard.
 
 **You should see:** nothing new. rsw-01's switch sends ep-01's traffic only
-to rsw-01, never to sen-N1's port, so the sensor never sees it.
-
-Real security teams solve this with a **mirror port** that copies traffic
-to the sensor. The hAP ax³ can't mirror ports in hardware, so that comes
-with a later kit and its own switch (sw-01).
+to rsw-01, never to sen-N1's port, so the sensor never sees it. Lab 2 fixes
+that: it adds a second endpoint and a way to copy traffic to the sensor.
 
 ## Done
 
-Statio is complete. To put sen-N1 back in TEST mode, see "Back to TEST
-mode" in the reference below.
+Lab 1 is complete.
 
 ---
 
@@ -290,17 +390,25 @@ Background and options. You don't need this to finish the steps above.
 | The install stops with an error | Run the same install line again; it is safe to repeat |
 | Browser can't open sen-N1.local:8040 | On sen-N1, run hostname -I and use the first address it prints, with :8040 after it |
 | Sensor log starts with REFUSING | Read the message: it names the safety check. "eth0 carries the default route" means rsw-01 is still handing out a gateway; repeat step 8 part 3, then unplug and replug sen-N1's cable |
-| No alerts after step 13 | Check step 12's log says LIVE on eth0, and that you ran the curl lines on ep-01 (the prompt shows parallax@ep-01) |
+| No alerts after step 12 | Check step 11's log says LIVE on eth0, and that you ran the curl lines on ep-01 (the prompt shows parallax@ep-01) |
+| arx shows no sen-N1 after step 18 | On sen-N1, check the VELA_FORWARD_URL address matches step 15, then sudo systemctl restart vela |
 | ping can't find rsw-01 | Use rsw-01's address from WinBox (IP → Addresses) instead |
 | Alert times are wrong | The Pi has no clock without internet: sudo date -s "2026-12-13 19:00" with the real time |
 
+### Why the sensor has its own dashboard at all
+
+Today's sensor software keeps a short-term copy of its events so it can run
+alone. In Lab 1 you use that only for the Part A self-check; arx is the
+place analysts work. A sensor-only build (no local dashboard) is an open
+item.
+
 ### Back to TEST mode
 
-Open the settings file with sudo nano /etc/vela/vela.env, set
-VELA_MODE=TEST, empty VELA_CAPTURE_IFACE and VELA_LIVE_ACK, add the line
-COMPOSE_PROFILES=test back, save, and run sudo systemctl restart vela.
+On sen-N1: sudo nano /etc/vela/vela.env, set VELA_MODE=TEST, empty
+VELA_CAPTURE_IFACE and VELA_LIVE_ACK, add the line COMPOSE_PROFILES=test
+back, save, and run sudo systemctl restart vela.
 
-### Why the Ethernet cable stays out until step 10
+### Why sen-N1's Ethernet stays out during the install
 
 If sen-N1 is wired to rsw-01 during the install, it may try to reach the
 internet through rsw-01, which has no internet. The install then fails.
@@ -314,29 +422,24 @@ analysts investigate, as in a real SOC. ep-01 is the machine under watch.
 
 The lab network here is one you own and control (hard rule 1). In a program
 with participants, record the administrator sign-off first
-([classroom-use.md](../classroom-use.md)). Never connect this kit to a school
-or district wall jack, switch or Wi-Fi.
+([classroom-use.md](../classroom-use.md)). Never connect this lab to a
+school or district wall jack, switch or Wi-Fi.
 
-### Other ways to build Statio
+### Other ways to build Lab 1
 
+- **Portable variant (no arx):** stop after Part A. One Pi is sensor,
+  storage and dashboard together; handy for demos, but it mixes jobs.
 - **No spare Pi for ep-01:** any laptop on port 4 works as the endpoint;
-  run the step 13 curl lines there (on Windows, type curl.exe).
-- **Direct cable, no router:** sen-N1 and one endpoint joined by one
-  Ethernet cable. On sen-N1, give eth0 a link-local address with
-  sudo nmcli con add type ethernet ifname eth0 con-name vela-lab ipv4.method link-local ipv6.method link-local autoconnect-priority 10
-  then plug in the cable.
+  run the curl lines there (on Windows, type curl.exe).
 - **Pi 5 8 GB** is the reference sensor. 4 GB is being benchmarked (SPEC
   Q21). 2 GB is too small for a sensor but fine for an endpoint.
-- **NVMe on an M.2 HAT+** instead of microSD: faster and longer-lasting;
-  see [reference-lab.md](../reference-lab.md).
 - **No hotspot:** install from the USB offline bundle
   ([runbook section 3A](../runbooks/phase-1-bring-up.md)).
 
-### About this kit
+### What comes next
 
-Statio is the smallest Vela kit (name proposed). Every larger kit reuses
-this sensor build. Next kit: **Turma**, two to four network sensors on one
-switch. Full list: [lab-kits.md](../lab-kits.md).
+Lab 2 adds a second endpoint and watches traffic between endpoints. Lab 3
+adds wireless (ap-01). Full list: [lab-kits.md](../lab-kits.md).
 
 ### Official links
 
@@ -346,4 +449,5 @@ switch. Full list: [lab-kits.md](../lab-kits.md).
 - 27W USB-C power supply: https://www.raspberrypi.com/products/27w-power-supply/
 - MikroTik hAP ax³: https://mikrotik.com/product/hap_ax3
 - WinBox and RouterOS downloads: https://mikrotik.com/download
+- Debian (for arx): https://www.debian.org/distrib/netinst
 - Suricata documentation: https://docs.suricata.io/
