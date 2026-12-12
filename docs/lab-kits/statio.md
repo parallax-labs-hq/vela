@@ -12,9 +12,13 @@ The smallest complete Vela station. Every box has **one job**:
 
 **How the data flows:**
 
-```
- ep-01 does something --> sen-N1 sees it --> arx stores and analyzes it --> adm-01 views it on arx's dashboard
-           (all over the closed lab network on rsw-01)
+```flow
+ep-01  | Watched machine | endpoint  | does something
+rsw-01 | Router + switch | appliance | carries the traffic
+sen-N1 | Sensor          | appliance | sees it
+arx    | Vela server     | server    | stores and analyzes it
+adm-01 | Admin console   | endpoint  | views it on arx's dashboard
+note: All five sit on the closed lab network that rsw-01 provides.
 ```
 
 **Two sittings.** Part A (steps 1 to 12) needs no arx: you build the lab
