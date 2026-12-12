@@ -8,20 +8,24 @@ apart.
 
 | Device | Role | Hardware | Qty | Notes |
 |---|---|---|---|---|
-| ep-01 | **Endpoint**: the machine being watched | Raspberry Pi 5, 2 GB or larger | 1 | A spare Pi is fine. [Raspberry Pi 5](https://www.raspberrypi.com/products/raspberry-pi-5/) |
+| ep-01 | **Endpoint**: the machine being watched | [Pi kit](../pi-kit.md), Pi 5 2 GB or larger | 1 | A spare Pi is fine |
 | rsw-01 | **Router and switch** in one box: the closed lab network | MikroTik RB5009UPr+S+IN | 1 | No Wi-Fi. [Product page](https://mikrotik.com/product/rb5009upr_s_in) |
-| sen-N1 | **Sensor**: sees the traffic and sends it to arx | Raspberry Pi 5, 4 GB or larger | 1 | 8 GB is the reference sensor. [Raspberry Pi 5](https://www.raspberrypi.com/products/raspberry-pi-5/) |
+| sen-N1 | **Sensor**: sees the traffic and sends it to arx | [Pi kit](../pi-kit.md), Pi 5 4 GB or larger | 1 | 8 GB is the reference sensor |
 | arx | **Server**: stores and analyzes events, serves the dashboard | The Vela server PC | 1 | Needs a wired port free for the lab. See [reference lab](../reference-lab.md) |
 | adm-01 | **Admin console**: you run everything from here; never watched | A Windows PC | 1 | Your own PC with an Ethernet port (or a USB Ethernet adapter) |
 
-**Parts**
+**Cabling** (4 Ethernet cables, Cat 6, 1 to 2 m)
 
-| Part | For | Qty | Notes |
+| Cable | From | To | Plugged in at |
 |---|---|---|---|
-| Pi power supply | ep-01, sen-N1 | 2 | Official 27 W USB-C. [Product page](https://www.raspberrypi.com/products/27w-power-supply/) |
-| Active Cooler | ep-01, sen-N1 | 2 | Official cooler for Pi 5. [Product page](https://www.raspberrypi.com/products/active-cooler/) |
-| microSD card | ep-01, sen-N1 | 2 | 32 GB or larger, A2 class |
-| Ethernet cable | adm-01, sen-N1, ep-01, arx to rsw-01 | 4 | Cat 6, 1 to 2 m |
+| 1 | adm-01, Ethernet port | rsw-01 port 2 (ether2) | Step 7 |
+| 2 | sen-N1, Ethernet port | rsw-01 port 3 (ether3) | Step 10 |
+| 3 | ep-01, Ethernet port | rsw-01 port 4 (ether4) | Step 10 |
+| 4 | arx, lab port | rsw-01 port 5 (ether5) | Step 14 |
+| none | rsw-01 port 1 (ether1, internet port) | **stays empty** | |
+
+Each Pi is a [Pi kit](../pi-kit.md): board, power supply, cooler and microSD card,
+everything except Ethernet cables.
 
 > **Choosing the hardware.** The guide calls every device by its role
 > name. The table shows what we use in our lab; any device that meets the
@@ -117,7 +121,7 @@ Put the second microSD card in adm-01 and repeat step 1 with two changes:
 
 ### Step 3. First boot of sen-N1 (Ethernet unplugged)
 
-Put the sen-N1 card in sen-N1's Pi. Fit the Active Cooler. **Do not plug in
+Assemble sen-N1's [Pi kit](../pi-kit.md) with the sen-N1 card. **Do not plug in
 an Ethernet cable yet.** Turn on your update network. Plug in the Pi's power.
 
 Connect adm-01 to the same update network. Wait 3 minutes.
@@ -506,8 +510,6 @@ school or district wall jack, switch or Wi-Fi.
 
 - Raspberry Pi Imager: https://www.raspberrypi.com/software/
 - Raspberry Pi 5: https://www.raspberrypi.com/products/raspberry-pi-5/
-- Active Cooler: https://www.raspberrypi.com/products/active-cooler/
-- 27W USB-C power supply: https://www.raspberrypi.com/products/27w-power-supply/
 - MikroTik RB5009UPr+S+IN: https://mikrotik.com/product/rb5009upr_s_in
 - RB5009UPr+S+IN user manual: https://help.mikrotik.com/docs/spaces/UM/pages/141197359/RB5009UPr+S+IN
 - WinBox and RouterOS downloads: https://mikrotik.com/download

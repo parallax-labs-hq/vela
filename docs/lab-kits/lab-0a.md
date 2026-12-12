@@ -13,17 +13,14 @@ hour, most of it waiting for the install.
 
 | Device | Role | Hardware | Qty | Notes |
 |---|---|---|---|---|
-| vela-01 | **Standalone Vela**: sensor, event store and dashboard in one box | Raspberry Pi 5, 4 GB or larger | 1 | [Raspberry Pi 5](https://www.raspberrypi.com/products/raspberry-pi-5/) |
+| vela-01 | **Standalone Vela**: sensor, event store and dashboard in one box | [Pi kit](../pi-kit.md), Pi 5 4 GB or larger | 1 | Everything a Pi needs except Ethernet cables |
 | adm-01 | **Admin console**: you run everything from here | A Windows PC with an Ethernet port | 1 | A USB Ethernet adapter works too |
 
-**Parts**
+**Cabling** (1 Ethernet cable, Cat 6, 1 to 2 m)
 
-| Part | For | Qty | Notes |
+| Cable | From | To | Plugged in at |
 |---|---|---|---|
-| Pi power supply | vela-01 | 1 | Official 27 W USB-C. [Product page](https://www.raspberrypi.com/products/27w-power-supply/) |
-| Active Cooler | vela-01 | 1 | Official cooler for Pi 5. [Product page](https://www.raspberrypi.com/products/active-cooler/) |
-| microSD card | vela-01 | 1 | 32 GB or larger, A2 class |
-| Ethernet cable | adm-01 to vela-01 | 1 | Cat 6, 1 to 2 m. This one cable is the whole lab network |
+| 1 | adm-01, Ethernet port | vela-01, Ethernet port | Step 6 |
 
 **The lab network** is a single Ethernet cable between adm-01 and vela-01.
 No switch, no router, no internet.
@@ -82,7 +79,7 @@ Click **Save**, then **Yes** to write.
 
 ### Step 2. First boot
 
-Put the card in the Pi. Fit the Active Cooler. **Do not plug in the
+Assemble the [Pi kit](../pi-kit.md) with the card. **Do not plug in the
 Ethernet cable yet.** Turn on your update network. Plug in the Pi's power.
 
 Connect adm-01 to the same update network. Wait 3 minutes.
@@ -271,6 +268,4 @@ network at all. Classroom use still follows
 
 - Raspberry Pi Imager: https://www.raspberrypi.com/software/
 - Raspberry Pi 5: https://www.raspberrypi.com/products/raspberry-pi-5/
-- Active Cooler: https://www.raspberrypi.com/products/active-cooler/
-- 27W USB-C power supply: https://www.raspberrypi.com/products/27w-power-supply/
 - Raspberry Pi documentation: https://www.raspberrypi.com/documentation/computers/getting-started.html
