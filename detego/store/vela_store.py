@@ -28,15 +28,20 @@ SCHEMA_VERSION = "0.1.0"
 # Instruo lookups (CVE, known exploited, ATT&CK), optional: needs the database
 # built by instruo/lookup/vela_lookup.py. Found next to this file in the image,
 # or in the repo when run from a clone.
-for _p in (Path(__file__).resolve().parent / "instruo-lookup", Path(__file__).resolve().parent.parent.parent / "instruo" / "lookup"):
-    if (_p / "vela_lookup.py").exists():
-        import sys as _sys
-        _sys.path.insert(0, str(_p))
-        break
+import sys as _sys
+for _name in ("lookup", "pcap"):
+    for _p in (Path(__file__).resolve().parent / ("instruo-" + _name), Path(__file__).resolve().parent.parent.parent / "instruo" / _name):
+        if (_p / ("vela_%s.py" % _name)).exists():
+            _sys.path.insert(0, str(_p))
+            break
 try:
     import vela_lookup
 except ImportError:   # pragma: no cover
     vela_lookup = None
+try:
+    import vela_pcap
+except ImportError:   # pragma: no cover
+    vela_pcap = None
 
 
 def env(name, default=""):
@@ -62,6 +67,9 @@ CFG = {
     "store_events_per_sec": int(env("VELA_STORE_EVENTS_PER_SEC", "200")),
     "max_events": int(env("VELA_STORE_MAX_EVENTS", "1500000")),
     "lookup_db": env("VELA_LOOKUP_DB"),
+    # Packet viewer folders: "inbox" = the synthetic TEST pcaps replay writes (read-only,
+    # pruned after 10 minutes); "kept" = captures saved for class, on this device only.
+    "pcap_inbox": env("VELA_PCAP_VIEW_INBOX", "/var/lib/vela-pcaps/inbox"),
 }
 if CFG["mode"] not in ("TEST", "LIVE"):
     raise SystemExit("VELA_MODE must be TEST or LIVE")
@@ -753,6 +761,19 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?")[0]
+        if path == "/api/pcaps/keep":
+            try:
+                name = str(self._json_body().get("name", ""))
+            except ValueError:
+                return self._send(400, {"error": "bad json"})
+            src = self.pcap_path("inbox", name)
+            if not src:
+                return self._send(404, {"error": "no such capture"})
+            dst_dir = self.pcap_dirs()["kept"]
+            os.makedirs(dst_dir, exist_ok=True)
+            with open(src, "rb") as a, open(os.path.join(dst_dir, name), "wb") as b:
+                b.write(a.read())
+            return self._send(200, {"kept": name})
         if self.blue("POST", path, {}):
             return
         if path != "/api/ingest":
@@ -790,6 +811,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, self.store.recent(kind, limit))
         if path == "/api/stream":
             return self.stream()
+        if path.startswith("/api/pcaps"):
+            return self.pcaps(path, args)
         if path == "/api/lookup":
             return self.lookup(args)
         if path == "/api/assets":
@@ -797,6 +820,48 @@ class Handler(BaseHTTPRequestHandler):
         if self.blue("GET", path, args):
             return
         return self.static(path)
+
+    def pcap_dirs(self):
+        return {"inbox": CFG["pcap_inbox"], "kept": os.path.join(CFG["data_dir"], "pcaps")}
+
+    def pcap_path(self, folder, name):
+        d = self.pcap_dirs().get(folder)
+        if not d or not name or "/" in name or name.startswith(".") or not name.endswith((".pcap", ".cap")):
+            return None
+        p = os.path.join(d, name)
+        return p if os.path.isfile(p) else None
+
+    def pcaps(self, path, args):
+        """GET /api/pcaps                          list captures
+           GET /api/pcaps/<folder>/<name>?offset=  packet summaries (500 per page)
+           GET /api/pcaps/<folder>/<name>/<n>      one packet: layers + hex
+           POST /api/pcaps/keep {name}             copy an inbox capture to kept"""
+        if vela_pcap is None:
+            return self._send(200, {"ready": False, "files": []})
+        parts = [p for p in path.split("/") if p][2:]
+        if not parts:
+            files = []
+            for folder, d in self.pcap_dirs().items():
+                try:
+                    for n in sorted(os.listdir(d), reverse=True):
+                        fp = os.path.join(d, n)
+                        if n.endswith((".pcap", ".cap")) and not n.startswith(".") and os.path.isfile(fp):
+                            st = os.stat(fp)
+                            files.append({"folder": folder, "name": n, "bytes": st.st_size, "modified": st.st_mtime})
+                except OSError:
+                    pass
+            return self._send(200, {"ready": True, "mode": CFG["mode"], "files": files[:300]})
+        fp = self.pcap_path(parts[0], parts[1] if len(parts) > 1 else "")
+        if not fp:
+            return self._send(404, {"error": "no such capture"})
+        try:
+            if len(parts) == 3 and parts[2].isdigit():
+                pk = vela_pcap.packet(fp, int(parts[2]))
+                return self._send(200 if pk else 404, pk or {"error": "no such packet"})
+            off = max(0, int(args.get("offset", "0") or 0))
+            return self._send(200, {"packets": vela_pcap.summary(fp, off, 500), "offset": off})
+        except vela_pcap.PcapError as ex:
+            return self._send(400, {"error": str(ex)})
 
     def lookup(self, args):
         from urllib.parse import unquote_plus

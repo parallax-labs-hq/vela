@@ -26,6 +26,7 @@ services:
       VELA_THERMAL_PATH: /host/thermal/thermal_zone0/temp
     volumes:
       - ${VELA_DATA_ROOT:-/var/lib/vela}/store:/var/lib/vela
+      - ${VELA_DATA_ROOT:-/var/lib/vela}/pcap-inbox:/var/lib/vela-pcaps/inbox:ro
       - /sys/class/thermal:/host/thermal:ro
     mem_limit: 256m
 

@@ -5,9 +5,9 @@
 
   // Every module, in library order. Each is mounted once and keeps collecting events even when not shown.
   var MODULES = ["threat-map", "scenario-steps", "alert-queue", "event-rate", "network-map",
-    "station-health", "top-talkers", "attack-techniques", "event-stream", "toolkit-panel", "case-board", "discovered-hosts", "lookup-panel"];
+    "station-health", "top-talkers", "attack-techniques", "event-stream", "toolkit-panel", "case-board", "discovered-hosts", "lookup-panel", "packet-viewer"];
   var ICONS = { "threat-map": "◍", "scenario-steps": "▶", "alert-queue": "!", "event-rate": "▮", "network-map": "◇",
-    "station-health": "♥", "top-talkers": "≡", "attack-techniques": "⌗", "event-stream": "›", "toolkit-panel": "⚙", "case-board": "▤", "discovered-hosts": "⌖", "lookup-panel": "?" };
+    "station-health": "♥", "top-talkers": "≡", "attack-techniques": "⌗", "event-stream": "›", "toolkit-panel": "⚙", "case-board": "▤", "discovered-hosts": "⌖", "lookup-panel": "?", "packet-viewer": "≋" };
 
   function L(id) { return { leaf: id }; }
   function R(r, a, b) { return { split: "row", ratio: r, a: a, b: b }; }
@@ -19,6 +19,7 @@
     { slug: "wall", name: "Wall", preset: R(0.66, C(0.7, L("threat-map"), L("event-rate")), C(0.46, L("scenario-steps"), L("alert-queue"))) },
     { slug: "network", name: "Network", preset: R(0.6, C(0.55, L("network-map"), L("discovered-hosts")), C(0.5, L("event-stream"), C(0.5, L("station-health"), L("top-talkers")))) },
     { slug: "analyst", name: "Analyst", preset: R(0.5, L("alert-queue"), C(0.58, L("case-board"), R(0.45, L("attack-techniques"), L("lookup-panel")))) },
+    { slug: "tools", name: "Tools", preset: R(0.64, L("packet-viewer"), L("lookup-panel")) },
     { slug: "admin", name: "Admin", preset: R(0.62, L("toolkit-panel"), L("station-health")) }
   ];
   var CUSTOM_KEY = "vela.views.custom.v1";
