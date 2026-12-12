@@ -91,6 +91,7 @@ When it asks about OS customisation, click **Edit settings** and fill in:
   (for the install only)
 - Locale: time zone **America/Los_Angeles**, keyboard **us**
 - Services tab: **Enable SSH**, use password authentication
+- Options tab: **Eject media when finished** ticked; **Play sound when finished** and **Enable telemetry** unticked
 
 Click **Save**, then **Yes** to write.
 

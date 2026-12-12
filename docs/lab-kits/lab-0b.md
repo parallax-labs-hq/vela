@@ -128,6 +128,7 @@ When it asks about OS customisation, click **Edit settings** and fill in:
 - Wireless LAN: your **update network** name and password, country **US**
 - Locale: time zone **America/Los_Angeles**, keyboard **us**
 - Services tab: **Enable SSH**, use password authentication
+- Options tab: **Eject media when finished** ticked; **Play sound when finished** and **Enable telemetry** unticked
 
 Click **Save**, then **Yes** to write.
 
@@ -138,7 +139,7 @@ Click **Save**, then **Yes** to write.
 Put the second microSD card in adm-01 and repeat step 1 with two changes:
 
 - Hostname: **ep-01**
-- Wireless LAN: **leave it off** (the endpoint only ever uses the lab network)
+- Wireless LAN: **unticked** (the endpoint only ever uses the lab network)
 
 **You should see:** "Write Successful".
 
