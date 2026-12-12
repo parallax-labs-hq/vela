@@ -217,6 +217,8 @@ Full guide: [docs/brand.md](docs/brand.md).
 | 5 | PURPLE: joint exercises, detection-gap reports, rule tuning |
 | 6 | Classroom: multiple stations, teacher console, assignments, grading |
 | After 1 | Animus, the personal machine mode (section 3): host sensor, "this machine" view, host actions |
+| Later (proposed) | Lab kits: pre-made network layouts for other teachers ([docs/lab-kits.md](docs/lab-kits.md)) |
+| Later (proposed) | External networks: discover, map and monitor a network Vela did not build, with the owner's written authorization ([docs/external-networks.md](docs/external-networks.md)). Blocked on hard rule 1 (Q17) |
 | Later | Automated response, threat intel, Proto integration |
 
 ### Phase 0B in detail: hardware and topology
@@ -269,6 +271,26 @@ Full guide: [docs/brand.md](docs/brand.md).
 - **Phase 5:** PURPLE exercises, detection-gap reports, rule tuning.
 - **Phase 6:** multiple stations, teacher console, assignments, grading.
 
+### Building for the future (proposed 2026-12-12)
+
+parallax: "this first lab is small but we need to build for the future."
+Two later directions, both proposals:
+
+- **Lab kits** ([docs/lab-kits.md](docs/lab-kits.md)): a few pre-made
+  network layouts other teachers can follow, from one solo station up to a
+  segmented network, an HQ + branch pair and a wireless campus, plus a
+  "mystery network" kit for practising discovery. Same station in every kit.
+- **External networks** ([docs/external-networks.md](docs/external-networks.md)):
+  Vela analyzes a network it did not build, with many APs and switches.
+  Order: authorize and scope, discover and map (SNMP/LLDP/CDP neighbor
+  tables, AP controllers, scoped Nmap), see traffic (mirror port or tap
+  feeding a sensor), collect logs and flows (syslog, SNMP, NetFlow/IPFIX),
+  then monitor. Read-only on the owner's gear, RED never. **Needs hard rule 1
+  amended by parallax first** (Q17).
+- **What Phase 1 keeps in mind:** devices as inventory data rather than a
+  fixed layout, and a network map that draws any number of devices. No
+  Phase 1 scope change.
+
 ## 10. Open questions
 
 | # | Question | Phase |
@@ -289,3 +311,8 @@ Full guide: [docs/brand.md](docs/brand.md).
 | 14 | ~~Class server name~~ **Answered:** `arx` (section 5) | 0B |
 | 15 | Light station event store that forwards to the server (part of Q6). **Proposed:** vela-store forwards to arx (ADR 0002) | 1 |
 | 16 | Animus (personal machine mode): host sensor choice (osquery, Wazuh agent, Sysmon) with RAM/CPU cost; consent form wording for student machines | After 1 |
+| 17 | External networks: amend hard rule 1 to allow a network whose owner gives written authorization? Wording, and whether the district network is ever allowed (with district IT approval) or stays never. **parallax only** ([external-networks.md](docs/external-networks.md) section 2) | Later |
+| 18 | External networks: run under LIVE (plus an authorization record and scope file), or a fourth fixed mode with its own banner and rules? If a new mode, proposed name **Foris** (Latin "outside, out of doors", the opposite of Animus) | Later |
+| 19 | Inventory and site model: devices as data (any number of APs/switches), and a proposed event field `vela.site` for which network an event came from | 2 or later |
+| 20 | Lab kits: confirm or rename the proposed kit names (Statio, Turma, Castra, Domus, Insula, Via, Campus, Incognita), which kits come first, and where kit files live (proposed `kits/<name>/`) | Later |
+| 21 | Station memory: can a Pi 5 4 GB be a kit station (lighter tool set) or a sensor-only node? 2 GB role? Decided by the vigil-01 4 GB benchmark | 1 |

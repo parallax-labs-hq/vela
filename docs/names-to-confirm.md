@@ -86,3 +86,23 @@ Quiet, Recon, Password guessing, Web attack, Objective reached.
 | `<STATION> · STATION`, `ARX · CLASS WALL`, `DEMO · SIMULATED DATA` | Top bar, by mode |
 | "No internet threat feed here" note | Threat map in live mode |
 
+
+## Proposed 2026-12-12: lab kits and external networks
+
+Not in use anywhere yet; nothing to rename. Mark ✅ keep or ✏️ with a new name.
+
+| Name | What it is | Latin meaning |
+|---|---|---|
+| `docs/lab-kits.md` | Pre-made lab layouts for other teachers | |
+| `docs/external-networks.md` | Plan for monitoring a network Vela did not build | |
+| `kits/<name>/` | Future folder per kit (guide, diagram, scripts, inventory) | |
+| Statio | Kit: solo station | post, outpost |
+| Turma | Kit: team bench, 2–4 stations | a small cavalry squadron |
+| Castra | Kit: classroom (the reference lab) | army camp |
+| Domus | Kit: home network | house, home |
+| Insula | Kit: segmented network (VLAN zones) | city block |
+| Via | Kit: HQ + branch | road |
+| Campus | Kit: wireless campus, many APs | field (the English word comes from it) |
+| Incognita | Kit: mystery network, discover and map | unknown (as in *terra incognita*) |
+| Foris | Possible fourth fixed mode for external networks (only if parallax wants a new mode, SPEC Q18) | outside, out of doors |
+| `vela.site` | Event field: which network an event came from (SPEC Q19) | |
