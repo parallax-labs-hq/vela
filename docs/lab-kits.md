@@ -26,6 +26,9 @@ Labs 5 and up are proposals.
 - **Hard rules hold in every lab.** Every lab is a closed network the
   organization controls (hard rule 1); RED tooling stays in the sandbox
   (hard rule 2).
+- **Guides look back, never ahead.** A lab guide may cite an earlier lab
+  but never mentions later labs (parallax, 2026-12-12). The progression
+  lives here, not in the guides.
 
 ## 2. The progression
 

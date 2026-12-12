@@ -35,8 +35,6 @@ proves the whole flow. A **station** is Vela's three layers working together on 
 >
 > For this first lab we simplify a little by removing just one job: wireless. rsw-01 still does routing and switching together, because almost every router does. A built-in switch is standard, even on business routers. So rsw-01 is a home router without the Wi-Fi: every device plugs in with a cable, and you can see exactly what is connected.
 >
-> Wireless comes back in Lab 3 as its own device, ap-01. In Lab 4, routing and switching finally split into two separate boxes, the way larger networks do it.
->
 > **Why there's no modem**
 >
 > At home, a modem connects your network to your internet provider (over cable, fiber or phone lines). This lab doesn't need one, because it never connects to the internet. It's a closed network: rsw-01's internet port (ether1) stays empty on purpose, so everything you watch stays inside the lab. When a device needs software or updates, it uses a separate, temporary connection, never the lab network: sen-N1 and arx join your phone hotspot over Wi-Fi, and ep-01 never goes online at all.
@@ -381,9 +379,8 @@ ping -c 4 rsw-01
 3. Look at arx's dashboard.
 
 **You should see:** nothing new. rsw-01's switch sends ep-01's traffic only
-to rsw-01, never to sen-N1's port, so the sensor never sees it. Lab 2 fixes
-that: it adds a second endpoint and turns on rsw-01's **mirror port**, which
-copies traffic to the sensor.
+to rsw-01, never to sen-N1's port, so the sensor never sees it. A sensor sees only the traffic that reaches
+its own switch port.
 
 ## Done
 
@@ -449,11 +446,6 @@ school or district wall jack, switch or Wi-Fi.
   Q21). 2 GB is too small for a sensor but fine for an endpoint.
 - **No hotspot:** install from the USB offline bundle
   ([runbook section 3A](../runbooks/phase-1-bring-up.md)).
-
-### What comes next
-
-Lab 2 adds a second endpoint and watches traffic between endpoints. Lab 3
-adds wireless (ap-01). Full list: [lab-kits.md](../lab-kits.md).
 
 ### Official links
 
