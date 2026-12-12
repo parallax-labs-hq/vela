@@ -134,7 +134,7 @@ fine for a demo (the 8 teaching rules drive the scenario).
 
 ---
 
-## 3D. Starter lab router: MikroTik hAP ax³ as `castor`
+## 3D. Starter lab router: MikroTik hAP ax³ as `janus`
 
 The hAP ax³ is one box doing router and switch, wired only. Get **WinBox**
 for Windows from the official page: https://mikrotik.com/download
@@ -145,10 +145,10 @@ for Windows from the official page: https://mikrotik.com/download
 3. **New Terminal**, paste this one line:
 
 ```
-/system identity set name=castor; /interface wifi disable [find]; /ip dhcp-server network set [find] gateway=""
+/system identity set name=janus; /interface wifi disable [find]; /ip dhcp-server network set [find] gateway=""
 ```
 
-It names the router `castor`, turns both radios off, and stops handing out a
+It names the router `janus` (one box doing both router and switch jobs; `castor` + `pollux` are for kits that split them), turns both radios off, and stops handing out a
 gateway, so lab devices keep their own internet (hotspot or home Wi-Fi)
 instead of routing into a router with no uplink. Keep MikroTik's default lab
 addresses for now.
