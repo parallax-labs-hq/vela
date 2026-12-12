@@ -25,12 +25,17 @@ note: All five sit on the closed lab network that rsw-01 provides.
 and prove the sensor works. Part B (steps 13 to 20) connects arx and
 proves the whole flow. A **station** is Vela's three layers working together on one network: **Detego** (the sensors that watch), **Revelo** (the views arx serves) and **Instruo** (the tools arx provides). arx is the citadel at its center.
 
-> **Why this lab is wired.** A "home router" does three **jobs** in one box:
-> **routing**, **switching** and **wireless** (the access point). Most
-> routers switch to some degree and many switches route (Layer 3 switches),
-> so think of these as roles, not boxes. rsw-01 is a "home router"
-> stripped of one leg: the RB5009 routes and switches and has **no Wi-Fi at
-> all**. Wireless (ap-01) arrives in Lab 3 as its own box.
+> **Why this lab is wired**
+>
+> The router at home does three jobs in one box:
+>
+> 1. **Routing:** moves traffic between your home network and other networks. The modem is what actually connects you to your internet provider; the router directs traffic through it.
+> 2. **Switching:** connects the devices inside your home to each other.
+> 3. **Wireless:** lets devices join without a cable.
+>
+> For this first lab we simplify a little by removing just one job: wireless. rsw-01 still does routing and switching together, because almost every router does. A built-in switch is standard, even on business routers. So rsw-01 is a home router without the Wi-Fi: every device plugs in with a cable, and you can see exactly what is connected.
+>
+> Wireless comes back in Lab 3 as its own device, ap-01. In Lab 4, routing and switching finally split into two separate boxes, the way larger networks do it.
 
 **You need:** the five devices above · Active Cooler, 27 W power supply and
 a microSD card for each Pi · 4 Ethernet cables · your phone hotspot (Part A
