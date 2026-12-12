@@ -123,6 +123,6 @@ options.
 
 | Name | What it is |
 |---|---|
-| `docs/lab-kits/` | One Admin Guide per kit |
-| `docs/lab-kits/statio.md` | Admin Guide for the Statio kit |
+| `docs/lab-kits/` | One admin guide per lab |
+| `docs/lab-kits/statio.md` | Lab 1 guide ("Lab 1: Hello, Vela!") |
 | `vela-lab` | NetworkManager connection name for a sensor's direct-cable lab link (Statio reference) |

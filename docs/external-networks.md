@@ -8,7 +8,7 @@
 > section 10, Q18 to Q23 (Q17, the hard rule change, is answered).
 
 > **For administrators:** the deployment guide is the
-> [Admin Guide: Vela on an existing network](existing-network.md) (what to
+> [Vela on an existing network](existing-network.md) admin guide (what to
 > request from the network owner, where sensors go, what you need).
 
 ## 1. The idea

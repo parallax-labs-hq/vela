@@ -1,4 +1,4 @@
-# Admin Guide: Vela on an existing network
+# Vela on an existing network
 
 For Vela administrators deploying onto an established production network
 (core and access switches, multiple wireless access points, a perimeter

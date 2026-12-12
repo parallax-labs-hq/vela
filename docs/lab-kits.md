@@ -9,7 +9,7 @@ Labs 5 and up are proposals.
 > Q20); labs are referred to by number. Gear and prices come from
 > [reference-lab.md](reference-lab.md). Deploying on an established
 > production network instead? See the
-> [Admin Guide: Vela on an existing network](existing-network.md).
+> [Vela on an existing network](existing-network.md) admin guide.
 
 ## 1. Principles
 
@@ -42,7 +42,7 @@ Labs 5 and up are proposals.
 | 8. Two sites *(proposed)* | WAN links, site-to-site VPN, multi-site monitoring | a branch with its own router and sensor | second rtr-01-class router |
 | 9. Classroom scale *(proposed)* | Many teams, one arx | sen-N2 ... sen-N12, team views | 24-port sw-01 |
 
-Lab 1 guide: [Admin Guide: Lab 1, first sensor](lab-kits/statio.md).
+Lab 1 guide: [Lab 1: Hello, Vela!](lab-kits/statio.md).
 
 ## 3. Labs in detail
 

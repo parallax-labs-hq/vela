@@ -1,4 +1,4 @@
-# Admin Guide: Lab 1, first sensor ("Hello, World!")
+# Lab 1: Hello, Vela!
 
 The smallest complete Vela station. Every box has **one job**:
 
