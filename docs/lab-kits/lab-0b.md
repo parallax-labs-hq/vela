@@ -8,11 +8,11 @@ apart.
 
 | Device | Role | Hardware | Qty | Notes |
 |---|---|---|---|---|
-| ep-01 | **Endpoint**: the machine being watched | [Pi kit](../pi-kit.md), Pi 5 2 GB or larger | 1 | A spare Pi is fine |
+| ep-01 | **Endpoint**: the machine being watched | [Pi 2GB kit](../pi-kit.md) | 1 | A spare Pi is fine |
 | rsw-01 | **Router and switch** in one box: the closed lab network | MikroTik RB5009UPr+S+IN | 1 | No Wi-Fi. [Product page](https://mikrotik.com/product/rb5009upr_s_in) |
-| sen-N1 | **Sensor**: sees the traffic and sends it to arx | [Pi kit](../pi-kit.md), Pi 5 4 GB or larger | 1 | 8 GB is the reference sensor |
-| arx | **Server**: stores and analyzes events, serves the dashboard | The Vela server PC | 1 | Needs a wired port free for the lab. See [reference lab](../reference-lab.md) |
-| adm-01 | **Admin console**: you run everything from here; never watched | A Windows PC | 1 | Your own PC with an Ethernet port (or a USB Ethernet adapter) |
+| sen-N1 | **Sensor**: sees the traffic and sends it to arx | [Pi 4GB kit](../pi-kit.md) | 1 | A Pi 8GB kit is the reference sensor |
+| arx | **Server**: stores and analyzes events, serves the dashboard | [PC](../pi-kit.md#pc) (the Vela server) | 1 | Needs a wired port free for the lab. See [reference lab](../reference-lab.md) |
+| adm-01 | **Admin console**: you run everything from here; never watched | [PC](../pi-kit.md#pc) (Windows) | 1 | Your own PC with an Ethernet port (or a USB Ethernet adapter) |
 
 **Cabling** (4 Ethernet cables, Cat 6, 1 to 2 m)
 
@@ -24,8 +24,7 @@ apart.
 | 4 | arx, lab port | rsw-01 port 5 (ether5) | Step 14 |
 | none | rsw-01 port 1 (ether1, internet port) | **stays empty** | |
 
-Each Pi is a [Pi kit](../pi-kit.md): board, power supply, cooler and microSD card,
-everything except Ethernet cables.
+A **Pi kit** or **PC** means a complete working computer, with everything it needs to run ([what's included](../pi-kit.md)). Labs count only Ethernet cables, because the network connections are what Vela monitors.
 
 > **Choosing the hardware.** The guide calls every device by its role
 > name. The table shows what we use in our lab; any device that meets the
@@ -121,7 +120,7 @@ Put the second microSD card in adm-01 and repeat step 1 with two changes:
 
 ### Step 3. First boot of sen-N1 (Ethernet unplugged)
 
-Assemble sen-N1's [Pi kit](../pi-kit.md) with the sen-N1 card. **Do not plug in
+Put the sen-N1 card in sen-N1's Pi 4GB kit. **Do not plug in
 an Ethernet cable yet.** Turn on your update network. Plug in the Pi's power.
 
 Connect adm-01 to the same update network. Wait 3 minutes.

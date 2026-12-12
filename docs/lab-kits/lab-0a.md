@@ -13,14 +13,16 @@ hour, most of it waiting for the install.
 
 | Device | Role | Hardware | Qty | Notes |
 |---|---|---|---|---|
-| vela-01 | **Standalone Vela**: sensor, event store and dashboard in one box | [Pi kit](../pi-kit.md), Pi 5 4 GB or larger | 1 | Everything a Pi needs except Ethernet cables |
-| adm-01 | **Admin console**: you run everything from here | A Windows PC with an Ethernet port | 1 | A USB Ethernet adapter works too |
+| vela-01 | **Standalone Vela**: sensor, event store and dashboard in one box | [Pi 4GB kit](../pi-kit.md) | 1 | A larger kit works too |
+| adm-01 | **Admin console**: you run everything from here | [PC](../pi-kit.md#pc) (Windows) | 1 | Needs an Ethernet port; a USB Ethernet adapter works too |
 
 **Cabling** (1 Ethernet cable, Cat 6, 1 to 2 m)
 
 | Cable | From | To | Plugged in at |
 |---|---|---|---|
 | 1 | adm-01, Ethernet port | vela-01, Ethernet port | Step 6 |
+
+A **Pi kit** or **PC** means a complete working computer, with everything it needs to run ([what's included](../pi-kit.md)). Labs count only Ethernet cables, because the network connections are what Vela monitors.
 
 **The lab network** is a single Ethernet cable between adm-01 and vela-01.
 No switch, no router, no internet.
@@ -79,7 +81,7 @@ Click **Save**, then **Yes** to write.
 
 ### Step 2. First boot
 
-Assemble the [Pi kit](../pi-kit.md) with the card. **Do not plug in the
+Put the card in the Pi 4GB kit. **Do not plug in the
 Ethernet cable yet.** Turn on your update network. Plug in the Pi's power.
 
 Connect adm-01 to the same update network. Wait 3 minutes.

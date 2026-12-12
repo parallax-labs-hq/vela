@@ -29,9 +29,11 @@ and keeps every box to **one job**. Labs 0A to 3 are set by parallax
   (hard rule 2).
 - **Parts lists are tables.** Each lab guide opens with a **Devices** table
   (Device, Role, Hardware, Qty, Notes) and a **Cabling** table (Cable,
-  From, To, Plugged in at). Each Pi is listed as a [Pi kit](pi-kit.md):
-  everything it needs except Ethernet cables, so the guide's focus is the
-  cabling.
+  From, To, Plugged in at). Computers are listed as whole units: a
+  **Pi 2GB/4GB/8GB kit** or a **PC**, each a complete working computer
+  ([Pi kits and PCs](pi-kit.md)). Labs count **only Ethernet cables**, never
+  power, video or other cables, because network connections are what Vela
+  monitors.
 - **Role names, not models.** Guides call devices by role name (rsw-01,
   sen-N1) in steps and prose. The model appears once, in the Devices table,
   plus a short "Choosing the hardware" note: what we use in our lab and the
