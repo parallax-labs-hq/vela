@@ -36,6 +36,10 @@ proves the whole flow. A **station** is Vela's three layers working together on 
 > For this first lab we simplify a little by removing just one job: wireless. rsw-01 still does routing and switching together, because almost every router does. A built-in switch is standard, even on business routers. So rsw-01 is a home router without the Wi-Fi: every device plugs in with a cable, and you can see exactly what is connected.
 >
 > Wireless comes back in Lab 3 as its own device, ap-01. In Lab 4, routing and switching finally split into two separate boxes, the way larger networks do it.
+>
+> **Why there's no modem**
+>
+> At home, a modem connects your network to your internet provider (over cable, fiber or phone lines). This lab doesn't need one, because it never connects to the internet. It's a closed network: rsw-01's internet port (ether1) stays empty on purpose, so everything you watch stays inside the lab. When a device needs software or updates, it uses a separate, temporary connection, never the lab network: sen-N1 and arx join your phone hotspot over Wi-Fi, and ep-01 never goes online at all.
 
 **You need:** the five devices above · Active Cooler, 27 W power supply and
 a microSD card for each Pi · 4 Ethernet cables · your phone hotspot (Part A
