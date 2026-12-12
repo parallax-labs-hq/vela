@@ -95,6 +95,99 @@ def explain(e, kb=None):
     return dict(fb, source="fallback") if fb else None
 
 
+# ---------------------------------------------------------------- passive discovery
+# Hosts are learned only from traffic the sensors already see (no scanning, no
+# packets sent). A service counts when something answered on it: an app-layer
+# record (DNS, HTTP, TLS, SSH) or a Zeek connection the responder completed.
+ASSETS = {}
+ASSETS_LOCK = threading.Lock()
+ASSETS_DIRTY = {"v": False}
+APP_PROTOS = {"dns", "http", "tls", "ssh", "smb", "ftp", "smtp", "dhcp", "ntp", "rdp"}
+ANSWERED = {"SF", "S1", "S2", "S3", "RSTO", "RSTR", "OTH"}   # Zeek conn_state: responder took part
+WELL_KNOWN = {22: "ssh", 53: "dns", 80: "http", 443: "tls", 445: "smb", 3389: "rdp", 21: "ftp", 25: "smtp", 123: "ntp", 3306: "mysql", 8080: "http"}
+
+
+def _asset(ip, now, station):
+    a = ASSETS.get(ip)
+    if a is None:
+        a = ASSETS[ip] = {"ip": ip, "first_seen": now, "last_seen": now, "events": 0, "talked_to": 0,
+                          "services": {}, "names": [], "stations": [], "alerts": 0, "worst": 0}
+    a["last_seen"] = now
+    a["events"] += 1
+    if station and station not in a["stations"]:
+        a["stations"] = (a["stations"] + [station])[-6:]
+    return a
+
+
+def learn(e, now=None):
+    """Update the asset inventory from one stored event."""
+    src, dst = e.get("source") or {}, e.get("destination") or {}
+    sip, dip = src.get("ip"), dst.get("ip")
+    if not sip and not dip:
+        return
+    now = now or time.time()
+    st = e.get("vela", {}).get("station", "")
+    ds = e["event"].get("dataset", "")
+    with ASSETS_LOCK:
+        a_src = _asset(sip, now, st) if sip else None
+        a_dst = _asset(dip, now, st) if dip else None
+        if a_src and dip:
+            a_src["talked_to"] += 1
+        if e["event"].get("kind") == "alert":
+            for a in (a_src, a_dst):
+                if a:
+                    a["alerts"] += 1
+                    a["worst"] = max(a["worst"], e["event"].get("severity") or 0)
+            ASSETS_DIRTY["v"] = True
+            return
+        port, proto = dst.get("port"), (e.get("network") or {}).get("protocol") or ""
+        transport = (e.get("network") or {}).get("transport") or ""
+        answered = ds in ("suricata.dns", "suricata.http", "suricata.tls", "suricata.ssh", "zeek.dns", "zeek.http",
+                          "zeek.ssl", "zeek.ssh") or (ds == "zeek.conn" and (e.get("zeek") or {}).get("conn_state") in ANSWERED)
+        # Suricata logs DNS replies from the server's side (source = server): skip them,
+        # and skip ephemeral client ports, so only real services are listed.
+        reply = (e.get("dns") or {}).get("type") in ("answer", "response")
+        ephemeral = isinstance(port, int) and port >= 32768 and ds != "zeek.conn"
+        if a_dst and port and answered and not reply and not ephemeral:
+            key = "%s/%s" % (transport or "tcp", port)
+            svc = a_dst["services"].setdefault(key, {"name": proto if proto in APP_PROTOS else WELL_KNOWN.get(port, ""), "seen": 0})
+            svc["seen"] += 1
+            if not svc["name"] and proto:
+                svc["name"] = proto
+        name = (e.get("url") or {}).get("domain") or (e.get("tls") or {}).get("client", {}).get("server_name")
+        if a_dst and name and name not in a_dst["names"]:
+            a_dst["names"] = (a_dst["names"] + [name])[-5:]
+        ASSETS_DIRTY["v"] = True
+
+
+def guess_role(a):
+    """A plain guess for the map: 'server' if it answers services, 'endpoint' if it only starts conversations."""
+    names = {s["name"] for s in a["services"].values()}
+    if "dns" in names and len(names) == 1:
+        return "dns server"
+    if a["services"]:
+        return "server"
+    return "endpoint" if a["talked_to"] else "seen"
+
+
+def assets_view():
+    with ASSETS_LOCK:
+        out = [dict(a, role=guess_role(a)) for a in ASSETS.values()]
+    out.sort(key=lambda a: tuple(int(x) if x.isdigit() else 0 for x in a["ip"].split(".")) if "." in a["ip"] else (999,))
+    return out
+
+
+def assets_loop(store):
+    while True:
+        time.sleep(10)
+        if ASSETS_DIRTY["v"]:
+            ASSETS_DIRTY["v"] = False
+            with ASSETS_LOCK:
+                snap = json.loads(json.dumps(ASSETS))
+            store.save_assets(snap)
+            publish("assets", {"count": len(snap)})
+
+
 def topology():
     devices = json.loads(env("VELA_DEVICES_JSON") or "null") or DEFAULT_DEVICES
     names = CFG["stations"] or ([CFG["station"]] if CFG["role"] == "station" else sorted(HEALTH.keys()) or ["sen-N1"])
@@ -127,6 +220,9 @@ class Store:
                 case_id INTEGER, event_id TEXT, added REAL, PRIMARY KEY(case_id, event_id))""")
             self.db.execute("""CREATE TABLE IF NOT EXISTS case_notes(
                 id INTEGER PRIMARY KEY, case_id INTEGER, ts REAL, analyst TEXT, text TEXT)""")
+            # Passive discovery: every address seen in traffic, and what it serves.
+            self.db.execute("""CREATE TABLE IF NOT EXISTS assets(
+                ip TEXT PRIMARY KEY, doc TEXT, last_seen REAL)""")
             self.db.execute("CREATE INDEX IF NOT EXISTS ev_event_id ON events(json_extract(doc, '$.event.id'))")
 
     def add(self, events):
@@ -151,6 +247,17 @@ class Store:
         with self.lock:
             cur = self.db.execute("DELETE FROM events WHERE received < ?", (time.time() - hours * 3600,))
             return cur.rowcount
+
+    def save_assets(self, assets):
+        with self.lock:
+            self.db.execute("BEGIN")
+            self.db.executemany("INSERT OR REPLACE INTO assets(ip,doc,last_seen) VALUES(?,?,?)",
+                                [(ip, json.dumps(a, separators=(",", ":")), a["last_seen"]) for ip, a in assets.items()])
+            self.db.execute("COMMIT")
+
+    def load_assets(self):
+        with self.lock:
+            return {r[0]: json.loads(r[1]) for r in self.db.execute("SELECT ip, doc FROM assets")}
 
     def cap(self, max_events):
         """Delete the oldest events beyond max_events. Returns rows removed."""
@@ -366,6 +473,7 @@ def ingest(events, store, forward=True):
             if STORE_BUDGET["sec"] != sec:
                 STORE_BUDGET.update(sec=sec, used=0)
             if STORE_BUDGET["used"] >= CFG["store_events_per_sec"]:
+                learn(e)                      # still teaches discovery
                 STATS["not_stored"] += 1      # counted in the event rate, not written to disk
                 RATE["count"] += 1
                 continue
@@ -379,6 +487,8 @@ def ingest(events, store, forward=True):
             if ex:
                 e["vela"]["explain"] = ex
     store.add(keep)
+    for e in keep:
+        learn(e)
     STATS["ingested"] += len(keep)
     RATE["count"] += len(keep)
     now = int(time.time())
@@ -664,6 +774,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, self.store.recent(kind, limit))
         if path == "/api/stream":
             return self.stream()
+        if path == "/api/assets":
+            return self._send(200, {"mode": CFG["mode"], "assets": assets_view()})
         if self.blue("GET", path, args):
             return
         return self.static(path)
@@ -711,6 +823,8 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     store = Store(os.path.join(CFG["data_dir"], "vela.sqlite3"))
     Handler.store = store
+    ASSETS.update(store.load_assets())
+    threading.Thread(target=assets_loop, args=(store,), daemon=True).start()
     for fn, a in ((health_loop, ()) if CFG["role"] == "station" else (None, ()), (ticker_loop, ()), (prune_loop, (store,))):
         if fn:
             threading.Thread(target=fn, args=a, daemon=True).start()

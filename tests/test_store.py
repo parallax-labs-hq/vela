@@ -138,5 +138,27 @@ class StoreAPI(unittest.TestCase):
         self.assertEqual(removed, n - max(1, n - 3))
 
 
+    def test_passive_discovery(self):
+        ev = lambda ds, src, dst, port, extra=None: dict({"@timestamp": "2026-12-12T08:00:00Z",
+            "event": {"kind": "event", "dataset": ds}, "source": {"ip": src, "port": 50000},
+            "destination": {"ip": dst, "port": port}, "network": {"transport": "tcp"},
+            "vela": {"mode": "TEST", "station": "sen-N1", "source": "t"}}, **(extra or {}))
+        self.ingest(
+            ev("suricata.http", "198.51.100.10", "198.51.100.20", 80, {"network": {"transport": "tcp", "protocol": "http"}, "url": {"domain": "snapgram.example"}}),
+            ev("zeek.conn", "198.51.100.10", "198.51.100.20", 22, {"zeek": {"conn_state": "SF"}}),
+            ev("zeek.conn", "198.51.100.10", "198.51.100.21", 23, {"zeek": {"conn_state": "REJ"}}),
+            alert("d-1", src="198.51.100.10"))
+        assets = {a["ip"]: a for a in self.call("GET", "/api/assets")[1]["assets"]}
+        srv, cli, closed = assets["198.51.100.20"], assets["198.51.100.10"], assets["198.51.100.21"]
+        self.assertEqual(sorted(srv["services"]), ["tcp/22", "tcp/80"])
+        self.assertEqual(srv["services"]["tcp/80"]["name"], "http")
+        self.assertEqual(srv["services"]["tcp/22"]["name"], "ssh")
+        self.assertEqual(srv["role"], "server")
+        self.assertIn("snapgram.example", srv["names"])
+        self.assertEqual(cli["role"], "endpoint")
+        self.assertEqual(cli["alerts"], 1)
+        self.assertEqual(closed["services"], {}, "a rejected connection is not a service")
+
+
 if __name__ == "__main__":
     unittest.main()
