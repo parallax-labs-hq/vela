@@ -1,4 +1,4 @@
-# Runbook: bring up vigil-01 and arx (Phase 1)
+# Runbook: bring up vigil-n1 and arx (Phase 1)
 
 From a blank Raspberry Pi 5 and a spare PC to a working Vela in **TEST mode**:
 Detego (Suricata + Vector + store) on the Pi, Revelo in a browser, and the
@@ -67,14 +67,21 @@ good backup.
 1. Open **Raspberry Pi Imager** on Windows. Device: Raspberry Pi 5.
    OS: **Raspberry Pi OS Lite (64-bit)**. Storage: your microSD or SSD.
 2. Click **Edit settings** (the gear):
-   - Hostname: `vigil-01`
+   - Hostname: `vigil-n1`
    - Username `parallax` and a password you will remember (not saved anywhere in the repo)
    - Wireless LAN: your phone hotspot, Wi-Fi country US (only for the online install)
    - Time zone and keyboard layout for where you are
    - Services: **Enable SSH** with password authentication
 3. Write, put the card in the Pi, plug it into the SOHO switch, power on.
-4. From your laptop on the SOHO network: `ssh <username>@vigil-01.local`
+4. From your laptop on the SOHO network: `ssh parallax@vigil-n1.local`
    (or plug a keyboard and monitor into the Pi).
+
+**Already flashed as `vigil-01`?** Vigils are now named vigil- + type letter +
+number (`n` = network sensor). After logging in, rename and reboot:
+
+```bash
+sudo raspi-config nonint do_hostname vigil-n1 && sudo reboot
+```
 
 **Set the clock if there is no internet.** The Pi has no clock battery by
 default, so offline it can boot with the wrong date and alert times will be
@@ -95,7 +102,7 @@ sudo date -s "2026-12-13 09:00"              # set it (your local time)
 lsblk                                        # find the USB drive, e.g. sda1
 sudo mkdir -p /mnt/usb && sudo mount /dev/sda1 /mnt/usb
 sudo bash /mnt/usb/vela-bundle/vela/scripts/vela-install.sh \
-     --role station --name vigil-01 --bundle /mnt/usb/vela-bundle
+     --role station --name vigil-n1 --bundle /mnt/usb/vela-bundle
 ```
 
 ### 3B. Online (phone hotspot)
@@ -105,7 +112,7 @@ router, the wired route wins and the install finds no internet. Plug the cable
 back in after the install finishes.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/get-vela.sh | sudo bash -s -- --role station --name vigil-01
+curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/get-vela.sh | sudo bash -s -- --role station --name vigil-n1
 ```
 
 The Pi builds the Vela images itself, so expect 20 to 30 minutes.
@@ -124,7 +131,7 @@ curl -s localhost:8040/api/health; echo          # "ok": true, events_stored cli
 sudo docker logs vela-vela-sensor-1 | head       # "rules loaded", "TEST mode"
 ```
 
-Then open `http://vigil-01.local:8040` on a laptop on the SOHO network.
+Then open `http://vigil-n1.local:8040` on a laptop on the SOHO network.
 You should see the TEST banner, the story bar walking through scenario 001
 (Quiet, Recon, Password guessing, Web attack, Objective) and alerts arriving
 every 40 seconds. The **Tour** tab is the admin walkthrough.
@@ -184,9 +191,9 @@ curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/
 sudo bash /mnt/usb/vela-bundle/vela/scripts/vela-install.sh --role server --name arx --bundle /mnt/usb/vela-bundle --data /srv/vela
 ```
 
-   The station Pi can use the same one line with `--role station --name vigil-01`.
+   The station Pi can use the same one line with `--role station --name vigil-n1`.
 
-3. Find its address: `hostname -I`. On **vigil-01**, point the station at it:
+3. Find its address: `hostname -I`. On **vigil-n1**, point the station at it:
 
 ```bash
 sudo nano /etc/vela/vela.env
@@ -195,7 +202,7 @@ sudo systemctl restart vela
 ```
 
 4. Open `http://<arx address>:8040` on the class wall display. The top bar
-   says `ARX · CLASS WALL`; vigil-01's alerts and health appear within seconds.
+   says `ARX · CLASS WALL`; vigil-n1's alerts and health appear within seconds.
    Add more stations to `VELA_STATIONS` in arx's `/etc/vela/vela.env`
    (comma separated) and restart.
 
@@ -275,7 +282,7 @@ Everything stays TEST. Suggested order:
 
 1. Set up the SOHO box (router, switch, Pi, laptop) on a table. No cable to
    the district network. Power on.
-2. If the Pi is already installed: open `http://vigil-01.local:8040`. Done.
+2. If the Pi is already installed: open `http://vigil-n1.local:8040`. Done.
 3. If not: install from the USB bundle (section 3A), about 15 minutes.
 4. If `arx` is ready: section 4.
 5. Show the Tour tab, then the Wall and Analyst views. Try renaming a module
