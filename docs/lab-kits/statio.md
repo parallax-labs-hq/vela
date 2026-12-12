@@ -4,12 +4,18 @@ One Vela station (vigil-01) and one endpoint (your PC), on a closed lab
 router (castor). Follow the steps in order. Each step says what to do, the
 command to run, and what you should see.
 
-> **Sensor or endpoint?** vigil-01 is the **sensor** (it also runs the Vela
-> dashboard). Your PC is the **endpoint**, the machine being watched. A
-> sensor sees only traffic that reaches its own switch port. With no mirror
-> port on castor, your PC sends its test traffic straight **to** vigil-01
-> so the sensor can see it (step 11). In larger kits, sensors sit on switch
-> mirror ports and see traffic between many endpoints.
+> **Sensor and endpoint.** In Statio, vigil-01 is **both**: it is the
+> **sensor** (it captures traffic and runs the Vela dashboard) and the
+> **endpoint** being watched (your PC sends its test traffic to it in step
+> 11). Your PC is the admin console. In larger kits the roles split:
+> sensors sit on switch mirror ports and watch many separate endpoints.
+>
+> **Why this lab is wired.** A home router is really three devices in one
+> box: a **router**, a **switch** and a **wireless access point**. castor
+> (the hAP ax³) plays two of those roles here, router and switch, and step 6
+> turns its Wi-Fi off on purpose. Stripping out the access point shows each
+> role on its own, and not every router has wireless. The access point role
+> (default name specula) comes back as its own device in a later kit.
 
 **You need:** Raspberry Pi 5 (4 GB) with Active Cooler, 27 W power supply
 and microSD card · MikroTik hAP ax³ · 2 Ethernet cables · your Windows PC ·
