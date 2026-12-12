@@ -84,7 +84,7 @@ https://www.debian.org/CD/verify
 |---|---|
 | Device | The Samsung USB drive. Check its size and name so you do not erase the wrong drive. |
 | Boot selection | **Disk or ISO image**, then click **SELECT** and choose the DVD-1 .iso file |
-| Persistent partition size (only if Rufus shows it) | **0 (No persistence)** |
+| Persistent partition size | **0 (No persistence)**. Rufus shows this slider only for some images; if it is not there, go on. |
 | Partition scheme | **MBR** |
 | Target system | **BIOS or UEFI** |
 | Show advanced drive properties | Closed. Its three boxes (List USB Hard Drives, Add fixes for old BIOSes, Use Rufus MBR with BIOS ID) are all **unticked** |
@@ -129,30 +129,30 @@ later.
 
 | Installer screen | Choose or type |
 |---|---|
-| Debian GNU/Linux installer menu | **Graphical install** |
-| Select a language | **English** |
-| Select your location | **United States** |
-| Configure the keyboard | **American English** |
-| Network autoconfiguration failed (no cable plugged in) | **Continue** |
-| Configure the network (how to continue) | **Do not configure the network at this time** |
-| Configure the network: primary network interface (only if the computer has Wi-Fi) | The wired interface: its name starts with **en** |
+| Installer menu | **Graphical install** |
+| Language | **English** |
+| Location | **United States** |
+| Keyboard | **American English** |
+| Network autoconfiguration failed | **Continue**. This appears because no network cable is plugged in. |
+| Configure the network | **Do not configure the network at this time** |
+| Primary network interface | The wired interface: its name starts with **en**. This appears only if the computer has Wi-Fi. |
 | Hostname | The device's name (see your lab guide for naming) |
 | Domain name | Your organization's lab domain. Parallax Labs uses **lab.parallax-labs.org**; without one, use **home.arpa** |
-| Root password, and its confirmation | **Leave both empty** and choose Continue. The user you create next then gets administrator rights with sudo. |
-| Full name for the new user | The administrator's name |
-| Username for your account | The administrator's username |
-| Choose a password for the new user, and its confirmation | A strong password, typed twice |
-| Select your time zone | Your time zone (for example **Pacific**) |
+| Root password | **Leave both boxes empty** and choose Continue. The user you create next then gets administrator rights with sudo. |
+| Full name | The administrator's name |
+| Username | The administrator's username |
+| User password | A strong password, typed in both boxes |
+| Time zone | Your time zone (for example **Pacific**) |
 | Partitioning method | **Guided - use entire disk** |
-| Select disk to partition | The computer's **internal** disk (on an HP Mini, the NVMe drive). Not the USB drive. |
+| Disk to partition | The computer's **internal** disk (on an HP Mini, the NVMe drive). Not the USB drive. |
 | Partitioning scheme | **All files in one partition** |
-| Overview of partitions | **Finish partitioning and write changes to disk** |
-| Write the changes to disks? | **Yes** |
+| Partition overview | **Finish partitioning and write changes to disk** |
+| Write changes to disks? | **Yes** |
 | Scan extra installation media? | **No** |
 | Use a network mirror? | **No** |
-| Participate in the package usage survey? | **No** |
+| Package usage survey | **No** |
 | Software selection | Untick **Debian desktop environment** and **GNOME**. Tick **SSH server** and **standard system utilities**. Every other box unticked. |
-| Force GRUB installation to the EFI removable media path? | **No** |
+| Force GRUB to EFI removable path? | **No** (the full question: force GRUB installation to the EFI removable media path) |
 | Installation complete | Remove the USB drive, then click **Continue** |
 
 The computer restarts into Debian. Log in with the username and password
