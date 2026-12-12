@@ -30,18 +30,27 @@ Instructions for Claude (and any other contributor, human or AI) working in
    given written permission** that names the scope, dates and a contact, with
    that scope loaded in Vela's scope file. On an external network Vela is
    **read-only** (it never changes the owner's gear) and RED tooling never
-   runs there (rule 2). **Never the district or school network** without
+   runs there unless the network carries the pen-test mark (rule 2). **Never the district or school network** without
    written permission from district IT. *(Amended by parallax 2026-12-12; see
    [docs/external-networks.md](docs/external-networks.md).)*
-2. **RED tooling can never reach anything outside the sandbox.** The sandbox
-   network has no route to the lab AP, the uplink or the school network,
-   enforced by architecture, not a UI setting.
+2. **RED tooling can never reach anything outside the sandbox**, with one
+   exception: an external network that carries the **pen-test mark** (Latin name pending, SPEC Q22). The
+   mark means the owner signed a **written penetration-test authorization**
+   naming the targets, dates and times, allowed techniques and an emergency
+   contact. Even then RED reaches **only the listed targets during the listed
+   window**; everything else stays blocked. By default the sandbox network has
+   no route to the lab AP, the uplink or the school network. This is enforced
+   by architecture (network isolation, firewall default-deny, a per-target
+   allowlist for marked networks), not by a UI setting. Never the district or
+   school network without district IT's written pen-test authorization.
+   *(Amended by parallax 2026-12-12.)*
 3. **No LIVE data in any repo:** no pcaps, logs, IP/MAC addresses, hostnames
    from real networks, or student names. See section 4.
 4. The README states Vela is for **authorized educational networks only** and
    users must have permission to monitor.
 5. Classroom use needs **admin sign-off for LIVE monitoring** and a **student
-   acceptable-use agreement** (RED only inside the sandbox). Documentation, not
+   acceptable-use agreement** (RED only inside the sandbox or on a
+   pen-test marked network, under the teacher's supervision). Documentation, not
    code: [docs/classroom-use.md](docs/classroom-use.md).
 
 If a request conflicts with a hard rule, stop and say so. Do not find a

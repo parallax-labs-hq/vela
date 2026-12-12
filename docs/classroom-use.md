@@ -14,8 +14,10 @@ classroom:
    writing.** The lab network is the one the teacher physically controls
    (the Vela station's own access point). An external network needs its
    owner's written permission naming the scope, dates and a contact (see
-   [external-networks.md](external-networks.md)); Vela stays read-only there
-   and RED never runs on it. Never the district or school network without
+   [external-networks.md](external-networks.md)); Vela stays read-only there.
+   RED runs on it only if the owner also signed a written pen-test
+   authorization (the pen-test mark, hard rule 2), under the teacher's
+   supervision. Never the district or school network without
    written permission from district IT.
 3. **Users know they are being monitored.** Anyone joining the lab network is
    told that traffic on it is monitored for teaching.
@@ -25,10 +27,13 @@ classroom:
 Every student signs before using Vela. A full template is an open item. At
 minimum it covers:
 
-- I will use RED team tools **only inside the TEST sandbox**.
+- I will use RED team tools **only inside the TEST sandbox**, or on a
+  network my teacher has marked as approved for a pen test, and only on the
+  targets my teacher gives me.
 - I will not attempt to reach, scan or attack any network or device outside
   the sandbox, including the school network, the lab access point and the
-  internet.
+  internet. The only exception is the target list my teacher gives me for an
+  approved pen test.
 - I will not copy LIVE data (captures, logs, addresses, names) off the station.
 - I understand activity in Vela is logged and reviewed by my teacher.
 - I will report anything that seems to escape the sandbox, right away.

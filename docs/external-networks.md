@@ -5,7 +5,7 @@
 > parts, numerous APs, switches, etc., beyond what we are designing").
 > Nothing here changes Phase 1. Every new name below is a **proposal** listed
 > in [names-to-confirm.md](names-to-confirm.md). Open questions are SPEC
-> section 10, Q18 to Q21 (Q17, the hard rule change, is answered).
+> section 10, Q18 to Q23 (Q17, the hard rule change, is answered).
 
 ## 1. The idea
 
@@ -33,11 +33,12 @@ parallax amended SPEC hard rule 1 on 2026-12-12 to allow this phase:
 > given written permission that names the scope, dates and a contact, with
 > that scope loaded in Vela's scope file. On an external network Vela is
 > read-only (it never changes the owner's gear) and RED tooling never runs
-> there. Never the district or school network without written permission
-> from district IT.
+> there unless the network carries the pen-test mark. Never the district or
+> school network without written permission from district IT.
 
-Hard rules 2 to 5 stay as they are. In particular **RED never runs on an
-external network** (rule 2), and nothing from it ever enters a repo (rule 3).
+Hard rule 2 was amended the same day: **RED runs on an external network only
+if it carries the pen-test mark** (section 3.6). Nothing from an external
+network ever enters a repo (rule 3).
 Until the scope file and its checks are built, the Phase 1 sensor still
 refuses anything but the lab network, which is the safe default.
 
@@ -107,6 +108,32 @@ principle 2), so Revelo does not change.
 
 Same alert queue, cases and ATT&CK mapping as LIVE. Every event is tagged
 with its mode and with the site it came from (proposed field, SPEC Q19).
+
+### 3.6 Pen testing (RED on a marked network)
+
+parallax, 2026-12-12: "attack tools can only be ran on networks that are
+marked appropriately ... it would mean have obtained the correct permissions
+to do a pen test and launch attacks."
+
+- **Two levels of permission.** Plain written permission lets Vela watch
+  (read-only). The **pen-test mark** (Latin name pending, SPEC Q22) also lets
+  RED tools run. A network gets the mark only when the owner signs a written
+  **penetration-test authorization** (often called rules of engagement):
+  exact targets, dates and hours, allowed and forbidden techniques (for
+  example no denial of service), and an emergency stop contact.
+- **Enforced by architecture.** The sandbox stays the default. For a marked
+  network, RED gets one extra path out: a firewall allowlist holding only the
+  listed targets, open only during the listed window, closed automatically
+  at the end. Anything not on the list stays blocked (hard rule 2).
+- **Visible.** Revelo shows the mark on every view while RED can reach a
+  marked network (design later, with its own banner treatment).
+- **Logged.** Every RED action against a marked network is recorded for the
+  owner's report. Results go to the owner and stay out of every repo.
+- **Pi cost.** Same as RED in the sandbox: the attacker container uses about
+  0.3–0.5 GB RAM in bursts (tools-inventory.md); the allowlist is a few
+  nftables rules.
+- Open: who may run RED on a marked network (teacher only, or students under
+  supervision) and the authorization template (SPEC Q23).
 
 ## 4. Data handling (stricter than the lab)
 
