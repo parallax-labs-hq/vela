@@ -38,6 +38,13 @@ adm-01  | Admin console           | endpoint  | views it over the lab cable
 note: Everything except adm-01 runs inside one Pi. In TEST mode Vela watches no real traffic.
 ```
 
+> **Choosing the hardware.** We use a Raspberry Pi 5 (4 GB) as vela-01.
+> Any 64-bit Linux machine works if it has at least 4 GB of memory, a wired
+> Ethernet port and a way to install software. Steps 1 and 2 are Raspberry
+> Pi specific; the Vela install line and every later step work on any
+> Debian-based system. adm-01 can be any PC with a wired port and a web
+> browser (the address steps show Windows).
+
 > **Before you start: software.** vela-01 needs its software installed
 > once. Installing is not part of the lab: it uses a temporary update path
 > that is closed again before the lab begins (see

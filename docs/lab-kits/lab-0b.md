@@ -23,6 +23,25 @@ apart.
 | microSD card | ep-01, sen-N1 | 2 | 32 GB or larger, A2 class |
 | Ethernet cable | adm-01, sen-N1, ep-01, arx to rsw-01 | 4 | Cat 6, 1 to 2 m |
 
+> **Choosing the hardware.** The guide calls every device by its role
+> name. The table shows what we use in our lab; any device that meets the
+> same needs works:
+>
+> - **rsw-01** (we use a MikroTik RB5009UPr+S+IN): a router with a
+>   built-in switch; at least 5 wired ports (one internet port left empty,
+>   four for the lab); a DHCP server you can set to hand out **no gateway**;
+>   **hardware port mirroring** (SPAN), so it can copy traffic to a sensor;
+>   runs normally with its internet port unplugged. Steps 6 to 8 use
+>   MikroTik's WinBox; on another brand, do the same in its admin page:
+>   name it rsw-01 and stop its DHCP handing out a gateway.
+> - **sen-N1** (we use a Raspberry Pi 5, 4 GB): a 64-bit Linux machine with
+>   at least 4 GB of memory, one wired port and a way to install software.
+>   The flashing steps are Raspberry Pi specific; the Vela install line works
+>   on any Debian-based system.
+> - **ep-01** (we use a spare Raspberry Pi 5, 2 GB): any machine with a
+>   wired port that can run ssh and curl.
+> - **adm-01** (a Windows PC): any PC with a wired port and a web browser.
+
 > **Before you start: software.** The Pis need their software installed
 > once. Installing is not part of the lab: it uses a temporary update path
 > that is closed again before the lab runs (see
@@ -98,7 +117,7 @@ Put the second microSD card in adm-01 and repeat step 1 with two changes:
 
 ### Step 3. First boot of sen-N1 (Ethernet unplugged)
 
-Put the sen-N1 card in the 4 GB Pi. Fit the Active Cooler. **Do not plug in
+Put the sen-N1 card in sen-N1's Pi. Fit the Active Cooler. **Do not plug in
 an Ethernet cable yet.** Turn on your update network. Plug in the Pi's power.
 
 Connect adm-01 to the same update network. Wait 3 minutes.
@@ -141,12 +160,12 @@ error, then the prompt again.
 
 ### Step 6. Get WinBox
 
-On adm-01, download **WinBox** for Windows from
+(MikroTik-specific: WinBox is MikroTik's admin tool.) On adm-01, download **WinBox** for Windows from
 https://mikrotik.com/download and open it.
 
-### Step 7. Connect adm-01 to the RB5009
+### Step 7. Connect adm-01 to rsw-01
 
-1. Plug the RB5009 into power.
+1. Plug rsw-01 into power.
 2. Plug an Ethernet cable from adm-01 into **port 2** (ether2). Leave
    **port 1** (ether1, the internet port) **empty**.
 
