@@ -7,9 +7,9 @@
 > in [names-to-confirm.md](names-to-confirm.md). Open questions are SPEC
 > section 10, Q18 to Q23 (Q17, the hard rule change, is answered).
 
-> **For teachers:** the plain-language version is
-> [existing-network.md](existing-network.md) (what to ask IT, where sensors
-> go, what you need).
+> **For administrators:** the deployment guide is the
+> [Admin Guide: Vela on an existing network](existing-network.md) (what to
+> request from the network owner, where sensors go, what you need).
 
 ## 1. The idea
 
@@ -17,8 +17,8 @@ Today Vela watches a **closed lab it built itself**: castor, pollux, arx,
 specula and the vigil stations. Vela already knows every device because the
 lab's own docs and scripts created them.
 
-An **external network** is one Vela did not build: a partner school's lab, a
-club's network, a small business that invites a class in, or a large network
+An **external network** is one Vela did not build: a partner organization's lab, a
+client's office network, a small business that engages the team, or a large network
 with many APs, switches, firewalls and servers. Vela starts knowing nothing
 about it, so the work goes in this order:
 
@@ -136,7 +136,7 @@ to do a pen test and launch attacks."
 - **Pi cost.** Same as RED in the sandbox: the attacker container uses about
   0.3–0.5 GB RAM in bursts (tools-inventory.md); the allowlist is a few
   nftables rules.
-- Open: who may run RED on a marked network (teacher only, or students under
+- Open: who may run RED on a marked network (administrator only, or analysts under
   supervision) and the authorization template (SPEC Q23).
 
 ## 4. Data handling (stricter than the lab)
@@ -175,7 +175,7 @@ Phase 1 stays a closed lab. These small choices keep the door open:
 ## 7. Practise it first in the lab
 
 The **Incognita** lab kit (proposed, [lab-kits.md](lab-kits.md)) is a lab
-network built by the teacher and left unlabeled, so students run the
+network built by the administrator and left unlabeled, so analysts run the
 discover-and-map steps on gear Parallax Labs controls. That works under
 today's hard rules and is the safe rehearsal for this phase.
 

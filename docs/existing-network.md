@@ -1,171 +1,176 @@
-# Vela on a network that already exists
+# Admin Guide: Vela on an existing network
 
-A guide for teachers whose school, club or partner already has a working
-network (switches in wiring closets, many Wi-Fi access points, a firewall, an
-IT team) and who want Vela to watch it, instead of building a separate lab
-from scratch.
+For Vela administrators deploying onto an established production network
+(core and access switches, multiple wireless access points, a perimeter
+firewall, an IT operations team) rather than a dedicated lab Vela built
+itself.
 
-> **Status: plan.** Today's Vela (Phase 1) watches only a lab network it
-> built itself. The features below (mapping, reading other gear's logs,
-> scope checks) arrive in a later phase; the full design is in
-> [external-networks.md](external-networks.md). This guide explains what you
-> will need and who to talk to, so you can start the conversation with IT
-> now.
+> **Status: planned capability.** The current release (Phase 1) monitors
+> only a lab network Vela provisioned. Discovery, third-party log intake and
+> scope enforcement ship in a later phase; the technical design is in
+> [external-networks.md](external-networks.md). Use this guide now to scope
+> the engagement and prepare requests to the network owner.
 
-## 1. The short answer
+## 1. Summary
 
-- **One computer is enough to start:** the class server, called arx by
-  default (a spare PC with two network ports, see
-  [reference-lab.md](reference-lab.md) section 4).
-- **arx learns about the network three ways:** it maps it, it receives logs
-  from the network's own gear, and it watches a copy of the traffic.
-- **Raspberry Pis are optional add-ons,** not a requirement.
-- **Nothing happens without written permission** from whoever owns the
-  network.
+- **Minimum deployment: one server.** The Vela server (default name arx), a
+  workstation-class PC with two network interfaces
+  ([reference-lab.md](reference-lab.md) section 4).
+- **Three data sources:** discovery (asset inventory and topology),
+  telemetry from the owner's infrastructure (logs and flows), and packet
+  visibility through a mirror port or tap.
+- **Raspberry Pi sensors are optional** and added only where coverage needs
+  them.
+- **No activity without written authorization** from the network owner.
 
-## 2. Permission comes first
+## 2. Authorization and scope
 
-| You want to... | You need, in writing |
+Every engagement starts with documented authorization, exactly as in a
+commercial security engagement.
+
+| Activity | Required authorization (written) |
 |---|---|
-| Watch any network you don't own | The owner's permission naming the network, the dates and a contact person. Vela keeps that list in its scope file and refuses to touch anything outside it |
-| Watch a school or district network | Permission from **district IT**. A principal alone is usually not enough. Never plug Vela into a school network without it |
-| Watch it in class with students | Also an administrator's sign-off and the student agreement ([classroom-use.md](classroom-use.md)) |
-| Run any attack tools on it | A signed **penetration-test authorization**: exact targets, dates and hours, allowed techniques, emergency contact. Vela calls a network with this the **Volenti** mark. Without it, attack tools stay in the sandbox |
+| Monitoring any network the organization does not own | Owner's authorization naming the in-scope networks, the engagement dates and a point of contact. The scope is loaded into Vela's scope file; Vela refuses any action outside it |
+| Monitoring a school or district network | Authorization from **district IT** (the network owner). Building-level approval alone is not sufficient |
+| Monitoring in a training program with participants | Additionally, administrator sign-off and the acceptable-use agreement ([classroom-use.md](classroom-use.md)) |
+| Any offensive testing (RED tooling) | A signed **penetration-test authorization** (rules of engagement): exact targets, testing windows, permitted and prohibited techniques, emergency contact. Vela records this as the **Volenti** mark. Without it, RED tooling remains confined to the sandbox |
 
-Vela is **read-only** on someone else's network: it never changes a setting
-on their switches, access points or firewall. Their IT team makes any change
-(like turning on a mirror port), not Vela.
+**Read-only posture.** Vela never modifies configuration on the owner's
+infrastructure. Any change (for example, enabling a SPAN session) is
+performed by the owner's network team under their own change management.
 
-## 3. Why plugging into a wall jack isn't enough
+## 3. Why an access port is not sufficient
 
-A modern switch sends each port only the traffic meant for it, plus a little
-broadcast chatter. Plug arx into an ordinary wall jack and it sees its own
-traffic and almost nothing else. To see the network, Vela has to be **given**
-the information, in the three ways below.
+Switched networks forward unicast traffic only to the destination port. A
+server connected to a standard access port sees its own traffic and
+broadcast traffic, not the network's. Visibility must be provisioned
+deliberately through the three methods below.
 
-## 4. Three ways Vela learns about the network
+## 4. Data sources
 
-### 4.1 Map it (what exists and how it's wired)
+### 4.1 Discovery: asset inventory and topology
 
-- **Ask the switches.** Switches keep tables of their neighbors (LLDP or
-  CDP) and of which device is on which port. IT gives Vela a **read-only**
-  SNMP login (SNMPv3 preferred) and Vela reads those tables to draw the real
-  wiring: core switch, closet switches, access points, servers.
-- **Ask the Wi-Fi controller.** Most schools manage their APs from one
-  controller (Cisco, Aruba, Meraki, UniFi, MikroTik CAPsMAN and others). A
-  read-only API key lists every AP and how many clients each has.
-- **Scan, only if allowed.** A careful, slow Nmap scan of the approved
-  addresses finds which devices are up and what they run. Many IT teams say
-  no to scanning; the first two methods still work without it.
+- **Switch neighbor and forwarding tables.** With **read-only SNMP**
+  credentials (SNMPv3 recommended), Vela reads LLDP/CDP neighbor data and
+  MAC address tables to build the physical topology: core, distribution and
+  access switches, access points and servers.
+- **Wireless controller.** A **read-only API credential** for the WLAN
+  controller (Cisco, Aruba, Meraki, UniFi, MikroTik CAPsMAN and others)
+  enumerates access points and client counts.
+- **Active scanning (only if authorized).** A rate-limited Nmap scan of
+  in-scope address ranges identifies live hosts and exposed services. Many
+  owners decline active scanning; the passive methods above still produce a
+  usable inventory.
 
-### 4.2 Hear from their gear (logs and flows)
+### 4.2 Infrastructure telemetry
 
-IT points their equipment at arx. Nothing new to buy.
+The owner's network team configures their devices to export to the Vela
+server. No additional hardware is required.
 
-| Feed | Comes from | Tells you |
+| Source | Exported by | Provides |
 |---|---|---|
-| Syslog | Switches, APs, firewall, servers | Logins, setting changes, ports going up or down, blocked connections |
-| SNMP | Switches, APs, battery backups | Health, how busy each link is, errors |
-| NetFlow, IPFIX or sFlow | Firewall, router, core switch | Who talked to whom and how much, without the content |
-| DHCP and DNS logs | Their DHCP and DNS servers | Which device had which address, and what it looked up |
+| Syslog | Switches, APs, firewall, servers | Authentication events, configuration changes, interface state, policy denies |
+| SNMP | Switches, APs, UPS | Device health, interface utilization, error counters |
+| NetFlow / IPFIX / sFlow | Firewall, router, core switch | Conversation metadata (who, when, how much) without payload |
+| DHCP and DNS logs | DHCP and DNS servers | Address-to-device mapping, name resolution history |
 
-### 4.3 Watch the traffic (a copy of the packets)
+### 4.3 Packet visibility
 
-- IT sets up a **mirror port** (also called a SPAN port) on a switch: the
-  switch copies traffic from busy ports or links to one port you plug into.
-  Some networks use a **network tap** instead, a small box that does the
-  same thing in hardware.
-- arx's **second network port** plugs into that mirror port. Its first port
-  stays on a normal connection for management.
-- Start at the **busiest choke point**, usually where the network meets the
-  internet (the core switch or the firewall's inside link).
+- The owner's network team configures a **SPAN (mirror) session** on a
+  switch, copying selected ports or VLANs to a destination port, or installs
+  a **network TAP**.
+- The Vela server's **second interface** connects to the SPAN destination
+  as a receive-only capture interface. The first interface carries
+  management and telemetry.
+- Prioritize the **highest-value choke point**, typically the core switch
+  uplink or the firewall's inside interface.
 
-## 5. Where sensors go: one per mirror point, never one per machine
+## 5. Sensor placement: one per monitoring point, not per endpoint
 
 ```
             internet
                |
            [firewall] ---- syslog, flows ----------------+
                |                                         |
-         [core switch] == mirror port ==> arx port 2     |
-          /         \                     arx port 1 <---+ (management, logs)
-  [closet A switch]  [closet B switch] == mirror ==> Pi sensor (optional)
-     |   |   |          |   |   |
-   APs, PCs, printers   APs, PCs, printers
+         [core switch] == SPAN ==> Vela server NIC 2     |
+          /         \              Vela server NIC 1 <---+ (management, telemetry)
+  [IDF A switch]  [IDF B switch] == SPAN ==> Pi sensor (optional)
+     |   |   |       |   |   |
+   APs, endpoints    APs, endpoints
 ```
 
-- A sensor watches **a link**, not a computer. One sensor on the core
-  mirror sees everything that crosses the core.
-- Traffic that stays inside one closet switch (two PCs in the same room
-  talking to each other) never reaches the core. If that matters, add a
-  sensor on that closet switch's mirror port. That's where a Pi fits.
-- **You never put a sensor next to every machine.** For inside-the-machine
-  detail, see section 6.
-- **Wireless:** traffic between a laptop and its AP is in the air. Vela sees
-  it where the AP hands it to the switch, plus the controller's logs.
-- **Pi limits:** a Raspberry Pi 5 has one 1-gigabit port and handles a quiet
-  closet link well. A busy core link needs arx or another x86 PC as the
-  sensor. The Phase 1 benchmarks will give the real numbers.
+- A sensor monitors **a link**, not a host. A sensor on the core SPAN sees
+  all traffic that traverses the core.
+- East-west traffic confined to one access switch (IDF/wiring closet) does
+  not reach the core. Where that traffic is in scope, add a sensor on that
+  switch's SPAN port; this is the role for a Raspberry Pi sensor.
+- **Sensors are never deployed per endpoint.** Endpoint-level visibility
+  comes from host agents (section 6).
+- **Wireless:** client-to-AP traffic is visible only after the AP bridges
+  it to the wired network, supplemented by controller logs.
+- **Capacity:** a Raspberry Pi 5 has a single 1 GbE interface and suits
+  low-to-moderate utilization access links. High-utilization core links
+  require the Vela server or a dedicated x86 sensor. Phase 1 benchmarks will
+  establish supported throughput.
 
-## 6. Inside the machines (optional, software only)
+## 6. Endpoint visibility (optional, software only)
 
-Network sensors can't see which program on a laptop opened a connection. For
-that, a small **host agent** runs on the computer itself: osquery, the Wazuh
-agent, or Sysmon on Windows. It's software, not hardware, and it's the same
-idea as Vela's planned Animus mode.
+Network sensors cannot attribute traffic to a process. Where endpoint
+telemetry is in scope, deploy a **host agent**: osquery, the Wazuh agent, or
+Sysmon on Windows. This is the same model as Vela's planned Animus mode.
 
-- Install agents only on machines the owner approved, usually a few servers
-  or lab PCs, never staff or student personal devices without consent.
-- An agent uses roughly 50–150 MB of memory on the machine it watches.
+- Deploy only to endpoints the owner has authorized, typically servers and
+  managed lab systems. Personal devices require the user's consent.
+- Footprint: approximately 50–150 MB RAM per endpoint.
 
-## 7. Where Raspberry Pis fit (optional)
+## 7. Raspberry Pi sensors and stations (optional)
 
-| Use | Why |
+| Role | Rationale |
 |---|---|
-| Extra sensors in wiring closets | Cheap and small; good for links up to a few hundred megabits |
-| Student stations | Each Pi is a full mini-SOC with its own TEST sandbox ([reference-lab.md](reference-lab.md)) |
-| Not needed | To start. arx alone covers mapping, logs and the core mirror |
+| Distributed sensors on IDF SPAN ports | Low cost, small footprint; appropriate for links up to a few hundred Mbps |
+| Analyst workstations | Each Pi is a self-contained SOC station with an isolated TEST sandbox ([reference-lab.md](reference-lab.md)) |
+| Not required | For initial deployment; the Vela server alone covers discovery, telemetry and the core SPAN |
 
-## 8. What to ask IT (checklist)
+## 8. Request checklist for the network owner
 
-- [ ] Written permission: scope (which networks), dates, contact person
-- [ ] A switch port for arx's management connection
-- [ ] A mirror (SPAN) port on the core switch, or a tap, for arx's second port
-- [ ] Read-only SNMP access (SNMPv3) to switches and APs
-- [ ] A read-only API key for the Wi-Fi controller
-- [ ] Syslog from switches, APs and the firewall sent to arx
-- [ ] NetFlow, IPFIX or sFlow from the firewall or core switch sent to arx
-- [ ] Whether a slow, scoped Nmap scan is allowed, and when
-- [ ] How long data may be kept, and who gets the report
-- [ ] For any attack exercise: a separate signed pen-test authorization (the Volenti mark)
+- [ ] Written authorization: in-scope networks, engagement dates, point of contact
+- [ ] One access port for the Vela server's management interface
+- [ ] A SPAN session on the core switch (or a TAP) for the capture interface
+- [ ] Read-only SNMP credentials (SNMPv3) for switches and APs
+- [ ] Read-only API credentials for the wireless controller
+- [ ] Syslog export from switches, APs and the firewall to the Vela server
+- [ ] NetFlow, IPFIX or sFlow export from the firewall or core switch
+- [ ] Decision on active scanning: permitted ranges and maintenance window
+- [ ] Data retention period and report recipients
+- [ ] For offensive testing: a separate signed penetration-test authorization (Volenti)
 
-## 9. Order to set it up
+## 9. Deployment sequence
 
-1. Get the written permission (section 2) and agree on the scope.
-2. Build arx ([phase-1-bring-up.md](runbooks/phase-1-bring-up.md) covers
-   the install).
-3. Connect arx's management port; load the scope file.
-4. Turn on the map: SNMP and controller access, then a scan if allowed.
-5. Have IT point syslog and flows at arx.
-6. Have IT set up the mirror port; connect arx's second port.
-7. Optional: Pi sensors in closets, host agents on approved machines.
-8. Watch, triage and write up findings in Vela's views and cases.
+1. Obtain written authorization and agree the scope (section 2).
+2. Build the Vela server ([phase-1-bring-up.md](runbooks/phase-1-bring-up.md)
+   covers installation).
+3. Connect the management interface; load the scope file.
+4. Enable discovery: SNMP and controller access, then scanning if authorized.
+5. Owner enables syslog and flow export to the Vela server.
+6. Owner configures the SPAN session; connect the capture interface.
+7. Optional: Pi sensors on IDF SPAN ports, host agents on authorized endpoints.
+8. Operate: monitor, triage and document findings in Vela's views and cases.
 
-## 10. What Vela will never do on someone else's network
+## 10. Operating constraints
 
-- Change a setting on their equipment.
-- Run attack tools without the Volenti mark, or outside the listed targets
-  and window.
-- Keep data past the agreed dates, or put any of it in a repo, a slide or a
-  screenshot.
+- No configuration changes to the owner's infrastructure.
+- No offensive activity without the Volenti mark, and never outside the
+  listed targets and testing window.
+- Data is retained only for the agreed period and never placed in a
+  repository, presentation or screenshot.
 
 ## Official links
 
 - Nmap: https://nmap.org/download
-- Netdisco (switch and neighbor mapping): https://netdisco.org/
+- Netdisco (switch and neighbor discovery): https://netdisco.org/
 - LibreNMS (SNMP monitoring and mapping): https://docs.librenms.org/Installation/Install-LibreNMS/
 - GoFlow2 (NetFlow, IPFIX and sFlow collector): https://github.com/netsampler/goflow2
-- Vector syslog input: https://vector.dev/docs/reference/configuration/sources/syslog/
+- Vector syslog source: https://vector.dev/docs/reference/configuration/sources/syslog/
 - osquery: https://osquery.io/downloads
 - Wazuh agent: https://documentation.wazuh.com/current/installation-guide/index.html
 - Sysmon: https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon
