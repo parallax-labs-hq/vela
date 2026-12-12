@@ -125,5 +125,7 @@ options.
 |---|---|
 | `docs/lab-kits/` | One admin guide per lab |
 | `docs/lab-kits/statio.md` | Lab 1 guide ("Lab 1: Hello, Vela!") |
+| `vela-01` | Default name for a standalone Pi running the whole stack (Lab 0A) |
+| `docs/lab-kits/lab-0a.md`, `lab-0b.md`, `lab-0c.md` | Lab 0 guides (site slugs lab-0a, lab-0b, lab-0c; old #statio opens lab-0b) |
 | `docs/closed-lab-updates.md` | Guide "Getting software into a closed lab" (site slug closed-lab-updates); term **update network / update path** |
 | `vela-lab` | NetworkManager connection name for a sensor's direct-cable lab link (Statio reference) |
