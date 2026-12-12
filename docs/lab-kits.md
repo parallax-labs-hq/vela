@@ -18,7 +18,7 @@ dedicated lab? See the [Admin Guide: Vela on an existing network](existing-netwo
 ## 1. How kits work
 
 - **Wired first, wireless later.** Statio is wired only: castor plays
-  router and switch, with its Wi-Fi off, to show that a home router is a
+  router and switch, the "home router" stripped of one leg (Wi-Fi off), to show that a home router is a
   router, a switch and an access point in one box. The access point role
   (specula) returns as its own device in later kits (Campus).
 - **Terms.** In Statio the single station is both sensor and endpoint. A **station** (vigil-NN) is a Vela **sensor**: it captures
