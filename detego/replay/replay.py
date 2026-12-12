@@ -51,6 +51,37 @@ STORY = [
 ]
 
 
+SCENARIO_DIR = os.environ.get("VELA_SCENARIO_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "scenarios"))
+SCENARIO_ID = os.environ.get("VELA_SCENARIO", "001-snapgram-port-scan")
+
+
+def load_scenario(scenario_id=None, folder=None):
+    """Read scenarios/<id>.yaml. Returns (id, steps) where each step is
+    (label, text, hint, generator function, expect dict). Falls back to the
+    built-in copy of scenario 001 if the file or PyYAML is missing."""
+    scenario_id = scenario_id or SCENARIO_ID
+    path = os.path.join(folder or SCENARIO_DIR, scenario_id + ".yaml")
+    try:
+        import yaml
+        with open(path) as f:
+            doc = yaml.safe_load(f)
+    except (ImportError, OSError) as e:
+        print("vela-replay: using built-in scenario 001 (%s)" % e, flush=True)
+        return "001-snapgram-port-scan", [s + ({},) for s in STORY]
+    if not isinstance(doc, dict) or not isinstance(doc.get("steps"), list) or not doc["steps"]:
+        raise ValueError("%s: needs a list of steps" % path)
+    steps = []
+    for i, st in enumerate(doc["steps"]):
+        gen_name = st.get("generator", "")
+        fn = getattr(gen, gen_name, None)
+        if not gen_name or not callable(fn) or not (gen_name.startswith("step_") or gen_name == "background"):
+            raise ValueError("%s step %d: unknown generator %r" % (path, i + 1, gen_name))
+        if gen_name == "background":
+            fn = gen.step_quiet
+        steps.append((st["label"], st.get("text", ""), st.get("hint", ""), fn, st.get("expect") or {}))
+    return doc.get("id", scenario_id), steps
+
+
 def refuse(msg):
     print("vela-replay: REFUSING: " + msg, flush=True)
     sys.exit(2)
@@ -76,14 +107,21 @@ def check_safe():
             refuse("%s has an IP address; the test link must have none" % TX_IFACE)
 
 
+RUN = {"id": None, "steps": None, "run": None}
+
+
 def post_story(i):
-    label, text, hint, _ = STORY[i]
+    steps, sid = RUN["steps"], RUN["id"]
+    label, text, hint, _, expect = steps[i]
+    if i == 0:
+        RUN["run"] = "%s-%d" % (STATION, int(time.time()))
     ev = {"event": {"kind": "event", "dataset": "vela.scenario"},
           "vela": {"schema_version": "0.1.0", "mode": "TEST", "station": STATION, "source": "scenario",
-                   "scenario_id": "001-snapgram-port-scan",
-                   "story": {"step": i + 1, "steps": len(STORY), "label": label, "text": text.replace("{ST}", STATION.upper()),
-                         "hint": hint, "station": STATION if i else None, "scenario_id": "001-snapgram-port-scan",
-                         "all": [{"label": s[0], "hint": s[2]} for s in STORY]}}}
+                   "scenario_id": sid,
+                   "story": {"step": i + 1, "steps": len(steps), "label": label, "text": text.replace("{ST}", STATION.upper()),
+                         "hint": hint, "station": STATION if i else None, "scenario_id": sid, "run": RUN["run"],
+                         "expect": expect, "started": time.time(),
+                         "all": [{"label": s[0], "hint": s[2], "expect": s[4]} for s in steps]}}}
     try:
         req = urllib.request.Request(STORE, data=json.dumps(ev).encode(), headers={"Content-Type": "application/json"})
         urllib.request.urlopen(req, timeout=3).read()
@@ -143,14 +181,17 @@ def main():
     check_safe()
     print("vela-replay: TEST mode, source=%s, station=%s" % (SOURCE, STATION), flush=True)
     threading.Thread(target=bench_load, daemon=True).start()
+    RUN["id"], RUN["steps"] = load_scenario()
+    print("vela-replay: scenario %s, %d steps" % (RUN["id"], len(RUN["steps"])), flush=True)
     while True:
-        for i, (label, _, _, fn) in enumerate(STORY):
+        for i, (label, _, _, fn, _) in enumerate(RUN["steps"]):
             post_story(i)
             start = time.time()
             while time.time() - start < STEP_SECS:
                 clock = gen.Clock(time.time())
-                emit(i, fn(clock) if label != "Quiet" else gen.background(clock, 8))
-                time.sleep(8 if label == "Quiet" else STEP_SECS)
+                quiet = fn is gen.step_quiet
+                emit(i, gen.background(clock, 8) if quiet else fn(clock))
+                time.sleep(8 if quiet else STEP_SECS)
         time.sleep(PAUSE_SECS)
 
 

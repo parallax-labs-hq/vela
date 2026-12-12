@@ -111,6 +111,8 @@ services:
       VELA_REPLAY_MBPS: ${VELA_REPLAY_MBPS:-5}
       VELA_BENCH_LOAD_MB: ${VELA_BENCH_LOAD_MB:-0}
       VELA_BENCH_MBPS: ${VELA_BENCH_MBPS:-50}
+      VELA_SCENARIO: ${VELA_SCENARIO:-001-snapgram-port-scan}
     volumes:
       - ${VELA_DATA_ROOT:-/var/lib/vela}/pcap-inbox:/var/lib/vela/pcap-inbox
+      - ../../scenarios:/opt/vela-replay/scenarios:ro
     mem_limit: 256m

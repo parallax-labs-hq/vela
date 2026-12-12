@@ -160,5 +160,36 @@ class StoreAPI(unittest.TestCase):
         self.assertEqual(closed["services"], {}, "a rejected connection is not a service")
 
 
+    def test_detection_coverage_gap_report(self):
+        def step(n, label, expect, started):
+            return {"event": {"kind": "event", "dataset": "vela.scenario"},
+                    "vela": {"mode": "TEST", "station": "sen-N9", "source": "scenario", "scenario_id": "001-test",
+                             "story": {"step": n, "steps": 3, "label": label, "run": "sen-N9-1", "scenario_id": "001-test",
+                                       "expect": expect, "started": started, "all": [{}, {}, {}]}}}
+        import datetime
+        base = time.time() - 100
+        iso = lambda t: datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f+0000")
+        def a(eid, tech, t):
+            e = alert(eid, tech=tech, ts=iso(t)); e["vela"]["station"] = "sen-N9"; return e
+        self.ingest(step(1, "Quiet", {}, base))
+        self.ingest(step(2, "Recon", {"techniques": ["T1046", "T1018"]}, base + 40))
+        self.ingest(step(3, "Password guessing", {"techniques": ["T1110"]}, base + 80))
+        # arrives late (after step 3 began) but its packet time is in step 2
+        self.ingest(a("cov-1", "T1046", base + 45), a("cov-2", "T1595", base + 85))
+        self.call("POST", "/api/triage", {"ids": ["cov-1"], "state": "investigating"})
+        cov = self.call("GET", "/api/coverage?run=sen-N9-1")[1]["coverage"]
+        st = {x["label"]: x for x in cov["steps"]}
+        self.assertIsNone(st["Quiet"]["detected"])
+        self.assertTrue(st["Recon"]["detected"])
+        self.assertEqual(st["Recon"]["missing"], ["T1018"])
+        self.assertEqual(st["Recon"]["triaged"], 1)
+        self.assertFalse(st["Password guessing"]["detected"])
+        self.assertEqual(st["Password guessing"]["missing"], ["T1110"])
+        self.assertEqual((cov["detected"], cov["expected"], cov["score_pct"]), (1, 2, 50))
+        code, md = self.call("GET", "/api/coverage/report?run=sen-N9-1", raw=True)
+        self.assertIn("Detected 1 of 2", md)
+        self.assertIn("| 3 Password guessing | T1110 | **no** |", md)
+
+
 if __name__ == "__main__":
     unittest.main()

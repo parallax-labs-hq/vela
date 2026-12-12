@@ -242,6 +242,9 @@ class Store:
                 case_id INTEGER, event_id TEXT, added REAL, PRIMARY KEY(case_id, event_id))""")
             self.db.execute("""CREATE TABLE IF NOT EXISTS case_notes(
                 id INTEGER PRIMARY KEY, case_id INTEGER, ts REAL, analyst TEXT, text TEXT)""")
+            # Phase 3/5: scenario runs, for the detection-coverage (gap) report.
+            self.db.execute("""CREATE TABLE IF NOT EXISTS scenario_runs(
+                run TEXT PRIMARY KEY, station TEXT, scenario_id TEXT, started REAL, doc TEXT)""")
             # Passive discovery: every address seen in traffic, and what it serves.
             self.db.execute("""CREATE TABLE IF NOT EXISTS assets(
                 ip TEXT PRIMARY KEY, doc TEXT, last_seen REAL)""")
@@ -269,6 +272,30 @@ class Store:
         with self.lock:
             cur = self.db.execute("DELETE FROM events WHERE received < ?", (time.time() - hours * 3600,))
             return cur.rowcount
+
+    def record_step(self, story, station, now):
+        run = story.get("run")
+        if not run:
+            return
+        with self.lock:
+            r = self.db.execute("SELECT doc FROM scenario_runs WHERE run=?", (run,)).fetchone()
+            doc = json.loads(r[0]) if r else {"run": run, "station": station, "scenario_id": story.get("scenario_id"),
+                                              "plan": story.get("all", []), "steps": {}}
+            doc["steps"][str(story.get("step"))] = {"started": story.get("started") or now, "received": now,
+                                                     "label": story.get("label"), "expect": story.get("expect") or {}}
+            self.db.execute("INSERT OR REPLACE INTO scenario_runs(run,station,scenario_id,started,doc) VALUES(?,?,?,?,?)",
+                            (run, station, doc["scenario_id"], min(s["received"] for s in doc["steps"].values()), json.dumps(doc)))
+
+    def runs(self, limit=20):
+        with self.lock:
+            rows = self.db.execute("SELECT doc FROM scenario_runs ORDER BY started DESC LIMIT ?", (limit,)).fetchall()
+        return [json.loads(r[0]) for r in rows]
+
+    def alerts_between(self, station, t0, t1):
+        with self.lock:
+            rows = self.db.execute("SELECT doc, received FROM events WHERE kind='alert' AND station=? AND received>=? AND received<? ORDER BY id",
+                                   (station, t0, t1)).fetchall()
+        return [(json.loads(d), r) for d, r in rows]
 
     def save_assets(self, assets):
         with self.lock:
@@ -477,6 +504,8 @@ def ingest(events, store, forward=True):
             continue
         if ds == "vela.scenario":         # TEST scenario step from vela-replay
             STORY["now"] = e["vela"].get("story")
+            if isinstance(STORY["now"], dict):
+                store.record_step(STORY["now"], e["vela"]["station"], time.time())
             publish("story", STORY["now"])
             if forward and CFG["forward_url"]:
                 _forward(e)
@@ -628,6 +657,74 @@ def prune_loop(store):
         if CFG["max_events"]:
             store.cap(CFG["max_events"])
         time.sleep(60)
+
+
+PIPELINE_LAG = 120   # seconds an alert may take from packet to store
+
+
+def _epoch(ts, default):
+    """ISO 8601 (Suricata: 2026-12-12T08:19:24.729979+0000, Zeek: ...Z) -> epoch seconds."""
+    import datetime
+    if not ts:
+        return default
+    t = ts.replace("Z", "+00:00")
+    if len(t) > 5 and t[-5] in "+-" and t[-3] != ":":
+        t = t[:-2] + ":" + t[-2:]
+    try:
+        return datetime.datetime.fromisoformat(t).timestamp()
+    except ValueError:
+        return default
+
+
+def coverage(store, run_doc, now=None):
+    """Detection coverage for one scenario run: for each step, did an alert with an
+    expected ATT&CK technique (or rule id) arrive while the step ran, how fast, and
+    were the step's alerts triaged. The PURPLE detection-gap report."""
+    now = now or time.time()
+    steps = sorted(run_doc["steps"].items(), key=lambda kv: int(kv[0]))
+    out, total, hit = [], 0, 0
+    for idx, (num, st) in enumerate(steps):
+        # Step windows use the scenario clock (packet times), not arrival times:
+        # alerts reach the store a few seconds after the packets (sensor + shipper).
+        t0 = st.get("started") or st["received"]
+        t1 = (steps[idx + 1][1].get("started") or steps[idx + 1][1]["received"]) if idx + 1 < len(steps) else now + 1
+        alerts = [(a, r) for a, r in store.alerts_between(run_doc["station"], t0 - 5, t1 + PIPELINE_LAG)
+                  if t0 <= _epoch(a.get("@timestamp"), r) < t1]
+        want_t = set(st["expect"].get("techniques") or [])
+        want_r = {str(x) for x in st["expect"].get("rules") or []}
+        seen_t = {(a.get("threat") or {}).get("technique", {}).get("id") for a, _ in alerts} - {None}
+        matched = [(a, r) for a, r in alerts if (a.get("threat") or {}).get("technique", {}).get("id") in want_t
+                   or str(a.get("rule", {}).get("id")) in want_r]
+        tri = store.triage_of([a["event"]["id"] for a, _ in alerts if a["event"].get("id")])
+        expected = bool(want_t or want_r)
+        detected = bool(matched) if expected else None
+        if expected:
+            total += 1
+            hit += 1 if detected else 0
+        out.append({"step": int(num), "label": st["label"], "expected": sorted(want_t | want_r),
+                    "detected": detected, "missing": sorted(want_t - seen_t) if expected else [],
+                    "time_to_detect_s": round(max(0.0, matched[0][1] - t0), 1) if matched else None,
+                    "alerts": len(alerts), "triaged": sum(1 for v in tri.values() if v["state"] != "new"),
+                    "techniques_seen": sorted(seen_t), "running": idx + 1 == len(steps) and len(steps) < len(run_doc.get("plan") or steps)})
+    return {"run": run_doc["run"], "station": run_doc["station"], "scenario_id": run_doc["scenario_id"],
+            "steps": out, "detected": hit, "expected": total,
+            "score_pct": round(100 * hit / total) if total else None}
+
+
+def coverage_report(cov):
+    lines = ["# Detection coverage: %s" % cov["scenario_id"], "",
+             "Station %s, run %s. Detected %d of %d steps that should raise an alert%s." % (
+                 cov["station"], cov["run"], cov["detected"], cov["expected"],
+                 " (%d%%)" % cov["score_pct"] if cov["score_pct"] is not None else ""), "",
+             "| Step | Expected | Detected | Time to detect | Alerts | Triaged | Gap |", "|---|---|---|---|---|---|---|"]
+    for s in cov["steps"]:
+        det = "-" if s["detected"] is None else ("yes" if s["detected"] else "**no**")
+        ttd = "%.0f s" % s["time_to_detect_s"] if s["time_to_detect_s"] is not None else "-"
+        gap = ", ".join(s["missing"]) if s["missing"] else "-"
+        lines.append("| %d %s | %s | %s | %s | %d | %d | %s |" % (s["step"], s["label"], ", ".join(s["expected"]) or "-", det, ttd,
+                                                              s["alerts"], s["triaged"], gap))
+    lines += ["", "A gap is an expected ATT&CK technique with no alert during its step. Close it by tuning or adding a rule, then run the scenario again.", ""]
+    return "\n".join(lines)
 
 
 def case_report(c):
@@ -815,6 +912,21 @@ class Handler(BaseHTTPRequestHandler):
             return self.pcaps(path, args)
         if path == "/api/lookup":
             return self.lookup(args)
+        if path in ("/api/coverage", "/api/coverage/report"):
+            runs = self.store.runs(50)
+            if args.get("run"):
+                runs = [r for r in runs if r["run"] == args["run"]]
+            if not runs:
+                return self._send(200, {"runs": [], "coverage": None})
+            cov = coverage(self.store, runs[0])
+            if path.endswith("report"):
+                return self._send(200, coverage_report(cov), "text/markdown; charset=utf-8")
+            prev = None
+            if not args.get("run") and len(runs) > 1:
+                p = coverage(self.store, runs[1])
+                prev = {k: p[k] for k in ("run", "detected", "expected", "score_pct")}
+            return self._send(200, {"runs": [{"run": r["run"], "station": r["station"], "scenario_id": r["scenario_id"]} for r in runs],
+                                    "coverage": cov, "previous": prev})
         if path == "/api/assets":
             return self._send(200, {"mode": CFG["mode"], "assets": assets_view()})
         if self.blue("GET", path, args):

@@ -30,5 +30,33 @@ class PruneInbox(unittest.TestCase):
             self.assertTrue(os.path.exists(other))
 
 
+
+@unittest.skipIf(replay is None, "scapy not installed")
+class Scenarios(unittest.TestCase):
+    def test_every_scenario_file_loads_and_generates_packets(self):
+        folder = os.path.join(ROOT, "scenarios")
+        files = [f[:-5] for f in os.listdir(folder) if f.endswith(".yaml")]
+        self.assertIn("001-snapgram-port-scan", files)
+        for sid in files:
+            got_id, steps = replay.load_scenario(sid, folder)
+            self.assertEqual(got_id, sid, "id inside the file matches the file name")
+            for label, text, hint, fn, expect in steps:
+                self.assertTrue(label and hint)
+                self.assertTrue(set(expect) <= {"techniques", "rules"}, expect)
+                pkts = fn(replay.gen.Clock(1797000000.0))
+                self.assertGreater(len(pkts), 0)
+                for p in pkts:   # data rule: documentation addresses only
+                    if p.haslayer("IP"):
+                        for ip in (p["IP"].src, p["IP"].dst):
+                            self.assertTrue(ip.startswith(("192.0.2.", "198.51.100.", "203.0.113.")), ip)
+
+    def test_unknown_generator_is_refused(self):
+        import tempfile
+        d = tempfile.mkdtemp()
+        open(os.path.join(d, "x.yaml"), "w").write("id: x\nsteps:\n  - {label: A, hint: h, generator: os.system}\n")
+        with self.assertRaises(ValueError):
+            replay.load_scenario("x", d)
+
+
 if __name__ == "__main__":
     unittest.main()
