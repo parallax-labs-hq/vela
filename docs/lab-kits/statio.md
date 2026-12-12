@@ -1,7 +1,8 @@
 # Admin Guide: Statio ("Hello, World!")
 
-One Vela station (vigil-N1) and one endpoint (your PC), on a closed lab
-router (janus). Follow the steps in order. Each step says what to do, the
+The smallest Vela station: one vigil (vigil-N1), one endpoint (your PC) and
+one closed lab router (janus). A **station** is the whole Vela setup, like a
+workbench; **vigils** are the tools on it. Follow the steps in order. Each step says what to do, the
 command to run, and what you should see.
 
 > **Sensor and endpoint.** In Statio, vigil-N1 is **both**: it is the
@@ -51,14 +52,6 @@ When it asks about OS customisation, click **Edit settings** and fill in:
 Click **Save**, then **Yes** to write.
 
 **You should see:** "Write Successful" after about 5 minutes.
-
-*Already flashed it as vigil-01?* Keep going. After step 3 (log in with
-vigil-01.local that one time), run this on the Pi, then log in again as
-vigil-N1.local:
-
-```
-sudo raspi-config nonint do_hostname vigil-N1 && sudo reboot
-```
 
 ## Step 2. First boot (Ethernet unplugged)
 
@@ -305,7 +298,7 @@ or district wall jack, switch or Wi-Fi.
   sudo nmcli con add type ethernet ifname eth0 con-name vela-lab ipv4.method link-local ipv6.method link-local autoconnect-priority 10
   then plug in the cable. The PC gives itself an address automatically.
   Everything the PC sends on that cable reaches the Pi.
-- **Pi 5 8 GB** is the reference station. 4 GB is being benchmarked (SPEC
+- **Pi 5 8 GB** is the reference vigil. 4 GB is being benchmarked (SPEC
   Q21). 2 GB is too small.
 - **NVMe on an M.2 HAT+** instead of microSD: faster and longer-lasting;
   see [reference-lab.md](../reference-lab.md).
@@ -315,8 +308,8 @@ or district wall jack, switch or Wi-Fi.
 ### About this kit
 
 Statio is the smallest Vela kit (name proposed: Latin "post, outpost").
-Every larger kit reuses this station. Next kit: **Turma**, two to four
-stations on one switch. Full list: [lab-kits.md](../lab-kits.md).
+Every larger kit reuses this vigil. Next kit: **Turma**, two to four
+network vigils on one switch. Full list: [lab-kits.md](../lab-kits.md).
 
 ### Official links
 
