@@ -125,4 +125,5 @@ options.
 |---|---|
 | `docs/lab-kits/` | One admin guide per lab |
 | `docs/lab-kits/statio.md` | Lab 1 guide ("Lab 1: Hello, Vela!") |
+| `docs/closed-lab-updates.md` | Guide "Getting software into a closed lab" (site slug closed-lab-updates); term **update network / update path** |
 | `vela-lab` | NetworkManager connection name for a sensor's direct-cable lab link (Statio reference) |

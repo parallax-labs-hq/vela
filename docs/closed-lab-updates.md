@@ -1,0 +1,134 @@
+# Getting software into a closed lab
+
+A Vela lab is a **closed network**: the router's internet port stays empty,
+and nothing on the lab network reaches the internet. Devices still need
+software, security updates and fresh detection rules. This guide lists the
+approved ways to bring them in, so the lab stays closed while it stays
+current.
+
+> **The rule.** Software comes in over a separate **update path**, never
+> over the lab network. An update path is either a temporary connection to
+> an **update network** (an internet connection that is not the lab and not
+> a school or district network) or removable media. When the work is done,
+> the update path is closed again.
+
+## 1. Choose an update path
+
+| Option | Use it when | Devices | Main risk |
+|---|---|---|---|
+| A. Temporary Wi-Fi update network | Quick installs and routine updates | sen-N1, arx (USB Wi-Fi adapter), adm-01 | A device sits on two networks at once |
+| B. USB offline bundle | No update network is allowed, or the site is air-gapped | sen-N1, arx | Removable media can carry malware |
+| C. Vendor packages through adm-01 | Network gear firmware | rsw-01 and other MikroTik devices | Wrong package for the hardware |
+| D. Local mirror on arx (planned) | Many devices, one download | All Linux devices | arx itself still needs option A or B |
+
+Endpoints that exist only to be watched (ep-01 in Lab 1) do not need
+updates during a lab. They stay on the lab network only.
+
+## 2. Option A: temporary Wi-Fi update network
+
+Any internet connection the organization controls that is **not** the lab
+and **not** a school or district network: a phone hotspot, a dedicated
+travel router, or a separate guest network at the administrator's own site.
+
+**Set it up**
+
+- **Raspberry Pi (sen-N1):** in Raspberry Pi Imager, under OS
+  customisation, enter the update network's name and password in
+  **Wireless LAN**. The Pi joins it on first boot.
+- **arx:** plug in a USB Wi-Fi adapter when updating, and unplug it after.
+  The adapter's settings live in arx's network configuration; see
+  [runbook section 4](runbooks/phase-1-bring-up.md).
+- **adm-01:** join the update network over Wi-Fi as usual.
+
+**Install or update over it**
+
+Unplug the device's lab Ethernet cable first, so the install uses the update
+network and not the lab. Then run the install or update. Plug the cable back
+in afterwards.
+
+```
+sudo apt update && sudo apt full-upgrade -y
+```
+
+Runs the operating system's updates on a Pi or on arx.
+
+**Safety built into Vela.** A sensor marks its Wi-Fi as the uplink
+(VELA_UPLINK_IFACE=wlan0) and refuses to capture it in LIVE mode, so traffic
+on the update network is never recorded. The lab router hands out no
+gateway, so lab devices cannot reach the update network through the sensor.
+
+**When done:** turn the update network off or disconnect from it, and plug
+the lab cable back in.
+
+## 3. Option B: USB offline bundle
+
+Download everything once on a machine that has internet, carry it to the lab
+on a USB drive, and install with no network at all.
+
+**Build the bundle (on adm-01, at a site with internet):**
+
+1. Install Docker Desktop and start it.
+2. Format a USB drive as **exFAT** (the files are too big for FAT32).
+3. Open PowerShell and run:
+
+```powershell
+cd C:\Users\<you>\dev\vela
+git pull
+powershell -ExecutionPolicy Bypass -File scripts\make-offline-bundle.ps1 -Out E:\vela-bundle
+```
+
+- The first line moves into your copy of the Vela repository.
+- git pull downloads the latest Vela.
+- The script downloads Docker, builds the Vela images, saves current
+  detection rules and copies the repository to the drive. Replace E: with
+  the drive letter. Expect 1.5 to 2.5 GB.
+
+**Install from it (on the device):**
+
+```bash
+lsblk
+sudo mkdir -p /mnt/usb && sudo mount /dev/sda1 /mnt/usb
+sudo bash /mnt/usb/vela-bundle/vela/scripts/vela-install.sh --role station --name sen-N1 --bundle /mnt/usb/vela-bundle
+```
+
+- lsblk lists drives; use the name it shows for the USB drive (often sda1).
+- The second line mounts the drive at /mnt/usb.
+- The third line installs Vela from the bundle. On arx, use
+  --role server --name arx --data /srv/vela instead.
+
+**Good practice:** keep one drive only for bundles, check the bundle's
+SHA256SUMS file before installing, and rebuild the bundle when detection
+rules are more than a few weeks old.
+
+## 4. Option C: network gear firmware through adm-01
+
+MikroTik routers and switches do not need internet to update. Download the
+RouterOS package on adm-01 from MikroTik's official download page, then
+upload it to the device from WinBox (**Files**, drag the .npk file in) and
+reboot the device. Match the package to the device's architecture: the
+RB5009 is **ARM 64**.
+
+## 5. Option D: a local mirror on arx (planned)
+
+For classroom-scale labs, arx can cache operating-system packages and Vela
+images once and serve them to every device on the lab network (for example
+apt-cacher-ng for packages and a local container registry for images). arx
+still gets its own updates through option A or B. Not built yet.
+
+## 6. What never counts as an update path
+
+- **The lab router's internet port.** It stays empty.
+- **A school or district network**, wired or Wi-Fi, without written
+  permission from district IT (hard rule 1).
+- **Bridging or sharing** a connection from adm-01 to the lab network.
+
+## Official links
+
+- Raspberry Pi Imager: https://www.raspberrypi.com/software/
+- Raspberry Pi OS updates: https://www.raspberrypi.com/documentation/computers/os.html
+- Docker Desktop for Windows: https://docs.docker.com/desktop/setup/install/windows-install/
+- Docker static binaries: https://download.docker.com/linux/static/stable/
+- MikroTik downloads (RouterOS packages, WinBox): https://mikrotik.com/download
+- RouterOS upgrading: https://manual.mikrotik.com/docs/getting-started/installation-and-upgrade/
+- Emerging Threats Open rules: https://rules.emergingthreats.net/open/
+- apt-cacher-ng: https://www.unix-ag.uni-kl.de/~bloch/acng/

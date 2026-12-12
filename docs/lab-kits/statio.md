@@ -37,11 +37,11 @@ proves the whole flow. A **station** is Vela's three layers working together on 
 >
 > **Why there's no modem**
 >
-> At home, a modem connects your network to your internet provider (over cable, fiber or phone lines). This lab doesn't need one, because it never connects to the internet. It's a closed network: rsw-01's internet port (ether1) stays empty on purpose, so everything you watch stays inside the lab. When a device needs software or updates, it uses a separate, temporary connection, never the lab network: sen-N1 and arx join your phone hotspot over Wi-Fi, and ep-01 never goes online at all.
+> At home, a modem connects your network to your internet provider (over cable, fiber or phone lines). This lab doesn't need one, because it never connects to the internet. It's a closed network: rsw-01's internet port (ether1) stays empty on purpose, so everything you watch stays inside the lab. When a device needs software or updates, it uses a separate, temporary update path, never the lab network (see [Getting software into a closed lab](../closed-lab-updates.md)). ep-01 never goes online at all.
 
 **You need:** the five devices above · Active Cooler, 27 W power supply and
-a microSD card for each Pi · 4 Ethernet cables · your phone hotspot (Part A
-install only).
+a microSD card for each Pi · 4 Ethernet cables · an **update network** for installs (see
+[Getting software into a closed lab](../closed-lab-updates.md)).
 
 ---
 
@@ -63,7 +63,7 @@ When it asks about OS customisation, click **Edit settings** and fill in:
 
 - Hostname: **sen-N1**
 - Username: **parallax**, and a password you will remember
-- Wireless LAN: your **phone hotspot** name and password, country **US**
+- Wireless LAN: your **update network** name and password, country **US**
 - Locale: time zone **America/Los_Angeles**, keyboard **us**
 - Services tab: **Enable SSH**, use password authentication
 
@@ -83,12 +83,12 @@ Put the second microSD card in adm-01 and repeat step 1 with two changes:
 ## Step 3. First boot of sen-N1 (Ethernet unplugged)
 
 Put the sen-N1 card in the 4 GB Pi. Fit the Active Cooler. **Do not plug in
-an Ethernet cable yet.** Turn on your phone hotspot. Plug in the Pi's power.
+an Ethernet cable yet.** Turn on your update network. Plug in the Pi's power.
 
-Connect adm-01 to the same phone hotspot. Wait 3 minutes.
+Connect adm-01 to the same update network. Wait 3 minutes.
 
-**You should see:** the Pi listed as a connected device on your phone's
-hotspot screen.
+**You should see:** the Pi listed as a connected device on your update
+network.
 
 ## Step 4. Log in to sen-N1
 
@@ -134,7 +134,7 @@ https://mikrotik.com/download and open it.
 2. Plug an Ethernet cable from adm-01 into **port 2** (ether2). Leave
    **port 1** (ether1, the internet port) **empty**.
 
-adm-01 stays on the hotspot Wi-Fi too; that's fine.
+adm-01 stays on the update network's Wi-Fi too; that's fine.
 
 ## Step 8. Set up rsw-01
 
@@ -280,8 +280,8 @@ sudo systemctl status vela --no-pager | head -3
 ```
 
 **You should see:** "active". If it says "could not be found", install
-Vela on arx first (needs internet on arx, for example the USB Wi-Fi on your
-hotspot):
+Vela on arx first (arx needs its update path; see
+[Getting software into a closed lab](../closed-lab-updates.md)):
 
 ```
 curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/get-vela.sh | sudo bash -s -- --role server --name arx --data /srv/vela
@@ -396,7 +396,7 @@ Background and options. You don't need this to finish the steps above.
 
 | Problem | Fix |
 |---|---|
-| ssh can't find sen-N1.local | Wait 2 more minutes. Still failing: on your phone's hotspot screen, find the Pi's address and use ssh parallax@ followed by that address |
+| ssh can't find sen-N1.local | Wait 2 more minutes. Still failing: on your update network's list of connected devices, find the Pi's address and use ssh parallax@ followed by that address |
 | ssh can't find ep-01.local | Check ep-01's cable is in port 4 and wait 2 more minutes. Still failing: in WinBox, open IP → DHCP Server → Leases and use ep-01's address |
 | The install stops with an error | Run the same install line again; it is safe to repeat |
 | Browser can't open sen-N1.local:8040 | On sen-N1, run hostname -I and use the first address it prints, with :8040 after it |
@@ -444,8 +444,8 @@ school or district wall jack, switch or Wi-Fi.
   run the curl lines there (on Windows, type curl.exe).
 - **Pi 5 8 GB** is the reference sensor. 4 GB is being benchmarked (SPEC
   Q21). 2 GB is too small for a sensor but fine for an endpoint.
-- **No hotspot:** install from the USB offline bundle
-  ([runbook section 3A](../runbooks/phase-1-bring-up.md)).
+- **No Wi-Fi update network allowed:** install from the USB offline bundle
+  (option B in [Getting software into a closed lab](../closed-lab-updates.md)).
 
 ### Official links
 
