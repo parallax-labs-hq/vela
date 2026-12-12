@@ -43,6 +43,11 @@ CFG = {
     "thermal_path": env("VELA_THERMAL_PATH", "/sys/class/thermal/thermal_zone0/temp"),
     "proc_path": env("VELA_PROC_PATH", "/proc"),
     "flow_rate_limit": int(env("VELA_STREAM_FLOWS_PER_SEC", "25")),
+    # Protect the Pi's disk: alerts are always kept; other events are kept up to
+    # this many per second (0 = no limit), and the store never holds more than
+    # max_events (oldest go first). Retention hours still apply.
+    "store_events_per_sec": int(env("VELA_STORE_EVENTS_PER_SEC", "200")),
+    "max_events": int(env("VELA_STORE_MAX_EVENTS", "1500000")),
 }
 if CFG["mode"] not in ("TEST", "LIVE"):
     raise SystemExit("VELA_MODE must be TEST or LIVE")
@@ -146,6 +151,14 @@ class Store:
         with self.lock:
             cur = self.db.execute("DELETE FROM events WHERE received < ?", (time.time() - hours * 3600,))
             return cur.rowcount
+
+    def cap(self, max_events):
+        """Delete the oldest events beyond max_events. Returns rows removed."""
+        with self.lock:
+            lo, hi = self.db.execute("SELECT MIN(id), MAX(id) FROM events").fetchone()
+            if lo is None or hi - lo + 1 <= max_events:
+                return 0
+            return self.db.execute("DELETE FROM events WHERE id <= ?", (hi - max_events,)).rowcount
 
     def count(self):
         with self.lock:
@@ -263,7 +276,8 @@ SUB_LOCK = threading.Lock()
 RATE = {"count": 0}
 STORY = {"now": None}
 FORWARD_Q = queue.Queue(maxsize=50000)
-STATS = {"ingested": 0, "rejected": 0, "forwarded": 0, "forward_errors": 0}
+STATS = {"ingested": 0, "rejected": 0, "forwarded": 0, "forward_errors": 0, "not_stored": 0}
+STORE_BUDGET = {"sec": 0, "used": 0}
 
 
 def publish(kind, data):
@@ -347,6 +361,15 @@ def ingest(events, store, forward=True):
             if forward and CFG["forward_url"]:
                 _forward(e)
             continue
+        if e["event"].get("kind") != "alert" and CFG["store_events_per_sec"]:
+            sec = int(time.time())
+            if STORE_BUDGET["sec"] != sec:
+                STORE_BUDGET.update(sec=sec, used=0)
+            if STORE_BUDGET["used"] >= CFG["store_events_per_sec"]:
+                STATS["not_stored"] += 1      # counted in the event rate, not written to disk
+                RATE["count"] += 1
+                continue
+            STORE_BUDGET["used"] += 1
         keep.append(e)
     if not keep:
         return 0
@@ -470,7 +493,9 @@ def forward_loop():
 def prune_loop(store):
     while True:
         store.prune(CFG["retention_hours"])
-        time.sleep(600)
+        if CFG["max_events"]:
+            store.cap(CFG["max_events"])
+        time.sleep(60)
 
 
 def case_report(c):

@@ -121,5 +121,22 @@ class StoreAPI(unittest.TestCase):
         self.assertEqual(self.ingest(e)[1]["accepted"], 0)
 
 
+    def test_disk_protection_rate_and_cap(self):
+        old = vs.CFG["store_events_per_sec"]
+        vs.CFG["store_events_per_sec"] = 5
+        try:
+            flows = [{"event": {"kind": "event", "dataset": "suricata.flow"}, "vela": {"mode": "TEST"}} for _ in range(50)]
+            before = vs.STATS["not_stored"]
+            self.ingest(*(flows + [alert("keep-me")]))
+            self.assertGreaterEqual(vs.STATS["not_stored"] - before, 40)
+            self.assertTrue(any(a["event"]["id"] == "keep-me" for a in self.call("GET", "/api/alerts?limit=500")[1]), "alerts always stored")
+        finally:
+            vs.CFG["store_events_per_sec"] = old
+        n = self.store.count()
+        removed = self.store.cap(max(1, n - 3))
+        self.assertEqual(self.store.count(), max(1, n - 3))
+        self.assertEqual(removed, n - max(1, n - 3))
+
+
 if __name__ == "__main__":
     unittest.main()
