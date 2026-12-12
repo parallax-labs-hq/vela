@@ -21,7 +21,7 @@
     reset: function () { map = {}; try { localStorage.removeItem(KEY); } catch (e) {} },
     key: KEY
   };
-  // Display name for a device or station id, e.g. "vigil-01" -> "VIGIL-01" unless renamed.
+  // Display name for a device or station id, e.g. "sen-N1" -> "SEN-N1" unless renamed.
   Vela.label = function (id) { return Vela.names.get("device", id, String(id).toUpperCase()); };
   window.addEventListener("storage", function (e) { if (e.key === KEY) location.reload(); });
 })();

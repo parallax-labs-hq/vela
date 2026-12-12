@@ -58,4 +58,4 @@ $sums = Get-ChildItem -Recurse -File (Join-Path $Out "docker"), (Join-Path $Out 
 # Unix line endings so sha256sum -c works on the Pi
 [IO.File]::WriteAllText((Join-Path $Out "SHA256SUMS"), (($sums -join "`n") + "`n"))
 Write-Host "`nBundle ready in $Out"
-Write-Host "On the Pi:  sudo bash /media/<you>/<usb>/vela-bundle/vela/scripts/vela-install.sh --role station --name vigil-01 --bundle /media/<you>/<usb>/vela-bundle"
+Write-Host "On the Pi:  sudo bash /media/<you>/<usb>/vela-bundle/vela/scripts/vela-install.sh --role station --name sen-N1 --bundle /media/<you>/<usb>/vela-bundle"

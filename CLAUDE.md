@@ -72,8 +72,10 @@ Vela-specific applications:
 
 **Fixed vs default names.** Only "Vela", the three layer names (**Revelo**,
 **Detego**, **Instruo**; see SPEC section 5) and the mode names (**TEST**,
-**LIVE**, **ANIMUS**; see SPEC section 3) are fixed. Every other display
-name (views, modules, devices, including the Argo names) is a default a lab can
+**LIVE**, **ANIMUS**; see SPEC section 3) are fixed. Latin is for the brand
+only; device defaults are plain role codes (rtr-01, sw-01, sen-N1 ...;
+SPEC section 5), except the server, arx. Every other display
+name (views, modules, devices) is a default a lab can
 rename in the UI. Defaults are still proposed and approved before use.
 
 ## 4. Data rules (hard rule 3 in practice)

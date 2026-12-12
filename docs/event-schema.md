@@ -16,7 +16,7 @@ Example values use documentation addresses only (RFC 5737), never real ones.
 | `event.dataset` | string | Where it came from: `suricata.alert`, `suricata.dns`, `vela.health`, ... |
 | `vela.schema_version` | `0.1.0` | This document's version |
 | `vela.mode` | `TEST` or `LIVE` | Never mixed in one view without the banner saying so |
-| `vela.station` | string | Station name (a default such as `vigil-01`; renamable) |
+| `vela.station` | string | Station name (a default such as `sen-N1`; renamable) |
 | `vela.source` | string | Producer: `suricata`, `scenario`, `vela-store` |
 
 ## Network events (from Suricata, mapped by vela-shipper)
@@ -27,7 +27,7 @@ Example values use documentation addresses only (RFC 5737), never real ones.
 | `destination.ip`, `destination.port` | `203.0.113.5`, `80` |
 | `network.transport` | `tcp` |
 | `network.protocol` | `http` |
-| `observer.hostname`, `observer.type` | `vigil-01`, `ids` |
+| `observer.hostname`, `observer.type` | `sen-N1`, `ids` |
 | `dns.question.name`, `dns.type` | `snapgram.example`, `query` |
 | `url.domain`, `url.path` | `snapgram.example`, `/login` |
 | `http.request.method`, `http.response.status_code` | `POST`, `200` |

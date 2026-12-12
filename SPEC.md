@@ -139,7 +139,7 @@ Vela has three layers. These names, and "Vela", are **fixed**:
 | Toolkit | **Instruo** | "I equip" (root of *instrument*) | Tools an admin switches on or off (targets, RED tools, lookups, scoreboard) |
 
 **Every other name is a default a lab can rename** in the UI: views, modules
-and devices (including the Argo names). Defaults still follow the naming
+and devices. Defaults still follow the naming
 conventions and are proposed for approval.
 
 ### Hardware and topology (ADR 0001, accepted)
@@ -160,38 +160,43 @@ Equipment list for rebuilding the lab: [docs/reference-lab.md](docs/reference-la
   recommended 8 cores/32 GB/1 TB NVMe + HDD, two NICs.
 - **MikroTik** is the class network backbone (lab segment, VLANs, firewall,
   uplink, mirror port), provisioned by RouterOS scripts in the repo.
-- **Default device names (approved 2026-12-11; defaults a lab can rename).**
-  Hostnames lowercase, display names uppercase:
-  - Router + switch (twins): `castor` + `pollux`
-  - One box doing both router and switch jobs: `janus` (Roman god of
-    gateways, two faces; approved 2026-12-12; used in Statio, for example a
-    hAP ax³ with Wi-Fi off)
-  - Class server: `arx` (Latin *arx*, the citadel; replaced `athena` on
-    2026-12-11)
-  - Wi-Fi AP: `specula` (Latin *specula*, the watchtower; replaced `aeolus`
-    on 2026-12-11)
-  - Vigils (Latin *vigil*, the night watch): the network appliances a
-    station has at its disposal, like tools on a workbench. Name =
-    `vigil-` + a **type letter** + a number only when needed; an optional
-    second letter sub-categorizes (two letters max). The type code stays
-    in **capitals** in the hostname: `vigil-N1`, `vigil-RT1` (parallax,
-    2026-12-12; an exception to the lowercase hostname rule). Hostnames are
-    case-insensitive, so vigil-n1 and vigil-N1 reach the same device, and
-    some tools show them in lowercase. No underscores (not valid in
-    hostnames, RFC 1123). Approved by parallax 2026-12-12; replaced
-    `vigil-01` style names.
+- **Naming principle (parallax, 2026-12-12).** Latin is for the **brand**
+  only: Vela, the layers (Revelo, Detego, Instruo), the modes (TEST, LIVE,
+  ANIMUS), the Volenti mark and the kit names. **Devices use plain industry
+  role codes**, so analysts read a network map the way a real SOC does. One
+  exception: the server keeps the name **arx** (parallax's choice).
+- **Default device names (approved 2026-12-12; defaults a lab can rename).**
+  Role code + a number. No underscores (not valid in hostnames, RFC 1123).
 
-    | Letter | Vigil type | Example |
-    |---|---|---|
-    | N | Network sensor (lab link or mirror port) | `vigil-N1` |
-    | S | Scanner / discovery | `vigil-S1` |
-    | H | Honeypot | `vigil-H1` |
-    | R | RED-team tool (sandbox, or Volenti networks only) | `vigil-RT1` |
+  | Default | Role |
+  |---|---|
+  | `arx` | Vela server (aggregation, heavy tools, wall display) |
+  | `rtr-01` | Router (when routing is its own box) |
+  | `sw-01` | Switch (when switching is its own box; mirror ports live here) |
+  | `rsw-01` | One box doing both router and switch jobs (e.g. a hAP ax³ with Wi-Fi off) |
+  | `ap-01` | Wireless access point |
+  | `sen-N1` | Network sensor (Pi 5 running Detego + Revelo) |
+  | `adm-01` | Admin console: the administrator's own computer. Never a watched endpoint |
+  | `ep-01` | Endpoint: a machine being watched |
 
-- **Station** (defined 2026-12-12): the whole Vela setup at one site, arx
-  plus every vigil and tool at its disposal (the workbench). Note: the
-  installer's `--role station` and the `VELA_STATION` setting still mean
-  "this vigil"; renaming them is open (Q24).
+  Sensor-class devices carry a **type code in capitals**, plus a number
+  only when needed; an optional second letter sub-categorizes (two letters
+  max). Hostnames are case-insensitive, so sen-N1 and sen-n1 reach the same
+  device, and some tools show lowercase.
+
+  | Code | Type | Example |
+  |---|---|---|
+  | N | Network sensor (lab link or mirror port) | `sen-N1` |
+  | S | Scanner / discovery | `sen-S1` |
+  | H | Honeypot | `sen-H1` |
+  | R | RED-team tool (sandbox, or Volenti networks only) | `sen-RT1` |
+
+  Retired defaults (2026-12-12): castor, pollux, janus, specula, vigil-NN,
+  athena, aeolus, argus-NN.
+- **Station:** the whole Vela setup at one site, arx plus every sensor and
+  tool at its disposal (the workbench). The installer's `--role station`
+  and the `VELA_STATION` setting still mean "this sensor"; renaming them is
+  open (Q24).
 - Benchmarks in ADR 0001 confirm the station budget (*open*).
 
 ### Containers (naming)
@@ -216,7 +221,7 @@ server, on stations and arx) and `vela-replay` (TEST traffic); proposed in
 | `vela.schema_version` | `0.1.0` | Vela event schema version |
 | `vela.mode` | `TEST` / `LIVE` | Which mode produced the event |
 | `vela.source` | `suricata`, `zeek`, `scenario`, `pcap-replay` | Which sensor/adapter produced it |
-| `vela.station` | `vigil-N1` | Vigil that produced it (a renamable default; field name open, Q24) |
+| `vela.station` | `sen-N1` | Sensor that produced it (a renamable default; field name open, Q24) |
 | `vela.scenario_id` | `001-snapgram-port-scan` | TEST only |
 
 Standard ECS fields (`@timestamp`, `event.*`, `source.*`, `destination.*`,
@@ -335,7 +340,7 @@ Two later directions, both proposals:
 |---|---|---|
 | 1 | ~~Topology~~ **Answered:** hybrid (ADR 0001) | 0B |
 | 2 | Can a Pi 5 run Suricata + Zeek together at lab load? Plan in ADR 0001; scripts and runbook ready ([phase-1-bring-up.md](docs/runbooks/phase-1-bring-up.md)); Zeek tests wait for Phase 2 (ADR 0002, proposed) | 0B → 1 |
-| 3 | ~~Station naming scheme~~ **Answered:** the Argo scheme (section 5) | 0B |
+| 3 | ~~Station naming scheme~~ **Answered:** industry role codes (section 5; replaced the Argo scheme 2026-12-12) | 0B |
 | 4 | ~~Role of MikroTik gear~~ **Answered:** class network backbone (ADR 0001) | 0B |
 | 5 | Log shipper: Vector or Fluent Bit? **Proposed:** Vector (ADR 0002) | 1 |
 | 6 | Event store and dashboard stack. **Proposed:** vela-store (SQLite) + Revelo plain HTML/JS (ADR 0002) | 1 |
@@ -353,7 +358,7 @@ Two later directions, both proposals:
 | 18 | External networks: run under LIVE (plus an authorization record and scope file), or a fourth fixed mode with its own banner and rules? If a new mode, proposed name **Foris** (Latin "outside, out of doors", the opposite of Animus) | Later |
 | 19 | Inventory and site model: devices as data (any number of APs/switches), and a proposed event field `vela.site` for which network an event came from | 2 or later |
 | 20 | Lab kits: confirm or rename the proposed kit names (Statio, Turma, Castra, Domus, Insula, Via, Campus, Incognita), which kits come first, and where kit files live (proposed `kits/<name>/`) | Later |
-| 21 | Station memory: can a Pi 5 4 GB be a kit station (lighter tool set) or a sensor-only node? 2 GB role? Decided by the vigil-N1 4 GB benchmark | 1 |
+| 21 | Station memory: can a Pi 5 4 GB be a kit station (lighter tool set) or a sensor-only node? 2 GB role? Decided by the sen-N1 4 GB benchmark | 1 |
 | 22 | ~~Latin name for the pen-test mark~~ **Answered 2026-12-12:** **Volenti** (Latin "of the willing", from *volenti non fit iniuria*, "no injury is done to one who consents"; said voh-LEN-tee) | Later |
 | 23 | Volenti details: who may run RED on a marked network (teacher only, or students under supervision), the authorization template, and how the per-target allowlist is loaded | Later |
-| 24 | "Station" now means the whole site setup, so the code's per-device uses (installer `--role station`, `VELA_STATION`, `vela.station`, `deploy/station/`) need new names, e.g. `vigil`. **parallax decides** names | 1 |
+| 24 | "Station" now means the whole site setup, so the code's per-device uses (installer `--role station`, `VELA_STATION`, `vela.station`, `deploy/station/`) need new names, e.g. `sensor`. **parallax decides** names | 1 |

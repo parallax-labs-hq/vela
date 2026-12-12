@@ -33,7 +33,7 @@ def env(name, default=""):
 CFG = {
     "role": env("VELA_ROLE", "station"),               # station | server
     "mode": env("VELA_MODE", "TEST").upper(),          # TEST | LIVE
-    "station": env("VELA_STATION", "vigil-01"),
+    "station": env("VELA_STATION", "sen-N1"),
     "port": int(env("VELA_STORE_PORT", "8040")),
     "data_dir": env("VELA_DATA_DIR", "/var/lib/vela"),
     "ui_dir": env("VELA_UI_DIR", str(Path(__file__).resolve().parent.parent.parent / "ui")),
@@ -50,16 +50,16 @@ if CFG["mode"] not in ("TEST", "LIVE"):
 # Default lab layout (Argo names, documentation addresses). Labs rename and
 # re-address in their own env file, which stays out of the repo.
 DEFAULT_DEVICES = [
-    {"id": "castor", "role": "router", "ip": "192.0.2.1"},
-    {"id": "pollux", "role": "switch", "ip": "192.0.2.2"},
+    {"id": "rtr-01", "role": "router", "ip": "192.0.2.1"},
+    {"id": "sw-01", "role": "switch", "ip": "192.0.2.2"},
     {"id": "arx", "role": "class server", "ip": "192.0.2.10"},
-    {"id": "specula", "role": "wi-fi ap", "ip": "192.0.2.20"},
+    {"id": "ap-01", "role": "wi-fi ap", "ip": "192.0.2.20"},
 ]
 
 
 def topology():
     devices = json.loads(env("VELA_DEVICES_JSON") or "null") or DEFAULT_DEVICES
-    names = CFG["stations"] or ([CFG["station"]] if CFG["role"] == "station" else sorted(HEALTH.keys()) or ["vigil-01"])
+    names = CFG["stations"] or ([CFG["station"]] if CFG["role"] == "station" else sorted(HEALTH.keys()) or ["sen-N1"])
     stations = [{"id": s, "role": "station", "ip": "", "sandbox": ""} for s in names]
     return {"devices": devices, "stations": stations}
 

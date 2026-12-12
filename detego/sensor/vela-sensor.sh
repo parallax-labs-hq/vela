@@ -68,7 +68,7 @@ case "$MODE" in
     iface_info "$IF" >/dev/null || refuse "interface $IF not found"
     # Second guard: the interface that carries the default route is the way out
     # to the internet (hotspot or school), so it is the uplink whatever its name.
-    # Exception: a wired station whose default gateway IS the lab router (castor)
+    # Exception: a wired station whose default gateway IS the lab router (rtr-01)
     # sets VELA_LAB_GATEWAY=yes. Only true when that router is on a network
     # Parallax Labs controls; the router's own uplink is never captured.
     if ip route show default 2>/dev/null | grep -qw "dev $IF" && [[ "${VELA_LAB_GATEWAY:-no}" != "yes" ]]; then

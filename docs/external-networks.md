@@ -13,8 +13,8 @@
 
 ## 1. The idea
 
-Today Vela watches a **closed lab it built itself**: castor, pollux, arx,
-specula and the vigil stations. Vela already knows every device because the
+Today Vela watches a **closed lab it built itself**: rtr-01, sw-01, arx,
+ap-01 and the sensors. Vela already knows every device because the
 lab's own docs and scripts created them.
 
 An **external network** is one Vela did not build: a partner organization's lab, a
@@ -85,7 +85,7 @@ packets:
 
 - **Mirror (SPAN) port** on the owner's core or uplink switch, set up by
   their IT (Vela does not configure it), or a **network tap** they approve.
-- A **sensor** on that port: a vigil Pi, or arx's second NIC for busier links.
+- A **sensor** on that port: a sensor Pi, or arx's second NIC for busier links.
 - **Pi 5 limit:** one 1 Gb port, and Suricata on a Pi tops out well below
   that (benchmarks in ADR 0001 will give the real number). A busy core link
   needs arx or a dedicated x86 sensor; a quiet branch or lab link can use a
@@ -152,7 +152,7 @@ to do a pen test and launch attacks."
 Phase 1 stays a closed lab. These small choices keep the door open:
 
 - **Device inventory as data,** not hard-coded. The lab's own devices
-  (castor, pollux, arx, specula, vigil-NN) become the first entries in an
+  (rtr-01, sw-01, arx, ap-01, sen-N1 ...) become the first entries in an
   inventory; an external site is just a bigger inventory.
 - **Network map module** draws whatever the inventory holds, any number of
   APs and switches, grouped by site.
@@ -170,7 +170,7 @@ Phase 1 stays a closed lab. These small choices keep the door open:
 | Netdisco or LibreNMS (SNMP crawl) | arx | ~1–2 GB RAM, a database; not on a Pi |
 | Nmap scans | arx (or a Pi) | Bursty CPU, light RAM; rate-limited by design |
 | Syslog and flow collector | arx | Under 0.5 GB RAM at small-network volume |
-| Mirror-port sensor | vigil Pi (quiet links) or arx / x86 sensor (busy links) | Same as LIVE Suricata on a Pi; limited by the 1 Gb port and CPU |
+| Mirror-port sensor | sensor Pi (quiet links) or arx / x86 sensor (busy links) | Same as LIVE Suricata on a Pi; limited by the 1 Gb port and CPU |
 
 ## 7. Practise it first in the lab
 

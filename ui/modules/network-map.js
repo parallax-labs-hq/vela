@@ -23,13 +23,13 @@
       var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Class network map" }, body);
       var links = el("g", {}, svg), nodes = el("g", {}, svg);
 
-      var pos = { castor: [450, 40], pollux: [450, 140], arx: [190, 140], specula: [710, 140] };
+      var pos = { "rtr-01": [450, 40], "sw-01": [450, 140], arx: [190, 140], "ap-01": [710, 140] };
       var n = topo.stations.length, gap = Math.min(152, 840 / Math.max(1, n));
       topo.stations.forEach(function (s, i) { pos[s.id] = [W / 2 - (n - 1) * gap / 2 + i * gap, 272]; });
 
       function link(a, b) { el("line", { class: "link", x1: pos[a][0], y1: pos[a][1], x2: pos[b][0], y2: pos[b][1] }, links); }
-      link("castor", "pollux"); link("pollux", "arx"); link("pollux", "specula");
-      topo.stations.forEach(function (s) { link("pollux", s.id); });
+      link("rtr-01", "sw-01"); link("sw-01", "arx"); link("sw-01", "ap-01");
+      topo.stations.forEach(function (s) { link("sw-01", s.id); });
 
       var refs = {};
       function node(d, w) {

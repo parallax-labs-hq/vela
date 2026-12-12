@@ -1,4 +1,4 @@
-# Station stack (vigil-NN): Detego + Revelo on one Raspberry Pi 5.
+# Station stack (sen-NN): Detego + Revelo on one Raspberry Pi 5.
 #   docker compose --env-file /etc/vela/vela.env -f deploy/station/compose.yaml --profile test up -d   (TEST)
 #   docker compose --env-file /etc/vela/vela.env -f deploy/station/compose.yaml up -d                  (LIVE)
 # Every service uses the host network so the UI is reachable at http://<station>:8040
@@ -7,7 +7,7 @@ name: vela
 
 x-env: &vela-env
   VELA_MODE: ${VELA_MODE:-TEST}
-  VELA_STATION: ${VELA_STATION:-vigil-01}
+  VELA_STATION: ${VELA_STATION:-sen-N1}
   VELA_STORE_URL: http://127.0.0.1:${VELA_STORE_PORT:-8040}/api/ingest
 
 services:

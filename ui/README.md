@@ -7,7 +7,7 @@ The Revelo layer: Vela's screens. Two ways to run it:
 - **Connected:** `vela-store` serves this folder at `http://<station or arx>:8040`.
   The page then loads `api/config.js`, and `feeds/live-feed.js` swaps the
   simulated feed for real events (Server-Sent Events from `api/stream`). The
-  top bar shows `VIGIL-01 · STATION` or `ARX · CLASS WALL` and the TEST or LIVE
+  top bar shows `SEN-N1 · STATION` or `ARX · CLASS WALL` and the TEST or LIVE
   banner of the events it receives.
 
 The demo has no LIVE data, only documentation addresses (RFC 5737) and fictional companies (`snapgram.example`, `worstbuy.example`).

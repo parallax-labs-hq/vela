@@ -1,4 +1,4 @@
-/* Module: station health. CPU, RAM and temperature for each vigil station (8 GB Pi 5). */
+/* Module: station health. CPU, RAM and temperature for each sensor (8 GB Pi 5). */
 (function () {
   "use strict";
   var Vela = window.Vela;

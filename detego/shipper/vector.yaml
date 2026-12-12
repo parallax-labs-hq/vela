@@ -34,7 +34,7 @@ transforms:
       .event.module = "suricata"
       .vela.schema_version = "0.1.0"
       .vela.mode = get_env_var("VELA_MODE") ?? "TEST"
-      .vela.station = get_env_var("VELA_STATION") ?? "vigil-01"
+      .vela.station = get_env_var("VELA_STATION") ?? "sen-N1"
       .vela.source = "suricata"
       .observer.hostname = .vela.station
       .observer.type = "ids"

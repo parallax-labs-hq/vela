@@ -1,49 +1,48 @@
 # Admin Guide: Statio ("Hello, World!")
 
-The smallest Vela station: one vigil (vigil-N1), one endpoint (your PC) and
-one closed lab router (janus). A **station** is the whole Vela setup, like a
-workbench; **vigils** are the tools on it. Follow the steps in order. Each step says what to do, the
-command to run, and what you should see.
+The smallest Vela station: one network sensor (sen-N1), one watched
+endpoint (ep-01), one router-and-switch (rsw-01) and your admin console
+(adm-01). A **station** is the whole Vela setup, like a workbench; the
+devices are the tools on it. Follow the steps in order. Each step says what
+to do, the command to run, and what you should see.
 
-> **Sensor and endpoint.** In Statio, vigil-N1 is **both**: it is the
-> **sensor** (it captures traffic and runs the Vela dashboard) and the
-> **endpoint** being watched (your PC sends its test traffic to it in step
-> 11). Your PC is the admin console. In larger kits the roles split:
-> sensors sit on switch mirror ports and watch many separate endpoints.
->
+| Device | Role | Hardware |
+|---|---|---|
+| sen-N1 | Network sensor: captures traffic, runs the Vela dashboard | Raspberry Pi 5, 4 GB |
+| ep-01 | Endpoint: the machine being watched | A spare Raspberry Pi 5 (2 GB is fine) |
+| rsw-01 | Router and switch in one box | MikroTik hAP ax³ |
+| adm-01 | Admin console: you run everything from here; it is never watched | Your Windows PC |
+
 > **Why this lab is wired.** A "home router" does three **jobs** in one box:
 > **routing** (between networks), **switching** (between its own ports) and
 > **wireless** (the access point). Most routers switch to some degree, and
 > many switches route (Layer 3 switches), so think of these as roles, not
-> separate boxes. The hAP ax³ here is **janus**, the default name for one box
-> doing both routing and switching (Janus, the Roman god of gateways, has two
-> faces: one box, two jobs). Step 6 strips the "home router" of one leg by
-> turning its Wi-Fi off on purpose; not every router has wireless anyway.
-> When a kit splits the jobs across two boxes, they are **castor** (router)
-> and **pollux** (switch). The access point (specula) returns as its own
-> role in a later kit.
+> separate boxes. rsw-01 keeps the routing and switching jobs. Step 8 strips
+> the "home router" of one leg by turning its Wi-Fi off on purpose; not
+> every router has wireless anyway. Later kits split the jobs into rtr-01
+> (router) and sw-01 (switch), and add ap-01 (access point).
 
-**You need:** Raspberry Pi 5 (4 GB) with Active Cooler, 27 W power supply
-and microSD card · MikroTik hAP ax³ · 2 Ethernet cables · your Windows PC ·
-your phone hotspot (for the install only).
+**You need:** the four devices above · Active Cooler, 27 W power supply and
+a microSD card for each Pi · 3 Ethernet cables · your phone hotspot (for the
+install only).
 
 ---
 
-## Step 1. Flash the Pi's card
+## Step 1. Flash the sensor's card (sen-N1)
 
-On your PC, open **Raspberry Pi Imager**
-(get it from https://www.raspberrypi.com/software/). Put the microSD card in
-your PC.
+On adm-01, open **Raspberry Pi Imager**
+(get it from https://www.raspberrypi.com/software/). Put the first microSD
+card in adm-01.
 
 Choose:
 
 - Device: **Raspberry Pi 5**
 - OS: **Raspberry Pi OS (other) → Raspberry Pi OS Lite (64-bit)**
-- Storage: your microSD card
+- Storage: the microSD card
 
 When it asks about OS customisation, click **Edit settings** and fill in:
 
-- Hostname: **vigil-N1**
+- Hostname: **sen-N1**
 - Username: **parallax**, and a password you will remember
 - Wireless LAN: your **phone hotspot** name and password, country **US**
 - Locale: time zone **America/Los_Angeles**, keyboard **us**
@@ -53,22 +52,31 @@ Click **Save**, then **Yes** to write.
 
 **You should see:** "Write Successful" after about 5 minutes.
 
-## Step 2. First boot (Ethernet unplugged)
+## Step 2. Flash the endpoint's card (ep-01)
 
-Put the card in the Pi. Fit the Active Cooler. **Do not plug in an Ethernet
-cable yet.** Turn on your phone hotspot. Plug in the Pi's power.
+Put the second microSD card in adm-01 and repeat step 1 with two changes:
 
-Connect your PC to the same phone hotspot. Wait 3 minutes.
+- Hostname: **ep-01**
+- Wireless LAN: **leave it off** (the endpoint only ever uses the lab network)
+
+**You should see:** "Write Successful".
+
+## Step 3. First boot of sen-N1 (Ethernet unplugged)
+
+Put the sen-N1 card in the 4 GB Pi. Fit the Active Cooler. **Do not plug in
+an Ethernet cable yet.** Turn on your phone hotspot. Plug in the Pi's power.
+
+Connect adm-01 to the same phone hotspot. Wait 3 minutes.
 
 **You should see:** the Pi listed as a connected device on your phone's
 hotspot screen.
 
-## Step 3. Log in to the Pi from your PC
+## Step 4. Log in to sen-N1
 
-On your PC, open **PowerShell** and run:
+On adm-01, open **PowerShell** and run:
 
 ```
-ssh parallax@vigil-N1.local
+ssh parallax@sen-N1.local
 ```
 
 Type **yes** if it asks about a fingerprint, then your password.
@@ -76,56 +84,61 @@ Type **yes** if it asks about a fingerprint, then your password.
 **You should see:** a prompt ending in
 
 ```
-parallax@vigil-N1:~ $
+parallax@sen-N1:~ $
 ```
 
-## Step 4. Install Vela (one line)
+## Step 5. Install Vela (one line)
 
-In the same PowerShell window (you are now on the Pi), run:
+In the same PowerShell window (you are now on sen-N1), run:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/get-vela.sh | sudo bash -s -- --role station --name vigil-N1
+curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/get-vela.sh | sudo bash -s -- --role station --name sen-N1
 ```
 
-Leave it running. It takes **20 to 30 minutes**. Do steps 5 and 6 while you
+Leave it running. It takes **20 to 30 minutes**. Do steps 6 to 8 while you
 wait, then come back to this window.
 
 **You should see at the end:** lines starting with "== 6/6" and no red
 error, then the prompt again.
 
-## Step 5. Get WinBox
+## Step 6. Get WinBox
 
-On your PC, download **WinBox** for Windows from
+On adm-01, download **WinBox** for Windows from
 https://mikrotik.com/download and open it.
 
-## Step 6. Set up janus (the hAP ax³)
+## Step 7. Connect adm-01 to the hAP ax³
 
 1. Plug the hAP ax³ into power.
-2. Plug an Ethernet cable from your PC into **port 2** of the hAP ax³.
-   Leave **port 1** (the internet port) **empty**.
-3. In WinBox, open the **Neighbors** tab. Click the router that appears.
+2. Plug an Ethernet cable from adm-01 into **port 2**. Leave **port 1**
+   (the internet port) **empty**.
+
+adm-01 stays on the hotspot Wi-Fi too; that's fine.
+
+## Step 8. Set up rsw-01
+
+1. In WinBox, open the **Neighbors** tab. Click the router that appears.
    Login: **admin**. Password: the one printed on the router's sticker.
    Click **Connect**.
-4. When it asks, set a new admin password and write it down.
-5. Click **New Terminal** in the left menu. Paste this one line and press
+2. When it asks, set a new admin password and write it down.
+3. Click **New Terminal** in the left menu. Paste this one line and press
    Enter:
 
 ```
-/system identity set name=janus; /interface wifi disable [find]; /ip dhcp-server network set [find] gateway=""
+/system identity set name=rsw-01; /interface wifi disable [find]; /ip dhcp-server network set [find] gateway=""
 ```
 
 **You should see:** the terminal prompt change to
 
 ```
-[admin@janus] >
+[admin@rsw-01] >
 ```
 
-That named the router janus, turned its Wi-Fi off, and stopped it giving
+That named the box rsw-01, turned its Wi-Fi off, and stopped it giving
 anyone a route to the internet.
 
-## Step 7. Check Vela is running (TEST mode)
+## Step 9. Check Vela is running (TEST mode)
 
-Back in PowerShell on the Pi (after step 4 finished), run:
+Back in PowerShell on sen-N1 (after step 5 finished), run:
 
 ```
 curl -s localhost:8040/api/health; echo
@@ -137,19 +150,21 @@ curl -s localhost:8040/api/health; echo
 "ok": true
 ```
 
-## Step 8. Plug the Pi into janus
+## Step 10. Cable the lab
 
-Plug an Ethernet cable from the Pi into **port 3** of the hAP ax³.
+1. Plug an Ethernet cable from sen-N1 into **port 3**.
+2. Put the ep-01 card in the spare Pi, plug an Ethernet cable from it into
+   **port 4**, and power it on.
 
-Your PC stays on port 2. Your PC and the Pi now share the closed lab
-network. The Pi still uses the hotspot Wi-Fi as its only way out.
+adm-01 stays on port 2. All three now share the closed lab network. Wait 2
+minutes for ep-01 to boot.
 
-## Step 9. Open the dashboard: Hello, Vela
+## Step 11. Open the dashboard: Hello, Vela
 
-On your PC, open a browser and go to:
+On adm-01, open a browser and go to:
 
 ```
-http://vigil-N1.local:8040
+http://sen-N1.local:8040
 ```
 
 **You should see:**
@@ -161,9 +176,9 @@ http://vigil-N1.local:8040
 
 **Hello, Vela works.** Vela is installed and running.
 
-## Step 10. Switch to LIVE mode
+## Step 12. Switch to LIVE mode
 
-In PowerShell on the Pi, open the settings file:
+In PowerShell on sen-N1, open the settings file:
 
 ```
 sudo nano /etc/vela/vela.env
@@ -201,59 +216,64 @@ sudo docker logs vela-vela-sensor-1 | tail -3
 vela-sensor: LIVE mode on lab interface eth0
 ```
 
-## Step 11. Hello, network
+## Step 13. Hello, network
 
-Open a **second** PowerShell window on your PC (not on the Pi). Run these
-three lines one at a time:
-
-```
-curl.exe -A "nmap-test" http://vigil-N1.local:8040/
-```
+Open a **second** PowerShell window on adm-01 and log in to the endpoint:
 
 ```
-curl.exe "http://vigil-N1.local:8040/?q=1'%20or%201=1"
+ssh parallax@ep-01.local
+```
+
+On ep-01, run these three lines one at a time:
+
+```
+curl -A "nmap-test" http://sen-N1.local:8040/
 ```
 
 ```
-curl.exe -d "user=demo&password=demo" http://vigil-N1.local:8040/login
+curl "http://sen-N1.local:8040/?q=1'%20or%201=1"
+```
+
+```
+curl -d "user=demo&password=demo" http://sen-N1.local:8040/login
 ```
 
 Look at the dashboard in your browser.
 
 **You should see:** the banner now says **LIVE** with a pulsing dot, and
-three new alerts from your PC's lab address:
+three new alerts with **ep-01's** lab address as the source:
 
 - VELA Web scanner user-agent seen
 - VELA SQL injection attempt in a web request
 - VELA Password sent over plain HTTP
 
-**Hello, network works.** Your PC did something on the lab network, and
-Vela saw it on the wire. (The three lines only send harmless test text. They
-attack nothing.)
+**Hello, network works.** The endpoint did something on the lab network,
+and the sensor saw it on the wire. (The three lines only send harmless test
+text. They attack nothing.)
 
-## Step 12. First exercise: what can one sensor see?
+## Step 14. First exercise: what can one sensor see?
 
-1. Write down a guess: will Vela alert when your PC talks to **janus**
-   instead of the Pi?
-2. In the second PowerShell window, run:
+1. Write down a guess: will Vela alert when ep-01 talks to **rsw-01**
+   instead of sen-N1?
+2. On ep-01, run:
 
 ```
-ping janus
+ping -c 4 rsw-01
 ```
 
 3. Look at the dashboard.
 
-**You should see:** nothing new. janus's switch sends your PC's traffic only
-to janus, never to the Pi's port, so the Pi never sees it.
+**You should see:** nothing new. rsw-01's switch sends ep-01's traffic only
+to rsw-01, never to sen-N1's port, so the sensor never sees it.
 
-Real security teams solve this with a **mirror port** that copies traffic to
-the sensor. The hAP ax³ can't mirror ports in hardware, so that comes with a
-later kit.
+Real security teams solve this with a **mirror port** that copies traffic
+to the sensor. The hAP ax³ can't mirror ports in hardware, so that comes
+with a later kit and its own switch (sw-01).
 
 ## Done
 
-Statio is complete. To put the Pi back in TEST mode, see "Back to TEST mode"
-in the reference below.
+Statio is complete. To put sen-N1 back in TEST mode, see "Back to TEST
+mode" in the reference below.
 
 ---
 
@@ -265,12 +285,13 @@ Background and options. You don't need this to finish the steps above.
 
 | Problem | Fix |
 |---|---|
-| ssh says it can't find vigil-N1.local | Wait 2 more minutes. Still failing: on your phone's hotspot screen, find the Pi's address and use ssh parallax@ followed by that address |
+| ssh can't find sen-N1.local | Wait 2 more minutes. Still failing: on your phone's hotspot screen, find the Pi's address and use ssh parallax@ followed by that address |
+| ssh can't find ep-01.local | Check ep-01's cable is in port 4 and wait 2 more minutes. Still failing: in WinBox, open IP → DHCP Server → Leases and use ep-01's address |
 | The install stops with an error | Run the same install line again; it is safe to repeat |
-| Browser can't open vigil-N1.local:8040 | On the Pi, run hostname -I and use the first address it prints, with :8040 after it |
-| Sensor log starts with REFUSING | Read the message: it names the safety check. "eth0 carries the default route" means janus is still handing out a gateway; repeat step 6 part 5, then unplug and replug the Pi's cable |
-| No alerts after step 11 | Check step 10's log says LIVE on eth0, and that your PC's cable is in janus |
-| ping janus says it can't find janus | Expected on some PCs; the exercise still works. Use janus's address from WinBox (IP → Addresses) instead |
+| Browser can't open sen-N1.local:8040 | On sen-N1, run hostname -I and use the first address it prints, with :8040 after it |
+| Sensor log starts with REFUSING | Read the message: it names the safety check. "eth0 carries the default route" means rsw-01 is still handing out a gateway; repeat step 8 part 3, then unplug and replug sen-N1's cable |
+| No alerts after step 13 | Check step 12's log says LIVE on eth0, and that you ran the curl lines on ep-01 (the prompt shows parallax@ep-01) |
+| ping can't find rsw-01 | Use rsw-01's address from WinBox (IP → Addresses) instead |
 | Alert times are wrong | The Pi has no clock without internet: sudo date -s "2026-12-13 19:00" with the real time |
 
 ### Back to TEST mode
@@ -279,10 +300,15 @@ Open the settings file with sudo nano /etc/vela/vela.env, set
 VELA_MODE=TEST, empty VELA_CAPTURE_IFACE and VELA_LIVE_ACK, add the line
 COMPOSE_PROFILES=test back, save, and run sudo systemctl restart vela.
 
-### Why the Ethernet cable stays out until step 8
+### Why the Ethernet cable stays out until step 10
 
-If the Pi is wired to janus during the install, it may try to reach the
-internet through janus, which has no internet. The install then fails.
+If sen-N1 is wired to rsw-01 during the install, it may try to reach the
+internet through rsw-01, which has no internet. The install then fails.
+
+### Why adm-01 is never the watched endpoint
+
+The admin console is where you control the lab, so it stays outside what
+analysts investigate, as in a real SOC. ep-01 is the machine under watch.
 
 ### Authorization
 
@@ -293,13 +319,14 @@ or district wall jack, switch or Wi-Fi.
 
 ### Other ways to build Statio
 
-- **Direct cable, no router:** Pi and PC joined by one Ethernet cable. On
-  the Pi, give eth0 a link-local address with
+- **No spare Pi for ep-01:** any laptop on port 4 works as the endpoint;
+  run the step 13 curl lines there (on Windows, type curl.exe).
+- **Direct cable, no router:** sen-N1 and one endpoint joined by one
+  Ethernet cable. On sen-N1, give eth0 a link-local address with
   sudo nmcli con add type ethernet ifname eth0 con-name vela-lab ipv4.method link-local ipv6.method link-local autoconnect-priority 10
-  then plug in the cable. The PC gives itself an address automatically.
-  Everything the PC sends on that cable reaches the Pi.
-- **Pi 5 8 GB** is the reference vigil. 4 GB is being benchmarked (SPEC
-  Q21). 2 GB is too small.
+  then plug in the cable.
+- **Pi 5 8 GB** is the reference sensor. 4 GB is being benchmarked (SPEC
+  Q21). 2 GB is too small for a sensor but fine for an endpoint.
 - **NVMe on an M.2 HAT+** instead of microSD: faster and longer-lasting;
   see [reference-lab.md](../reference-lab.md).
 - **No hotspot:** install from the USB offline bundle
@@ -307,9 +334,9 @@ or district wall jack, switch or Wi-Fi.
 
 ### About this kit
 
-Statio is the smallest Vela kit (name proposed: Latin "post, outpost").
-Every larger kit reuses this vigil. Next kit: **Turma**, two to four
-network vigils on one switch. Full list: [lab-kits.md](../lab-kits.md).
+Statio is the smallest Vela kit (name proposed). Every larger kit reuses
+this sensor build. Next kit: **Turma**, two to four network sensors on one
+switch. Full list: [lab-kits.md](../lab-kits.md).
 
 ### Official links
 

@@ -5,9 +5,12 @@ to review in one pass. Everything below is **in use now** and easy to change
 until it is confirmed. Mark each row ✅ keep or ✏️ with the new name, and Claude
 renames it everywhere in one commit.
 
-Already approved (not on this list): Vela, Revelo, Detego, Instruo, and the
-device defaults castor, pollux, janus (one box doing router + switch, approved 2026-12-12), arx, specula, vigils (vigil- + type letter + number, e.g. vigil-N1, type code in capitals; approved 2026-12-12), and Animus (the
-personal machine mode).
+Already approved (not on this list): Vela, Revelo, Detego, Instruo, Animus,
+Volenti, and the device defaults (2026-12-12, plain industry role codes;
+Latin stays for the brand only): arx (server), rtr-01, sw-01, rsw-01
+(router + switch in one box), ap-01, sen-N1 (sensors: type code in capitals,
+N/S/H/R), adm-01 (admin console), ep-01 (endpoint). Retired: castor,
+pollux, janus, specula, vigil-NN.
 
 ## Folders and files
 
@@ -122,4 +125,4 @@ options.
 |---|---|
 | `docs/lab-kits/` | One Admin Guide per kit |
 | `docs/lab-kits/statio.md` | Admin Guide for the Statio kit |
-| `vela-lab` | NetworkManager connection name for the station's wired lab link (Statio layout A) |
+| `vela-lab` | NetworkManager connection name for a sensor's direct-cable lab link (Statio reference) |

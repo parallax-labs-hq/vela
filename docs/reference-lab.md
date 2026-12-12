@@ -53,11 +53,11 @@ The budget switch runs SwOS, which is simpler than RouterOS and has 8 ports
 
 | Ports | Connects |
 |---|---|
-| 1–12 | Stations `vigil-01` to `vigil-12` (eth0) |
+| 1–12 | Network sensors `sen-N1` to `sen-N12` (eth0) |
 | 13 | Class server `arx`, lab NIC |
 | 14 | Class server, second NIC (mirror target, later) |
 | 23 | Teacher device (management VLAN) |
-| 24 | Router `castor` (this switch is `pollux`) |
+| 24 | Router `rtr-01` (this switch is `sw-01`) |
 
 VLAN numbers, names and addressing are decided in Phase 1 and shipped as
 scripts; examples in docs use documentation addresses only.

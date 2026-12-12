@@ -53,4 +53,4 @@ say "5/5 Repo copy and checksums"
 tar -C "$REPO" --exclude=.git -cf - . | tar -C "$OUT/vela" -xf -
 (cd "$OUT" && find docker images rules -type f -exec sha256sum {} + > SHA256SUMS)
 du -sh "$OUT"
-echo "Bundle ready. On the Pi: sudo $OUT/vela/scripts/vela-install.sh --role station --name vigil-01 --bundle $OUT"
+echo "Bundle ready. On the Pi: sudo $OUT/vela/scripts/vela-install.sh --role station --name sen-N1 --bundle $OUT"

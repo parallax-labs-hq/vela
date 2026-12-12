@@ -5,7 +5,7 @@
  * emit the same shapes from real sensors, and no module has to change.
  *
  * Every address here is a documentation range (RFC 5737); domains use .example.
- *   192.0.2.0/24     class lab segment (castor, pollux, arx, specula, vigil-NN)
+ *   192.0.2.0/24     class lab segment (rtr-01, sw-01, arx, ap-01, sen-N1 ...)
  *   203.0.113.0/24   station sandboxes (attacker and targets)
  *
  * Multi-monitor: windows of the same browser share one simulator through a
@@ -20,12 +20,12 @@
 
   var TOPOLOGY = {
     devices: [
-      { id: "castor", role: "router", ip: "192.0.2.1" },
-      { id: "pollux", role: "switch", ip: "192.0.2.2" },
+      { id: "rtr-01", role: "router", ip: "192.0.2.1" },
+      { id: "sw-01", role: "switch", ip: "192.0.2.2" },
       { id: "arx", role: "class server", ip: "192.0.2.10" },
-      { id: "specula", role: "wi-fi ap", ip: "192.0.2.20" }
+      { id: "ap-01", role: "wi-fi ap", ip: "192.0.2.20" }
     ],
-    stations: ["vigil-01", "vigil-02", "vigil-03", "vigil-04", "vigil-05", "vigil-06"].map(function (id, i) {
+    stations: ["sen-N1", "sen-N2", "sen-N3", "sen-N4", "sen-N5", "sen-N6"].map(function (id, i) {
       return { id: id, role: "station", ip: "192.0.2." + (101 + i), sandbox: "203.0.113." + (i * 16) + "/28" };
     })
   };

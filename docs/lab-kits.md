@@ -19,19 +19,20 @@ dedicated lab? See the [Admin Guide: Vela on an existing network](existing-netwo
 
 - **Roles, not boxes.** Routing, switching and wireless are jobs one box
   can combine (most routers switch; Layer 3 switches route). Statio is wired
-  only: **janus** (one box doing both jobs; Janus has two faces) does routing
-  and switching, the "home router" stripped of one
-  leg (Wi-Fi off). When a kit needs more ports or a mirror port, the jobs
-  split into castor (router) and pollux (switch); the access point role (specula) returns in
-  later kits (Campus).
-- **Terms.** In Statio the single station is both sensor and endpoint. A **station** is the whole Vela setup at a site (arx
-  plus its vigils). A **vigil** is one tool on that workbench; a network
-  sensor vigil (vigil-N1, vigil-N2 ...) captures traffic and runs Detego and Revelo. An **endpoint** is a machine being
+  only: **rsw-01** does routing and switching, the "home router" stripped of
+  one leg (Wi-Fi off). When a kit needs more ports or a mirror port, the
+  jobs split into rtr-01 (router) and sw-01 (switch); the access point role
+  (ap-01) returns in later kits (Campus).
+- **Terms.** A **station** is the whole Vela setup at a site (arx plus its
+  sensors and tools). A **network sensor** (sen-N1, sen-N2 ...) captures
+  traffic and runs Detego and Revelo. The **admin console** (adm-01) is the
+  administrator's own computer and is never watched. An **endpoint**
+  (ep-01 ...) is a machine being
   watched (a PC, phone, printer, server). A sensor sees only traffic that
   reaches its own switch port, so in multi-device kits sensors sit on
   **mirror (SPAN) ports**, one per monitoring point, never one per endpoint.
 
-- **Same station everywhere.** Every kit uses the same network sensor vigil build
+- **Same station everywhere.** Every kit uses the same network sensor build
   (reference-lab.md section 2). Kits differ only in the network around it.
 - **Kits stack.** An organization starts small and scales: Statio → Turma → Castra,
   then adds segments, sites or APs. Nothing bought for a smaller kit is
@@ -50,11 +51,11 @@ dedicated lab? See the [Admin Guide: Vela on an existing network](existing-netwo
 |---|---|---|---|---|---|---|
 | **Statio** | Solo station | 1 + one endpoint | none | none (direct cable) or one small router | SOC basics, one sensor | Starter tier |
 | **Turma** | Team bench | 2–4 | optional | 1 small switch | Shared alerts, comparing stations | Statio |
-| **Castra** | Classroom | 6–12 | arx | castor + pollux (+ specula) | Full SOC, central aggregation | Reference / budget tiers |
+| **Castra** | Classroom | 6–12 | arx | rtr-01 + sw-01 (+ ap-01) | Full SOC, central aggregation | Reference / budget tiers |
 | **Domus** | Home network | 1–2 | optional | 1 consumer Wi-Fi router, flat | What a home/SOHO network looks like, IoT noise | Statio |
-| **Insula** | Segmented network | 4–12 | arx | castor + pollux, many VLANs | VLANs, segmentation, firewall rules between zones | Castra |
+| **Insula** | Segmented network | 4–12 | arx | rtr-01 + sw-01, many VLANs | VLANs, segmentation, firewall rules between zones | Castra |
 | **Via** | HQ + branch | 2 per site | arx at HQ | 2 routers, link or VPN between | WAN links, site-to-site VPN, multi-site monitoring | Castra |
-| **Campus** | Wireless campus | 4–12 | arx | castor + pollux + 3–4 APs | Many APs, roaming, controller logs | Castra |
+| **Campus** | Wireless campus | 4–12 | arx | rtr-01 + sw-01 + 3–4 APs | Many APs, roaming, controller logs | Castra |
 | **Incognita** | Mystery network | any | arx | any of the above, unlabeled | Discovery and mapping (rehearsal for external networks) | any |
 
 ## 3. Each kit
@@ -67,7 +68,7 @@ defaults. Addresses, when kits ship, use documentation ranges only.
 Full build guide: [Admin Guide: Statio](lab-kits/statio.md).
 
 ```
-phone hotspot (install only) ~~ Wi-Fi ~~ [vigil-N1] ==== cable or small router ==== [one endpoint]
+phone hotspot (install only) ~~ Wi-Fi ~~ [sen-N1] ==== cable or small router ==== [one endpoint]
                                           sandbox (inside the Pi)
 ```
 
@@ -80,7 +81,7 @@ a proof of concept, a single analyst team, a competition table. Cost: one statio
 ```
             [small switch]
      /        |        |        \
- vigil-N1  vigil-N2  vigil-N3  (arx, optional)
+ sen-N1  sen-N2  sen-N3  (arx, optional)
 ```
 
 2–4 stations on one unmanaged or small managed switch, each with its own
@@ -90,9 +91,9 @@ stations in one Revelo view. Cost: stations + a ~$30–120 switch.
 ### Castra: classroom (the reference lab)
 
 ```
-uplink -- [castor router] -- [pollux switch] -- vigil-N1 ... vigil-N12
+uplink -- [rtr-01 router] -- [sw-01 switch] -- sen-N1 ... sen-N12
                                    |-- arx (lab NIC + mirror NIC)
-                                   |-- specula AP (optional)
+                                   |-- ap-01 AP (optional)
                                    |-- admin workstation (management VLAN)
 ```
 
@@ -102,9 +103,9 @@ except Statio, Turma and Domus starts from here.
 ### Domus: home network
 
 ```
-"ISP" (castor or uplink) -- [consumer Wi-Fi router] -- laptops, phones, smart plug, game console (lab-owned)
+"ISP" (rtr-01 or uplink) -- [consumer Wi-Fi router] -- laptops, phones, smart plug, game console (lab-owned)
                                     |
-                                 vigil-N1 (on a mirror port, or as the router's only wired client)
+                                 sen-N1 (on a mirror port, or as the router's only wired client)
 ```
 
 A flat, one-subnet network like most homes. Analysts see what a typical home
@@ -117,23 +118,23 @@ consent rules in classroom-use.md).
 ### Insula: segmented network
 
 ```
-uplink -- [castor] == trunk == [pollux]
+uplink -- [rtr-01] == trunk == [sw-01]
                                  |-- VLAN staff      (lab PCs)
-                                 |-- VLAN analysts   (vigil stations)
+                                 |-- VLAN analysts   (sensors)
                                  |-- VLAN servers    (arx, a target web server)
-                                 |-- VLAN guest/IoT  (specula SSID)
+                                 |-- VLAN guest/IoT  (ap-01 SSID)
                                  |-- mirror port --> arx 2nd NIC
 ```
 
 The same gear as Castra, configured like a small business or school: zones,
-and firewall rules between them on castor. Analysts see which traffic
+and firewall rules between them on rtr-01. Analysts see which traffic
 crosses zones and catch rule mistakes. VLAN names and numbers come with the
 RouterOS scripts (SPEC Q13).
 
 ### Via: HQ + branch
 
 ```
-[HQ: castor + pollux + arx + 2 vigils]  ==== WAN link / WireGuard VPN ====  [Branch: small router + switch + 2 vigils]
+[HQ: rtr-01 + sw-01 + arx + 2 sensors]  ==== WAN link / WireGuard VPN ====  [Branch: small router + switch + 2 sensors]
 ```
 
 Two small sites, like Snapgram HQ and a WorstBuy store. The link between
@@ -145,9 +146,9 @@ budget router (hEX S class) and switch, ~$190–200.
 ### Campus: wireless campus
 
 ```
-uplink -- [castor] -- [pollux, PoE] -- AP 1, AP 2, AP 3 (CAPsMAN controller on castor)
+uplink -- [rtr-01] -- [sw-01, PoE] -- AP 1, AP 2, AP 3 (CAPsMAN controller on rtr-01)
                             |-- arx (controller logs, syslog, mirror)
-                            |-- vigil stations
+                            |-- sensors
 ```
 
 Several MikroTik APs managed from one controller, like a school building.
@@ -167,7 +168,7 @@ is the in-lab rehearsal for [external networks](external-networks.md).
 ## 4. Station memory per kit
 
 ADR 0001 sets stations at **Pi 5 8 GB**. Many organizations already own 4 GB or
-2 GB Pi 5s (parallax has 4 × 4 GB and 2 × 2 GB). The vigil-N1 benchmark on a
+2 GB Pi 5s (parallax has 4 × 4 GB and 2 × 2 GB). The sen-N1 benchmark on a
 4 GB Pi (planned 2026-12-12) decides whether kits may list a 4 GB station,
 for example as a Statio or Turma station with fewer tools switched on. Until
 then every kit lists 8 GB (SPEC Q21).
