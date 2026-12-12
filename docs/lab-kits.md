@@ -17,6 +17,12 @@ dedicated lab? See the [Admin Guide: Vela on an existing network](existing-netwo
 
 ## 1. How kits work
 
+- **Terms.** A **station** (vigil-NN) is a Vela **sensor**: it captures
+  traffic and runs Detego and Revelo. An **endpoint** is a machine being
+  watched (a PC, phone, printer, server). A sensor sees only traffic that
+  reaches its own switch port, so in multi-device kits sensors sit on
+  **mirror (SPAN) ports**, one per monitoring point, never one per endpoint.
+
 - **Same station everywhere.** Every kit uses the same vigil station build
   (reference-lab.md section 2). Kits differ only in the network around it.
 - **Kits stack.** An organization starts small and scales: Statio → Turma → Castra,
