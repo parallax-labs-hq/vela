@@ -68,8 +68,9 @@ good backup.
    OS: **Raspberry Pi OS Lite (64-bit)**. Storage: your microSD or SSD.
 2. Click **Edit settings** (the gear):
    - Hostname: `vigil-01`
-   - Username and a password you will remember (not saved anywhere in the repo)
-   - Wireless LAN: only if you will use the phone hotspot for the install
+   - Username `parallax` and a password you will remember (not saved anywhere in the repo)
+   - Wireless LAN: your phone hotspot, Wi-Fi country US (only for the online install)
+   - Time zone and keyboard layout for where you are
    - Services: **Enable SSH** with password authentication
 3. Write, put the card in the Pi, plug it into the SOHO switch, power on.
 4. From your laptop on the SOHO network: `ssh <username>@vigil-01.local`
@@ -99,11 +100,15 @@ sudo bash /mnt/usb/vela-bundle/vela/scripts/vela-install.sh \
 
 ### 3B. Online (phone hotspot)
 
+**Unplug the Pi's Ethernet cable first.** If the Pi is also wired to the lab
+router, the wired route wins and the install finds no internet. Plug the cable
+back in after the install finishes.
+
 ```bash
-sudo apt update && sudo apt install -y git
-git clone https://github.com/parallax-labs-hq/vela.git
-sudo bash vela/scripts/vela-install.sh --role station --name vigil-01
+curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/get-vela.sh | sudo bash -s -- --role station --name vigil-01
 ```
+
+The Pi builds the Vela images itself, so expect 20 to 30 minutes.
 
 The installer (`scripts/vela-install.sh`) installs Docker, copies Vela to
 `/opt/vela`, writes `/etc/vela/vela.env` in **TEST** mode, sets up log
@@ -126,6 +131,34 @@ every 40 seconds. The **Tour** tab is the admin walkthrough.
 
 If the sensor says "Using Vela teaching rules only", ET Open was not found:
 fine for a demo (the 8 teaching rules drive the scenario).
+
+---
+
+## 3D. Starter lab router: MikroTik hAP ax³ as `castor`
+
+The hAP ax³ is one box doing router and switch, wired only. Get **WinBox**
+for Windows from the official page: https://mikrotik.com/download
+
+1. Plug your PC into port 2. Leave port 1 (internet) empty: the lab is closed.
+2. In WinBox, open **Neighbors**, pick the hAP, log in as `admin` with the
+   password on the sticker. Set your own password when asked.
+3. **New Terminal**, paste this one line:
+
+```
+/system identity set name=castor; /interface wifi disable [find]; /ip dhcp-server network set [find] gateway=""
+```
+
+It names the router `castor`, turns both radios off, and stops handing out a
+gateway, so lab devices keep their own internet (hotspot or home Wi-Fi)
+instead of routing into a router with no uplink. Keep MikroTik's default lab
+addresses for now.
+
+**No hardware mirror port on the hAP ax³.** Its switch chip (IPQ-PPE) does not
+support port mirroring
+([MikroTik switch chip features](https://manual.mikrotik.com/docs/bridging-and-switching/switch-chip-features/)).
+TEST mode does not need one. For LIVE later: a software packet stream (TZSP)
+from the router to `arx`, which costs router CPU, or the CRS switch in
+[reference-lab.md](../reference-lab.md).
 
 ---
 
