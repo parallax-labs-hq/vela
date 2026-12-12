@@ -41,6 +41,15 @@ and keeps every box to **one job**. Labs 0A to 3 are set by parallax
   sen-N1) in steps and prose. The model appears once, in the Devices table,
   plus a short "Choosing the hardware" note: what we use in our lab and the
   requirements any substitute must meet. Vendor-specific steps say so.
+- **Optional lab prefix.** Administrators who keep demo or model devices
+  on the same network as student lab devices can add a short prefix to
+  every role name so the two sets never collide. Parallax Labs uses px
+  (px-vela-01, px-arx, px-sen-N1). Without a shared network, no prefix is
+  needed.
+- **Domain names.** When an installer asks for a domain (the Debian
+  installer on arx does), use a subdomain of a domain your organization
+  owns; Parallax Labs uses lab.parallax-labs.org. If you don't own one, use
+  home.arpa, which is reserved for home and lab networks (RFC 8375).
 - **Guides look back, never ahead.** A lab guide may cite an earlier lab
   but never mentions later labs (parallax, 2026-12-12). The progression
   lives here, not in the guides.

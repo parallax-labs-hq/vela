@@ -54,6 +54,13 @@ note: Everything except adm-01 runs inside one Pi. In TEST mode Vela watches no 
 > Debian-based system. adm-01 can be any PC with a wired port and a web
 > browser (the address steps show Windows).
 
+> **Choosing names.** This guide uses role names (vela-01, adm-01). If
+> you keep demo or model devices on the same network as student lab
+> devices, add a short prefix to every name so the two sets never collide.
+> Parallax Labs uses px: px-vela-01 and px-adm-01. Use the prefixed name
+> everywhere the guide shows the plain one, including the hostname in
+> step 1, the name in the install line and the .local address in step 3.
+
 > **Before you start: software.** vela-01 needs its software installed
 > once. Installing is not part of the lab: it uses a temporary update path
 > that is closed again before the lab begins (see

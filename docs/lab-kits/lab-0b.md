@@ -56,6 +56,19 @@ A **Pi kit** or **PC** means a complete working computer, with everything it nee
 >   wired port that can run ssh and curl.
 > - **adm-01** (a Windows PC): any PC with a wired port and a web browser.
 
+> **Choosing names.** This guide uses role names (arx, rsw-01, sen-N1,
+> ep-01, adm-01). If you keep demo or model devices on the same network as
+> student lab devices, add a short prefix to every name so the two sets
+> never collide. Parallax Labs uses px: px-arx, px-rsw-01, px-sen-N1,
+> px-ep-01 and px-adm-01. Use the prefixed name everywhere the guide shows
+> the plain one, including hostnames, the names in the install lines and
+> .local addresses.
+>
+> When the Debian installer on arx asks for a **domain name**, use a
+> subdomain of a domain your organization owns (we use
+> lab.parallax-labs.org). If you don't own one, use home.arpa, which is
+> reserved for home and lab networks (RFC 8375).
+
 > **Before you start: software.** The Pis need their software installed
 > once. Installing is not part of the lab: it uses a temporary update path
 > that is closed again before the lab runs (see
