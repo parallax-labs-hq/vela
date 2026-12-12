@@ -11,6 +11,9 @@ a few network configurations and network topologies").
 > prices come from [reference-lab.md](reference-lab.md), which stays the
 > buying list. Open questions: SPEC section 10, Q20 and Q21.
 
+Already have a working school or partner network and want Vela to watch it
+instead of building a lab? See [existing-network.md](existing-network.md).
+
 ## 1. How kits work
 
 - **Same station everywhere.** Every kit uses the same vigil station build

@@ -7,6 +7,10 @@
 > in [names-to-confirm.md](names-to-confirm.md). Open questions are SPEC
 > section 10, Q18 to Q23 (Q17, the hard rule change, is answered).
 
+> **For teachers:** the plain-language version is
+> [existing-network.md](existing-network.md) (what to ask IT, where sensors
+> go, what you need).
+
 ## 1. The idea
 
 Today Vela watches a **closed lab it built itself**: castor, pollux, arx,
