@@ -31,11 +31,11 @@ is wrong, regardless of convenience.
    given written permission** that names the scope, dates and a contact, with
    that scope loaded in Vela's scope file. On an external network Vela is
    **read-only** (it never changes the owner's gear) and RED tooling never
-   runs there unless the network carries the pen-test mark (rule 2). **Never the district or school network** without
+   runs there unless the network carries the Volenti mark (rule 2). **Never the district or school network** without
    written permission from district IT. *(Amended by parallax 2026-12-12; see
    [docs/external-networks.md](docs/external-networks.md).)*
 2. **RED tooling can never reach anything outside the sandbox**, with one
-   exception: an external network that carries the **pen-test mark** (Latin name pending, SPEC Q22). The
+   exception: an external network that carries the **Volenti** mark (Latin "of the willing", from *volenti non fit iniuria*; approved by parallax 2026-12-12). The
    mark means the owner signed a **written penetration-test authorization**
    naming the targets, dates and times, allowed techniques and an emergency
    contact. Even then RED reaches **only the listed targets during the listed
@@ -52,7 +52,7 @@ is wrong, regardless of convenience.
    educational networks only and users must have permission to monitor.
 5. **Classroom authorization.** Classroom use requires admin sign-off for LIVE
    monitoring and a student acceptable-use agreement (RED only inside the
-   sandbox or on a pen-test marked network, under the teacher's supervision). This is documentation, not code: see
+   sandbox or on a Volenti-marked network, under the teacher's supervision). This is documentation, not code: see
    [docs/classroom-use.md](docs/classroom-use.md).
 
 ## 3. Modes
@@ -65,7 +65,7 @@ mode.**
 |---|---|---|
 | Purpose | Practice in a safe sandbox | Watch the real lab network |
 | Event sources | Scenario engine, pcap replay, attacker/victim containers on an isolated network | Real sensors on the lab network the station is attached to |
-| RED team | Allowed | **Never**, except on an external network with the pen-test mark (hard rule 2) |
+| RED team | Allowed | **Never**, except on an external network with the Volenti mark (hard rule 2) |
 | Look | `TEST · SANDBOX` banner + dashed rule under the top bar | `LIVE` + pulsing dot + solid rule |
 | Config | `VELA_MODE=TEST` | `VELA_MODE=LIVE` |
 
@@ -100,7 +100,7 @@ Roles are **permissions within one app**, not separate apps.
 | Role | Can do | Modes |
 |---|---|---|
 | BLUE | Detect, triage, open and work cases, respond | TEST, LIVE |
-| RED | Run attacks against sandbox targets, pursue objectives | TEST; LIVE only on a pen-test marked network (hard rule 2) |
+| RED | Run attacks against sandbox targets, pursue objectives | TEST; LIVE only on a Volenti-marked network (hard rule 2) |
 | PURPLE | Joint exercises, detection-gap analysis, rule tuning | TEST, LIVE |
 | Teacher | Manage stations, scenarios, assignments, grading; switch modes | TEST, LIVE |
 
@@ -300,7 +300,7 @@ Two later directions, both proposals:
   feeding a sensor), collect logs and flows (syslog, SNMP, NetFlow/IPFIX),
   then monitor. Read-only on the owner's gear. Hard rule 1 was amended to
   allow this on 2026-12-12 (Q17). RED runs there only if the owner signed a
-  pen-test authorization and the network carries the pen-test mark (hard
+  pen-test authorization and the network carries the Volenti mark (hard
   rule 2, Q22).
 - **What Phase 1 keeps in mind:** devices as inventory data rather than a
   fixed layout, and a network map that draws any number of devices. No
@@ -326,10 +326,10 @@ Two later directions, both proposals:
 | 14 | ~~Class server name~~ **Answered:** `arx` (section 5) | 0B |
 | 15 | Light station event store that forwards to the server (part of Q6). **Proposed:** vela-store forwards to arx (ADR 0002) | 1 |
 | 16 | Animus (personal machine mode): host sensor choice (osquery, Wazuh agent, Sysmon) with RAM/CPU cost; consent form wording for student machines | After 1 |
-| 17 | ~~Amend hard rule 1 for external networks?~~ **Answered 2026-12-12:** yes. Allowed with the owner's written permission and a scope file, read-only, no RED; district network only with district IT's written permission (section 2). RED changed the same day: allowed only with the pen-test mark (Q22) | Later |
+| 17 | ~~Amend hard rule 1 for external networks?~~ **Answered 2026-12-12:** yes. Allowed with the owner's written permission and a scope file, read-only, no RED; district network only with district IT's written permission (section 2). RED changed the same day: allowed only with the Volenti mark (Q22) | Later |
 | 18 | External networks: run under LIVE (plus an authorization record and scope file), or a fourth fixed mode with its own banner and rules? If a new mode, proposed name **Foris** (Latin "outside, out of doors", the opposite of Animus) | Later |
 | 19 | Inventory and site model: devices as data (any number of APs/switches), and a proposed event field `vela.site` for which network an event came from | 2 or later |
 | 20 | Lab kits: confirm or rename the proposed kit names (Statio, Turma, Castra, Domus, Insula, Via, Campus, Incognita), which kits come first, and where kit files live (proposed `kits/<name>/`) | Later |
 | 21 | Station memory: can a Pi 5 4 GB be a kit station (lighter tool set) or a sensor-only node? 2 GB role? Decided by the vigil-01 4 GB benchmark | 1 |
-| 22 | Latin name for the **pen-test mark** (an external network whose owner signed a written pen-test authorization, so RED may run there). Options: **Licentia** (permission, freedom to act), **Mandatum** (a commission entrusted to someone), **Pactum** (a sworn agreement), **Probatio** (a test, a trial). **parallax picks** | Later |
-| 23 | Pen-test mark details: who may run RED on a marked network (teacher only, or students under supervision), the authorization template, and how the per-target allowlist is loaded | Later |
+| 22 | ~~Latin name for the pen-test mark~~ **Answered 2026-12-12:** **Volenti** (Latin "of the willing", from *volenti non fit iniuria*, "no injury is done to one who consents"; said voh-LEN-tee) | Later |
+| 23 | Volenti details: who may run RED on a marked network (teacher only, or students under supervision), the authorization template, and how the per-target allowlist is loaded | Later |

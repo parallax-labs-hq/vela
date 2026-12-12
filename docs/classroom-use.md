@@ -16,7 +16,7 @@ classroom:
    owner's written permission naming the scope, dates and a contact (see
    [external-networks.md](external-networks.md)); Vela stays read-only there.
    RED runs on it only if the owner also signed a written pen-test
-   authorization (the pen-test mark, hard rule 2), under the teacher's
+   authorization (the Volenti mark, hard rule 2), under the teacher's
    supervision. Never the district or school network without
    written permission from district IT.
 3. **Users know they are being monitored.** Anyone joining the lab network is

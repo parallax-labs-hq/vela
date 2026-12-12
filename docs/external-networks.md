@@ -33,11 +33,11 @@ parallax amended SPEC hard rule 1 on 2026-12-12 to allow this phase:
 > given written permission that names the scope, dates and a contact, with
 > that scope loaded in Vela's scope file. On an external network Vela is
 > read-only (it never changes the owner's gear) and RED tooling never runs
-> there unless the network carries the pen-test mark. Never the district or
+> there unless the network carries the Volenti mark. Never the district or
 > school network without written permission from district IT.
 
 Hard rule 2 was amended the same day: **RED runs on an external network only
-if it carries the pen-test mark** (section 3.6). Nothing from an external
+if it carries the Volenti mark** (section 3.6). Nothing from an external
 network ever enters a repo (rule 3).
 Until the scope file and its checks are built, the Phase 1 sensor still
 refuses anything but the lab network, which is the safe default.
@@ -116,7 +116,7 @@ marked appropriately ... it would mean have obtained the correct permissions
 to do a pen test and launch attacks."
 
 - **Two levels of permission.** Plain written permission lets Vela watch
-  (read-only). The **pen-test mark** (Latin name pending, SPEC Q22) also lets
+  (read-only). The **Volenti** mark (Latin "of the willing", SPEC Q22) also lets
   RED tools run. A network gets the mark only when the owner signs a written
   **penetration-test authorization** (often called rules of engagement):
   exact targets, dates and hours, allowed and forbidden techniques (for

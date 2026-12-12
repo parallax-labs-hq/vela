@@ -107,14 +107,11 @@ Not in use anywhere yet; nothing to rename. Mark ✅ keep or ✏️ with a new n
 | Foris | Possible fourth fixed mode for external networks (only if parallax wants a new mode, SPEC Q18) | outside, out of doors |
 | `vela.site` | Event field: which network an event came from (SPEC Q19) | |
 
-## Proposed 2026-12-12: the pen-test mark (pick one)
+## Approved 2026-12-12: the pen-test mark
 
-The status on an external network meaning the owner signed a written
-pen-test authorization, so RED tools may run there (hard rule 2, SPEC Q22).
-
-| Option | Latin meaning | Why it fits |
-|---|---|---|
-| Licentia | permission, freedom to act (root of *licence*) | The network is licensed for attack |
-| Mandatum | a commission entrusted to someone (root of *mandate*) | The owner gave the class a mission |
-| Pactum | a sworn agreement, a pact | The signed rules of engagement |
-| Probatio | a test, a trial, a proving (root of *probe*) | The pen test itself |
+**Volenti** (approved by parallax). The status on an external network meaning
+the owner signed a written pen-test authorization, so RED tools may run there
+on the listed targets only (hard rule 2, SPEC Q22). Latin "of the willing",
+from *volenti non fit iniuria* ("no injury is done to one who consents").
+Said voh-LEN-tee. Licentia, Mandatum, Pactum and Probatio were the other
+options.
