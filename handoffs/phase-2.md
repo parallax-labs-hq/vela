@@ -5,7 +5,7 @@ future phases and test them"). Everything is on the **`phase-2` branch**.
 **`main` is unchanged**, so Lab 0A, Lab 0B and the one-line installer keep
 working exactly as before. parallax decides what merges.
 
-Every feature below was built and tested in a sandbox: unit tests (22 tests,
+Every feature below was built and tested in a sandbox: unit tests (25 tests,
 `python3 -m unittest discover -s tests`), Vector's own config tests, the full
 station stack under Docker Compose with replayed synthetic pcaps, a separate
 arx store receiving forwarded events, and the UI driven in headless Chrome at
@@ -28,6 +28,7 @@ arx store receiving forwarded events, and the UI driven in headless Chrome at
 | Scenario files | 3 | Scenario 001 as a YAML file with the techniques each step should raise | `scenarios/` |
 | Detection coverage | 5 (PURPLE) | Per step: detected or gap, time to detect, alerts, triaged; Markdown gap report | store + Detection coverage module |
 | Class coverage on arx | 6 | Every station's current run and last full run on the class wall | `/api/coverage/stations` |
+| RED sandbox (PROTOTYPE) | 4 | A sealed practice network: Snapgram target, RED attacker playing scenario 001 as live traffic, a normal "client"; Suricata and Zeek watch its bridge. Off by default (`sandbox` profile) | `sandbox/`, compose, `VELA_TEST_SOURCE=sandbox` |
 
 Revelo changes: Analyst view now has Cases and Lookups; Network view has
 Discovered hosts; Wall view has Detection coverage; a new **Tools** view has
@@ -76,6 +77,13 @@ sudo mkdir -p /var/lib/vela/store/instruo && sudo cp lookup.sqlite3 /var/lib/vel
 Turn Zeek on: in `/etc/vela/vela.env` set `COMPOSE_PROFILES=test,zeek`, then
 `sudo systemctl restart vela`.
 
+RED sandbox prototype (branch installed, TEST mode): in `/etc/vela/vela.env`
+set `VELA_TEST_SOURCE=sandbox` and `COMPOSE_PROFILES=test,sandbox` (add
+`,zeek` for Zeek too), then `sudo systemctl restart vela`. The attacker plays
+scenario 001 live; Detection coverage should show 4 of 4. In the overnight
+test every step was detected within 1 to 6 seconds. Put both lines back to
+turn it off.
+
 ## Decisions for parallax
 
 1. **Names**: every new name is listed in
@@ -86,16 +94,30 @@ Turn Zeek on: in `/etc/vela/vela.env` set `COMPOSE_PROFILES=test,zeek`, then
 3. **SPEC and ADR updates** (not made; recorded decisions need your OK):
    ADR 0002 add Zeek as built behind a profile; SPEC roadmap status for
    Phases 2, 3, 5 and 6; triage states and dispositions; scenario file format.
-4. **Phase 4 (RED containers in the sandbox)** was not built: it needs your
-   decisions on the sandbox design first (Docker internal network vs its own
-   namespace, the nftables ruleset name, which attacker and target images).
-   Hard rule 2 depends on it, so it should not be improvised overnight.
+4. **Phase 4 sandbox design (ADR 0003, not written).** A working prototype
+   is on the branch so you can judge it, but hard rule 2 depends on this
+   design, so it needs your decision before it merges. How the prototype
+   keeps RED in:
+   - a Docker **internal** network (no route out), bridge `vela-sbx0` with
+     **no address on the host** (no way in); tested: the internet, the host,
+     the lab range and the Docker bridge were all "Network is unreachable"
+     from inside, and the host had no route in;
+   - Docker's own drop rules for traffic entering or leaving the bridge;
+   - the attacker checks it is sealed (no default route, address inside
+     203.0.113.0/28, outside addresses unreachable) and refuses to start
+     otherwise; every container drops all Linux capabilities except the one
+     it needs;
+   - sensors capture the bridge only if it is a `vela-sbx*` bridge with no
+     address (same guard as the test link).
+   Open choices: this design vs a separate network namespace with an
+   nftables ruleset; real attack tools (Nmap, Hydra, sqlmap) vs the current
+   standard-library attacker; when a station may run it (TEST only today).
 5. **Animus** (host monitoring) was not started.
 
 ## Next steps (proposed)
 
 - Run the branch on a spare Pi 5 (ARM64 images, real timings).
 - Benchmarks 3 and 4 with Zeek, then decide whether Zeek is on by default.
-- Phase 4 sandbox design (ADR 0003), then attacker and target containers.
+- Phase 4: ADR 0003 for the sandbox design, then real attack tools and more targets.
 - Forward triage and cases to arx so the class wall can grade them.
 - Lookups database inside the offline USB bundle.

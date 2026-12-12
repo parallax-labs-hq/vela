@@ -28,6 +28,7 @@ os.makedirs(os.path.join(FAKE, "proc"), exist_ok=True)
 open(os.path.join(FAKE, "proc", "route"), "w").write("Iface\tDestination\tGateway\nwan0\t00000000\t0102000A\nlab0\t0002000A\t00000000\n")
 iface("vela-test0", "veth"); iface("vela-test1", "veth", addr="yes"); iface("vela-test2", "veth", master="br0")
 iface("vela-test3", "dummy"); iface("lab0"); iface("wan0")
+iface("vela-sbx0", "bridge"); iface("vela-sbx1", "bridge", addr="yes"); iface("vela-sbx2", "veth")
 LIVE = {"VELA_MODE": "LIVE", "VELA_LIVE_ACK": "lab-network-only"}
 
 
@@ -51,6 +52,13 @@ class Guard(unittest.TestCase):
         self.no({"VELA_TEST_SOURCE": "veth", "VELA_CAPTURE_IFACE": "vela-test3"}, "not a veth")
         self.no({"VELA_TEST_SOURCE": "veth", "VELA_CAPTURE_IFACE": "vela-test8"}, "not found")
         self.no({"VELA_TEST_SOURCE": "wifi"}, "unknown")
+
+    def test_sandbox_only_sealed_bridge(self):
+        self.ok({"VELA_TEST_SOURCE": "sandbox"}, "iface vela-sbx0")
+        self.no({"VELA_TEST_SOURCE": "sandbox", "VELA_CAPTURE_IFACE": "lab0"}, "vela-sbx*")
+        self.no({"VELA_TEST_SOURCE": "sandbox", "VELA_CAPTURE_IFACE": "vela-sbx1"}, "IP address")
+        self.no({"VELA_TEST_SOURCE": "sandbox", "VELA_CAPTURE_IFACE": "vela-sbx2"}, "not the sandbox bridge")
+        self.no({"VELA_TEST_SOURCE": "sandbox", "VELA_CAPTURE_IFACE": "vela-sbx9"}, "not found")
 
     def test_live_rules(self):
         self.ok(dict(LIVE, VELA_CAPTURE_IFACE="lab0"), "iface lab0")

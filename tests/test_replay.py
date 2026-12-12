@@ -57,6 +57,25 @@ class Scenarios(unittest.TestCase):
         with self.assertRaises(ValueError):
             replay.load_scenario("x", d)
 
+    def test_sandbox_progress_file(self):
+        d = tempfile.mkdtemp()
+        path = os.path.join(d, "progress.json")
+        self.assertIsNone(replay.read_progress(path))           # missing
+        open(path, "w").write('{"step": 2, "lab')               # half-written
+        self.assertIsNone(replay.read_progress(path))
+        open(path, "w").write('{"step": 0}')
+        self.assertIsNone(replay.read_progress(path))
+        open(path, "w").write('{"step": 3, "label": "Password guessing", "started": 1.5}')
+        self.assertEqual(replay.read_progress(path)["step"], 3)
+
+    def test_attacker_steps_match_scenario_generators(self):
+        """One scenario file drives both replay and the live sandbox attacker."""
+        src = open(os.path.join(ROOT, "sandbox", "attacker", "attacker.py")).read()
+        _, steps = replay.load_scenario("001-snapgram-port-scan", os.path.join(ROOT, "scenarios"))
+        for _, _, _, fn, _ in steps:
+            if fn.__name__ != "step_quiet":
+                self.assertIn("def %s(" % fn.__name__, src)
+
 
 if __name__ == "__main__":
     unittest.main()

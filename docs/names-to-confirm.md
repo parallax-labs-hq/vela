@@ -150,6 +150,8 @@ the branch is merged.
 | `scenarios/001-snapgram-port-scan.yaml` | First scenario file (format: id, title, target, steps[label, text, hint, generator, expect]) |
 | `tests/` (`test_store.py`, `test_guard.py`, `test_lookup.py`, `test_pcap.py`, `test_replay.py`) | Unit tests: `python3 -m unittest discover -s tests` |
 | `handoffs/phase-2.md` | What the overnight build added and how to try it |
+| `sandbox/target/snapgram.py` | Practice target (Phase 4 prototype): Snapgram web app with planted SQL injection and an SSH look-alike |
+| `sandbox/attacker/attacker.py` | RED attacker (Phase 4 prototype): plays the scenario steps as live traffic; also the background "client" |
 
 ### Containers, profiles, folders on the device
 
@@ -162,6 +164,10 @@ the branch is merged.
 | `<data>/store/pcaps/` | Captures kept for class (packet viewer "Keep") |
 | `/etc/vela/vela.env.before-bench-<time>` | Settings copy the benchmark runner makes |
 | `<data>/bench/results-<time>.md` | Benchmark runner summary |
+| `vela-target`, `vela-attacker`, `vela-client` | Sandbox containers (Phase 4 prototype) |
+| Compose profile `sandbox`, network `vela-sandbox`, bridge `vela-sbx0` | Sealed sandbox network (internal, no host address), range 203.0.113.0/28 |
+| `VELA_TEST_SOURCE=sandbox` | Sensors watch the sandbox bridge instead of replayed files |
+| `<data>/sandbox/progress.json` | Attacker's current step, read by replay for the story |
 
 ### Environment variables
 
@@ -169,7 +175,9 @@ the branch is merged.
 `VELA_PCAP_VIEW_INBOX`, `VELA_EXPLAIN_PATH`, `VELA_SCENARIO`,
 `VELA_SCENARIO_DIR`, `VELA_ZEEK_IMAGE`, `VELA_BENCH_MINUTES`,
 `VELA_BENCH_CLASS_MBPS`, `VELA_BENCH_MIN_FREE_GB`, `VELA_ENV_FILE`,
-`VELA_DIR`, `VELA_GUARD_SYS_NET` / `VELA_GUARD_PROC_NET` (tests only).
+`VELA_DIR`, `VELA_GUARD_SYS_NET` / `VELA_GUARD_PROC_NET` (tests only),
+`VELA_SANDBOX_ROLE`, `VELA_SANDBOX_NET`, `VELA_SANDBOX_TARGET`,
+`VELA_SANDBOX_PROGRESS`.
 
 ### API paths (vela-store)
 

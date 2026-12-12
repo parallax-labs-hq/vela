@@ -115,4 +115,72 @@ services:
     volumes:
       - ${VELA_DATA_ROOT:-/var/lib/vela}/pcap-inbox:/var/lib/vela/pcap-inbox
       - ../../scenarios:/opt/vela-replay/scenarios:ro
+      - ${VELA_DATA_ROOT:-/var/lib/vela}/sandbox:/var/lib/vela/sandbox:ro
     mem_limit: 256m
+
+  # ---- Phase 4 PROTOTYPE: the RED sandbox (branch phase-2 only; names pending approval) ----
+  # Off by default. Turn on with COMPOSE_PROFILES=sandbox and VELA_TEST_SOURCE=sandbox
+  # in /etc/vela/vela.env (TEST mode only). The attacker plays the scenario as live
+  # traffic against the practice target inside a sealed network; Suricata and Zeek
+  # watch its bridge (vela-sbx0) and replay only posts the story.
+  # Hard rule 2 by architecture: the network is internal (no route out), the bridge
+  # has no address on the host (no way in), and the attacker refuses to start if it
+  # can reach anything outside the sandbox range.
+  # Pi 5 cost (estimate): about 60 MB RAM for the three containers, near-zero CPU.
+  vela-target:
+    profiles: [sandbox]
+    build: { context: ../../sandbox/target }
+    image: vela-target:0.1
+    restart: unless-stopped
+    networks: { vela-sandbox: { ipv4_address: 203.0.113.5 } }
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    mem_limit: 64m
+
+  vela-attacker:
+    profiles: [sandbox]
+    build: { context: ../../sandbox/attacker }
+    image: vela-attacker:0.1
+    restart: unless-stopped
+    networks: { vela-sandbox: { ipv4_address: 203.0.113.2 } }
+    cap_drop: [ALL]
+    cap_add: [NET_RAW]
+    environment:
+      VELA_SANDBOX_ROLE: attacker
+      VELA_SANDBOX_NET: 203.0.113.0/28
+      VELA_SANDBOX_TARGET: 203.0.113.5
+      VELA_STEP_SECONDS: ${VELA_STEP_SECONDS:-40}
+      VELA_SCENARIO: ${VELA_SCENARIO:-001-snapgram-port-scan}
+      VELA_SCENARIO_DIR: /opt/vela/scenarios
+    volumes:
+      - ${VELA_DATA_ROOT:-/var/lib/vela}/sandbox:/var/lib/vela/sandbox
+      - ../../scenarios:/opt/vela/scenarios:ro
+    depends_on: [vela-target]
+    mem_limit: 64m
+
+  vela-client:
+    profiles: [sandbox]
+    image: vela-attacker:0.1
+    restart: unless-stopped
+    networks: { vela-sandbox: { ipv4_address: 203.0.113.3 } }
+    cap_drop: [ALL]
+    environment:
+      VELA_SANDBOX_ROLE: client
+      VELA_SANDBOX_NET: 203.0.113.0/28
+      VELA_SANDBOX_TARGET: 203.0.113.5
+    depends_on: [vela-attacker]
+    mem_limit: 64m
+
+networks:
+  vela-sandbox:
+    internal: true
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: vela-sbx0
+      com.docker.network.bridge.inhibit_ipv4: "true"
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    enable_ipv6: false
+    ipam:
+      config:
+        - subnet: 203.0.113.0/28

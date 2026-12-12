@@ -14,6 +14,7 @@ VELA_LIVE_ACK, VELA_LAB_GATEWAY. Prints one of:
 Policy (hard rule 1):
   TEST + files : always allowed, no interface.
   TEST + veth  : only a vela-test* veth with no address and no bridge.
+  TEST + sandbox: only a vela-sbx* bridge with no host address (Phase 4 prototype).
   LIVE         : needs VELA_LIVE_ACK=lab-network-only, never the test link,
                  never the uplink, never the interface carrying the default
                  route unless VELA_LAB_GATEWAY=yes.
@@ -95,6 +96,23 @@ def default_route_ifaces():
     return out
 
 
+def _sandbox(iface):
+    """Phase 4 prototype: the sealed RED sandbox bridge (compose profile "sandbox").
+    Must be a vela-sbx* bridge with no address on the host, so nothing routes in or out."""
+    if not iface.startswith("vela-sbx"):
+        raise Refuse("sandbox capture must use a vela-sbx* bridge, got '%s'" % iface)
+    if not iface_exists(iface):
+        raise Refuse("interface %s not found (start the sandbox profile first)" % iface)
+    kind = iface_kind(iface)
+    if kind != "bridge":
+        raise Refuse("%s is '%s', not the sandbox bridge" % (iface, kind))
+    if iface_master(iface):
+        raise Refuse("%s is attached to %s" % (iface, iface_master(iface)))
+    if iface_has_addr(iface):
+        raise Refuse("%s has an IP address; the sandbox bridge must have none (no way in or out)" % iface)
+    return "iface " + iface
+
+
 def decide(env):
     mode = env.get("VELA_MODE", "TEST").upper()
     source = env.get("VELA_TEST_SOURCE", "files") or "files"
@@ -102,8 +120,10 @@ def decide(env):
     if mode == "TEST":
         if source == "files":
             return "files"
+        if source == "sandbox":
+            return _sandbox(iface or "vela-sbx0")
         if source != "veth":
-            raise Refuse("unknown VELA_TEST_SOURCE '%s' (files or veth)" % source)
+            raise Refuse("unknown VELA_TEST_SOURCE '%s' (files, veth or sandbox)" % source)
         iface = iface or "vela-test0"
         if not iface.startswith("vela-test"):
             raise Refuse("TEST capture must use a vela-test* interface, got '%s'" % iface)

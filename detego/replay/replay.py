@@ -11,6 +11,10 @@ Mode "veth": for benchmarks. Replays pcaps with tcpreplay into one end of a
 local veth pair (vela-test0-tx -> vela-test0). The pair has no address and is
 not bridged anywhere. The script refuses any other interface.
 
+Mode "sandbox" (Phase 4 prototype): replay sends no traffic. The RED attacker
+container plays the scenario as live traffic inside the sealed sandbox network;
+replay only follows its progress file and posts the story.
+
 It also posts the scenario's current step to vela-store so Revelo's story bar
 and Scenario steps module follow along.
 """
@@ -35,6 +39,7 @@ STATION = os.environ.get("VELA_STATION", "sen-N1")
 TX_IFACE = os.environ.get("VELA_REPLAY_TX_IFACE", "vela-test0-tx")
 STEP_SECS = float(os.environ.get("VELA_STEP_SECONDS", "40"))
 PAUSE_SECS = float(os.environ.get("VELA_LOOP_PAUSE_SECONDS", "20"))
+SANDBOX_PROGRESS = os.environ.get("VELA_SANDBOX_PROGRESS", "/var/lib/vela/sandbox/progress.json")
 INBOX_KEEP_SECS = 600   # Suricata reads a new file within seconds; keep 10 minutes to be safe
 
 STORY = [
@@ -110,7 +115,7 @@ def check_safe():
 RUN = {"id": None, "steps": None, "run": None}
 
 
-def post_story(i):
+def post_story(i, started=None):
     steps, sid = RUN["steps"], RUN["id"]
     label, text, hint, _, expect = steps[i]
     if i == 0:
@@ -120,7 +125,7 @@ def post_story(i):
                    "scenario_id": sid,
                    "story": {"step": i + 1, "steps": len(steps), "label": label, "text": text.replace("{ST}", STATION.upper()),
                          "hint": hint, "station": STATION if i else None, "scenario_id": sid, "run": RUN["run"],
-                         "expect": expect, "started": time.time(),
+                         "expect": expect, "started": started or time.time(),
                          "all": [{"label": s[0], "hint": s[2], "expect": s[4]} for s in steps]}}}
     try:
         req = urllib.request.Request(STORE, data=json.dumps(ev).encode(), headers={"Content-Type": "application/json"})
@@ -177,12 +182,38 @@ def bench_load():
         time.sleep(1)
 
 
+def read_progress(path=None):
+    """The attacker's progress file: {"step": n, "label": ..., "started": t}. None if missing or half-written."""
+    try:
+        with open(path or SANDBOX_PROGRESS) as f:
+            p = json.load(f)
+        return p if isinstance(p.get("step"), int) and p["step"] >= 1 else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def follow_sandbox(poll=2.0):
+    """Sandbox mode: post the story whenever the attacker starts a new step."""
+    last = None
+    while True:
+        p = read_progress()
+        if p and (p["step"], p.get("started")) != last and p["step"] <= len(RUN["steps"]):
+            last = (p["step"], p.get("started"))
+            if p["step"] > 1 and RUN["run"] is None:
+                continue   # joined mid-run: wait for step 1 so every run is complete
+            post_story(p["step"] - 1, p.get("started"))   # the attacker's clock, not the poll time
+        time.sleep(poll)
+
+
 def main():
     check_safe()
     print("vela-replay: TEST mode, source=%s, station=%s" % (SOURCE, STATION), flush=True)
     threading.Thread(target=bench_load, daemon=True).start()
     RUN["id"], RUN["steps"] = load_scenario()
     print("vela-replay: scenario %s, %d steps" % (RUN["id"], len(RUN["steps"])), flush=True)
+    if SOURCE == "sandbox":
+        print("vela-replay: sandbox mode, following the attacker's progress (no replayed traffic)", flush=True)
+        return follow_sandbox()
     while True:
         for i, (label, _, _, fn, _) in enumerate(RUN["steps"]):
             post_story(i)

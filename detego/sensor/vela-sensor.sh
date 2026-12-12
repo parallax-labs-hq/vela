@@ -55,8 +55,18 @@ case "$MODE" in
       [[ "$(iface_has_addr "$IF")" == "no" ]] || refuse "$IF has an IP address; the test link must have none"
       echo "vela-sensor: TEST mode, capturing the isolated test link $IF"
       exec /docker-entrypoint.sh "${COMMON[@]}" -i "$IF"
+    elif [[ "$SOURCE" == "sandbox" ]]; then
+      # Phase 4 prototype: watch the sealed RED sandbox bridge (compose profile "sandbox").
+      IF="${VELA_CAPTURE_IFACE:-vela-sbx0}"
+      [[ "$IF" == vela-sbx* ]] || refuse "sandbox capture must use a vela-sbx* bridge, got '$IF'"
+      read -r kind master < <(iface_info "$IF") || refuse "interface $IF not found (start the sandbox profile first)"
+      [[ "$kind" == "bridge" ]] || refuse "$IF is '$kind', not the sandbox bridge"
+      [[ -z "$master" ]] || refuse "$IF is attached to $master"
+      [[ "$(iface_has_addr "$IF")" == "no" ]] || refuse "$IF has an IP address; the sandbox bridge must have none (no way in or out)"
+      echo "vela-sensor: TEST mode, capturing the sealed sandbox bridge $IF"
+      exec /docker-entrypoint.sh "${COMMON[@]}" -i "$IF"
     else
-      refuse "unknown VELA_TEST_SOURCE '$SOURCE' (files or veth)"
+      refuse "unknown VELA_TEST_SOURCE '$SOURCE' (files, veth or sandbox)"
     fi
     ;;
   LIVE)
