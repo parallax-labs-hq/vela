@@ -138,7 +138,7 @@ later.
 | Primary network interface | The wired interface: its name starts with **en**. This appears only if the computer has Wi-Fi. |
 | Hostname | The device's name (see your lab guide for naming) |
 | Domain name | Your organization's lab domain. Parallax Labs uses **lab.parallax-labs.org**; without one, use **home.arpa** |
-| Root password | **Leave both boxes empty** and choose Continue. The user you create next then gets administrator rights with sudo. |
+| Root password | **Leave BOTH boxes EMPTY** (the password box and the re-enter box), then choose Continue. Do not type a password here. With no root password, the user you create next gets administrator rights through sudo, which every command in this guide uses. |
 | Full name | The administrator's name |
 | Username | The administrator's username |
 | User password | A strong password, typed in both boxes |
@@ -157,6 +157,37 @@ later.
 
 The computer restarts into Debian. Log in with the username and password
 you created.
+
+> **If sudo says you are not in the sudoers file.** A root password was set
+> during the install, so your user did not get administrator rights. Fix it
+> once with the commands below, then continue with the guide.
+>
+> 1. Become root. Type the **root** password you set during the install:
+>
+> ```bash
+> su -
+> ```
+>
+> 2. Give your user administrator rights. Replace parallax with your username:
+>
+> ```bash
+> usermod -aG sudo parallax
+> ```
+>
+> 3. Leave root:
+>
+> ```bash
+> exit
+> ```
+>
+> 4. Log out completely and log back in (or restart the computer). The new
+>    rights apply only after you log in again. Then check them:
+>
+> ```bash
+> sudo whoami
+> ```
+>
+> It prints **root**.
 
 ## Part 3A. Optional: a second drive for Vela data
 
