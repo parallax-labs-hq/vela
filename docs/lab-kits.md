@@ -26,6 +26,9 @@ Labs 5 and up are proposals.
 - **Hard rules hold in every lab.** Every lab is a closed network the
   organization controls (hard rule 1); RED tooling stays in the sandbox
   (hard rule 2).
+- **Parts lists are tables.** Each lab guide opens with a **Devices** table
+  (Device, Role, Hardware, Qty, Notes with official link) and a **Parts**
+  table (Part, For, Qty, Notes) for cables, power, storage and the like.
 - **Guides look back, never ahead.** A lab guide may cite an earlier lab
   but never mentions later labs (parallax, 2026-12-12). The progression
   lives here, not in the guides.

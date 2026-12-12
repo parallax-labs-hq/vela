@@ -1,14 +1,26 @@
 # Lab 1: Hello, Vela!
 
-The smallest complete Vela station. Every box has **one job**:
+The smallest complete Vela station. Every box has **one job**.
 
-| Device | Job | Hardware |
-|---|---|---|
-| ep-01 | **Endpoint**: the machine being watched | A spare Raspberry Pi 5 (2 GB is fine) |
-| rsw-01 | **Router and switch** in one box: the closed lab network | MikroTik RB5009UPr+S+IN |
-| sen-N1 | **Sensor**: sees the traffic and sends it to arx | Raspberry Pi 5, 4 GB |
-| arx | **Server**: stores and analyzes events, serves the dashboard | The Vela server PC |
-| adm-01 | **Admin console**: you run everything from here; never watched | Your Windows PC |
+**Devices**
+
+| Device | Role | Hardware | Qty | Notes |
+|---|---|---|---|---|
+| ep-01 | **Endpoint**: the machine being watched | Raspberry Pi 5, 2 GB or larger | 1 | A spare Pi is fine. [Raspberry Pi 5](https://www.raspberrypi.com/products/raspberry-pi-5/) |
+| rsw-01 | **Router and switch** in one box: the closed lab network | MikroTik RB5009UPr+S+IN | 1 | No Wi-Fi. [Product page](https://mikrotik.com/product/rb5009upr_s_in) |
+| sen-N1 | **Sensor**: sees the traffic and sends it to arx | Raspberry Pi 5, 4 GB or larger | 1 | 8 GB is the reference sensor. [Raspberry Pi 5](https://www.raspberrypi.com/products/raspberry-pi-5/) |
+| arx | **Server**: stores and analyzes events, serves the dashboard | The Vela server PC | 1 | Needs a wired port free for the lab. See [reference lab](../reference-lab.md) |
+| adm-01 | **Admin console**: you run everything from here; never watched | A Windows PC | 1 | Your own PC with an Ethernet port (or a USB Ethernet adapter) |
+
+**Parts**
+
+| Part | For | Qty | Notes |
+|---|---|---|---|
+| Pi power supply | ep-01, sen-N1 | 2 | Official 27 W USB-C. [Product page](https://www.raspberrypi.com/products/27w-power-supply/) |
+| Active Cooler | ep-01, sen-N1 | 2 | Official cooler for Pi 5. [Product page](https://www.raspberrypi.com/products/active-cooler/) |
+| microSD card | ep-01, sen-N1 | 2 | 32 GB or larger, A2 class |
+| Ethernet cable | adm-01, sen-N1, ep-01, arx to rsw-01 | 4 | Cat 6, 1 to 2 m |
+| Update network | Installs and updates only | 1 | Never the lab network. See [Getting software into a closed lab](../closed-lab-updates.md) |
 
 **How the data flows:**
 
@@ -38,10 +50,6 @@ proves the whole flow. A **station** is Vela's three layers working together on 
 > **Why there's no modem**
 >
 > At home, a modem connects your network to your internet provider (over cable, fiber or phone lines). This lab doesn't need one, because it never connects to the internet. It's a closed network: rsw-01's internet port (ether1) stays empty on purpose, so everything you watch stays inside the lab. When a device needs software or updates, it uses a separate, temporary update path, never the lab network (see [Getting software into a closed lab](../closed-lab-updates.md)). ep-01 never goes online at all.
-
-**You need:** the five devices above · Active Cooler, 27 W power supply and
-a microSD card for each Pi · 4 Ethernet cables · an **update network** for installs (see
-[Getting software into a closed lab](../closed-lab-updates.md)).
 
 ---
 
