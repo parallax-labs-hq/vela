@@ -19,9 +19,10 @@ dedicated lab? See the [Admin Guide: Vela on an existing network](existing-netwo
 
 - **Roles, not boxes.** Routing, switching and wireless are jobs one box
   can combine (most routers switch; Layer 3 switches route). Statio is wired
-  only: castor does routing and switching, the "home router" stripped of one
-  leg (Wi-Fi off). pollux appears as a separate switch only when a kit needs
-  more ports or a mirror port; the access point role (specula) returns in
+  only: **janus** (one box doing both jobs; Janus has two faces) does routing
+  and switching, the "home router" stripped of one
+  leg (Wi-Fi off). When a kit needs more ports or a mirror port, the jobs
+  split into castor (router) and pollux (switch); the access point role (specula) returns in
   later kits (Campus).
 - **Terms.** In Statio the single station is both sensor and endpoint. A **station** (vigil-NN) is a Vela **sensor**: it captures
   traffic and runs Detego and Revelo. An **endpoint** is a machine being

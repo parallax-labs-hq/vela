@@ -163,6 +163,9 @@ Equipment list for rebuilding the lab: [docs/reference-lab.md](docs/reference-la
 - **Default device names (approved 2026-12-11; defaults a lab can rename).**
   Hostnames lowercase, display names uppercase:
   - Router + switch (twins): `castor` + `pollux`
+  - One box doing both router and switch jobs: `janus` (Roman god of
+    gateways, two faces; approved 2026-12-12; used in Statio, for example a
+    hAP ax³ with Wi-Fi off)
   - Class server: `arx` (Latin *arx*, the citadel; replaced `athena` on
     2026-12-11)
   - Wi-Fi AP: `specula` (Latin *specula*, the watchtower; replaced `aeolus`

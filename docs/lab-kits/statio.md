@@ -1,7 +1,7 @@
 # Admin Guide: Statio ("Hello, World!")
 
 One Vela station (vigil-01) and one endpoint (your PC), on a closed lab
-router (castor). Follow the steps in order. Each step says what to do, the
+router (janus). Follow the steps in order. Each step says what to do, the
 command to run, and what you should see.
 
 > **Sensor and endpoint.** In Statio, vigil-01 is **both**: it is the
@@ -14,11 +14,13 @@ command to run, and what you should see.
 > **routing** (between networks), **switching** (between its own ports) and
 > **wireless** (the access point). Most routers switch to some degree, and
 > many switches route (Layer 3 switches), so think of these as roles, not
-> separate boxes. castor (the hAP ax³) keeps the routing and switching jobs
-> here; step 6 strips the "home router" of one leg by turning its Wi-Fi off
-> on purpose, and not every router has wireless anyway. A separate switch
-> (pollux) appears only when a kit needs more ports or a mirror port, and the
-> access point (specula) returns as its own role in a later kit.
+> separate boxes. The hAP ax³ here is **janus**, the default name for one box
+> doing both routing and switching (Janus, the Roman god of gateways, has two
+> faces: one box, two jobs). Step 6 strips the "home router" of one leg by
+> turning its Wi-Fi off on purpose; not every router has wireless anyway.
+> When a kit splits the jobs across two boxes, they are **castor** (router)
+> and **pollux** (switch). The access point (specula) returns as its own
+> role in a later kit.
 
 **You need:** Raspberry Pi 5 (4 GB) with Active Cooler, 27 W power supply
 and microSD card · MikroTik hAP ax³ · 2 Ethernet cables · your Windows PC ·
@@ -95,7 +97,7 @@ error, then the prompt again.
 On your PC, download **WinBox** for Windows from
 https://mikrotik.com/download and open it.
 
-## Step 6. Set up castor (the hAP ax³)
+## Step 6. Set up janus (the hAP ax³)
 
 1. Plug the hAP ax³ into power.
 2. Plug an Ethernet cable from your PC into **port 2** of the hAP ax³.
@@ -108,16 +110,16 @@ https://mikrotik.com/download and open it.
    Enter:
 
 ```
-/system identity set name=castor; /interface wifi disable [find]; /ip dhcp-server network set [find] gateway=""
+/system identity set name=janus; /interface wifi disable [find]; /ip dhcp-server network set [find] gateway=""
 ```
 
 **You should see:** the terminal prompt change to
 
 ```
-[admin@castor] >
+[admin@janus] >
 ```
 
-That named the router castor, turned its Wi-Fi off, and stopped it giving
+That named the router janus, turned its Wi-Fi off, and stopped it giving
 anyone a route to the internet.
 
 ## Step 7. Check Vela is running (TEST mode)
@@ -134,7 +136,7 @@ curl -s localhost:8040/api/health; echo
 "ok": true
 ```
 
-## Step 8. Plug the Pi into castor
+## Step 8. Plug the Pi into janus
 
 Plug an Ethernet cable from the Pi into **port 3** of the hAP ax³.
 
@@ -230,18 +232,18 @@ attack nothing.)
 
 ## Step 12. First exercise: what can one sensor see?
 
-1. Write down a guess: will Vela alert when your PC talks to **castor**
+1. Write down a guess: will Vela alert when your PC talks to **janus**
    instead of the Pi?
 2. In the second PowerShell window, run:
 
 ```
-ping castor
+ping janus
 ```
 
 3. Look at the dashboard.
 
-**You should see:** nothing new. castor's switch sends your PC's traffic only
-to castor, never to the Pi's port, so the Pi never sees it.
+**You should see:** nothing new. janus's switch sends your PC's traffic only
+to janus, never to the Pi's port, so the Pi never sees it.
 
 Real security teams solve this with a **mirror port** that copies traffic to
 the sensor. The hAP ax³ can't mirror ports in hardware, so that comes with a
@@ -265,9 +267,9 @@ Background and options. You don't need this to finish the steps above.
 | ssh says it can't find vigil-01.local | Wait 2 more minutes. Still failing: on your phone's hotspot screen, find the Pi's address and use ssh parallax@ followed by that address |
 | The install stops with an error | Run the same install line again; it is safe to repeat |
 | Browser can't open vigil-01.local:8040 | On the Pi, run hostname -I and use the first address it prints, with :8040 after it |
-| Sensor log starts with REFUSING | Read the message: it names the safety check. "eth0 carries the default route" means castor is still handing out a gateway; repeat step 6 part 5, then unplug and replug the Pi's cable |
-| No alerts after step 11 | Check step 10's log says LIVE on eth0, and that your PC's cable is in castor |
-| ping castor says it can't find castor | Expected on some PCs; the exercise still works. Use castor's address from WinBox (IP → Addresses) instead |
+| Sensor log starts with REFUSING | Read the message: it names the safety check. "eth0 carries the default route" means janus is still handing out a gateway; repeat step 6 part 5, then unplug and replug the Pi's cable |
+| No alerts after step 11 | Check step 10's log says LIVE on eth0, and that your PC's cable is in janus |
+| ping janus says it can't find janus | Expected on some PCs; the exercise still works. Use janus's address from WinBox (IP → Addresses) instead |
 | Alert times are wrong | The Pi has no clock without internet: sudo date -s "2026-12-13 19:00" with the real time |
 
 ### Back to TEST mode
@@ -278,8 +280,8 @@ COMPOSE_PROFILES=test back, save, and run sudo systemctl restart vela.
 
 ### Why the Ethernet cable stays out until step 8
 
-If the Pi is wired to castor during the install, it may try to reach the
-internet through castor, which has no internet. The install then fails.
+If the Pi is wired to janus during the install, it may try to reach the
+internet through janus, which has no internet. The install then fails.
 
 ### Authorization
 
