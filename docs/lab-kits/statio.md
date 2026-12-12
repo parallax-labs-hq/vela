@@ -1,10 +1,10 @@
 # Admin Guide: Statio ("Hello, World!")
 
-One Vela station (vigil-01) and one endpoint (your PC), on a closed lab
+One Vela station (vigil-n1) and one endpoint (your PC), on a closed lab
 router (janus). Follow the steps in order. Each step says what to do, the
 command to run, and what you should see.
 
-> **Sensor and endpoint.** In Statio, vigil-01 is **both**: it is the
+> **Sensor and endpoint.** In Statio, vigil-n1 is **both**: it is the
 > **sensor** (it captures traffic and runs the Vela dashboard) and the
 > **endpoint** being watched (your PC sends its test traffic to it in step
 > 11). Your PC is the admin console. In larger kits the roles split:
@@ -42,7 +42,7 @@ Choose:
 
 When it asks about OS customisation, click **Edit settings** and fill in:
 
-- Hostname: **vigil-01**
+- Hostname: **vigil-n1**
 - Username: **parallax**, and a password you will remember
 - Wireless LAN: your **phone hotspot** name and password, country **US**
 - Locale: time zone **America/Los_Angeles**, keyboard **us**
@@ -51,6 +51,14 @@ When it asks about OS customisation, click **Edit settings** and fill in:
 Click **Save**, then **Yes** to write.
 
 **You should see:** "Write Successful" after about 5 minutes.
+
+*Already flashed it as vigil-01?* Keep going. After step 3 (log in with
+vigil-01.local that one time), run this on the Pi, then log in again as
+vigil-n1.local:
+
+```
+sudo raspi-config nonint do_hostname vigil-n1 && sudo reboot
+```
 
 ## Step 2. First boot (Ethernet unplugged)
 
@@ -67,7 +75,7 @@ hotspot screen.
 On your PC, open **PowerShell** and run:
 
 ```
-ssh parallax@vigil-01.local
+ssh parallax@vigil-n1.local
 ```
 
 Type **yes** if it asks about a fingerprint, then your password.
@@ -75,7 +83,7 @@ Type **yes** if it asks about a fingerprint, then your password.
 **You should see:** a prompt ending in
 
 ```
-parallax@vigil-01:~ $
+parallax@vigil-n1:~ $
 ```
 
 ## Step 4. Install Vela (one line)
@@ -83,7 +91,7 @@ parallax@vigil-01:~ $
 In the same PowerShell window (you are now on the Pi), run:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/get-vela.sh | sudo bash -s -- --role station --name vigil-01
+curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/get-vela.sh | sudo bash -s -- --role station --name vigil-n1
 ```
 
 Leave it running. It takes **20 to 30 minutes**. Do steps 5 and 6 while you
@@ -148,7 +156,7 @@ network. The Pi still uses the hotspot Wi-Fi as its only way out.
 On your PC, open a browser and go to:
 
 ```
-http://vigil-01.local:8040
+http://vigil-n1.local:8040
 ```
 
 **You should see:**
@@ -206,15 +214,15 @@ Open a **second** PowerShell window on your PC (not on the Pi). Run these
 three lines one at a time:
 
 ```
-curl.exe -A "nmap-test" http://vigil-01.local:8040/
+curl.exe -A "nmap-test" http://vigil-n1.local:8040/
 ```
 
 ```
-curl.exe "http://vigil-01.local:8040/?q=1'%20or%201=1"
+curl.exe "http://vigil-n1.local:8040/?q=1'%20or%201=1"
 ```
 
 ```
-curl.exe -d "user=demo&password=demo" http://vigil-01.local:8040/login
+curl.exe -d "user=demo&password=demo" http://vigil-n1.local:8040/login
 ```
 
 Look at the dashboard in your browser.
@@ -264,9 +272,9 @@ Background and options. You don't need this to finish the steps above.
 
 | Problem | Fix |
 |---|---|
-| ssh says it can't find vigil-01.local | Wait 2 more minutes. Still failing: on your phone's hotspot screen, find the Pi's address and use ssh parallax@ followed by that address |
+| ssh says it can't find vigil-n1.local | Wait 2 more minutes. Still failing: on your phone's hotspot screen, find the Pi's address and use ssh parallax@ followed by that address |
 | The install stops with an error | Run the same install line again; it is safe to repeat |
-| Browser can't open vigil-01.local:8040 | On the Pi, run hostname -I and use the first address it prints, with :8040 after it |
+| Browser can't open vigil-n1.local:8040 | On the Pi, run hostname -I and use the first address it prints, with :8040 after it |
 | Sensor log starts with REFUSING | Read the message: it names the safety check. "eth0 carries the default route" means janus is still handing out a gateway; repeat step 6 part 5, then unplug and replug the Pi's cable |
 | No alerts after step 11 | Check step 10's log says LIVE on eth0, and that your PC's cable is in janus |
 | ping janus says it can't find janus | Expected on some PCs; the exercise still works. Use janus's address from WinBox (IP → Addresses) instead |
