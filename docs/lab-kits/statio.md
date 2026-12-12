@@ -10,12 +10,15 @@ command to run, and what you should see.
 > 11). Your PC is the admin console. In larger kits the roles split:
 > sensors sit on switch mirror ports and watch many separate endpoints.
 >
-> **Why this lab is wired.** A home router is really three devices in one
-> box: a **router**, a **switch** and a **wireless access point**. castor
-> (the hAP ax³) plays two of those roles here, router and switch: step 6
-> strips the "home router" of one leg by turning its Wi-Fi off on purpose.
-> That shows each role on its own, and not every router has wireless. The access point role
-> (default name specula) comes back as its own device in a later kit.
+> **Why this lab is wired.** A "home router" does three **jobs** in one box:
+> **routing** (between networks), **switching** (between its own ports) and
+> **wireless** (the access point). Most routers switch to some degree, and
+> many switches route (Layer 3 switches), so think of these as roles, not
+> separate boxes. castor (the hAP ax³) keeps the routing and switching jobs
+> here; step 6 strips the "home router" of one leg by turning its Wi-Fi off
+> on purpose, and not every router has wireless anyway. A separate switch
+> (pollux) appears only when a kit needs more ports or a mirror port, and the
+> access point (specula) returns as its own role in a later kit.
 
 **You need:** Raspberry Pi 5 (4 GB) with Active Cooler, 27 W power supply
 and microSD card · MikroTik hAP ax³ · 2 Ethernet cables · your Windows PC ·
