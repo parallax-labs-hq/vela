@@ -1,6 +1,8 @@
-# Lab 1: Hello, Vela!
+# Lab 0B: Hello, Vela! (reference station)
 
-The smallest complete Vela station. Every box has **one job**.
+The smallest complete Vela station built the way a real SOC is built:
+every box has **one job**. Lab 0A put Vela in one box; this lab pulls it
+apart.
 
 **Devices**
 
@@ -392,7 +394,7 @@ its own switch port.
 
 ## Done
 
-Lab 1 is complete.
+Lab 0B is complete.
 
 ---
 
@@ -417,7 +419,7 @@ Background and options. You don't need this to finish the steps above.
 ### Why the sensor has its own dashboard at all
 
 Today's sensor software keeps a short-term copy of its events so it can run
-alone. In Lab 1 you use that only for the Part A self-check; arx is the
+alone. In Lab 0B you use that only for the Part A self-check; arx is the
 place analysts work. A sensor-only build (no local dashboard) is an open
 item.
 
@@ -444,7 +446,7 @@ with participants, record the administrator sign-off first
 ([classroom-use.md](../classroom-use.md)). Never connect this lab to a
 school or district wall jack, switch or Wi-Fi.
 
-### Other ways to build Lab 1
+### Other ways to build Lab 0B
 
 - **Portable variant (no arx):** stop after Part A. One Pi is sensor,
   storage and dashboard together; handy for demos, but it mixes jobs.

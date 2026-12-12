@@ -21,7 +21,7 @@ current.
 | C. Vendor packages through adm-01 | Network gear firmware | rsw-01 and other MikroTik devices | Wrong package for the hardware |
 | D. Local mirror on arx (planned) | Many devices, one download | All Linux devices | arx itself still needs option A or B |
 
-Endpoints that exist only to be watched (ep-01 in Lab 1) do not need
+Endpoints that exist only to be watched (ep-01 in Lab 0B) do not need
 updates during a lab. They stay on the lab network only.
 
 ## 2. Option A: temporary Wi-Fi update network

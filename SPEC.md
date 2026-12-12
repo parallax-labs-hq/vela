@@ -257,7 +257,7 @@ Full guide: [docs/brand.md](docs/brand.md).
 | 5 | PURPLE: joint exercises, detection-gap reports, rule tuning |
 | 6 | Classroom: multiple stations, teacher console, assignments, grading |
 | After 1 | Animus, the personal machine mode (section 3): host sensor, "this machine" view, host actions |
-| Later (proposed) | Labs 1 to 9: a numbered progression of reference deployments ([docs/lab-kits.md](docs/lab-kits.md)); Labs 1 to 3 set by parallax 2026-12-12 |
+| Later (proposed) | Lab 0 install series (0A standalone Pi, 0B reference station, 0C Animus, planned) then Labs 1 to 8, a numbered progression of reference deployments ([docs/lab-kits.md](docs/lab-kits.md)); Labs 0A to 3 set by parallax 2026-12-12 |
 | Later (proposed) | External networks: discover, map and monitor a network Vela did not build, with the owner's written permission ([docs/external-networks.md](docs/external-networks.md)). Allowed by hard rule 1 as amended 2026-12-12 |
 | Later | Automated response, threat intel, Proto integration |
 
@@ -361,5 +361,5 @@ Two later directions, both proposals:
 | 22 | ~~Latin name for the pen-test mark~~ **Answered 2026-12-12:** **Volenti** (Latin "of the willing", from *volenti non fit iniuria*, "no injury is done to one who consents"; said voh-LEN-tee) | Later |
 | 23 | Volenti details: who may run RED on a marked network (teacher only, or students under supervision), the authorization template, and how the per-target allowlist is loaded | Later |
 | 24 | "Station" now means the whole site setup, so the code's per-device uses (installer `--role station`, `VELA_STATION`, `vela.station`, `deploy/station/`) need new names, e.g. `sensor`. **parallax decides** names | 1 |
-| 25 | Lab 2: rsw-01 is an RB5009 (hardware port mirroring, Marvell 88E6393X). Open: does sen-N1 take the mirror on a second port (USB Ethernet) so its main port keeps sending to arx? ([lab-kits.md](docs/lab-kits.md)) | Later |
+| 25 | Lab 1 (between endpoints): rsw-01 is an RB5009 (hardware port mirroring, Marvell 88E6393X). Open: does sen-N1 take the mirror on a second port (USB Ethernet) so its main port keeps sending to arx? ([lab-kits.md](docs/lab-kits.md)) | Later |
 | 26 | Sensor-only build: a sensor that forwards to arx without its own local dashboard (one job per box) | 2 |

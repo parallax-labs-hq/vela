@@ -1,9 +1,10 @@
 # Vela labs: a numbered progression
 
-Reference deployments an organization builds in order. Each lab adds **one
-new idea** to the one before, reuses everything already bought, and keeps
-every box to **one job**. Labs 1 to 4 are set by parallax (2026-12-12);
-Labs 5 and up are proposals.
+Reference deployments an organization builds in order. **Lab 0** is the
+install series: three ways to reach "Hello, Vela!". From Lab 1 on, each lab
+adds **one new idea** to the one before, reuses everything already bought,
+and keeps every box to **one job**. Labs 0A to 3 are set by parallax
+(2026-12-12); Labs 4 and up are proposals.
 
 > **Status.** Lab names (the earlier Latin kit names) are pending (SPEC
 > Q20); labs are referred to by number. Gear and prices come from
@@ -35,23 +36,38 @@ Labs 5 and up are proposals.
 
 ## 2. The progression
 
+### Lab 0: Hello, Vela! (three ways to install)
+
+| Lab | Setup | Devices | Guide |
+|---|---|---|---|
+| **0A. Standalone Pi** | Fastest start: one Pi runs the whole stack in TEST mode | vela-01, adm-01 | [Lab 0A](lab-kits/lab-0a.md) |
+| **0B. Reference station** | One job per box, LIVE on a closed lab network | ep-01, rsw-01, sen-N1, arx, adm-01 | [Lab 0B](lab-kits/lab-0b.md) |
+| **0C. Animus** *(planned)* | One computer watching itself, no network capture | the watched machine | [Lab 0C](lab-kits/lab-0c.md) |
+
+Labs 1 and up build on Lab 0B's gear.
+
+### Labs 1 and up
+
 | Lab | New idea | Adds | Network gear |
 |---|---|---|---|
-| **1. First sensor** | A SOC pipeline end to end | ep-01, sen-N1, arx, adm-01 | rsw-01 (RB5009UPr+S+IN, no Wi-Fi) |
-| **2. Between endpoints** | Seeing traffic that doesn't touch the sensor | ep-02 + rsw-01's mirror port | same rsw-01 |
-| **3. Wireless** | Wireless clients and what a wired sensor can't see | ap-01 + a wireless endpoint | + ap-01 (cAP ax) |
-| **4. Decouple + segment** | Router and switch as separate boxes; zones and firewall rules | rtr-01 (hEX S) + sw-01 (CRS326); VLANs for endpoints, servers, admin, guest/IoT | rtr-01 + sw-01 |
-| 5. Discovery *(proposed)* | Mapping a network you didn't build | sen-S1 (scanner/discovery); an unlabeled "mystery" layout | any |
-| 6. Deception *(proposed)* | Catching an intruder with bait | sen-H1 (honeypot) | any |
-| 7. RED vs BLUE *(proposed)* | Attack in the sandbox, detect, then tune (PURPLE) | sen-RT1 (RED tooling, sandbox only) | any |
-| 8. Two sites *(proposed)* | WAN links, site-to-site VPN, multi-site monitoring | a branch with its own router and sensor | second rtr-01-class router |
-| 9. Classroom scale *(proposed)* | Many teams, one arx | sen-N2 ... sen-N12, team views | 24-port sw-01 |
-
-Lab 1 guide: [Lab 1: Hello, Vela!](lab-kits/statio.md).
+| **1. Between endpoints** | Seeing traffic that doesn't touch the sensor | ep-02 + rsw-01's mirror port | rsw-01 (RB5009UPr+S+IN) |
+| **2. Wireless** | Wireless clients and what a wired sensor can't see | ap-01 + a wireless endpoint | + ap-01 (cAP ax) |
+| **3. Decouple + segment** | Router and switch as separate boxes; zones and firewall rules | rtr-01 (hEX S) + sw-01 (CRS326); VLANs for endpoints, servers, admin, guest/IoT | rtr-01 + sw-01 |
+| 4. Discovery *(proposed)* | Mapping a network you didn't build | sen-S1 (scanner/discovery); an unlabeled "mystery" layout | any |
+| 5. Deception *(proposed)* | Catching an intruder with bait | sen-H1 (honeypot) | any |
+| 6. RED vs BLUE *(proposed)* | Attack in the sandbox, detect, then tune (PURPLE) | sen-RT1 (RED tooling, sandbox only) | any |
+| 7. Two sites *(proposed)* | WAN links, site-to-site VPN, multi-site monitoring | a branch with its own router and sensor | second rtr-01-class router |
+| 8. Classroom scale *(proposed)* | Many teams, one arx | sen-N2 ... sen-N12, team views | 24-port sw-01 |
 
 ## 3. Labs in detail
 
-### Lab 1. First sensor
+### Lab 0A. Standalone Pi
+
+One Pi 5 (vela-01) runs sensor, event store and dashboard together, in
+TEST mode, viewed from adm-01's browser over the update network. No network
+gear. Honest about being Vela squeezed into one box.
+
+### Lab 0B. Reference station
 
 ```
 ep-01 --+
@@ -61,15 +77,19 @@ adm-01 -+
 
 One endpoint, one sensor, the server and the admin console on a closed
 router-and-switch. Proves the whole pipeline. Teaches the first limit: the
-sensor sees only traffic sent to it. Full guide linked above. A **portable
-variant** (one Pi doing sensor, storage and dashboard, no arx) is Part A of
-the guide on its own.
+sensor sees only traffic sent to it.
 
-### Lab 2. Between endpoints
+### Lab 0C. Animus (planned)
+
+Animus mode on one computer: host sensor plus the "this machine" view, no
+network capture (SPEC section 3, Q16). Published as a plan until Animus is
+built.
+
+### Lab 1. Between endpoints
 
 Adds ep-02 (port 6). The question: can sen-N1 see ep-01 talking to ep-02?
 Not by default: the switch sends that traffic only between their two
-ports. Lab 2 turns on rsw-01's **hardware port mirroring**: the RB5009's
+ports. Lab 1 turns on rsw-01's **hardware port mirroring**: the RB5009's
 switch chip (Marvell 88E6393X) supports it, per MikroTik's
 [switch chip features table](https://manual.mikrotik.com/docs/bridging-and-switching/switch-chip-features).
 The switch copies an endpoint's port to the sensor's port, the
@@ -79,11 +99,11 @@ industry-standard SPAN method. The RouterOS setting has this shape:
 /interface/ethernet/switch set switch1 mirror-source=ether4 mirror-target=ether6
 ```
 
-Open for the Lab 2 guide (SPEC Q25): whether sen-N1 takes the mirror on a
+Open for the Lab 1 guide (SPEC Q25): whether sen-N1 takes the mirror on a
 second port (a USB Ethernet adapter) so its normal port stays free for
 sending events to arx, which is the usual sensor layout.
 
-### Lab 3. Wireless
+### Lab 2. Wireless
 
 Adds ap-01, a dedicated access point (MikroTik
 [cAP ax](https://mikrotik.com/product/cap_ax); the hAP ax³ also works but
@@ -92,30 +112,30 @@ Teaches that wireless traffic reaches the wired sensor only where the
 access point hands it to the switch, and what the access point's own logs
 add.
 
-### Lab 4. Decouple and segment
+### Lab 3. Decouple and segment
 
 Splits rsw-01's two jobs into two boxes: **rtr-01**, a MikroTik
 [hEX S](https://mikrotik.com/product/hex_s), routes; **sw-01**, a MikroTik
 [CRS326-24G-2S+IN](https://mikrotik.com/product/crs326_24g_2s_in)
-(RouterOS, VLANs, hardware port mirroring, 24 ports to grow into Lab 9),
+(RouterOS, VLANs, hardware port mirroring, 24 ports to grow into Lab 8),
 switches and mirrors. Then VLANs for endpoints, servers, admin and
 guest/IoT, with firewall rules between them on rtr-01. Analysts spot
 traffic that crosses zones and catch rule mistakes. The RB5009 can stay as
-a second site's router in Lab 8.
+a second site's router in Lab 7.
 
-### Labs 5 to 9 (proposed)
+### Labs 4 to 8 (proposed)
 
-- **5. Discovery:** sen-S1 maps the lab (switch neighbor tables, a scoped
+- **4. Discovery:** sen-S1 maps the lab (switch neighbor tables, a scoped
   scan). Run it on an unlabeled layout the admin builds: analysts start
   with an empty map. Rehearsal for [external networks](external-networks.md).
-- **6. Deception:** sen-H1 runs a honeypot that looks like a real service;
+- **5. Deception:** sen-H1 runs a honeypot that looks like a real service;
   anything touching it is suspicious by definition.
-- **7. RED vs BLUE:** sen-RT1 attacks targets inside the sandbox only
+- **6. RED vs BLUE:** sen-RT1 attacks targets inside the sandbox only
   (hard rule 2); BLUE detects, then PURPLE tunes rules for what was missed.
-- **8. Two sites:** a branch (router, switch, sensor) linked to the main
+- **7. Two sites:** a branch (router, switch, sensor) linked to the main
   site by a cable acting as the WAN, optionally a VPN; branch sensors report
   to arx.
-- **9. Classroom scale:** one sensor per team on a 24-port switch, team
+- **8. Classroom scale:** one sensor per team on a 24-port switch, team
   views on arx, the reference lab in
   [reference-lab.md](reference-lab.md).
 
@@ -133,6 +153,6 @@ ADR 0001 sets sensors at **Pi 5 8 GB**. The sen-N1 benchmark on a 4 GB Pi
 ## 5. Open items
 
 - Lab names (SPEC Q20).
-- Lab 2: whether the sensor takes the mirror on a second port (SPEC Q25).
+- Lab 1: whether the sensor takes the mirror on a second port (SPEC Q25).
 - A sensor-only build with no local dashboard (SPEC Q26).
 - RouterOS scripts for each lab (SPEC Q13).
