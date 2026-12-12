@@ -57,6 +57,39 @@ DEFAULT_DEVICES = [
 ]
 
 
+# ---------------------------------------------------------------- Phase 2: BLUE core
+TRIAGE_STATES = ("new", "investigating", "resolved")
+DISPOSITIONS = ("true_positive", "false_positive", "benign")
+CASE_STATUSES = ("open", "investigating", "closed")
+EXPLAIN_PATH = env("VELA_EXPLAIN_PATH", str(Path(__file__).resolve().parent / "explain.json"))
+
+
+def load_explain(path=None):
+    try:
+        with open(path or EXPLAIN_PATH) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {"rules": {}, "techniques": {}, "categories": {}, "fallback": {}}
+
+
+EXPLAIN = load_explain()
+
+
+def explain(e, kb=None):
+    """Plain-language explanation for an alert: by rule id, then ATT&CK technique,
+    then category, then a general fallback. Returns {what, why, next, source}."""
+    kb = kb or EXPLAIN
+    rid = str(e.get("rule", {}).get("id", ""))
+    tid = (e.get("threat") or {}).get("technique", {}).get("id", "")
+    cat = e.get("rule", {}).get("category", "")
+    for source, table, key in (("rule", "rules", rid), ("technique", "techniques", tid), ("category", "categories", cat)):
+        hit = kb.get(table, {}).get(key) if key else None
+        if hit:
+            return dict(hit, source=source)
+    fb = kb.get("fallback") or {}
+    return dict(fb, source="fallback") if fb else None
+
+
 def topology():
     devices = json.loads(env("VELA_DEVICES_JSON") or "null") or DEFAULT_DEVICES
     names = CFG["stations"] or ([CFG["station"]] if CFG["role"] == "station" else sorted(HEALTH.keys()) or ["sen-N1"])
@@ -78,6 +111,18 @@ class Store:
                 severity INTEGER, station TEXT, mode TEXT, doc TEXT)""")
             self.db.execute("CREATE INDEX IF NOT EXISTS ev_kind_id ON events(kind, id)")
             self.db.execute("CREATE INDEX IF NOT EXISTS ev_received ON events(received)")
+            # Phase 2 (BLUE core): triage state per alert, and cases that group alerts.
+            self.db.execute("""CREATE TABLE IF NOT EXISTS triage(
+                event_id TEXT PRIMARY KEY, state TEXT, disposition TEXT, analyst TEXT,
+                note TEXT, updated REAL)""")
+            self.db.execute("""CREATE TABLE IF NOT EXISTS cases(
+                id INTEGER PRIMARY KEY, title TEXT, status TEXT, severity INTEGER,
+                analyst TEXT, summary TEXT, created REAL, updated REAL)""")
+            self.db.execute("""CREATE TABLE IF NOT EXISTS case_events(
+                case_id INTEGER, event_id TEXT, added REAL, PRIMARY KEY(case_id, event_id))""")
+            self.db.execute("""CREATE TABLE IF NOT EXISTS case_notes(
+                id INTEGER PRIMARY KEY, case_id INTEGER, ts REAL, analyst TEXT, text TEXT)""")
+            self.db.execute("CREATE INDEX IF NOT EXISTS ev_event_id ON events(json_extract(doc, '$.event.id'))")
 
     def add(self, events):
         now = time.time()
@@ -105,6 +150,109 @@ class Store:
     def count(self):
         with self.lock:
             return self.db.execute("SELECT COUNT(*) FROM events").fetchone()[0]
+
+    # ---- Phase 2: triage and cases (BLUE core) ----
+    def by_event_ids(self, ids):
+        if not ids:
+            return []
+        marks = ",".join("?" * len(ids))
+        with self.lock:
+            rows = self.db.execute("SELECT doc FROM events WHERE json_extract(doc, '$.event.id') IN (%s) ORDER BY id" % marks, list(ids))
+            return [json.loads(r[0]) for r in rows]
+
+    def triage_of(self, ids):
+        if not ids:
+            return {}
+        marks = ",".join("?" * len(ids))
+        with self.lock:
+            rows = self.db.execute("SELECT event_id,state,disposition,analyst,note,updated FROM triage WHERE event_id IN (%s)" % marks, list(ids))
+            return {r[0]: {"state": r[1], "disposition": r[2], "analyst": r[3], "note": r[4], "updated": r[5]} for r in rows}
+
+    def set_triage(self, ids, state, disposition=None, analyst="", note=""):
+        now = time.time()
+        with self.lock:
+            self.db.execute("BEGIN")
+            for i in ids:
+                self.db.execute("""INSERT INTO triage(event_id,state,disposition,analyst,note,updated) VALUES(?,?,?,?,?,?)
+                    ON CONFLICT(event_id) DO UPDATE SET state=excluded.state, disposition=excluded.disposition,
+                    analyst=excluded.analyst, note=CASE WHEN excluded.note='' THEN triage.note ELSE excluded.note END,
+                    updated=excluded.updated""", (i, state, disposition, analyst, note, now))
+            self.db.execute("COMMIT")
+        return self.triage_of(ids)
+
+    def alerts(self, state=None, limit=200):
+        """Recent alerts with their triage merged in as vela.triage."""
+        docs = self.recent("alert", limit if not state else 2000)
+        tri = self.triage_of([d["event"]["id"] for d in docs if d.get("event", {}).get("id")])
+        out = []
+        for d in docs:
+            t = tri.get(d["event"].get("id")) or {"state": "new", "disposition": None}
+            d.setdefault("vela", {})["triage"] = t
+            if state and t["state"] != state:
+                continue
+            out.append(d)
+            if len(out) >= limit:
+                break
+        return out
+
+    def create_case(self, title, severity=2, analyst="", summary="", event_ids=()):
+        now = time.time()
+        with self.lock:
+            cur = self.db.execute("INSERT INTO cases(title,status,severity,analyst,summary,created,updated) VALUES(?,?,?,?,?,?,?)",
+                                  (title, "open", int(severity), analyst, summary, now, now))
+            cid = cur.lastrowid
+        if event_ids:
+            self.add_to_case(cid, event_ids)
+        return self.get_case(cid)
+
+    def add_to_case(self, cid, event_ids):
+        now = time.time()
+        with self.lock:
+            self.db.execute("BEGIN")
+            for i in event_ids:
+                self.db.execute("INSERT OR IGNORE INTO case_events(case_id,event_id,added) VALUES(?,?,?)", (cid, i, now))
+            self.db.execute("UPDATE cases SET updated=? WHERE id=?", (now, cid))
+            self.db.execute("COMMIT")
+
+    def update_case(self, cid, fields):
+        allowed = {k: v for k, v in fields.items() if k in ("title", "status", "severity", "analyst", "summary")}
+        if "status" in allowed and allowed["status"] not in CASE_STATUSES:
+            raise ValueError("status must be one of %s" % ", ".join(CASE_STATUSES))
+        if not allowed:
+            return self.get_case(cid)
+        sets = ", ".join("%s=?" % k for k in allowed)
+        with self.lock:
+            self.db.execute("UPDATE cases SET %s, updated=? WHERE id=?" % sets, list(allowed.values()) + [time.time(), cid])
+        return self.get_case(cid)
+
+    def add_note(self, cid, text, analyst=""):
+        now = time.time()
+        with self.lock:
+            self.db.execute("INSERT INTO case_notes(case_id,ts,analyst,text) VALUES(?,?,?,?)", (cid, now, analyst, text))
+            self.db.execute("UPDATE cases SET updated=? WHERE id=?", (now, cid))
+        return self.get_case(cid)
+
+    def list_cases(self):
+        with self.lock:
+            rows = self.db.execute("""SELECT c.id,c.title,c.status,c.severity,c.analyst,c.summary,c.created,c.updated,
+                (SELECT COUNT(*) FROM case_events e WHERE e.case_id=c.id) FROM cases c ORDER BY c.updated DESC""").fetchall()
+        return [dict(zip(("id", "title", "status", "severity", "analyst", "summary", "created", "updated", "alert_count"), r)) for r in rows]
+
+    def get_case(self, cid):
+        with self.lock:
+            r = self.db.execute("SELECT id,title,status,severity,analyst,summary,created,updated FROM cases WHERE id=?", (cid,)).fetchone()
+            if not r:
+                return None
+            ids = [x[0] for x in self.db.execute("SELECT event_id FROM case_events WHERE case_id=? ORDER BY added", (cid,))]
+            notes = [dict(zip(("ts", "analyst", "text"), n)) for n in
+                     self.db.execute("SELECT ts,analyst,text FROM case_notes WHERE case_id=? ORDER BY ts", (cid,))]
+        c = dict(zip(("id", "title", "status", "severity", "analyst", "summary", "created", "updated"), r))
+        events = self.by_event_ids(ids)
+        events.sort(key=lambda e: e.get("@timestamp", ""))
+        c["event_ids"], c["notes"], c["timeline"] = ids, notes, events
+        c["techniques"] = sorted({e["threat"]["technique"]["id"] for e in events
+                                  if isinstance(e.get("threat"), dict) and e["threat"].get("technique", {}).get("id")})
+        return c
 
 
 # ---------------------------------------------------------------- live state
@@ -202,6 +350,11 @@ def ingest(events, store, forward=True):
         keep.append(e)
     if not keep:
         return 0
+    for e in keep:
+        if e["event"].get("kind") == "alert" and "explain" not in e["vela"]:
+            ex = explain(e)
+            if ex:
+                e["vela"]["explain"] = ex
     store.add(keep)
     STATS["ingested"] += len(keep)
     RATE["count"] += len(keep)
@@ -320,6 +473,36 @@ def prune_loop(store):
         time.sleep(600)
 
 
+def case_report(c):
+    """A case as a Markdown incident report (industry layout: summary, timeline,
+    techniques, analyst notes, disposition)."""
+    sev = {1: "LOW", 2: "MED", 3: "HIGH", 4: "CRIT"}
+    when = lambda t: time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(t))
+    out = ["# Case %d: %s" % (c["id"], c["title"]), "",
+           "| Field | Value |", "|---|---|",
+           "| Status | %s |" % c["status"], "| Severity | %s |" % sev.get(c["severity"], c["severity"]),
+           "| Analyst | %s |" % (c["analyst"] or "-"), "| Opened | %s |" % when(c["created"]),
+           "| Updated | %s |" % when(c["updated"]), "| Mode | %s |" % CFG["mode"], ""]
+    out += ["## Summary", "", c["summary"] or "_No summary yet._", ""]
+    out += ["## Timeline", "", "| Time | Severity | Alert | From | To | ATT&CK |", "|---|---|---|---|---|---|"]
+    for e in c["timeline"]:
+        t = (e.get("threat") or {}).get("technique", {})
+        out.append("| %s | %s | %s | %s | %s | %s |" % (
+            e.get("@timestamp", "")[:19].replace("T", " "), sev.get(e["event"].get("severity"), ""),
+            e.get("rule", {}).get("name", e["event"].get("dataset", "")),
+            _hostport(e.get("source", {})), _hostport(e.get("destination", {})),
+            ("%s %s" % (t.get("id", ""), t.get("name", ""))).strip() or "-"))
+    if not c["timeline"]:
+        out.append("| - | - | No alerts linked yet | - | - | - |")
+    out += ["", "## ATT&CK techniques", ""]
+    out += ["- [%s](https://attack.mitre.org/techniques/%s/)" % (t, t.replace(".", "/")) for t in c["techniques"]] or ["_None mapped._"]
+    out += ["", "## Analyst notes", ""]
+    out += ["- %s %s: %s" % (when(n["ts"]), n["analyst"] or "analyst", n["text"]) for n in c["notes"]] or ["_No notes yet._"]
+    out += ["", "_Generated by Vela. Mode %s. Addresses shown are from the %s network only._" % (
+        CFG["mode"], "synthetic TEST" if CFG["mode"] == "TEST" else "authorized lab"), ""]
+    return "\n".join(out)
+
+
 # ---------------------------------------------------------------- HTTP
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".md": "text/plain; charset=utf-8"}
@@ -349,8 +532,79 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _json_body(self, limit=1024 * 1024):
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > limit:
+            raise ValueError("too large")
+        raw = self.rfile.read(n).decode("utf-8", "replace").strip()
+        return json.loads(raw) if raw else {}
+
+    def blue(self, method, path, args):
+        """Phase 2 BLUE core API: triage and cases. Returns True if handled."""
+        st = self.store
+        parts = [p for p in path.split("/") if p][1:]   # drop "api"
+        if not parts or parts[0] not in ("alerts", "triage", "cases", "explain"):
+            return False
+        try:
+            body = self._json_body() if method == "POST" else {}
+        except ValueError:
+            self._send(400, {"error": "bad json"}); return True
+        analyst = str(body.get("analyst", ""))[:40]
+        if parts == ["alerts"] and method == "GET":
+            state = args.get("state") or None
+            self._send(200, st.alerts(state, min(int(args.get("limit", "200")), 2000))); return True
+        if parts == ["explain"] and method == "GET":
+            self._send(200, EXPLAIN); return True
+        if parts == ["triage"] and method == "POST":
+            ids = [str(i) for i in body.get("ids", [])][:500]
+            state = body.get("state", "")
+            disp = body.get("disposition") or None
+            if state not in TRIAGE_STATES or (disp and disp not in DISPOSITIONS) or not ids:
+                self._send(400, {"error": "need ids, state in %s, optional disposition in %s" % (TRIAGE_STATES, DISPOSITIONS)}); return True
+            if state == "resolved" and not disp:
+                self._send(400, {"error": "a resolved alert needs a disposition"}); return True
+            res = st.set_triage(ids, state, disp, analyst, str(body.get("note", ""))[:2000])
+            publish("triage", res)
+            self._send(200, res); return True
+        if parts == ["cases"]:
+            if method == "GET":
+                self._send(200, st.list_cases()); return True
+            title = str(body.get("title", "")).strip()[:120]
+            if not title:
+                self._send(400, {"error": "a case needs a title"}); return True
+            c = st.create_case(title, body.get("severity", 2), analyst, str(body.get("summary", ""))[:4000],
+                               [str(i) for i in body.get("event_ids", [])][:500])
+            publish("case", {"id": c["id"], "title": c["title"], "status": c["status"]})
+            self._send(201, c); return True
+        if parts[0] == "cases" and len(parts) >= 2 and parts[1].isdigit():
+            cid = int(parts[1])
+            if st.get_case(cid) is None:
+                self._send(404, {"error": "no such case"}); return True
+            sub = parts[2] if len(parts) > 2 else ""
+            try:
+                if method == "GET" and not sub:
+                    c = st.get_case(cid)
+                elif method == "POST" and not sub:
+                    c = st.update_case(cid, body)
+                elif method == "POST" and sub == "notes" and str(body.get("text", "")).strip():
+                    c = st.add_note(cid, str(body["text"])[:4000], analyst)
+                elif method == "POST" and sub == "alerts":
+                    st.add_to_case(cid, [str(i) for i in body.get("event_ids", [])][:500]); c = st.get_case(cid)
+                elif method == "GET" and sub == "report":
+                    self._send(200, case_report(st.get_case(cid)), "text/markdown; charset=utf-8"); return True
+                else:
+                    self._send(400, {"error": "unsupported"}); return True
+            except ValueError as ex:
+                self._send(400, {"error": str(ex)}); return True
+            publish("case", {"id": c["id"], "title": c["title"], "status": c["status"]})
+            self._send(200, c); return True
+        self._send(404, {"error": "not found"}); return True
+
     def do_POST(self):
-        if self.path.split("?")[0] != "/api/ingest":
+        path = self.path.split("?")[0]
+        if self.blue("POST", path, {}):
+            return
+        if path != "/api/ingest":
             return self._send(404, {"error": "not found"})
         n = int(self.headers.get("Content-Length") or 0)
         if n > 20 * 1024 * 1024:
@@ -385,6 +639,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, self.store.recent(kind, limit))
         if path == "/api/stream":
             return self.stream()
+        if self.blue("GET", path, args):
+            return
         return self.static(path)
 
     def stream(self):

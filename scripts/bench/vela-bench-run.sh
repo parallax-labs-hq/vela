@@ -23,6 +23,9 @@
 # /etc/vela/vela.env is copied before any change and restored at the end,
 # including after Ctrl+C.
 set -uo pipefail
+# The whole script sits in one { } block so bash reads all of it before it
+# runs any of it (safe when piped from curl).
+{
 
 WHAT="${1:-}"
 VELA_DIR="${VELA_DIR:-/opt/vela}"
@@ -128,3 +131,5 @@ say "Results (also saved in $RESULTS)"
 cat "$RESULTS"
 echo
 echo "Paste the rows into the ADR 0001 table, or send the file to chat. Numbers only; no captures."
+exit 0
+}

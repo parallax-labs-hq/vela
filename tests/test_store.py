@@ -1,0 +1,125 @@
+"""vela-store tests: ingest, Phase 2 triage, cases, explanations, report.
+Runs the real HTTP server on a free port with a temporary data folder.
+  python3 -m unittest discover -s tests
+"""
+import json
+import os
+import socket
+import sys
+import tempfile
+import threading
+import time
+import unittest
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TMP = tempfile.mkdtemp(prefix="vela-store-test-")
+os.environ.update(VELA_DATA_DIR=TMP, VELA_ROLE="station", VELA_MODE="TEST", VELA_STATION="sen-N1",
+                  VELA_UI_DIR=os.path.join(ROOT, "ui"))
+sys.path.insert(0, os.path.join(ROOT, "detego", "store"))
+import vela_store as vs  # noqa: E402
+
+
+def free_port():
+    s = socket.socket(); s.bind(("127.0.0.1", 0)); p = s.getsockname()[1]; s.close(); return p
+
+
+def alert(eid, sid="1100002", tech="T1046", sev=3, src="203.0.113.2", ts="2026-12-12T08:00:00Z"):
+    return {"@timestamp": ts, "event": {"kind": "alert", "dataset": "suricata.alert", "severity": sev, "id": eid},
+            "rule": {"id": sid, "name": "VELA test rule " + sid, "category": "Attempted Information Leak"},
+            "threat": {"framework": "MITRE ATT&CK", "technique": {"id": tech, "name": "Test"}},
+            "source": {"ip": src, "port": 40000}, "destination": {"ip": "203.0.113.5", "port": 22},
+            "vela": {"schema_version": "0.1.0", "mode": "TEST", "station": "sen-N1", "source": "suricata"}}
+
+
+class StoreAPI(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.store = vs.Store(os.path.join(TMP, "vela.sqlite3"))
+        vs.Handler.store = cls.store
+        cls.port = free_port()
+        cls.srv = vs.ThreadingHTTPServer(("127.0.0.1", cls.port), vs.Handler)
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+
+    def call(self, method, path, body=None, raw=False):
+        data = None if body is None else (body if isinstance(body, bytes) else json.dumps(body).encode())
+        req = urllib.request.Request("http://127.0.0.1:%d%s" % (self.port, path), data=data, method=method,
+                                     headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=5) as r:
+                txt = r.read().decode()
+                return r.status, (txt if raw else json.loads(txt))
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read().decode() or "{}")
+
+    def ingest(self, *events):
+        return self.call("POST", "/api/ingest", "\n".join(json.dumps(e) for e in events).encode())
+
+    def test_ingest_attaches_plain_language_explanation(self):
+        self.ingest(alert("ex-1", sid="1100003", tech="T1110"))
+        a = [x for x in self.call("GET", "/api/alerts?limit=50")[1] if x["event"]["id"] == "ex-1"][0]
+        self.assertEqual(a["vela"]["explain"]["source"], "rule")
+        self.assertIn("SSH", a["vela"]["explain"]["what"])
+        self.assertEqual(a["vela"]["triage"]["state"], "new")
+
+    def test_explain_falls_back_by_technique_then_category(self):
+        e = alert("x", sid="9999999", tech="T1110")
+        self.assertEqual(vs.explain(e)["source"], "technique")
+        e = alert("x", sid="9999999", tech="T9999")
+        self.assertEqual(vs.explain(e)["source"], "category")
+        e["rule"]["category"] = "Something new"
+        self.assertEqual(vs.explain(e)["source"], "fallback")
+
+    def test_triage_flow_and_validation(self):
+        self.ingest(alert("t-1"), alert("t-2"))
+        code, _ = self.call("POST", "/api/triage", {"ids": ["t-1"], "state": "bogus"})
+        self.assertEqual(code, 400)
+        code, _ = self.call("POST", "/api/triage", {"ids": ["t-1"], "state": "resolved"})
+        self.assertEqual(code, 400, "resolved needs a disposition")
+        code, res = self.call("POST", "/api/triage", {"ids": ["t-1", "t-2"], "state": "investigating", "analyst": "analyst-1", "note": "looking"})
+        self.assertEqual(code, 200)
+        self.assertEqual(res["t-1"]["state"], "investigating")
+        code, res = self.call("POST", "/api/triage", {"ids": ["t-1"], "state": "resolved", "disposition": "false_positive"})
+        self.assertEqual(res["t-1"]["note"], "looking", "empty note keeps the earlier note")
+        resolved = self.call("GET", "/api/alerts?state=resolved")[1]
+        self.assertEqual([a["event"]["id"] for a in resolved if a["event"]["id"].startswith("t-")], ["t-1"])
+        self.assertEqual(resolved[0]["vela"]["triage"]["disposition"], "false_positive")
+
+    def test_case_lifecycle_and_report(self):
+        self.ingest(alert("c-2", sid="1100005", tech="T1190", ts="2026-12-12T08:05:00Z"),
+                    alert("c-1", sid="1100002", tech="T1046", ts="2026-12-12T08:01:00Z"))
+        code, c = self.call("POST", "/api/cases", {"title": "Scan then SQL injection", "severity": 3, "event_ids": ["c-2"]})
+        self.assertEqual(code, 201)
+        cid = c["id"]
+        self.call("POST", "/api/cases/%d/alerts" % cid, {"event_ids": ["c-1", "c-1"]})
+        self.call("POST", "/api/cases/%d/notes" % cid, {"text": "Same source as the scan.", "analyst": "analyst-1"})
+        code, c = self.call("POST", "/api/cases/%d" % cid, {"status": "investigating", "summary": "Recon then web attack."})
+        self.assertEqual(c["status"], "investigating")
+        self.assertEqual([e["event"]["id"] for e in c["timeline"]], ["c-1", "c-2"], "timeline sorted by time")
+        self.assertEqual(c["techniques"], ["T1046", "T1190"])
+        self.assertEqual(len(c["notes"]), 1)
+        code, _ = self.call("POST", "/api/cases/%d" % cid, {"status": "bogus"})
+        self.assertEqual(code, 400)
+        cases = self.call("GET", "/api/cases")[1]
+        self.assertEqual([x["alert_count"] for x in cases if x["id"] == cid], [2])
+        code, md = self.call("GET", "/api/cases/%d/report" % cid, raw=True)
+        self.assertEqual(code, 200)
+        self.assertIn("# Case %d: Scan then SQL injection" % cid, md)
+        self.assertIn("attack.mitre.org/techniques/T1190", md)
+        self.assertIn("Same source as the scan.", md)
+        self.assertEqual(self.call("GET", "/api/cases/9999")[0], 404)
+
+    def test_case_needs_title(self):
+        self.assertEqual(self.call("POST", "/api/cases", {"title": " "})[0], 400)
+
+    def test_ingest_still_rejects_bad_mode(self):
+        e = alert("bad"); e["vela"]["mode"] = "PROD"
+        self.assertEqual(self.ingest(e)[1]["accepted"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

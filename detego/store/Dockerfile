@@ -1,7 +1,7 @@
 # vela-store: Python standard library only. Serves Revelo (ui/) too.
 FROM python:3.13-slim
 WORKDIR /opt/vela
-COPY detego/store/vela_store.py /opt/vela/detego/store/vela_store.py
+COPY detego/store/vela_store.py detego/store/explain.json /opt/vela/detego/store/
 COPY ui /opt/vela/ui
 ENV VELA_UI_DIR=/opt/vela/ui VELA_DATA_DIR=/var/lib/vela
 EXPOSE 8040
