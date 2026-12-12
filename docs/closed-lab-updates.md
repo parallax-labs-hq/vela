@@ -104,6 +104,9 @@ sudo bash /mnt/usb/vela-bundle/vela/scripts/vela-install.sh --role station --nam
 - The third line installs Vela from the bundle. On arx, use
   --role server --name arx --data /srv/vela instead.
 
+For installing Debian itself with no network, plus Wi-Fi firmware and
+Docker Engine, see [Offline Debian install USB](offline-debian-usb.md).
+
 **Good practice:** keep one drive only for bundles, check the bundle's
 SHA256SUMS file before installing, and rebuild the bundle when detection
 rules are more than a few weeks old.

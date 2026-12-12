@@ -130,3 +130,13 @@ options.
 | `docs/lab-kits/lab-0a.md`, `lab-0b.md`, `lab-0c.md` | Lab 0 guides (site slugs lab-0a, lab-0b, lab-0c; old #statio opens lab-0b) |
 | `docs/closed-lab-updates.md` | Guide "Getting software into a closed lab" (site slug closed-lab-updates); term **update network / update path** |
 | `vela-lab` | NetworkManager connection name for a sensor's direct-cable lab link (Statio reference) |
+
+## Proposed 2026-12-12: offline Debian install USB
+
+| Name | What it is |
+|---|---|
+| `docs/offline-debian-usb.md` | Guide "Offline Debian install USB" (site slug offline-debian-usb) |
+| `scripts/make-usb-extras.ps1` | Windows script that fills the drive's second partition |
+| `EXTRAS` | Label of the drive's second partition (folders docker, firmware; file SHA256SUMS) |
+| `/mnt/usb`, `/mnt/extras` | Mount points for the DVD part and EXTRAS on the installed computer |
+| `usb-dvd.sources` | apt settings file that points apt at the DVD on the drive |

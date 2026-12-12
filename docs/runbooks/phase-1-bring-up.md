@@ -169,7 +169,8 @@ cost. TEST mode does not need it; leave mirroring off tonight.
 Any 64-bit PC with 8 GB RAM or more and an SSD (see
 [reference-lab.md](../reference-lab.md)).
 
-1. Install **Debian 13** from the netinst USB. Hostname `arx`. In software
+1. Install **Debian 13** from the offline install USB (see
+   [Offline Debian install USB](../offline-debian-usb.md); it needs no network). Hostname `arx`. In software
    selection, tick only **SSH server** and **standard system utilities**.
 2. Plug it into the SOHO switch. Then install Vela one of two ways.
 
