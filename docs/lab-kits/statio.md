@@ -23,7 +23,7 @@ station unchanged.
 
 | Item | Specification | Notes | Official link |
 |---|---|---|---|
-| Vela station (vigil-01) | Raspberry Pi 5, 8 GB reference | 4 GB under evaluation (SPEC Q21); the vigil-01 benchmark decides | [Raspberry Pi 5](https://www.raspberrypi.com/products/raspberry-pi-5/) |
+| Vela station (vigil-01) | Raspberry Pi 5, 8 GB reference | 4 GB under evaluation (SPEC Q21); the vigil-01 benchmark decides. 2 GB is too small | [Raspberry Pi 5](https://www.raspberrypi.com/products/raspberry-pi-5/) |
 | Cooling | Raspberry Pi Active Cooler | Required; the Pi throttles at 80–85 °C | [Active Cooler](https://www.raspberrypi.com/products/active-cooler/) |
 | Power | Official 27 W USB-C supply | Under-powered Pis throttle and drop packets | [27W power supply](https://www.raspberrypi.com/products/27w-power-supply/) |
 | Storage | microSD 32 GB+, or NVMe on M.2 HAT+ (reference) | microSD is fine for Statio | [M.2 HAT+](https://www.raspberrypi.com/products/m2-hat-plus/) |
@@ -79,7 +79,9 @@ card. When asked about OS customisation, choose to edit settings:
 - Services: SSH on, password login
 
 Write the card (about 5 minutes), insert it, fit the cooler, and power on
-with the Ethernet cable **unplugged** so the Pi joins the hotspot. Allow
+with the Ethernet cable **unplugged** so the Pi joins the hotspot. (If it
+is also wired to castor, the wired route wins and the install has no
+internet.) Allow
 2–3 minutes for first boot.
 
 ### 5.2 Install Vela (one line)
