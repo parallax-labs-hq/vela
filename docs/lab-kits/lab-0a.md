@@ -1,7 +1,8 @@
-# Lab 0A: Hello, Vela! (standalone Pi)
+# Lab 0A: Hello, Vela! (Minerva build)
 
 The fastest way to see Vela working: **one Raspberry Pi runs the whole
-stack**, and you watch it from your own PC's web browser. Allow under an
+stack**, and you watch it from your own PC's web browser. Vela on one box
+is called a **Minerva build**; this lab builds one on a Pi. Allow under an
 hour, most of it waiting for the install.
 
 > **Honest note.** This is Vela squeezed into one box. The sensor, the event
@@ -13,7 +14,7 @@ hour, most of it waiting for the install.
 
 | Device | Role | Hardware | Qty | Notes |
 |---|---|---|---|---|
-| vela-01 | **Standalone Vela**: sensor, event store and dashboard in one box | [Pi 4GB kit](../pi-kit.md) | 1 | A larger kit works too |
+| vela-01 | **Minerva build**: sensor, event store and dashboard in one box | [Pi 4GB kit](../pi-kit.md) | 1 | A larger kit works too |
 | adm-01 | **Admin console**: you run everything from here | [PC](../pi-kit.md#pc) (Windows) | 1 | Needs an Ethernet port; a USB Ethernet adapter works too |
 
 **Connections** (Ethernet cables: 1, Cat 6, 1 to 2 m)
@@ -132,7 +133,7 @@ curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/
 ```
 
 (In the installer, "--role station" installs the sensor together with its
-own event store and dashboard, which is exactly the standalone stack.
+own event store and dashboard, which is exactly the Minerva build.
 Renaming that option is an open item.)
 
 It takes **20 to 30 minutes**.

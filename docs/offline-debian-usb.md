@@ -163,7 +163,8 @@ you created.
 Skip this part if the computer has only one internal drive. If it has a
 second internal SSD, use it for Vela's data (events, captures and logs), so
 the data never fills the system drive. This suits any computer that will
-run Vela, as a server or as an all-in-one box.
+run Vela, as an Arx build (a dedicated server) or as a Minerva build
+(the whole Vela stack on one box).
 
 1. List the drives:
 

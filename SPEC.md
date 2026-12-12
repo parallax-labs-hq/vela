@@ -138,6 +138,17 @@ Vela has three layers. These names, and "Vela", are **fixed**:
 | Monitoring | **Detego** | "I uncover" (root of *detect*) | Sensors, shipper and event store on each station; arx aggregates |
 | Toolkit | **Instruo** | "I equip" (root of *instrument*) | Tools an admin switches on or off (targets, RED tools, lookups, scoreboard) |
 
+**Configuration names (approved by parallax 2026-12-12):** a station is
+built one of two ways.
+
+- A **Minerva build** is the whole Vela stack (sensor, event store and
+  dashboard) on one box, a Pi or a mini PC.
+- An **Arx build** is a dedicated server that collects from sensors on
+  separate boxes.
+
+These name configurations, not devices: devices keep their role names
+(vela-01 in Lab 0A; the server in an Arx build is still named arx).
+
 **Every other name is a default a lab can rename** in the UI: views, modules
 and devices. Defaults still follow the naming
 conventions and are proposed for approval.
@@ -257,7 +268,7 @@ Full guide: [docs/brand.md](docs/brand.md).
 | 5 | PURPLE: joint exercises, detection-gap reports, rule tuning |
 | 6 | Classroom: multiple stations, teacher console, assignments, grading |
 | After 1 | Animus, the personal machine mode (section 3): host sensor, "this machine" view, host actions |
-| Later (proposed) | Lab 0 install series (0A standalone Pi, 0B reference station, 0C Animus, planned) then Labs 1 to 8, a numbered progression of reference deployments ([docs/lab-kits.md](docs/lab-kits.md)); Labs 0A to 3 set by parallax 2026-12-12 |
+| Later (proposed) | Lab 0 install series (0A Minerva build on a Pi, 0B reference station, 0C Animus, planned) then Labs 1 to 8, a numbered progression of reference deployments ([docs/lab-kits.md](docs/lab-kits.md)); Labs 0A to 3 set by parallax 2026-12-12 |
 | Later (proposed) | External networks: discover, map and monitor a network Vela did not build, with the owner's written permission ([docs/external-networks.md](docs/external-networks.md)). Allowed by hard rule 1 as amended 2026-12-12 |
 | Later | Automated response, threat intel, Proto integration |
 

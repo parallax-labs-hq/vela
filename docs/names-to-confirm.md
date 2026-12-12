@@ -6,7 +6,9 @@ until it is confirmed. Mark each row ✅ keep or ✏️ with the new name, and C
 renames it everywhere in one commit.
 
 Already approved (not on this list): Vela, Revelo, Detego, Instruo, Animus,
-Volenti, and the device defaults (2026-12-12, plain industry role codes;
+Volenti, Minerva and Arx as configuration names (2026-12-12: a Minerva
+build = the whole Vela stack on one box, a Pi or a mini PC; an Arx build =
+a dedicated server with sensors on separate boxes), and the device defaults (2026-12-12, plain industry role codes;
 Latin stays for the brand only): arx (server), rtr-01, sw-01, rsw-01
 (router + switch in one box), ap-01, sen-N1 (sensors: type code in capitals,
 N/S/H/R), adm-01 (admin console), ep-01 (endpoint). Retired: castor,
@@ -126,7 +128,7 @@ options.
 | `docs/lab-kits/` | One admin guide per lab |
 | `docs/lab-kits/statio.md` | Retired: renamed lab-0b.md (Lab 0B) |
 | `docs/pi-kit.md` | "Pi kit" definition page (term named by parallax; site slug pi-kit) |
-| `vela-01` | Default name for a standalone Pi running the whole stack (Lab 0A) |
+| `vela-01` | Default name for the Pi running a Minerva build (Lab 0A) |
 | `docs/lab-kits/lab-0a.md`, `lab-0b.md`, `lab-0c.md` | Lab 0 guides (site slugs lab-0a, lab-0b, lab-0c; old #statio opens lab-0b) |
 | `docs/closed-lab-updates.md` | Guide "Getting software into a closed lab" (site slug closed-lab-updates); term **update network / update path** |
 | `vela-lab` | NetworkManager connection name for a sensor's direct-cable lab link (Statio reference) |

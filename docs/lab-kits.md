@@ -60,7 +60,7 @@ and keeps every box to **one job**. Labs 0A to 3 are set by parallax
 
 | Lab | Setup | Devices | Guide |
 |---|---|---|---|
-| **0A. Standalone Pi** | Fastest start: one Pi runs the whole stack in TEST mode | vela-01, adm-01 | [Lab 0A](lab-kits/lab-0a.md) |
+| **0A. Minerva build** | Fastest start: one Pi runs the whole stack (a Minerva build) in TEST mode | vela-01, adm-01 | [Lab 0A](lab-kits/lab-0a.md) |
 | **0B. Reference station** | One job per box, LIVE on a closed lab network | ep-01, rsw-01, sen-N1, arx, adm-01 | [Lab 0B](lab-kits/lab-0b.md) |
 | **0C. Animus** *(planned)* | One computer watching itself, no network capture | the watched machine | [Lab 0C](lab-kits/lab-0c.md) |
 
@@ -81,9 +81,10 @@ Labs 1 and up build on Lab 0B's gear.
 
 ## 3. Labs in detail
 
-### Lab 0A. Standalone Pi
+### Lab 0A. Minerva build
 
-One Pi 5 (vela-01) runs sensor, event store and dashboard together, in
+A **Minerva build** is the whole Vela stack on one box (a Pi or a mini
+PC; name approved by parallax 2026-12-12). In Lab 0A one Pi 5 (vela-01) runs sensor, event store and dashboard together, in
 TEST mode, viewed from adm-01's browser over the update network. No network
 gear. Honest about being Vela squeezed into one box.
 
@@ -95,7 +96,8 @@ sen-N1 -+-- [rsw-01] --- arx
 adm-01 -+
 ```
 
-One endpoint, one sensor, the server and the admin console on a closed
+An **Arx build**: a dedicated server (arx) collecting from a sensor on its
+own box (name approved by parallax 2026-12-12). One endpoint, one sensor, the server and the admin console on a closed
 router-and-switch. Proves the whole pipeline. Teaches the first limit: the
 sensor sees only traffic sent to it.
 
