@@ -14,15 +14,15 @@ apart.
 | arx | **Server**: stores and analyzes events, serves the dashboard | [PC](../pi-kit.md#pc) (the Vela server) | 1 | Needs a wired port free for the lab. See [reference lab](../reference-lab.md) |
 | adm-01 | **Admin console**: you run everything from here; never watched | [PC](../pi-kit.md#pc) (Windows) | 1 | Your own PC with an Ethernet port (or a USB Ethernet adapter) |
 
-**Cabling** (4 Ethernet cables, Cat 6, 1 to 2 m)
+**Connections** (Ethernet cables: 4, Cat 6, 1 to 2 m)
 
-| Cable | From | To | Plugged in at |
-|---|---|---|---|
-| 1 | adm-01, Ethernet port | rsw-01 port 2 (ether2) | Step 7 |
-| 2 | sen-N1, Ethernet port | rsw-01 port 3 (ether3) | Step 10 |
-| 3 | ep-01, Ethernet port | rsw-01 port 4 (ether4) | Step 10 |
-| 4 | arx, lab port | rsw-01 port 5 (ether5) | Step 14 |
-| none | rsw-01 port 1 (ether1, internet port) | **stays empty** | |
+| Link | From | Type | To | Connected at |
+|---|---|---|---|---|
+| 1 | adm-01, Ethernet port | Ethernet | rsw-01 port 2 (ether2) | Step 7 |
+| 2 | sen-N1, Ethernet port | Ethernet | rsw-01 port 3 (ether3) | Step 10 |
+| 3 | ep-01, Ethernet port | Ethernet | rsw-01 port 4 (ether4) | Step 10 |
+| 4 | arx, lab port | Ethernet | rsw-01 port 5 (ether5) | Step 14 |
+| none | rsw-01 port 1 (ether1, internet port) | none | **stays empty** | |
 
 A **Pi kit** or **PC** means a complete working computer, with everything it needs to run ([what's included](../pi-kit.md)). Labs count only Ethernet cables, because the network connections are what Vela monitors.
 

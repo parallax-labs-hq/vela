@@ -16,11 +16,11 @@ hour, most of it waiting for the install.
 | vela-01 | **Standalone Vela**: sensor, event store and dashboard in one box | [Pi 4GB kit](../pi-kit.md) | 1 | A larger kit works too |
 | adm-01 | **Admin console**: you run everything from here | [PC](../pi-kit.md#pc) (Windows) | 1 | Needs an Ethernet port; a USB Ethernet adapter works too |
 
-**Cabling** (1 Ethernet cable, Cat 6, 1 to 2 m)
+**Connections** (Ethernet cables: 1, Cat 6, 1 to 2 m)
 
-| Cable | From | To | Plugged in at |
-|---|---|---|---|
-| 1 | adm-01, Ethernet port | vela-01, Ethernet port | Step 6 |
+| Link | From | Type | To | Connected at |
+|---|---|---|---|---|
+| 1 | adm-01, Ethernet port | Ethernet | vela-01, Ethernet port | Step 6 |
 
 A **Pi kit** or **PC** means a complete working computer, with everything it needs to run ([what's included](../pi-kit.md)). Labs count only Ethernet cables, because the network connections are what Vela monitors.
 

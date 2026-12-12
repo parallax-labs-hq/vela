@@ -28,8 +28,11 @@ and keeps every box to **one job**. Labs 0A to 3 are set by parallax
   organization controls (hard rule 1); RED tooling stays in the sandbox
   (hard rule 2).
 - **Parts lists are tables.** Each lab guide opens with a **Devices** table
-  (Device, Role, Hardware, Qty, Notes) and a **Cabling** table (Cable,
-  From, To, Plugged in at). Computers are listed as whole units: a
+  (Device, Role, Hardware, Qty, Notes) and a **Connections** table (Link,
+  From, Type, To, Connected at). Every device's link is listed with its
+  type: **Ethernet** (from port to port) or **Wi-Fi** (which SSID on which
+  access point). The Ethernet cable count comes from this table, not from
+  the device count, since some devices connect over Wi-Fi. Computers are listed as whole units: a
   **Pi 2GB/4GB/8GB kit** or a **PC**, each a complete working computer
   ([Pi kits and PCs](pi-kit.md)). Labs count **only Ethernet cables**, never
   power, video or other cables, because network connections are what Vela
