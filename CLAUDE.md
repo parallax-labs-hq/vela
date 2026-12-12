@@ -25,8 +25,14 @@ Instructions for Claude (and any other contributor, human or AI) working in
 
 ## 2. Hard rules (non-negotiable)
 
-1. **LIVE mode monitors only the lab network Parallax Labs controls**, never
-   the district or school network.
+1. **LIVE mode monitors only networks Vela is authorized to watch:** the lab
+   network Parallax Labs controls, or an **external network whose owner has
+   given written permission** that names the scope, dates and a contact, with
+   that scope loaded in Vela's scope file. On an external network Vela is
+   **read-only** (it never changes the owner's gear) and RED tooling never
+   runs there (rule 2). **Never the district or school network** without
+   written permission from district IT. *(Amended by parallax 2026-12-12; see
+   [docs/external-networks.md](docs/external-networks.md).)*
 2. **RED tooling can never reach anything outside the sandbox.** The sandbox
    network has no route to the lab AP, the uplink or the school network,
    enforced by architecture, not a UI setting.

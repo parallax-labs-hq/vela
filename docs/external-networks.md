@@ -5,7 +5,7 @@
 > parts, numerous APs, switches, etc., beyond what we are designing").
 > Nothing here changes Phase 1. Every new name below is a **proposal** listed
 > in [names-to-confirm.md](names-to-confirm.md). Open questions are SPEC
-> section 10, Q17 to Q21.
+> section 10, Q18 to Q21 (Q17, the hard rule change, is answered).
 
 ## 1. The idea
 
@@ -24,21 +24,22 @@ about it, so the work goes in this order:
 4. **Collect logs and flows** from the owner's own gear
 5. **Monitor** with the same Revelo views, alerts and cases as LIVE
 
-## 2. Hard rule 1 must change first
+## 2. Hard rule 1 (amended 2026-12-12)
 
-SPEC hard rule 1 says LIVE monitors **only the lab network Parallax Labs
-controls**. Monitoring an external network breaks that rule as written, so
-**this phase cannot start until parallax amends hard rule 1.** Claude does not
-change hard rules. Options for parallax are in SPEC Q17. One possible wording,
-for discussion only:
+parallax amended SPEC hard rule 1 on 2026-12-12 to allow this phase:
 
-> LIVE monitors only (a) the lab network Parallax Labs controls, or (b) a
-> network whose owner has given **written authorization** that names the
-> scope, dates and contact. Never the district or school network without
-> written approval from district IT.
+> LIVE mode monitors only networks Vela is authorized to watch: the lab
+> network Parallax Labs controls, or an external network whose owner has
+> given written permission that names the scope, dates and a contact, with
+> that scope loaded in Vela's scope file. On an external network Vela is
+> read-only (it never changes the owner's gear) and RED tooling never runs
+> there. Never the district or school network without written permission
+> from district IT.
 
 Hard rules 2 to 5 stay as they are. In particular **RED never runs on an
 external network** (rule 2), and nothing from it ever enters a repo (rule 3).
+Until the scope file and its checks are built, the Phase 1 sensor still
+refuses anything but the lab network, which is the safe default.
 
 ## 3. Step by step
 

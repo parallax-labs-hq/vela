@@ -10,9 +10,13 @@ classroom:
 
 1. **Admin sign-off, in writing.** A school administrator approves LIVE
    monitoring of the specific lab network.
-2. **Scope is the lab network only.** The lab network is the one the teacher
-   physically controls (the Vela station's own access point). Never the
-   district or school network.
+2. **Scope is the lab network, or a network whose owner said yes in
+   writing.** The lab network is the one the teacher physically controls
+   (the Vela station's own access point). An external network needs its
+   owner's written permission naming the scope, dates and a contact (see
+   [external-networks.md](external-networks.md)); Vela stays read-only there
+   and RED never runs on it. Never the district or school network without
+   written permission from district IT.
 3. **Users know they are being monitored.** Anyone joining the lab network is
    told that traffic on it is monitored for teaching.
 

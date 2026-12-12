@@ -37,7 +37,8 @@ The option chosen, in one or two sentences.
 
 ## Hard-rule check
 
-- [ ] LIVE monitors only the lab network parallax controls.
+- [ ] LIVE monitors only the lab network parallax controls, or an external
+      network with the owner's written permission and a scope file (read-only, no RED).
 - [ ] RED tooling cannot reach outside the sandbox (enforced by architecture).
 - [ ] No LIVE data ends up in the repo.
 - [ ] Fits within Pi 5 resource limits (or says why not).

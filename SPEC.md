@@ -26,8 +26,14 @@ the unexpected.
 These are non-negotiable. Any design, code or document that conflicts with them
 is wrong, regardless of convenience.
 
-1. **LIVE mode monitors only the lab network Parallax Labs controls**, never
-   the district or school network.
+1. **LIVE mode monitors only networks Vela is authorized to watch:** the lab
+   network Parallax Labs controls, or an **external network whose owner has
+   given written permission** that names the scope, dates and a contact, with
+   that scope loaded in Vela's scope file. On an external network Vela is
+   **read-only** (it never changes the owner's gear) and RED tooling never
+   runs there (rule 2). **Never the district or school network** without
+   written permission from district IT. *(Amended by parallax 2026-12-12; see
+   [docs/external-networks.md](docs/external-networks.md).)*
 2. **RED tooling can never reach anything outside the sandbox.** The sandbox
    network has no route to the lab AP, the uplink or the school network. This
    is enforced by architecture (network isolation, firewall default-deny), not
@@ -70,7 +76,7 @@ out at a network. Like TEST and LIVE, the mode name is fixed.
 | Revelo | A "this machine" view: health, recent changes, alerts for that one computer |
 | Instruo | Host actions an admin or owner switches on (scan now, list startup items, export a report) |
 | RED team | **Never** |
-| Network capture | **None.** It watches the machine itself, not the network the machine sits on (that network may be a school or home network, so hard rule 1 still applies) |
+| Network capture | **None.** It watches the machine itself, not the network the machine sits on (that network may be a school or home network, which Animus never captures) |
 | Look | Its own banner, distinct from TEST and LIVE (to design) |
 | Config | `VELA_MODE=ANIMUS` (proposed) |
 
@@ -218,7 +224,7 @@ Full guide: [docs/brand.md](docs/brand.md).
 | 6 | Classroom: multiple stations, teacher console, assignments, grading |
 | After 1 | Animus, the personal machine mode (section 3): host sensor, "this machine" view, host actions |
 | Later (proposed) | Lab kits: pre-made network layouts for other teachers ([docs/lab-kits.md](docs/lab-kits.md)) |
-| Later (proposed) | External networks: discover, map and monitor a network Vela did not build, with the owner's written authorization ([docs/external-networks.md](docs/external-networks.md)). Blocked on hard rule 1 (Q17) |
+| Later (proposed) | External networks: discover, map and monitor a network Vela did not build, with the owner's written permission ([docs/external-networks.md](docs/external-networks.md)). Allowed by hard rule 1 as amended 2026-12-12 |
 | Later | Automated response, threat intel, Proto integration |
 
 ### Phase 0B in detail: hardware and topology
@@ -285,8 +291,8 @@ Two later directions, both proposals:
   Order: authorize and scope, discover and map (SNMP/LLDP/CDP neighbor
   tables, AP controllers, scoped Nmap), see traffic (mirror port or tap
   feeding a sensor), collect logs and flows (syslog, SNMP, NetFlow/IPFIX),
-  then monitor. Read-only on the owner's gear, RED never. **Needs hard rule 1
-  amended by parallax first** (Q17).
+  then monitor. Read-only on the owner's gear, RED never. Hard rule 1 was
+  amended to allow this on 2026-12-12 (Q17).
 - **What Phase 1 keeps in mind:** devices as inventory data rather than a
   fixed layout, and a network map that draws any number of devices. No
   Phase 1 scope change.
@@ -311,7 +317,7 @@ Two later directions, both proposals:
 | 14 | ~~Class server name~~ **Answered:** `arx` (section 5) | 0B |
 | 15 | Light station event store that forwards to the server (part of Q6). **Proposed:** vela-store forwards to arx (ADR 0002) | 1 |
 | 16 | Animus (personal machine mode): host sensor choice (osquery, Wazuh agent, Sysmon) with RAM/CPU cost; consent form wording for student machines | After 1 |
-| 17 | External networks: amend hard rule 1 to allow a network whose owner gives written authorization? Wording, and whether the district network is ever allowed (with district IT approval) or stays never. **parallax only** ([external-networks.md](docs/external-networks.md) section 2) | Later |
+| 17 | ~~Amend hard rule 1 for external networks?~~ **Answered 2026-12-12:** yes. Allowed with the owner's written permission and a scope file, read-only, no RED; district network only with district IT's written permission (section 2) | Later |
 | 18 | External networks: run under LIVE (plus an authorization record and scope file), or a fourth fixed mode with its own banner and rules? If a new mode, proposed name **Foris** (Latin "outside, out of doors", the opposite of Animus) | Later |
 | 19 | Inventory and site model: devices as data (any number of APs/switches), and a proposed event field `vela.site` for which network an event came from | 2 or later |
 | 20 | Lab kits: confirm or rename the proposed kit names (Statio, Turma, Castra, Domus, Insula, Via, Campus, Incognita), which kits come first, and where kit files live (proposed `kits/<name>/`) | Later |
