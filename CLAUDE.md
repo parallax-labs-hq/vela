@@ -98,6 +98,10 @@ rename in the UI. Defaults are still proposed and approved before use.
   IPv4 `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24` (RFC 5737),
   IPv6 `2001:db8::/32` (RFC 3849), and domains under `.example` (RFC 2606),
   e.g. `snapgram.example`, `worstbuy.example`.
+  **Exception (parallax, 2026-12-12):** a lab guide's own addressing plan
+  for a closed lab may use the private range `192.168.88.0/24` (RFC 1918,
+  MikroTik's default), so guides teach real practice. Addresses seen on any
+  real network still never go in a repo.
 - Example MAC addresses use the documentation range `00:00:5E:00:53:xx`
   (RFC 7042).
 - Before every commit, check `git status` and `git diff --staged` for anything

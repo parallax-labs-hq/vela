@@ -123,13 +123,12 @@ error, then the prompt again.
 Still on vela-01, run this one line:
 
 ```
-sudo nmcli con add type ethernet ifname eth0 con-name vela-lab ipv4.method manual ipv4.addresses 192.0.2.10/24 connection.autoconnect-priority 10
+sudo nmcli con add type ethernet ifname eth0 con-name vela-lab ipv4.method manual ipv4.addresses 192.168.88.10/24 connection.autoconnect-priority 10
 ```
 
-It gives vela-01's Ethernet port the fixed lab address 192.0.2.10 and
-makes that the setting the port always uses. (This
-range is reserved for documentation and examples. It is safe here because
-the lab cable connects only two devices and leads nowhere else.)
+It gives vela-01's Ethernet port the fixed lab address 192.168.88.10 and
+makes that the setting the port always uses. 192.168.88.0/24 is a private
+range (RFC 1918), the same lab range MikroTik routers use by default.
 
 **You should see:** a line saying the connection "vela-lab" was added.
 
@@ -139,12 +138,12 @@ the lab cable connects only two devices and leads nowhere else.)
 2. On adm-01, open **Settings → Network & internet → Ethernet**.
 3. Next to **IP assignment**, click **Edit**, choose **Manual**, turn on
    **IPv4**, and fill in:
-   - IP address: **192.0.2.1**
+   - IP address: **192.168.88.1**
    - Subnet mask: **255.255.255.0**
    - Gateway and DNS: **leave empty**
 4. Click **Save**.
 
-**You should see:** the Ethernet page shows the IPv4 address 192.0.2.1.
+**You should see:** the Ethernet page shows the IPv4 address 192.168.88.1.
 
 ### Step 7. Log in over the lab cable and close the update path
 
@@ -154,7 +153,7 @@ the lab cable connects only two devices and leads nowhere else.)
 3. Log in again, this time over the lab cable:
 
 ```
-ssh parallax@192.0.2.10
+ssh parallax@192.168.88.10
 ```
 
    Type **yes** if it asks about a fingerprint, then your password.
@@ -193,7 +192,7 @@ curl -s localhost:8040/api/health; echo
 On adm-01, open a web browser and go to:
 
 ```
-http://192.0.2.10:8040
+http://192.168.88.10:8040
 ```
 
 **You should see:** the Vela dashboard with the **TEST** banner and a
@@ -234,10 +233,10 @@ sudo shutdown -h now
 | Problem | Fix |
 |---|---|
 | Step 3: ssh can't find vela-01.local | Wait 2 more minutes. Still failing: on your update network's list of connected devices, find the Pi's address and use ssh parallax@ followed by that address |
-| Step 7: ssh to 192.0.2.10 times out | Check the cable is in both devices and that adm-01's Ethernet shows 192.0.2.1. On vela-01 (keyboard and screen), run nmcli con up vela-lab |
+| Step 7: ssh to 192.168.88.10 times out | Check the cable is in both devices and that adm-01's Ethernet shows 192.168.88.1. On vela-01 (keyboard and screen), run nmcli con up vela-lab |
 | The install stops with an error | Run the same install line again; it is safe to repeat |
 | Step 5 prints nothing | Vela is still starting. Wait 2 minutes, then run sudo systemctl status vela and check it says "active" |
-| The browser can't open the dashboard | Check step 7 works first (ssh over the cable). The address is http://192.0.2.10:8040 |
+| The browser can't open the dashboard | Check step 7 works first (ssh over the cable). The address is http://192.168.88.10:8040 |
 | The story bar never moves | Run sudo systemctl restart vela and reload the page after 2 minutes |
 
 ### Why TEST mode only
