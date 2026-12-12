@@ -5,7 +5,7 @@ The smallest complete Vela station. Every box has **one job**:
 | Device | Job | Hardware |
 |---|---|---|
 | ep-01 | **Endpoint**: the machine being watched | A spare Raspberry Pi 5 (2 GB is fine) |
-| rsw-01 | **Router and switch** in one box: the closed lab network | MikroTik hAP ax³ |
+| rsw-01 | **Router and switch** in one box: the closed lab network | MikroTik RB5009UPr+S+IN |
 | sen-N1 | **Sensor**: sees the traffic and sends it to arx | Raspberry Pi 5, 4 GB |
 | arx | **Server**: stores and analyzes events, serves the dashboard | The Vela server PC |
 | adm-01 | **Admin console**: you run everything from here; never watched | Your Windows PC |
@@ -25,9 +25,9 @@ the devices are the tools on it.
 > **Why this lab is wired.** A "home router" does three **jobs** in one box:
 > **routing**, **switching** and **wireless** (the access point). Most
 > routers switch to some degree and many switches route (Layer 3 switches),
-> so think of these as roles, not boxes. rsw-01 keeps routing and
-> switching. Step 8 strips the "home router" of one leg by turning its Wi-Fi
-> off on purpose. Wireless (ap-01) arrives in Lab 3.
+> so think of these as roles, not boxes. rsw-01 is a "home router"
+> stripped of one leg: the RB5009 routes and switches and has **no Wi-Fi at
+> all**. Wireless (ap-01) arrives in Lab 3 as its own box.
 
 **You need:** the five devices above · Active Cooler, 27 W power supply and
 a microSD card for each Pi · 4 Ethernet cables · your phone hotspot (Part A
@@ -118,11 +118,11 @@ error, then the prompt again.
 On adm-01, download **WinBox** for Windows from
 https://mikrotik.com/download and open it.
 
-## Step 7. Connect adm-01 to the hAP ax³
+## Step 7. Connect adm-01 to the RB5009
 
-1. Plug the hAP ax³ into power.
-2. Plug an Ethernet cable from adm-01 into **port 2**. Leave **port 1**
-   (the internet port) **empty**.
+1. Plug the RB5009 into power.
+2. Plug an Ethernet cable from adm-01 into **port 2** (ether2). Leave
+   **port 1** (ether1, the internet port) **empty**.
 
 adm-01 stays on the hotspot Wi-Fi too; that's fine.
 
@@ -136,7 +136,7 @@ adm-01 stays on the hotspot Wi-Fi too; that's fine.
    Enter:
 
 ```
-/system identity set name=rsw-01; /interface wifi disable [find]; /ip dhcp-server network set [find] gateway=""
+/system identity set name=rsw-01; /ip dhcp-server network set [find] gateway=""
 ```
 
 **You should see:** the terminal prompt change to
@@ -145,8 +145,9 @@ adm-01 stays on the hotspot Wi-Fi too; that's fine.
 [admin@rsw-01] >
 ```
 
-That named the box rsw-01, turned its Wi-Fi off, and stopped it giving
-anyone a route to the internet.
+That named the box rsw-01 and stopped it giving anyone a route to the
+internet. (Its ports can supply PoE power; devices that don't ask for PoE,
+like these Pis and PCs, get none, so that's safe.)
 
 ## Step 9. Check the sensor is running
 
@@ -369,7 +370,8 @@ ping -c 4 rsw-01
 
 **You should see:** nothing new. rsw-01's switch sends ep-01's traffic only
 to rsw-01, never to sen-N1's port, so the sensor never sees it. Lab 2 fixes
-that: it adds a second endpoint and a way to copy traffic to the sensor.
+that: it adds a second endpoint and turns on rsw-01's **mirror port**, which
+copies traffic to the sensor.
 
 ## Done
 
@@ -447,7 +449,8 @@ adds wireless (ap-01). Full list: [lab-kits.md](../lab-kits.md).
 - Raspberry Pi 5: https://www.raspberrypi.com/products/raspberry-pi-5/
 - Active Cooler: https://www.raspberrypi.com/products/active-cooler/
 - 27W USB-C power supply: https://www.raspberrypi.com/products/27w-power-supply/
-- MikroTik hAP ax³: https://mikrotik.com/product/hap_ax3
+- MikroTik RB5009UPr+S+IN: https://mikrotik.com/product/rb5009upr_s_in
+- RB5009UPr+S+IN user manual: https://help.mikrotik.com/docs/spaces/UM/pages/141197359/RB5009UPr+S+IN
 - WinBox and RouterOS downloads: https://mikrotik.com/download
 - Debian (for arx): https://www.debian.org/distrib/netinst
 - Suricata documentation: https://docs.suricata.io/

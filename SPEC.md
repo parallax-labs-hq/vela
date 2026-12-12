@@ -362,5 +362,5 @@ Two later directions, both proposals:
 | 22 | ~~Latin name for the pen-test mark~~ **Answered 2026-12-12:** **Volenti** (Latin "of the willing", from *volenti non fit iniuria*, "no injury is done to one who consents"; said voh-LEN-tee) | Later |
 | 23 | Volenti details: who may run RED on a marked network (teacher only, or students under supervision), the authorization template, and how the per-target allowlist is loaded | Later |
 | 24 | "Station" now means the whole site setup, so the code's per-device uses (installer `--role station`, `VELA_STATION`, `vela.station`, `deploy/station/`) need new names, e.g. `sensor`. **parallax decides** names | 1 |
-| 25 | Lab 2: how the sensor sees traffic between endpoints. **Proposed:** add a mirror-capable switch (sw-01); alternative: router packet stream (TZSP) from the hAP ax³ ([lab-kits.md](docs/lab-kits.md)) | Later |
+| 25 | Lab 2: rsw-01 is an RB5009 (hardware port mirroring, Marvell 88E6393X). Open: does sen-N1 take the mirror on a second port (USB Ethernet) so its main port keeps sending to arx? ([lab-kits.md](docs/lab-kits.md)) | Later |
 | 26 | Sensor-only build: a sensor that forwards to arx without its own local dashboard (one job per box) | 2 |

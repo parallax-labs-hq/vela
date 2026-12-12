@@ -2,8 +2,8 @@
 
 Reference deployments an organization builds in order. Each lab adds **one
 new idea** to the one before, reuses everything already bought, and keeps
-every box to **one job**. Labs 1 to 3 are set by parallax (2026-12-12);
-Labs 4 and up are proposals.
+every box to **one job**. Labs 1 to 4 are set by parallax (2026-12-12);
+Labs 5 and up are proposals.
 
 > **Status.** Lab names (the earlier Latin kit names) are pending (SPEC
 > Q20); labs are referred to by number. Gear and prices come from
@@ -32,10 +32,10 @@ Labs 4 and up are proposals.
 
 | Lab | New idea | Adds | Network gear |
 |---|---|---|---|
-| **1. First sensor** | A SOC pipeline end to end | ep-01, sen-N1, arx, adm-01 | rsw-01 (hAP ax³, Wi-Fi off) |
-| **2. Between endpoints** | Seeing traffic that doesn't touch the sensor | ep-02 + a way to copy traffic to the sensor | + sw-01 with a mirror port (proposed) |
-| **3. Wireless** | Wireless clients and what a wired sensor can't see | ap-01 + a wireless endpoint | + ap-01 |
-| 4. Segmentation *(proposed)* | Zones and firewall rules between them | VLANs: endpoints, servers, admin, guest/IoT | rtr-01 + sw-01 configured |
+| **1. First sensor** | A SOC pipeline end to end | ep-01, sen-N1, arx, adm-01 | rsw-01 (RB5009UPr+S+IN, no Wi-Fi) |
+| **2. Between endpoints** | Seeing traffic that doesn't touch the sensor | ep-02 + rsw-01's mirror port | same rsw-01 |
+| **3. Wireless** | Wireless clients and what a wired sensor can't see | ap-01 + a wireless endpoint | + ap-01 (cAP ax) |
+| **4. Decouple + segment** | Router and switch as separate boxes; zones and firewall rules | rtr-01 (hEX S) + sw-01 (CRS326); VLANs for endpoints, servers, admin, guest/IoT | rtr-01 + sw-01 |
 | 5. Discovery *(proposed)* | Mapping a network you didn't build | sen-S1 (scanner/discovery); an unlabeled "mystery" layout | any |
 | 6. Deception *(proposed)* | Catching an intruder with bait | sen-H1 (honeypot) | any |
 | 7. RED vs BLUE *(proposed)* | Attack in the sandbox, detect, then tune (PURPLE) | sen-RT1 (RED tooling, sandbox only) | any |
@@ -62,28 +62,44 @@ the guide on its own.
 
 ### Lab 2. Between endpoints
 
-Adds ep-02. The question: can sen-N1 see ep-01 talking to ep-02? Not on
-rsw-01 alone: the switch sends that traffic only between their two ports,
-and the hAP ax³ has **no hardware port mirroring**. It also runs out of
-ports (4 LAN ports: adm-01, sen-N1, ep-01, arx). Two ways to give the
-sensor a copy (SPEC Q25, parallax to choose):
+Adds ep-02 (port 6). The question: can sen-N1 see ep-01 talking to ep-02?
+Not by default: the switch sends that traffic only between their two
+ports. Lab 2 turns on rsw-01's **hardware port mirroring**: the RB5009's
+switch chip (Marvell 88E6393X) supports it, per MikroTik's
+[switch chip features table](https://manual.mikrotik.com/docs/bridging-and-switching/switch-chip-features).
+The switch copies an endpoint's port to the sensor's port, the
+industry-standard SPAN method. The RouterOS setting has this shape:
 
-| Option | How | Cost | Trade-off |
-|---|---|---|---|
-| **A. Mirror-capable switch (recommended)** | Add sw-01 (for example the CSS610-8G-2S+IN, ~$119) with a mirror port to sen-N1. rsw-01 keeps routing | One switch | Industry-standard method (SPAN); adds ports |
-| B. Router packet stream | rsw-01's packet sniffer streams copies (TZSP) to sen-N1 | Free | Uses the router's CPU; Suricata needs a small TZSP-to-interface helper on the sensor (to evaluate) |
+```
+/interface/ethernet/switch set switch1 mirror-source=ether4 mirror-target=ether6
+```
+
+Open for the Lab 2 guide (SPEC Q25): whether sen-N1 takes the mirror on a
+second port (a USB Ethernet adapter) so its normal port stays free for
+sending events to arx, which is the usual sensor layout.
 
 ### Lab 3. Wireless
 
-Adds ap-01 and a wireless endpoint (a phone or laptop owned by the lab).
-Teaches that wireless traffic reaches the wired sensor only where the access
-point hands it to the switch, and what the access point's own logs add.
+Adds ap-01, a dedicated access point (MikroTik
+[cAP ax](https://mikrotik.com/product/cap_ax); the hAP ax³ also works but
+is itself a router-with-Wi-Fi), and a lab-owned wireless endpoint.
+Teaches that wireless traffic reaches the wired sensor only where the
+access point hands it to the switch, and what the access point's own logs
+add.
 
-### Labs 4 to 9 (proposed)
+### Lab 4. Decouple and segment
 
-- **4. Segmentation:** split rsw-01's jobs into rtr-01 + sw-01 and add VLANs
-  for endpoints, servers, admin and guest/IoT, with firewall rules between
-  them. Analysts spot traffic that crosses zones and catch rule mistakes.
+Splits rsw-01's two jobs into two boxes: **rtr-01**, a MikroTik
+[hEX S](https://mikrotik.com/product/hex_s), routes; **sw-01**, a MikroTik
+[CRS326-24G-2S+IN](https://mikrotik.com/product/crs326_24g_2s_in)
+(RouterOS, VLANs, hardware port mirroring, 24 ports to grow into Lab 9),
+switches and mirrors. Then VLANs for endpoints, servers, admin and
+guest/IoT, with firewall rules between them on rtr-01. Analysts spot
+traffic that crosses zones and catch rule mistakes. The RB5009 can stay as
+a second site's router in Lab 8.
+
+### Labs 5 to 9 (proposed)
+
 - **5. Discovery:** sen-S1 maps the lab (switch neighbor tables, a scoped
   scan). Run it on an unlabeled layout the admin builds: analysts start
   with an empty map. Rehearsal for [external networks](external-networks.md).
@@ -112,6 +128,6 @@ ADR 0001 sets sensors at **Pi 5 8 GB**. The sen-N1 benchmark on a 4 GB Pi
 ## 5. Open items
 
 - Lab names (SPEC Q20).
-- How Lab 2 copies traffic to the sensor (SPEC Q25).
+- Lab 2: whether the sensor takes the mirror on a second port (SPEC Q25).
 - A sensor-only build with no local dashboard (SPEC Q26).
 - RouterOS scripts for each lab (SPEC Q13).
