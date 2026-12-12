@@ -8,11 +8,11 @@ hotspot to get going, and a USB Wi-Fi adapter plugged in later just works.
 
 **What you need**
 
-- A Windows PC with internet (adm-01, or any PC you use for downloads).
+- A Windows PC with internet (the PC you use for downloads and administration).
 - One USB drive of **16 GB or more**. We use a new Samsung USB flash
   drive; any USB drive works. **Everything on it is erased.**
-- The computer you are installing (for example arx): any 64-bit (amd64)
-  PC that can boot from USB.
+- The computer you are installing: any 64-bit (amd64) PC that can boot
+  from USB.
 - About 5 GB of downloads. On a phone hotspot, check your data plan first.
 
 **How the drive is laid out when you are done**
@@ -162,7 +162,8 @@ you created.
 
 Skip this part if the computer has only one internal drive. If it has a
 second internal SSD, use it for Vela's data (events, captures and logs), so
-the data never fills the system drive. This is how arx is set up.
+the data never fills the system drive. This suits any computer that will
+run Vela, as a server or as an all-in-one box.
 
 1. List the drives:
 
