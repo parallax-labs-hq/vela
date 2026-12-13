@@ -142,3 +142,9 @@ options.
 | `EXTRAS` | Label of the drive's second partition (folders docker, firmware; file SHA256SUMS) |
 | `/mnt/usb`, `/mnt/extras` | Mount points for the DVD part and EXTRAS on the installed computer |
 | `usb-dvd.sources` | apt settings file that points apt at the DVD on the drive |
+
+## Proposed 2026-12-13: roadmap
+
+| Name | What it is |
+|---|---|
+| `docs/roadmap.md` | Status and estimated completion windows for phases and labs (draft; dates not on the website until parallax says so) |
