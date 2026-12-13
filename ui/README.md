@@ -27,12 +27,17 @@ Connected mode: see [docs/runbooks/phase-1-bring-up.md](../docs/runbooks/phase-1
 | Analyst | Alert queue, ATT&CK techniques, top talkers |
 | Admin | Instruo toolkit switches, station health |
 
-- Modules dock like a design tool: drag a header to move, drag gaps to resize,
-  ⤢ to expand, ✕ to remove, "+ Add module" to add, "+ New view" for your own.
-- The page never scrolls; modules scroll inside.
+- Panels dock like a design tool: drag a header to move, drag gaps to resize,
+  ⤢ to expand, ✕ to remove, "+ Add panel" to add, "+ New view" for your own.
+- The page never scrolls; panels scroll inside.
+- Learning layer (design draft): Vela looks like an industry SOC until you
+  click the Proto icon. On a panel's title bar it opens a learning popup
+  (alert triage walkthrough or practice questions); on a full-screen panel it
+  opens a learning pane on the left. In the top bar it turns on tooltips tied
+  to AP, Network+ and CCNA standards. See docs/decisions/0003-teaching-panel.md.
 - Second monitor: open another window and pick a view. Windows share one feed
   and mirror layout changes.
-- "✎ Rename things": every view, module and device name is a default a lab can
+- "✎ Rename things": every view, panel and device name is a default a lab can
   rename. Only Vela, the three layer names and the mode names are fixed.
 
 ## Files
@@ -40,19 +45,19 @@ Connected mode: see [docs/runbooks/phase-1-bring-up.md](../docs/runbooks/phase-1
 | File | Role |
 |---|---|
 | `index.html`, `styles.css` | Page and styles (brand palette from docs/brand.md) |
-| `app.js` | Views, panels, module library, rename dialog |
+| `app.js` | Views, panels, panel library, rename dialog |
 | `dock.js` | Docking layout (split tree, drag, resize, expand) |
 | `names.js` | Renamable default names |
 | `tour.js` | Tour slides |
 | `feeds/simulated-feed.js` | Fake events in the Vela event shape (ECS + `vela.*`) |
-| `modules/*.js` | One file per module |
+| `modules/*.js` | One file per panel (the folder name stays for now) |
 | `modules/world-dots.js` | World land dot grid from Natural Earth (public domain) |
 
-| `learn.js` | Teaching panel (design draft): Proto button in the top bar opens it |
+| `learn.js` | Learning layer (design draft): the Proto icon on each panel and in the top bar |
 | `learn/standards.js` | Standards catalog: AP Networking, AP Cybersecurity, Network+ N10-009, CCNA 200-301 v1.1 |
-| `learn/content.js` | Teaching content per module (every-module fields + one section of its own) |
+| `learn/content.js` | Teaching content per panel (every-panel fields + one section of its own) |
 | `assets/proto-icon.png` | Proto, the grades 9–12 robot from AI Education (MIT, same owner), cut out at 128 px |
-| `feeds/live-feed.js` | Real events from vela-store, same shapes, so modules don't change |
+| `feeds/live-feed.js` | Real events from vela-store, same shapes, so panels don't change |
 
 **Pi cost:** a few MB of static files served by vela-store; the work happens
 in the viewer's browser.

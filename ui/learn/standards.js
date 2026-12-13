@@ -1,9 +1,9 @@
 /*
- * Learning standards catalog for the teaching panel. Data only.
+ * Learning standards catalog for the learning layer. Data only.
  *
  * Each framework is versioned. When a framework publishes a new version
  * (Cisco has published CCNA v2.0 exam topics), add a new framework entry and
- * remap modules; old entries stay so past lessons keep their links.
+ * remap panels; old entries stay so past lessons keep their links.
  *
  * Codes and titles are short forms of the official documents linked in `src`.
  * AP codes are topic level (unit.topic) or learning objective level

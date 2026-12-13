@@ -1,16 +1,16 @@
 /*
- * Teaching content for each module. Data only; the panel (learn.js) draws it.
+ * Teaching content for each panel (the dashboard box that shows one tool). Data only; the learning layer (learn.js) draws it.
  *
- * EVERY module fills the same fields, shown in the same order:
+ * EVERY panel fills the same fields, shown in the same order:
  *   targets    learning standards (ids from learn/standards.js)
- *   what       what the module shows, in plain words
+ *   what       what the panel shows, in plain words
  *   terms      key terms: [term, short definition]
- *   questions  questions an analyst asks while reading the module
+ *   questions  questions an analyst asks while reading the panel
  *   notes      instructor notes (shown only to the Teacher role)
- * EACH module also has one section of its own:
+ * EACH panel also has one section of its own:
  *   deep       { title, rows: [[label, text]] } or { title, steps: [text] }
  *
- * The data source line (TEST or LIVE, which sensor) is added by the panel
+ * The data source line (TEST or LIVE, which sensor) is added by learn.js
  * from the feed, so it is never written here.
  */
 (function () {
@@ -30,7 +30,7 @@
         "Read the rule name and severity.", "Find the source and destination on the network map.",
         "Check the event stream for what happened just before and after.", "Look up the ATT&CK technique if one is tagged.",
         "Decide: escalate to a case, close as a false positive, or watch."] },
-      notes: "Common misconception: HIGH severity means the attack worked. Severity describes the rule, not the outcome. Pair with the attack techniques module for the 'what were they trying to do' discussion."
+      notes: "Common misconception: HIGH severity means the attack worked. Severity describes the rule, not the outcome. Pair with the attack techniques panel for the 'what were they trying to do' discussion."
     },
 
     "network-map": {
@@ -57,7 +57,7 @@
       deep: { title: "Why the map can mislead", rows: [["Proxies and VPNs", "Traffic shows the proxy's location, not the attacker's."],
         ["Cloud hosting", "Many attacks run from rented cloud servers in ordinary data centers."], ["Lookup tables", "Address-to-location tables are often out of date or only country-level."],
         ["This demo", "Uses documentation address ranges (RFC 5737) and made-up locations."]] },
-      notes: "Good opener for attribution: the map is the most dramatic module and the least reliable. Pair with the alert queue to show that the analyst works from evidence, not the map."
+      notes: "Good opener for attribution: the map is the most dramatic panel and the least reliable. Pair with the alert queue to show that the analyst works from evidence, not the map."
     },
 
     "event-rate": {

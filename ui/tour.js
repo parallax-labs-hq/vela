@@ -30,7 +30,7 @@
     { eyebrow: "How it's built", html:
       "<h2>Three layers</h2>" +
       '<div class="cards three">' +
-      '<div class="card"><div class="num">01</div><h3>Revelo</h3><p class="latin">Latin for "I unveil", the root of "reveal".</p><p>The dashboard you are looking at. Views hold modules you can dock, resize, add and remove. One view per monitor.</p></div>' +
+      '<div class="card"><div class="num">01</div><h3>Revelo</h3><p class="latin">Latin for "I unveil", the root of "reveal".</p><p>The dashboard you are looking at. Views hold panels you can dock, resize, add and remove. One view per monitor.</p></div>' +
       '<div class="card"><div class="num">02</div><h3>Detego</h3><p class="latin">Latin for "I uncover", the root of "detect".</p><p>Proven open-source sensors (Suricata, later Zeek) on each station turn network traffic into events and alerts.</p></div>' +
       '<div class="card"><div class="num">03</div><h3>Instruo</h3><p class="latin">Latin for "I equip", the root of "instrument".</p><p>Practice targets, attack tools, lookups and a scoreboard. An admin switches each one on or off.</p></div></div>' +
       '<p class="dim small">Revelo shows, Detego watches, Instruo acts. These three names and Vela are fixed; every other name is a default a lab can rename.</p>' },
@@ -48,7 +48,7 @@
       '<a class="card" href="#network"><h3>Network →</h3><p>The class network, station health, top talkers and the raw event stream.</p></a>' +
       '<a class="card" href="#analyst"><h3>Analyst →</h3><p>Alerts explained in plain words, grouped by attacker technique.</p></a>' +
       '<a class="card" href="#admin"><h3>Admin →</h3><p>Switch tools on and off for the class.</p></a></div>' +
-      '<p class="dim small">Drag a module by its title to move it. ⤢ expands it. "+ Add module" adds more, ✕ removes one, "+ New view" builds your own screen, and "✎ Rename things" renames views, modules and devices for your lab. All data is simulated.</p>' },
+      '<p class="dim small">Drag a panel by its title to move it. ⤢ expands it. "+ Add panel" adds more, ✕ removes one, "+ New view" builds your own screen, and "✎ Rename things" renames views, panels and devices for your lab. All data is simulated.</p>' },
     { eyebrow: "Roadmap", html:
       "<h2>What's next</h2>" +
       '<ol class="road"><li class="now"><b>Foundations</b><span>Repo, rules, hardware and network design.</span><em>DONE</em></li>' +

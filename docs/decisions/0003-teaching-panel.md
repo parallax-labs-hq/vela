@@ -1,4 +1,4 @@
-# 0003. Teaching panel: standards on every module
+# 0003. Learning layer: Proto icon, standards on every panel
 
 - **Status:** Proposed
 - **Date:** 2026-12-13
@@ -9,48 +9,57 @@
 ## Context
 
 parallax asked for an extra icon at the top of the Vela screens that opens a
-wider left panel for teaching, and for every module to show the learning
+wider left panel for teaching, and for every panel to show the learning
 standards it supports (AP Essential Knowledge, CompTIA Network+ objectives,
-Cisco CCNA objectives), so any module can be tied to a standard in a lesson
+Cisco CCNA objectives), so any panel can be tied to a standard in a lesson
 plan or syllabus. The icon is the Proto cutout from AI Education (the grades
 9–12 robot), which links the two Parallax Labs projects.
 
 Constraints:
-- Desktop first and ultrawide friendly: the panel must use extra width, not
+- Desktop first and ultrawide friendly: the pane must use extra width, not
   sit in a narrow column.
-- The page never scrolls (Revelo rule); the panel scrolls inside itself.
+- The page never scrolls (Revelo rule); the pane and popup scroll inside themselves.
 - Industry voice, plain vocabulary, no reference to future labs.
 - Content must be data, so a lab can remap standards or add a framework
   without code changes (same principle as scenarios as data files).
 - Standards change: Cisco has published CCNA v2.0 exam topics while v1.1 is
   the current exam. Versions must be explicit.
 
-## Design
+## Design (revised 2026-12-13 after parallax's review)
 
-### Opening it
-- A pill button right of the VELA wordmark: Proto icon plus a short label.
-- Pressing it opens the panel at the far left. The module rail shrinks to
-  icons only, so the workspace keeps most of its width.
-- The panel follows the **module in focus**: click any module (or its rail
-  icon) and the panel switches to it. The focused module gets a cyan outline.
-- Width: 27% of the screen by default (380 to 900 px), drag the edge to
-  resize, double-click the edge to reset. When the panel is wider than
-  760 px (ultrawide), sections flow into two columns.
-- Open or closed, width, frameworks shown and the instructor switch are
-  remembered per browser. Hidden on the Tour view.
+Vela looks and works like an industry SOC, with the Parallax color face-lift.
+Nothing teaching-related shows until someone clicks the **Proto icon**, which
+acts like a "cheat button": it sits on things the way a minimize button does.
 
-### What is in EVERY module (fixed fields, fixed order)
+### Words (consistency, no Latin)
+| Word | Means | Status |
+|---|---|---|
+| View | The whole screen: a layout of panels (Wall, Network, Analyst, Admin) | in use |
+| Panel | One dashboard box showing one tool's visual (alert queue, threat map...). Replaces "module" on screen | approved by parallax 2026-12-13 |
+| Pane | The learning content inside a full-screen panel | proposed |
+| Learning popup | The analysis or practice window a Proto icon opens | proposed |
+
+The code folder ui/modules/ keeps its name for now; only on-screen words changed.
+
+### Where the Proto icon appears and what it does
+| Where | Click it | Result |
+|---|---|---|
+| Every panel's title bar, beside the ⤢ and ✕ buttons | Panel at normal size | **Learning popup.** Alert queue: the selected alert walked through six triage steps with its own data (rule, addresses, port and service, ATT&CK link, context, your call + case note, Copy my notes). Other panels: a practice sheet of that panel's questions with answer boxes and Copy my answers. Both end with the standards practiced. |
+| Same button | Panel full screen (⤢) | **Learning pane** opens on the left of the panel (about 30% of its width, two columns on an ultrawide). Click again to close. Expanding a panel never opens the pane by itself, and leaving full screen closes it. |
+| Top bar, next to VELA (LEARN OFF / ON) | Toggle | **Tooltips** across the screen: hover a panel title, severity tag, IP address, mode banner, view tab or scenario step to see a plain definition and its standards codes. Also shows a **Standards map** button in the rail (which standards each panel covers). |
+
+### What is in the pane for EVERY panel (fixed fields, fixed order)
 | # | Section | Notes |
 |---|---|---|
-| 1 | **Learning targets** | Grouped by framework, each a code + short title, linked to the official source. Framework filter chips at the top (AP NET, AP CYBER, NET+, CCNA) so an AP Networking class can hide AP Cybersecurity. |
-| 2 | **What it shows** | One plain-language paragraph. |
-| 3 | **Data source** | TEST or LIVE chip and which feed, filled in automatically from the live feed (never written by hand). |
+| 1 | **What this tool is** | One plain-language paragraph, plus the TEST or LIVE data source (filled in automatically). |
+| 2 | **Learning targets** | Grouped by framework, each a code + short title, linked to the official source. Framework filter chips at the top (AP NET, AP CYBER, NET+, CCNA) so an AP Networking class can hide AP Cybersecurity. |
+| 3 | **This panel's own section** | See the next table (walkthrough or reference). |
 | 4 | **Key terms** | Four or five terms with one-line definitions. |
 | 5 | **Questions to ask** | Analyst questions; doubles as check-for-understanding. |
 | 6 | **Instructor notes** | Teacher role only: misconceptions, pairings, discussion prompts. A demo switch for now; becomes a role permission in Phase 6. |
 
-### What is in each module only (one section of its own)
-| Module | Its own section |
+### What is in each panel only (one section of its own)
+| Panel | Its own section |
 |---|---|
 | Alert queue | Triage in five steps |
 | Network map | Reading the role codes (RTR, SW, RSW, AP, SEN, EP, ADM) |
@@ -63,16 +72,11 @@ Constraints:
 | Station health | Health signals |
 | Toolkit | Before you switch a tool on (authorized-use checks) |
 
-### All modules view
-A second tab shows a matrix: modules down the side, frameworks across, codes
-in the cells. Teachers use it to pick modules for a lesson and to spot
-standards no module covers yet.
-
 ### Data
 - `ui/learn/standards.js`: frameworks (name, version, official link) and
   items (code and short title). Codes: AP at topic (4.5) or learning
   objective (3.1.A) level; Network+ N10-009 objectives; CCNA 200-301 v1.1.
-- `ui/learn/content.js`: one entry per module with the fields above.
+- `ui/learn/content.js`: one entry per panel with the fields above.
 - Adding CCNA v2.0 later = add a framework entry and remap; old lessons keep
   their links.
 
@@ -86,40 +90,38 @@ standards no module covers yet.
 
 ## Options considered
 
-### Option A: panel replaces the module rail (chosen for the draft)
-- Pros: one left column, nothing overlaps the workspace, uses ultrawide width.
-- Cons: the workspace loses about a quarter of its width while open.
+### Option A: always-open teaching panel at the left of the screen (first draft)
+- Replaced by parallax's direction: Vela must look like a real SOC first.
 
-### Option B: overlay drawer over the workspace
-- Pros: workspace layout untouched.
-- Cons: hides modules the panel is explaining; poor on a class wall.
-
-### Option C: standards inside each module's header
-- Pros: always visible.
-- Cons: crowds every module; no room for terms, questions or notes.
+### Option B: opt-in layer behind a Proto "cheat button" (revised draft)
+- SOC look by default; teaching appears only where the icon is clicked.
+- Works at any panel size; full screen gets the richest view.
 
 ## Decision
 
-Pending parallax: Option A, and the names below.
+Pending parallax: Option B, and the names below.
 
 ## Names to confirm
 | Name | Where | Alternatives |
 |---|---|---|
-| Panel name: "Teaching panel" | Panel heading, button tooltip, docs | "Briefing panel", "Learning panel" |
-| Button label: "LEARN" | Top bar pill next to Proto | "BRIEF", no label (icon only) |
-| `ui/learn.js`, `ui/learn/standards.js`, `ui/learn/content.js` | Files | rename with the panel name |
-| `ui/assets/proto-icon.png` | Proto cutout, 128 px | |
+| "Pane" for the learning content in a full-screen panel | Docs, tooltips | "side panel" |
+| "Learning popup" | Docs | "analysis window" |
+| Top bar label: "LEARN" with ON/OFF | Top bar | "TIPS", icon only |
+| Kicker "LEARN" on the pane and popup | Pane, popup | |
+| Section names: What this tool is, Learning targets, Key terms, Questions to ask, Instructor notes | Pane | |
+| Popup headings: "Alert analysis", "<panel>: practice", buttons "Copy my notes" / "Copy my answers" | Popup | |
+| "Standards map" | Rail button | "Coverage map" |
+| `ui/learn.js`, `ui/learn/standards.js`, `ui/learn/content.js`, `ui/assets/proto-icon.png` | Files | |
 | Framework short labels: AP NET, AP CYBER, NET+, CCNA | Chips | |
-| Section names: Learning targets, What it shows, Key terms, Questions to ask, Instructor notes | Every module | |
 | Branch `drafts/teaching-panel` | Git | |
 
 ## Consequences
 
-- Every new module must ship its teaching entry (targets, what, terms,
-  questions, own section, notes), or the panel says it has none yet.
+- Every new panel must ship its teaching entry (targets, what, terms,
+  questions, own section, notes), or its Proto icon is not shown.
 - Phase 6 turns the instructor switch into the Teacher role and can add a
-  lesson strip (current assignment) to the panel foot.
-- The panel needs a content review by parallax before classroom use.
+  lesson strip (current assignment) to the pane.
+- The teaching content needs a review by parallax before classroom use.
 
 ## Hard-rule check
 

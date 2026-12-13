@@ -68,7 +68,7 @@
       Object.keys(panels).forEach(function (id) { panels[id].el.style.flex = ""; panels[id].el.classList.toggle("maxed", id === maxed); });
       if (maxed) ws.appendChild(panels[maxed].el);
       else if (tree) ws.appendChild(build(tree));
-      else { var empty = div("dock-empty"); empty.innerHTML = '<p>This view is empty.</p><button type="button" data-act="open-library">+ Add module</button><p class="dim">or drag a module in from the list on the left.</p>'; ws.appendChild(empty); }
+      else { var empty = div("dock-empty"); empty.innerHTML = '<p>This view is empty.</p><button type="button" data-act="open-library">+ Add panel</button><p class="dim">or drag a panel in from the list on the left.</p>'; ws.appendChild(empty); }
       ws.appendChild(overlay); ws.appendChild(ghost);
       renderRail();
       window.dispatchEvent(new Event("resize"));

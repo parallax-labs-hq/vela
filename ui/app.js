@@ -88,7 +88,7 @@
   });
   var addView = document.createElement("button");
   addView.type = "button"; addView.className = "add-view"; addView.textContent = "+ New view";
-  addView.title = "Make an empty view and fill it with modules";
+  addView.title = "Make an empty view and fill it with panels";
   addView.addEventListener("click", function () {
     var n = 1; while (custom.some(function (c) { return c.slug === "view-" + n; })) n++;
     custom.push({ slug: "view-" + n, name: "My view " + n }); saveCustom(custom);
@@ -150,7 +150,7 @@
     ws.addEventListener("click", function (e) { if (e.target.closest("[data-act=open-library]")) openLib(); });
   }
 
-  // Names dialog: rename views, modules and devices. Vela and the three layers stay fixed.
+  // Names dialog: rename views, panels and devices. Vela and the three layers stay fixed.
   var LAYERS = [["Layer 1", "Revelo", "screens"], ["Layer 2", "Detego", "monitoring"], ["Layer 3", "Instruo", "toolkit"]];
   var namesDlg = document.getElementById("names");
   function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -166,7 +166,7 @@
       '<div class="nm-row fixed"><span class="nm-def">Modes</span><span>🔒 TEST · LIVE · ANIMUS <em class="dim">(Animus: planned)</em></span></div>' +
       LAYERS.map(function (l) { return '<div class="nm-row fixed"><span class="nm-def">' + l[0] + "</span><span>🔒 " + l[1] + ' <em class="dim">(' + l[2] + ')</em></span></div>'; }).join("") + "</section>" +
       '<section><h3>Views</h3>' + BUILT_IN.map(function (v) { return row("view", v.slug, v.defaultName); }).join("") + '<p class="dim">Your own views: double-click their tab to rename.</p></section>' +
-      '<section><h3>Modules</h3>' + MODULES.map(function (id) { return row("module", id, Vela.modules[id].defaultTitle); }).join("") + "</section>" +
+      '<section><h3>Panels</h3>' + MODULES.map(function (id) { return row("module", id, Vela.modules[id].defaultTitle); }).join("") + "</section>" +
       '<section><h3>Devices</h3>' + devs.map(function (d) { return row("device", d.id, d.id.toUpperCase()); }).join("") + "</section>";
     namesDlg.hidden = false;
   }

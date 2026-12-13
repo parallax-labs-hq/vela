@@ -21,9 +21,9 @@
   </header>
 
   <main class="frame" id="frame">
-    <nav class="rail" id="rail" aria-label="Modules">
-      <button type="button" class="lib-btn" data-act="library">+ Add module</button>
-      <div class="rail-head">MODULES</div>
+    <nav class="rail" id="rail" aria-label="Panels">
+      <button type="button" class="lib-btn" data-act="library">+ Add panel</button>
+      <div class="rail-head">PANELS</div>
       <div class="rail-list"></div>
       <div class="rail-foot"><button type="button" data-act="names">✎ Rename things</button><button type="button" data-act="lock" aria-pressed="false">▣ Lock layout</button><button type="button" data-act="reset">↺ Reset layout</button></div>
     </nav>
@@ -31,8 +31,8 @@
   </main>
 
   <div class="library" id="library" hidden>
-    <div class="lib-box" role="dialog" aria-label="Module library">
-      <div class="lib-head"><h2>Module library</h2><span class="dim">Add modules to this view or remove them. Changes save automatically.</span><button type="button" data-act="done">Done</button></div>
+    <div class="lib-box" role="dialog" aria-label="Panel library">
+      <div class="lib-head"><h2>Panel library</h2><span class="dim">Add panels to this view or remove them. Changes save automatically.</span><button type="button" data-act="done">Done</button></div>
       <div class="lib-grid"></div>
     </div>
   </div>
@@ -70,7 +70,7 @@
   <script src="dock.js"></script>
   <script src="tour.js"></script>
   <script src="app.js"></script>
-  <!-- Teaching panel (design draft): standards catalog, per-module content, then the panel. -->
+  <!-- Learning layer (design draft): standards catalog, per-panel content, then the layer. -->
   <script src="learn/standards.js"></script>
   <script src="learn/content.js"></script>
   <script src="learn.js"></script>
