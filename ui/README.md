@@ -48,6 +48,10 @@ Connected mode: see [docs/runbooks/phase-1-bring-up.md](../docs/runbooks/phase-1
 | `modules/*.js` | One file per module |
 | `modules/world-dots.js` | World land dot grid from Natural Earth (public domain) |
 
+| `learn.js` | Teaching panel (design draft): Proto button in the top bar opens it |
+| `learn/standards.js` | Standards catalog: AP Networking, AP Cybersecurity, Network+ N10-009, CCNA 200-301 v1.1 |
+| `learn/content.js` | Teaching content per module (every-module fields + one section of its own) |
+| `assets/proto-icon.png` | Proto, the grades 9–12 robot from AI Education (MIT, same owner), cut out at 128 px |
 | `feeds/live-feed.js` | Real events from vela-store, same shapes, so modules don't change |
 
 **Pi cost:** a few MB of static files served by vela-store; the work happens
