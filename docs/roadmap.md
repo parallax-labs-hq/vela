@@ -4,10 +4,10 @@
 they are re-forecast at the end of every phase.* Drafted by Claude
 (Anthropic) for parallax; parallax decides scope and dates.
 
-> **Status of this file.** Draft for parallax's review. The file name
-> `docs/roadmap.md` is on [names-to-confirm.md](names-to-confirm.md).
-> Publishing these dates on parallax-labs.org waits for parallax's OK; the
-> site's roadmap shows status only.
+> **Status of this file.** parallax approved publishing these dates on
+> parallax-labs.org (2026-12-13): they appear on the home page roadmap and
+> in the guides. The file name `docs/roadmap.md` is on
+> [names-to-confirm.md](names-to-confirm.md).
 
 ## 1. How the estimates were made
 
