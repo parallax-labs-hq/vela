@@ -1,0 +1,156 @@
+# adm-check.ps1
+# Confirms a Windows admin console (adm-01) is ready for Vela labs.
+# Read-only: it changes nothing. Guide: docs/admin-console-windows.md
+#
+# Run in PowerShell (Administrator not required):
+#   powershell -ExecutionPolicy Bypass -File .\adm-check.ps1 -Name px-adm-01
+#
+# Options: -Name, -Address, -Adapter and -Account as in adm-setup.ps1.
+# Each line reads PASS, WARN (works, but look at it) or FAIL (fix it).
+# The exit code is the number of FAIL lines (0 = ready).
+[CmdletBinding()]
+param(
+  [string]$Name = "adm-01",
+  [string]$Address = "",
+  [string]$Adapter = "",
+  [string]$Account = "parallax"
+)
+$ErrorActionPreference = "Continue"
+$script:fails = 0
+$script:warns = 0
+function Pass($t) { Write-Host "PASS  $t" -ForegroundColor Green }
+function Warn($t) { $script:warns++; Write-Host "WARN  $t" -ForegroundColor Yellow }
+function Fail($t) { $script:fails++; Write-Host "FAIL  $t" -ForegroundColor Red }
+
+if (-not $Address -and $Name -match '^(px-)?adm-0([1-9])$') {
+  $last = 50 + [int]$Matches[2]
+  if ($Matches[1]) { $last += 100 }
+  $Address = "10.44.0.$last"
+}
+$server = "10.44.0.10"
+if ($Name.StartsWith("px-")) { $server = "10.44.0.110" }
+Write-Host "Checking $Name (lab address $Address)" -ForegroundColor Cyan
+Write-Host ""
+
+# Windows
+$os = Get-CimInstance Win32_OperatingSystem
+if ($os.Caption -match "Windows 11") { Pass "$($os.Caption), build $($os.BuildNumber)" }
+else { Fail "Expected Windows 11, found $($os.Caption)" }
+
+$rebootKeys = @(
+  "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired",
+  "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending")
+if ($rebootKeys | Where-Object { Test-Path $_ }) { Warn "A restart is pending (updates or a rename). Restart, then check again." }
+else { Pass "No restart pending" }
+
+# Name and account
+if ($env:COMPUTERNAME -ieq $Name) { Pass "Computer name is $Name" }
+else { Fail "Computer name is $($env:COMPUTERNAME), expected $Name (run adm-setup.ps1, then restart)" }
+
+$acct = Get-LocalUser -Name $Account -ErrorAction SilentlyContinue
+if ($acct -and $acct.Enabled) { Pass "Local account $Account exists" }
+else { Fail "Local account $Account is missing or disabled" }
+$me = Get-LocalUser -Name $env:USERNAME -ErrorAction SilentlyContinue
+if ($me -and $me.PrincipalSource -eq "Local") { Pass "Signed in with a local account ($env:USERNAME)" }
+else { Warn "Signed in as $env:USERNAME, which is not a local account. Sign in as $Account and remove the Microsoft account." }
+
+# Lab adapter
+if (-not $Adapter) {
+  $hit = Get-NetIPAddress -AddressFamily IPv4 -IPAddress $Address -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($hit) { $Adapter = $hit.InterfaceAlias }
+}
+$nic = $null
+if ($Adapter) { $nic = Get-NetAdapter -Name $Adapter -ErrorAction SilentlyContinue }
+if (-not $nic) {
+  Fail "No adapter has the lab address $Address (run adm-setup.ps1)"
+} else {
+  $idx = $nic.ifIndex
+  Pass "Lab adapter: '$Adapter' ($($nic.InterfaceDescription))"
+  if ($nic.NdisPhysicalMedium -eq 14) { Pass "Lab adapter is wired Ethernet" } else { Fail "Lab adapter '$Adapter' is not wired Ethernet" }
+  $ip = Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -ErrorAction SilentlyContinue
+  $good = $ip | Where-Object { $_.IPAddress -eq $Address -and $_.PrefixLength -eq 24 }
+  if ($good) { Pass "IPv4 $Address, subnet mask 255.255.255.0" } else { Fail "IPv4 is not $Address/24" }
+  if (@($ip).Count -gt 1) { Warn "Lab adapter has extra IPv4 addresses: $((@($ip) | ForEach-Object IPAddress) -join ', ')" }
+  if ((Get-NetIPInterface -InterfaceIndex $idx -AddressFamily IPv4).Dhcp -eq "Disabled") { Pass "DHCP off on the lab adapter" }
+  else { Fail "DHCP is on for the lab adapter (IP assignment must be Manual)" }
+  if (Get-NetRoute -InterfaceIndex $idx -DestinationPrefix "0.0.0.0/0" -ErrorAction SilentlyContinue) { Fail "Lab adapter has a gateway (it must be empty)" }
+  else { Pass "No gateway on the lab adapter" }
+  $dns = (Get-DnsClientServerAddress -InterfaceIndex $idx -AddressFamily IPv4).ServerAddresses
+  if ($dns) { Fail "Lab adapter has DNS servers: $($dns -join ', ') (they must be empty)" } else { Pass "No DNS servers on the lab adapter" }
+
+  if ($nic.Status -eq "Up") {
+    Pass "Lab cable connected"
+    $p = Get-NetConnectionProfile -InterfaceIndex $idx -ErrorAction SilentlyContinue
+    if ($p -and $p.NetworkCategory -eq "Private") { Pass "Lab network profile is Private" }
+    else { Fail "Lab network profile is $($p.NetworkCategory), expected Private" }
+    if (Test-Connection -ComputerName $server -Count 1 -Quiet) { Pass "Vela server $server answers ping" }
+    else { Warn "Vela server $server does not answer ping (fine if it is not on yet)" }
+  } else {
+    Warn "Lab cable not connected; profile and server checks skipped"
+  }
+}
+
+$task = Get-ScheduledTask -TaskName "Vela lab - keep lab network Private" -ErrorAction SilentlyContinue
+if ($task -and $task.State -ne "Disabled") { Pass "Private-profile task is installed" } else { Fail "Private-profile task is missing (run adm-setup.ps1)" }
+
+# Other networks
+$wifiUp = Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.NdisPhysicalMedium -eq 9 -and $_.Status -eq "Up" }
+if ($wifiUp -and $nic -and $nic.Status -eq "Up") { Warn "Wi-Fi is connected while the lab cable is in. Turn Wi-Fi off once the lab's update path is closed." }
+elseif ($wifiUp) { Pass "Wi-Fi connected and lab cable out (update network use)" }
+else { Pass "Wi-Fi not connected" }
+if (Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object InterfaceDescription -match "Bridge") { Fail "A network bridge exists. Delete it: never bridge into the lab." }
+else { Pass "No network bridge" }
+$ics = Get-Service -Name SharedAccess -ErrorAction SilentlyContinue
+$icsOn = Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters" -Name ScopeAddress -ErrorAction SilentlyContinue
+if ($ics -and $ics.Status -eq "Running" -and $icsOn) { Warn "Internet Connection Sharing may be on. Check no adapter shares its connection." }
+else { Pass "Internet Connection Sharing not in use" }
+
+# Firewall
+$fw = Get-NetFirewallProfile -Profile Domain, Private, Public
+foreach ($f in $fw) {
+  if ($f.Enabled -eq $true -and $f.DefaultInboundAction -ne "Allow") { Pass "Firewall $($f.Name): on, inbound blocked by default" }
+  else { Fail "Firewall $($f.Name): must be on with inbound blocked by default" }
+}
+$rules = @(Get-NetFirewallRule -DisplayName "Vela lab - *" -ErrorAction SilentlyContinue | Where-Object Enabled -eq "True")
+if ($rules.Count -ge 3) { Pass "Lab firewall rules present ($($rules.Count))" } else { Fail "Lab firewall rules missing (run adm-setup.ps1)" }
+$share = @(Get-NetFirewallRule -Group "@FirewallAPI.dll,-32752", "@FirewallAPI.dll,-28502" -ErrorAction SilentlyContinue |
+  Where-Object { $_.Enabled -eq "True" -and $_.Direction -eq "Inbound" })
+if ($share.Count -eq 0) { Pass "Network discovery and file sharing off" } else { Warn "Network discovery or file sharing rules are on ($($share.Count))" }
+
+# Power
+$lid = powercfg /query SCHEME_CURRENT SUB_BUTTONS LIDACTION | Select-String "Current AC Power Setting Index: (0x[0-9a-f]+)"
+if ($lid -and [Convert]::ToInt32($lid.Matches[0].Groups[1].Value, 16) -eq 0) { Pass "Closing the lid on power does nothing" }
+else { Fail "Closing the lid on power must be set to Do nothing" }
+$sl = powercfg /query SCHEME_CURRENT SUB_SLEEP STANDBYIDLE | Select-String "Current AC Power Setting Index: (0x[0-9a-f]+)"
+if ($sl -and [Convert]::ToInt32($sl.Matches[0].Groups[1].Value, 16) -eq 0) { Pass "Never sleeps on power" }
+else { Fail "Sleep on power must be Never" }
+
+# Tools
+if (Get-Command ssh.exe -ErrorAction SilentlyContinue) { Pass "ssh client available" } else { Fail "ssh client missing" }
+$uninstall = @("HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*",
+  "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*",
+  "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*")
+$installed = Get-ItemProperty $uninstall -ErrorAction SilentlyContinue | Where-Object DisplayName | ForEach-Object DisplayName
+function HasApp($pattern, $wingetId) {
+  if ($installed -match $pattern) { return $true }
+  if (Get-Command winget -ErrorAction SilentlyContinue) {
+    winget list --id $wingetId -e --accept-source-agreements | Out-Null
+    return ($LASTEXITCODE -eq 0)
+  }
+  return $false
+}
+if (Test-Path "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe") { Pass "Microsoft Edge installed" } else { Warn "Microsoft Edge not found" }
+if (HasApp "Mozilla Firefox" "Mozilla.Firefox") { Pass "Firefox installed" } else { Fail "Firefox missing" }
+if (HasApp "WinBox" "Mikrotik.Winbox") { Pass "WinBox installed" } else { Fail "WinBox missing" }
+if (HasApp "Wireshark" "WiresharkFoundation.Wireshark") { Pass "Wireshark installed" } else { Fail "Wireshark missing" }
+
+# Protection
+try {
+  $mp = Get-MpComputerStatus -ErrorAction Stop
+  if ($mp.RealTimeProtectionEnabled) { Pass "Microsoft Defender real-time protection on" } else { Fail "Microsoft Defender real-time protection is off" }
+} catch { Warn "Could not read Microsoft Defender status" }
+
+Write-Host ""
+if ($script:fails -eq 0) { Write-Host "READY: $Name passed with $($script:warns) warning(s)." -ForegroundColor Green }
+else { Write-Host "NOT READY: $($script:fails) FAIL line(s), $($script:warns) warning(s). Fix the FAIL lines and run again." -ForegroundColor Red }
+exit $script:fails

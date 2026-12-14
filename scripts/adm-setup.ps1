@@ -1,0 +1,218 @@
+# adm-setup.ps1
+# Provisions a Windows 11 (Home or Pro) laptop as an admin console (adm-01)
+# for Vela labs. Guide: docs/admin-console-windows.md
+#
+# What it does (each step is safe to run again):
+#   1. Names the PC (adm-01, or px-adm-01 for a demo device).
+#   2. Creates a local administrator account (parallax) if it is missing.
+#   3. Gives the wired lab adapter its fixed lab address: no gateway, no DNS.
+#   4. Keeps the lab network on the Private profile (scheduled task).
+#   5. Firewall: all profiles on, inbound blocked by default, sharing off,
+#      and three narrow allow rules on the lab adapter only.
+#   6. Power: closing the lid on power does nothing; no sleep on power.
+#   7. Makes sure the built-in OpenSSH client is present.
+#   8. Installs Firefox, WinBox and Wireshark with winget (official packages).
+#
+# Run in PowerShell as Administrator, from the folder holding the script:
+#   powershell -ExecutionPolicy Bypass -File .\adm-setup.ps1 -Name px-adm-01
+#
+# Options:
+#   -Name        adm-01 (default) ... adm-09, or px-adm-01 ... px-adm-09
+#   -Address     lab address; worked out from -Name when left out
+#                (adm-01 = 10.44.0.51, px-adm-01 = 10.44.0.151)
+#   -Adapter     name of the wired lab adapter, as Get-NetAdapter lists it;
+#                found automatically when the PC has exactly one wired adapter
+#   -Account     local administrator account name (default parallax)
+#   -SkipApps    skip step 8 (no internet needed)
+[CmdletBinding()]
+param(
+  [string]$Name = "adm-01",
+  [string]$Address = "",
+  [string]$Adapter = "",
+  [string]$Account = "parallax",
+  [switch]$SkipApps
+)
+$ErrorActionPreference = "Stop"
+$LabPrefix = "10.44.0"
+$LabCidr = "10.44.0.0/24"
+$TaskName = "Vela lab - keep lab network Private"
+$RulePrefix = "Vela lab - "
+
+function Step($n, $text) { Write-Host ""; Write-Host "== $n/8 $text" -ForegroundColor Cyan }
+function Ok($text) { Write-Host "   OK    $text" -ForegroundColor Green }
+function Note($text) { Write-Host "   NOTE  $text" -ForegroundColor Yellow }
+
+# ---------- Checks before changing anything ----------
+$principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+  throw "Run PowerShell as Administrator (right-click Windows PowerShell > Run as administrator)."
+}
+if ($Name -notmatch '^(px-)?adm-0[1-9]$') {
+  throw "Name must be adm-01 ... adm-09, or px-adm-01 ... px-adm-09 (got '$Name')."
+}
+if (-not $Address) {
+  $n = [int]$Name.Substring($Name.Length - 1)
+  $last = 50 + $n
+  if ($Name.StartsWith("px-")) { $last += 100 }
+  $Address = "$LabPrefix.$last"
+}
+if ($Address -notmatch '^10\.44\.0\.(\d{1,3})$' -or [int]$Matches[1] -lt 1 -or [int]$Matches[1] -gt 254) {
+  throw "Address must be in 10.44.0.1 ... 10.44.0.254 (got '$Address')."
+}
+
+if (-not $Adapter) {
+  $wired = @(Get-NetAdapter -Physical | Where-Object {
+      $_.NdisPhysicalMedium -eq 14 -and $_.InterfaceDescription -notmatch 'Bluetooth|Wi-?Fi|Wireless|WLAN|802\.11' })
+  if ($wired.Count -eq 1) { $Adapter = $wired[0].Name }
+  elseif ($wired.Count -eq 0) {
+    throw "No wired Ethernet adapter found. Plug in the USB Ethernet adapter and run again."
+  } else {
+    $list = ($wired | ForEach-Object { "'" + $_.Name + "' (" + $_.InterfaceDescription + ")" }) -join ", "
+    throw "More than one wired adapter: $list. Run again with -Adapter and the lab one's name."
+  }
+}
+$nic = Get-NetAdapter -Name $Adapter -ErrorAction SilentlyContinue
+if (-not $nic) { throw "No adapter named '$Adapter'. Get-NetAdapter lists the names." }
+
+Write-Host "Provisioning $Name with lab address $Address/24 on adapter '$Adapter' ($($nic.InterfaceDescription))."
+
+# ---------- 1. Computer name ----------
+Step 1 "Computer name"
+$restartNeeded = $false
+if ($env:COMPUTERNAME -ieq $Name) { Ok "Already named $Name" }
+else {
+  Rename-Computer -NewName $Name -Force -WarningAction SilentlyContinue
+  $restartNeeded = $true
+  Ok "Renamed to $Name (takes effect after a restart)"
+}
+
+# ---------- 2. Local administrator account ----------
+Step 2 "Local administrator account"
+$user = Get-LocalUser -Name $Account -ErrorAction SilentlyContinue
+if ($user) { Ok "Local account $Account exists" }
+else {
+  $pw = Read-Host "   Choose a password for the local account $Account" -AsSecureString
+  $pw2 = Read-Host "   Type it again" -AsSecureString
+  $a = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($pw))
+  $b = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($pw2))
+  if ($a -ne $b -or $a.Length -lt 8) { throw "Passwords did not match or are shorter than 8 characters. Run again." }
+  $a = $null; $b = $null
+  New-LocalUser -Name $Account -Password $pw -FullName $Account -Description "adm-01 local administrator" -PasswordNeverExpires | Out-Null
+  Ok "Created local account $Account"
+}
+$adminSid = "S-1-5-32-544"
+try {
+  Add-LocalGroupMember -SID $adminSid -Member $Account -ErrorAction Stop
+  Ok "Added $Account to Administrators"
+} catch {
+  if ($_.FullyQualifiedErrorId -match "MemberExists") { Ok "$Account is an administrator" } else { throw }
+}
+
+# ---------- 3. Lab address on the wired adapter ----------
+Step 3 "Lab address on '$Adapter'"
+$idx = $nic.ifIndex
+Set-NetIPInterface -InterfaceIndex $idx -AddressFamily IPv4 -Dhcp Disabled
+Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+  Where-Object { $_.IPAddress -ne $Address -or $_.PrefixLength -ne 24 } |
+  Remove-NetIPAddress -Confirm:$false -ErrorAction SilentlyContinue
+Get-NetRoute -InterfaceIndex $idx -DestinationPrefix "0.0.0.0/0" -ErrorAction SilentlyContinue |
+  Remove-NetRoute -Confirm:$false -ErrorAction SilentlyContinue
+if (-not (Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -IPAddress $Address -ErrorAction SilentlyContinue)) {
+  New-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -IPAddress $Address -PrefixLength 24 | Out-Null
+}
+Set-DnsClientServerAddress -InterfaceIndex $idx -ResetServerAddresses
+Set-DnsClient -InterfaceIndex $idx -RegisterThisConnectionsAddress $false
+Ok "IPv4 $Address, subnet mask 255.255.255.0, no gateway, no DNS"
+
+# ---------- 4. Private network profile ----------
+Step 4 "Private network profile for the lab network"
+# A network with no gateway shows as "Unidentified network", which Windows
+# treats as Public and resets on every reconnect. This task sets the lab
+# adapter's network back to Private at startup, at sign-in and whenever a
+# network connects.
+$fix = "Get-NetConnectionProfile -InterfaceIndex $idx -ErrorAction SilentlyContinue | Where-Object NetworkCategory -eq 'Public' | Set-NetConnectionProfile -NetworkCategory Private"
+$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -Command `"$fix`""
+$cls = Get-CimClass -ClassName MSFT_TaskEventTrigger -Namespace Root/Microsoft/Windows/TaskScheduler
+$onConnect = New-CimInstance -CimClass $cls -ClientOnly
+$onConnect.Enabled = $true
+$onConnect.Subscription = '<QueryList><Query Id="0" Path="Microsoft-Windows-NetworkProfile/Operational"><Select Path="Microsoft-Windows-NetworkProfile/Operational">*[System[(EventID=10000)]]</Select></Query></QueryList>'
+$triggers = @((New-ScheduledTaskTrigger -AtStartup), (New-ScheduledTaskTrigger -AtLogOn), $onConnect)
+$taskPrincipal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
+Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $triggers -Principal $taskPrincipal `
+  -Description "Keeps the Vela lab adapter's network on the Private profile." -Force | Out-Null
+Invoke-Expression $fix
+Ok "Scheduled task '$TaskName' registered"
+$prof = Get-NetConnectionProfile -InterfaceIndex $idx -ErrorAction SilentlyContinue
+if ($prof) { Ok "Lab network profile now: $($prof.NetworkCategory)" }
+else { Note "Lab cable not connected yet; the task sets Private when it connects" }
+
+# ---------- 5. Windows Firewall ----------
+Step 5 "Windows Firewall"
+Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -DefaultInboundAction Block -DefaultOutboundAction Allow
+# adm-01 shares nothing: network discovery and file and printer sharing off.
+Get-NetFirewallRule -Group "@FirewallAPI.dll,-32752", "@FirewallAPI.dll,-28502" -ErrorAction SilentlyContinue |
+  Where-Object { $_.Enabled -eq "True" } | Disable-NetFirewallRule
+Get-NetFirewallRule -DisplayName "$RulePrefix*" -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+New-NetFirewallRule -DisplayName "${RulePrefix}ping (ICMPv4-In)" -Direction Inbound -Protocol ICMPv4 -IcmpType 8 `
+  -InterfaceAlias $Adapter -Profile Private -RemoteAddress $LabCidr -Action Allow | Out-Null
+New-NetFirewallRule -DisplayName "${RulePrefix}WinBox discovery (UDP 5678-In)" -Direction Inbound -Protocol UDP -LocalPort 5678 `
+  -InterfaceAlias $Adapter -Profile Private -Action Allow | Out-Null
+New-NetFirewallRule -DisplayName "${RulePrefix}WinBox MAC connect (UDP 20561-In)" -Direction Inbound -Protocol UDP -LocalPort 20561 `
+  -InterfaceAlias $Adapter -Profile Private -Action Allow | Out-Null
+Ok "Firewall on for Domain, Private and Public; inbound blocked by default"
+Ok "Allowed on the lab adapter only: ping from $LabCidr, WinBox discovery and MAC connect"
+
+# ---------- 6. Power ----------
+Step 6 "Power and lid"
+$usbGroup = "2a737441-1930-4402-8d77-b2bebba308a3"
+$usbSuspend = "48e6b7a6-50f5-4782-a5d4-53bb8f07e226"
+powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0 | Out-Null   # lid, plugged in: Do nothing
+powercfg /setdcvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 1 | Out-Null   # lid, on battery: Sleep
+powercfg /change standby-timeout-ac 0 | Out-Null                               # sleep, plugged in: Never
+powercfg /change hibernate-timeout-ac 0 | Out-Null                             # hibernate, plugged in: Never
+powercfg /change monitor-timeout-ac 30 | Out-Null                              # screen off, plugged in: 30 minutes
+powercfg /change standby-timeout-dc 30 | Out-Null                              # sleep, on battery: 30 minutes
+powercfg /setacvalueindex SCHEME_CURRENT $usbGroup $usbSuspend 0 | Out-Null    # USB selective suspend, plugged in: Off
+powercfg /setactive SCHEME_CURRENT | Out-Null
+Ok "Plugged in: lid does nothing, never sleeps, screen off after 30 minutes"
+Ok "On battery: lid sleeps, sleeps after 30 minutes"
+
+# ---------- 7. SSH client ----------
+Step 7 "OpenSSH client (built into Windows)"
+if (Get-Command ssh.exe -ErrorAction SilentlyContinue) { Ok "ssh is available" }
+else {
+  Get-WindowsCapability -Online -Name "OpenSSH.Client*" | Where-Object State -ne "Installed" | Add-WindowsCapability -Online | Out-Null
+  Ok "OpenSSH client added"
+}
+
+# ---------- 8. Apps ----------
+Step 8 "Apps (Firefox, WinBox, Wireshark)"
+if ($SkipApps) { Note "Skipped (-SkipApps)" }
+else {
+  if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+    Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe -ErrorAction SilentlyContinue
+  }
+  if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+    Note "winget is not ready yet. Open Microsoft Store > Downloads (or Library) > Get updates, then run this script again."
+  } else {
+    $apps = @(
+      @{ Id = "Mozilla.Firefox"; Label = "Firefox" },
+      @{ Id = "Mikrotik.Winbox"; Label = "WinBox" },
+      @{ Id = "WiresharkFoundation.Wireshark"; Label = "Wireshark" }
+    )
+    foreach ($app in $apps) {
+      winget list --id $app.Id -e --accept-source-agreements | Out-Null
+      if ($LASTEXITCODE -eq 0) { Ok "$($app.Label) already installed"; continue }
+      winget install --id $app.Id -e --source winget --silent --accept-package-agreements --accept-source-agreements | Out-Null
+      if ($LASTEXITCODE -eq 0) { Ok "$($app.Label) installed" }
+      else { Note "$($app.Label) did not install (winget exit code $LASTEXITCODE). Use the official link in the guide." }
+    }
+  }
+}
+
+Write-Host ""
+if ($restartNeeded) {
+  Write-Host "Done. Restart now (the new name needs it), then run adm-check.ps1." -ForegroundColor Cyan
+} else {
+  Write-Host "Done. Run adm-check.ps1 to confirm." -ForegroundColor Cyan
+}

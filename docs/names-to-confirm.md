@@ -354,3 +354,14 @@ range (MikroTik 192.168.88.x) on day one. Full table:
 | `fold-group`, `fold-bar`, "Open all" / "Close all" | A run of folds, its toolbar and its button |
 | `fold-title`, `fold-gist`, `fold-body` | The parts of one fold (title, one-line gist, full note) |
 | "Why 10.44.0.x?" | Lab 0A fold explaining the lab range |
+
+## Picked 2026-12-14: Windows admin console guide (veto any)
+
+| Name | What it is |
+|---|---|
+| `docs/admin-console-windows.md` | Guide: provision a Windows 11 (Home or Pro) laptop as adm-01; site slug `admin-console-windows`, nav "Provision adm-01 (Windows 11)" |
+| `scripts/adm-setup.ps1` | Setup script for adm-01 (name, local account, lab address, Private profile, firewall, power, apps) |
+| `scripts/adm-check.ps1` | Read-only readiness check for adm-01 (PASS / WARN / FAIL, ends READY or NOT READY) |
+| parallax | The local administrator account on adm-01 (same user name as the Pis) |
+| Vela lab - keep lab network Private | Scheduled task that sets the lab adapter's network back to Private |
+| Vela lab - ping (ICMPv4-In), Vela lab - WinBox discovery (UDP 5678-In), Vela lab - WinBox MAC connect (UDP 20561-In) | adm-01 firewall rules, lab adapter and Private profile only |
