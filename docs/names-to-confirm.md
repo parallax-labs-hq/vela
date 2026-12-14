@@ -143,6 +143,22 @@ options.
 | `/mnt/usb`, `/mnt/extras` | Mount points for the DVD part and EXTRAS on the installed computer |
 | `usb-dvd.sources` | apt settings file that points apt at the DVD on the drive |
 
+## Naming rule from 2026-12-13: Claude picks, parallax can veto
+
+parallax (2026-12-13): Claude picks names and goes ahead, logging each one
+here; parallax keeps a veto, and a quick pass can rename anything later.
+Names in sections below that say "Proposed" stay in use unless vetoed.
+
+## Picked 2026-12-13 (website and roadmap; veto any)
+
+| Name | What it is |
+|---|---|
+| parallax-labs.org `/ai-edu/` | The AI Education guide, ported from parallax-labs-hq/ai-edu |
+| `/courses/`, `/cadence/`, `/equity-picks/` | Website pages for the courses and the two apps |
+| `equity-picks.parallax-labs.org`, `cadence.parallax-labs.org` | App addresses (follow the `<product>.parallax-labs.org` rule) |
+| `scripts/port-ai-edu.mjs`, `scripts/build-offline-guides.py` | Website repo scripts: port the guide, build the offline guides copy |
+| Main menu: Vela, AI Education, Courses, Roadmap, Guides, GitHub | Same on every page |
+
 ## Proposed 2026-12-13: roadmap
 
 | Name | What it is |
