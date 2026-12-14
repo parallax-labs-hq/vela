@@ -32,6 +32,11 @@ ROLEFILE=/etc/vela/lab-role
 recorded() { [[ -r "$ROLEFILE" ]] && grep -E "^$1=" "$ROLEFILE" | tail -1 | cut -d= -f2- || true; }
 ROOT=no; [[ $EUID -eq 0 ]] && ROOT=yes
 
+if systemctl is-active --quiet vela-firstboot 2>/dev/null; then
+  echo "First-boot setup is still running (Parallax Vela Pi image). Wait a few minutes and run vela-check again."
+  echo "Progress: sudo tail -f /var/log/vela-firstboot.log"
+  exit 1
+fi
 [[ -n "$NAME" ]] || NAME=$(recorded NAME)
 [[ -n "$NAME" ]] || { echo "vela-check: give --name (for example --name ep-01), or run vela-setup first." >&2; exit 1; }
 [[ -n "$IFACE" ]] || IFACE=$(recorded LAB_IFACE)
@@ -203,7 +208,7 @@ case "$ROLE" in
       ack=$(grep -E '^VELA_ANIMUS_ACK=' /etc/vela/animus.env | cut -d= -f2-)
       [[ -z "$ack" ]] && pass "ANIMUS not started (a lab starts it)" || pass "ANIMUS started by a lab ($(systemctl is-active vela-animus-host 2>/dev/null))"
     elif [[ "$ROOT" == yes ]]; then fail "No /etc/vela/animus.env. Run: sudo vela-setup"; fi
-    command -v docker >/dev/null && warn "Docker is installed; an endpoint does not need it"
+    systemctl is-active --quiet docker 2>/dev/null && warn "Docker is running; an endpoint does not need it (sudo systemctl disable --now docker)"
     ;;
   sensor|minerva|server)
     systemctl is-active --quiet docker && pass "Docker running" || fail "Docker not running (sudo systemctl restart docker)"
