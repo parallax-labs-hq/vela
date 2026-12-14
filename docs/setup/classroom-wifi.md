@@ -55,9 +55,9 @@ Ethernet cables added in this guide: 2, Cat 6, 1 to 3 m.
 | Link | From | Type | To | Connected at |
 |---|---|---|---|---|
 | 1 to 4 | Reference station's cables | Ethernet | rsw-01 ports 2 to 5 | Already connected |
-| 5 | ap-01, Ethernet port (PoE in) | Ethernet | rsw-01 port 6 (ether6) | Step 5 |
-| 6 | sen-N1, USB Ethernet adapter | Ethernet | rsw-01 port 7 (ether7) | Step 8 |
-| 7 | Each student workstation | Wi-Fi | SSID **vela-lab** on ap-01 | Step 12 |
+| 5 | ap-01, Ethernet port (PoE in) | Ethernet | rsw-01 port 6 (ether6) | Step 2 |
+| 6 | sen-N1, USB Ethernet adapter | Ethernet | rsw-01 port 7 (ether7) | Step 5 |
+| 7 | Each student workstation | Wi-Fi | SSID **vela-lab** on ap-01 | Step 9 |
 | none | Each student workstation, Ethernet | Ethernet | the school network, as today | not changed |
 | none | rsw-01 port 1 (ether1, internet port) | none | **stays empty** | |
 
@@ -66,66 +66,49 @@ Ethernet cables added in this guide: 2, Cat 6, 1 to 3 m.
 | Device | Lab address | Subnet mask | Gateway | Set in |
 |---|---|---|---|---|
 | rsw-01 | 10.44.0.1 | 255.255.255.0 (/24) | (it is the router) | Reference station |
-| ap-01 | 10.44.0.3 | 255.255.255.0 (/24) | none | Step 6 |
+| ap-01 | 10.44.0.3 | 255.255.255.0 (/24) | none | Step 3 |
 | arx | 10.44.0.10 | 255.255.255.0 (/24) | none | Reference station |
 | sen-N1 | 10.44.0.21 | 255.255.255.0 (/24) | none | Reference station |
-| sen-N1 capture port | **no address** | | | Step 9 |
+| sen-N1 capture port | **no address** | | | Step 6 |
 | adm-01 | 10.44.0.51 | 255.255.255.0 (/24) | none | Reference station |
-| Student workstations | rsw-01 hands out 10.44.0.200 to .254 on the lab Wi-Fi | 255.255.255.0 (/24) | **none** | Steps 2 and 12 |
+| Student workstations | rsw-01 hands out 10.44.0.200 to .254 on the lab Wi-Fi | 255.255.255.0 (/24) | **none** | Steps 1 and 9 |
 
 55 automatic addresses cover a class of up to 55 workstations.
 
 ## Part A: rsw-01
 
-### Step 1. Sign in to rsw-01
+### Step 1. Check rsw-01 is ready for Wi-Fi
+
+[Provision rsw-01](provision-rsw-01.md) already set rsw-01 up for this
+guide, so there is nothing to change: lab DHCP hands out an address with
+no gateway and no DNS server (a workstation's internet and name lookups
+stay on its school Ethernet), port 7 is out of the lab bridge, every frame
+in and out of port 6 (ap-01) is copied to port 7 (sen-N1's capture
+port), and port 6 powers ap-01 (PoE).
 
 1. Connect adm-01 to rsw-01 port 2, as in the Reference station.
 2. Open **WinBox** on adm-01. In the **Connect To** box type
    10.44.0.1. **Login:** admin. **Password:** the admin password you
-   set in the Reference station. Click **Connect**.
-3. Click **New Terminal** in the left menu.
-
-### Step 2. Lab DHCP: an address only, no gateway, no DNS
-
-Paste this line and press Enter:
+   set when you provisioned rsw-01. Click **Connect**.
+3. Click **New Terminal** in the left menu and run the check:
 
 ```
-/ip dhcp-server network set [find] gateway="" dns-none=yes
+/import file-name=rsw-check.rsc
 ```
 
-This makes rsw-01 hand out lab addresses with **no gateway and no DNS
-server**, so a workstation's internet and name lookups stay on its school
-Ethernet. *(verify: a workstation's route table in step 12 shows no
-default route on Wi-Fi.)*
-
-### Step 3. Free port 7 for the sensor's capture cable
-
-```
-/interface bridge port remove [find interface=ether7]
-```
-
-Port 7 leaves the lab bridge, so it carries only the mirror copy.
-
-### Step 4. Mirror ap-01's port to port 7
-
-```
-/interface ethernet switch set switch1 mirror-source=ether6 mirror-target=ether7
-```
-
-Every frame in and out of port 6 (ap-01) is copied to port 7 (sen-N1's
-capture port). *(verify: both directions appear in step 11.)*
-
-**You should see:** both commands return to the prompt with no message.
+**You should see:** a last line starting with **READY**. If it says NOT
+READY, run the setup script again as in
+[Provision rsw-01](provision-rsw-01.md), step 6, and check again.
 
 ## Part B: ap-01
 
-### Step 5. Connect ap-01
+### Step 2. Connect ap-01
 
 1. Plug a cable from ap-01's Ethernet port into rsw-01 **port 6**. rsw-01
    powers ap-01 through the cable.
 2. Wait 2 minutes, until ap-01's light stays on.
 
-### Step 6. Reset ap-01 and set it up as a plain access point
+### Step 3. Reset ap-01 and set it up as a plain access point
 
 1. In WinBox, click **Neighbors**. Click the row for the cAP ax (Identity
    **MikroTik**, Board **cAP ax**). **Login:** admin. **Password:** the
@@ -167,7 +150,7 @@ capture port). *(verify: both directions appear in step 11.)*
 
 **You should see:** the prompt change to [admin@ap-01] >.
 
-### Step 7. Check channel and power with school IT
+### Step 4. Check channel and power with school IT
 
 In WinBox, open **WiFi → wifi1 → Channel**. Set **Frequency** to the
 channel school IT approved, then **OK**. If school IT named a transmit
@@ -175,12 +158,15 @@ power, set it on the **Configuration** tab, **Tx Power** field.
 
 ## Part C: sen-N1's capture port
 
-### Step 8. Plug in the adapter
+### Step 5. Plug in the adapter
 
 1. Plug the USB Ethernet adapter into one of sen-N1's **blue** USB 3 ports.
 2. Plug a cable from the adapter into rsw-01 **port 7**.
 
-### Step 9. Bring the capture port up with no address
+### Step 6. Check the capture port has no address
+
+Provisioning gave sen-N1 a connection called **vela-mirror** that brings
+any USB Ethernet adapter up with no address, so it only listens.
 
 From adm-01, open PowerShell and sign in to sen-N1:
 
@@ -194,14 +180,16 @@ Find the adapter's name (it starts with **enx** or **eth1**):
 ip -br link
 ```
 
-Create a connection that brings it up with no address. Replace
-ADAPTER with the name from the last command:
+Then run the check:
 
 ```
-sudo nmcli con add type ethernet ifname ADAPTER con-name vela-mirror ipv4.method disabled ipv6.method disabled
+sudo vela-check
 ```
 
-### Step 10. Point Vela at the capture port
+**You should see:** a **PASS** line saying the capture adapter is up with
+no address, and a last line starting with **READY**.
+
+### Step 7. Point Vela at the capture port
 
 ```
 sudo nano /etc/vela/vela.env
@@ -221,7 +209,7 @@ Save: **Ctrl+O**, **Enter**, **Ctrl+X**. Then:
 sudo systemctl restart vela
 ```
 
-### Step 11. Check the mirror
+### Step 8. Check the mirror
 
 On adm-01, open http://10.44.0.10:8040. Join one test laptop (not a
 student workstation) to **vela-lab** and open the same address on it.
@@ -231,7 +219,7 @@ student workstation) to **vela-lab** and open the same address on it.
 
 ## Part D: student workstations
 
-### Step 12. Join the lab Wi-Fi and run the two-network check
+### Step 9. Join the lab Wi-Fi and run the two-network check
 
 On each workstation, with its Ethernet still connected to the school
 network:
@@ -289,7 +277,7 @@ stays on arx and never goes into a repository.
 
 | Problem | Fix |
 |---|---|
-| Workstation loses internet after joining vela-lab | Step 12's route check shows a default route on Wi-Fi. Disconnect from vela-lab, re-run step 2 on rsw-01, reconnect |
-| No events from Wi-Fi clients | On rsw-01: /interface ethernet switch print should show mirror-source ether6 and mirror-target ether7. On sen-N1: ip -br link shows the adapter UP |
+| Workstation loses internet after joining vela-lab | Step 9's route check shows a default route on Wi-Fi. Disconnect from vela-lab, run rsw-check on rsw-01 (step 1) and fix what it reports, reconnect |
+| No events from Wi-Fi clients | On rsw-01: run rsw-check (step 1); its mirror lines must PASS. On sen-N1: sudo vela-check; the capture adapter line must PASS |
 | Workstation can't open 10.44.0.10:8040 | ipconfig: Wi-Fi must show 10.44.0.2xx. If it shows 169.254.x.x, rsw-01's DHCP server didn't answer: check ap-01's cable is in port 6 |
 | ap-01 doesn't appear in Neighbors | Check the cable is in port 6 and ap-01's light is on. On rsw-01: /interface ethernet poe print should show ether6 powered-on |
