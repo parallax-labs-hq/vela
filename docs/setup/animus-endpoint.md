@@ -54,7 +54,7 @@ note: Animus reads ep-01's own records. No network traffic is captured, ever.
 ```
 
 <details>
-<summary><b>What's real in this lab.</b> Everything: real changes on a real machine, real detections.</summary>
+<summary><b>What's real here.</b> Everything: real changes on a real machine, real detections.</summary>
 
 The host sensor is **osquery**, an open-source
 tool used across the industry that exposes a computer as database tables

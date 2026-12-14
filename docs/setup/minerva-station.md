@@ -2,8 +2,8 @@
 
 The fastest way to see Vela working: **one Raspberry Pi runs the whole
 stack**, and you watch it from your own PC's web browser. Vela on one box
-is called a **Minerva build**; this lab builds one on a Pi. Allow under an
-hour, most of it waiting for the install.
+is called a **Minerva build**; this guide builds one on a Pi. Allow about
+an hour, most of it waiting for the setup script.
 
 > **Honest note.** This is Vela squeezed into one box. The sensor, the event
 > store and the dashboard all share one Pi, and it watches a recorded
@@ -21,7 +21,7 @@ hour, most of it waiting for the install.
 
 | Link | From | Type | To | Connected at |
 |---|---|---|---|---|
-| 1 | adm-01, Ethernet port | Ethernet | vela-01, Ethernet port | Step 6 |
+| 1 | adm-01, Ethernet port | Ethernet | vela-01, Ethernet port | Step 8 |
 
 A **Pi kit** or **PC** means a complete working computer, with everything it needs to run ([what's included](../pi-kit.md)). Labs count only Ethernet cables, because the network connections are what Vela monitors.
 
@@ -59,7 +59,7 @@ note: Everything except adm-01 runs inside one Pi. In TEST mode Vela watches no 
 ```
 
 <details>
-<summary><b>What's real in this lab.</b> Practice traffic, real detection: every alert is real; two panels are demo.</summary>
+<summary><b>What's real here.</b> Practice traffic, real detection: every alert is real; two panels are demo.</summary>
 
 The practice attack is made of synthetic
 packets, but they are analyzed by a real intrusion detection engine
@@ -78,9 +78,9 @@ you see differs from a "You should see" line, report it.
 
 We use a Raspberry Pi 5 (4 GB) as vela-01.
 Any 64-bit Linux machine works if it has at least 4 GB of memory, a wired
-Ethernet port and a way to install software. Steps 1 and 2 are Raspberry
-Pi specific; the Vela install line and every later step work on any
-Debian-based system. adm-01 can be any PC with a wired port and a web
+Ethernet port and a way to install software. Steps 1 to 3 are Raspberry
+Pi specific; the setup script and every later step work on Debian 13 as
+well (a mini PC, for example). adm-01 can be any PC with a wired port and a web
 browser (the address steps show Windows).
 
 </details>
@@ -93,20 +93,9 @@ you keep demo or model devices on the same network as student lab
 devices, add a short prefix to every name so the two sets never collide.
 Parallax Labs uses px: px-vela-01 and px-adm-01. Use the prefixed name
 everywhere the guide shows the plain one, including the hostname in
-step 1, the name in the install line and the .local address in step 3.
+step 2, the name in the setup line and the .local address in step 4.
 Prefixed devices also add 100 to their lab address, so px-vela-01 is
 10.44.0.110 and px-adm-01 is 10.44.0.151.
-
-</details>
-
-<details>
-<summary><b>Before you start: software.</b> Installed once over a temporary update network that step 7 closes.</summary>
-
-vela-01 needs its software installed
-once. Installing is not part of the lab: it uses a temporary update path
-that is closed again before the lab begins (see
-[Getting software into a closed lab](../closed-lab-updates.md)). Steps 1
-to 4 install over a temporary Wi-Fi update network; step 7 closes it.
 
 </details>
 
@@ -122,45 +111,85 @@ to 4 install over a temporary Wi-Fi update network; step 7 closes it.
 
 ---
 
-## Install the software
+## Build the card
 
-### Step 1. Flash the card (vela-01)
+### Step 1. Assemble the Pi 4GB kit
 
-On adm-01, open **Raspberry Pi Imager**
-(get it from https://www.raspberrypi.com/software/). Put the microSD card in
-adm-01.
+Fit the Active Cooler and the case as in
+[Pi kits and PCs](../pi-kit.md#pi-kits). Leave the power supply unplugged.
 
-Choose:
+### Step 2. Flash the card with Raspberry Pi Imager
 
-- Device: **Raspberry Pi 5**
-- OS: **Raspberry Pi OS (other) → Raspberry Pi OS Lite (64-bit)**
-- Storage: the microSD card
+On adm-01, install **Raspberry Pi Imager** 2.0 or later from
+https://www.raspberrypi.com/software/ and open it. Put the microSD card in
+adm-01's card reader.
 
-When it asks about OS customisation, click **Edit settings** and fill in:
+1. Click **App Options** (bottom left) and set:
+   - **Play sound when finished:** Off
+   - **Eject media when finished:** On
+   - **Disable warnings:** Off
+   - **Content Repository:** Raspberry Pi (default)
+   - **Enable anonymous statistics (telemetry):** Off
 
-- Hostname: **vela-01**
-- Username: **parallax**, and a password you will remember
-- Wireless LAN: your **update network** name and password, country **US**
-  (for the install only)
-- Locale: time zone **America/Los_Angeles**, keyboard **us**
-- Services tab: **Enable SSH**, use password authentication
-- Options tab: **Eject media when finished** ticked; **Play sound when finished** and **Enable telemetry** unticked
+   Click **Save**.
+2. **Device:** **Raspberry Pi 5**. Click **Next**.
+3. **OS:** **Raspberry Pi OS (other)**, then **Raspberry Pi OS Lite
+   (64-bit)**. Click **Next**.
+4. **Storage:** the microSD card. Keep **Exclude system drives** ticked.
+   Click **Next**.
+5. **Customisation.** Fill in every tab, then click **Next**:
 
-Click **Save**, then **Yes** to write.
+| Tab | Field | Value |
+|---|---|---|
+| Hostname | Hostname | **vela-01** (or px-vela-01) |
+| Localisation | Capital city | The organization's capital city (for the United States, **Washington**). This also sets the Wi-Fi country |
+| Localisation | Time zone | The organization's time zone (we use **America/Los_Angeles**) |
+| Localisation | Keyboard layout | **us** (or the organization's layout) |
+| User | Username | **parallax** |
+| User | Password, and its confirmation | A strong password. Record it |
+| Wi-Fi | Network type | **Secure network** |
+| Wi-Fi | SSID | The update network's name |
+| Wi-Fi | Password | The update network's password |
+| Wi-Fi | Hidden SSID | Unticked (ticked only if the update network is hidden) |
+| Remote access | Enable SSH | **On**, with **password authentication** |
+| Raspberry Pi Connect | Enable Raspberry Pi Connect | **Off** |
+| Interfaces & Features | I2C, SPI, 1-Wire, USB Gadget Mode | **Off** |
+| Interfaces & Features | Serial | **Disabled** |
 
-**You should see:** "Write Successful" after about 5 minutes.
+6. **Writing:** check the summary, click **Write**, then **I understand,
+   erase and write**. Wait for writing and verifying to finish (about 5
+   minutes).
+7. **Done:** click **Finish** and take the card out.
 
-### Step 2. First boot
+**You should see:** the **Done** screen with no error.
 
-Put the card in the Pi 4GB kit. **Do not plug in the
-Ethernet cable yet.** Turn on your update network. Plug in the Pi's power.
+<details>
+<summary><b>Why these settings.</b> One account, ssh, Wi-Fi for setup only, nothing extra switched on.</summary>
 
-Connect adm-01 to the same update network. Wait 3 minutes.
+The hostname, account and ssh are the same on every Vela device, so every
+guide logs in the same way. Wi-Fi is the temporary update network only:
+the setup script never gives Wi-Fi to the lab, and step 9 switches it off.
+Raspberry Pi Connect is a remote-access service that would need the
+internet; a closed lab has none, and the lab is reached over the lab
+cable instead. The hardware interfaces stay off because nothing in a lab
+uses them. Raspberry Pi OS 13 applies these settings at first boot with
+cloud-init; the setup script switches cloud-init off once it has finished,
+so a restart never brings the flashed values back.
 
-**You should see:** the Pi listed as a connected device on your update
-network.
+</details>
 
-### Step 3. Log in to vela-01
+### Step 3. First boot on the update network
+
+1. Put the card in the slot under vela-01's board. **Do not plug in an
+   Ethernet cable yet.**
+2. Turn on the update network. Plug in the Pi's power supply.
+3. Join adm-01 to the same update network (Wi-Fi).
+4. Wait 5 minutes: the first boot applies the settings and restarts once.
+
+**You should see:** vela-01 listed as a connected device on the update
+network (for a phone hotspot, on the phone's hotspot screen).
+
+### Step 4. Log in to vela-01
 
 On adm-01, open **PowerShell** and run:
 
@@ -168,7 +197,7 @@ On adm-01, open **PowerShell** and run:
 ssh parallax@vela-01.local
 ```
 
-Type **yes** if it asks about a fingerprint, then your password.
+Type **yes** if it asks about a fingerprint, then the password from step 2.
 
 **You should see:** a prompt ending in
 
@@ -176,99 +205,118 @@ Type **yes** if it asks about a fingerprint, then your password.
 parallax@vela-01:~ $
 ```
 
-### Step 4. Install Vela (one line)
+## Set up vela-01
 
-In the same PowerShell window (you are now on vela-01), run:
+### Step 5. Get the scripts
+
+In the same window (you are on vela-01), run:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/get-vela.sh | sudo bash -s -- --role station --name vela-01
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done
 ```
 
-(In the installer, "--role station" installs the sensor together with its
-own event store and dashboard, which is exactly the Minerva build.
-Renaming that option is an open item.)
+It downloads both scripts from the official Vela repository through
+GitHub's API, which always serves the newest version (no cached copies).
 
-It takes **20 to 30 minutes**.
+**You should see:** both files listed when you run:
 
-**You should see at the end:** lines starting with "== 6/6" and no red
-error, then the prompt again.
+```
+ls vela-*.sh
+```
+
+### Step 6. Run the setup script
+
+```
+sudo bash vela-setup.sh --name vela-01
+```
+
+For a demo device, use **--name px-vela-01** instead. It takes 30 to 45
+minutes: the system update, then Docker and the Vela containers. The
+name vela-01 tells the script to install the whole stack on this one
+device, which is what makes it a Minerva station.
+
+**You should see:** seven sections, "== 1/7" to "== 7/7", each with OK
+lines, then **Done. vela-01 is provisioned.** NOTE lines are information,
+not errors.
+
+<details>
+<summary><b>What the script sets, and how to see it.</b> Every setting, with the command that shows it.</summary>
+
+| Script step | Value | See it with |
+|---|---|---|
+| 1. Name | vela-01, also in /etc/hosts; cloud-init switched off once finished | hostname |
+| 2. Account | parallax in the sudo group; ssh server on | groups parallax |
+| 3. Lab address | NetworkManager profile **vela-lab** on eth0: manual 10.44.0.10/24, no gateway, no DNS, IPv6 disabled, starts by itself. No automatic wired profiles; any other wired profile on eth0 removed or stopped | nmcli con show vela-lab |
+| 4. Safety | IP forwarding off (/etc/sysctl.d/90-vela-lab.conf) | sysctl net.ipv4.ip_forward |
+| 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, tcpdump, nano. Pi 5: RTC battery charging on | apt list --installed |
+| 6. Vela | Docker from Debian, the whole Vela stack (sensor, event store, dashboard) in /opt/vela, service vela starting at boot, settings /etc/vela/vela.env (name vela-01, TEST mode). Docker set never to turn forwarding on | systemctl status vela |
+| 7. Record | /etc/vela/lab-role; commands vela-setup and vela-check | cat /etc/vela/lab-role |
+
+</details>
+
+### Step 7. Restart and check
+
+1. Restart vela-01:
+
+```
+sudo reboot
+```
+
+2. Wait 1 minute, log in again (step 4) and run:
+
+```
+sudo vela-check
+```
+
+**You should see:** PASS lines and a last line starting with **READY**.
+One WARN is expected now: "Lab cable not connected". The check also
+shows **Mode: TEST** and **Vela health ok**. If a WARN says
+"First-boot settings (cloud-init) still on", run sudo vela-setup once
+more.
 
 ## Build the lab
 
-### Step 5. Give vela-01 its lab address
+### Step 8. Plug vela-01 into adm-01
 
-Still on vela-01, run this one line:
-
-```
-sudo nmcli con add type ethernet ifname eth0 con-name vela-lab ipv4.method manual ipv4.addresses 10.44.0.10/24 connection.autoconnect-priority 10
-```
-
-It gives vela-01's Ethernet port the fixed lab address 10.44.0.10 and
-makes that the setting the port always uses. No gateway: the lab cable
-never leads to the internet.
-
-**You should see:** a line saying the connection "vela-lab" was added.
-
-### Step 6. Cable the lab and give adm-01 its lab address
-
-1. Plug the Ethernet cable into vela-01 and into adm-01.
-2. On adm-01, open **Settings → Network & internet → Ethernet**.
-3. Next to **IP assignment**, click **Edit**, choose **Manual**, turn on
-   **IPv4**, and fill in:
-   - IP address: **10.44.0.51**
-   - Subnet mask: **255.255.255.0**
-   - Gateway: **empty**
-   - Preferred DNS: **empty**, and its DNS over HTTPS: **Off**
-   - Alternate DNS: **empty**, and its DNS over HTTPS: **Off**
-
-   Leave the **IPv6** switch **off**.
-4. Click **Save**.
-
-**You should see:** the Ethernet page shows the IPv4 address 10.44.0.51.
-
-### Step 7. Log in over the lab cable and close the update path
-
-1. In PowerShell, type **exit** to leave the old session.
-2. Disconnect adm-01 from the update network and turn the update network
-   off.
-3. Log in again, this time over the lab cable:
+1. Plug the Ethernet cable into vela-01's Ethernet port and into adm-01's
+   lab port. adm-01 is already provisioned
+   ([Provision adm-01](provision-adm-01.md)), so its lab port has
+   10.44.0.51.
+2. In PowerShell on adm-01, type **exit** to leave the Wi-Fi session, then
+   log in over the cable:
 
 ```
 ssh parallax@10.44.0.10
 ```
 
-   Type **yes** if it asks about a fingerprint, then your password.
+   Type **yes** if it asks about a fingerprint, then the password.
 
-4. Turn vela-01's Wi-Fi off, so it stays off the update network:
+**You should see:** the prompt ending in parallax@vela-01:~ $. In Brave
+on adm-01, http://10.44.0.10:8040 opens the dashboard (step 10 looks at it
+properly).
+
+### Step 9. Close the update path
+
+1. Turn vela-01's Wi-Fi off, so it stays off the update network:
 
 ```
 sudo nmcli radio wifi off
 ```
 
-**You should see:** the prompt ending in parallax@vela-01:~ $ again. From
-now on adm-01 and vela-01 talk only over the lab cable.
+2. Run the check again:
+
+```
+sudo vela-check
+```
+
+**You should see:** **Wi-Fi not connected**, **Vela health ok**,
+**Mode: TEST** and a last line starting with **READY**. One WARN line is
+expected on a single cable: "Lab router 10.44.0.1 does not answer ping".
+From now on adm-01 and vela-01 talk only over the lab cable.
 
 ## Hello, Vela!
 
-### Step 8. Check Vela is running
-
-In the same window, run:
-
-```
-curl -s localhost:8040/api/health; echo
-```
-
-**You should see:** a line that contains both of these:
-
-```
-"ok": true
-```
-
-```
-"mode": "TEST"
-```
-
-### Step 9. Open the dashboard: Hello, Vela!
+### Step 10. Open the dashboard: Hello, Vela!
 
 On adm-01, open **Brave** (or any current browser) and go to:
 
@@ -284,7 +332,7 @@ as each step plays. Then the story starts again.
 
 **Vela works.**
 
-### Step 10. First exercise: read the story
+### Step 11. First exercise: read the story
 
 1. Wait for the story bar to show **Quiet**.
 2. Watch one full loop (about 4 minutes) without clicking anything.
@@ -313,11 +361,11 @@ sudo shutdown -h now
 
 | Problem | Fix |
 |---|---|
-| Step 3: ssh can't find vela-01.local | Wait 2 more minutes. Still failing: on your update network's list of connected devices, find the Pi's address and use ssh parallax@ followed by that address |
-| Step 7: ssh to 10.44.0.10 times out | Check the cable is in both devices and that adm-01's Ethernet shows 10.44.0.51. On vela-01 (keyboard and screen), run nmcli con up vela-lab |
-| The install stops with an error | Run the same install line again; it is safe to repeat |
-| Step 5 prints nothing | Vela is still starting. Wait 2 minutes, then run sudo systemctl status vela and check it says "active" |
-| The browser can't open the dashboard | Check step 7 works first (ssh over the cable). The address is http://10.44.0.10:8040 |
+| Step 4: ssh can't find vela-01.local | Wait 2 more minutes. Still failing: on your update network's list of connected devices, find the Pi's address and use ssh parallax@ followed by that address |
+| Step 6 stops with an error | Run the same line again; it is safe to repeat. It picks up where it stopped |
+| Step 8: ssh to 10.44.0.10 times out | Check the cable is in both devices and that adm-01's Ethernet shows 10.44.0.51 (run adm-check on adm-01). On vela-01 (keyboard and screen), run sudo vela-check: it names the problem |
+| vela-check says Vela health is not ok | Vela is still starting. Wait 2 minutes and check again; then run sudo systemctl status vela and check it says "active" |
+| The browser can't open the dashboard | Check step 8 works first (ssh over the cable). The address is http://10.44.0.10:8040 |
 | The story bar never moves | Run sudo systemctl restart vela and reload the page after 2 minutes |
 
 ### Why TEST mode only
@@ -332,12 +380,13 @@ controls, with written authorization (hard rule 1 in
 
 Updates use the update path again, never the lab cable. See
 [Getting software into a closed lab](../closed-lab-updates.md), option A:
-unplug the lab cable, run sudo nmcli radio wifi on, update, then turn Wi-Fi
-off and plug the cable back in.
+unplug the lab cable, run sudo nmcli radio wifi on, then sudo vela-setup
+--update, then sudo nmcli radio wifi off, plug the cable back in and run
+sudo vela-check.
 
 ### Authorization
 
-Vela is for authorized educational networks only. This lab watches no
+Vela is for authorized educational networks only. This station watches no
 network at all. Classroom use still follows
 [classroom-use.md](../classroom-use.md).
 

@@ -46,13 +46,13 @@ Fixed addresses stay below .100 and rsw-01's automatic addresses (DHCP)
 start at .200, so the two never clash.
 
 <details>
-<summary><b>What's real in this lab.</b> Real packets, real detection on the closed lab; two panels are demo.</summary>
+<summary><b>What's real here.</b> Real packets, real detection on the closed lab; two panels are demo.</summary>
 
 sen-N1 captures real packets on its lab
 port and analyzes them with a real intrusion detection engine (Suricata,
 with the ET Open rules and Vela's teaching rules). vela-store keeps the
 events, streams them to the dashboard and, in Part B, forwards them to
-arx. Every alert comes from traffic on this lab. Two dashboard panels
+arx. Every alert comes from traffic on this closed lab network. Two dashboard panels
 are demo content: the **world threat map** (always pretend, and labeled
 so) and the **toolkit** switches (Instruo is not built yet; they only
 change the page). The **network map** shows a default layout until it is
@@ -487,7 +487,7 @@ analysts investigate, as in a real SOC. ep-01 is the machine under watch.
 
 The lab network here is one you own and control (hard rule 1). In a program
 with participants, record the administrator sign-off first
-([classroom-use.md](../classroom-use.md)). Never connect this lab to a
+([classroom-use.md](../classroom-use.md)). Never connect this station to a
 school or district wall jack, switch or Wi-Fi.
 
 ### Other ways to build the reference station
