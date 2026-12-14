@@ -18,7 +18,7 @@ inside, never a network. Host sensor **osquery only** (parallax, SPEC Q16,
 | Host sensor: five osquery questions every 60 s, baseline, new row = alert, removed row = event | `detego/host/vela_host.py` |
 | Explanations for rules 1200001 to 1200005 | `detego/store/explain.json` |
 | "This machine" panel, ANIMUS views and banner, host report link | `ui/modules/this-machine.js`, `ui/app.js`, `ui/styles.css` |
-| Host report (Markdown) | `/api/host/report` |
+| Host actions: Check now, host report (Markdown) | `/api/host/check`, `/api/host/report` |
 | Linux runner and installer role | `scripts/vela-animus.sh`, `get-vela.sh --role animus` |
 | Windows runner (no services; 127.0.0.1 only) | `scripts/vela-animus.ps1` |
 | Practice changes for Lab 0C | `scripts/animus-practice.sh` (`vela-practice plant/clean`) |
@@ -49,4 +49,3 @@ inside, never a network. Host sensor **osquery only** (parallax, SPEC Q16,
   endpoints (the store already accepts ANIMUS records on a server).
 - More practice sets for vela-practice (for example an SSH authorized key,
   a shell profile line), each with an explanation and a clean step.
-- "Check now" host action (ask osquery immediately instead of waiting a minute).

@@ -315,7 +315,9 @@ can reach.
 
 **You should see:** three lines starting **== planted:**.
 
-Watch the dashboard on adm-01. Within one minute:
+Watch the dashboard on adm-01. Animus checks once a minute; to see the
+changes straight away, click **Check now** in the **This machine** panel.
+Within one minute (about 5 seconds after Check now):
 
 - **Alert queue:** **CRIT** VELA ANIMUS new local account, **HIGH** VELA
   ANIMUS new scheduled task, **HIGH** VELA ANIMUS new service and **MED**
@@ -353,7 +355,8 @@ sudo vela-practice clean
 
 **You should see:** **== cleaned: every vela-practice change is gone.**
 Within one minute, **What changed** shows a **− GONE** line for each
-change. A removal is recorded, not alerted. Resolve each alert with
+change (click **Check now** to see them sooner). A removal is recorded,
+not alerted. Resolve each alert with
 **Resolve: true positive** and the note **Removed in step 12.**
 
 Then, in the **This machine** panel, click **Host report**.

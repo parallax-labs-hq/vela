@@ -123,6 +123,7 @@ In use in the first Animus slice. Mark ✅ keep or ✏️ with a new name.
 | `scripts/animus-practice.sh`, command `vela-practice` (`plant [account|cron|service|all]`, `status`, `clean`) | Plants and removes Lab 0C's harmless suspicious changes |
 | `vela-practice` (account, `/etc/cron.d/vela-practice`, `vela-practice.service` on 127.0.0.1:8088) | The practice changes themselves |
 | "suspect endpoint" / "suspect machine" | Lab 0C's description of ep-01 |
+| "Check now" button, `/api/host/check` | Ask osquery at once instead of waiting for the next minute (Instruo host action) |
 | "Host report", `/api/host/report` | Markdown report of the watched machine and its changes (Instruo host action) |
 
 ## Proposed 2026-12-12: lab kits and external networks
