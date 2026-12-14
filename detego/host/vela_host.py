@@ -96,7 +96,8 @@ QUESTIONS = [
     },
     {
         "id": "listening_ports",
-        "sql": {"any": "SELECT DISTINCT p.name AS process, l.port, l.protocol, l.address "
+        "sql": {"any": "SELECT DISTINCT p.name AS process, l.port, "
+                       "CASE l.protocol WHEN 6 THEN 'tcp' WHEN 17 THEN 'udp' ELSE l.protocol END AS protocol, l.address "
                        "FROM listening_ports l JOIN processes p USING (pid) WHERE l.port != 0"},
         "key": ("process", "port", "protocol", "address"),
         "label": "listening port",
