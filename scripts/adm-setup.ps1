@@ -11,7 +11,8 @@
 #      and three narrow allow rules on the lab adapter only.
 #   6. Power: closing the lid on power does nothing; no sleep on power.
 #   7. Makes sure the built-in OpenSSH client is present.
-#   8. Installs Firefox, WinBox and Wireshark with winget (official packages).
+#   8. Installs Brave (the Parallax Labs standard browser), WinBox and
+#      Wireshark with winget (official packages).
 #
 # Run in PowerShell as Administrator, from the folder holding the script:
 #   powershell -ExecutionPolicy Bypass -File .\adm-setup.ps1 -Name px-adm-01
@@ -23,6 +24,7 @@
 #   -Adapter     name of the wired lab adapter, as Get-NetAdapter lists it;
 #                found automatically when the PC has exactly one wired adapter
 #   -Account     local administrator account name (default parallax)
+#   -Browser     Brave (default, the Parallax Labs standard), Firefox or None
 #   -SkipApps    skip step 8 (no internet needed)
 [CmdletBinding()]
 param(
@@ -30,6 +32,7 @@ param(
   [string]$Address = "",
   [string]$Adapter = "",
   [string]$Account = "parallax",
+  [ValidateSet("Brave", "Firefox", "None")][string]$Browser = "Brave",
   [switch]$SkipApps
 )
 $ErrorActionPreference = "Stop"
@@ -209,7 +212,7 @@ else {
 }
 
 # ---------- 8. Apps ----------
-Step 8 "Apps (Firefox, WinBox, Wireshark)"
+Step 8 "Apps ($Browser browser, WinBox, Wireshark)"
 if ($SkipApps) { Note "Skipped (-SkipApps)" }
 else {
   if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
@@ -218,8 +221,10 @@ else {
   if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
     Note "winget is not ready yet. Open Microsoft Store > Downloads (or Library) > Get updates, then run this script again."
   } else {
-    $apps = @(
-      @{ Id = "Mozilla.Firefox"; Label = "Firefox" },
+    $browsers = @{ Brave = "Brave.Brave"; Firefox = "Mozilla.Firefox" }
+    $apps = @()
+    if ($Browser -ne "None") { $apps += @{ Id = $browsers[$Browser]; Label = $Browser } }
+    $apps += @(
       @{ Id = "Mikrotik.Winbox"; Label = "WinBox" },
       @{ Id = "WiresharkFoundation.Wireshark"; Label = "Wireshark" }
     )

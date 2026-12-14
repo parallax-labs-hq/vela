@@ -5,7 +5,7 @@
 # Run in PowerShell (Administrator not required):
 #   powershell -ExecutionPolicy Bypass -File .\adm-check.ps1 -Name px-adm-01
 #
-# Options: -Name, -Address, -Adapter and -Account as in adm-setup.ps1.
+# Options: -Name, -Address, -Adapter, -Account and -Browser as in adm-setup.ps1.
 # Each line reads PASS, WARN (works, but look at it) or FAIL (fix it).
 # The exit code is the number of FAIL lines (0 = ready).
 [CmdletBinding()]
@@ -13,7 +13,8 @@ param(
   [string]$Name = "adm-01",
   [string]$Address = "",
   [string]$Adapter = "",
-  [string]$Account = "parallax"
+  [string]$Account = "parallax",
+  [ValidateSet("Brave", "Firefox", "None")][string]$Browser = "Brave"
 )
 $ErrorActionPreference = "Continue"
 $script:fails = 0
@@ -142,7 +143,8 @@ function HasApp($pattern, $wingetId) {
   return $false
 }
 if (Test-Path "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe") { Pass "Microsoft Edge installed" } else { Warn "Microsoft Edge not found" }
-if (HasApp "Mozilla Firefox" "Mozilla.Firefox") { Pass "Firefox installed" } else { Fail "Firefox missing" }
+if ($Browser -eq "Brave") { if (HasApp "^Brave" "Brave.Brave") { Pass "Brave installed" } else { Fail "Brave missing" } }
+elseif ($Browser -eq "Firefox") { if (HasApp "Mozilla Firefox" "Mozilla.Firefox") { Pass "Firefox installed" } else { Fail "Firefox missing" } }
 if (HasApp "WinBox" "Mikrotik.Winbox") { Pass "WinBox installed" } else { Fail "WinBox missing" }
 if (HasApp "Wireshark" "WiresharkFoundation.Wireshark") { Pass "Wireshark installed" } else { Fail "Wireshark missing" }
 
