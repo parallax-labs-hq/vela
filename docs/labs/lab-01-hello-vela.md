@@ -27,6 +27,20 @@ Students never do these steps. The station is ready when:
   web attack, the objective.
 - Alerts come from **rules** that match what a sensor saw.
 
+## Objectives this lab meets
+
+Draft tags, kept in [labs.json](labs.json) (the guides site shows them
+as chips):
+
+| Framework | Objectives |
+|---|---|
+| AP Computer Science Principles | 5.6 Safe computing |
+| AP Networking | 4.5 |
+| AP Cybersecurity | 2.1.F, 3.1.A, 3.5 |
+| CompTIA Network+ (N10-009) | 3.2, 4.2 |
+| Cisco CCNA (200-301) | 5.1 |
+| CompTIA Security+ (SY0-701) | 2.4, 4.4 |
+
 ## Outline
 
 1. **Open Vela.** In Brave, go to http://10.44.0.10:8040. Find the TEST

@@ -21,7 +21,8 @@ def lite64(osl):
         for o in items:
             if "subitems" in o:
                 walk(o["subitems"])
-            elif o.get("name", "").strip().startswith("Raspberry Pi OS Lite") and "64-bit" in o.get("name", ""):
+            elif (o.get("name", "").strip().startswith("Raspberry Pi OS Lite")
+                  and "64-bit" in o.get("name", "") and o.get("url", "").endswith(".img.xz")):
                 found.append(o)
     walk(osl["os_list"])
     if not found:
@@ -43,7 +44,11 @@ def main():
     base = lite64(official)
     if cmd == "find":
         print("BASE_URL=%s" % base["url"])
-        print("BASE_SHA=%s" % base["image_download_sha256"])
+        # The official list does not always carry a hash of the download;
+        # it always carries one of the unpacked image, checked after xz -d.
+        print("BASE_SHA=%s" % base.get("image_download_sha256", ""))
+        print("BASE_EXTRACT_SHA=%s" % base.get("extract_sha256", ""))
+        sys.stderr.write("os-list.py: base entry keys: %s\n" % ", ".join(sorted(base)))
         print("BASE_NAME='%s'" % base["name"].replace("'", ""))
         print("BASE_DATE=%s" % base.get("release_date", ""))
         return

@@ -1,5 +1,7 @@
 /*
- * Learning standards catalog for the learning layer. Data only.
+ * Learning standards catalog for the learning layer and the student labs
+ * manifest (docs/labs/labs.json). Data only. One source of truth: lab tags
+ * are keys of `items`.
  *
  * Each framework is versioned. When a framework publishes a new version
  * (Cisco has published CCNA v2.0 exam topics), add a new framework entry and
@@ -16,6 +18,8 @@
 
   Vela.standards = {
     frameworks: [
+      { id: "apcsp", short: "AP CSP", name: "AP Computer Science Principles", version: "Course and Exam Description",
+        src: "https://apcentral.collegeboard.org/courses/ap-computer-science-principles" },
       { id: "apnet", short: "AP NET", name: "AP Networking", version: "Course framework (pilot)",
         src: "https://apcentral.collegeboard.org/courses/ap-networking/about" },
       { id: "apcyb", short: "AP CYBER", name: "AP Cybersecurity", version: "Course framework",
@@ -23,10 +27,16 @@
       { id: "netplus", short: "NET+", name: "CompTIA Network+", version: "N10-009",
         src: "https://www.comptia.org/en-us/certifications/network/" },
       { id: "ccna", short: "CCNA", name: "Cisco CCNA", version: "200-301 v1.1",
-        src: "https://www.cisco.com/site/us/en/learn/training-certifications/exams/ccna.html" }
+        src: "https://www.cisco.com/site/us/en/learn/training-certifications/exams/ccna.html" },
+      { id: "secplus", short: "SEC+", name: "CompTIA Security+", version: "SY0-701",
+        src: "https://www.comptia.org/en-us/certifications/security/" }
     ],
 
     items: {
+      // AP Computer Science Principles: Topic (Big Idea.Topic)
+      "apcsp:4.1": "The Internet",
+      "apcsp:5.6": "Safe computing",
+
       // AP Networking: Unit.Topic
       "apnet:1.1": "Troubleshooting issues on my device",
       "apnet:1.1.B": "Device performance (CPU and memory use)",
@@ -78,7 +88,12 @@
       "ccna:4.5": "Syslog features, facilities, and levels",
       "ccna:5.1": "Key security concepts: threats, vulnerabilities, exploits, mitigation",
       "ccna:5.2": "Security program elements: awareness, training, physical access",
-      "ccna:5.6": "Access control lists"
+      "ccna:5.6": "Access control lists",
+
+      // CompTIA Security+ SY0-701
+      "secplus:2.4": "Analyze indicators of malicious activity",
+      "secplus:4.4": "Security alerting and monitoring concepts and tools",
+      "secplus:4.9": "Use data sources to support an investigation"
     }
   };
 })();

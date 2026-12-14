@@ -1,0 +1,31 @@
+{
+  "about": "Student labs manifest. One entry per lab. tags are keys of Vela.standards.items in ui/learn/standards.js (framework:code), the single source of truth for course and certification objectives. The guides site and a future all-labs page read this file.",
+  "version": 1,
+  "standards": "ui/learn/standards.js",
+  "labs": [
+    {
+      "id": "lab-01",
+      "number": 1,
+      "title": "Lab 1: Hello, Vela!",
+      "slug": "lab-01-hello-vela",
+      "path": "docs/labs/lab-01-hello-vela.md",
+      "status": "outline",
+      "minutes": 45,
+      "mode": "TEST",
+      "stations": ["minerva-station", "reference-station"],
+      "tools": ["Vela dashboard"],
+      "tags": [
+        "apcsp:5.6",
+        "apnet:4.5",
+        "apcyb:2.1.F",
+        "apcyb:3.1.A",
+        "apcyb:3.5",
+        "netplus:3.2",
+        "netplus:4.2",
+        "ccna:5.1",
+        "secplus:2.4",
+        "secplus:4.4"
+      ]
+    }
+  ]
+}

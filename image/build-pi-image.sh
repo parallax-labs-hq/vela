@@ -40,8 +40,10 @@ curl -fsSL https://downloads.raspberrypi.com/os_list_imagingutility_v4.json -o "
 eval "$(python3 "$REPO/image/os-list.py" find "$WORK/official.json")"
 echo "Base: $BASE_NAME, released $BASE_DATE"
 curl -fL --retry 3 -o "$WORK/base.img.xz" "$BASE_URL"
-echo "$BASE_SHA  $WORK/base.img.xz" | sha256sum -c -
+if [[ -n "$BASE_SHA" ]]; then echo "$BASE_SHA  $WORK/base.img.xz" | sha256sum -c -; fi
 xz -d -T0 "$WORK/base.img.xz"
+if [[ -n "$BASE_EXTRACT_SHA" ]]; then echo "$BASE_EXTRACT_SHA  $WORK/base.img" | sha256sum -c -; fi
+if [[ -z "$BASE_SHA$BASE_EXTRACT_SHA" ]]; then echo "No checksum in the official list; refusing to build." >&2; exit 1; fi
 IMG="$WORK/$NAME.img"
 mv "$WORK/base.img" "$IMG"
 

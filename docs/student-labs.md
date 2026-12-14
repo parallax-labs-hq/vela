@@ -33,6 +33,13 @@ for one idea. Getting the station working is never a student's lab
 - **Authorization first.** LIVE labs need the administrator sign-off and
   each student's acceptable-use agreement
   ([classroom-use.md](classroom-use.md)). TEST labs watch no network.
+- **Tagged with objectives.** Every lab lists the course and
+  certification objectives it meets (AP CSP, AP Networking, AP
+  Cybersecurity, Network+, CCNA, Security+) in
+  [labs/labs.json](labs/labs.json). The codes come from
+  ui/learn/standards.js, the same list the dashboard's learning panel
+  uses, so a future page of all labs can filter by them (parallax,
+  2026-12-14).
 - **No student data in repositories:** notes, screenshots and reports stay
   on the station (hard rule 3).
 
