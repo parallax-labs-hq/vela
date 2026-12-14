@@ -12,6 +12,11 @@ the project, paste everything inside the code block below.)
 > [docs/names-to-confirm.md](../docs/names-to-confirm.md). Still to do: run on
 > a real Pi, benchmarks, then LIVE on the lab network.
 
+> **Names (note added 2026-12-14):** this handoff uses the retired device
+> names (castor, pollux, specula, vigil-NN). Today's defaults are role codes
+> (rsw-01, ap-01, sen-N1 ...; SPEC section 5), and names follow the
+> pick-and-veto rule in CLAUDE.md. Status and dates: [docs/roadmap.md](../docs/roadmap.md).
+
 ```text
 # Vela: Phase 1 kickoff (foundation)
 

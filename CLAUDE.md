@@ -14,8 +14,11 @@ Instructions for Claude (and any other contributor, human or AI) working in
 - **parallax decides** pedagogy, policy and naming. **Claude drafts**, researches,
   and keeps docs consistent with each other.
 - **Ask before changing any recorded decision** (SPEC.md, docs/decisions/).
-- **Never improvise names.** Propose names and wait for approval. This covers
-  files, folders, containers, env vars, scenarios, stations and fields.
+- **Names: Claude picks, parallax can veto** (parallax, 2026-12-13; replaces
+  "never improvise names"). Claude picks a name and proceeds, and logs every
+  new name in [docs/names-to-confirm.md](docs/names-to-confirm.md). This
+  covers files, folders, containers, env vars, scenarios, devices, fields
+  and words on screen. parallax may veto any row or redo all names in one pass.
 - **Small, reviewable changes.** One topic per commit.
 - **Respect the Pi.** Every technical proposal states its CPU, RAM, storage
   and thermal cost on a Raspberry Pi 5.
@@ -76,7 +79,9 @@ Vela-specific applications:
 only; device defaults are plain role codes (rtr-01, sw-01, sen-N1 ...;
 SPEC section 5), except the server, arx. Every other display
 name (views, modules, devices) is a default a lab can
-rename in the UI. Defaults are still proposed and approved before use.
+rename in the UI. New defaults follow the pick-and-veto rule (section 1).
+On screen, one dashboard box is a **panel** (approved 2026-12-13; replaces
+"module").
 
 ## 4. Data rules (hard rule 3 in practice)
 
@@ -128,7 +133,10 @@ Follow lab-rules.md section 7 (commit straight to `main` for now, `<area>:
 
 ## 7. Phase and handoff workflow
 
-- **One chat per phase.** Each phase has a handoff prompt in `handoffs/`.
+- **One project thread per phase or workstream.** Each phase has a handoff
+  prompt in `handoffs/`. Current status and dates live in
+  [docs/roadmap.md](docs/roadmap.md): update it whenever a phase or lab
+  changes state.
 - At the end of each phase:
   1. Answer the open questions that block the next phase.
   2. Update SPEC.md (open questions table, roadmap) and any ADRs.

@@ -6,6 +6,10 @@
 - **Decided by:** parallax
 - **Drafted with:** Claude (Anthropic), AI assistant
 
+> **Names (note added 2026-12-14):** `vigil-01` below is the retired name
+> for the first network sensor, now `sen-N1` (SPEC section 5). The decision
+> itself is unchanged.
+
 ## Context
 
 Phase 1 needs one station (`vigil-01`) to turn packets into events that
