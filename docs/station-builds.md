@@ -143,9 +143,9 @@ READY.
 | Endpoint | ep-01 (Pi 4GB kit) | [Provision ep-01](setup/provision-ep-01.md) | vela-setup.sh, vela-check.sh |
 | Network sensor | sen-N1 (Pi 4GB kit) | [Provision sen-N1](setup/provision-sen-n1.md) | vela-setup.sh, vela-check.sh |
 | Router and switch | rsw-01 (MikroTik RB5009) | [Provision rsw-01](setup/provision-rsw-01.md) | rsw-setup.rsc, rsw-check.rsc |
-| Minerva build | vela-01 (Pi 4GB kit or mini PC) | *(to come; today inside the Minerva station guide)* | vela-setup.sh, vela-check.sh |
-| Vela server | arx (mini PC, Debian 13) | *(to come; today inside the reference station guide)* | vela-setup.sh, vela-check.sh |
-| Router, switch, access point | rtr-01, sw-01, ap-01 | *(to come)* | RouterOS scripts |
+| Minerva build | vela-01 (Pi 4GB kit or mini PC) | Built inside the [Minerva station](setup/minerva-station.md) guide, steps 1 to 9 (vela-setup --name vela-01) | vela-setup.sh, vela-check.sh |
+| Vela server | arx (mini PC, Debian 13) | [Provision arx](setup/provision-arx.md) | vela-setup.sh, vela-check.sh |
+| Router, switch, access point | rtr-01, sw-01, ap-01 | *(to come; ap-01 is set up by hand in the [classroom Wi-Fi](setup/classroom-wifi.md) guide today)* | RouterOS scripts |
 
 ## 4. Builds and expansions
 

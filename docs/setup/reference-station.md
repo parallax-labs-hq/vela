@@ -14,7 +14,7 @@ devices are provisioned.
 | ep-01 | **Endpoint**: the machine being watched | [Pi 4GB kit](../pi-kit.md) | 1 | [Provision ep-01](provision-ep-01.md) |
 | rsw-01 | **Router and switch** in one box: the closed lab network | MikroTik RB5009UPr+S+IN | 1 | [Provision rsw-01](provision-rsw-01.md) |
 | sen-N1 | **Sensor**: sees the traffic and sends it to arx | [Pi 4GB kit](../pi-kit.md) | 1 | [Provision sen-N1](provision-sen-n1.md) |
-| arx | **Server**: stores and analyzes events, serves the dashboard | [PC](../pi-kit.md#pc) (the Vela server) | 1 | Steps 6 to 8 of this guide. See [reference lab](../reference-lab.md) |
+| arx | **Server**: stores and analyzes events, serves the dashboard | [PC](../pi-kit.md#pc) (the Vela server) | 1 | [Provision arx](provision-arx.md). See [reference lab](../reference-lab.md) |
 | adm-01 | **Admin console**: you run everything from here; never watched | [PC](../pi-kit.md#pc) (Windows) | 1 | [Provision adm-01](provision-adm-01.md) |
 
 **Connections** (Ethernet cables: 4, Cat 6, 1 to 2 m)
@@ -34,7 +34,7 @@ A **Pi kit** or **PC** means a complete working computer, with everything it nee
 | Device | Lab address | Subnet mask | Gateway | Set by |
 |---|---|---|---|---|
 | rsw-01 | 10.44.0.1 | 255.255.255.0 (/24) | (it is the router) | Its provisioning |
-| arx | 10.44.0.10 | 255.255.255.0 (/24) | none | Step 8 |
+| arx | 10.44.0.10 | 255.255.255.0 (/24) | none | [Provision arx](provision-arx.md) |
 | sen-N1 | 10.44.0.21 | 255.255.255.0 (/24) | none | Its provisioning |
 | adm-01 | 10.44.0.51 | 255.255.255.0 (/24) | none | Its provisioning |
 | ep-01 | 10.44.0.61 | 255.255.255.0 (/24) | none | Its provisioning |
@@ -93,11 +93,9 @@ reserved for home and lab networks (RFC 8375).
 <summary><b>Before you start: provision every device.</b> Each one built once, each check READY.</summary>
 
 Build each device with its provisioning guide and run its check script to
-**READY** before this guide: adm-01, rsw-01, sen-N1 and ep-01 (the
+**READY** before this guide: adm-01, rsw-01, sen-N1, ep-01 and arx (the
 Devices table links each guide). Provisioning uses a temporary update
-network; this guide never does. arx needs Debian 13 and Vela installed
-before Part B (step 6 shows the install line, run on arx's own update
-path).
+network; this guide never does. arx is needed only for Part B.
 
 </details>
 
@@ -123,7 +121,7 @@ note: All five sit on the closed lab network that rsw-01 provides.
 ```
 
 **Two sittings.** Part A (steps 1 to 5) needs no arx: you cable the
-station and prove the sensor works. Part B (steps 6 to 13) connects arx
+station and prove the sensor works. Part B (steps 6 to 12) connects arx
 and proves the whole flow. A **station** is Vela's three layers working
 together on one network: **Detego** (the sensors that watch), **Revelo**
 (the views arx serves) and **Instruo** (the tools arx provides). arx is
@@ -273,93 +271,31 @@ Bring the whole station (rsw-01, sen-N1, ep-01, cables) to arx. **Plug
 nothing into the school or district network.** arx's lab port connects
 only to rsw-01.
 
-### Step 6. Check Vela on arx
+### Step 6. Check arx
 
-Log in to arx (keyboard and screen, or ssh) and run:
-
-```
-sudo systemctl status vela --no-pager | head -3
-```
-
-**You should see:** "active". If it says "could not be found", install
-Vela on arx first (arx needs its update path; see
-[Getting software into a closed lab](../closed-lab-updates.md)):
+arx is provisioned once with [Provision arx](provision-arx.md), which
+installs Vela as a server and gives arx's lab port 10.44.0.10. Log in to
+arx (keyboard and screen) and run:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/get-vela.sh | sudo bash -s -- --role server --name arx --data /srv/vela
+sudo vela-check
 ```
+
+**You should see:** a last line starting with **READY**, and one WARN
+until step 7: "Lab cable not connected". If it says vela-check is not
+found, provision arx first.
 
 ### Step 7. Power up the station and plug in arx
 
 1. Power on rsw-01, sen-N1 and ep-01, cabled as in step 2.
-2. Plug an Ethernet cable from arx's **lab port** into **port 5** of
-   rsw-01.
+2. Plug an Ethernet cable from arx's **lab port** (the one labeled LAB)
+   into **port 5** of rsw-01.
+3. On arx, run sudo vela-check again.
 
-### Step 8. Give arx its lab address
+**You should see:** **READY**, now with "Lab cable connected" and the
+lab router 10.44.0.1 answering ping.
 
-On arx (keyboard and screen):
-
-1. List the network ports:
-
-```
-ip -br link
-```
-
-   Find the **lab port**: the wired port that shows **UP** now that it is
-   cabled to rsw-01. Wired port names start with **en** (for example
-   enp1s0, or enx followed by 12 letters and numbers for a USB Ethernet
-   adapter). Below it's called LAB-PORT; type the real name wherever you
-   see that.
-
-2. Check whether the Debian installer already set up that port:
-
-```
-grep -n LAB-PORT /etc/network/interfaces
-```
-
-   If it prints any lines, open the file and put a **#** at the start of
-   each line it printed, so they stop counting:
-
-```
-sudo nano /etc/network/interfaces
-```
-
-   Save: press **Ctrl+O**, then **Enter**, then **Ctrl+X**. If it printed
-   nothing, skip to part 3.
-
-3. Create the lab address file:
-
-```
-sudo nano /etc/network/interfaces.d/vela-lab
-```
-
-   Type these three lines, with the real port name in place of LAB-PORT:
-
-```
-auto LAB-PORT
-iface LAB-PORT inet static
-    address 10.44.0.10/24
-```
-
-   Save (Ctrl+O, Enter, Ctrl+X). There is no gateway line on purpose: the
-   lab never leads to the internet.
-
-4. Restart arx so it picks up the address:
-
-```
-sudo reboot
-```
-
-   Log in again once it has started, and check:
-
-```
-ip -br addr show LAB-PORT
-```
-
-**You should see:** the lab port is **UP** with the address
-10.44.0.10/24.
-
-### Step 9. Tell arx to expect sen-N1
+### Step 8. Tell arx to expect sen-N1
 
 On arx, open the settings file:
 
@@ -379,7 +315,7 @@ Save (Ctrl+O, Enter, Ctrl+X) and restart:
 sudo systemctl restart vela
 ```
 
-### Step 10. Point sen-N1 at arx
+### Step 9. Point sen-N1 at arx
 
 From adm-01, log in to sen-N1 (ssh parallax@10.44.0.21) and open its
 settings file:
@@ -400,7 +336,7 @@ Save and restart:
 sudo systemctl restart vela
 ```
 
-### Step 11. Open arx's dashboard
+### Step 10. Open arx's dashboard
 
 On adm-01, open **Brave** (or any current browser) and go to:
 
@@ -411,7 +347,7 @@ http://10.44.0.10:8040
 **You should see:** the top bar says **ARX**, and sen-N1 appears in
 station health within a few seconds.
 
-### Step 12. The whole flow
+### Step 11. The whole flow
 
 On ep-01 (ssh parallax@10.44.0.61), run the three lines from step 5
 again.
@@ -423,7 +359,7 @@ source and **sen-N1** as the sensor that saw them.
 and analyzed it, and you viewed it from adm-01. That is a SOC pipeline, end
 to end.
 
-### Step 13. Check what one sensor sees
+### Step 12. Check what one sensor sees
 
 1. On ep-01, run:
 
@@ -458,10 +394,8 @@ Background and options. You don't need this to finish the steps above.
 | Browser can't open 10.44.0.21:8040 | On sen-N1, run hostname -I: it should list 10.44.0.21. If not, run sudo nmcli con up vela-lab |
 | Sensor log starts with REFUSING | Read the message: it names the safety check. "eth0 carries the default route" means rsw-01 is still handing out a gateway; run rsw-01's check script, fix what it reports, then unplug and replug sen-N1's cable |
 | No alerts after step 5 | Check step 4's log says LIVE on eth0, and that you ran the curl lines on ep-01 (the prompt shows parallax@ep-01) |
-| Step 8: no lab port shows UP | Check the cable from arx's lab port into rsw-01 port 5. Both ends' lights should be on |
-| Step 8: the address is missing after the restart | Run sudo ifup LAB-PORT and read the error. "Unknown interface" means a typo in the port name in /etc/network/interfaces.d/vela-lab |
-| arx has a desktop (NetworkManager) and step 8 did nothing | Instead, run: sudo nmcli con add type ethernet ifname LAB-PORT con-name vela-lab ipv4.method manual ipv4.addresses 10.44.0.10/24 connection.autoconnect-priority 10 |
-| arx shows no sen-N1 after step 11 | On sen-N1, check the VELA_FORWARD_URL line reads http://10.44.0.10:8040/api/ingest, then sudo systemctl restart vela. From sen-N1, ping -c 2 10.44.0.10 should answer |
+| Step 7: arx's vela-check says the lab cable is not connected | Check the cable from arx's LAB port into rsw-01 port 5. Both ends' lights should be on. If arx was cabled on its other port, move the cable, or run sudo vela-setup --lab-iface with the port that is cabled |
+| arx shows no sen-N1 after step 10 | On sen-N1, check the VELA_FORWARD_URL line reads http://10.44.0.10:8040/api/ingest, then sudo systemctl restart vela. From sen-N1, ping -c 2 10.44.0.10 should answer |
 | Lab addresses stop working while adm-01 is also on another network | That network probably uses 10.44.0.x too. Disconnect adm-01 from it and try again |
 | Alert times are wrong | The Pi has no clock without internet: sudo date -s "2026-12-13 19:00" with the real time |
 
