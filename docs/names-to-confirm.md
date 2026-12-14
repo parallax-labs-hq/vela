@@ -148,3 +148,26 @@ options.
 | Name | What it is |
 |---|---|
 | `docs/roadmap.md` | Status and estimated completion windows for phases and labs (draft; dates not on the website until parallax says so) |
+
+## Proposed 2026-12-14: learning layer (ADR 0003)
+
+In use now; veto any row and Claude renames it everywhere in one pass.
+Already approved: "panel" (one dashboard box showing one tool; replaces
+"module" on screen), the Parallax mark as the icon.
+
+| Name | What it is |
+|---|---|
+| view / panel / pane | Words: whole screen / one tool / learning content inside a full-screen panel |
+| Learning popup | The window a panel's icon opens at normal size |
+| LEARN (ON/OFF) | Top bar switch for tooltips and the Standards map |
+| Standards map | Rail button: which standards each panel covers |
+| Manuals and references, Learning targets, What this tool is, Key terms, Questions to ask, Instructor notes | Pane sections |
+| "Check against what Vela recorded", "Full Vela docs page", "Vela docs ↗" | Popup and pane links |
+| Alert analysis, `<panel>: practice`, Copy my notes / Copy my answers | Popup titles and buttons |
+| Learning icons (switch), Classroom settings (group) | Admin view, Action toolkit: hides every icon |
+| AP NET, AP CYBER, NET+, CCNA | Framework chips |
+| `docs/panels/` (`<panel id>.md` + README.md) | Vela docs: one reference page per panel |
+| `ui/learn.js`, `ui/learn/standards.js`, `ui/learn/content.js` | Learning layer code and data |
+| `ui/assets/parallax-mark.svg` | The Parallax mark |
+| `vela.learn.on`, `vela.learn.frameworks`, `vela.learn.teacher` | Browser storage keys |
+| `docs/decisions/0003-teaching-panel.md` | The design record |
