@@ -1,0 +1,116 @@
+# rsw-setup.rsc: provision a MikroTik RB5009 as rsw-01, the router-and-switch
+# of a closed Vela lab, once, for every lab. Guide: docs/router-switch-mikrotik.md
+#
+# Start from the factory default configuration, connected in WinBox by MAC
+# address. Upload this file in WinBox (Files), then in New Terminal:
+#   /import file-name=rsw-setup.rsc
+# A demo device first sets its name (it then takes 10.44.0.101):
+#   :global velaName "px-rsw-01"
+#   /import file-name=rsw-setup.rsc
+# Safe to run again: every step sets the same values.
+#
+#   1. Name: rsw-01 (or px-rsw-01).
+#   2. Ports: ether2-ether6 and ether8 in the lab bridge, ether7 out of it,
+#      each port labelled with the role it serves.
+#   3. Lab address 10.44.0.1/24 on the bridge, off the 192.168.88.x factory range.
+#   4. DHCP 10.44.0.200-10.44.0.254 with no gateway and no DNS server.
+#   5. DNS: the router answers no lookups; router.lan points at its address.
+#   6. Internet port ether1 switched off (the lab is closed).
+#   7. ether6 mirrored to ether7 (sensor capture port); PoE on ether6 for an access point.
+#   8. Management: WinBox and ssh only; time zone.
+
+:global velaName
+:global velaTimeZone
+:if ([:typeof $velaName] != "str" || [:len $velaName] = 0) do={ :set velaName "rsw-01" }
+:if ([:typeof $velaTimeZone] != "str" || [:len $velaTimeZone] = 0) do={ :set velaTimeZone "America/Los_Angeles" }
+:local name $velaName
+:if (!($name = "rsw-01" || $name = "px-rsw-01")) do={ :error "velaName must be rsw-01 or px-rsw-01" }
+:local last 1
+:if ($name = "px-rsw-01") do={ :set last 101 }
+:local addr ("10.44.0." . $last)
+:local cidr ($addr . "/24")
+:if ([:len [/interface bridge find name=bridge]] = 0) do={ :error "No bridge named 'bridge'. Reset to the factory default configuration first (guide step 4)." }
+:put ("Provisioning " . $name . " with lab address " . $cidr . " on " . [/system routerboard get model])
+
+:put "== 1/8 Name"
+/system identity set name=$name
+:put ("   OK    Named " . $name)
+
+:put "== 2/8 Ports"
+:foreach p in={"ether2";"ether3";"ether4";"ether5";"ether6";"ether8"} do={
+  :if ([:len [/interface bridge port find interface=$p]] = 0) do={ /interface bridge port add bridge=bridge interface=$p }
+}
+/interface bridge port remove [find interface=ether7]
+/interface ethernet set [find default-name=ether1] comment="Internet port: stays empty (closed lab)"
+/interface ethernet set [find default-name=ether2] comment="adm-01 admin console"
+/interface ethernet set [find default-name=ether3] comment="sen-N1 sensor"
+/interface ethernet set [find default-name=ether4] comment="ep-01 endpoint"
+/interface ethernet set [find default-name=ether5] comment="Vela server (arx)"
+/interface ethernet set [find default-name=ether6] comment="ap-01 access point (PoE)"
+/interface ethernet set [find default-name=ether7] comment="sen-N1 capture port: mirror of ether6, not in the bridge"
+/interface ethernet set [find default-name=ether8] comment="Spare lab port"
+:put "   OK    ether2-ether6 and ether8 in the lab bridge; ether7 out of it; ports labelled"
+
+:put "== 3/8 Lab address"
+/ip address remove [find interface=bridge address!=$cidr]
+:if ([:len [/ip address find interface=bridge address=$cidr]] = 0) do={
+  /ip address add address=$cidr interface=bridge network=10.44.0.0 comment="Vela lab address"
+}
+:put ("   OK    " . $cidr . " on bridge (factory 192.168.88.1 removed)")
+
+:put "== 4/8 DHCP: addresses only, no gateway, no DNS"
+:if ([:len [/ip pool find name=default-dhcp]] = 0) do={
+  /ip pool add name=default-dhcp ranges=10.44.0.200-10.44.0.254
+} else={
+  /ip pool set [find name=default-dhcp] ranges=10.44.0.200-10.44.0.254
+}
+:if ([:len [/ip dhcp-server find interface=bridge]] = 0) do={
+  /ip dhcp-server add name=defconf interface=bridge address-pool=default-dhcp lease-time=1h
+} else={
+  /ip dhcp-server set [find interface=bridge] address-pool=default-dhcp disabled=no
+}
+/ip dhcp-server network remove [find address!="10.44.0.0/24"]
+:if ([:len [/ip dhcp-server network find address="10.44.0.0/24"]] = 0) do={
+  /ip dhcp-server network add address=10.44.0.0/24 dns-none=yes comment="Vela lab: no gateway, no DNS"
+}
+/ip dhcp-server network set [find address="10.44.0.0/24"] gateway="" dns-server="" dns-none=yes comment="Vela lab: no gateway, no DNS"
+/ip dhcp-server lease remove [find dynamic=yes]
+:put "   OK    Pool 10.44.0.200-10.44.0.254; no gateway and no DNS handed out"
+
+:put "== 5/8 DNS"
+/ip dns set allow-remote-requests=no servers=""
+:if ([:len [/ip dns static find name=router.lan]] = 0) do={
+  /ip dns static add name=router.lan address=$addr comment="Vela lab"
+} else={
+  /ip dns static set [find name=router.lan] address=$addr
+}
+:put ("   OK    No lookups for the lab; router.lan = " . $addr)
+
+:put "== 6/8 Internet port off"
+/ip dhcp-client set [find interface=ether1] disabled=yes
+/interface ethernet set [find default-name=ether1] disabled=yes
+:put "   OK    ether1 switched off and its DHCP client off: no way out of the lab"
+
+:put "== 7/8 Mirror and PoE"
+:local mirrored true
+:do {
+  :local f [:parse "/interface ethernet switch port set [find name=ether6] mirror-ingress=yes mirror-egress=yes mirror-ingress-target=ether7; /interface ethernet switch set [find] mirror-egress-target=ether7"]
+  $f
+} on-error={
+  :do {
+    :local g [:parse "/interface ethernet switch set [find] mirror-source=ether6 mirror-target=ether7"]
+    $g
+  } on-error={ :set mirrored false }
+}
+:if ($mirrored) do={ :put "   OK    Every frame in and out of ether6 is copied to ether7" } else={ :put "   NOTE  This switch chip did not take the mirror settings: set port mirroring by hand (guide, Reference)" }
+:do { :local f [:parse "/interface ethernet poe set [find name=ether6] poe-out=auto-on"]; $f; :put "   OK    ether6 gives PoE power to a device that asks for it" } on-error={ :put "   NOTE  No PoE on this model: power the access point with its own supply" }
+
+:put "== 8/8 Management and clock"
+/ip service set [find name~"^(telnet|ftp|www|www-ssl|api|api-ssl)\$"] disabled=yes
+/ip service set [find name=ssh] disabled=no
+/ip service set [find name=winbox] disabled=no
+/system clock set time-zone-autodetect=no time-zone-name=$velaTimeZone
+:put ("   OK    WinBox and ssh only; time zone " . $velaTimeZone)
+
+:put ""
+:put ("Done. " . $name . " is provisioned at " . $addr . ". Upload rsw-check.rsc and run: /import file-name=rsw-check.rsc")

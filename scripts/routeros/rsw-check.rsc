@@ -1,0 +1,82 @@
+# rsw-check.rsc: confirm rsw-01 (MikroTik RB5009) is ready for every Vela lab.
+# Read-only: it changes nothing. Guide: docs/router-switch-mikrotik.md
+#
+# Upload this file in WinBox (Files), then in New Terminal:
+#   /import file-name=rsw-check.rsc
+# For a demo device, first:  :global velaName "px-rsw-01"
+# Each line reads PASS, WARN (works, but look at it) or FAIL (fix it), and the
+# last line READY or NOT READY.
+
+:global velaName
+:if ([:typeof $velaName] != "str" || [:len $velaName] = 0) do={ :set velaName "rsw-01" }
+:local name $velaName
+:local last 1
+:if ($name = "px-rsw-01") do={ :set last 101 }
+:local addr ("10.44.0." . $last)
+:local cidr ($addr . "/24")
+:local fails 0
+:local warns 0
+:put ("Checking " . $name . " (lab address " . $cidr . ")")
+:put ""
+
+# Hardware and software
+:local model [/system routerboard get model]
+:if ([:typeof [:find $model "RB5009"]] != "nil") do={ :put ("PASS  Model " . $model) } else={ :set warns ($warns + 1); :put ("WARN  Model " . $model . ": this check is written for the RB5009") }
+:local ver [/system resource get version]
+:if ([:pick $ver 0 1] = "7") do={ :put ("PASS  RouterOS " . $ver) } else={ :set fails ($fails + 1); :put ("FAIL  RouterOS " . $ver . ": install RouterOS 7 (guide step 3)") }
+:local fwNow [/system routerboard get current-firmware]
+:local fwNew [/system routerboard get upgrade-firmware]
+:if ($fwNow = $fwNew) do={ :put ("PASS  Firmware " . $fwNow . " matches RouterOS") } else={ :set warns ($warns + 1); :put ("WARN  Firmware " . $fwNow . ", RouterOS offers " . $fwNew . ": run /system routerboard upgrade, then /system reboot") }
+
+# Name
+:local ident [/system identity get name]
+:if ($ident = $name) do={ :put ("PASS  Name is " . $name) } else={ :set fails ($fails + 1); :put ("FAIL  Name is " . $ident . ", expected " . $name . " (run rsw-setup.rsc)") }
+
+# Lab address
+:local good [:len [/ip address find interface=bridge address=$cidr disabled=no]]
+:local all [:len [/ip address find]]
+:if ($good = 1) do={ :put ("PASS  " . $cidr . " on bridge") } else={ :set fails ($fails + 1); :put ("FAIL  " . $cidr . " is not on bridge (run rsw-setup.rsc)") }
+:if ($all = 1) do={ :put "PASS  No other address on the router" } else={ :set fails ($fails + 1); :put "FAIL  The router has other addresses (such as the factory 192.168.88.1): run rsw-setup.rsc" }
+
+# DHCP
+:local pool [:tostr [/ip pool get [find name=default-dhcp] ranges]]
+:if ($pool = "10.44.0.200-10.44.0.254") do={ :put "PASS  DHCP pool 10.44.0.200-10.44.0.254" } else={ :set fails ($fails + 1); :put ("FAIL  DHCP pool is " . $pool . " (run rsw-setup.rsc)") }
+:local srv [/ip dhcp-server find interface=bridge disabled=no]
+:if ([:len $srv] = 1) do={ :put "PASS  DHCP server on the lab bridge" } else={ :set fails ($fails + 1); :put "FAIL  No DHCP server running on the lab bridge" }
+:local nets [/ip dhcp-server network find]
+:if ([:len $nets] = 1 && [/ip dhcp-server network get ($nets->0) address] = "10.44.0.0/24") do={
+  :put "PASS  One DHCP network: 10.44.0.0/24"
+  :local gw [:tostr [/ip dhcp-server network get ($nets->0) gateway]]
+  :if ($gw = "" || $gw = "0.0.0.0") do={ :put "PASS  DHCP hands out no gateway" } else={ :set fails ($fails + 1); :put ("FAIL  DHCP hands out the gateway " . $gw . ": it must be empty") }
+  :local dns [:tostr [/ip dhcp-server network get ($nets->0) dns-server]]
+  :local dnsNone [/ip dhcp-server network get ($nets->0) dns-none]
+  :if ($dns = "" && $dnsNone = true) do={ :put "PASS  DHCP hands out no DNS server" } else={ :set fails ($fails + 1); :put "FAIL  DHCP may hand out a DNS server (run rsw-setup.rsc)" }
+} else={ :set fails ($fails + 1); :put "FAIL  DHCP networks are not exactly 10.44.0.0/24 (run rsw-setup.rsc)" }
+
+# Closed lab
+:if ([/ip dns get allow-remote-requests] = false) do={ :put "PASS  Router answers no DNS lookups" } else={ :set fails ($fails + 1); :put "FAIL  Router answers DNS lookups (allow-remote-requests)" }
+:if ([/interface get [find default-name=ether1] disabled] = true) do={ :put "PASS  Internet port ether1 switched off" } else={ :set fails ($fails + 1); :put "FAIL  Internet port ether1 is on: run rsw-setup.rsc" }
+:if ([:len [/ip dhcp-client find disabled=no]] = 0) do={ :put "PASS  No DHCP client (the router asks no network for an address)" } else={ :set fails ($fails + 1); :put "FAIL  A DHCP client is on" }
+:if ([:len [/ip route find dst-address=0.0.0.0/0 active=yes]] = 0) do={ :put "PASS  No default route (no way out)" } else={ :set fails ($fails + 1); :put "FAIL  The router has a default route" }
+
+# Ports, mirror and PoE
+:local inBridge 0
+:foreach p in={"ether2";"ether3";"ether4";"ether5";"ether6";"ether8"} do={ :if ([:len [/interface bridge port find interface=$p disabled=no]] = 1) do={ :set inBridge ($inBridge + 1) } }
+:if ($inBridge = 6) do={ :put "PASS  ether2-ether6 and ether8 in the lab bridge" } else={ :set fails ($fails + 1); :put "FAIL  Some of ether2-ether6 and ether8 are not in the lab bridge" }
+:if ([:len [/interface bridge port find interface=ether7]] = 0) do={ :put "PASS  ether7 (capture port) is not in the bridge" } else={ :set fails ($fails + 1); :put "FAIL  ether7 is in the bridge: it must carry only the mirror copy" }
+:local mir "none"
+:do { :local f [:parse ":return [/interface ethernet switch port get [find name=ether6] mirror-ingress-target]"]; :set mir [:tostr [$f]] } on-error={}
+:if ($mir != "ether7") do={ :do { :local g [:parse ":return [/interface ethernet switch get [find] mirror-target]"]; :set mir [:tostr [$g]] } on-error={} }
+:if ($mir = "ether7") do={ :put "PASS  ether6 is mirrored to ether7" } else={ :set fails ($fails + 1); :put "FAIL  ether6 is not mirrored to ether7 (run rsw-setup.rsc)" }
+:do {
+  :local f [:parse ":return [/interface ethernet poe get [find name=ether6] poe-out]"]
+  :local po [:tostr [$f]]
+  :if ($po = "auto-on") do={ :put "PASS  PoE on ether6: auto-on" } else={ :set warns ($warns + 1); :put ("WARN  PoE on ether6 is " . $po . ": an access point there gets no power") }
+} on-error={ :put "PASS  No PoE on this model (an access point needs its own power supply)" }
+
+# Management
+:if ([:len [/ip service find disabled=no name~"^(telnet|ftp|www|www-ssl|api|api-ssl)\$"]] = 0) do={ :put "PASS  Only WinBox and ssh are on" } else={ :set warns ($warns + 1); :put "WARN  Telnet, FTP, web or API service is on" }
+:if ([:len [/user find name=admin]] = 1) do={ :put "PASS  admin account present (password set in guide step 4)" }
+
+:put ""
+:if ($fails = 0) do={ :put ("READY: " . $name . " passed with " . $warns . " warning(s).") } else={ :put ("NOT READY: " . $fails . " FAIL line(s), " . $warns . " warning(s). Fix the FAIL lines and run again.") }

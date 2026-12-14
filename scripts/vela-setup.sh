@@ -1,0 +1,390 @@
+#!/bin/bash
+# vela-setup.sh: provision a Linux lab device for its role, once, so it works
+# in every lab without reflashing. Guides: docs/setup/provision-*.md (one per role).
+#
+#   sudo bash vela-setup.sh --name ep-01
+#
+# The name decides the role and the fixed lab address (docs/lab-kits.md
+# section 2). A demo device adds the px prefix and 100 to its address.
+#
+#   Name                  Role                               Lab address
+#   ep-01 ... ep-29       endpoint (osquery + Vela ANIMUS     .61 ... .89
+#                         installed, not started)
+#   sen-N1 ... sen-N19    network sensor (Vela station)       .21 ... .39
+#   vela-01               Minerva build (whole Vela stack)    .10
+#   arx                   Vela server (Arx build)             .10
+#   px-<any of these>     demo device                         100 + the above
+#
+# What it does (each step is safe to run again):
+#   1. Names the device (hostname and /etc/hosts).
+#   2. Checks the administrator account (parallax) can use sudo.
+#   3. Gives the wired lab port its fixed address: no gateway, no DNS, no
+#      IPv6, and no automatic (DHCP) profile left on that port.
+#   4. Network safety: IP forwarding off, Docker never turns it on, and a
+#      USB Ethernet adapter on a sensor comes up with no address (capture port).
+#   5. Updates the system and installs the tools every lab uses (online only).
+#   6. Installs the role's Vela software (online from GitHub, or from an
+#      offline bundle or the Parallax Vela Pi image).
+#   7. Records the role in /etc/vela/lab-role and installs the commands
+#      vela-setup and vela-check, so later runs need no download.
+#
+# Options:
+#   --name NAME        the role name (required on the first run; later runs
+#                      reuse the recorded one)
+#   --address A        lab address; worked out from the name when left out
+#   --lab-iface IF     the wired lab port; eth0 on a Pi, found automatically
+#                      when a PC has exactly one wired port
+#   --account USER     administrator account (default parallax)
+#   --bundle DIR       install from an offline bundle (make-offline-bundle.sh)
+#   --data DIR         arx only: where Vela keeps its data (default /srv/vela
+#                      when that is a mounted disk, otherwise /var/lib/vela)
+#   --update           reinstall the newest Vela even if it is installed
+#   --no-upgrade       skip the system update in step 5
+#   --firstboot        used by the Pi image's first-boot service
+# Never turns on LIVE mode and never starts ANIMUS: each lab does that, with
+# its own sign-off.
+set -euo pipefail
+
+NAME="" ADDRESS="" IFACE="" ACCOUNT="parallax" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --name) NAME="${2:-}"; shift 2 ;;
+    --address) ADDRESS="${2:-}"; shift 2 ;;
+    --lab-iface) IFACE="${2:-}"; shift 2 ;;
+    --account) ACCOUNT="${2:-}"; shift 2 ;;
+    --bundle) BUNDLE="${2:-}"; shift 2 ;;
+    --data) DATA="${2%/}"; shift 2 ;;
+    --update) UPDATE=yes; shift ;;
+    --no-upgrade) UPGRADE=no; shift ;;
+    --firstboot) FIRSTBOOT=yes; shift ;;
+    -h|--help) sed -n 2,46p "$0"; exit 0 ;;
+    *) echo "vela-setup: unknown option $1 (see --help)" >&2; exit 1 ;;
+  esac
+done
+
+ROLEFILE=/etc/vela/lab-role
+LAB_PREFIX=10.44.0
+STEPS=7
+step() { printf '\n== %s/%s %s\n' "$1" "$STEPS" "$2"; }
+ok()   { printf '   OK    %s\n' "$*"; }
+note() { printf '   NOTE  %s\n' "$*"; }
+die()  { printf '\nvela-setup: %s\n' "$*" >&2; exit 1; }
+recorded() { [[ -f "$ROLEFILE" ]] && grep -E "^$1=" "$ROLEFILE" | tail -1 | cut -d= -f2- || true; }
+
+# ---------- Checks before changing anything ----------
+[[ $EUID -eq 0 ]] || die "run with sudo (sudo bash vela-setup.sh --name ep-01)."
+[[ -n "$NAME" ]] || NAME=$(recorded NAME)
+[[ -n "$NAME" ]] || die "--name is required on the first run (for example --name ep-01)."
+[[ -n "$IFACE" ]] || IFACE=$(recorded LAB_IFACE)
+
+# Role and address from the name (docs/lab-kits.md section 2).
+PX=0 base="$NAME"
+if [[ "${NAME,,}" == px-* ]]; then PX=100; base="${NAME:3}"; fi
+ROLE="" LAST=0
+shopt -s nocasematch
+if [[ "$base" =~ ^ep-(0[1-9]|[12][0-9])$ ]]; then
+  ROLE=endpoint; LAST=$((60 + 10#${BASH_REMATCH[1]})); base="ep-${BASH_REMATCH[1]}"
+elif [[ "$base" =~ ^sen-N([1-9]|1[0-9])$ ]]; then
+  ROLE=sensor; LAST=$((20 + BASH_REMATCH[1])); base="sen-N${BASH_REMATCH[1]}"
+elif [[ "$base" =~ ^vela-01$ ]]; then
+  ROLE=minerva; LAST=10; base="vela-01"
+elif [[ "$base" =~ ^arx$ ]]; then
+  ROLE=server; LAST=10; base="arx"
+fi
+shopt -u nocasematch
+[[ -n "$ROLE" ]] || die "'$NAME' is not a role name this script provisions: ep-01 ... ep-29, sen-N1 ... sen-N19, vela-01 or arx, each optionally with the px- prefix."
+NAME=$([[ $PX -eq 100 ]] && echo "px-$base" || echo "$base")
+[[ -n "$ADDRESS" ]] || ADDRESS="$LAB_PREFIX.$((LAST + PX))"
+[[ "$ADDRESS" =~ ^10\.44\.0\.([0-9]{1,3})$ ]] && (( BASH_REMATCH[1] >= 1 && BASH_REMATCH[1] <= 254 )) \
+  || die "--address must be 10.44.0.1 ... 10.44.0.254 (got '$ADDRESS')."
+
+# 64-bit Debian 13 (Raspberry Pi OS is based on it).
+OS_PRETTY=$(. /etc/os-release; echo "${PRETTY_NAME:-unknown}")
+OS_CODENAME=$(. /etc/os-release; echo "${VERSION_CODENAME:-}")
+ARCH=$(dpkg --print-architecture)
+[[ "$ARCH" == arm64 || "$ARCH" == amd64 ]] || die "needs a 64-bit system (found $ARCH). On a Pi, flash Raspberry Pi OS Lite (64-bit)."
+[[ "$OS_CODENAME" == trixie ]] || note "Written for Debian 13 (trixie); this is $OS_PRETTY. Continuing."
+
+# The wired lab port.
+wired_ports() {
+  local d n
+  for d in /sys/class/net/*; do
+    n=${d##*/}
+    [[ -e "$d/device" && ! -e "$d/wireless" && ! -e "$d/phy80211" && "$(cat "$d/type")" == 1 ]] && echo "$n"
+  done
+}
+if [[ -z "$IFACE" ]]; then
+  if [[ -e /sys/class/net/eth0/device ]]; then IFACE=eth0
+  else
+    mapfile -t ports < <(wired_ports)
+    if [[ ${#ports[@]} -eq 1 ]]; then IFACE=${ports[0]}
+    elif [[ ${#ports[@]} -eq 0 ]]; then die "no wired Ethernet port found. Plug in the USB Ethernet adapter and run again."
+    else die "more than one wired port: ${ports[*]}. Run again with --lab-iface and the one the lab cable uses (ip -br link lists them)."
+    fi
+  fi
+fi
+[[ -e "/sys/class/net/$IFACE" ]] || die "no network port named $IFACE (ip -br link lists them)."
+[[ ! -e "/sys/class/net/$IFACE/wireless" ]] || die "$IFACE is Wi-Fi. The lab port must be wired."
+
+ONLINE=no
+curl -fsS -m 8 -o /dev/null https://api.github.com/ 2>/dev/null && ONLINE=yes
+IMAGE_BUNDLE=/opt/vela-bundle
+[[ -z "$BUNDLE" && -d "$IMAGE_BUNDLE/images" && ( "$ONLINE" == no || "$UPDATE" == no ) ]] && BUNDLE=$IMAGE_BUNDLE
+[[ -z "$BUNDLE" || -d "$BUNDLE" ]] || die "no bundle folder at $BUNDLE."
+
+echo "Provisioning $NAME ($ROLE) with lab address $ADDRESS/24 on $IFACE."
+[[ "$ONLINE" == yes ]] && echo "Internet: yes (update network)." || echo "Internet: no${BUNDLE:+ (installing from $BUNDLE)}."
+
+# ---------- 1. Name ----------
+step 1 "Device name"
+if [[ "$(hostname)" == "$NAME" ]]; then ok "Already named $NAME"
+else hostnamectl set-hostname "$NAME"; ok "Renamed to $NAME"; fi
+if grep -qE '^127\.0\.1\.1[[:space:]]' /etc/hosts; then
+  sed -i -E "s/^127\.0\.1\.1[[:space:]].*/127.0.1.1\t$NAME/" /etc/hosts
+else
+  printf '127.0.1.1\t%s\n' "$NAME" >> /etc/hosts
+fi
+ok "/etc/hosts maps $NAME"
+# cloud-init (Raspberry Pi OS 13 uses it for Imager's settings) would put the
+# flashed name back into /etc/hosts at the next boot. Its job is done after
+# the first boot, so it is switched off once it has finished.
+if command -v cloud-init >/dev/null; then
+  if cloud-init status 2>/dev/null | grep -q "status: done"; then
+    mkdir -p /etc/cloud && touch /etc/cloud/cloud-init.disabled
+    ok "First-boot settings (cloud-init) finished; switched off so the name stays"
+  else
+    note "First-boot settings (cloud-init) still running; run vela-setup again after a restart"
+  fi
+fi
+
+# ---------- 2. Account ----------
+step 2 "Administrator account"
+if id "$ACCOUNT" >/dev/null 2>&1; then ok "Account $ACCOUNT exists"
+elif [[ "$FIRSTBOOT" == yes ]]; then die "no account $ACCOUNT. Set the username $ACCOUNT in Raspberry Pi Imager and flash again."
+else
+  adduser --gecos "$ACCOUNT" "$ACCOUNT"
+  ok "Created account $ACCOUNT"
+fi
+if id -nG "$ACCOUNT" | tr ' ' '\n' | grep -qx sudo; then ok "$ACCOUNT can use sudo"
+else usermod -aG sudo "$ACCOUNT"; ok "Added $ACCOUNT to sudo"; fi
+if systemctl cat ssh.service >/dev/null 2>&1; then
+  systemctl enable --now ssh >/dev/null 2>&1 && ok "ssh on" || note "Could not start ssh"
+else
+  note "No ssh server installed; step 5 installs it when online"
+fi
+
+# ---------- 3. Lab address ----------
+step 3 "Lab address on $IFACE"
+ip link set "$IFACE" up 2>/dev/null || true   # an administratively disabled port stays dark otherwise
+if systemctl is-active --quiet NetworkManager; then
+  # No automatic DHCP profiles ("Wired connection 1") on any wired port.
+  mkdir -p /etc/NetworkManager/conf.d
+  cat > /etc/NetworkManager/conf.d/90-vela-lab.conf <<'CONF'
+# Vela lab (vela-setup.sh): no automatic DHCP profile on wired ports. The lab
+# port uses the vela-lab profile; a sensor's capture adapter uses vela-mirror.
+[main]
+no-auto-default=*
+CONF
+  nmcli general reload conf >/dev/null 2>&1 || true
+  [[ "$(nmcli -t -g GENERAL.STATE device show "$IFACE" 2>/dev/null)" == 10* ]] && nmcli device set "$IFACE" managed yes || true
+  lab_settings=(connection.interface-name "$IFACE" connection.autoconnect yes connection.autoconnect-priority 10
+    connection.autoconnect-retries 0 ipv4.method manual ipv4.addresses "$ADDRESS/24" ipv4.gateway ""
+    ipv4.dns "" ipv4.ignore-auto-dns yes ipv4.never-default yes ipv6.method disabled)
+  if nmcli -t -g connection.id con show vela-lab >/dev/null 2>&1; then
+    nmcli con modify vela-lab "${lab_settings[@]}"
+    ok "Updated the vela-lab profile"
+  else
+    nmcli con add type ethernet con-name vela-lab "${lab_settings[@]}" >/dev/null
+    ok "Added the vela-lab profile"
+  fi
+  # Any other wired profile that could start on the lab port (DHCP, an old
+  # static address) is removed (automatic ones) or stopped from starting.
+  while IFS=: read -r uuid type _; do
+    [[ "$type" == 802-3-ethernet ]] || continue
+    id=$(nmcli -t -g connection.id con show "$uuid")
+    [[ "$id" == vela-lab || "$id" == vela-mirror ]] && continue
+    ifn=$(nmcli -t -g connection.interface-name con show "$uuid")
+    [[ -z "$ifn" || "$ifn" == "$IFACE" ]] || continue
+    file=$(nmcli -t -g connection.filename con show "$uuid" 2>/dev/null || true)
+    if [[ "$file" == /run/* || -z "$file" ]]; then
+      nmcli con delete "$uuid" >/dev/null 2>&1 && ok "Removed the automatic profile '$id' from $IFACE" && continue
+    fi
+    nmcli con modify "$uuid" connection.autoconnect no >/dev/null 2>&1 \
+      && ok "Stopped the profile '$id' from starting on $IFACE" \
+      || note "Could not change the profile '$id'; delete it with: sudo nmcli con delete '$id'"
+  done < <(nmcli -t -f UUID,TYPE,DEVICE con show)
+  if [[ "$(cat "/sys/class/net/$IFACE/carrier" 2>/dev/null)" == 1 ]]; then
+    nmcli con up vela-lab >/dev/null && ok "Lab cable connected: vela-lab is up" || note "vela-lab did not come up yet; vela-check shows why"
+  else
+    note "No lab cable yet; vela-lab starts by itself when the cable goes in"
+  fi
+else
+  # Debian without NetworkManager (a server install): ifupdown.
+  mkdir -p /etc/network/interfaces.d
+  grep -qE '^[[:space:]]*source(-directory)?[[:space:]]+/etc/network/interfaces\.d' /etc/network/interfaces 2>/dev/null \
+    || printf '\nsource /etc/network/interfaces.d/*\n' >> /etc/network/interfaces
+  if grep -qE "^[[:space:]]*(auto|allow-hotplug|iface)[[:space:]]+$IFACE([[:space:]]|$)" /etc/network/interfaces; then
+    cp -n /etc/network/interfaces /etc/network/interfaces.before-vela
+    # Comment out the installer's stanza for the lab port (its iface line and the indented lines after it).
+    awk -v ifc="$IFACE" '
+      /^[[:space:]]*(auto|allow-hotplug)[[:space:]]/ { n=split($0,w," "); hit=0; for(i=2;i<=n;i++) if(w[i]==ifc) hit=1; if(hit){print "#vela# " $0; next} }
+      /^[[:space:]]*iface[[:space:]]/ { split($0,w," "); inblk=(w[2]==ifc) }
+      /^[^[:space:]#]/ && !/^[[:space:]]*iface[[:space:]]/ { inblk=0 }
+      inblk { print "#vela# " $0; next }
+      { print }' /etc/network/interfaces.before-vela > /etc/network/interfaces
+    ok "Turned off the installer's settings for $IFACE (copy in /etc/network/interfaces.before-vela)"
+  fi
+  cat > /etc/network/interfaces.d/vela-lab <<EOF
+# Vela lab port (vela-setup.sh). No gateway and no DNS on purpose: the lab is closed.
+allow-hotplug $IFACE
+iface $IFACE inet static
+    address $ADDRESS/24
+EOF
+  ok "Wrote /etc/network/interfaces.d/vela-lab"
+  ip -4 addr flush dev "$IFACE" 2>/dev/null || true
+  ifup --force "$IFACE" >/dev/null 2>&1 || ip addr replace "$ADDRESS/24" dev "$IFACE"
+  ok "IPv4 $ADDRESS/24 on $IFACE"
+fi
+ok "IPv4 $ADDRESS, subnet mask 255.255.255.0, no gateway, no DNS, IPv6 off"
+
+# ---------- 4. Network safety ----------
+step 4 "Network safety"
+cat > /etc/sysctl.d/90-vela-lab.conf <<'CONF'
+# Vela lab (vela-setup.sh): this device never forwards traffic between networks.
+net.ipv4.ip_forward = 0
+net.ipv6.conf.all.forwarding = 0
+CONF
+if [[ "$ROLE" == server ]]; then
+  # arx publishes its dashboard port from a container, which needs Docker's
+  # forwarding; Docker then drops all forwarded traffic except its own.
+  sed -i 's/^net.ipv4.ip_forward = 0/# arx: Docker manages forwarding (FORWARD policy DROP)/' /etc/sysctl.d/90-vela-lab.conf
+fi
+sysctl -q --system >/dev/null 2>&1 || true
+ok "IP forwarding off$([[ "$ROLE" == server ]] && echo ' (arx: left to Docker, which drops forwarded traffic)')"
+if [[ "$ROLE" == sensor ]] && systemctl is-active --quiet NetworkManager; then
+  mirror_settings=(match.interface-name "eth1 eth2 eth3 enx*" connection.autoconnect yes ipv4.method disabled ipv6.method disabled)
+  if nmcli -t -g connection.id con show vela-mirror >/dev/null 2>&1; then
+    nmcli con modify vela-mirror "${mirror_settings[@]}"
+  else
+    nmcli con add type ethernet con-name vela-mirror "${mirror_settings[@]}" >/dev/null
+  fi
+  ok "vela-mirror: a USB Ethernet adapter comes up with no address, ready to capture"
+fi
+
+# ---------- 5. System update and tools ----------
+step 5 "System update and lab tools"
+export DEBIAN_FRONTEND=noninteractive
+TOOLS=(curl ca-certificates python3 openssh-server iputils-ping bind9-dnsutils netcat-openbsd ethtool nano)
+[[ "$ROLE" != endpoint ]] && TOOLS+=(tcpdump)
+if [[ "$ONLINE" == yes ]]; then
+  apt-get update -q >/dev/null
+  if [[ "$UPGRADE" == yes ]]; then
+    apt-get -y -q -o Dpkg::Options::=--force-confold full-upgrade >/dev/null
+    ok "System up to date"
+  fi
+  apt-get -y -q install "${TOOLS[@]}" >/dev/null
+  ok "Tools: ${TOOLS[*]}"
+  systemctl enable --now ssh >/dev/null 2>&1 || true
+else
+  missing=(); for p in "${TOOLS[@]}"; do dpkg -s "$p" >/dev/null 2>&1 || missing+=("$p"); done
+  if [[ ${#missing[@]} -eq 0 ]]; then ok "Tools already installed"
+  else note "No internet: not installed yet: ${missing[*]}. Run vela-setup again on the update network."; fi
+fi
+
+# ---------- 6. Role software ----------
+step 6 "Vela for the $ROLE role"
+SRC=""
+TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+get_vela() {  # sets SRC to a copy of the vela repo
+  if [[ -n "$BUNDLE" && -d "$BUNDLE/vela/scripts" ]]; then SRC="$BUNDLE/vela"; return; fi
+  [[ "$ONLINE" == yes ]] || die "no internet and no offline bundle. Join the update network (or give --bundle) and run again."
+  curl -fsSL "https://codeload.github.com/parallax-labs-hq/vela/tar.gz/refs/heads/${VELA_REF:-main}" | tar -xz -C "$TMP" --strip-components=1
+  SRC="$TMP"
+}
+set_env() {  # set_env FILE KEY VALUE
+  if grep -qE "^$2=" "$1"; then sed -i "s|^$2=.*|$2=$3|" "$1"; else echo "$2=$3" >> "$1"; fi
+}
+case "$ROLE" in
+  endpoint)
+    if ! command -v osqueryi >/dev/null && [[ -n "$BUNDLE" ]]; then
+      deb=$(ls "$BUNDLE"/osquery/osquery_*_"$ARCH".deb "$BUNDLE"/osquery/*"$ARCH"*.deb 2>/dev/null | head -1 || true)
+      [[ -n "$deb" ]] && apt-get install -y -q "$deb" >/dev/null && systemctl disable --now osqueryd >/dev/null 2>&1 || true
+    fi
+    if [[ -f /etc/vela/animus.env && -x /usr/local/bin/vela-animus && "$UPDATE" == no ]] && command -v osqueryi >/dev/null; then
+      ok "osquery and Vela ANIMUS already installed"
+    else
+      get_vela
+      bash "$SRC/scripts/vela-animus.sh" install --name "$NAME"
+    fi
+    set_env /etc/vela/animus.env VELA_STATION "$NAME"
+    # Lab 0C's start line can then leave out --bind; ANIMUS still waits for a lab to start it.
+    set_env /etc/vela/animus.env VELA_STORE_BIND "$ADDRESS"
+    ok "ANIMUS installed as $NAME, not started (a lab starts it with its own confirmation)"
+    ;;
+  sensor|minerva|server)
+    vrole=station; [[ "$ROLE" == server ]] && vrole=server
+    if [[ "$ROLE" == server && -z "$DATA" ]]; then
+      DATA=$(grep -E '^VELA_DATA_ROOT=' /etc/vela/vela.env 2>/dev/null | cut -d= -f2- || true)
+      [[ -z "$DATA" ]] && mountpoint -q /srv/vela && DATA=/srv/vela
+    fi
+    if systemctl cat vela.service >/dev/null 2>&1 && [[ -f /etc/vela/vela.env && "$UPDATE" == no ]]; then
+      ok "Vela already installed (run with --update for the newest version)"
+    else
+      get_vela
+      args=(--role "$vrole" --name "$NAME"); [[ -n "$BUNDLE" ]] && args+=(--bundle "$BUNDLE"); [[ -n "$DATA" ]] && args+=(--data "$DATA")
+      bash "$SRC/scripts/vela-install.sh" "${args[@]}"
+    fi
+    set_env /etc/vela/vela.env VELA_STATION "$NAME"
+    if [[ "$vrole" == station ]]; then
+      # Stations use the host network only, so Docker never needs to forward.
+      mkdir -p /etc/docker
+      python3 - <<'PY'
+import json, os
+p = "/etc/docker/daemon.json"
+d = {}
+if os.path.exists(p):
+    try: d = json.load(open(p))
+    except ValueError: d = {}
+if d.get("ip-forward") is not False:
+    d["ip-forward"] = False
+    json.dump(d, open(p, "w"), indent=2)
+PY
+      if ! systemctl restart docker || ! docker info >/dev/null 2>&1; then
+        python3 -c 'import json;p="/etc/docker/daemon.json";d=json.load(open(p));d.pop("ip-forward",None);json.dump(d,open(p,"w"),indent=2)'
+        systemctl restart docker
+        note "Docker would not start with forwarding off; put back as it was"
+      fi
+      sysctl -q -w net.ipv4.ip_forward=0 >/dev/null
+      ok "Docker never turns forwarding on"
+    fi
+    systemctl restart vela >/dev/null 2>&1 || note "Vela did not restart; vela-check shows why"
+    ok "Vela installed as $NAME ($( [[ $ROLE == minerva ]] && echo 'Minerva build' || echo "$vrole" ), TEST mode)"
+    ;;
+esac
+
+# ---------- 7. Record the role and install the commands ----------
+step 7 "Role record and commands"
+mkdir -p /etc/vela
+cat > "$ROLEFILE" <<EOF
+# Written by vela-setup.sh. vela-setup and vela-check read it.
+NAME=$NAME
+ROLE=$ROLE
+ADDRESS=$ADDRESS
+LAB_IFACE=$IFACE
+ACCOUNT=$ACCOUNT
+SET_UP=$(date -u +%Y-%m-%dT%H:%MZ)
+EOF
+self="$(readlink -f "$0" 2>/dev/null || true)"
+here="$(dirname "$self")"
+if [[ -f "$self" && "${self##*/}" == vela-setup* && "$self" != /usr/local/sbin/vela-setup ]]; then install -m 755 "$self" /usr/local/sbin/vela-setup; fi
+for c in "$here/vela-check.sh" "${SRC:+$SRC/scripts/vela-check.sh}"; do
+  [[ -n "$c" && -f "$c" ]] && { install -m 755 "$c" /usr/local/bin/vela-check; break; }
+done
+ok "Role recorded in $ROLEFILE"
+command -v vela-check >/dev/null && ok "Commands: sudo vela-setup (run again any time) and vela-check" \
+  || note "vela-check not installed: put vela-check.sh next to vela-setup.sh and run again"
+
+echo ""
+echo "Done. $NAME is provisioned. Run:  vela-check"
+[[ "$(hostname)" != "$NAME" || -f /var/run/reboot-required ]] && echo "A restart finishes the update or rename:  sudo reboot"
+exit 0

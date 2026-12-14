@@ -1,0 +1,244 @@
+#!/bin/bash
+# vela-check.sh: confirm a Linux lab device is ready for every Vela lab.
+# Read-only: it changes nothing. Guides: docs/setup/provision-*.md (one per role).
+#
+#   sudo vela-check                 (after vela-setup has run once)
+#   sudo bash vela-check.sh --name ep-01
+#
+# Each line reads PASS, WARN (works, but look at it) or FAIL (fix it), and the
+# last line READY or NOT READY. The exit code is the number of FAIL lines.
+# Options: --name, --address and --lab-iface as in vela-setup.sh. Without
+# them it reads the role vela-setup recorded in /etc/vela/lab-role.
+set -uo pipefail
+
+NAME="" ADDRESS="" IFACE="" ACCOUNT=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --name) NAME="${2:-}"; shift 2 ;;
+    --address) ADDRESS="${2:-}"; shift 2 ;;
+    --lab-iface) IFACE="${2:-}"; shift 2 ;;
+    --account) ACCOUNT="${2:-}"; shift 2 ;;
+    -h|--help) sed -n 2,11p "$0"; exit 0 ;;
+    *) echo "vela-check: unknown option $1" >&2; exit 1 ;;
+  esac
+done
+FAILS=0 WARNS=0
+if [[ -t 1 ]]; then G=$'\e[32m' Y=$'\e[33m' R=$'\e[31m' C=$'\e[36m' N=$'\e[0m'; else G="" Y="" R="" C="" N=""; fi
+pass() { printf '%sPASS%s  %s\n' "$G" "$N" "$*"; }
+warn() { WARNS=$((WARNS + 1)); printf '%sWARN%s  %s\n' "$Y" "$N" "$*"; }
+fail() { FAILS=$((FAILS + 1)); printf '%sFAIL%s  %s\n' "$R" "$N" "$*"; }
+section() { printf '\n%s%s%s\n' "$C" "$*" "$N"; }
+ROLEFILE=/etc/vela/lab-role
+recorded() { [[ -r "$ROLEFILE" ]] && grep -E "^$1=" "$ROLEFILE" | tail -1 | cut -d= -f2- || true; }
+ROOT=no; [[ $EUID -eq 0 ]] && ROOT=yes
+
+[[ -n "$NAME" ]] || NAME=$(recorded NAME)
+[[ -n "$NAME" ]] || { echo "vela-check: give --name (for example --name ep-01), or run vela-setup first." >&2; exit 1; }
+[[ -n "$IFACE" ]] || IFACE=$(recorded LAB_IFACE)
+[[ -n "$ACCOUNT" ]] || ACCOUNT=$(recorded ACCOUNT)
+[[ -n "$ACCOUNT" ]] || ACCOUNT=parallax
+
+# Role and address from the name, as in vela-setup.sh.
+PX=0 base="$NAME" ROLE="" LAST=0
+if [[ "${NAME,,}" == px-* ]]; then PX=100; base="${NAME:3}"; fi
+shopt -s nocasematch
+if [[ "$base" =~ ^ep-(0[1-9]|[12][0-9])$ ]]; then ROLE=endpoint; LAST=$((60 + 10#${BASH_REMATCH[1]}))
+elif [[ "$base" =~ ^sen-N([1-9]|1[0-9])$ ]]; then ROLE=sensor; LAST=$((20 + BASH_REMATCH[1]))
+elif [[ "$base" =~ ^vela-01$ ]]; then ROLE=minerva; LAST=10
+elif [[ "$base" =~ ^arx$ ]]; then ROLE=server; LAST=10
+fi
+shopt -u nocasematch
+[[ -n "$ROLE" ]] || { echo "vela-check: '$NAME' is not a role name (ep-01, sen-N1, vela-01, arx, optionally px-)." >&2; exit 1; }
+[[ -n "$ADDRESS" ]] || ADDRESS="10.44.0.$((LAST + PX))"
+[[ -n "$IFACE" ]] || { [[ -e /sys/class/net/eth0 ]] && IFACE=eth0; }
+SERVER="10.44.0.$((10 + PX))" GATEWAY="10.44.0.1"
+case "$ROLE" in endpoint) MINMEM=3500 ;; sensor|minerva) MINMEM=3500 ;; server) MINMEM=7500 ;; esac
+
+printf '%sChecking %s (%s, lab address %s on %s)%s\n' "$C" "$NAME" "$ROLE" "$ADDRESS" "${IFACE:-?}" "$N"
+[[ "$ROOT" == yes ]] || warn "Not run with sudo: a few checks are skipped. Run: sudo vela-check"
+
+# ---------- System ----------
+section "System"
+OS_PRETTY=$(. /etc/os-release; echo "${PRETTY_NAME:-unknown}")
+OS_CODENAME=$(. /etc/os-release; echo "${VERSION_CODENAME:-}")
+arch=$(dpkg --print-architecture)
+if [[ "$arch" == arm64 || "$arch" == amd64 ]]; then pass "$OS_PRETTY, 64-bit ($arch)"; else fail "Not 64-bit ($arch). Flash a 64-bit system"; fi
+[[ "$OS_CODENAME" == trixie ]] && pass "Debian 13 (trixie) base" || warn "Expected a Debian 13 (trixie) base, found ${OS_CODENAME:-unknown}"
+model=$(cat /proc/device-tree/model 2>/dev/null | tr -d '\0' || true)
+[[ -n "$model" ]] && pass "Hardware: $model"
+mem=$(( $(awk '/^MemTotal/ {print $2}' /proc/meminfo) / 1024 ))
+if (( mem >= MINMEM )); then pass "Memory ${mem} MB"
+else warn "Memory ${mem} MB; the $ROLE role is sized for at least $((MINMEM / 1000 + 1)) GB so it can serve every lab"; fi
+free=$(df -Pm / | awk 'NR==2 {print $4}')
+if (( free >= 4096 )); then pass "Free disk ${free} MB"; elif (( free >= 1024 )); then warn "Free disk only ${free} MB"; else fail "Free disk ${free} MB: under 1 GB"; fi
+[[ -f /var/run/reboot-required ]] && warn "A restart is pending (updates). Run: sudo reboot" || pass "No restart pending"
+if command -v vcgencmd >/dev/null; then
+  t=$(vcgencmd get_throttled 2>/dev/null | cut -d= -f2)
+  if [[ -n "$t" ]]; then
+    v=$((t))
+    if (( v & 0x1 )); then fail "Under-voltage now: use the official 27 W USB-C power supply"
+    elif (( v & 0x10000 )); then warn "Under-voltage happened since boot: check the power supply and cable"
+    else pass "Power supply OK (no under-voltage)"; fi
+    (( v & 0x4 )) && warn "The CPU is being slowed by heat now: check the Active Cooler"
+  fi
+fi
+if [[ -r /sys/class/thermal/thermal_zone0/temp ]]; then
+  c=$(( $(cat /sys/class/thermal/thermal_zone0/temp) / 1000 ))
+  if (( c < 75 )); then pass "Temperature ${c} C"; elif (( c < 85 )); then warn "Temperature ${c} C: check the cooler"; else fail "Temperature ${c} C: too hot"; fi
+fi
+year=$(date +%Y)
+if (( year >= 2026 )); then pass "Clock: $(date '+%Y-%m-%d %H:%M %Z')"; else warn "Clock reads $(date '+%Y-%m-%d'): alert times will be wrong. Set it: sudo date -s \"YYYY-MM-DD HH:MM\""; fi
+
+# ---------- Name and account ----------
+section "Name and account"
+if [[ "$(hostname)" == "$NAME" ]]; then pass "Name is $NAME"; else fail "Name is $(hostname), expected $NAME (run: sudo vela-setup --name $NAME)"; fi
+if grep -qE "^127\.0\.1\.1[[:space:]]+$NAME([[:space:]]|$)" /etc/hosts; then pass "/etc/hosts maps $NAME"; else fail "/etc/hosts does not map $NAME (sudo warns 'unable to resolve host'). Run: sudo vela-setup"; fi
+if [[ -e /etc/cloud/cloud-init.disabled || ! -d /etc/cloud ]]; then pass "First-boot settings finished and off"
+else warn "First-boot settings (cloud-init) still on: a restart could put the flashed name back. Run: sudo vela-setup"; fi
+if id "$ACCOUNT" >/dev/null 2>&1; then
+  pass "Account $ACCOUNT exists"
+  id -nG "$ACCOUNT" | tr ' ' '\n' | grep -qx sudo && pass "$ACCOUNT can use sudo" || fail "$ACCOUNT is not in the sudo group"
+else fail "Account $ACCOUNT is missing"; fi
+systemctl is-active --quiet ssh && pass "ssh server running" || fail "ssh server not running (sudo systemctl enable --now ssh)"
+r=$(recorded NAME)
+if [[ -z "$r" ]]; then fail "No role record ($ROLEFILE). Run: sudo vela-setup --name $NAME"
+elif [[ "$r" != "$NAME" ]]; then fail "Role record says $r, checking $NAME. Run: sudo vela-setup --name $NAME"
+else pass "Role record: $NAME ($ROLE)"; fi
+
+# ---------- Lab port ----------
+section "Lab port"
+if [[ -z "$IFACE" || ! -e "/sys/class/net/$IFACE" ]]; then
+  fail "No lab port ${IFACE:-found}. Run: sudo vela-setup"
+else
+  [[ -e "/sys/class/net/$IFACE/wireless" ]] && fail "$IFACE is Wi-Fi; the lab port must be wired" || pass "Lab port $IFACE is wired"
+  flags=$(ip -o link show "$IFACE" | sed -E 's/.*<([^>]*)>.*/\1/')
+  if [[ ",$flags," != *",UP,"* ]]; then fail "$IFACE is switched off (administratively down). Run: sudo vela-setup"; fi
+  carrier=$(cat "/sys/class/net/$IFACE/carrier" 2>/dev/null || echo 0)
+  if systemctl is-active --quiet NetworkManager; then
+    pass "NetworkManager running"
+    state=$(nmcli -t -g GENERAL.STATE device show "$IFACE" 2>/dev/null)
+    [[ "$state" == 10* ]] && fail "NetworkManager does not manage $IFACE ($state). Run: sudo vela-setup"
+    if nmcli -t -g connection.id con show vela-lab >/dev/null 2>&1; then
+      g() { nmcli -t -g "$1" con show vela-lab 2>/dev/null; }
+      [[ "$(g connection.interface-name)" == "$IFACE" ]] && pass "vela-lab profile is on $IFACE" || fail "vela-lab profile is on '$(g connection.interface-name)', not $IFACE"
+      [[ "$(g ipv4.method)" == manual ]] && pass "vela-lab: fixed address (DHCP off)" || fail "vela-lab uses $(g ipv4.method), not a fixed address"
+      [[ "$(g ipv4.addresses)" == "$ADDRESS/24" ]] && pass "vela-lab: $ADDRESS/24" || fail "vela-lab address is '$(g ipv4.addresses)', expected $ADDRESS/24"
+      [[ -z "$(g ipv4.gateway)" ]] && pass "vela-lab: no gateway" || fail "vela-lab has a gateway ($(g ipv4.gateway)); it must be empty"
+      [[ -z "$(g ipv4.dns)" ]] && pass "vela-lab: no DNS" || fail "vela-lab has DNS servers ($(g ipv4.dns)); they must be empty"
+      [[ "$(g connection.autoconnect)" == yes ]] && pass "vela-lab starts by itself" || fail "vela-lab does not start by itself (autoconnect off)"
+    else
+      fail "No vela-lab profile. Run: sudo vela-setup"
+    fi
+    # The usual real failure: a DHCP profile that can still win the lab port.
+    others=()
+    while IFS=: read -r uuid type _; do
+      [[ "$type" == 802-3-ethernet ]] || continue
+      id=$(nmcli -t -g connection.id con show "$uuid")
+      [[ "$id" == vela-lab || "$id" == vela-mirror ]] && continue
+      ifn=$(nmcli -t -g connection.interface-name con show "$uuid")
+      [[ -z "$ifn" || "$ifn" == "$IFACE" ]] || continue
+      [[ "$(nmcli -t -g connection.autoconnect con show "$uuid")" == yes ]] && others+=("$id")
+    done < <(nmcli -t -f UUID,TYPE,DEVICE con show)
+    if [[ ${#others[@]} -eq 0 ]]; then pass "No other profile (such as DHCP) can start on $IFACE"
+    else fail "Other profiles can start on $IFACE: ${others[*]}. Run: sudo vela-setup"; fi
+    if [[ "$carrier" == 1 ]]; then
+      active=$(nmcli -t -g GENERAL.CONNECTION device show "$IFACE" 2>/dev/null)
+      [[ "$active" == vela-lab ]] && pass "Lab cable connected; vela-lab active" || fail "Lab cable connected but '$active' is active on $IFACE, not vela-lab (sudo nmcli con up vela-lab)"
+    fi
+  elif [[ -f /etc/network/interfaces.d/vela-lab ]]; then
+    pass "Lab port set in /etc/network/interfaces.d/vela-lab"
+    grep -q "address $ADDRESS/24" /etc/network/interfaces.d/vela-lab && pass "Fixed address $ADDRESS/24" || fail "/etc/network/interfaces.d/vela-lab does not set $ADDRESS/24"
+    grep -qE '^[[:space:]]*(gateway|dns-)' /etc/network/interfaces.d/vela-lab && fail "vela-lab file has a gateway or DNS line" || pass "No gateway or DNS in the vela-lab file"
+    grep -qE "^[[:space:]]*iface[[:space:]]+${IFACE}[[:space:]]+inet[[:space:]]+dhcp" /etc/network/interfaces && fail "/etc/network/interfaces still starts DHCP on $IFACE. Run: sudo vela-setup"
+    pgrep -f "dhclient.*$IFACE|dhcpcd.*$IFACE" >/dev/null && fail "A DHCP client is running on $IFACE"
+  else
+    fail "Lab port not set up. Run: sudo vela-setup"
+  fi
+  addrs=$(ip -4 -o addr show dev "$IFACE" | awk '{print $4}' | xargs)
+  if [[ "$carrier" == 1 ]]; then
+    if [[ "$addrs" == "$ADDRESS/24" ]]; then pass "IPv4 on $IFACE: $ADDRESS/24 only"
+    elif [[ " $addrs " == *" $ADDRESS/24 "* ]]; then fail "Extra addresses on $IFACE: $addrs (DHCP or old settings). Run: sudo vela-setup"
+    else fail "$IFACE has '${addrs:-no address}', expected $ADDRESS/24"; fi
+    ip route show default | grep -qw "dev $IFACE" && fail "$IFACE carries a default route (a gateway); the lab has none" || pass "No default route on $IFACE"
+    if [[ "$ADDRESS" != "$SERVER" ]]; then
+      ping -c 1 -W 2 "$SERVER" >/dev/null 2>&1 && pass "Vela server $SERVER answers ping" || warn "Vela server $SERVER does not answer ping (fine if this lab has none, or it is off)"
+    fi
+    ping -c 1 -W 2 "$GATEWAY" >/dev/null 2>&1 && pass "Lab router $GATEWAY answers ping" || warn "Lab router $GATEWAY does not answer ping (fine in a lab with no router)"
+  else
+    warn "Lab cable not connected: address and ping checks skipped"
+  fi
+fi
+
+# ---------- Other networks ----------
+section "Other networks"
+fwd=$(cat /proc/sys/net/ipv4/ip_forward)
+if [[ "$fwd" == 0 ]]; then pass "IP forwarding off"
+elif [[ "$ROLE" == server ]] && [[ "$ROOT" == yes ]] && iptables -S FORWARD 2>/dev/null | head -1 | grep -q -- "-P FORWARD DROP"; then
+  pass "IP forwarding on for Docker only (FORWARD policy DROP)"
+else fail "IP forwarding is on: this device could route between networks. Run: sudo vela-setup"; fi
+bridges=$(ip -o link show type bridge 2>/dev/null | awk -F': ' '{print $2}' | grep -vE '^(docker0|br-[0-9a-f]{12})$' | xargs)
+[[ -z "$bridges" ]] && pass "No network bridge" || fail "Network bridge found: $bridges. Never bridge into the lab"
+wifi_up=""
+for d in /sys/class/net/*; do
+  [[ -e "$d/wireless" ]] || continue
+  w=${d##*/}
+  ip -4 -o addr show dev "$w" | grep -q inet && wifi_up="$w"
+done
+if [[ -n "$wifi_up" && "${carrier:-0}" == 1 ]]; then warn "Wi-Fi ($wifi_up) is connected while the lab cable is in. Close the update path: sudo nmcli radio wifi off"
+elif [[ -n "$wifi_up" ]]; then pass "Wi-Fi connected and lab cable out (update network use)"
+else pass "Wi-Fi not connected"; fi
+
+# ---------- Role ----------
+section "Role: $ROLE"
+health() { curl -fsS -m 5 "http://127.0.0.1:${1:-8040}/api/health" 2>/dev/null; }
+case "$ROLE" in
+  endpoint)
+    command -v osqueryi >/dev/null && pass "osquery installed ($(osqueryi --version 2>/dev/null | awk '{print $NF}'))" || fail "osquery missing. Run: sudo vela-setup --update (on the update network)"
+    systemctl is-enabled --quiet osqueryd 2>/dev/null && warn "osqueryd is set to start; Vela uses osqueryi only" || pass "osqueryd service off (Vela asks osqueryi)"
+    [[ -x /usr/local/bin/vela-animus ]] && pass "vela-animus command installed" || fail "vela-animus missing. Run: sudo vela-setup --update"
+    [[ -x /usr/local/bin/vela-practice ]] && pass "vela-practice command installed" || fail "vela-practice missing. Run: sudo vela-setup --update"
+    if [[ "$ROOT" == yes && -f /etc/vela/animus.env ]]; then
+      st=$(grep -E '^VELA_STATION=' /etc/vela/animus.env | cut -d= -f2-)
+      [[ "$st" == "$NAME" ]] && pass "ANIMUS name: $NAME" || fail "ANIMUS name is '$st', expected $NAME. Run: sudo vela-setup"
+      ack=$(grep -E '^VELA_ANIMUS_ACK=' /etc/vela/animus.env | cut -d= -f2-)
+      [[ -z "$ack" ]] && pass "ANIMUS not started (a lab starts it)" || pass "ANIMUS started by a lab ($(systemctl is-active vela-animus-host 2>/dev/null))"
+    elif [[ "$ROOT" == yes ]]; then fail "No /etc/vela/animus.env. Run: sudo vela-setup"; fi
+    command -v docker >/dev/null && warn "Docker is installed; an endpoint does not need it"
+    ;;
+  sensor|minerva|server)
+    systemctl is-active --quiet docker && pass "Docker running" || fail "Docker not running (sudo systemctl restart docker)"
+    systemctl is-enabled --quiet vela 2>/dev/null && pass "Vela starts at boot" || fail "Vela service not installed or not enabled. Run: sudo vela-setup --update"
+    if h=$(health); then
+      pass "Vela answers on port 8040"
+      [[ "$h" == *'"ok": true'* || "$h" == *'"ok":true'* ]] && pass "Vela health ok" || fail "Vela health is not ok: $h"
+      mode=$(printf '%s' "$h" | sed -nE 's/.*"mode": ?"([A-Z]+)".*/\1/p')
+      [[ -n "$mode" ]] && pass "Mode: $mode"
+    else
+      fail "Vela does not answer on port 8040 (sudo systemctl restart vela, wait 2 minutes, check again)"
+    fi
+    if [[ "$ROOT" == yes && -f /etc/vela/vela.env ]]; then
+      st=$(grep -E '^VELA_STATION=' /etc/vela/vela.env | cut -d= -f2-)
+      [[ "$st" == "$NAME" ]] && pass "Vela name: $NAME" || fail "Vela name is '$st', expected $NAME. Run: sudo vela-setup"
+    fi
+    if [[ "$ROLE" != server && "$ROOT" == yes && -f /etc/docker/daemon.json ]]; then
+      grep -qE '"ip-forward":[[:space:]]*false' /etc/docker/daemon.json && pass "Docker never turns forwarding on" || warn "Docker may turn IP forwarding on. Run: sudo vela-setup"
+    fi
+    if [[ "$ROLE" == sensor ]] && systemctl is-active --quiet NetworkManager; then
+      nmcli -t -g connection.id con show vela-mirror >/dev/null 2>&1 && pass "vela-mirror profile ready for a capture adapter" || fail "No vela-mirror profile. Run: sudo vela-setup"
+      for d in /sys/class/net/*; do
+        n=${d##*/}; [[ "$n" == "$IFACE" || ! -e "$d/device" || -e "$d/wireless" ]] && continue
+        [[ "$n" =~ ^(eth[1-9]|enx) ]] || continue
+        a=$(ip -4 -o addr show dev "$n" | awk '{print $4}' | xargs)
+        [[ -z "$a" ]] && pass "Capture adapter $n has no address" || fail "Capture adapter $n has an address ($a); it must have none"
+      done
+    fi
+    if [[ "$ROLE" == server ]]; then
+      mountpoint -q /srv/vela && pass "Data disk mounted at /srv/vela" || warn "/srv/vela is not a separate disk (fine if this server has one disk)"
+    fi
+    ;;
+esac
+
+echo ""
+if (( FAILS == 0 )); then printf '%sREADY: %s passed with %d warning(s).%s\n' "$G" "$NAME" "$WARNS" "$N"
+else printf '%sNOT READY: %d FAIL line(s), %d warning(s). Fix the FAIL lines and run again.%s\n' "$R" "$FAILS" "$WARNS" "$N"; fi
+exit "$FAILS"
