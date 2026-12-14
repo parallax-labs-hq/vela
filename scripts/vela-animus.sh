@@ -5,7 +5,7 @@
 #
 #   sudo scripts/vela-animus.sh install [--name ep-01]      osquery + Vela in /opt/vela + two services (not started)
 #   sudo vela-animus start --ack owner-or-consent [--bind 10.44.0.61] [--name ep-01]
-#   sudo vela-animus status | stop | reset
+#   sudo vela-animus status | stop | reset       (stop also removes any vela-practice changes)
 #
 # One line from GitHub: curl -fsSL .../scripts/get-vela.sh | sudo bash -s -- --role animus --name ep-01
 #
@@ -140,6 +140,10 @@ UNIT
     ;;
   stop)
     systemctl disable --now vela-animus-host.service vela-animus-store.service >/dev/null 2>&1 || true
+    # Leave a plain endpoint behind (build once, reuse all year): remove any practice changes.
+    if [[ -x "$DEST/scripts/animus-practice.sh" ]] && "$DEST/scripts/animus-practice.sh" status 2>/dev/null | grep -q planted; then
+      "$DEST/scripts/animus-practice.sh" clean
+    fi
     say "Stopped. The baseline is kept in $DATA/host."
     ;;
   reset)
