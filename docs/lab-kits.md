@@ -11,6 +11,8 @@ and keeps every box to **one job**. Labs 0A to 3 are set by parallax
 > [reference-lab.md](reference-lab.md). Deploying on an established
 > production network instead? See the
 > [Vela on an existing network](existing-network.md) admin guide.
+> Putting students on the lab from their own school workstations? See the
+> [Classroom Wi-Fi lab](classroom-wifi-lab.md) (draft, ADR 0004).
 
 ## 1. Principles
 

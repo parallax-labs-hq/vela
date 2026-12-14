@@ -297,3 +297,16 @@ devices add 100 (parallax's idea). Full table:
 | .100 to .199 | Prefixed demo devices (100 + role address, px-arx = .110) |
 | .200 to .254 | DHCP pool (rsw-01 step 8 command shrinks MikroTik's default .10 to .254) |
 | `/etc/network/interfaces.d/vela-lab` | arx's lab-address file (matches the Pis' `vela-lab` connection name) |
+
+## Picked 2026-12-14: classroom Wi-Fi lab and cleanup (veto any)
+
+| Name | What it is |
+|---|---|
+| `docs/classroom-wifi-lab.md`, "Classroom Wi-Fi lab" | Draft admin guide: student workstations on school Ethernet plus lab Wi-Fi |
+| `docs/decisions/0004-classroom-wifi-lab.md` | Design record (proposed) |
+| vela-lab | The lab Wi-Fi SSID (matches the `vela-lab` connection name on the Pis) |
+| `vela-mirror` | NetworkManager connection for a sensor's capture port (no address) |
+| Student workstation | Role word for a school-managed PC students use; keeps its school name, gets a lab address from DHCP |
+| rsw-01 port 6 = ap-01, port 7 = sensor capture port | Port plan added to Lab 0B's ports 2 to 5 |
+| Two-network check | The step-12 checklist every dual-homed workstation passes |
+| `docs/roadmap.md` sections "Status now", "Next up", "Waiting on parallax" | Roadmap layout |
