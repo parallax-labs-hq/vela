@@ -108,6 +108,11 @@ In use in the first Animus slice. Mark ✅ keep or ✏️ with a new name.
 | `/api/host` | Store endpoint for the "This machine" facts |
 | `%ProgramData%\Vela\host\baseline.json` (Windows), `/var/lib/vela/host/baseline.json` | Where the baseline is kept, on the watched machine only |
 | `ep-01` | Default name of the watched machine (it is an endpoint) |
+| Panel "This machine" (id `this-machine`, icon ◉) | Animus panel: system facts and what changed |
+| Views "This machine" (`#machine`) and "Analyst" in ANIMUS | The only two built-in views in ANIMUS; network panels are hidden |
+| Banner `ANIMUS · THIS MACHINE`, ring glyph, dotted purple rule | Animus look (docs/brand.md) |
+| Top bar `EP-01 · WATCHED MACHINE` | Where-label in ANIMUS |
+| `+ NEW` / `− GONE`, heading "What changed" | Change markers in the This machine panel |
 
 ## Proposed 2026-12-12: lab kits and external networks
 

@@ -164,18 +164,26 @@
     var li = $('#workspace .panel[data-mod="alert-queue"] li[aria-selected="true"]') || $('#workspace .panel[data-mod="alert-queue"] li');
     var a = li && alertsById[li.dataset.id];
     if (!a) return '<p class="dim">Select an alert in the alert queue, then open this again.</p>';
-    var port = a.destination.port, tech = a.threat && a.threat.technique;
+    var tech = a.threat && a.threat.technique, port = a.destination ? a.destination.port : null;
     var reveal = function (html) { return '<details class="learn-answer"><summary>Check against what Vela recorded</summary><div>' + html + "</div></details>"; };
-    var steps = [
+    var attackStep = ["What were they trying to do", lookup("MITRE ATT&CK: browse techniques", "https://attack.mitre.org/techniques/enterprise/") + " Which tactic and technique fit this behavior?" + reveal(tech ? '<a href="https://attack.mitre.org/techniques/' + esc(tech.id) + '/" target="_blank" rel="noopener">' + esc(tech.id) + " " + esc(tech.name) + "</a> in MITRE ATT&amp;CK." : "No ATT&amp;CK technique tagged. What might it be?")];
+    var callStep = ["Make the call", lookup("NIST SP 800-61 Rev. 3: incident response", "https://csrc.nist.gov/pubs/sp/800/61/r3/final") + ' <div class="learn-call" role="radiogroup" aria-label="Your decision">' + ["Escalate to a case", "Close as a false positive", "Watch"].map(function (c, i) {
+        return '<label><input type="radio" name="learn-call" value="' + i + '"> ' + c + "</label>"; }).join("") + "</div>" +
+        '<textarea class="learn-notes" rows="3" placeholder="Why? Write it as you would in a case note."></textarea>'];
+    var q = (a.osquery || {}).question;
+    var steps = !a.source ? [   // ANIMUS host alert: a change on this computer, not traffic
+      ["Read the rule", lookup("Vela ADR 0005: how Animus raises host alerts", "https://github.com/parallax-labs-hq/vela/blob/main/docs/decisions/0005-animus-host-sensor.md") + " What kind of change does this rule watch for?" + reveal("<strong>" + esc(a.rule.name) + "</strong> rated " + SEVW[a.event.severity] + ".")],
+      ["What changed", lookup("osquery schema: the " + esc(q || "") + " table", "https://osquery.io/schema/") + " Which columns describe the new row? Read them in the raw event under osquery.row." + reveal(esc(a.message || ""))],
+      ["Who made it", "Did you, an update, or an installer make this change just now? Check the program's folder and publisher before you decide." + reveal("Removing a startup item, service, task or account you did not create is a decision for the machine's owner. Animus only watches; it never changes the machine.")],
+      attackStep, callStep
+    ] : [
       ["Read the rule", lookup("Suricata manual: how a rule is written", "https://docs.suricata.io/en/latest/rules/intro.html") + " Find the rule's action, protocol and message, then compare." + reveal("<strong>" + esc(a.rule.name) + "</strong> rated " + SEVW[a.event.severity] + ". " + esc(a.message || "")) ],
       ["Who talked to whom", lookup("Vela event schema: source and destination fields", "https://github.com/parallax-labs-hq/vela/blob/main/docs/event-schema.md") + " Read source.ip and destination.ip in the raw event." + reveal('<span class="ip">' + esc(a.source.ip) + "</span> → <span class=\"ip\">" + esc(a.destination.ip) + "</span> seen by sensor " + esc(Vela.label(a.vela.station)) +
         ". Find both on the network map: are they endpoints or network appliances?")],
       ["Which service", lookup("IANA port registry: look up port " + port, "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=" + port) + " What service normally uses it?" + reveal((a.network && a.network.transport ? esc(a.network.transport.toUpperCase()) + " " : "") + "port " + port + (PORTS[port] ? " (" + esc(PORTS[port]) + ")" : "") + ". Is that service expected on the target?")],
-      ["What were they trying to do", lookup("MITRE ATT&CK: browse techniques", "https://attack.mitre.org/techniques/enterprise/") + " Which tactic and technique fit this behavior?" + reveal(tech ? '<a href="https://attack.mitre.org/techniques/' + esc(tech.id) + '/" target="_blank" rel="noopener">' + esc(tech.id) + " " + esc(tech.name) + "</a> in MITRE ATT&amp;CK." : "No ATT&amp;CK technique tagged. What might it be?")],
+      attackStep,
       ["Check the context", lookup("Suricata manual: EVE JSON event types", "https://docs.suricata.io/en/latest/output/eve/eve-json-format.html") + " Open the event stream around " + esc(new Date(a["@timestamp"]).toLocaleTimeString()) + ". What happened just before and after?"],
-      ["Make the call", lookup("NIST SP 800-61 Rev. 3: incident response", "https://csrc.nist.gov/pubs/sp/800/61/r3/final") + ' <div class="learn-call" role="radiogroup" aria-label="Your decision">' + ["Escalate to a case", "Close as a false positive", "Watch"].map(function (c, i) {
-        return '<label><input type="radio" name="learn-call" value="' + i + '"> ' + c + "</label>"; }).join("") + "</div>" +
-        '<textarea class="learn-notes" rows="3" placeholder="Why? Write it as you would in a case note."></textarea>']
+      callStep
     ];
     return '<p class="learn-ref">' + lookup("Full reference: Vela docs, Alert queue", docLink("alert-queue")) + "</p>" +
       '<p class="dim">Data: ' + esc(a.vela.mode) + " · " + esc(a.vela.source) + ". Look it up in the manual first, then check against what Vela recorded. That is how analysts learn a new tool.</p>" +

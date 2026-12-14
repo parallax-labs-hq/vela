@@ -7,7 +7,11 @@
   var MODULES = ["threat-map", "scenario-steps", "alert-queue", "event-rate", "network-map",
     "station-health", "top-talkers", "attack-techniques", "event-stream", "toolkit-panel", "case-board", "discovered-hosts", "lookup-panel", "packet-viewer", "detection-coverage"];
   var ICONS = { "threat-map": "◍", "scenario-steps": "▶", "alert-queue": "!", "event-rate": "▮", "network-map": "◇",
-    "station-health": "♥", "top-talkers": "≡", "attack-techniques": "⌗", "event-stream": "›", "toolkit-panel": "⚙", "case-board": "▤", "discovered-hosts": "⌖", "lookup-panel": "?", "packet-viewer": "≋", "detection-coverage": "◑" };
+    "station-health": "♥", "top-talkers": "≡", "attack-techniques": "⌗", "event-stream": "›", "toolkit-panel": "⚙", "case-board": "▤", "discovered-hosts": "⌖", "lookup-panel": "?", "packet-viewer": "≋", "detection-coverage": "◑", "this-machine": "◉" };
+  // ANIMUS (SPEC section 3) watches one computer, so it gets only the panels that make sense for one
+  // computer, and no network panels at all. TEST and LIVE never show the This machine panel.
+  var ANIMUS = feed.mode === "ANIMUS";
+  if (ANIMUS) MODULES = ["this-machine", "alert-queue", "case-board", "attack-techniques", "lookup-panel"];
 
   function L(id) { return { leaf: id }; }
   function R(r, a, b) { return { split: "row", ratio: r, a: a, b: b }; }
@@ -22,7 +26,11 @@
     { slug: "tools", name: "Tools", preset: R(0.64, L("packet-viewer"), L("lookup-panel")) },
     { slug: "admin", name: "Admin", preset: R(0.62, L("toolkit-panel"), L("station-health")) }
   ];
-  var CUSTOM_KEY = "vela.views.custom.v1";
+  if (ANIMUS) BUILT_IN = [
+    { slug: "machine", name: "This machine", preset: R(0.5, L("this-machine"), C(0.62, L("alert-queue"), L("attack-techniques"))) },
+    { slug: "analyst", name: "Analyst", preset: R(0.5, L("alert-queue"), C(0.58, L("case-board"), L("lookup-panel"))) }
+  ];
+  var CUSTOM_KEY = ANIMUS ? "vela.views.custom.animus.v1" : "vela.views.custom.v1";
   function loadCustom() { try { return JSON.parse(localStorage.getItem(CUSTOM_KEY) || "[]"); } catch (e) { return []; } }
   function saveCustom(list) { try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(list)); } catch (e) {} }
   var custom = loadCustom();
@@ -40,19 +48,22 @@
   // Mode and source shown in the top bar. Live data comes from vela-store; files use simulated data.
   var live = feed.name === "live";
   document.body.classList.toggle("mode-live", feed.mode === "LIVE");
-  document.body.classList.toggle("mode-test", feed.mode !== "LIVE");
+  document.body.classList.toggle("mode-animus", ANIMUS);
+  document.body.classList.toggle("mode-test", feed.mode !== "LIVE" && !ANIMUS);
   var banner = document.querySelector(".mode-banner");
   if (feed.mode === "LIVE") banner.innerHTML = '<span class="live-dot" aria-hidden="true"></span>LIVE';
+  if (ANIMUS) banner.innerHTML = '<span class="animus-ring" aria-hidden="true"></span>ANIMUS · THIS MACHINE';
   document.getElementById("where").textContent = live
-    ? (feed.role === "server" ? Vela.label(feed.station) + " · CLASS WALL" : Vela.label(feed.station) + " · STATION")
+    ? (ANIMUS ? Vela.label(feed.station) + " · WATCHED MACHINE" : feed.role === "server" ? Vela.label(feed.station) + " · CLASS WALL" : Vela.label(feed.station) + " · STATION")
     : "DEMO · SIMULATED DATA";
   document.querySelector(".footnote").textContent = live
-    ? (feed.mode === "LIVE" ? "LIVE: the lab network Parallax Labs controls, or a network whose owner gave written permission. Never a school or district network without district IT's written permission." : "TEST: synthetic scenario traffic through the real Detego pipeline. No real network data.")
+    ? (ANIMUS ? "ANIMUS: this one computer, watched with its owner's permission. No network traffic is captured."
+      : feed.mode === "LIVE" ? "LIVE: the lab network Parallax Labs controls, or a network whose owner gave written permission. Never a school or district network without district IT's written permission." : "TEST: synthetic scenario traffic through the real Detego pipeline. No real network data.")
       + " · Parallax Labs · an independent project"
     : document.querySelector(".footnote").textContent;
   window.addEventListener("hashchange", function () { if (viewFromHash() !== vi || location.hash.replace("#", "") !== view.slug) location.reload(); });
   window.addEventListener("storage", function (e) { if (e.key === CUSTOM_KEY) location.reload(); });
-  document.title = "Vela · " + view.name + " · TEST · SANDBOX";
+  document.title = "Vela · " + view.name + " · " + (ANIMUS ? "ANIMUS" : feed.mode === "LIVE" ? "LIVE" : "TEST · SANDBOX");
 
   // View tabs along the top
   var tabs = document.getElementById("view-tabs");
@@ -164,7 +175,7 @@
     namesDlg.querySelector(".nm-body").innerHTML =
       '<section><h3>Fixed names</h3><p class="dim">Set by Parallax Labs. These are the same in every lab.</p>' +
       '<div class="nm-row fixed"><span class="nm-def">Product</span><span>🔒 Vela</span></div>' +
-      '<div class="nm-row fixed"><span class="nm-def">Modes</span><span>🔒 TEST · LIVE · ANIMUS <em class="dim">(Animus: planned)</em></span></div>' +
+      '<div class="nm-row fixed"><span class="nm-def">Modes</span><span>🔒 TEST · LIVE · ANIMUS</span></div>' +
       LAYERS.map(function (l) { return '<div class="nm-row fixed"><span class="nm-def">' + l[0] + "</span><span>🔒 " + l[1] + ' <em class="dim">(' + l[2] + ')</em></span></div>'; }).join("") + "</section>" +
       '<section><h3>Views</h3>' + BUILT_IN.map(function (v) { return row("view", v.slug, v.defaultName); }).join("") + '<p class="dim">Your own views: double-click their tab to rename.</p></section>' +
       '<section><h3>Panels</h3>' + MODULES.map(function (id) { return row("module", id, Vela.modules[id].defaultTitle); }).join("") + "</section>" +
@@ -182,7 +193,9 @@
   });
 
   var story = document.getElementById("story");
-  if (live) story.innerHTML = feed.mode === "LIVE"
+  if (live) story.innerHTML = ANIMUS
+    ? '<strong>Watching</strong><span class="text">this computer. New startup items, services, scheduled tasks, accounts and listening ports raise alerts.</span>'
+    : feed.mode === "LIVE"
     ? '<strong>Watching</strong><span class="text">the lab network. Alerts appear as the sensors see them.</span>'
     : '<span class="text">Waiting for the TEST scenario (vela-replay)…</span>';
   feed.on("connection", function (c) { document.body.classList.toggle("disconnected", !c.ok); });

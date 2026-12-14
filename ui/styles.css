@@ -656,3 +656,21 @@ body.learn-on .panel-head .title, body.learn-on .ip { text-decoration: underline
 /* Admin switch "Learning icons" off: no icons, no layer (assessments) */
 body.learn-hidden .learn-btn, body.learn-hidden .learn-pbtn, body.learn-hidden .learn-pane, body.learn-hidden .learn-tip, body.learn-hidden .learn-map-btn { display: none !important; }
 body.learn-hidden .panel.learn-split { display: flex; }
+
+/* ANIMUS (SPEC section 3, ADR 0005): one computer watched from the inside.
+   Dotted rule (TEST dashed, LIVE solid) and a ring glyph, so the mode never relies on color alone. */
+.mode-animus .topbar { border-bottom: 2px dotted var(--vela-purple); }
+.mode-animus .mode-banner { background: transparent; color: var(--vela-purple); border: 1px dotted var(--vela-purple); }
+.animus-ring { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--vela-purple); margin-right: 6px; vertical-align: -1px; }
+.machine { display: flex; flex-direction: column; gap: 8px; overflow: auto; }
+.mc-grid { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+.mc-grid dt { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--ink-faint); align-self: center; }
+.mc-grid dd { margin: 0; }
+.mc-h { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; color: var(--ink-faint); margin: 6px 0 0; }
+.mc-changes { list-style: none; margin: 0; padding: 0; }
+.mc-changes li { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; padding: 5px 2px; border-bottom: 1px solid var(--panel-edge); align-items: baseline; }
+.mc-act { font-family: var(--font-mono); font-size: 11px; font-weight: 700; }
+.mc-changes li.added .mc-act { color: var(--vela-purple); }
+.mc-changes li.removed .mc-act { color: var(--ink-dim); }
+.mc-what { overflow-wrap: anywhere; }
+.mc-changes .when { font-family: var(--font-mono); font-size: 12px; color: var(--ink-dim); }

@@ -30,12 +30,16 @@
         return stateFilter === "all" || (stateFilter === "resolved" ? st === "resolved" : st !== "resolved");
       }
 
+      function where(a) {   // network alerts: from -> to; ANIMUS host alerts: the change itself
+        if (!a.source) return esc(a.message || (a.host && a.host.name) || "");
+        return '<span class="ip">' + a.source.ip + "</span> → <span class=\"ip\">" + a.destination.ip + (a.destination.port != null ? ":" + a.destination.port : "") + "</span>";
+      }
       function render() {
         var shown = alerts.filter(function (a) { return (!filter || a.event.severity === filter) && (compact || stateOk(a)); }).slice(0, compact ? 7 : 150);
         ul.innerHTML = shown.map(function (a) {
           return '<li role="option" data-id="' + a.event.id + '" aria-selected="' + (a.event.id === selected) + '">' +
             '<span class="sev sev-' + a.event.severity + '">' + SEV[a.event.severity] + "</span>" +
-            "<span><div>" + esc(a.rule.name) + '</div><div class="meta">' + Vela.label(a.vela.station) + ' · <span class="ip">' + a.source.ip + "</span> → <span class=\"ip\">" + a.destination.ip + (a.destination.port != null ? ":" + a.destination.port : "") + "</span></div></span>" +
+            "<span><div>" + esc(a.rule.name) + '</div><div class="meta">' + Vela.label(a.vela.station) + " · " + where(a) + "</div></span>" +
             '<span class="when">' + (compact ? "" : '<span class="tri tri-' + tri(a).state + '">' + esc((blue ? blue.STATES[tri(a).state] : "") || "") + "</span> ") + hhmmss(a["@timestamp"], feed.pad) + "</span></li>";
         }).join("");
         var open = alerts.filter(function (a) { return tri(a).state !== "resolved"; }).length;
@@ -49,8 +53,9 @@
         detail.innerHTML = '<span class="sev sev-' + a.event.severity + '">' + SEV[a.event.severity] + "</span>" +
           "<h3>" + esc(a.rule.name) + "</h3>" + explainHtml(a) + triageHtml(a) +
           "<dl><dt>STATION</dt><dd>" + Vela.label(a.vela.station) + "</dd>" +
-          '<dt>FROM</dt><dd class="ip">' + a.source.ip + (a.source.port != null ? ":" + a.source.port : "") + "</dd>" +
-          '<dt>TO</dt><dd class="ip">' + a.destination.ip + (a.destination.port != null ? ":" + a.destination.port : "") + (a.destination.domain ? " (" + a.destination.domain + ")" : "") + "</dd>" +
+          (a.source ? '<dt>FROM</dt><dd class="ip">' + a.source.ip + (a.source.port != null ? ":" + a.source.port : "") + "</dd>" +
+            '<dt>TO</dt><dd class="ip">' + a.destination.ip + (a.destination.port != null ? ":" + a.destination.port : "") + (a.destination.domain ? " (" + a.destination.domain + ")" : "") + "</dd>"
+            : "<dt>CHANGE</dt><dd>" + esc(a.message || "") + "</dd>") +
           "<dt>ATT&amp;CK</dt><dd>" + tech + "</dd>" +
           "<dt>MODE</dt><dd>" + a.vela.mode + " · " + a.vela.source + "</dd></dl>" +
           "<details><summary>Raw event (JSON)</summary><pre>" + esc(JSON.stringify(a, null, 2)) + "</pre></details>";

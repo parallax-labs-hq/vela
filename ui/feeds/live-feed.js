@@ -19,7 +19,7 @@
       list.reverse().forEach(function (a) { deliver("alert", a); });
     }).catch(function () {});
     var es = new EventSource("api/stream");
-    ["alert", "flow", "rate", "health", "story", "triage", "case"].forEach(function (t) {
+    ["alert", "flow", "rate", "health", "story", "triage", "case", "host"].forEach(function (t) {
       es.addEventListener(t, function (m) { try { deliver(t, JSON.parse(m.data)); } catch (e) { console.error(e); } });
     });
     es.onerror = function () { deliver("connection", { ok: false }); };

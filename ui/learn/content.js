@@ -131,6 +131,19 @@
       notes: "Hints are released by the Teacher role (planned). Fictional organizations only: Snapgram and WorstBuy."
     },
 
+    "this-machine": {
+      docs: [["osquery documentation", "https://osquery.readthedocs.io/en/stable/", "vendor"], ["osquery schema (tables and columns)", "https://osquery.io/schema/", "vendor"], ["MITRE ATT&CK: Persistence tactic", "https://attack.mitre.org/tactics/TA0003/", "standard"], ["Vela ADR 0005: Animus host sensor", "https://github.com/parallax-labs-hq/vela/blob/main/docs/decisions/0005-animus-host-sensor.md", "vela"]],
+      targets: ["apcyb:4.1", "apcyb:4.4", "apcyb:skill-3.D", "apcyb:2.1.F"],
+      what: "One computer, watched from the inside. Animus takes a baseline of what starts automatically, what runs as a service, which tasks are scheduled, which accounts exist and which ports are open, then shows every change.",
+      terms: [["Endpoint", "A computer people use: a laptop, desktop or server, as opposed to network gear."], ["Baseline", "A record of how the machine looked at the start, so changes stand out."],
+        ["Persistence", "A trick that keeps an attacker's program running after a restart, such as a startup item or service."], ["Host sensor", "Software on the computer itself that reports what happens there. Animus uses osquery."],
+        ["Listening port", "A port a program has opened to accept connections from other computers."]],
+      questions: ["Which change on this list would you look at first, and why?", "Could an installer or update explain this change?",
+        "Which of these changes would survive a restart?", "Which program owns the new listening port, and should it accept connections from other computers?"],
+      deep: { title: "Where persistence hides", rows: [["Startup items", "Run keys and startup folders (Windows), login items (macOS), autostart entries (Linux)"],
+        ["Services", "Background programs that start at boot, often with full privileges"], ["Scheduled tasks", "Commands that run on a timer or at logon"], ["Accounts", "An extra local account is a quiet way back in"]] },
+      notes: "Animus never captures network traffic: the listening-ports question reads the machine's own socket table. A safe classroom demonstration: add a harmless startup item or scheduled task, wait one minute for the alert, then remove it and watch the GONE line appear."
+    },
     "station-health": {
       docs: [["Vela runbook: Phase 1 bring-up", "https://github.com/parallax-labs-hq/vela/blob/main/docs/runbooks/phase-1-bring-up.md", "vela"], ["Raspberry Pi documentation", "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html", "vendor"]],
       targets: ["apnet:1.1.B", "apnet:4.5", "netplus:3.2", "netplus:5.4", "ccna:4.4"],
