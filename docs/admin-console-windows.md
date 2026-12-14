@@ -177,12 +177,14 @@ cd $env:USERPROFILE\Downloads
 ```
 
 ```
-foreach ($s in "adm-setup.ps1","adm-check.ps1") { Invoke-WebRequest "https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/$s" -OutFile $s; Unblock-File $s }
+foreach ($s in "adm-setup.ps1","adm-check.ps1") { Invoke-WebRequest "https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s" -Headers @{ Accept = "application/vnd.github.raw" } -OutFile $s; Unblock-File $s }
 ```
 
 The first line moves to the Downloads folder. The second downloads both
-scripts from the official Vela repository and marks them as trusted
-local files. If the repository is already cloned on this PC, the same
+scripts from the official Vela repository through GitHub's API, which
+always serves the newest version (no cached copies), and marks them as
+trusted local files. Run it again whenever this guide says a script
+changed, or before running a script you downloaded on an earlier day. If the repository is already cloned on this PC, the same
 files are in its scripts folder.
 
 **You should see:** both files listed when you run dir adm-*.
