@@ -120,7 +120,7 @@ Rules that go with it:
 |---|---|---|---|
 | **0A. Minerva build** | Fastest start: one Pi runs the whole stack (a Minerva build) in TEST mode | vela-01, adm-01 | [Lab 0A](lab-kits/lab-0a.md) |
 | **0B. Reference station** | One job per box, LIVE on a closed lab network | ep-01, rsw-01, sen-N1, arx, adm-01 | [Lab 0B](lab-kits/lab-0b.md) |
-| **0C. Animus** *(planned)* | One computer watching itself, no network capture | the watched machine | [Lab 0C](lab-kits/lab-0c.md) |
+| **0C. Animus** | One computer watching itself, no network capture | ep-01 | [Lab 0C](lab-kits/lab-0c.md) |
 
 Labs 1 and up build on Lab 0B's gear.
 
@@ -159,11 +159,12 @@ own box (name approved by parallax 2026-12-12). One endpoint, one sensor, the se
 router-and-switch. Proves the whole pipeline. Teaches the first limit: the
 sensor sees only traffic sent to it.
 
-### Lab 0C. Animus (planned)
+### Lab 0C. Animus
 
-Animus mode on one computer: host sensor plus the "this machine" view, no
-network capture (SPEC section 3, Q16). Published as a plan until Animus is
-built.
+Animus mode on one Windows computer, ep-01: the osquery host sensor plus
+the "This machine" view, no network capture (SPEC section 3, ADR 0005).
+Run with scripts/vela-animus.ps1; no Docker and no lab gear. First real
+run pending.
 
 ### Lab 1. Between endpoints
 

@@ -113,6 +113,10 @@ In use in the first Animus slice. Mark ✅ keep or ✏️ with a new name.
 | Banner `ANIMUS · THIS MACHINE`, ring glyph, dotted purple rule | Animus look (docs/brand.md) |
 | Top bar `EP-01 · WATCHED MACHINE` | Where-label in ANIMUS |
 | `+ NEW` / `− GONE`, heading "What changed" | Change markers in the This machine panel |
+| `scripts/vela-animus.ps1` (actions `install`, `start`, `status`, `stop`, `reset`; options `-Ack`, `-Name`, `-Port`, `-Interval`) | Windows runner for ANIMUS (no Docker) |
+| `C:\ProgramData\Vela` (`logs\`, `host\`, `animus.pids`) | Animus data, logs and process list on the watched Windows computer |
+| `VELA_STORE_BIND` | Address vela-store listens on (127.0.0.1 by default in ANIMUS, all addresses otherwise) |
+| Scheduled task `vela-hello` | Lab 0C's harmless test change |
 
 ## Proposed 2026-12-12: lab kits and external networks
 
