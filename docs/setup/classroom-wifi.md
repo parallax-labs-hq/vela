@@ -10,7 +10,7 @@ internet and everything else students already use, and join a separate
 > this guide with students until it has been run once end to end and this
 > notice is removed.
 
-This guide starts from a finished [Lab 0B](reference-station.md) reference
+This guide starts from a finished [Reference station](reference-station.md) reference
 station: rsw-01, sen-N1, arx and adm-01 built and working in LIVE mode.
 
 ## Before you start: approvals
@@ -34,12 +34,12 @@ Ethernet unplugged for the length of the lab.
 
 | Device | Role | Hardware | Qty | Notes |
 |---|---|---|---|---|
-| rsw-01 | **Router and switch**: the closed lab network | MikroTik RB5009UPr+S+IN | 1 | From Lab 0B. Powers ap-01 over the cable (PoE) |
+| rsw-01 | **Router and switch**: the closed lab network | MikroTik RB5009UPr+S+IN | 1 | From the Reference station. Powers ap-01 over the cable (PoE) |
 | ap-01 | **Access point**: the lab Wi-Fi | MikroTik [cAP ax](https://mikrotik.com/product/cap_ax) | 1 | Powered by rsw-01; no power supply needed |
-| sen-N1 | **Sensor** | [Pi 4GB kit](../pi-kit.md) | 1 | From Lab 0B, plus a USB Ethernet adapter |
+| sen-N1 | **Sensor** | [Pi 4GB kit](../pi-kit.md) | 1 | From the Reference station guide, plus a USB Ethernet adapter |
 | USB Ethernet adapter | sen-N1's capture port | USB 3, gigabit, Realtek RTL8153 or ASIX AX88179 chip | 1 | Both chips work in Raspberry Pi OS with no driver install |
-| arx | **Server** | [PC](../pi-kit.md#pc) | 1 | From Lab 0B |
-| adm-01 | **Admin console** | [PC](../pi-kit.md#pc) (Windows) | 1 | From Lab 0B. Never joins the lab Wi-Fi |
+| arx | **Server** | [PC](../pi-kit.md#pc) | 1 | From the Reference station |
+| adm-01 | **Admin console** | [PC](../pi-kit.md#pc) (Windows) | 1 | From the Reference station. Never joins the lab Wi-Fi |
 | Student workstations | **Workstations**: where students use Vela; their lab Wi-Fi traffic is watched | School-managed Windows PCs with Ethernet and Wi-Fi | one per seat | Keep their school names and their school Ethernet |
 
 > **Choosing the hardware.** Any access point that can bridge one SSID to
@@ -54,7 +54,7 @@ Ethernet cables added in this guide: 2, Cat 6, 1 to 3 m.
 
 | Link | From | Type | To | Connected at |
 |---|---|---|---|---|
-| 1 to 4 | Lab 0B's cables | Ethernet | rsw-01 ports 2 to 5 | Already connected |
+| 1 to 4 | Reference station's cables | Ethernet | rsw-01 ports 2 to 5 | Already connected |
 | 5 | ap-01, Ethernet port (PoE in) | Ethernet | rsw-01 port 6 (ether6) | Step 5 |
 | 6 | sen-N1, USB Ethernet adapter | Ethernet | rsw-01 port 7 (ether7) | Step 8 |
 | 7 | Each student workstation | Wi-Fi | SSID **vela-lab** on ap-01 | Step 12 |
@@ -65,12 +65,12 @@ Ethernet cables added in this guide: 2, Cat 6, 1 to 3 m.
 
 | Device | Lab address | Subnet mask | Gateway | Set in |
 |---|---|---|---|---|
-| rsw-01 | 10.44.0.1 | 255.255.255.0 (/24) | (it is the router) | Lab 0B |
+| rsw-01 | 10.44.0.1 | 255.255.255.0 (/24) | (it is the router) | Reference station |
 | ap-01 | 10.44.0.3 | 255.255.255.0 (/24) | none | Step 6 |
-| arx | 10.44.0.10 | 255.255.255.0 (/24) | none | Lab 0B |
-| sen-N1 | 10.44.0.21 | 255.255.255.0 (/24) | none | Lab 0B |
+| arx | 10.44.0.10 | 255.255.255.0 (/24) | none | Reference station |
+| sen-N1 | 10.44.0.21 | 255.255.255.0 (/24) | none | Reference station |
 | sen-N1 capture port | **no address** | | | Step 9 |
-| adm-01 | 10.44.0.51 | 255.255.255.0 (/24) | none | Lab 0B |
+| adm-01 | 10.44.0.51 | 255.255.255.0 (/24) | none | Reference station |
 | Student workstations | rsw-01 hands out 10.44.0.200 to .254 on the lab Wi-Fi | 255.255.255.0 (/24) | **none** | Steps 2 and 12 |
 
 55 automatic addresses cover a class of up to 55 workstations.
@@ -79,10 +79,10 @@ Ethernet cables added in this guide: 2, Cat 6, 1 to 3 m.
 
 ### Step 1. Sign in to rsw-01
 
-1. Connect adm-01 to rsw-01 port 2, as in Lab 0B.
+1. Connect adm-01 to rsw-01 port 2, as in the Reference station.
 2. Open **WinBox** on adm-01. In the **Connect To** box type
    10.44.0.1. **Login:** admin. **Password:** the admin password you
-   set in Lab 0B. Click **Connect**.
+   set in the Reference station. Click **Connect**.
 3. Click **New Terminal** in the left menu.
 
 ### Step 2. Lab DHCP: an address only, no gateway, no DNS
@@ -213,7 +213,7 @@ Change this line so it reads exactly (ADAPTER as above):
 VELA_CAPTURE_IFACE=ADAPTER
 ```
 
-Leave the other LIVE lines from Lab 0B as they are written there:
+Leave the other LIVE lines from the Reference station as they are written there:
 VELA_MODE=LIVE, VELA_LIVE_ACK=lab-network-only, VELA_LAB_GATEWAY=no.
 Save: **Ctrl+O**, **Enter**, **Ctrl+X**. Then:
 

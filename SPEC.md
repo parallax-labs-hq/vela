@@ -147,7 +147,7 @@ built one of two ways.
   separate boxes.
 
 These name configurations, not devices: devices keep their role names
-(vela-01 in Lab 0A; the server in an Arx build is still named arx).
+(vela-01 in the Minerva station; the server in an Arx build is still named arx).
 
 **Every other name is a default a lab can rename** in the UI: views, modules
 and devices. Defaults still follow the naming
@@ -264,14 +264,14 @@ Status, next steps and estimated dates are kept in one place:
 |---|---|---|
 | 0A | Repo foundations and startup files | Done 2026-12-10 |
 | 0B | Hardware and topology decision → ADR 0001 | Done 2026-12-11 (benchmarks still to run) |
-| 1 | Foundation: one Pi in LIVE mode, Suricata alerts → pipeline → simple dashboard | Built; Lab 0A run on a mini PC; Pi and LIVE runs pending |
+| 1 | Foundation: one Pi in LIVE mode, Suricata alerts → pipeline → simple dashboard | Built; Minerva station run on a mini PC; Pi and LIVE runs pending |
 | 2 | BLUE core: alert queue, triage, cases, ATT&CK mapping, plain-language explanations | Built and merged; acceptance on real gear pending |
 | 3 | TEST sandbox: isolated network, pcap replay, first scenario files | Scenario 001 as a file; format (Q9) open |
 | 4 | RED team: attacker containers, objectives | Prototype merged (off by default); ADR for the real sandbox open |
 | 5 | PURPLE: joint exercises, detection-gap reports, rule tuning | Coverage report built; tuning workflow not started |
 | 6 | Classroom: multiple stations, teacher console, assignments, grading | Class coverage started; learning layer (ADR 0003) merged |
 | After 1 | Animus, the personal machine mode (section 3): host sensor, "this machine" view, host actions | First slice built: ANIMUS mode and osquery host sensor (ADR 0005; osquery only, approved 2026-12-14) |
-| Labs | Lab 0 install series (0A Minerva build, 0B reference station, 0C Animus) then Labs 1 to 8 ([docs/station-builds.md](docs/station-builds.md)); Labs 0A to 3 set by parallax 2026-12-12 | 0A done; 0B next on real gear |
+| Guides and labs | Setup guides (provision each device once, then build a Minerva station, Reference station or Animus endpoint; [docs/station-builds.md](docs/station-builds.md)) and student labs starting with Lab 1, Hello, Vela! ([docs/student-labs.md](docs/student-labs.md)). "Lab" means student labs only (parallax 2026-12-14; the setup guides were Lab 0A, 0B, 0C) | Minerva station done; Reference station next on real gear; Lab 1 outline |
 | Classroom Wi-Fi lab | Student workstations reach Vela over a lab-only Wi-Fi network while their wired link stays on the school network (ADR 0004, proposed) | Draft design and guide |
 | Later (proposed) | External networks: discover, map and monitor a network Vela did not build, with the owner's written permission ([docs/external-networks.md](docs/external-networks.md)) | Proposed |
 | Later | Automated response, threat intel, Proto integration | Not started |
@@ -377,6 +377,6 @@ Two later directions, both proposals:
 | 22 | ~~Latin name for the pen-test mark~~ **Answered 2026-12-12:** **Volenti** (Latin "of the willing", from *volenti non fit iniuria*, "no injury is done to one who consents"; said voh-LEN-tee) | Later |
 | 23 | Volenti details: who may run RED on a marked network (teacher only, or students under supervision), the authorization template, and how the per-target allowlist is loaded | Later |
 | 24 | "Station" now means the whole site setup, so the code's per-device uses (installer `--role station`, `VELA_STATION`, `vela.station`, `deploy/station/`) need new names, e.g. `sensor`. **parallax decides** names | 1 |
-| 25 | Lab 1 (between endpoints): rsw-01 is an RB5009 (hardware port mirroring, Marvell 88E6393X). Open: does sen-N1 take the mirror on a second port (USB Ethernet) so its main port keeps sending to arx? ([station-builds.md](docs/station-builds.md)). **Proposed 2026-12-14:** yes, a second port with no address (ADR 0004, classroom Wi-Fi lab) | Later |
+| 25 | Mirror port expansion (between endpoints; was Lab 1): rsw-01 is an RB5009 (hardware port mirroring, Marvell 88E6393X). Open: does sen-N1 take the mirror on a second port (USB Ethernet) so its main port keeps sending to arx? ([station-builds.md](docs/station-builds.md)). **Proposed 2026-12-14:** yes, a second port with no address (ADR 0004, classroom Wi-Fi lab) | Later |
 | 26 | Sensor-only build: a sensor that forwards to arx without its own local dashboard (one job per box) | 2 |
 | 27 | Classroom Wi-Fi lab (ADR 0004): accept the dual-homed design; school IT's written approval for the lab access point and for workstations joining the lab SSID | Before classroom LIVE use |

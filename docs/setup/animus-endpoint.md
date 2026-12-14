@@ -127,7 +127,7 @@ into a repository ([classroom-use.md](../classroom-use.md)).
 ep-01 is built the same way in every Vela
 lab guide (Raspberry Pi OS Lite 64-bit, user parallax, hostname ep-01,
 lab address 10.44.0.61 in the NetworkManager connection vela-lab). If you
-built it for Lab 0B, do not reflash it:
+built it for the Reference station guide, do not reflash it:
 
 1. Skip steps 1 and 2. Plug ep-01 straight into adm-01 with the lab cable
    (step 6) and log in with ssh parallax@10.44.0.61.

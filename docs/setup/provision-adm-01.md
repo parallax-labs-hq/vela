@@ -46,7 +46,7 @@ Admin consoles take .51 to .59 (adm-02 is 10.44.0.52), as in
 [All labs, section 2](../station-builds.md). A demo or model device that shares a
 network with participant devices adds the prefix px and 100 to its
 address, so px-adm-01 is 10.44.0.151, as in
-[Lab 0A, "Choosing names"](minerva-station.md). Use the prefixed name and
+[the Minerva station guide, "Choosing names"](minerva-station.md). Use the prefixed name and
 address everywhere this guide shows the plain ones, and pass the name to
 both scripts (for example -Name px-adm-01): they work out the address
 from it.
@@ -222,7 +222,7 @@ lines, then "Done. Restart now".
 |---|---|---|
 | 1. Name | Settings → System → About → **Rename this PC** | adm-01 |
 | 2. Account | Settings → Accounts → Other users → **Add account** → **I don't have this person's sign-in information** → **Add a user without a Microsoft account**; then the account → **Change account type** | Name parallax; account type **Administrator** |
-| 3. Lab address | As in [Lab 0A, step 6](minerva-station.md#step-6-cable-the-lab-and-give-adm-01-its-lab-address) | 10.44.0.51, 255.255.255.0, gateway and DNS empty |
+| 3. Lab address | As in [the Minerva station guide, step 6](minerva-station.md#step-6-cable-the-lab-and-give-adm-01-its-lab-address) | 10.44.0.51, 255.255.255.0, gateway and DNS empty |
 | 3. DNS registration | Control Panel → Network and Sharing Center → Change adapter settings → the Ethernet adapter → Properties → Internet Protocol Version 4 → Properties → Advanced → DNS | **Register this connection's addresses in DNS:** off |
 | 4. Profile | Settings → Network & internet → Ethernet → **Network profile type** | **Private network**. Windows resets an "Unidentified network" (no gateway) to Public on each reconnect, so the script adds the scheduled task **Vela lab - keep lab network Private** to set it back |
 | 5. Firewall | Settings → Privacy & security → Windows Security → **Firewall & network protection** | Domain, Private and Public network: **On** |
@@ -283,7 +283,7 @@ lines, then "Done. Restart now".
 
 Plug the lab Ethernet cable into adm-01's wired port, with the other end in
 the lab device each lab names (for example the router-and-switch's port 2
-in [Lab 0B](reference-station.md)). The address is already set: when a lab's
+in [Reference station](reference-station.md)). The address is already set: when a lab's
 step asks you to give adm-01 its lab address, check that the Ethernet page
 shows 10.44.0.51 and continue.
 
@@ -336,7 +336,7 @@ confirm nothing has changed.
 | Setup script: "No wired Ethernet adapter found" | Plug in the USB Ethernet adapter (if the PC uses one) and run it again |
 | Setup script: "winget is not ready yet" | Do step 3, item 7 (Microsoft Store → Downloads → Get updates), then run the script again. It skips everything already done |
 | Check: "Lab network profile is Public" | Unplug the lab cable, wait 10 seconds, plug it back in, wait 30 seconds and check again. Still Public: run the setup script again |
-| Check: "Lab adapter has a gateway" or "DNS servers" | Run the setup script again, or clear them by hand as in Lab 0A, step 6 |
+| Check: "Lab adapter has a gateway" or "DNS servers" | Run the setup script again, or clear them by hand as in the Minerva station guide, step 6 |
 | Lab addresses stop working while adm-01 is also on another network | That network probably uses 10.44.0.x too. Disconnect from it and try again |
 | The console needs a different name (for example adm-01 to px-adm-01) | Run the setup script again with the new -Name, then restart. It renames the PC and moves the lab address (px-adm-01 gets 10.44.0.151) |
 | The lab cable was moved to a different port or USB adapter | Run the setup script again with -Adapter and that adapter's name. Find names with Get-NetAdapter |
