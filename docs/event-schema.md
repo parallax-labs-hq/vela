@@ -56,6 +56,21 @@ metadata so every alert can link to ATT&CK.
 | `vela.scenario` | `vela.scenario_id`, `vela.story.{step, steps, label, text, hint, all[]}` | vela-replay (TEST only) |
 | `suricata.stats` | `suricata.stats.capture.{kernel_packets, kernel_drops}` | Suricata, every 8 s; feeds the drop % |
 
+## Added on the phase-2 branch (proposed, schema 0.2.0)
+
+| Field | Meaning |
+|---|---|
+| `vela.explain.{what, why, next[], source}` | Plain-language explanation on every alert (`source`: rule, technique, category or fallback) |
+| `vela.triage.{state, disposition, analyst, note, updated}` | Triage, merged in by `GET /api/alerts` (stored separately, not in the event) |
+| `vela.story.{run, expect, started}` | Scenario run id, the ATT&CK techniques a step should raise, step start time |
+| `event.dataset` `zeek.conn`, `zeek.dns`, `zeek.http`, `zeek.ssl`, `zeek.ssh`, `zeek.notice` | Zeek records (optional sensor); `observer.type: nsm` |
+| `zeek.uid`, `zeek.conn_state`, `zeek.history`, `zeek.ssh.auth_attempts` | Zeek-only details; ECS fields as for Suricata otherwise |
+| `source.bytes`, `destination.bytes`, `event.duration` | ECS, from Zeek conn |
+| `dns.response_code` | ECS, from Zeek dns |
+
+Zeek notices become alerts: `rule.name` `ZEEK <Module>: <Notice>`, severity
+MED (HIGH for SQL injection), with an ATT&CK technique where one fits.
+
 ## Rules for changing the schema
 
 - Add fields freely in a minor version (`0.2.0`); renaming or removing one is a

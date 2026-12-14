@@ -148,3 +148,92 @@ options.
 | Name | What it is |
 |---|---|
 | `docs/roadmap.md` | Status and estimated completion windows for phases and labs (draft; dates not on the website until parallax says so) |
+
+## Proposed 2026-12-12 overnight build (merged to main 2026-12-14)
+
+Merged with parallax's approval (2026-12-14). Standing rule from parallax:
+Claude picks names, proceeds and logs them here; parallax may veto any of
+them. Mark ✏️ with a new name to rename.
+
+### Files and folders
+
+| Name | What it is |
+|---|---|
+| `scripts/bench/vela-bench-run.sh` | Hands-free benchmark runner (tests 1, 2, 3, 4, 6) |
+| `detego/sensor/vela_guard.py` | Capture policy (hard rule 1) shared by every sensor |
+| `detego/zeek/vela-zeek.sh`, `detego/zeek/vela.zeek` | Zeek start script and site policy |
+| `detego/store/explain.json` | Plain-language alert explanations |
+| `instruo/` | Instruo layer code (first tools) |
+| `instruo/lookup/vela_lookup.py` | Offline CVE, known-exploited and ATT&CK lookups |
+| `instruo/pcap/vela_pcap.py` | Packet viewer back end |
+| `scenarios/001-snapgram-port-scan.yaml` | First scenario file (format: id, title, target, steps[label, text, hint, generator, expect]) |
+| `tests/` (`test_store.py`, `test_guard.py`, `test_lookup.py`, `test_pcap.py`, `test_replay.py`) | Unit tests: `python3 -m unittest discover -s tests` |
+| `handoffs/phase-2.md` | What the overnight build added and how to try it |
+| `sandbox/target/snapgram.py` | Practice target (Phase 4 prototype): Snapgram web app with planted SQL injection and an SSH look-alike |
+| `sandbox/attacker/attacker.py` | RED attacker (Phase 4 prototype): plays the scenario steps as live traffic; also the background "client" |
+
+### Containers, profiles, folders on the device
+
+| Name | What it is |
+|---|---|
+| `vela-zeek` | Optional Zeek sensor container |
+| Compose profile `zeek` | Turns Zeek on (`COMPOSE_PROFILES=test,zeek`) |
+| `/var/log/vela/zeek` | Zeek logs |
+| `<data>/store/instruo/lookup.sqlite3` | Lookup database location |
+| `<data>/store/pcaps/` | Captures kept for class (packet viewer "Keep") |
+| `/etc/vela/vela.env.before-bench-<time>` | Settings copy the benchmark runner makes |
+| `<data>/bench/results-<time>.md` | Benchmark runner summary |
+| `vela-target`, `vela-attacker`, `vela-client` | Sandbox containers (Phase 4 prototype) |
+| Compose profile `sandbox`, network `vela-sandbox`, bridge `vela-sbx0` | Sealed sandbox network (internal, no host address), range 203.0.113.0/28 |
+| `VELA_TEST_SOURCE=sandbox` | Sensors watch the sandbox bridge instead of replayed files |
+| `<data>/sandbox/progress.json` | Attacker's current step, read by replay for the story |
+
+### Environment variables
+
+`VELA_STORE_EVENTS_PER_SEC`, `VELA_STORE_MAX_EVENTS`, `VELA_LOOKUP_DB`,
+`VELA_PCAP_VIEW_INBOX`, `VELA_EXPLAIN_PATH`, `VELA_SCENARIO`,
+`VELA_SCENARIO_DIR`, `VELA_ZEEK_IMAGE`, `VELA_BENCH_MINUTES`,
+`VELA_BENCH_CLASS_MBPS`, `VELA_BENCH_MIN_FREE_GB`, `VELA_ENV_FILE`,
+`VELA_DIR`, `VELA_GUARD_SYS_NET` / `VELA_GUARD_PROC_NET` (tests only),
+`VELA_SANDBOX_ROLE`, `VELA_SANDBOX_NET`, `VELA_SANDBOX_TARGET`,
+`VELA_SANDBOX_PROGRESS`.
+
+### API paths (vela-store)
+
+`/api/alerts`, `/api/triage`, `/api/cases`, `/api/cases/<id>` (`/notes`,
+`/alerts`, `/report`), `/api/explain`, `/api/assets`, `/api/lookup`,
+`/api/pcaps` (`/keep`), `/api/coverage` (`/report`, `/stations`).
+
+### Words analysts see
+
+| Name | Where |
+|---|---|
+| Triage states: New, Investigating, Resolved | Alert queue (`new`, `investigating`, `resolved`) |
+| Dispositions: True positive, False positive, Benign | Resolving an alert (`true_positive`, `false_positive`, `benign`) |
+| Case statuses: Open, Investigating, Closed | Cases |
+| "What happened / Why it matters / Check next" | Alert explanation headings |
+| Gap, detected, waiting for alerts, time to detect | Detection coverage |
+| Server, endpoint, dns server, seen | Discovered hosts role guesses |
+
+### Modules and views (defaults, renamable in the UI)
+
+| Name | What it is |
+|---|---|
+| Cases (`case-board`) | Case board, Analyst view |
+| Discovered hosts (`discovered-hosts`) | Passive discovery, Network view |
+| Lookups (`lookup-panel`) | CVE / KEV / ATT&CK lookups, Analyst and Tools views |
+| Packet viewer (`packet-viewer`) | Captures packet by packet, Tools view |
+| Detection coverage (`detection-coverage`) | PURPLE gap check, Wall view; class table on arx |
+| Tools view (`#tools`) | New built-in view: packet viewer + lookups |
+
+### Event fields
+
+| Name | What it is |
+|---|---|
+| `vela.explain.{what, why, next, source}` | Explanation attached to every alert |
+| `vela.triage.{state, disposition, analyst, note, updated}` | Triage, returned by `/api/alerts` |
+| `vela.story.{run, expect, started}` | Scenario run id, expected techniques, step start |
+| Datasets `zeek.conn`, `zeek.dns`, `zeek.http`, `zeek.ssl`, `zeek.ssh`, `zeek.notice` | Zeek records |
+| `zeek.uid`, `zeek.conn_state`, `zeek.history`, `zeek.ssh.auth_attempts` | Zeek-only fields |
+| `observer.type: nsm` | Zeek's observer type (Suricata is `ids`) |
+| Rule names `ZEEK <Module>: <Notice>` | Zeek notices shown as alerts |

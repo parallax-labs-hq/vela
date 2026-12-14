@@ -1,0 +1,66 @@
+{
+  "_about": "Plain-language explanations for alerts (Phase 2). Looked up by rule id first, then ATT&CK technique, then Suricata category. 'what' = what happened, 'why' = why an analyst cares, 'next' = what to check next. Industry vocabulary, plain words. Examples use documentation ranges only.",
+  "rules": {
+    "1100001": {
+      "what": "One host sent pings to many addresses in a short time. That is a ping sweep: a quick way to find out which machines are switched on.",
+      "why": "Attackers sweep a network to build a list of targets before they scan or attack anything. On a lab network it can also be a monitoring tool.",
+      "next": ["Is the source a known admin or monitoring device?", "Did the same source start a port scan afterwards?", "How many hosts answered?"]
+    },
+    "1100002": {
+      "what": "One host knocked on many ports of another host within seconds. That is a port scan: it finds which services are listening.",
+      "why": "Scanning usually comes right before an attack on whatever service answered. It is the Reconnaissance step of most intrusions.",
+      "next": ["Which ports answered (look for SYN-ACK replies in the event stream)?", "Is the scanner an authorized tool on the station?", "Did the scan hit one host or many?"]
+    },
+    "1100003": {
+      "what": "Many SSH connections arrived from one address in a short time. Someone, or a script, is guessing usernames and passwords.",
+      "why": "Password guessing works when accounts use weak or default passwords. One success gives the attacker a shell on the server.",
+      "next": ["Did any connection last longer than the others (a possible successful login)?", "Which account names were tried (check the server's auth log)?", "Block or rate-limit the source and confirm the attempts stop."]
+    },
+    "1100004": {
+      "what": "A web request carried the user-agent of a known scanning tool. A program, not a person, is crawling the site for weak spots.",
+      "why": "Scanners find outdated software and injectable forms in minutes. What they find is usually attacked next.",
+      "next": ["Which pages did the scanner request?", "Did any request get a 200 response on an admin or backup page?", "Was the scan authorized (a pen test or a class exercise)?"]
+    },
+    "1100005": {
+      "what": "A web request contained SQL code such as ' OR 1=1. The sender is trying to make the database run commands of their choosing.",
+      "why": "A working SQL injection can dump every user and password in the database, or change data. It is one of the most common web attacks.",
+      "next": ["What status code did the server answer with? A 500 error or a big 200 response deserves a closer look.", "Did the same source send more injection attempts?", "Is the web form using parameterized queries?"]
+    },
+    "1100006": {
+      "what": "A login form sent a password over plain HTTP, without encryption.",
+      "why": "Anyone on the network path can read the password. It is a policy violation even when nobody is attacking.",
+      "next": ["Which site and page received the password?", "Can that site be moved to HTTPS?", "Treat the password as exposed and change it."]
+    },
+    "1100007": {
+      "what": "A machine looked up one of the lab's test domains (names under .example).",
+      "why": "Usually harmless. It shows which machines are taking part in the exercise and is a good way to practise reading DNS events.",
+      "next": ["Which station made the lookup?", "Did a connection to that name follow?"]
+    },
+    "1100008": {
+      "what": "The scenario's attacker reached its objective: data left the target.",
+      "why": "This is the outcome defenders try to prevent. Every earlier alert in the story was a chance to stop it.",
+      "next": ["Which earlier alerts came from the same source?", "Where in the chain could the attack have been stopped?", "Open a case and write the timeline."]
+    }
+  },
+  "techniques": {
+    "T1018": { "what": "A host is discovering other machines on the network.", "why": "Discovery tells an attacker what is there to attack.", "next": ["Is the source an authorized scanner?"] },
+    "T1046": { "what": "A host is discovering which network services are running.", "why": "Service discovery usually comes before exploitation.", "next": ["Which services answered?"] },
+    "T1110": { "what": "Repeated login attempts: someone is guessing credentials.", "why": "One weak password is enough to get in.", "next": ["Did any attempt succeed?"] },
+    "T1190": { "what": "Someone is attacking a public-facing application, such as a web site.", "why": "Web apps are the most exposed part of most networks.", "next": ["Check the response codes and sizes."] },
+    "T1552": { "what": "Credentials were exposed where others can read them.", "why": "Exposed passwords get reused by attackers.", "next": ["Rotate the credential."] },
+    "T1595": { "what": "Active scanning: a tool is probing for weaknesses.", "why": "Scanners map what can be attacked.", "next": ["Was the scan authorized?"] },
+    "T1005": { "what": "Data was collected from a system.", "why": "Collection usually comes just before data leaves the network.", "next": ["What data, and where did it go?"] }
+  },
+  "categories": {
+    "Attempted Information Leak": { "what": "Traffic that looks like someone gathering information about a system.", "why": "Information gathering is how most attacks start.", "next": ["Who is the source, and is it expected?"] },
+    "Attempted Administrator Privilege Gain": { "what": "Traffic that looks like an attempt to get admin access.", "why": "Admin access gives full control of a system.", "next": ["Did the attempt succeed?"] },
+    "Web Application Attack": { "what": "A request that looks like an attack on a web application.", "why": "Web attacks can expose or change data.", "next": ["Check the server's response."] },
+    "Potential Corporate Privacy Violation": { "what": "Traffic that breaks a common security policy, such as an unencrypted password.", "why": "Policy violations create easy openings.", "next": ["Who sent it and can it be fixed?"] },
+    "Misc activity": { "what": "Activity worth knowing about but not an attack by itself.", "why": "Context for other alerts.", "next": ["Does it connect to other alerts?"] }
+  },
+  "fallback": {
+    "what": "The sensor matched a detection rule. The rule name says what it looks for.",
+    "why": "Every alert is a question: is this expected on this network?",
+    "next": ["Read the rule name and category.", "Look at the source, destination and port.", "Find other events from the same source around the same time."]
+  }
+}

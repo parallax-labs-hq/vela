@@ -25,6 +25,24 @@ from pathlib import Path
 
 SCHEMA_VERSION = "0.1.0"
 
+# Instruo lookups (CVE, known exploited, ATT&CK), optional: needs the database
+# built by instruo/lookup/vela_lookup.py. Found next to this file in the image,
+# or in the repo when run from a clone.
+import sys as _sys
+for _name in ("lookup", "pcap"):
+    for _p in (Path(__file__).resolve().parent / ("instruo-" + _name), Path(__file__).resolve().parent.parent.parent / "instruo" / _name):
+        if (_p / ("vela_%s.py" % _name)).exists():
+            _sys.path.insert(0, str(_p))
+            break
+try:
+    import vela_lookup
+except ImportError:   # pragma: no cover
+    vela_lookup = None
+try:
+    import vela_pcap
+except ImportError:   # pragma: no cover
+    vela_pcap = None
+
 
 def env(name, default=""):
     return os.environ.get(name, default).strip()
@@ -43,6 +61,15 @@ CFG = {
     "thermal_path": env("VELA_THERMAL_PATH", "/sys/class/thermal/thermal_zone0/temp"),
     "proc_path": env("VELA_PROC_PATH", "/proc"),
     "flow_rate_limit": int(env("VELA_STREAM_FLOWS_PER_SEC", "25")),
+    # Protect the Pi's disk: alerts are always kept; other events are kept up to
+    # this many per second (0 = no limit), and the store never holds more than
+    # max_events (oldest go first). Retention hours still apply.
+    "store_events_per_sec": int(env("VELA_STORE_EVENTS_PER_SEC", "200")),
+    "max_events": int(env("VELA_STORE_MAX_EVENTS", "1500000")),
+    "lookup_db": env("VELA_LOOKUP_DB"),
+    # Packet viewer folders: "inbox" = the synthetic TEST pcaps replay writes (read-only,
+    # pruned after 10 minutes); "kept" = captures saved for class, on this device only.
+    "pcap_inbox": env("VELA_PCAP_VIEW_INBOX", "/var/lib/vela-pcaps/inbox"),
 }
 if CFG["mode"] not in ("TEST", "LIVE"):
     raise SystemExit("VELA_MODE must be TEST or LIVE")
@@ -55,6 +82,132 @@ DEFAULT_DEVICES = [
     {"id": "arx", "role": "class server", "ip": "192.0.2.10"},
     {"id": "ap-01", "role": "wi-fi ap", "ip": "192.0.2.20"},
 ]
+
+
+# ---------------------------------------------------------------- Phase 2: BLUE core
+TRIAGE_STATES = ("new", "investigating", "resolved")
+DISPOSITIONS = ("true_positive", "false_positive", "benign")
+CASE_STATUSES = ("open", "investigating", "closed")
+EXPLAIN_PATH = env("VELA_EXPLAIN_PATH", str(Path(__file__).resolve().parent / "explain.json"))
+
+
+def load_explain(path=None):
+    try:
+        with open(path or EXPLAIN_PATH) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {"rules": {}, "techniques": {}, "categories": {}, "fallback": {}}
+
+
+EXPLAIN = load_explain()
+
+
+def explain(e, kb=None):
+    """Plain-language explanation for an alert: by rule id, then ATT&CK technique,
+    then category, then a general fallback. Returns {what, why, next, source}."""
+    kb = kb or EXPLAIN
+    rid = str(e.get("rule", {}).get("id", ""))
+    tid = (e.get("threat") or {}).get("technique", {}).get("id", "")
+    cat = e.get("rule", {}).get("category", "")
+    for source, table, key in (("rule", "rules", rid), ("technique", "techniques", tid), ("category", "categories", cat)):
+        hit = kb.get(table, {}).get(key) if key else None
+        if hit:
+            return dict(hit, source=source)
+    fb = kb.get("fallback") or {}
+    return dict(fb, source="fallback") if fb else None
+
+
+# ---------------------------------------------------------------- passive discovery
+# Hosts are learned only from traffic the sensors already see (no scanning, no
+# packets sent). A service counts when something answered on it: an app-layer
+# record (DNS, HTTP, TLS, SSH) or a Zeek connection the responder completed.
+ASSETS = {}
+ASSETS_LOCK = threading.Lock()
+ASSETS_DIRTY = {"v": False}
+APP_PROTOS = {"dns", "http", "tls", "ssh", "smb", "ftp", "smtp", "dhcp", "ntp", "rdp"}
+ANSWERED = {"SF", "S1", "S2", "S3", "RSTO", "RSTR", "OTH"}   # Zeek conn_state: responder took part
+WELL_KNOWN = {22: "ssh", 53: "dns", 80: "http", 443: "tls", 445: "smb", 3389: "rdp", 21: "ftp", 25: "smtp", 123: "ntp", 3306: "mysql", 8080: "http"}
+
+
+def _asset(ip, now, station):
+    a = ASSETS.get(ip)
+    if a is None:
+        a = ASSETS[ip] = {"ip": ip, "first_seen": now, "last_seen": now, "events": 0, "talked_to": 0,
+                          "services": {}, "names": [], "stations": [], "alerts": 0, "worst": 0}
+    a["last_seen"] = now
+    a["events"] += 1
+    if station and station not in a["stations"]:
+        a["stations"] = (a["stations"] + [station])[-6:]
+    return a
+
+
+def learn(e, now=None):
+    """Update the asset inventory from one stored event."""
+    src, dst = e.get("source") or {}, e.get("destination") or {}
+    sip, dip = src.get("ip"), dst.get("ip")
+    if not sip and not dip:
+        return
+    now = now or time.time()
+    st = e.get("vela", {}).get("station", "")
+    ds = e["event"].get("dataset", "")
+    with ASSETS_LOCK:
+        a_src = _asset(sip, now, st) if sip else None
+        a_dst = _asset(dip, now, st) if dip else None
+        if a_src and dip:
+            a_src["talked_to"] += 1
+        if e["event"].get("kind") == "alert":
+            for a in (a_src, a_dst):
+                if a:
+                    a["alerts"] += 1
+                    a["worst"] = max(a["worst"], e["event"].get("severity") or 0)
+            ASSETS_DIRTY["v"] = True
+            return
+        port, proto = dst.get("port"), (e.get("network") or {}).get("protocol") or ""
+        transport = (e.get("network") or {}).get("transport") or ""
+        answered = ds in ("suricata.dns", "suricata.http", "suricata.tls", "suricata.ssh", "zeek.dns", "zeek.http",
+                          "zeek.ssl", "zeek.ssh") or (ds == "zeek.conn" and (e.get("zeek") or {}).get("conn_state") in ANSWERED)
+        # Suricata logs DNS replies from the server's side (source = server): skip them,
+        # and skip ephemeral client ports, so only real services are listed.
+        reply = (e.get("dns") or {}).get("type") in ("answer", "response")
+        ephemeral = isinstance(port, int) and port >= 32768 and ds != "zeek.conn"
+        if a_dst and port and answered and not reply and not ephemeral:
+            key = "%s/%s" % (transport or "tcp", port)
+            svc = a_dst["services"].setdefault(key, {"name": proto if proto in APP_PROTOS else WELL_KNOWN.get(port, ""), "seen": 0})
+            svc["seen"] += 1
+            if not svc["name"] and proto:
+                svc["name"] = proto
+        name = (e.get("url") or {}).get("domain") or (e.get("tls") or {}).get("client", {}).get("server_name")
+        if a_dst and name and name not in a_dst["names"]:
+            a_dst["names"] = (a_dst["names"] + [name])[-5:]
+        ASSETS_DIRTY["v"] = True
+
+
+def guess_role(a):
+    """A plain guess for the map: 'server' if it answers services, 'endpoint' if it only starts conversations."""
+    names = {s["name"] for s in a["services"].values()}
+    if "dns" in names and len(names) == 1:
+        return "dns server"
+    if a["services"]:
+        return "server"
+    return "endpoint" if a["talked_to"] else "seen"
+
+
+def assets_view():
+    with ASSETS_LOCK:
+        out = [dict(a, role=guess_role(a)) for a in ASSETS.values()]
+    out.sort(key=lambda a: tuple(int(x) if x.isdigit() else 0 for x in a["ip"].split(".")) if "." in a["ip"] else (999,))
+    return out
+
+
+def assets_loop(store):
+    while True:
+        time.sleep(10)
+        if ASSETS_DIRTY["v"]:
+            ASSETS_DIRTY["v"] = False
+            with ASSETS_LOCK:
+                snap = json.loads(json.dumps(ASSETS))
+            store.save_assets(snap)
+            publish("assets", {"count": len(snap)})
 
 
 def topology():
@@ -78,6 +231,24 @@ class Store:
                 severity INTEGER, station TEXT, mode TEXT, doc TEXT)""")
             self.db.execute("CREATE INDEX IF NOT EXISTS ev_kind_id ON events(kind, id)")
             self.db.execute("CREATE INDEX IF NOT EXISTS ev_received ON events(received)")
+            # Phase 2 (BLUE core): triage state per alert, and cases that group alerts.
+            self.db.execute("""CREATE TABLE IF NOT EXISTS triage(
+                event_id TEXT PRIMARY KEY, state TEXT, disposition TEXT, analyst TEXT,
+                note TEXT, updated REAL)""")
+            self.db.execute("""CREATE TABLE IF NOT EXISTS cases(
+                id INTEGER PRIMARY KEY, title TEXT, status TEXT, severity INTEGER,
+                analyst TEXT, summary TEXT, created REAL, updated REAL)""")
+            self.db.execute("""CREATE TABLE IF NOT EXISTS case_events(
+                case_id INTEGER, event_id TEXT, added REAL, PRIMARY KEY(case_id, event_id))""")
+            self.db.execute("""CREATE TABLE IF NOT EXISTS case_notes(
+                id INTEGER PRIMARY KEY, case_id INTEGER, ts REAL, analyst TEXT, text TEXT)""")
+            # Phase 3/5: scenario runs, for the detection-coverage (gap) report.
+            self.db.execute("""CREATE TABLE IF NOT EXISTS scenario_runs(
+                run TEXT PRIMARY KEY, station TEXT, scenario_id TEXT, started REAL, doc TEXT)""")
+            # Passive discovery: every address seen in traffic, and what it serves.
+            self.db.execute("""CREATE TABLE IF NOT EXISTS assets(
+                ip TEXT PRIMARY KEY, doc TEXT, last_seen REAL)""")
+            self.db.execute("CREATE INDEX IF NOT EXISTS ev_event_id ON events(json_extract(doc, '$.event.id'))")
 
     def add(self, events):
         now = time.time()
@@ -102,9 +273,155 @@ class Store:
             cur = self.db.execute("DELETE FROM events WHERE received < ?", (time.time() - hours * 3600,))
             return cur.rowcount
 
+    def record_step(self, story, station, now):
+        run = story.get("run")
+        if not run:
+            return
+        with self.lock:
+            r = self.db.execute("SELECT doc FROM scenario_runs WHERE run=?", (run,)).fetchone()
+            doc = json.loads(r[0]) if r else {"run": run, "station": station, "scenario_id": story.get("scenario_id"),
+                                              "plan": story.get("all", []), "steps": {}}
+            doc["steps"][str(story.get("step"))] = {"started": story.get("started") or now, "received": now,
+                                                     "label": story.get("label"), "expect": story.get("expect") or {}}
+            self.db.execute("INSERT OR REPLACE INTO scenario_runs(run,station,scenario_id,started,doc) VALUES(?,?,?,?,?)",
+                            (run, station, doc["scenario_id"], min(s["received"] for s in doc["steps"].values()), json.dumps(doc)))
+
+    def runs(self, limit=20):
+        with self.lock:
+            rows = self.db.execute("SELECT doc FROM scenario_runs ORDER BY started DESC LIMIT ?", (limit,)).fetchall()
+        return [json.loads(r[0]) for r in rows]
+
+    def alerts_between(self, station, t0, t1):
+        with self.lock:
+            rows = self.db.execute("SELECT doc, received FROM events WHERE kind='alert' AND station=? AND received>=? AND received<? ORDER BY id",
+                                   (station, t0, t1)).fetchall()
+        return [(json.loads(d), r) for d, r in rows]
+
+    def save_assets(self, assets):
+        with self.lock:
+            self.db.execute("BEGIN")
+            self.db.executemany("INSERT OR REPLACE INTO assets(ip,doc,last_seen) VALUES(?,?,?)",
+                                [(ip, json.dumps(a, separators=(",", ":")), a["last_seen"]) for ip, a in assets.items()])
+            self.db.execute("COMMIT")
+
+    def load_assets(self):
+        with self.lock:
+            return {r[0]: json.loads(r[1]) for r in self.db.execute("SELECT ip, doc FROM assets")}
+
+    def cap(self, max_events):
+        """Delete the oldest events beyond max_events. Returns rows removed."""
+        with self.lock:
+            lo, hi = self.db.execute("SELECT MIN(id), MAX(id) FROM events").fetchone()
+            if lo is None or hi - lo + 1 <= max_events:
+                return 0
+            return self.db.execute("DELETE FROM events WHERE id <= ?", (hi - max_events,)).rowcount
+
     def count(self):
         with self.lock:
             return self.db.execute("SELECT COUNT(*) FROM events").fetchone()[0]
+
+    # ---- Phase 2: triage and cases (BLUE core) ----
+    def by_event_ids(self, ids):
+        if not ids:
+            return []
+        marks = ",".join("?" * len(ids))
+        with self.lock:
+            rows = self.db.execute("SELECT doc FROM events WHERE json_extract(doc, '$.event.id') IN (%s) ORDER BY id" % marks, list(ids))
+            return [json.loads(r[0]) for r in rows]
+
+    def triage_of(self, ids):
+        if not ids:
+            return {}
+        marks = ",".join("?" * len(ids))
+        with self.lock:
+            rows = self.db.execute("SELECT event_id,state,disposition,analyst,note,updated FROM triage WHERE event_id IN (%s)" % marks, list(ids))
+            return {r[0]: {"state": r[1], "disposition": r[2], "analyst": r[3], "note": r[4], "updated": r[5]} for r in rows}
+
+    def set_triage(self, ids, state, disposition=None, analyst="", note=""):
+        now = time.time()
+        with self.lock:
+            self.db.execute("BEGIN")
+            for i in ids:
+                self.db.execute("""INSERT INTO triage(event_id,state,disposition,analyst,note,updated) VALUES(?,?,?,?,?,?)
+                    ON CONFLICT(event_id) DO UPDATE SET state=excluded.state, disposition=excluded.disposition,
+                    analyst=excluded.analyst, note=CASE WHEN excluded.note='' THEN triage.note ELSE excluded.note END,
+                    updated=excluded.updated""", (i, state, disposition, analyst, note, now))
+            self.db.execute("COMMIT")
+        return self.triage_of(ids)
+
+    def alerts(self, state=None, limit=200):
+        """Recent alerts with their triage merged in as vela.triage."""
+        docs = self.recent("alert", limit if not state else 2000)
+        tri = self.triage_of([d["event"]["id"] for d in docs if d.get("event", {}).get("id")])
+        out = []
+        for d in docs:
+            t = tri.get(d["event"].get("id")) or {"state": "new", "disposition": None}
+            d.setdefault("vela", {})["triage"] = t
+            if state and t["state"] != state:
+                continue
+            out.append(d)
+            if len(out) >= limit:
+                break
+        return out
+
+    def create_case(self, title, severity=2, analyst="", summary="", event_ids=()):
+        now = time.time()
+        with self.lock:
+            cur = self.db.execute("INSERT INTO cases(title,status,severity,analyst,summary,created,updated) VALUES(?,?,?,?,?,?,?)",
+                                  (title, "open", int(severity), analyst, summary, now, now))
+            cid = cur.lastrowid
+        if event_ids:
+            self.add_to_case(cid, event_ids)
+        return self.get_case(cid)
+
+    def add_to_case(self, cid, event_ids):
+        now = time.time()
+        with self.lock:
+            self.db.execute("BEGIN")
+            for i in event_ids:
+                self.db.execute("INSERT OR IGNORE INTO case_events(case_id,event_id,added) VALUES(?,?,?)", (cid, i, now))
+            self.db.execute("UPDATE cases SET updated=? WHERE id=?", (now, cid))
+            self.db.execute("COMMIT")
+
+    def update_case(self, cid, fields):
+        allowed = {k: v for k, v in fields.items() if k in ("title", "status", "severity", "analyst", "summary")}
+        if "status" in allowed and allowed["status"] not in CASE_STATUSES:
+            raise ValueError("status must be one of %s" % ", ".join(CASE_STATUSES))
+        if not allowed:
+            return self.get_case(cid)
+        sets = ", ".join("%s=?" % k for k in allowed)
+        with self.lock:
+            self.db.execute("UPDATE cases SET %s, updated=? WHERE id=?" % sets, list(allowed.values()) + [time.time(), cid])
+        return self.get_case(cid)
+
+    def add_note(self, cid, text, analyst=""):
+        now = time.time()
+        with self.lock:
+            self.db.execute("INSERT INTO case_notes(case_id,ts,analyst,text) VALUES(?,?,?,?)", (cid, now, analyst, text))
+            self.db.execute("UPDATE cases SET updated=? WHERE id=?", (now, cid))
+        return self.get_case(cid)
+
+    def list_cases(self):
+        with self.lock:
+            rows = self.db.execute("""SELECT c.id,c.title,c.status,c.severity,c.analyst,c.summary,c.created,c.updated,
+                (SELECT COUNT(*) FROM case_events e WHERE e.case_id=c.id) FROM cases c ORDER BY c.updated DESC""").fetchall()
+        return [dict(zip(("id", "title", "status", "severity", "analyst", "summary", "created", "updated", "alert_count"), r)) for r in rows]
+
+    def get_case(self, cid):
+        with self.lock:
+            r = self.db.execute("SELECT id,title,status,severity,analyst,summary,created,updated FROM cases WHERE id=?", (cid,)).fetchone()
+            if not r:
+                return None
+            ids = [x[0] for x in self.db.execute("SELECT event_id FROM case_events WHERE case_id=? ORDER BY added", (cid,))]
+            notes = [dict(zip(("ts", "analyst", "text"), n)) for n in
+                     self.db.execute("SELECT ts,analyst,text FROM case_notes WHERE case_id=? ORDER BY ts", (cid,))]
+        c = dict(zip(("id", "title", "status", "severity", "analyst", "summary", "created", "updated"), r))
+        events = self.by_event_ids(ids)
+        events.sort(key=lambda e: e.get("@timestamp", ""))
+        c["event_ids"], c["notes"], c["timeline"] = ids, notes, events
+        c["techniques"] = sorted({e["threat"]["technique"]["id"] for e in events
+                                  if isinstance(e.get("threat"), dict) and e["threat"].get("technique", {}).get("id")})
+        return c
 
 
 # ---------------------------------------------------------------- live state
@@ -115,7 +432,8 @@ SUB_LOCK = threading.Lock()
 RATE = {"count": 0}
 STORY = {"now": None}
 FORWARD_Q = queue.Queue(maxsize=50000)
-STATS = {"ingested": 0, "rejected": 0, "forwarded": 0, "forward_errors": 0}
+STATS = {"ingested": 0, "rejected": 0, "forwarded": 0, "forward_errors": 0, "not_stored": 0}
+STORE_BUDGET = {"sec": 0, "used": 0}
 
 
 def publish(kind, data):
@@ -186,6 +504,8 @@ def ingest(events, store, forward=True):
             continue
         if ds == "vela.scenario":         # TEST scenario step from vela-replay
             STORY["now"] = e["vela"].get("story")
+            if isinstance(STORY["now"], dict):
+                store.record_step(STORY["now"], e["vela"]["station"], time.time())
             publish("story", STORY["now"])
             if forward and CFG["forward_url"]:
                 _forward(e)
@@ -199,10 +519,27 @@ def ingest(events, store, forward=True):
             if forward and CFG["forward_url"]:
                 _forward(e)
             continue
+        if e["event"].get("kind") != "alert" and CFG["store_events_per_sec"]:
+            sec = int(time.time())
+            if STORE_BUDGET["sec"] != sec:
+                STORE_BUDGET.update(sec=sec, used=0)
+            if STORE_BUDGET["used"] >= CFG["store_events_per_sec"]:
+                learn(e)                      # still teaches discovery
+                STATS["not_stored"] += 1      # counted in the event rate, not written to disk
+                RATE["count"] += 1
+                continue
+            STORE_BUDGET["used"] += 1
         keep.append(e)
     if not keep:
         return 0
+    for e in keep:
+        if e["event"].get("kind") == "alert" and "explain" not in e["vela"]:
+            ex = explain(e)
+            if ex:
+                e["vela"]["explain"] = ex
     store.add(keep)
+    for e in keep:
+        learn(e)
     STATS["ingested"] += len(keep)
     RATE["count"] += len(keep)
     now = int(time.time())
@@ -317,8 +654,119 @@ def forward_loop():
 def prune_loop(store):
     while True:
         store.prune(CFG["retention_hours"])
-        time.sleep(600)
+        if CFG["max_events"]:
+            store.cap(CFG["max_events"])
+        time.sleep(60)
 
+
+PIPELINE_LAG = 120   # seconds an alert may take from packet to store
+
+
+def _epoch(ts, default):
+    """ISO 8601 (Suricata: 2026-12-12T08:19:24.729979+0000, Zeek: ...Z) -> epoch seconds."""
+    import datetime
+    if not ts:
+        return default
+    t = ts.replace("Z", "+00:00")
+    if len(t) > 5 and t[-5] in "+-" and t[-3] != ":":
+        t = t[:-2] + ":" + t[-2:]
+    try:
+        return datetime.datetime.fromisoformat(t).timestamp()
+    except ValueError:
+        return default
+
+
+def coverage(store, run_doc, now=None):
+    """Detection coverage for one scenario run: for each step, did an alert with an
+    expected ATT&CK technique (or rule id) arrive while the step ran, how fast, and
+    were the step's alerts triaged. The PURPLE detection-gap report."""
+    now = now or time.time()
+    steps = sorted(run_doc["steps"].items(), key=lambda kv: int(kv[0]))
+    starts = [st.get("started") or st["received"] for _, st in steps]
+    durations = [b - a for a, b in zip(starts, starts[1:]) if b > a]
+    out, total, hit = [], 0, 0
+    for idx, (num, st) in enumerate(steps):
+        # Step windows use the scenario clock (packet times), not arrival times:
+        # alerts reach the store a few seconds after the packets (sensor + shipper).
+        t0 = st.get("started") or st["received"]
+        if idx + 1 < len(steps):
+            t1 = steps[idx + 1][1].get("started") or steps[idx + 1][1]["received"]
+        else:   # last step so far: assume it lasts as long as the longest earlier step
+            t1 = t0 + max(durations or [60])
+        alerts = [(a, r) for a, r in store.alerts_between(run_doc["station"], t0 - 5, t1 + PIPELINE_LAG)
+                  if t0 <= _epoch(a.get("@timestamp"), r) < t1]
+        want_t = set(st["expect"].get("techniques") or [])
+        want_r = {str(x) for x in st["expect"].get("rules") or []}
+        seen_t = {(a.get("threat") or {}).get("technique", {}).get("id") for a, _ in alerts} - {None}
+        matched = [(a, r) for a, r in alerts if (a.get("threat") or {}).get("technique", {}).get("id") in want_t
+                   or str(a.get("rule", {}).get("id")) in want_r]
+        tri = store.triage_of([a["event"]["id"] for a, _ in alerts if a["event"].get("id")])
+        expected = bool(want_t or want_r)
+        detected = bool(matched) if expected else None
+        # Not matched yet but the step ended under a minute ago: alerts may still be on the way.
+        pending = expected and not matched and now - min(t1, now) < 60
+        if pending:
+            detected = None
+        if expected and not pending:
+            total += 1
+            hit += 1 if detected else 0
+        out.append({"step": int(num), "label": st["label"], "expected": sorted(want_t | want_r),
+                    "detected": detected, "pending": bool(pending), "missing": sorted(want_t - seen_t) if expected and not pending else [],
+                    "time_to_detect_s": round(max(0.0, matched[0][1] - t0), 1) if matched else None,
+                    "alerts": len(alerts), "triaged": sum(1 for v in tri.values() if v["state"] != "new"),
+                    "techniques_seen": sorted(seen_t), "running": idx + 1 == len(steps) and len(steps) < len(run_doc.get("plan") or steps)})
+    return {"run": run_doc["run"], "station": run_doc["station"], "scenario_id": run_doc["scenario_id"],
+            "steps": out, "detected": hit, "expected": total,
+            "score_pct": round(100 * hit / total) if total else None}
+
+
+def coverage_report(cov):
+    lines = ["# Detection coverage: %s" % cov["scenario_id"], "",
+             "Station %s, run %s. Detected %d of %d steps that should raise an alert%s." % (
+                 cov["station"], cov["run"], cov["detected"], cov["expected"],
+                 " (%d%%)" % cov["score_pct"] if cov["score_pct"] is not None else ""), "",
+             "| Step | Expected | Detected | Time to detect | Alerts | Triaged | Gap |", "|---|---|---|---|---|---|---|"]
+    for s in cov["steps"]:
+        det = "-" if s["detected"] is None else ("yes" if s["detected"] else "**no**")
+        ttd = "%.0f s" % s["time_to_detect_s"] if s["time_to_detect_s"] is not None else "-"
+        gap = ", ".join(s["missing"]) if s["missing"] else "-"
+        lines.append("| %d %s | %s | %s | %s | %d | %d | %s |" % (s["step"], s["label"], ", ".join(s["expected"]) or "-", det, ttd,
+                                                              s["alerts"], s["triaged"], gap))
+    lines += ["", "A gap is an expected ATT&CK technique with no alert during its step. Close it by tuning or adding a rule, then run the scenario again.", ""]
+    return "\n".join(lines)
+
+
+def case_report(c):
+    """A case as a Markdown incident report (industry layout: summary, timeline,
+    techniques, analyst notes, disposition)."""
+    sev = {1: "LOW", 2: "MED", 3: "HIGH", 4: "CRIT"}
+    when = lambda t: time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(t))
+    out = ["# Case %d: %s" % (c["id"], c["title"]), "",
+           "| Field | Value |", "|---|---|",
+           "| Status | %s |" % c["status"], "| Severity | %s |" % sev.get(c["severity"], c["severity"]),
+           "| Analyst | %s |" % (c["analyst"] or "-"), "| Opened | %s |" % when(c["created"]),
+           "| Updated | %s |" % when(c["updated"]), "| Mode | %s |" % CFG["mode"], ""]
+    out += ["## Summary", "", c["summary"] or "_No summary yet._", ""]
+    out += ["## Timeline", "", "| Time | Severity | Alert | From | To | ATT&CK |", "|---|---|---|---|---|---|"]
+    for e in c["timeline"]:
+        t = (e.get("threat") or {}).get("technique", {})
+        out.append("| %s | %s | %s | %s | %s | %s |" % (
+            e.get("@timestamp", "")[:19].replace("T", " "), sev.get(e["event"].get("severity"), ""),
+            e.get("rule", {}).get("name", e["event"].get("dataset", "")),
+            _hostport(e.get("source", {})), _hostport(e.get("destination", {})),
+            ("%s %s" % (t.get("id", ""), t.get("name", ""))).strip() or "-"))
+    if not c["timeline"]:
+        out.append("| - | - | No alerts linked yet | - | - | - |")
+    out += ["", "## ATT&CK techniques", ""]
+    out += ["- [%s](https://attack.mitre.org/techniques/%s/)" % (t, t.replace(".", "/")) for t in c["techniques"]] or ["_None mapped._"]
+    out += ["", "## Analyst notes", ""]
+    out += ["- %s %s: %s" % (when(n["ts"]), n["analyst"] or "analyst", n["text"]) for n in c["notes"]] or ["_No notes yet._"]
+    out += ["", "_Generated by Vela. Mode %s. Addresses shown are from the %s network only._" % (
+        CFG["mode"], "synthetic TEST" if CFG["mode"] == "TEST" else "authorized lab"), ""]
+    return "\n".join(out)
+
+
+LOOKUP = {}
 
 # ---------------------------------------------------------------- HTTP
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -349,8 +797,92 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _json_body(self, limit=1024 * 1024):
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > limit:
+            raise ValueError("too large")
+        raw = self.rfile.read(n).decode("utf-8", "replace").strip()
+        return json.loads(raw) if raw else {}
+
+    def blue(self, method, path, args):
+        """Phase 2 BLUE core API: triage and cases. Returns True if handled."""
+        st = self.store
+        parts = [p for p in path.split("/") if p][1:]   # drop "api"
+        if not parts or parts[0] not in ("alerts", "triage", "cases", "explain"):
+            return False
+        try:
+            body = self._json_body() if method == "POST" else {}
+        except ValueError:
+            self._send(400, {"error": "bad json"}); return True
+        analyst = str(body.get("analyst", ""))[:40]
+        if parts == ["alerts"] and method == "GET":
+            state = args.get("state") or None
+            self._send(200, st.alerts(state, min(int(args.get("limit", "200")), 2000))); return True
+        if parts == ["explain"] and method == "GET":
+            self._send(200, EXPLAIN); return True
+        if parts == ["triage"] and method == "POST":
+            ids = [str(i) for i in body.get("ids", [])][:500]
+            state = body.get("state", "")
+            disp = body.get("disposition") or None
+            if state not in TRIAGE_STATES or (disp and disp not in DISPOSITIONS) or not ids:
+                self._send(400, {"error": "need ids, state in %s, optional disposition in %s" % (TRIAGE_STATES, DISPOSITIONS)}); return True
+            if state == "resolved" and not disp:
+                self._send(400, {"error": "a resolved alert needs a disposition"}); return True
+            res = st.set_triage(ids, state, disp, analyst, str(body.get("note", ""))[:2000])
+            publish("triage", res)
+            self._send(200, res); return True
+        if parts == ["cases"]:
+            if method == "GET":
+                self._send(200, st.list_cases()); return True
+            title = str(body.get("title", "")).strip()[:120]
+            if not title:
+                self._send(400, {"error": "a case needs a title"}); return True
+            c = st.create_case(title, body.get("severity", 2), analyst, str(body.get("summary", ""))[:4000],
+                               [str(i) for i in body.get("event_ids", [])][:500])
+            publish("case", {"id": c["id"], "title": c["title"], "status": c["status"]})
+            self._send(201, c); return True
+        if parts[0] == "cases" and len(parts) >= 2 and parts[1].isdigit():
+            cid = int(parts[1])
+            if st.get_case(cid) is None:
+                self._send(404, {"error": "no such case"}); return True
+            sub = parts[2] if len(parts) > 2 else ""
+            try:
+                if method == "GET" and not sub:
+                    c = st.get_case(cid)
+                elif method == "POST" and not sub:
+                    c = st.update_case(cid, body)
+                elif method == "POST" and sub == "notes" and str(body.get("text", "")).strip():
+                    c = st.add_note(cid, str(body["text"])[:4000], analyst)
+                elif method == "POST" and sub == "alerts":
+                    st.add_to_case(cid, [str(i) for i in body.get("event_ids", [])][:500]); c = st.get_case(cid)
+                elif method == "GET" and sub == "report":
+                    self._send(200, case_report(st.get_case(cid)), "text/markdown; charset=utf-8"); return True
+                else:
+                    self._send(400, {"error": "unsupported"}); return True
+            except ValueError as ex:
+                self._send(400, {"error": str(ex)}); return True
+            publish("case", {"id": c["id"], "title": c["title"], "status": c["status"]})
+            self._send(200, c); return True
+        self._send(404, {"error": "not found"}); return True
+
     def do_POST(self):
-        if self.path.split("?")[0] != "/api/ingest":
+        path = self.path.split("?")[0]
+        if path == "/api/pcaps/keep":
+            try:
+                name = str(self._json_body().get("name", ""))
+            except ValueError:
+                return self._send(400, {"error": "bad json"})
+            src = self.pcap_path("inbox", name)
+            if not src:
+                return self._send(404, {"error": "no such capture"})
+            dst_dir = self.pcap_dirs()["kept"]
+            os.makedirs(dst_dir, exist_ok=True)
+            with open(src, "rb") as a, open(os.path.join(dst_dir, name), "wb") as b:
+                b.write(a.read())
+            return self._send(200, {"kept": name})
+        if self.blue("POST", path, {}):
+            return
+        if path != "/api/ingest":
             return self._send(404, {"error": "not found"})
         n = int(self.headers.get("Content-Length") or 0)
         if n > 20 * 1024 * 1024:
@@ -385,7 +917,98 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, self.store.recent(kind, limit))
         if path == "/api/stream":
             return self.stream()
+        if path.startswith("/api/pcaps"):
+            return self.pcaps(path, args)
+        if path == "/api/lookup":
+            return self.lookup(args)
+        if path == "/api/coverage/stations":
+            # Class view (arx): each station's current run and its last finished run.
+            by = {}
+            for r in self.store.runs(400):
+                by.setdefault(r["station"], []).append(r)
+            out = []
+            for st, rs in sorted(by.items()):
+                cur = coverage(self.store, rs[0])
+                done = next((coverage(self.store, r) for r in rs[1:]), None)
+                out.append({"station": st, "scenario_id": cur["scenario_id"], "current": {k: cur[k] for k in ("run", "detected", "expected", "score_pct")},
+                            "current_steps": [{k: x[k] for k in ("step", "label", "detected", "pending")} for x in cur["steps"]],
+                            "last_full": {k: done[k] for k in ("run", "detected", "expected", "score_pct")} if done else None,
+                            "runs": len(rs)})
+            return self._send(200, {"stations": out})
+        if path in ("/api/coverage", "/api/coverage/report"):
+            runs = self.store.runs(50)
+            if args.get("run"):
+                runs = [r for r in runs if r["run"] == args["run"]]
+            if not runs:
+                return self._send(200, {"runs": [], "coverage": None})
+            cov = coverage(self.store, runs[0])
+            if path.endswith("report"):
+                return self._send(200, coverage_report(cov), "text/markdown; charset=utf-8")
+            prev = None
+            if not args.get("run") and len(runs) > 1:
+                p = coverage(self.store, runs[1])
+                prev = {k: p[k] for k in ("run", "detected", "expected", "score_pct")}
+            return self._send(200, {"runs": [{"run": r["run"], "station": r["station"], "scenario_id": r["scenario_id"]} for r in runs],
+                                    "coverage": cov, "previous": prev})
+        if path == "/api/assets":
+            return self._send(200, {"mode": CFG["mode"], "assets": assets_view()})
+        if self.blue("GET", path, args):
+            return
         return self.static(path)
+
+    def pcap_dirs(self):
+        return {"inbox": CFG["pcap_inbox"], "kept": os.path.join(CFG["data_dir"], "pcaps")}
+
+    def pcap_path(self, folder, name):
+        d = self.pcap_dirs().get(folder)
+        if not d or not name or "/" in name or name.startswith(".") or not name.endswith((".pcap", ".cap")):
+            return None
+        p = os.path.join(d, name)
+        return p if os.path.isfile(p) else None
+
+    def pcaps(self, path, args):
+        """GET /api/pcaps                          list captures
+           GET /api/pcaps/<folder>/<name>?offset=  packet summaries (500 per page)
+           GET /api/pcaps/<folder>/<name>/<n>      one packet: layers + hex
+           POST /api/pcaps/keep {name}             copy an inbox capture to kept"""
+        if vela_pcap is None:
+            return self._send(200, {"ready": False, "files": []})
+        parts = [p for p in path.split("/") if p][2:]
+        if not parts:
+            files = []
+            for folder, d in self.pcap_dirs().items():
+                try:
+                    for n in sorted(os.listdir(d), reverse=True):
+                        fp = os.path.join(d, n)
+                        if n.endswith((".pcap", ".cap")) and not n.startswith(".") and os.path.isfile(fp):
+                            st = os.stat(fp)
+                            files.append({"folder": folder, "name": n, "bytes": st.st_size, "modified": st.st_mtime})
+                except OSError:
+                    pass
+            return self._send(200, {"ready": True, "mode": CFG["mode"], "files": files[:300]})
+        fp = self.pcap_path(parts[0], parts[1] if len(parts) > 1 else "")
+        if not fp:
+            return self._send(404, {"error": "no such capture"})
+        try:
+            if len(parts) == 3 and parts[2].isdigit():
+                pk = vela_pcap.packet(fp, int(parts[2]))
+                return self._send(200 if pk else 404, pk or {"error": "no such packet"})
+            off = max(0, int(args.get("offset", "0") or 0))
+            return self._send(200, {"packets": vela_pcap.summary(fp, off, 500), "offset": off})
+        except vela_pcap.PcapError as ex:
+            return self._send(400, {"error": str(ex)})
+
+    def lookup(self, args):
+        from urllib.parse import unquote_plus
+        db = CFG["lookup_db"] or os.path.join(CFG["data_dir"], "instruo", "lookup.sqlite3")
+        if vela_lookup is None or not os.path.exists(db):
+            return self._send(200, {"ready": False, "results": [],
+                                    "how": "Build the lookup database (instruo/lookup/vela_lookup.py build) and copy it to %s" % db})
+        lk = LOOKUP.get(db) or LOOKUP.setdefault(db, vela_lookup.Lookup(db))
+        q = unquote_plus(args.get("q", ""))[:120]
+        if not q:
+            return self._send(200, {"ready": True, "meta": lk.meta(), "results": []})
+        return self._send(200, {"ready": True, "results": lk.search(q)})
 
     def stream(self):
         q = queue.Queue(maxsize=2000)
@@ -430,6 +1053,8 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     store = Store(os.path.join(CFG["data_dir"], "vela.sqlite3"))
     Handler.store = store
+    ASSETS.update(store.load_assets())
+    threading.Thread(target=assets_loop, args=(store,), daemon=True).start()
     for fn, a in ((health_loop, ()) if CFG["role"] == "station" else (None, ()), (ticker_loop, ()), (prune_loop, (store,))):
         if fn:
             threading.Thread(target=fn, args=a, daemon=True).start()
