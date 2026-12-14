@@ -18,7 +18,7 @@ waiting for the install.
 
 | Device | Role | Hardware | Qty | Notes |
 |---|---|---|---|---|
-| ep-01 | **Endpoint** under watch: the suspect machine, running Vela in ANIMUS mode | [Pi 2GB kit](../pi-kit.md) | 1 | A larger kit works too |
+| ep-01 | **Endpoint** under watch: the suspect machine, running Vela in ANIMUS mode | [Pi 4GB kit](../pi-kit.md) | 1 | A larger kit works too |
 | adm-01 | **Admin console**: you investigate from here | [PC](../pi-kit.md#pc) (Windows) | 1 | Needs an Ethernet port; a USB Ethernet adapter works too |
 
 **Connections** (Ethernet cables: 1, Cat 6, 1 to 2 m)
@@ -70,11 +70,13 @@ itself can reach. Step 12 removes every one of them.
 </details>
 
 <details>
-<summary><b>Choosing the hardware.</b> We use a Raspberry Pi 5 (2 GB) as the suspect; any 64-bit Debian-based machine you can wipe works.</summary>
+<summary><b>Choosing the hardware.</b> We use a Raspberry Pi 5 (4 GB) as the suspect; any 64-bit Debian-based machine you can wipe works.</summary>
 
-We use a Raspberry Pi 5 (2 GB) as ep-01.
-Any 64-bit Debian-based Linux machine works if it has about 300 MB of
-free memory and a wired Ethernet port. Use a machine that holds nothing
+We use a Raspberry Pi 5 (4 GB) as ep-01, the
+same endpoint build Parallax Labs uses everywhere, so this ep-01 is ready
+for other labs without reflashing. Any 64-bit Debian-based Linux machine
+works if it has at least 4 GB of memory and a wired Ethernet port; Animus
+itself needs only about 300 MB. Use a machine that holds nothing
 you need: it is the suspect, and you will make changes to it. Steps 1 and
 2 are Raspberry Pi specific. adm-01 is never the watched machine: the
 admin console only investigates. It can be any PC with a wired port and a
@@ -119,6 +121,35 @@ into a repository ([classroom-use.md](../classroom-use.md)).
 
 </details>
 
+<details>
+<summary><b>Already built ep-01?</b> Keep it: skip steps 1, 2 and 5, and use the update path for step 4 only.</summary>
+
+ep-01 is built the same way in every Vela
+lab guide (Raspberry Pi OS Lite 64-bit, user parallax, hostname ep-01,
+lab address 10.44.0.61 in the NetworkManager connection vela-lab). If you
+built it for Lab 0B, do not reflash it:
+
+1. Skip steps 1 and 2. Plug ep-01 straight into adm-01 with the lab cable
+   (step 6) and log in with ssh parallax@10.44.0.61.
+2. For step 4 only, give ep-01 the update network: run sudo nmcli radio
+   wifi on, then sudo nmcli dev wifi connect "UPDATE-NETWORK-NAME"
+   password "UPDATE-NETWORK-PASSWORD" with your update network's name and
+   password. Run the step 4 install line, then sudo nmcli radio wifi off.
+3. Skip step 5 (the lab address is already set) and continue at step 8.
+
+</details>
+
+<details>
+<summary><b>What stays on ep-01 afterwards.</b> Animus is installed but stopped; ep-01 is a plain endpoint again.</summary>
+
+Step 13 stops Animus and removes every
+practice change, so ep-01 goes back to being an ordinary endpoint with its
+lab address. osquery and Vela stay installed (in /opt/vela, with the
+services switched off) so a later Animus session needs only the start line
+from step 8. Nothing needs reflashing.
+
+</details>
+
 ---
 
 ## Install the software
@@ -151,7 +182,7 @@ Click **Save**, then **Yes** to write.
 
 ### Step 2. First boot
 
-Put the card in the Pi 2GB kit. **Do not plug in the Ethernet cable
+Put the card in ep-01's Pi 4GB kit. **Do not plug in the Ethernet cable
 yet.** Turn on your update network. Plug in the Pi's power.
 
 Connect adm-01 to the same update network. Wait 3 minutes.
@@ -366,18 +397,32 @@ facts, then a table of every change with its severity, ATT&CK technique,
 triage and your notes. Save it with **Ctrl+S**; it is the write-up an
 analyst hands over at the end of an investigation.
 
-## Done
+### Step 13. Stop Animus and hand ep-01 back
 
-Lab 0C is complete. To stop Animus and shut ep-01 down safely, in
-PowerShell on ep-01 run:
+In PowerShell on ep-01, run:
 
 ```
 sudo vela-animus stop
 ```
 
 ```
+sudo vela-practice status
+```
+
+**You should see:** **== Stopped. The baseline is kept in
+/var/lib/vela/host.**, then account, cron and service each followed by
+**-** (nothing planted). ep-01 is a plain endpoint again, keeping its
+name, its lab address and its software.
+
+To shut ep-01 down safely, run:
+
+```
 sudo shutdown -h now
 ```
+
+## Done
+
+Lab 0C is complete.
 
 ---
 

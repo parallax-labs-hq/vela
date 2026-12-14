@@ -60,6 +60,17 @@ and keeps every box to **one job**. Labs 0A to 3 are set by parallax
   zones (VLANs), each zone gets its own range but a device keeps the same
   last number. Labs use 10.44.0.0/16, never a router's default range
   (section 2).
+- **Build once, reuse all year** (parallax, 2026-12-14). Each device is
+  built once for its role (flash, name, address, software) and then works
+  in every lab without reflashing, so a teacher never rebuilds a set of
+  Pis halfway through the year. Hardware is sized for the heaviest lab
+  the role will see, not the first one: endpoints are **Pi 4GB kits**
+  because later labs run heavier services on them. Every guide that
+  builds a role builds it the same way (same OS, user, hostname and lab
+  address), says what it leaves installed, and leaves the device ready
+  for the next lab (for example, Lab 0C stops Animus at the end). A guide
+  that needs a device another guide already built tells you which steps
+  to skip.
 - **Guides look back, never ahead.** A lab guide may cite an earlier lab
   but never mentions later labs (parallax, 2026-12-12). The progression
   lives here, not in the guides.
@@ -161,7 +172,7 @@ sensor sees only traffic sent to it.
 
 ### Lab 0C. Animus
 
-A Pi 2GB kit plays a suspect endpoint, ep-01 (10.44.0.61), running Vela
+A Pi 4GB kit plays a suspect endpoint, ep-01 (10.44.0.61), running Vela
 in ANIMUS mode: the osquery host sensor plus the "This machine" view, no
 network capture (SPEC section 3, ADR 0005). adm-01 investigates over one
 lab cable. A practice script plants harmless, labeled changes (account,
@@ -231,7 +242,8 @@ ADR 0001 sets sensors at **Pi 5 8 GB**. The sen-N1 benchmark on a 4 GB Pi
 |---|---|
 | 8 GB | Any sensor (reference) |
 | 4 GB | Sensor with a lighter tool set (to confirm) |
-| 2 GB | Endpoint (ep-NN), not a sensor |
+| 4 GB | Endpoint (ep-NN), the reference (build once, reuse all year) |
+| 2 GB | Not a lab role: too small for a sensor, and short of memory for the heavier services later labs run on endpoints. Fine for a one-off Lab 0 demo |
 
 ## 6. Open items
 

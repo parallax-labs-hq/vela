@@ -8,7 +8,7 @@ apart.
 
 | Device | Role | Hardware | Qty | Notes |
 |---|---|---|---|---|
-| ep-01 | **Endpoint**: the machine being watched | [Pi 2GB kit](../pi-kit.md) | 1 | A spare Pi is fine |
+| ep-01 | **Endpoint**: the machine being watched | [Pi 4GB kit](../pi-kit.md) | 1 | A larger kit works too |
 | rsw-01 | **Router and switch** in one box: the closed lab network | MikroTik RB5009UPr+S+IN | 1 | No Wi-Fi. [Product page](https://mikrotik.com/product/rb5009upr_s_in) |
 | sen-N1 | **Sensor**: sees the traffic and sends it to arx | [Pi 4GB kit](../pi-kit.md) | 1 | A Pi 8GB kit is the reference sensor |
 | arx | **Server**: stores and analyzes events, serves the dashboard | [PC](../pi-kit.md#pc) (the Vela server) | 1 | Needs a wired port free for the lab. See [reference lab](../reference-lab.md) |
@@ -91,8 +91,8 @@ same needs works:
   at least 4 GB of memory, one wired port and a way to install software.
   The flashing steps are Raspberry Pi specific; the Vela install line works
   on any Debian-based system.
-- **ep-01** (we use a spare Raspberry Pi 5, 2 GB): any machine with a
-  wired port that can run ssh and curl.
+- **ep-01** (we use a Raspberry Pi 5, 4 GB, so the same ep-01 serves
+  every lab): any machine with a wired port that can run ssh and curl.
 - **adm-01** (a Windows PC): any PC with a wired port and a web browser.
 
 </details>
@@ -353,7 +353,7 @@ no gateway, and makes that the setting the port always uses.
 ### Step 10. Cable the lab
 
 1. Plug an Ethernet cable from sen-N1 into **port 3**.
-2. Put the ep-01 card in the spare Pi, plug an Ethernet cable from it into
+2. Put the ep-01 card in ep-01's Pi 4GB kit, plug an Ethernet cable from it into
    **port 4**, and power it on.
 
 adm-01 stays on port 2. Wait 2 minutes for ep-01 to boot.
@@ -732,7 +732,7 @@ school or district wall jack, switch or Wi-Fi.
 - **No spare Pi for ep-01:** any laptop on port 4 works as the endpoint;
   run the curl lines there (on Windows, type curl.exe).
 - **Pi 5 8 GB** is the reference sensor. 4 GB is being benchmarked (SPEC
-  Q21). 2 GB is too small for a sensor but fine for an endpoint.
+  Q21). Endpoints use 4 GB so one build serves every lab.
 - **No Wi-Fi update network allowed:** install from the USB offline bundle
   (option B in [Getting software into a closed lab](../closed-lab-updates.md)).
 

@@ -27,7 +27,7 @@ kit**. Each one contains:
 |---|---|
 | Sensor (sen-N1 and other sen- devices) | Pi 8GB kit is the reference; Pi 4GB kit for single-sensor labs (being benchmarked, SPEC Q21) |
 | Minerva build (vela-01) | Pi 4GB kit or larger |
-| Endpoint (ep-01 and other ep- devices) | Pi 2GB kit or larger |
+| Endpoint (ep-01 and other ep- devices) | Pi 4GB kit (sized so one build works in every lab) |
 
 **Assembling a kit**
 
