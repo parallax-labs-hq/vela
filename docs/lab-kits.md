@@ -58,17 +58,28 @@ and keeps every box to **one job**. Labs 0A to 3 are set by parallax
   (parallax, 2026-12-13). The table is in section 2. The router that is
   the gateway is always .1. When a later lab splits the network into
   zones (VLANs), each zone gets its own range but a device keeps the same
-  last number.
+  last number. Labs use 10.44.0.0/16, never a router's default range
+  (section 2).
 - **Guides look back, never ahead.** A lab guide may cite an earlier lab
   but never mentions later labs (parallax, 2026-12-12). The progression
   lives here, not in the guides.
 
 ## 2. Lab addresses
 
-Every lab uses the private range **192.168.88.0/24** (RFC 1918), the range
-MikroTik routers use out of the box. Fixed addresses are two digits
-(.1 to .99) and are set on each device; the router's DHCP pool is cut to
+Parallax Labs reserves the private block **10.44.0.0/16** (RFC 1918,
+10.44.0.0 to 10.44.255.255) for its labs (parallax, 2026-12-13). Every
+lab on one flat network uses **10.44.0.0/24**. Fixed addresses are two
+digits (.1 to .99) and are set on each device; the router's DHCP pool is
 **.200 to .254**, so it never hands out a fixed address to someone else.
+
+**Why not the router's default range?** Home and small-office routers
+ship with a default range: MikroTik's is 192.168.88.0/24, and others use
+192.168.0.x or 192.168.1.x. Students, teachers and schools will have the
+same gear at home, so a lab left on a default range collides with the
+network a laptop is also joined to. Moving a new router off its default
+range on day one is standard practice: it avoids those collisions and
+makes any device still on a default address stand out. Lab 0B's router
+setup does this first.
 
 | Address | Role | Devices |
 |---|---|---|
@@ -97,11 +108,9 @@ Rules that go with it:
   collide with the lab's own devices.
 - **Gateway left empty.** In a closed lab no device gets a gateway or DNS
   server: nothing on the lab network is meant to reach the internet.
-- **Watch for a second 192.168.88.x network.** Home networks built on a
-  MikroTik router use the same range. A computer connected to both at
-  once (for example on home Wi-Fi and the lab cable) can send lab traffic
-  the wrong way. Guides connect the admin console to one of them at a
-  time.
+- **Zones keep the last number.** When a lab splits the network into
+  zones (VLANs), each zone takes its own 10.44.Z.0/24 (Z is the zone number) and every device
+  keeps its last number (the Vela server is still .10).
 
 ## 3. The progression
 

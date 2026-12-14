@@ -22,7 +22,7 @@ Keep the signed copies with the station's records.
 |---|---|---|
 | Lab access point in the room | School or district IT | ap-01 may broadcast one lab SSID in the named room, on the named channel, at low power |
 | School workstations join the lab SSID | School or district IT | The named workstations may join the lab SSID while staying on the school network over Ethernet; the lab Wi-Fi gives no gateway, so nothing routes between the two networks |
-| What Vela watches | School or district IT | Vela captures only the lab network (192.168.88.0/24) through a mirror port on the lab router; it never captures the school network |
+| What Vela watches | School or district IT | Vela captures only the lab network (10.44.0.0/24) through a mirror port on the lab router; it never captures the school network |
 | LIVE monitoring | School administration | Sign-off per [classroom use](classroom-use.md) |
 | Acceptable use | Each student | The student acceptable-use agreement per [classroom use](classroom-use.md) |
 
@@ -65,13 +65,13 @@ Ethernet cables added in this guide: 2, Cat 6, 1 to 3 m.
 
 | Device | Lab address | Subnet mask | Gateway | Set in |
 |---|---|---|---|---|
-| rsw-01 | 192.168.88.1 | 255.255.255.0 (/24) | (it is the router) | Lab 0B |
-| ap-01 | 192.168.88.3 | 255.255.255.0 (/24) | none | Step 6 |
-| arx | 192.168.88.10 | 255.255.255.0 (/24) | none | Lab 0B |
-| sen-N1 | 192.168.88.21 | 255.255.255.0 (/24) | none | Lab 0B |
+| rsw-01 | 10.44.0.1 | 255.255.255.0 (/24) | (it is the router) | Lab 0B |
+| ap-01 | 10.44.0.3 | 255.255.255.0 (/24) | none | Step 6 |
+| arx | 10.44.0.10 | 255.255.255.0 (/24) | none | Lab 0B |
+| sen-N1 | 10.44.0.21 | 255.255.255.0 (/24) | none | Lab 0B |
 | sen-N1 capture port | **no address** | | | Step 9 |
-| adm-01 | 192.168.88.51 | 255.255.255.0 (/24) | none | Lab 0B |
-| Student workstations | rsw-01 hands out 192.168.88.200 to .254 on the lab Wi-Fi | 255.255.255.0 (/24) | **none** | Steps 2 and 12 |
+| adm-01 | 10.44.0.51 | 255.255.255.0 (/24) | none | Lab 0B |
+| Student workstations | rsw-01 hands out 10.44.0.200 to .254 on the lab Wi-Fi | 255.255.255.0 (/24) | **none** | Steps 2 and 12 |
 
 55 automatic addresses cover a class of up to 55 workstations.
 
@@ -81,7 +81,7 @@ Ethernet cables added in this guide: 2, Cat 6, 1 to 3 m.
 
 1. Connect adm-01 to rsw-01 port 2, as in Lab 0B.
 2. Open **WinBox** on adm-01. In the **Connect To** box type
-   192.168.88.1. **Login:** admin. **Password:** the admin password you
+   10.44.0.1. **Login:** admin. **Password:** the admin password you
    set in Lab 0B. Click **Connect**.
 3. Click **New Terminal** in the left menu.
 
@@ -149,7 +149,7 @@ capture port). *(verify: both directions appear in step 11.)*
 /interface bridge add name=bridge auto-mac=no
 /interface bridge port add bridge=bridge interface=ether1
 /interface bridge port add bridge=bridge interface=wifi1
-/ip address add address=192.168.88.3/24 interface=bridge
+/ip address add address=10.44.0.3/24 interface=bridge
 /interface wifi set wifi1 configuration.mode=ap configuration.ssid=vela-lab configuration.country="United States" security.authentication-types=wpa2-psk,wpa3-psk security.passphrase=LAB-WIFI-KEY datapath.client-isolation=yes disabled=no
 /interface wifi set wifi2 disabled=yes
 ```
@@ -158,7 +158,7 @@ capture port). *(verify: both directions appear in step 11.)*
 |---|---|---|
 | Identity | ap-01 | Role name |
 | Bridge members | ether1 and wifi1 | Wi-Fi clients reach the wired lab through rsw-01 |
-| ap-01's address | 192.168.88.3/24, no gateway | Same address in every lab |
+| ap-01's address | 10.44.0.3/24, no gateway | Same address in every lab |
 | wifi1 (5 GHz) | mode ap, SSID vela-lab, country United States | One lab SSID |
 | Security | WPA2-PSK and WPA3-PSK, the class key | Works with every current Windows PC |
 | Client isolation | yes | Workstations can't reach each other over the lab Wi-Fi |
@@ -185,7 +185,7 @@ power, set it on the **Configuration** tab, **Tx Power** field.
 From adm-01, open PowerShell and sign in to sen-N1:
 
 ```
-ssh parallax@192.168.88.21
+ssh parallax@10.44.0.21
 ```
 
 Find the adapter's name (it starts with **enx** or **eth1**):
@@ -223,11 +223,11 @@ sudo systemctl restart vela
 
 ### Step 11. Check the mirror
 
-On adm-01, open http://192.168.88.10:8040. Join one test laptop (not a
+On adm-01, open http://10.44.0.10:8040. Join one test laptop (not a
 student workstation) to **vela-lab** and open the same address on it.
 
-**You should see:** events from the laptop's address (192.168.88.2xx) to
-192.168.88.10 in **Event stream**, in both directions.
+**You should see:** events from the laptop's address (10.44.0.2xx) to
+10.44.0.10 in **Event stream**, in both directions.
 
 ## Part D: student workstations
 
@@ -266,13 +266,13 @@ Get-NetAdapter | Where-Object InterfaceDescription -like "*Bridge*"
 | IP forwarding | No rows |
 | Mobile hotspot | Settings → Network & internet → Mobile hotspot shows **Off** |
 | Network bridge | No rows |
-| Wi-Fi address | ipconfig shows 192.168.88.2xx on Wi-Fi, Default Gateway blank |
+| Wi-Fi address | ipconfig shows 10.44.0.2xx on Wi-Fi, Default Gateway blank |
 
 Any failure: disconnect the workstation from vela-lab and report it to
 school IT before the class uses the lab. Run the check again after every
 school image update.
 
-3. Open http://192.168.88.10:8040 in the browser. Students open Vela by
+3. Open http://10.44.0.10:8040 in the browser. Students open Vela by
    address; there is no lab DNS.
 
 ## What's real in this lab
@@ -291,5 +291,5 @@ stays on arx and never goes into a repository.
 |---|---|
 | Workstation loses internet after joining vela-lab | Step 12's route check shows a default route on Wi-Fi. Disconnect from vela-lab, re-run step 2 on rsw-01, reconnect |
 | No events from Wi-Fi clients | On rsw-01: /interface ethernet switch print should show mirror-source ether6 and mirror-target ether7. On sen-N1: ip -br link shows the adapter UP |
-| Workstation can't open 192.168.88.10:8040 | ipconfig: Wi-Fi must show 192.168.88.2xx. If it shows 169.254.x.x, rsw-01's DHCP server didn't answer: check ap-01's cable is in port 6 |
+| Workstation can't open 10.44.0.10:8040 | ipconfig: Wi-Fi must show 10.44.0.2xx. If it shows 169.254.x.x, rsw-01's DHCP server didn't answer: check ap-01's cable is in port 6 |
 | ap-01 doesn't appear in Neighbors | Check the cable is in port 6 and ap-01's light is on. On rsw-01: /interface ethernet poe print should show ether6 powered-on |

@@ -32,12 +32,14 @@ No switch, no router, no internet.
 
 | Device | Lab address | Subnet mask | Gateway |
 |---|---|---|---|
-| vela-01 | 192.168.88.10 | 255.255.255.0 (/24) | none |
-| adm-01 | 192.168.88.51 | 255.255.255.0 (/24) | none |
+| vela-01 | 10.44.0.10 | 255.255.255.0 (/24) | none |
+| adm-01 | 10.44.0.51 | 255.255.255.0 (/24) | none |
 
 These are the addresses every Vela lab gives these roles: the Vela server
-is always .10 and the admin console is always .51. 192.168.88.0/24 is a
-private range (RFC 1918), the same range MikroTik routers use by default.
+is always .10 and the admin console is always .51. 10.44.0.0/24 is a
+private range (RFC 1918) set aside for labs. It is deliberately not the
+range home routers use out of the box (such as 192.168.88.x, 192.168.0.x
+or 192.168.1.x), so the lab never collides with a home or school network.
 
 **How the data flows:**
 
@@ -73,12 +75,7 @@ note: Everything except adm-01 runs inside one Pi. In TEST mode Vela watches no 
 > everywhere the guide shows the plain one, including the hostname in
 > step 1, the name in the install line and the .local address in step 3.
 > Prefixed devices also add 100 to their lab address, so px-vela-01 is
-> 192.168.88.110 and px-adm-01 is 192.168.88.151.
-
-> **Does your home network use 192.168.88.x?** Home networks built on a
-> MikroTik router use the same range as this lab. If yours does, keep
-> adm-01 connected to only one network at a time: step 7 disconnects it
-> from the update network before you use the lab cable.
+> 10.44.0.110 and px-adm-01 is 10.44.0.151.
 
 > **Before you start: software.** vela-01 needs its software installed
 > once. Installing is not part of the lab: it uses a temporary update path
@@ -166,10 +163,10 @@ error, then the prompt again.
 Still on vela-01, run this one line:
 
 ```
-sudo nmcli con add type ethernet ifname eth0 con-name vela-lab ipv4.method manual ipv4.addresses 192.168.88.10/24 connection.autoconnect-priority 10
+sudo nmcli con add type ethernet ifname eth0 con-name vela-lab ipv4.method manual ipv4.addresses 10.44.0.10/24 connection.autoconnect-priority 10
 ```
 
-It gives vela-01's Ethernet port the fixed lab address 192.168.88.10 and
+It gives vela-01's Ethernet port the fixed lab address 10.44.0.10 and
 makes that the setting the port always uses. No gateway: the lab cable
 never leads to the internet.
 
@@ -181,7 +178,7 @@ never leads to the internet.
 2. On adm-01, open **Settings → Network & internet → Ethernet**.
 3. Next to **IP assignment**, click **Edit**, choose **Manual**, turn on
    **IPv4**, and fill in:
-   - IP address: **192.168.88.51**
+   - IP address: **10.44.0.51**
    - Subnet mask: **255.255.255.0**
    - Gateway: **empty**
    - Preferred DNS: **empty**, and its DNS over HTTPS: **Off**
@@ -190,7 +187,7 @@ never leads to the internet.
    Leave the **IPv6** switch **off**.
 4. Click **Save**.
 
-**You should see:** the Ethernet page shows the IPv4 address 192.168.88.51.
+**You should see:** the Ethernet page shows the IPv4 address 10.44.0.51.
 
 ### Step 7. Log in over the lab cable and close the update path
 
@@ -200,7 +197,7 @@ never leads to the internet.
 3. Log in again, this time over the lab cable:
 
 ```
-ssh parallax@192.168.88.10
+ssh parallax@10.44.0.10
 ```
 
    Type **yes** if it asks about a fingerprint, then your password.
@@ -239,7 +236,7 @@ curl -s localhost:8040/api/health; echo
 On adm-01, open a web browser and go to:
 
 ```
-http://192.168.88.10:8040
+http://10.44.0.10:8040
 ```
 
 **You should see:** the Vela dashboard with the **TEST** banner and a
@@ -280,10 +277,10 @@ sudo shutdown -h now
 | Problem | Fix |
 |---|---|
 | Step 3: ssh can't find vela-01.local | Wait 2 more minutes. Still failing: on your update network's list of connected devices, find the Pi's address and use ssh parallax@ followed by that address |
-| Step 7: ssh to 192.168.88.10 times out | Check the cable is in both devices and that adm-01's Ethernet shows 192.168.88.51. On vela-01 (keyboard and screen), run nmcli con up vela-lab |
+| Step 7: ssh to 10.44.0.10 times out | Check the cable is in both devices and that adm-01's Ethernet shows 10.44.0.51. On vela-01 (keyboard and screen), run nmcli con up vela-lab |
 | The install stops with an error | Run the same install line again; it is safe to repeat |
 | Step 5 prints nothing | Vela is still starting. Wait 2 minutes, then run sudo systemctl status vela and check it says "active" |
-| The browser can't open the dashboard | Check step 7 works first (ssh over the cable). The address is http://192.168.88.10:8040 |
+| The browser can't open the dashboard | Check step 7 works first (ssh over the cable). The address is http://10.44.0.10:8040 |
 | The story bar never moves | Run sudo systemctl restart vela and reload the page after 2 minutes |
 
 ### Why TEST mode only

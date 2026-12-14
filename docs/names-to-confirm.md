@@ -281,7 +281,10 @@ Already approved: "panel" (one dashboard box showing one tool; replaces
 
 parallax's rule (2026-12-13): each device role keeps the same fixed
 address in every lab; the router that is the gateway is .1. Prefixed demo
-devices add 100 (parallax's idea). Full table:
+devices add 100 (parallax's idea). Range (parallax, 2026-12-13): labs
+reserve 10.44.0.0/16; flat labs use 10.44.0.0/24, zones (VLANs) use
+10.44.Z.0/24 with the same last numbers. Routers move off their factory
+range (MikroTik 192.168.88.x) on day one. Full table:
 [lab-kits.md section 2](lab-kits.md#2-lab-addresses).
 
 | Name or number | What it is |
@@ -295,7 +298,7 @@ devices add 100 (parallax's idea). Full table:
 | .61 to .89 ep-01 to ep-29 (.60 + number) | Endpoints |
 | .90 to .99 | Spare |
 | .100 to .199 | Prefixed demo devices (100 + role address, px-arx = .110) |
-| .200 to .254 | DHCP pool (rsw-01 step 8 command shrinks MikroTik's default .10 to .254) |
+| .200 to .254 | DHCP pool (Lab 0B step 8 sets it when it moves rsw-01 to 10.44.0.1) |
 | `/etc/network/interfaces.d/vela-lab` | arx's lab-address file (matches the Pis' `vela-lab` connection name) |
 
 ## Picked 2026-12-14: classroom Wi-Fi lab and cleanup (veto any)

@@ -31,7 +31,7 @@ Constraints:
 - **School IT.** The workstations are school-managed, and many districts
   ban access points they did not install. Written approval comes before any
   hardware goes in the room.
-- **Reuse.** Same addresses as every other lab (192.168.88.0/24, router .1,
+- **Reuse.** Same addresses as every other lab (10.44.0.0/24, router .1,
   Vela server .10, ap-01 .3, sensors .21 up, DHCP pool .200 to .254).
 
 ## Options considered
@@ -43,7 +43,7 @@ Constraints:
   no DNS server**. The workstation keeps its single default route on the
   school Ethernet, so internet and school services work exactly as before,
   and the only thing reachable over the Wi-Fi is the lab subnet.
-- Students open the dashboard by address (http://192.168.88.10:8040).
+- Students open the dashboard by address (http://10.44.0.10:8040).
 - **Client isolation** on ap-01: workstations can't reach each other over
   the lab Wi-Fi, only the wired lab (Vela server, lab targets). School
   laptops are never exposed to each other through the lab.
