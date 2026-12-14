@@ -53,6 +53,8 @@ CFG = {
     "mode": env("VELA_MODE", "TEST").upper(),          # TEST | LIVE | ANIMUS
     "station": env("VELA_STATION", "sen-N1"),
     "port": int(env("VELA_STORE_PORT", "8040")),
+    # ANIMUS serves only the watched computer itself unless the owner opens it up on purpose.
+    "bind": env("VELA_STORE_BIND") or ("127.0.0.1" if env("VELA_MODE", "TEST").upper() == "ANIMUS" else "0.0.0.0"),
     "data_dir": env("VELA_DATA_DIR", "/var/lib/vela"),
     "ui_dir": env("VELA_UI_DIR", str(Path(__file__).resolve().parent.parent.parent / "ui")),
     "retention_hours": float(env("VELA_RETENTION_HOURS", "72")),
@@ -1088,10 +1090,10 @@ def main():
             threading.Thread(target=fn, args=a, daemon=True).start()
     if CFG["forward_url"]:
         threading.Thread(target=forward_loop, daemon=True).start()
-    srv = ThreadingHTTPServer(("0.0.0.0", CFG["port"]), Handler)
+    srv = ThreadingHTTPServer((CFG["bind"], CFG["port"]), Handler)
     srv.daemon_threads = True
-    print("vela-store %s role=%s mode=%s station=%s port=%d ui=%s forward=%s" % (
-        SCHEMA_VERSION, CFG["role"], CFG["mode"], CFG["station"], CFG["port"], CFG["ui_dir"], CFG["forward_url"] or "-"), flush=True)
+    print("vela-store %s role=%s mode=%s station=%s listen=%s:%d ui=%s forward=%s" % (
+        SCHEMA_VERSION, CFG["role"], CFG["mode"], CFG["station"], CFG["bind"], CFG["port"], CFG["ui_dir"], CFG["forward_url"] or "-"), flush=True)
     srv.serve_forever()
 
 
