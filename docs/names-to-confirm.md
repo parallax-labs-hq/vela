@@ -92,6 +92,23 @@ Quiet, Recon, Password guessing, Web attack, Objective reached.
 | "No internet threat feed here" note | Threat map in live mode |
 
 
+## Picked 2026-12-14: Animus host sensor (ADR 0005)
+
+In use in the first Animus slice. Mark ✅ keep or ✏️ with a new name.
+
+| Name | What it is |
+|---|---|
+| `detego/host/vela_host.py`, "vela-host" | Animus host sensor: asks osquery questions, turns changes into alerts |
+| `VELA_ANIMUS_ACK` (value `owner-or-consent`) | Setting that says the machine is yours or its owner consented; required to run |
+| `VELA_OSQUERYI`, `VELA_HOST_INTERVAL` | Path to osqueryi; seconds between rounds (default 60) |
+| Questions `startup_items`, `services`, `scheduled_tasks`, `users`, `listening_ports` | The five things Animus watches (dataset `osquery.<question>`) |
+| Datasets `vela.host_facts`, `vela.host_baseline`, `vela.host_error` | Machine at a glance; baseline taken; a question failed |
+| Rule names "VELA ANIMUS new startup item / new service / new scheduled task / new local account / new listening port" | Alerts, rule ids 1200001 to 1200005 (Vela host rules start at 1200001) |
+| Rule category "Host change" | Category on every Animus alert |
+| `/api/host` | Store endpoint for the "This machine" facts |
+| `%ProgramData%\Vela\host\baseline.json` (Windows), `/var/lib/vela/host/baseline.json` | Where the baseline is kept, on the watched machine only |
+| `ep-01` | Default name of the watched machine (it is an endpoint) |
+
 ## Proposed 2026-12-12: lab kits and external networks
 
 Not in use anywhere yet; nothing to rename. Mark ✅ keep or ✏️ with a new name.

@@ -15,7 +15,7 @@ Example values use documentation addresses only (RFC 5737), never real ones.
 | `event.kind` | `alert`, `event`, `metric` | ECS: what sort of record |
 | `event.dataset` | string | Where it came from: `suricata.alert`, `suricata.dns`, `vela.health`, ... |
 | `vela.schema_version` | `0.1.0` | This document's version |
-| `vela.mode` | `TEST` or `LIVE` | Never mixed in one view without the banner saying so |
+| `vela.mode` | `TEST`, `LIVE` or `ANIMUS` | Never mixed in one view without the banner saying so |
 | `vela.station` | string | Station name (a default such as `sen-N1`; renamable) |
 | `vela.source` | string | Producer: `suricata`, `scenario`, `vela-store` |
 
@@ -70,6 +70,21 @@ metadata so every alert can link to ATT&CK.
 
 Zeek notices become alerts: `rule.name` `ZEEK <Module>: <Notice>`, severity
 MED (HIGH for SQL injection), with an ATT&CK technique where one fits.
+
+## Animus host records (ADR 0005, proposed, schema 0.2.0)
+
+Made by `detego/host/vela_host.py` on the watched machine, `vela.mode: ANIMUS`.
+
+| Field | Meaning |
+|---|---|
+| `event.dataset` | `osquery.startup_items`, `osquery.services`, `osquery.scheduled_tasks`, `osquery.users`, `osquery.listening_ports`; `vela.host_facts`, `vela.host_baseline`, `vela.host_error` |
+| `event.module`, `event.category` | `osquery`, `["host"]` (ECS) |
+| `event.action`, `event.type` | `added` + `["creation"]` (alert) or `removed` + `["deletion"]` (event) |
+| `host.name`, `observer.type` | The watched machine's Vela name (default `ep-01`), `host` |
+| `rule.id`, `rule.name`, `rule.category` | `1200001` to `1200005`, `VELA ANIMUS new ...`, `Host change` |
+| `osquery.question`, `osquery.row` | Which question and the row that appeared or disappeared |
+| `message` | One line, e.g. `New startup item: ExampleSync C:\Program Files\Example\sync.exe HKLM Run` |
+| `vela.host.{os, system, uptime, processes, disk, platform}` | Machine facts on `vela.host_facts` (kept in memory, not stored) |
 
 ## Rules for changing the schema
 

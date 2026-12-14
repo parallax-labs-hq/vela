@@ -24,6 +24,7 @@ a phase, lab or decision changes state.
 | Lab 0A Minerva build | **Done** on a mini PC (2026-12-13); Pi run pending | [lab-0a.md](lab-kits/lab-0a.md) |
 | Lab 0B reference station | Guide published; real-gear run next | [lab-0b.md](lab-kits/lab-0b.md) |
 | Lab addressing plan | **Live in every guide** (2026-12-14) | [lab-kits.md section 2](lab-kits.md#2-lab-addresses) |
+| Animus (ADR 0005) | **First slice built** 2026-12-14: ANIMUS mode, osquery host sensor, change alerts; not yet run on a real machine | [ADR 0005](decisions/0005-animus-host-sensor.md) |
 | Classroom Wi-Fi lab (ADR 0004) | **Draft** design and guide (2026-12-14) | [classroom-wifi-lab.md](classroom-wifi-lab.md) |
 | ADR 0001 Pi benchmarks (tests 1, 2, 6) | **On hold** until the classroom Wi-Fi lab exists (parallax, 2026-12-13) | `scripts/bench/vela-bench-run.sh` |
 | Website parallax-labs.org | Live, public, HTTPS; search indexing off on purpose | parallax-labs.org repo |
@@ -139,7 +140,7 @@ not yet bought.
 | **Phase 3 TEST sandbox:** scenario file format settled (Q9), three to five Snapgram and WorstBuy scenarios with synthetic captures | format decision | 12-28 to 01-17 | Medium |
 | **Phase 4 RED:** ADR 0003 (prototype vs. separate network namespace with firewall; which real tools), isolation tests on a Pi | ADR 0003 decision | 01-04 to 01-24 | Low |
 | **Phase 5 PURPLE:** detection coverage report is built; add the rule-tuning workflow | Phases 3 and 4 | 01-11 to 01-31 | Medium |
-| **Lab 0C / Animus:** host sensor choice (Q16) and consent wording | decision, one test machine | 01-04 to 01-31 | Low |
+| **Lab 0C / Animus:** "This machine" view, Windows runner, Lab 0C guide; host sensor proposed in ADR 0005 (Q16), consent wording | ADR 0005, one test machine | 12-14 to 01-31 | Medium |
 | **Lab 1** (traffic between endpoints, mirror port; Q25 second sensor port) | ep-02, rsw-01 | 01-09 to 01-24 | Medium |
 
 ### February 2027

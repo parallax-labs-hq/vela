@@ -47,6 +47,9 @@ Animus, a planned mode, watches one computer instead of a network (SPEC section 
   parent's where school policy requires it), and the student can turn it off.
 - It never captures the network the machine is on.
 - Host data stays on the machine or the lab server, never in a repo.
+- Vela's host sensor will not start until the setting
+  VELA_ANIMUS_ACK=owner-or-consent is present, which the administrator sets
+  only after confirming ownership or written consent (ADR 0005).
 
 ## What Vela enforces technically
 

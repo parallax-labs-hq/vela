@@ -270,7 +270,7 @@ Status, next steps and estimated dates are kept in one place:
 | 4 | RED team: attacker containers, objectives | Prototype merged (off by default); ADR for the real sandbox open |
 | 5 | PURPLE: joint exercises, detection-gap reports, rule tuning | Coverage report built; tuning workflow not started |
 | 6 | Classroom: multiple stations, teacher console, assignments, grading | Class coverage started; learning layer (ADR 0003) merged |
-| After 1 | Animus, the personal machine mode (section 3): host sensor, "this machine" view, host actions | Not started (Q16) |
+| After 1 | Animus, the personal machine mode (section 3): host sensor, "this machine" view, host actions | First slice built: ANIMUS mode and osquery host sensor (ADR 0005, proposed) |
 | Labs | Lab 0 install series (0A Minerva build, 0B reference station, 0C Animus) then Labs 1 to 8 ([docs/lab-kits.md](docs/lab-kits.md)); Labs 0A to 3 set by parallax 2026-12-12 | 0A done; 0B next on real gear |
 | Classroom Wi-Fi lab | Student workstations reach Vela over a lab-only Wi-Fi network while their wired link stays on the school network (ADR 0004, proposed) | Draft design and guide |
 | Later (proposed) | External networks: discover, map and monitor a network Vela did not build, with the owner's written permission ([docs/external-networks.md](docs/external-networks.md)) | Proposed |
@@ -368,7 +368,7 @@ Two later directions, both proposals:
 | 13 | RouterOS provisioning/troubleshooting scripts: folder and file names (deferred by parallax) | Later |
 | 14 | ~~Class server name~~ **Answered:** `arx` (section 5) | 0B |
 | 15 | Light station event store that forwards to the server (part of Q6). **Proposed:** vela-store forwards to arx (ADR 0002) | 1 |
-| 16 | Animus (personal machine mode): host sensor choice (osquery, Wazuh agent, Sysmon) with RAM/CPU cost; consent form wording for student machines | After 1 |
+| 16 | Animus (personal machine mode): host sensor choice (osquery, Wazuh agent, Sysmon) with RAM/CPU cost; consent form wording for student machines. **Proposed 2026-12-14:** osquery (ADR 0005); consent wording still open | After 1 |
 | 17 | ~~Amend hard rule 1 for external networks?~~ **Answered 2026-12-12:** yes. Allowed with the owner's written permission and a scope file, read-only, no RED; district network only with district IT's written permission (section 2). RED changed the same day: allowed only with the Volenti mark (Q22) | Later |
 | 18 | External networks: run under LIVE (plus an authorization record and scope file), or a fourth fixed mode with its own banner and rules? If a new mode, proposed name **Foris** (Latin "outside, out of doors", the opposite of Animus) | Later |
 | 19 | Inventory and site model: devices as data (any number of APs/switches), and a proposed event field `vela.site` for which network an event came from | 2 or later |
