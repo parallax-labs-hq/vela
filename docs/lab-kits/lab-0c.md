@@ -29,8 +29,8 @@ note: Planned. Everything runs on the one computer being watched. No network cap
 
 1. Install Vela on the machine in **ANIMUS** mode (setting name
    VELA_MODE=ANIMUS is proposed).
-2. Vela adds a host sensor: osquery on any system, optionally the Wazuh
-   agent, and Sysmon on Windows. The choice is open (SPEC question 16).
+2. Vela adds its host sensor, osquery, which runs on Windows, macOS and
+   Linux.
 3. Open the **This machine** view in a web browser on the same computer.
 4. Hello, Vela!: the view shows the machine's health and its recent
    changes, and raises an alert for a harmless test change.
@@ -50,5 +50,3 @@ Full design: [SPEC.md section 3, "Planned third mode: ANIMUS"](../../SPEC.md).
 ## Official links
 
 - osquery: https://osquery.io/
-- Wazuh agent: https://documentation.wazuh.com/current/installation-guide/wazuh-agent/index.html
-- Sysmon: https://learn.microsoft.com/sysinternals/downloads/sysmon
