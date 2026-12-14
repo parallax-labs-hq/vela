@@ -505,6 +505,7 @@ def normalize(e):
 
 FLOW_BUDGET = {"sec": 0, "used": 0}
 HOST_FACTS = {}   # ANIMUS: station -> latest vela.host_facts from detego/host/vela_host.py
+HOST_CHECK = {"requested": 0.0}   # ANIMUS "Check now": vela-host asks osquery at once when this is newer than its last round
 
 
 def ingest(events, store, forward=True):
@@ -944,6 +945,9 @@ class Handler(BaseHTTPRequestHandler):
             with open(src, "rb") as a, open(os.path.join(dst_dir, name), "wb") as b:
                 b.write(a.read())
             return self._send(200, {"kept": name})
+        if path == "/api/host/check":     # ANIMUS host action: read-only, so any analyst may ask
+            HOST_CHECK["requested"] = time.time()
+            return self._send(200, {"requested": HOST_CHECK["requested"]})
         if self.blue("POST", path, {}):
             return
         if path != "/api/ingest":
@@ -975,6 +979,8 @@ class Handler(BaseHTTPRequestHandler):
                 h = dict(HEALTH)
             return self._send(200, {"ok": True, "role": CFG["role"], "mode": CFG["mode"], "events_stored": self.store.count(),
                                     "stats": STATS, "stations": h})
+        if path == "/api/host/check":
+            return self._send(200, {"requested": HOST_CHECK["requested"]})
         if path == "/api/host/report":
             return self._send(200, host_report(self.store), "text/markdown; charset=utf-8")
         if path == "/api/host":           # ANIMUS "This machine" facts, latest per watched machine

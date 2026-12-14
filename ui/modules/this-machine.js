@@ -43,7 +43,8 @@
             (h.temp_c != null ? "<dt>TEMPERATURE</dt><dd>" + h.temp_c + " °C" + (h.temp_c >= 70 ? " · WARM" : "") + "</dd>" : "") : "") +
           "<dt>DISK FREE</dt><dd>" + (free == null ? "n/a" : '<span class="meter' + (free < 10 ? " warn" : "") + '"><span style="width:' + (100 - free) + '%"></span></span>' +
             esc(disk.free_gb) + " of " + esc(disk.total_gb) + " GB") + "</dd>" +
-          "</dl>" + (feed.name === "live" ? '<a class="cov-dl" href="api/host/report" target="_blank" rel="noopener">Host report</a>' : "");
+          "</dl>" + (feed.name === "live" ? '<div class="mc-actions"><button type="button" class="mc-check" title="Ask osquery now instead of waiting for the next minute">Check now</button>' +
+            '<a class="cov-dl" href="api/host/report" target="_blank" rel="noopener">Host report</a></div>' : "");
       }
       function drawChanges() {
         if (!changes.length) return;
@@ -64,6 +65,12 @@
         drawChanges();
       }
 
+      factsEl.addEventListener("click", function (e) {
+        var b = e.target.closest(".mc-check"); if (!b) return;
+        b.disabled = true; b.textContent = "Checking…";
+        fetch("api/host/check", { method: "POST" }).catch(function () {});
+        setTimeout(function () { b.disabled = false; b.textContent = "Check now"; }, 8000);
+      });
       feed.on("host", function (m) { if (m && m.host) drawFacts(m.host); });
       feed.on("health", function (list) {   // vela-store's own CPU, memory and temperature (Linux; not on Windows)
         var mine = (list || []).filter(function (x) { return x.station === feed.station; })[0];

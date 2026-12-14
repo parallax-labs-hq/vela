@@ -291,6 +291,15 @@ def send(records, url):
         r.read()
 
 
+def check_requested(url, since):
+    """True if someone pressed "Check now" in the dashboard after `since` (vela-store /api/host/check)."""
+    try:
+        with urllib.request.urlopen(url.replace("/api/ingest", "/api/host/check"), timeout=3) as r:
+            return float(json.load(r).get("requested") or 0) > since
+    except Exception:
+        return False
+
+
 def main(argv):
     try:
         check_settings(os.environ)
@@ -319,11 +328,16 @@ def main(argv):
     print("vela-host %s mode=ANIMUS station=%s every %ds, osquery=%s, store=%s" % (
         SCHEMA_VERSION, station, interval, osqueryi, url), flush=True)
     while True:
+        started = time.time()
         try:
             send([col.facts()] + col.round(), url)
         except Exception as err:
             print("vela-host: round failed: %s" % err, file=sys.stderr, flush=True)
-        time.sleep(interval)
+        # Wait for the next round, but answer "Check now" within about 5 seconds.
+        while time.time() - started < interval:
+            time.sleep(5)
+            if check_requested(url, started):
+                break
 
 
 if __name__ == "__main__":

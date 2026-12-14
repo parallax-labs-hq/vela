@@ -675,3 +675,7 @@ body.learn-hidden .panel.learn-split { display: flex; }
 .mc-what { overflow-wrap: anywhere; }
 .mc-changes .when { font-family: var(--font-mono); font-size: 12px; color: var(--ink-dim); }
 .machine .cov-dl { display: inline-block; margin-top: 6px; color: var(--vela-cyan); font-size: 12px; font-family: var(--font-mono); }
+.mc-actions { display: flex; gap: 14px; align-items: center; margin-top: 6px; }
+.mc-actions .cov-dl { margin-top: 0; }
+.mc-check { font: 600 12px var(--font-mono); color: var(--ink); background: transparent; border: 1px solid var(--vela-purple); border-radius: 4px; padding: 3px 10px; cursor: pointer; }
+.mc-check:disabled { opacity: 0.6; cursor: wait; }

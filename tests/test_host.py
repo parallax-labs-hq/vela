@@ -159,6 +159,22 @@ class StoreInAnimus(unittest.TestCase):
         q = [q for q in vh.QUESTIONS if q["id"] == "listening_ports"][0]
         self.assertIn("l.port >= 32768", vh.sql_for(q, "linux"))
 
+    def test_check_now_reaches_the_collector(self):
+        import socket, threading, urllib.request
+        sk = socket.socket(); sk.bind(("127.0.0.1", 0)); port = sk.getsockname()[1]; sk.close()
+        vs.Handler.store = vs.Store(os.path.join(tempfile.mkdtemp(prefix="vela-host-chk-"), "c.sqlite3"))
+        srv = vs.ThreadingHTTPServer(("127.0.0.1", port), vs.Handler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            url = "http://127.0.0.1:%d/api/ingest" % port
+            before = vs.time.time()
+            self.assertFalse(vh.check_requested(url, before + 1))
+            urllib.request.urlopen(urllib.request.Request(url.replace("ingest", "host/check"), data=b"", method="POST"), timeout=3).read()
+            self.assertTrue(vh.check_requested(url, before))
+            self.assertFalse(vh.check_requested("http://127.0.0.1:1/api/ingest", 0))   # store down: no crash
+        finally:
+            srv.shutdown()
+
     def test_server_keeps_accepting_lab_records(self):
         vs.CFG["role"] = "server"
         self.assertIsNotNone(vs.normalize({"event": {"kind": "event", "dataset": "osquery.users"}, "vela": {"mode": "ANIMUS"}}))
