@@ -18,6 +18,7 @@ Policy (hard rule 1):
   LIVE         : needs VELA_LIVE_ACK=lab-network-only, never the test link,
                  never the uplink, never the interface carrying the default
                  route unless VELA_LAB_GATEWAY=yes.
+  ANIMUS       : always refused. Animus watches one computer, never a network.
 """
 import array
 import fcntl
@@ -117,6 +118,9 @@ def decide(env):
     mode = env.get("VELA_MODE", "TEST").upper()
     source = env.get("VELA_TEST_SOURCE", "files") or "files"
     iface = env.get("VELA_CAPTURE_IFACE", "")
+    if mode == "ANIMUS":
+        raise Refuse("ANIMUS watches one computer and never captures network traffic (SPEC section 3). "
+                     "Network sensors do not run in ANIMUS; use the host sensor, detego/host/vela_host.py.")
     if mode == "TEST":
         if source == "files":
             return "files"

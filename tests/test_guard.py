@@ -69,8 +69,11 @@ class Guard(unittest.TestCase):
         self.no(dict(LIVE, VELA_CAPTURE_IFACE="wan0"), "default route")
         self.ok(dict(LIVE, VELA_CAPTURE_IFACE="wan0", VELA_LAB_GATEWAY="yes"), "iface wan0")
 
-    def test_unknown_mode_refused(self):
-        self.no({"VELA_MODE": "ANIMUS"}, "TEST or LIVE")
+    def test_animus_and_unknown_modes_refused(self):
+        self.no({"VELA_MODE": "ANIMUS"}, "never captures network traffic")
+        self.no(dict(LIVE, VELA_MODE="ANIMUS", VELA_CAPTURE_IFACE="lab0"), "never captures network traffic")
+        self.no({"VELA_MODE": "ANIMUS", "VELA_TEST_SOURCE": "sandbox"}, "never captures network traffic")
+        self.no({"VELA_MODE": "OTHER"}, "TEST or LIVE")
 
 
 if __name__ == "__main__":

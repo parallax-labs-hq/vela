@@ -87,5 +87,6 @@ case "$MODE" in
     echo "vela-sensor: LIVE mode on lab interface $IF"
     exec /docker-entrypoint.sh "${COMMON[@]}" -i "$IF"
     ;;
+  ANIMUS) refuse "ANIMUS watches one computer and never captures network traffic (SPEC section 3). Use the host sensor, detego/host/vela_host.py." ;;
   *) refuse "VELA_MODE must be TEST or LIVE" ;;
 esac
