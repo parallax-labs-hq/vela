@@ -160,7 +160,8 @@ not yet bought.
 | Item | Depends on | Window | Confidence |
 |---|---|---|---|
 | External networks: discovery and monitoring with the owner's written permission (Q18 LIVE vs. a fourth mode) | Phase 6, Q18 | March to May 2027 | Low |
-| Labs 4 to 8 (proposed: discovery, deception, RED vs. BLUE, two sites, classroom scale) | labs approved, gear | spring 2027 onward | Low |
+| Expansions (proposed: discovery, deception, RED vs. BLUE, two sites, classroom scale, two-team range) | approval, gear | spring 2027 onward | Low |
+| **Two-team range** (design only, parallax 2026-12-14): Team A and Team B zones on 10.44.1.x and 10.44.2.x, ep-01 to 05 vs ep-06 to 10, ops workstations per team, one arx with team views and a scoreboard, adm-01 as range control on the management zone | Decouple and segment (CRS326 VLANs), RED sandbox ADR, student roles | spring 2027 onward | Low |
 | Automated response, threat intel, Proto integration | later phases | after classroom use begins | Low |
 
 ## 3. Milestones in one line each

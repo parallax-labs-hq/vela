@@ -410,3 +410,6 @@ All rows below are Claude's picks.
 | Framework ids `apcsp`, `secplus` | AP Computer Science Principles; CompTIA Security+ SY0-701 (added to ui/learn/standards.js) |
 | Site groups "Provision devices", "Build a station", "Student labs", "Admin guides" | Guides menu sections on parallax-labs.org |
 | "Objectives this lab meets", "Filter labs by course or certification" | Tag block and filter headings on the guides site |
+| ops workstation, `ops-NN` (ops-01 = .91, .91 to .99) | A computer that does admin work inside a lab or a team; distinct from adm-01, the station admin console (range control) |
+| "station admin console", "range control" | adm-01's role in the two-team range: management zone, never in an exercise |
+| Two-team range; Team A, Team B; zones 0 management, 1 Team A, 2 Team B | Proposed expansion (design only) |

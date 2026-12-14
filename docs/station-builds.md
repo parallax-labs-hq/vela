@@ -26,6 +26,16 @@ and the first three expansions are set by parallax (2026-12-12, renamed
 - **Terms.** A **station** is Vela's three layers working together on one network: **Detego** (the sensors that watch), **Revelo** (the views arx serves) and **Instruo** (the tools arx provides). arx is the citadel at its center. A **sensor** sees only traffic that reaches its own switch
   port, so sensors go on **mirror (SPAN) ports**, one per monitoring point,
   never one per endpoint. The **admin console** is never watched.
+- **Two kinds of admin machine** (parallax, 2026-12-14; names proposed).
+  **adm-01** is the **station admin console**: the administrator's
+  control console that builds, checks and runs the station (range
+  control, or the "white team" in a competition). It sits on the
+  management zone, is never watched and is never part of an exercise.
+  An **ops workstation** (ops-01, ops-02 ...) is a computer that does
+  admin work *inside* a lab or a team: a team's console for managing its
+  own endpoints, or a machine students use as a system administrator. It
+  is a lab device like an endpoint, so it can be watched, attacked and
+  scored. In a one-network station only adm-01 is needed.
 - **Data flow in every station:** endpoint does something → sensor sees it →
   arx stores and analyzes it → admin console views it.
 - **Hard rules hold in every station.** Every station is a closed network the
@@ -114,7 +124,7 @@ provisioning script does this first.
 | .48, .49 | RED tooling (sandbox only, hard rule 2) | sen-RT1, sen-RT2 |
 | .51 to .59 | Admin consoles: .50 + the console number | adm-01 = .51 |
 | .61 to .89 | Endpoints: .60 + the endpoint number | ep-01 = .61, ep-02 = .62 |
-| .90 to .99 | Spare | |
+| .91 to .99 | Ops workstations (proposed): .90 + the workstation number | ops-01 = .91 |
 | .100 to .199 | **Prefixed demo devices**: 100 + the role's address | px-arx or px-vela-01 = .110, px-sen-N1 = .121 |
 | .200 to .254 | DHCP pool: guests and anything not in this table | |
 
@@ -173,6 +183,7 @@ Expansions build on the reference station's gear.
 | RED vs BLUE *(proposed)* | Attack in the sandbox, detect, then tune (PURPLE) | sen-RT1 (RED tooling, sandbox only) | any |
 | Two sites *(proposed)* | WAN links, site-to-site VPN, multi-site monitoring | a branch with its own router and sensor | second rtr-01-class router |
 | Classroom scale *(proposed)* | Many teams, one arx | sen-N2 ... sen-N12, team views | 24-port sw-01 |
+| Two-team range *(proposed)* | Two teams on opposing sides of one range, like a cyber defense competition: each team defends its own zone, range control watches both | Team zones, ep-01 to ep-10, ops workstations per team, one sensor per team, team views and a scoreboard on arx | rtr-01 + sw-01 (VLANs) |
 
 ## 5. Builds in detail
 
@@ -254,6 +265,28 @@ stay as a second site's router.
 - **Classroom scale:** one sensor per team on a 24-port switch, team
   views on arx, the reference lab in
   [reference-lab.md](reference-lab.md).
+- **Two-team range** (asked by parallax, 2026-12-14; design only, not
+  built). Two teams work the same range at the same time, on opposing
+  sides:
+
+  | Zone | Network | Who and what |
+  |---|---|---|
+  | 0, management | 10.44.0.0/24 | adm-01 (range control: builds, starts, stops and scores the exercise), arx (.10), the sensors' own ports. No team reaches it |
+  | 1, Team A | 10.44.1.0/24 | ep-01 to ep-05 (10.44.1.61 to .65), Team A's ops workstations (ops-01, ops-02 at .91, .92) |
+  | 2, Team B | 10.44.2.0/24 | ep-06 to ep-10 (10.44.2.66 to .70), Team B's ops workstations (ops-03, ops-04 at .93, .94) |
+
+  Every device keeps its last number in its zone (section 2). rtr-01
+  routes between the team zones only as the exercise's rules allow;
+  sw-01 (CRS326) carries one VLAN per zone and mirrors each team's
+  ports to its own sensor (sen-N1 for Team A, sen-N2 for Team B). One
+  arx stores both, with a team view per team (each team sees only its
+  own zone) and a wall scoreboard for range control.
+
+  Open before it is built: the exercise format (both teams defend, or one
+  attacks; any attacking tooling stays inside the closed range, hard rule
+  2, and needs the RED sandbox ADR); student roles and sign-in for team
+  views; scoring; whether each team also gets its own analyst console or
+  uses its ops workstations; gear (CRS326, hEX S, ten endpoints).
 
 ## 6. Pi memory per role
 
