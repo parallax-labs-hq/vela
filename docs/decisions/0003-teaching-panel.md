@@ -51,6 +51,33 @@ The code folder ui/modules/ keeps its name for now; only on-screen words changed
 | Same button | Panel full screen (⤢) | **Learning pane** opens on the left of the panel (about 30% of its width, two columns on an ultrawide). Click again to close. Expanding a panel never opens the pane by itself, and leaving full screen closes it. |
 | Top bar, next to VELA (LEARN OFF / ON) | Toggle | **Tooltips** across the screen: hover a panel title, severity tag, IP address, mode banner, view tab or scenario step to see a plain definition and its standards codes. Also shows a **Standards map** button in the rail (which standards each panel covers). |
 
+### Docs first (parallax, 2026-12-14)
+Real SOC analysts learn by digging through manuals and documentation. Vela
+leans into that instead of hiding it.
+- **Vela's documentation is the full reference.** Every panel has a page in
+  docs/panels/ (what it is, manuals and references, learning targets, its
+  own walkthrough, key terms, questions, instructor notes). The icon is the
+  shortcut: it shows what a student needs about the panel and links to the
+  matching docs page and section ("Vela docs ↗" on every pane section, "Full
+  Vela docs page" at the top, "Full reference" in every popup).
+- **Manuals and references** come second in every pane, before the
+  standards: the tool's own manual (Suricata, Zeek, Wireshark, Nmap,
+  RouterOS, Raspberry Pi), standards (RFCs, NIST SP 800-61 Rev. 3, MITRE
+  ATT&CK, ECS, IANA ports) and Vela's runbooks. Official sources only.
+- **Look it up, then check.** In the alert analysis popup each step starts
+  with a manual link (for example the IANA registry for the alert's port);
+  what Vela recorded is folded under "Check against what Vela recorded".
+- Today docs/panels/ and ui/learn/content.js hold the same text and must be
+  kept in step. Follow-up: build content.js from the docs pages so the docs
+  stay the single source.
+
+### Admin switch: hide the icons (parallax, 2026-12-14)
+"Learning icons" in the Admin view's Action toolkit, under a new
+"Classroom settings" group. Off hides every icon, closes any open pane,
+popup or tooltips, and is logged in the toolkit's audit line, for example
+during an assessment. In the demo anyone on the Admin view can flip it;
+Phase 6 makes it an Admin/Teacher role permission so students cannot.
+
 ### What is in the pane for EVERY panel (fixed fields, fixed order)
 | # | Section | Notes |
 |---|---|---|
@@ -116,6 +143,9 @@ Pending parallax: Option B, and the names below.
 | "Standards map" | Rail button | "Coverage map" |
 | `ui/learn.js`, `ui/learn/standards.js`, `ui/learn/content.js`, `ui/assets/parallax-mark.svg` | Files | |
 | Framework short labels: AP NET, AP CYBER, NET+, CCNA | Chips | |
+| `docs/panels/` with one page per panel, `<panel id>.md`, plus README.md index | Vela docs | `docs/analyst-guide/` |
+| "Manuals and references", "Full Vela docs page", "Vela docs ↗", "Check against what Vela recorded" | Pane, popup | |
+| "Learning icons" switch and "Classroom settings" group | Admin view, Action toolkit | "Learning shortcuts" |
 | Branch `drafts/teaching-panel` | Git | |
 
 ## Consequences

@@ -512,3 +512,31 @@ body.learn-on .panel-head .title, body.learn-on .ip { text-decoration: underline
 .learn-matrix tbody th button { background: none; border: 0; padding: 0; color: var(--ink); font: inherit; cursor: pointer; text-align: left; }
 .learn-matrix tbody th button:hover { color: var(--vela-cyan); text-decoration: underline; }
 .learn-matrix .code { display: inline-block; font-family: var(--font-mono); font-size: 0.9em; padding: 0 4px; margin: 1px 0; border: 1px solid var(--panel-edge); border-radius: 3px; }
+
+/* Manuals first: official docs, like an analyst's bookmarks */
+.tag.docs { color: var(--vela-cyan); border-color: var(--vela-cyan); }
+.learn-sec.docs { border-color: #1f4a5c; }
+.doc-group { margin: 0 0 8px; }
+.doc-kind { font-size: 0.85em; color: var(--ink); margin: 0 0 4px; }
+.doc { display: flex; gap: 8px; align-items: baseline; padding: 4px 8px; margin: 0 0 3px; border-radius: 5px; background: #171a33;
+  color: var(--ink); text-decoration: none; border-left: 3px solid var(--vela-cyan); }
+.doc:hover { background: #1d2040; text-decoration: underline; }
+.doc-vela { border-left-color: var(--vela-purple); }
+.doc-standard { border-left-color: var(--vela-magenta); }
+.doc-ico { color: var(--vela-cyan); }
+.doc-host { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); white-space: nowrap; }
+.lookup { display: inline-block; margin: 0 0 4px; font-family: var(--font-mono); font-size: 0.85em; color: var(--vela-cyan);
+  border: 1px solid #1f4a5c; border-radius: 4px; padding: 2px 8px; text-decoration: none; }
+.lookup:hover { background: #15223a; }
+.learn-answer { margin-top: 4px; }
+.learn-answer summary { cursor: pointer; color: var(--vela-purple); font-size: 0.9em; }
+.learn-answer > div { margin-top: 4px; padding: 6px 10px; border-left: 2px solid var(--vela-purple); background: #141630; border-radius: 0 4px 4px 0; }
+.sec-doc { margin-left: auto; font-family: var(--font-mono); font-size: 11px; font-weight: 400; color: var(--ink-faint); text-decoration: none; }
+.sec-doc:hover { color: var(--vela-cyan); text-decoration: underline; }
+.learn-fulldoc { margin-left: auto; align-self: center; font-family: var(--font-mono); font-size: 12px; color: var(--ink); text-decoration: none;
+  padding: 6px 10px; border-radius: 6px; border: 1px solid transparent; background: linear-gradient(#15172b, #15172b) padding-box, var(--vela-gradient) border-box; }
+.learn-fulldoc:hover { background: linear-gradient(#1d2040, #1d2040) padding-box, var(--vela-gradient) border-box; }
+.learn-ref { margin: 0 0 6px; }
+/* Admin switch "Learning icons" off: no icons, no layer (assessments) */
+body.learn-hidden .learn-btn, body.learn-hidden .learn-pbtn, body.learn-hidden .learn-pane, body.learn-hidden .learn-tip, body.learn-hidden .learn-map-btn { display: none !important; }
+body.learn-hidden .panel.learn-split { display: flex; }

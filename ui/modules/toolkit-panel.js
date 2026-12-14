@@ -39,6 +39,9 @@
       { id: "cyberchef", name: "CyberChef", purpose: "Decoding and data wrangling", team: "BLUE", host: "station", ram: 0, on: false },
       { id: "ctfd", name: "CTFd", purpose: "Scoreboard and challenges", team: "PURPLE", host: "arx", ram: 0, on: false },
       { id: "aggregation", name: "Class aggregation", purpose: "Collects events from every station", team: "PURPLE", host: "arx", ram: 0, on: true }
+    ]},
+    { name: "Classroom settings", tools: [
+      { id: "learn-icons", name: "Learning icons", purpose: "Parallax mark shortcuts to the Vela docs on every panel. Turn off for assessments.", team: "BLUE", host: "arx", ram: 0, on: true }
     ]}
   ];
   var BASE_RAM = 0.5 + 0.2 + 0.15; // OS + Docker, dashboard, shipper

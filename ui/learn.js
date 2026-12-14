@@ -7,8 +7,9 @@
  *     - panel at normal size: opens the analysis popup (the alert queue walks
  *       the selected alert through triage; other panels open a practice sheet)
  *     - panel full screen: opens or closes the learning pane on its left:
- *       what the tool is, learning targets, a walkthrough, key terms,
- *       questions, instructor notes. Expanding a panel never opens it alone.
+ *       what the tool is, its manuals and references (official docs,
+ *       first, because real analysts learn from the manuals), learning
+ *       targets, a walkthrough, key terms, questions, instructor notes. Expanding a panel never opens it alone.
  *   In the top bar: switches hover tooltips on or off for the whole screen
  *     (panel titles, severity, addresses, mode banner, view tabs), each with
  *     a plain definition and the standards it ties to, plus a Standards map
@@ -16,7 +17,12 @@
  *
  * Words: a view is the whole screen, a panel is one tool, the pane is the
  * learning content inside a full-screen panel (pending parallax's approval).
- * Content is data: learn/content.js and learn/standards.js.
+ * An admin can hide every icon (for assessments) with the "Learning icons"
+ * switch in the Admin view's Action toolkit.
+ *
+ * Everything here also lives in Vela's documentation (docs/panels/), the
+ * full reference; the icon is the shortcut, and every section links there.
+ * Shortcut content is data: learn/content.js and learn/standards.js.
  */
 (function () {
   "use strict";
@@ -30,6 +36,11 @@
   function $(sel, root) { return (root || document).querySelector(sel); }
 
   var ICON = "assets/parallax-mark.svg";
+  // Vela's own docs hold everything; the icon is the shortcut into them.
+  // Draft branch for now; switch to blob/main when the branch merges.
+  var DOCS = "https://github.com/parallax-labs-hq/vela/blob/drafts/teaching-panel/docs/panels/";
+  function slug(h) { return h.toLowerCase().replace(/[^a-z0-9 -]/g, "").replace(/ /g, "-"); }
+  function docLink(id, h) { return DOCS + id + ".md" + (h ? "#" + slug(h) : ""); }
   var paneOpen = {};
   var fwOn = get(KEY_FW, S.frameworks.map(function (f) { return f.id; }));
   var teacher = get(KEY_T, false), on = false;
@@ -54,6 +65,21 @@
     return '<div class="learn-fw" role="group" aria-label="Frameworks to show">' + S.frameworks.map(function (f) {
       return '<button type="button" class="std-' + f.id + '" data-fw="' + f.id + '" aria-pressed="' + (fwOn.indexOf(f.id) >= 0) + '" title="' + esc(f.name + " " + f.version) + '">' + esc(f.short) + "</button>";
     }).join("") + '<label class="learn-teacher"><input type="checkbox"' + (teacher ? " checked" : "") + "> Instructor notes</label></div>";
+  }
+  // Manuals first: link the official docs, grouped the way an analyst's bookmarks would be.
+  var KINDS = [["vendor", "Tool manuals"], ["standard", "Standards and references"], ["vela", "Vela runbooks and docs"]];
+  function docsHTML(list) {
+    return KINDS.map(function (k) {
+      var l = (list || []).filter(function (d) { return d[2] === k[0]; }); if (!l.length) return "";
+      return '<div class="doc-group"><div class="doc-kind">' + k[1] + "</div>" + l.map(function (d) {
+        return '<a class="doc doc-' + k[0] + '" href="' + esc(d[1]) + '" target="_blank" rel="noopener"><span class="doc-ico" aria-hidden="true">▤</span>' + esc(d[0]) + '<span class="doc-host">' + esc(d[1].split("/")[2]) + "</span></a>";
+      }).join("") + "</div>";
+    }).join("");
+  }
+  function lookup(label, url) { return '<a class="lookup" href="' + esc(url) + '" target="_blank" rel="noopener">▤ ' + esc(label) + "</a>"; }
+  function secD(id, tag, cls, h, body) {
+    return '<section class="learn-sec ' + cls + '"><h3><span class="tag ' + cls + '">' + tag + "</span>" + esc(h) +
+      '<a class="sec-doc" href="' + esc(docLink(id, h)) + '" target="_blank" rel="noopener" title="This section in the Vela docs">Vela docs ↗</a></h3>' + body + "</section>";
   }
   function sec(tag, cls, h, body) { return '<section class="learn-sec ' + cls + '"><h3><span class="tag ' + cls + '">' + tag + "</span>" + esc(h) + "</h3>" + body + "</section>"; }
 
@@ -140,25 +166,29 @@
     var a = li && alertsById[li.dataset.id];
     if (!a) return '<p class="dim">Select an alert in the alert queue, then open this again.</p>';
     var port = a.destination.port, tech = a.threat && a.threat.technique;
+    var reveal = function (html) { return '<details class="learn-answer"><summary>Check against what Vela recorded</summary><div>' + html + "</div></details>"; };
     var steps = [
-      ["Read the rule", "<strong>" + esc(a.rule.name) + "</strong> rated " + SEVW[a.event.severity] + ". " + esc(a.message || "")],
-      ["Who talked to whom", '<span class="ip">' + esc(a.source.ip) + "</span> → <span class=\"ip\">" + esc(a.destination.ip) + "</span> seen by sensor " + esc(Vela.label(a.vela.station)) +
-        ". Find both on the network map: are they endpoints or network appliances?"],
-      ["Which service", (a.network && a.network.transport ? esc(a.network.transport.toUpperCase()) + " " : "") + "port " + port + (PORTS[port] ? " (" + esc(PORTS[port]) + ")" : "") + ". Is that service expected on the target?"],
-      ["What were they trying to do", tech ? '<a href="https://attack.mitre.org/techniques/' + esc(tech.id) + '/" target="_blank" rel="noopener">' + esc(tech.id) + " " + esc(tech.name) + "</a> in MITRE ATT&amp;CK." : "No ATT&amp;CK technique tagged. What might it be?"],
-      ["Check the context", "Open the event stream around " + esc(new Date(a["@timestamp"]).toLocaleTimeString()) + ". What happened just before and after?"],
-      ["Make the call", '<div class="learn-call" role="radiogroup" aria-label="Your decision">' + ["Escalate to a case", "Close as a false positive", "Watch"].map(function (c, i) {
+      ["Read the rule", lookup("Suricata manual: how a rule is written", "https://docs.suricata.io/en/latest/rules/intro.html") + " Find the rule's action, protocol and message, then compare." + reveal("<strong>" + esc(a.rule.name) + "</strong> rated " + SEVW[a.event.severity] + ". " + esc(a.message || "")) ],
+      ["Who talked to whom", lookup("Vela event schema: source and destination fields", "https://github.com/parallax-labs-hq/vela/blob/main/docs/event-schema.md") + " Read source.ip and destination.ip in the raw event." + reveal('<span class="ip">' + esc(a.source.ip) + "</span> → <span class=\"ip\">" + esc(a.destination.ip) + "</span> seen by sensor " + esc(Vela.label(a.vela.station)) +
+        ". Find both on the network map: are they endpoints or network appliances?")],
+      ["Which service", lookup("IANA port registry: look up port " + port, "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=" + port) + " What service normally uses it?" + reveal((a.network && a.network.transport ? esc(a.network.transport.toUpperCase()) + " " : "") + "port " + port + (PORTS[port] ? " (" + esc(PORTS[port]) + ")" : "") + ". Is that service expected on the target?")],
+      ["What were they trying to do", lookup("MITRE ATT&CK: browse techniques", "https://attack.mitre.org/techniques/enterprise/") + " Which tactic and technique fit this behavior?" + reveal(tech ? '<a href="https://attack.mitre.org/techniques/' + esc(tech.id) + '/" target="_blank" rel="noopener">' + esc(tech.id) + " " + esc(tech.name) + "</a> in MITRE ATT&amp;CK." : "No ATT&amp;CK technique tagged. What might it be?")],
+      ["Check the context", lookup("Suricata manual: EVE JSON event types", "https://docs.suricata.io/en/latest/output/eve/eve-json-format.html") + " Open the event stream around " + esc(new Date(a["@timestamp"]).toLocaleTimeString()) + ". What happened just before and after?"],
+      ["Make the call", lookup("NIST SP 800-61 Rev. 3: incident response", "https://csrc.nist.gov/pubs/sp/800/61/r3/final") + ' <div class="learn-call" role="radiogroup" aria-label="Your decision">' + ["Escalate to a case", "Close as a false positive", "Watch"].map(function (c, i) {
         return '<label><input type="radio" name="learn-call" value="' + i + '"> ' + c + "</label>"; }).join("") + "</div>" +
         '<textarea class="learn-notes" rows="3" placeholder="Why? Write it as you would in a case note."></textarea>']
     ];
-    return '<p class="dim">Data: ' + esc(a.vela.mode) + " · " + esc(a.vela.source) + ". Each step is one triage question applied to this alert.</p>" +
+    return '<p class="learn-ref">' + lookup("Full reference: Vela docs, Alert queue", docLink("alert-queue")) + "</p>" +
+      '<p class="dim">Data: ' + esc(a.vela.mode) + " · " + esc(a.vela.source) + ". Look it up in the manual first, then check against what Vela recorded. That is how analysts learn a new tool.</p>" +
       '<ol class="learn-steps">' + steps.map(function (s) { return "<li><h4>" + s[0] + "</h4><div>" + s[1] + "</div></li>"; }).join("") + "</ol>" +
       '<div class="learn-dlg-foot"><button type="button" class="learn-copy">Copy my notes</button><span class="dim learn-copied" hidden>Copied.</span></div>' +
       sec("STANDARDS", "every", "This analysis practices", targetsHTML(C["alert-queue"].targets));
   }
   function practiceSheet(id) {
     var c = C[id];
-    return '<p class="dim">Answer from what the panel shows right now.</p><ol class="learn-steps">' + c.questions.map(function (q) {
+    return '<p class="learn-ref">' + lookup("Full reference: Vela docs, " + title(id), docLink(id)) + "</p>" +
+      '<p class="dim">Answer from what the panel shows right now. Use the manuals below; a real analyst would.</p>' +
+      sec("WHERE TO LOOK", "docs", "Manuals and references", docsHTML(c.docs)) + '<ol class="learn-steps">' + c.questions.map(function (q) {
       return "<li><h4>" + esc(q) + '</h4><textarea class="learn-notes" rows="2"></textarea></li>'; }).join("") + "</ol>" +
       '<div class="learn-dlg-foot"><button type="button" class="learn-copy">Copy my answers</button><span class="dim learn-copied" hidden>Copied.</span></div>' +
       sec("STANDARDS", "every", "This sheet practices", targetsHTML(c.targets));
@@ -202,15 +232,17 @@
     var src = feed.name === "live" ? (mode === "LIVE" ? "Real sensors on an authorized network." : "Scenario traffic through the real sensors.") : "Simulated demo data. No real network.";
     var deep = d.steps ? "<ol>" + d.steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol>"
       : '<dl class="learn-rows">' + d.rows.map(function (r) { return "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("") + "</dl>";
-    return '<div class="learn-head"><img src="' + ICON + '" alt="" width="40" height="40"><div class="learn-title"><div class="learn-kicker">LEARN</div><h2>' + esc(title(id)) + "</h2></div></div>" +
+    return '<div class="learn-head"><img src="' + ICON + '" alt="" width="40" height="40"><div class="learn-title"><div class="learn-kicker">LEARN</div><h2>' + esc(title(id)) + "</h2></div>" +
+      '<a class="learn-fulldoc" href="' + esc(docLink(id)) + '" target="_blank" rel="noopener">▤ Full Vela docs page</a></div>' +
       fwFilter() +
       '<div class="learn-body"><div class="learn-cols">' +
-        sec("EVERY PANEL", "every", "What this tool is", "<p>" + esc(c.what) + '</p><p class="learn-src"><span class="mode-chip mode-' + mode.toLowerCase() + '">' + mode + "</span>" + esc(src) + "</p>") +
-        sec("EVERY PANEL", "every", "Learning targets", targetsHTML(c.targets)) +
-        sec("THIS PANEL", "own", d.title, deep) +
-        sec("EVERY PANEL", "every", "Key terms", '<dl class="learn-terms">' + c.terms.map(function (t) { return "<dt>" + esc(t[0]) + "</dt><dd>" + esc(t[1]) + "</dd>"; }).join("") + "</dl>") +
-        sec("EVERY PANEL", "every", "Questions to ask", "<ul>" + c.questions.map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("") + "</ul>") +
-        (teacher ? sec("TEACHER ONLY", "teacher", "Instructor notes", "<p>" + esc(c.notes) + "</p>") : "") +
+        secD(id, "EVERY PANEL", "every", "What this tool is", "<p>" + esc(c.what) + '</p><p class="learn-src"><span class="mode-chip mode-' + mode.toLowerCase() + '">' + mode + "</span>" + esc(src) + "</p>") +
+        secD(id, "EVERY PANEL", "docs", "Manuals and references", docsHTML(c.docs)) +
+        secD(id, "EVERY PANEL", "every", "Learning targets", targetsHTML(c.targets)) +
+        secD(id, "THIS PANEL", "own", d.title, deep) +
+        secD(id, "EVERY PANEL", "every", "Key terms", '<dl class="learn-terms">' + c.terms.map(function (t) { return "<dt>" + esc(t[0]) + "</dt><dd>" + esc(t[1]) + "</dd>"; }).join("") + "</dl>") +
+        secD(id, "EVERY PANEL", "every", "Questions to ask", "<ul>" + c.questions.map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("") + "</ul>") +
+        (teacher ? secD(id, "TEACHER ONLY", "teacher", "Instructor notes", "<p>" + esc(c.notes) + "</p>") : "") +
       "</div></div>";
   }
   function syncPanes() {
@@ -258,5 +290,20 @@
       "</tr></thead><tbody>" + rows + "</tbody></table>";
   }
 
+  // ---------- Admin switch: hide every learning icon (assessments) ----------
+  // Lives in the Admin view's Action toolkit, "Classroom settings". Later the
+  // Teacher/Admin role permission (Phase 6) decides who may flip it.
+  function setAllowed(ok) {
+    document.body.classList.toggle("learn-hidden", !ok);
+    if (!ok) { setOn(false); closeDialog(); for (var k in paneOpen) paneOpen[k] = false; syncPanes(); }
+  }
+  var tk = {}; try { tk = JSON.parse(localStorage.getItem("vela.toolkit.v0") || "{}"); } catch (e) {}
+  feed.on("toolkit", function (c) { if (c.id === "learn-icons") setAllowed(c.on); });
+  window.addEventListener("storage", function (e) {
+    if (e.key !== "vela.toolkit.v0") return;
+    try { setAllowed(JSON.parse(e.newValue || "{}")["learn-icons"] !== false); } catch (err) {}
+  });
+
   setOn(get(KEY_ON, false));
+  setAllowed(tk["learn-icons"] !== false);
 })();

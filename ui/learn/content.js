@@ -7,6 +7,11 @@
  *   terms      key terms: [term, short definition]
  *   questions  questions an analyst asks while reading the panel
  *   notes      instructor notes (shown only to the Teacher role)
+ *   docs       manuals and references: [title, official URL, kind]
+ *              kind: vendor (the tool's own manual), standard (RFC, NIST,
+ *              ATT&CK, schemas), vela (Vela's own runbooks and docs).
+ *              Official sources only. Analysts in a real SOC learn from the
+ *              manuals, so the learning layer points there first.
  * EACH panel also has one section of its own:
  *   deep       { title, rows: [[label, text]] } or { title, steps: [text] }
  *
@@ -19,6 +24,7 @@
 
   Vela.learn = {
     "alert-queue": {
+      docs: [["Suricata user guide: rules", "https://docs.suricata.io/en/latest/rules/index.html", "vendor"], ["Suricata user guide: EVE JSON output", "https://docs.suricata.io/en/latest/output/eve/eve-json-format.html", "vendor"], ["MITRE ATT&CK: Enterprise techniques", "https://attack.mitre.org/techniques/enterprise/", "standard"], ["NIST SP 800-61 Rev. 3: incident response", "https://csrc.nist.gov/pubs/sp/800/61/r3/final", "standard"]],
       targets: ["apcyb:3.5", "apcyb:2.1.F", "apcyb:skill-3.D", "apnet:4.5", "netplus:3.2", "netplus:4.2", "ccna:1.1", "ccna:5.1"],
       what: "Every alert a sensor raised, newest first. An alert is a rule match, not proof of an attack. The analyst's job is to decide which alerts matter.",
       terms: [["Alert", "A sensor rule matched some traffic."], ["Triage", "Sorting alerts by how much they matter, then working the top ones first."],
@@ -34,6 +40,7 @@
     },
 
     "network-map": {
+      docs: [["Vela reference lab", "https://github.com/parallax-labs-hq/vela/blob/main/docs/reference-lab.md", "vela"], ["MikroTik RouterOS documentation", "https://help.mikrotik.com/docs/", "vendor"], ["RFC 5737: IPv4 documentation address blocks", "https://www.rfc-editor.org/rfc/rfc5737", "standard"]],
       targets: ["apnet:2.2", "apnet:3.2", "apnet:3.6", "apcyb:3.3", "netplus:1.2", "netplus:1.6", "netplus:1.7", "ccna:1.1", "ccna:1.2", "ccna:1.6"],
       what: "The devices on the lab network and how they connect. Each box is a role (router, switch, sensor, endpoint), not a hardware model. Any computer can fill a role if it is set up for it.",
       terms: [["Endpoint", "A device people use: a laptop, desktop or phone."], ["Network appliance", "A device that runs the network: router, switch, access point, sensor."],
@@ -48,6 +55,7 @@
     },
 
     "threat-map": {
+      docs: [["RFC 5737: IPv4 documentation address blocks", "https://www.rfc-editor.org/rfc/rfc5737", "standard"], ["MITRE ATT&CK: Enterprise techniques", "https://attack.mitre.org/techniques/enterprise/", "standard"]],
       targets: ["apcyb:3.1", "apcyb:3.1.A", "apcyb:3.5", "apnet:4.5", "netplus:4.2", "ccna:5.1"],
       what: "Where alerted traffic appears to come from. The location comes from a lookup of the source address, so it is a guess, not a fact.",
       terms: [["Source address", "The address the traffic says it came from."], ["Geolocation", "Matching an address to a country or city using a lookup table."],
@@ -61,6 +69,7 @@
     },
 
     "event-rate": {
+      docs: [["Suricata user guide: EVE JSON output", "https://docs.suricata.io/en/latest/output/eve/eve-json-format.html", "vendor"], ["Zeek documentation: logs", "https://docs.zeek.org/en/master/logs/index.html", "vendor"]],
       targets: ["apnet:4.5", "apnet:4.1", "apcyb:3.5", "netplus:3.2", "netplus:5.4", "ccna:4.5"],
       what: "How many events and alerts the sensors record each second. The useful skill is knowing what normal looks like, so a change stands out.",
       terms: [["Baseline", "What normal activity looks like over time."], ["Anomaly", "Activity that breaks from the baseline."],
@@ -74,6 +83,7 @@
     },
 
     "top-talkers": {
+      docs: [["IANA service name and port number registry", "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml", "standard"], ["Wireshark user guide", "https://www.wireshark.org/docs/wsug_html_chunked/", "vendor"], ["Zeek documentation: logs", "https://docs.zeek.org/en/master/logs/index.html", "vendor"]],
       targets: ["netplus:1.4", "netplus:3.2", "apnet:4.2", "apcyb:3.5", "ccna:1.5"],
       what: "The devices sending and receiving the most traffic, with the ports and protocols they use.",
       terms: [["Port", "A number that tells a device which service the traffic is for."], ["Protocol", "The agreed rules for a kind of traffic (DNS, HTTP, SSH)."],
@@ -86,6 +96,7 @@
     },
 
     "event-stream": {
+      docs: [["Vela event schema", "https://github.com/parallax-labs-hq/vela/blob/main/docs/event-schema.md", "vela"], ["Elastic Common Schema field reference", "https://www.elastic.co/guide/en/ecs/current/ecs-field-reference.html", "standard"], ["Suricata user guide: EVE JSON output", "https://docs.suricata.io/en/latest/output/eve/eve-json-format.html", "vendor"], ["RFC 5424: the Syslog protocol", "https://www.rfc-editor.org/rfc/rfc5424", "standard"]],
       targets: ["apnet:4.2", "netplus:1.1", "netplus:3.2", "ccna:4.5", "apcyb:3.5"],
       what: "Every event as it arrives, one line each. Every Vela event uses the same fields (based on the Elastic Common Schema) and carries its mode and source.",
       terms: [["Log", "A record of something that happened."], ["Field", "One named piece of an event, like source.ip."],
@@ -97,6 +108,7 @@
     },
 
     "attack-techniques": {
+      docs: [["MITRE ATT&CK: Enterprise techniques", "https://attack.mitre.org/techniques/enterprise/", "standard"]],
       targets: ["apcyb:3.1.A", "apcyb:4.1", "apcyb:skill-3.D", "netplus:4.2", "ccna:5.1"],
       what: "Alerts grouped by MITRE ATT&CK technique: what the attacker was trying to do, not just what traffic was seen.",
       terms: [["Tactic", "The attacker's goal at a step (for example, Discovery)."], ["Technique", "How they reach that goal (for example, Network Service Discovery)."],
@@ -108,6 +120,7 @@
     },
 
     "scenario-steps": {
+      docs: [["NIST SP 800-61 Rev. 3: incident response", "https://csrc.nist.gov/pubs/sp/800/61/r3/final", "standard"], ["MITRE ATT&CK: Enterprise techniques", "https://attack.mitre.org/techniques/enterprise/", "standard"]],
       targets: ["apcyb:3.5", "apcyb:skill-3.D", "netplus:3.1", "netplus:5.1", "ccna:5.2"],
       what: "The steps of the current practice scenario. In TEST mode Vela replays a scripted attack so every station sees the same thing.",
       terms: [["Scenario", "A scripted exercise with a story, steps and objectives."], ["TEST mode", "Sandbox traffic only. Nothing reaches a real network."],
@@ -119,6 +132,7 @@
     },
 
     "station-health": {
+      docs: [["Vela runbook: Phase 1 bring-up", "https://github.com/parallax-labs-hq/vela/blob/main/docs/runbooks/phase-1-bring-up.md", "vela"], ["Raspberry Pi documentation", "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html", "vendor"]],
       targets: ["apnet:1.1.B", "apnet:4.5", "netplus:3.2", "netplus:5.4", "ccna:4.4"],
       what: "Whether each sensor is up, and how hard it is working. A sensor that is down cannot raise alerts, so silence is not the same as safety.",
       terms: [["Uptime", "How long the device has run without a restart."], ["CPU load", "How busy the processor is."],
@@ -129,6 +143,7 @@
     },
 
     "toolkit-panel": {
+      docs: [["Vela tools inventory", "https://github.com/parallax-labs-hq/vela/blob/main/docs/tools-inventory.md", "vela"], ["Nmap reference guide", "https://nmap.org/book/man.html", "vendor"], ["Wireshark user guide", "https://www.wireshark.org/docs/wsug_html_chunked/", "vendor"], ["Vela classroom use and acceptable use", "https://github.com/parallax-labs-hq/vela/blob/main/docs/classroom-use.md", "vela"]],
       targets: ["apnet:4.3", "apcyb:3.1.C", "netplus:5.5", "netplus:4.3"],
       what: "The Instruo toolkit: tools the class can switch on, each with its purpose and the network it is allowed to touch.",
       terms: [["Scanner", "A tool that checks devices for open ports or known weaknesses."], ["Packet capture", "Saving traffic to study it later."],
