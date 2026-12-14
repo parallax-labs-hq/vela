@@ -66,8 +66,10 @@ QUESTIONS = [
         "id": "services",
         "sql": {
             "windows": "SELECT name, display_name, path, start_type, user_account FROM services",
-            "linux": "SELECT id AS name, description AS display_name, fragment_path AS path, "
-                     "active_state AS start_type FROM systemd_units WHERE id LIKE '%.service'",
+            # Unit files, not loaded units: loaded units come and go with every sign-in
+            # (user@1000.service) and timer run, which would be noise.
+            "linux": "SELECT filename AS name, path FROM file "
+                     "WHERE path LIKE '/etc/systemd/system/%.service' OR path LIKE '/usr/lib/systemd/system/%.service'",
             "darwin": "SELECT label AS name, program AS path, run_at_load AS start_type FROM launchd",
         },
         "key": ("name", "path"),
