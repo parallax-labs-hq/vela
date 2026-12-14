@@ -257,20 +257,24 @@ Full guide: [docs/brand.md](docs/brand.md).
 
 ## 9. Roadmap
 
-| Phase | Focus |
-|---|---|
-| 0A | Repo foundations and startup files *(this phase)* |
-| **0B** | **Hardware and topology decision → ADR 0001** |
-| 1 | Foundation: one Pi in LIVE mode, Suricata alerts → pipeline → simple dashboard |
-| 2 | BLUE core: alert queue, triage, cases, ATT&CK mapping, plain-language explanations |
-| 3 | TEST sandbox: isolated network, pcap replay, first scenario files |
-| 4 | RED team: attacker containers, objectives |
-| 5 | PURPLE: joint exercises, detection-gap reports, rule tuning |
-| 6 | Classroom: multiple stations, teacher console, assignments, grading |
-| After 1 | Animus, the personal machine mode (section 3): host sensor, "this machine" view, host actions |
-| Later (proposed) | Lab 0 install series (0A Minerva build on a Pi, 0B reference station, 0C Animus, planned) then Labs 1 to 8, a numbered progression of reference deployments ([docs/lab-kits.md](docs/lab-kits.md)); Labs 0A to 3 set by parallax 2026-12-12 |
-| Later (proposed) | External networks: discover, map and monitor a network Vela did not build, with the owner's written permission ([docs/external-networks.md](docs/external-networks.md)). Allowed by hard rule 1 as amended 2026-12-12 |
-| Later | Automated response, threat intel, Proto integration |
+Status, next steps and estimated dates are kept in one place:
+**[docs/roadmap.md](docs/roadmap.md)**. This table is the phase outline.
+
+| Phase | Focus | Status (2026-12-14) |
+|---|---|---|
+| 0A | Repo foundations and startup files | Done 2026-12-10 |
+| 0B | Hardware and topology decision → ADR 0001 | Done 2026-12-11 (benchmarks still to run) |
+| 1 | Foundation: one Pi in LIVE mode, Suricata alerts → pipeline → simple dashboard | Built; Lab 0A run on a mini PC; Pi and LIVE runs pending |
+| 2 | BLUE core: alert queue, triage, cases, ATT&CK mapping, plain-language explanations | Built and merged; acceptance on real gear pending |
+| 3 | TEST sandbox: isolated network, pcap replay, first scenario files | Scenario 001 as a file; format (Q9) open |
+| 4 | RED team: attacker containers, objectives | Prototype merged (off by default); ADR for the real sandbox open |
+| 5 | PURPLE: joint exercises, detection-gap reports, rule tuning | Coverage report built; tuning workflow not started |
+| 6 | Classroom: multiple stations, teacher console, assignments, grading | Class coverage started; learning layer (ADR 0003) merged |
+| After 1 | Animus, the personal machine mode (section 3): host sensor, "this machine" view, host actions | Not started (Q16) |
+| Labs | Lab 0 install series (0A Minerva build, 0B reference station, 0C Animus) then Labs 1 to 8 ([docs/lab-kits.md](docs/lab-kits.md)); Labs 0A to 3 set by parallax 2026-12-12 | 0A done; 0B next on real gear |
+| Classroom Wi-Fi lab | Student workstations reach Vela over a lab-only Wi-Fi network while their wired link stays on the school network (ADR 0004, proposed) | Draft design and guide |
+| Later (proposed) | External networks: discover, map and monitor a network Vela did not build, with the owner's written permission ([docs/external-networks.md](docs/external-networks.md)) | Proposed |
+| Later | Automated response, threat intel, Proto integration | Not started |
 
 ### Phase 0B in detail: hardware and topology
 
@@ -315,7 +319,8 @@ Full guide: [docs/brand.md](docs/brand.md).
   on a real Pi, benchmarks, then LIVE on the lab network. Zeek moves to
   Phase 2 (proposed).
 - **Phase 2:** alert queue, triage states, cases, ATT&CK mapping,
-  plain-language explanations.
+  plain-language explanations. *Status 2026-12-14:* built on the `phase-2`
+  branch and merged to `main` (see [handoffs/phase-2.md](handoffs/phase-2.md)).
 - **Phase 3:** isolated sandbox network, pcap replay, scenario file format,
   first Snapgram/WorstBuy scenarios.
 - **Phase 4:** attacker/victim containers, RED objectives, isolation tests.
@@ -372,5 +377,6 @@ Two later directions, both proposals:
 | 22 | ~~Latin name for the pen-test mark~~ **Answered 2026-12-12:** **Volenti** (Latin "of the willing", from *volenti non fit iniuria*, "no injury is done to one who consents"; said voh-LEN-tee) | Later |
 | 23 | Volenti details: who may run RED on a marked network (teacher only, or students under supervision), the authorization template, and how the per-target allowlist is loaded | Later |
 | 24 | "Station" now means the whole site setup, so the code's per-device uses (installer `--role station`, `VELA_STATION`, `vela.station`, `deploy/station/`) need new names, e.g. `sensor`. **parallax decides** names | 1 |
-| 25 | Lab 1 (between endpoints): rsw-01 is an RB5009 (hardware port mirroring, Marvell 88E6393X). Open: does sen-N1 take the mirror on a second port (USB Ethernet) so its main port keeps sending to arx? ([lab-kits.md](docs/lab-kits.md)) | Later |
+| 25 | Lab 1 (between endpoints): rsw-01 is an RB5009 (hardware port mirroring, Marvell 88E6393X). Open: does sen-N1 take the mirror on a second port (USB Ethernet) so its main port keeps sending to arx? ([lab-kits.md](docs/lab-kits.md)). **Proposed 2026-12-14:** yes, a second port with no address (ADR 0004, classroom Wi-Fi lab) | Later |
 | 26 | Sensor-only build: a sensor that forwards to arx without its own local dashboard (one job per box) | 2 |
+| 27 | Classroom Wi-Fi lab (ADR 0004): accept the dual-homed design; school IT's written approval for the lab access point and for workstations joining the lab SSID | Before classroom LIVE use |

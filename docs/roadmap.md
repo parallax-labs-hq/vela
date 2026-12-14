@@ -1,15 +1,76 @@
-# Vela roadmap: status and estimated completion windows
+# Vela roadmap and status
 
-*As of Sunday 2026-12-13. Dates are Pacific time. Estimates, not promises:
-they are re-forecast at the end of every phase.* Drafted by Claude
-(Anthropic) for parallax; parallax decides scope and dates.
+*As of Sunday 2026-12-13, evening (Pacific time). Dates are estimates, not
+promises: they are re-forecast at the end of every phase.* Drafted by
+Claude (Anthropic) for parallax; parallax decides scope and dates.
+
+**This is the one place for status.** SPEC.md section 9 keeps the phase
+outline; handoffs keep the detail of each build. Update this file whenever
+a phase, lab or decision changes state.
 
 > **Status of this file.** parallax approved publishing these dates on
 > parallax-labs.org (2026-12-13): they appear on the home page roadmap and
 > in the guides. The file name `docs/roadmap.md` is on
 > [names-to-confirm.md](names-to-confirm.md).
 
-## 1. How the estimates were made
+## Status now
+
+| Area | State | Where |
+|---|---|---|
+| Phase 0A, 0B (foundations, hardware, ADR 0001) | Done | [SPEC](../SPEC.md), [ADR 0001](decisions/0001-hardware-topology.md) |
+| Phase 1 station stack (ADR 0002, proposed) | Built; runs on a mini PC (Lab 0A); real Pi run pending | [phase-1 handoff](../handoffs/phase-1.md) |
+| Phases 2 to 6 prototypes | **Merged to `main` 2026-12-14** (off by default or additive) | [phase-2 handoff](../handoffs/phase-2.md) |
+| Learning layer (ADR 0003) | **Accepted and merged 2026-12-14**; all 15 panels have learning content | [ADR 0003](decisions/0003-teaching-panel.md) |
+| Lab 0A Minerva build | **Done** on a mini PC (2026-12-13); Pi run pending | [lab-0a.md](lab-kits/lab-0a.md) |
+| Lab 0B reference station | Guide published; real-gear run next | [lab-0b.md](lab-kits/lab-0b.md) |
+| Lab addressing plan | **Live in every guide** (2026-12-14) | [lab-kits.md section 2](lab-kits.md#2-lab-addresses) |
+| Classroom Wi-Fi lab (ADR 0004) | **Draft** design and guide (2026-12-14) | [classroom-wifi-lab.md](classroom-wifi-lab.md) |
+| ADR 0001 Pi benchmarks (tests 1, 2, 6) | **On hold** until the classroom Wi-Fi lab exists (parallax, 2026-12-13) | `scripts/bench/vela-bench-run.sh` |
+| Website parallax-labs.org | Live, public, HTTPS; search indexing off on purpose | parallax-labs.org repo |
+| Naming | Claude picks, parallax can veto (2026-12-13) | [names-to-confirm.md](names-to-confirm.md) |
+
+## Next up (in order)
+
+1. **Lab 0B on real gear:** ep-01, rsw-01, sen-N1, arx, adm-01; first LIVE
+   on the closed lab network.
+2. **Classroom Wi-Fi lab:** parallax reviews ADR 0004, then asks school IT
+   for the written approvals listed in the guide (SPEC Q27). First bench
+   run with one test laptop, then a class.
+3. **ADR 0001 benchmarks** on a Pi 5 under real classroom Wi-Fi traffic;
+   answers Q21 (can a 4 GB Pi be a sensor?).
+4. **Phase 2 acceptance:** triage, cases and reports used on Lab 0B data.
+5. **ADR for the real RED sandbox** (prototype vs. network namespace plus
+   nftables; which real tools).
+6. **Code renames waiting on the station wording (Q24):** the installer's
+   `--role station`, `VELA_STATION`, `vela.station`, `deploy/station/`.
+   Claude's pick is `sensor` for all four; applied only after a Pi test,
+   because Lab 0A and 0B's install commands use the current names.
+7. **"module" → "panel"** in the remaining code and docs (approved
+   2026-12-13; the learning layer already says panel).
+
+## Waiting on parallax
+
+| Item | Needed for |
+|---|---|
+| Accept or change ADR 0004 (classroom Wi-Fi lab) | Asking school IT |
+| School IT's written approvals (Q27) | Any student use of the lab Wi-Fi |
+| Accept ADR 0002 (Detego pipeline) | Closing Phase 1 |
+| One veto pass over [names-to-confirm.md](names-to-confirm.md) | Optional; names stay in use until vetoed |
+| Student acceptable-use agreement final text (Q10) | Any LIVE classroom use |
+
+## Gear status
+
+| Gear | Status | First needed |
+|---|---|---|
+| arx (mini PC server), adm-01, Pi 5 kits, MikroTik RB5009 (rsw-01) | Owned | Lab 0B |
+| MikroTik cAP ax (ap-01) | Owned (bought 2026-12-13) | Classroom Wi-Fi lab |
+| USB 3 gigabit Ethernet adapter for sen-N1 | **To buy** (about $15 to $25) | Classroom Wi-Fi lab |
+| MikroTik hEX S, two | Owned (second bought 2026-12-13) | rtr-01 in the decoupled lab; the second for a branch site |
+| MikroTik CRS326-24G-2S+RM switch (sw-01) | **School to buy** | Decoupled lab, classroom scale |
+| Firewall appliance (OPNsense on a Protectli Vault, or Netgate/pfSense) | **School to buy** | Segmented and multi-site labs |
+| USB to RJ45 console cable | Suggested | Recovering a locked-out MikroTik |
+
+## 1. How the estimates were made (from 2026-12-13)
 
 **Pace so far.** The project started the evening of 2026-12-10. In about
 two and a half days:
@@ -46,7 +107,11 @@ bench time then. If either assumption is wrong, slide the windows to match.
 or two decisions and a hardware run. Low: needs design decisions or gear
 not yet bought.
 
-## 2. Windows
+## 2. Windows (2026-12-13 forecast)
+
+> Updated 2026-12-14: `phase-2` is merged, the benchmarks wait for the
+> classroom Wi-Fi lab, and Lab 3's routers (hEX S) are already owned. The
+> windows below are otherwise unchanged until the next re-forecast.
 
 ### Now to 2026-12-20 (this week)
 
