@@ -674,3 +674,4 @@ body.learn-hidden .panel.learn-split { display: flex; }
 .mc-changes li.removed .mc-act { color: var(--ink-dim); }
 .mc-what { overflow-wrap: anywhere; }
 .mc-changes .when { font-family: var(--font-mono); font-size: 12px; color: var(--ink-dim); }
+.machine .cov-dl { display: inline-block; margin-top: 6px; color: var(--vela-cyan); font-size: 12px; font-family: var(--font-mono); }

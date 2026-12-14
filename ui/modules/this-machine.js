@@ -24,10 +24,12 @@
       body.innerHTML = '<div class="mc-facts"><p class="dim">Waiting for the host sensor (vela-host)…</p></div>' +
         '<h4 class="mc-h">What changed</h4><ul class="mc-changes"><li class="dim">No changes since the baseline yet.</li></ul>';
       var factsEl = body.querySelector(".mc-facts"), list = body.querySelector(".mc-changes");
-      var changes = [], seen = {};
+      var changes = [], seen = {}, facts = null, health = null;
 
       function drawFacts(f) {
+        if (f) facts = f; f = facts;
         if (!f) return;
+        var h = health || {};
         var os = f.os || {}, sys = f.system || {}, disk = f.disk || {};
         var free = disk.total_gb ? Math.round(100 * disk.free_gb / disk.total_gb) : null;
         factsEl.innerHTML = '<dl class="mc-grid">' +
@@ -36,9 +38,12 @@
           "<dt>MEMORY</dt><dd>" + gb(+sys.physical_memory) + "</dd>" +
           "<dt>UP FOR</dt><dd>" + uptime((f.uptime || {}).total_seconds) + "</dd>" +
           "<dt>PROCESSES</dt><dd>" + esc((f.processes || {}).count || "n/a") + "</dd>" +
+          (h.cpu != null ? "<dt>CPU</dt><dd>" + '<span class="meter' + (h.cpu >= 85 ? " warn" : "") + '"><span style="width:' + h.cpu + '%"></span></span>' + h.cpu + "%</dd>" +
+            "<dt>MEMORY USED</dt><dd>" + esc(h.ram_gb) + " of " + esc(h.ram_total_gb) + " GB</dd>" +
+            (h.temp_c != null ? "<dt>TEMPERATURE</dt><dd>" + h.temp_c + " °C" + (h.temp_c >= 70 ? " · WARM" : "") + "</dd>" : "") : "") +
           "<dt>DISK FREE</dt><dd>" + (free == null ? "n/a" : '<span class="meter' + (free < 10 ? " warn" : "") + '"><span style="width:' + (100 - free) + '%"></span></span>' +
             esc(disk.free_gb) + " of " + esc(disk.total_gb) + " GB") + "</dd>" +
-          "</dl>";
+          "</dl>" + (feed.name === "live" ? '<a class="cov-dl" href="api/host/report" target="_blank" rel="noopener">Host report</a>' : "");
       }
       function drawChanges() {
         if (!changes.length) return;
@@ -60,6 +65,10 @@
       }
 
       feed.on("host", function (m) { if (m && m.host) drawFacts(m.host); });
+      feed.on("health", function (list) {   // vela-store's own CPU, memory and temperature (Linux; not on Windows)
+        var mine = (list || []).filter(function (x) { return x.station === feed.station; })[0];
+        if (mine) { health = mine; drawFacts(null); }
+      });
       feed.on("alert", addChange);
       if (feed.name === "live") {
         fetch("api/host").then(function (r) { return r.json(); }).then(function (d) {
