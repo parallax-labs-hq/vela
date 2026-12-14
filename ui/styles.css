@@ -398,27 +398,29 @@ body.disconnected .mode-banner::after { content: " · OFFLINE"; }
 .tm-note { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 360px; text-align: center; font-size: 13px; color: var(--ink-dim); background: rgba(15,16,32,0.85); border: 1px solid var(--panel-edge); border-radius: 6px; padding: 10px 14px; }
 
 /* ---------- Learning layer (design draft) ---------- */
-/* Off by default: Vela looks like an industry SOC. The Proto switch turns the layer on. */
+/* Off by default: Vela looks like an industry SOC. The Parallax mark switches it on. */
 .brand { align-items: center; }
-.learn-btn { display: inline-flex; align-items: center; gap: 6px; align-self: center; padding: 2px 10px 2px 4px; cursor: pointer;
+.learn-btn { display: inline-flex; align-items: center; gap: 8px; align-self: center; padding: 4px 12px 4px 8px; cursor: pointer;
   background: transparent; border: 1px solid var(--panel-edge); border-radius: 22px; color: var(--ink-dim); }
-.learn-btn img { display: block; width: 34px; height: 34px; filter: grayscale(0.7) brightness(0.8); }
+.learn-btn img { display: block; width: 26px; height: 26px; }
 .learn-btn-label, .learn-btn-state { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; }
 .learn-btn-state { color: var(--ink-faint); }
 .learn-btn:hover { color: var(--ink); border-color: var(--vela-purple); }
-.learn-btn[aria-pressed="true"] { color: var(--ink); border-color: var(--vela-cyan); background: #15223a; }
-.learn-btn[aria-pressed="true"] img { filter: none; }
+.learn-btn[aria-pressed="true"] { color: var(--ink); border-color: transparent;
+  background: linear-gradient(#15172b, #15172b) padding-box, var(--vela-gradient) border-box; }
 .learn-btn[aria-pressed="true"] .learn-btn-state { color: var(--vela-cyan); }
 
 /* Pieces that only exist while the layer is on */
 .learn-map-btn { display: none !important; }
-/* The panel's Proto button sits with ⤢ and ✕, always there, quiet until hovered. */
+/* The panel's icon sits with ⤢ and ✕, always there, in full brand color. */
 .panel-head > .learn-pbtn { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0;
   border: 1px solid transparent; border-radius: 12px; background: transparent; cursor: pointer; }
-.learn-pbtn img { width: 18px; height: 18px; filter: grayscale(0.8) brightness(0.75); }
-.panel-head > .learn-pbtn:hover { border-color: var(--vela-cyan); }
-.learn-pbtn:hover img, .learn-pbtn[aria-pressed="true"] img { filter: none; }
-.panel-head > .learn-pbtn[aria-pressed="true"] { border-color: var(--vela-cyan); background: #15223a; }
+.learn-pbtn img { width: 18px; height: 18px; }
+.panel-head > .learn-pbtn:hover { border-color: var(--vela-purple); background: #1d2040; }
+.panel-head > .learn-pbtn[aria-pressed="true"] { border-color: transparent;
+  background: linear-gradient(#15172b, #15172b) padding-box, var(--vela-gradient) border-box; }
+.panel.learn-split { border-color: var(--vela-purple); }
+.learn-pane { border-top: 2px solid transparent; border-image: var(--vela-gradient) 1; border-image-slice: 1; }
 body.learn-on .learn-map-btn { display: flex !important; color: var(--vela-cyan); border: 1px solid #1f3a55; }
 body.learn-on .panel-head .title, body.learn-on .sev, body.learn-on .ip, body.learn-on .mode-banner, body.learn-on .views a { cursor: help; }
 body.learn-on .panel-head .title, body.learn-on .ip { text-decoration: underline dotted var(--vela-cyan); text-underline-offset: 3px; }

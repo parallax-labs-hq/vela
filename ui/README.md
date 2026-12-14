@@ -31,7 +31,7 @@ Connected mode: see [docs/runbooks/phase-1-bring-up.md](../docs/runbooks/phase-1
   ⤢ to expand, ✕ to remove, "+ Add panel" to add, "+ New view" for your own.
 - The page never scrolls; panels scroll inside.
 - Learning layer (design draft): Vela looks like an industry SOC until you
-  click the Proto icon. On a panel's title bar it opens a learning popup
+  click the Parallax mark. On a panel's title bar it opens a learning popup
   (alert triage walkthrough or practice questions); on a full-screen panel it
   opens a learning pane on the left. In the top bar it turns on tooltips tied
   to AP, Network+ and CCNA standards. See docs/decisions/0003-teaching-panel.md.
@@ -53,10 +53,10 @@ Connected mode: see [docs/runbooks/phase-1-bring-up.md](../docs/runbooks/phase-1
 | `modules/*.js` | One file per panel (the folder name stays for now) |
 | `modules/world-dots.js` | World land dot grid from Natural Earth (public domain) |
 
-| `learn.js` | Learning layer (design draft): the Proto icon on each panel and in the top bar |
+| `learn.js` | Learning layer (design draft): the Parallax mark on each panel and in the top bar |
 | `learn/standards.js` | Standards catalog: AP Networking, AP Cybersecurity, Network+ N10-009, CCNA 200-301 v1.1 |
 | `learn/content.js` | Teaching content per panel (every-panel fields + one section of its own) |
-| `assets/proto-icon.png` | Proto, the grades 9–12 robot from AI Education (MIT, same owner), cut out at 128 px |
+| `assets/parallax-mark.svg` | The Parallax Labs mark (three nodes, two segments), same as the parallax-labs.org banner |
 | `feeds/live-feed.js` | Real events from vela-store, same shapes, so panels don't change |
 
 **Pi cost:** a few MB of static files served by vela-store; the work happens

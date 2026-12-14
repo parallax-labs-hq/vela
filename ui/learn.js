@@ -1,6 +1,6 @@
 /*
  * Learning layer (design draft). Vela looks and works like an industry SOC.
- * The Proto icon is the "cheat button": it sits on things the way a minimize
+ * The Parallax mark (the icon) is the "cheat button": it sits on things the way a minimize
  * button does, and nothing teaching-related appears until it is clicked.
  *
  *   On a panel's title bar (beside ⤢ and ✕):
@@ -29,7 +29,7 @@
   function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function $(sel, root) { return (root || document).querySelector(sel); }
 
-  var ICON = "assets/proto-icon.png";
+  var ICON = "assets/parallax-mark.svg";
   var paneOpen = {};
   var fwOn = get(KEY_FW, S.frameworks.map(function (f) { return f.id; }));
   var teacher = get(KEY_T, false), on = false;
@@ -61,7 +61,7 @@
   var btn = document.createElement("button");
   btn.type = "button"; btn.className = "learn-btn"; btn.setAttribute("aria-pressed", "false");
   btn.title = "Learning tooltips for this screen, tied to standards";
-  btn.innerHTML = '<img src="' + ICON + '" alt="" width="34" height="34"><span class="learn-btn-label">LEARN</span><span class="learn-btn-state">OFF</span>';
+  btn.innerHTML = '<img src="' + ICON + '" alt="" width="26" height="26"><span class="learn-btn-label">LEARN</span><span class="learn-btn-state">OFF</span>';
   $(".topbar .brand").appendChild(btn);
   btn.addEventListener("click", function () { setOn(!on); });
 
@@ -173,7 +173,7 @@
     try { navigator.clipboard.writeText(lines.join("\n")).then(function () { $(".learn-copied", dlg).hidden = false; }); } catch (err) {}
   });
 
-  // Proto button on every panel title bar
+  // Parallax mark button on every panel title bar
   document.querySelectorAll("#workspace .panel, .panel").forEach(addPanelBtn);
   function addPanelBtn(p) {
     var id = p.dataset.mod, head = $(".panel-head", p);

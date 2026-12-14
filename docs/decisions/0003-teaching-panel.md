@@ -1,4 +1,4 @@
-# 0003. Learning layer: Proto icon, standards on every panel
+# 0003. Learning layer: Parallax mark icon, standards on every panel
 
 - **Status:** Proposed
 - **Date:** 2026-12-13
@@ -12,8 +12,9 @@ parallax asked for an extra icon at the top of the Vela screens that opens a
 wider left panel for teaching, and for every panel to show the learning
 standards it supports (AP Essential Knowledge, CompTIA Network+ objectives,
 Cisco CCNA objectives), so any panel can be tied to a standard in a lesson
-plan or syllabus. The icon is the Proto cutout from AI Education (the grades
-9–12 robot), which links the two Parallax Labs projects.
+plan or syllabus. The icon is the Parallax Labs mark (three nodes joined by two segments, as
+in the parallax-labs.org banner), chosen by parallax 2026-12-13 after the
+first draft's Proto robot proved hard to see at button size.
 
 Constraints:
 - Desktop first and ultrawide friendly: the pane must use extra width, not
@@ -27,8 +28,10 @@ Constraints:
 
 ## Design (revised 2026-12-13 after parallax's review)
 
-Vela looks and works like an industry SOC, with the Parallax color face-lift.
-Nothing teaching-related shows until someone clicks the **Proto icon**, which
+Vela looks and works like an industry SOC, in full Parallax color (parallax,
+2026-12-14: "a SOC should be allowed to have color"). The icon is always in
+brand color, never grayed out.
+Nothing teaching-related shows until someone clicks the **Parallax mark** (the icon), which
 acts like a "cheat button": it sits on things the way a minimize button does.
 
 ### Words (consistency, no Latin)
@@ -37,11 +40,11 @@ acts like a "cheat button": it sits on things the way a minimize button does.
 | View | The whole screen: a layout of panels (Wall, Network, Analyst, Admin) | in use |
 | Panel | One dashboard box showing one tool's visual (alert queue, threat map...). Replaces "module" on screen | approved by parallax 2026-12-13 |
 | Pane | The learning content inside a full-screen panel | proposed |
-| Learning popup | The analysis or practice window a Proto icon opens | proposed |
+| Learning popup | The analysis or practice window the icon opens | proposed |
 
 The code folder ui/modules/ keeps its name for now; only on-screen words changed.
 
-### Where the Proto icon appears and what it does
+### Where the icon appears and what it does
 | Where | Click it | Result |
 |---|---|---|
 | Every panel's title bar, beside the ⤢ and ✕ buttons | Panel at normal size | **Learning popup.** Alert queue: the selected alert walked through six triage steps with its own data (rule, addresses, port and service, ATT&CK link, context, your call + case note, Copy my notes). Other panels: a practice sheet of that panel's questions with answer boxes and Copy my answers. Both end with the standards practiced. |
@@ -93,7 +96,7 @@ The code folder ui/modules/ keeps its name for now; only on-screen words changed
 ### Option A: always-open teaching panel at the left of the screen (first draft)
 - Replaced by parallax's direction: Vela must look like a real SOC first.
 
-### Option B: opt-in layer behind a Proto "cheat button" (revised draft)
+### Option B: opt-in layer behind the Parallax mark as a "cheat button" (revised draft)
 - SOC look by default; teaching appears only where the icon is clicked.
 - Works at any panel size; full screen gets the richest view.
 
@@ -111,14 +114,18 @@ Pending parallax: Option B, and the names below.
 | Section names: What this tool is, Learning targets, Key terms, Questions to ask, Instructor notes | Pane | |
 | Popup headings: "Alert analysis", "<panel>: practice", buttons "Copy my notes" / "Copy my answers" | Popup | |
 | "Standards map" | Rail button | "Coverage map" |
-| `ui/learn.js`, `ui/learn/standards.js`, `ui/learn/content.js`, `ui/assets/proto-icon.png` | Files | |
+| `ui/learn.js`, `ui/learn/standards.js`, `ui/learn/content.js`, `ui/assets/parallax-mark.svg` | Files | |
 | Framework short labels: AP NET, AP CYBER, NET+, CCNA | Chips | |
 | Branch `drafts/teaching-panel` | Git | |
 
 ## Consequences
 
+- Later phase (parallax, 2026-12-14): GUI themes, so other teachers and
+  schools can brand their own Vela. Not built now; colors already come
+  from CSS variables in ui/styles.css, which a theme would override.
+
 - Every new panel must ship its teaching entry (targets, what, terms,
-  questions, own section, notes), or its Proto icon is not shown.
+  questions, own section, notes), or its icon is not shown.
 - Phase 6 turns the instructor switch into the Teacher role and can add a
   lesson strip (current assignment) to the pane.
 - The teaching content needs a review by parallax before classroom use.
