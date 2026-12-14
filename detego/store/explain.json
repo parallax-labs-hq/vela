@@ -40,6 +40,31 @@
       "what": "The scenario's attacker reached its objective: data left the target.",
       "why": "This is the outcome defenders try to prevent. Every earlier alert in the story was a chance to stop it.",
       "next": ["Which earlier alerts came from the same source?", "Where in the chain could the attack have been stopped?", "Open a case and write the timeline."]
+    },
+    "1200001": {
+      "what": "A program was added to the list of things this computer starts automatically at boot or logon.",
+      "why": "Autostart is the most common way malware survives a restart (persistence). Installers add startup items too, so check what it is before you worry.",
+      "next": ["Which program does the startup item run, and from which folder?", "Did you, or software you just installed, add it?", "Is the program signed by a publisher you recognize?"]
+    },
+    "1200002": {
+      "what": "A new service appeared on this computer. Services run in the background, often with high privileges, and usually start at boot.",
+      "why": "Attackers install services to keep access and to run as SYSTEM or root. Legitimate software updates add services as well.",
+      "next": ["Which program does the service run, and under which account?", "Did an update or install happen at the same time?", "Is the service set to start automatically?"]
+    },
+    "1200003": {
+      "what": "A new scheduled task appeared. It runs a command on a timer or when something happens, such as a logon.",
+      "why": "Scheduled tasks are a favorite persistence and execution trick because they run without anyone clicking anything.",
+      "next": ["What command does the task run, and how often?", "Which account created it?", "Does the command point to a temporary or user-writable folder?"]
+    },
+    "1200004": {
+      "what": "A new local user account appeared on this computer.",
+      "why": "A hidden extra account lets an intruder log back in even after passwords are changed. It deserves a look every time.",
+      "next": ["Who created the account, and when?", "Is the account in the Administrators group?", "Was it expected (a new user, or software that adds a service account)?"]
+    },
+    "1200005": {
+      "what": "A program started listening for network connections on a new port on this computer.",
+      "why": "A new listening port can be normal (a game, a sync tool) or a backdoor waiting for a connection. Animus sees the port on the machine itself; it never captures network traffic.",
+      "next": ["Which program opened the port?", "Does it listen on all addresses (0.0.0.0) or only on this computer (127.0.0.1)?", "Does the firewall allow connections to it?"]
     }
   },
   "techniques": {

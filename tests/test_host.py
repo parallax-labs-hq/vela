@@ -1,0 +1,147 @@
+"""ANIMUS host sensor tests (detego/host/vela_host.py) and the store's ANIMUS rules.
+osquery is never called: a fake answers each question with made-up rows
+(role-code names and example paths only, never data from a real machine)."""
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "detego", "host"))
+sys.path.insert(0, os.path.join(ROOT, "detego", "store"))
+os.environ.setdefault("VELA_DATA_DIR", tempfile.mkdtemp(prefix="vela-host-store-"))
+os.environ.setdefault("VELA_MODE", "TEST")
+import vela_host as vh  # noqa: E402
+import vela_store as vs  # noqa: E402
+
+STARTUP = [{"name": "ExampleSync", "path": r"C:\Program Files\Example\sync.exe", "source": "HKLM Run", "type": "Startup Item"}]
+USERS = [{"username": "analyst", "uid": "1001", "description": "", "directory": r"C:\Users\analyst"}]
+
+
+class FakeOsquery:
+    def __init__(self):
+        self.answers = {"startup_items": list(STARTUP), "users": list(USERS)}
+        self.fail = set()
+
+    def __call__(self, sql):
+        for q in vh.QUESTIONS:
+            if sql == vh.sql_for(q, "windows"):
+                if q["id"] in self.fail:
+                    raise RuntimeError("table not available")
+                return list(self.answers.get(q["id"], []))
+        return [{"name": "Example OS", "version": "1.0", "platform": "windows"}]
+
+
+class Settings(unittest.TestCase):
+    def test_needs_animus_mode(self):
+        for mode in ("", "TEST", "LIVE"):
+            with self.assertRaises(vh.Refuse):
+                vh.check_settings({"VELA_MODE": mode, "VELA_ANIMUS_ACK": vh.ACK})
+
+    def test_needs_consent_ack(self):
+        with self.assertRaises(vh.Refuse) as c:
+            vh.check_settings({"VELA_MODE": "ANIMUS"})
+        self.assertIn("consent", str(c.exception))
+        vh.check_settings({"VELA_MODE": "animus", "VELA_ANIMUS_ACK": vh.ACK})
+
+    def test_main_refuses_before_running_anything(self):
+        old = dict(os.environ)
+        try:
+            os.environ["VELA_MODE"] = "LIVE"
+            self.assertEqual(vh.main(["--once"]), 2)
+        finally:
+            os.environ.clear(); os.environ.update(old)
+
+    def test_every_platform_has_questions(self):
+        for plat in ("windows", "linux", "darwin"):
+            self.assertEqual(len([q for q in vh.QUESTIONS if vh.sql_for(q, plat)]), 5, plat)
+
+    def test_every_rule_has_an_explanation(self):
+        for q in vh.QUESTIONS:
+            self.assertIn(q["rule"][0], vs.EXPLAIN["rules"], q["id"])
+
+
+class Changes(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix="vela-host-")
+        self.osq = FakeOsquery()
+        self.col = vh.Collector(self.dir, "ep-01", self.osq, plat="windows")
+
+    def tearDown(self):
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def test_first_round_is_baseline_only(self):
+        recs = self.col.round()
+        self.assertEqual({r["event"]["dataset"] for r in recs}, {"vela.host_baseline"})
+        self.assertEqual(len(recs), len(vh.QUESTIONS))
+        self.assertFalse(any(r["event"]["kind"] == "alert" for r in recs))
+
+    def test_new_startup_item_is_an_alert_with_technique(self):
+        self.col.round()
+        self.osq.answers["startup_items"].append(
+            {"name": "vela-hello", "path": r"C:\Users\analyst\hello.cmd", "source": "HKCU Run", "type": "Startup Item"})
+        recs = self.col.round()
+        self.assertEqual(len(recs), 1)
+        a = recs[0]
+        self.assertEqual(a["event"]["kind"], "alert")
+        self.assertEqual(a["event"]["action"], "added")
+        self.assertEqual(a["rule"]["id"], "1200001")
+        self.assertEqual(a["threat"]["technique"]["id"], "T1547")
+        self.assertEqual(a["vela"]["mode"], "ANIMUS")
+        self.assertIn("vela-hello", a["message"])
+        self.assertEqual(vs.explain(a)["source"], "rule")
+
+    def test_removed_row_is_an_event_not_an_alert(self):
+        self.col.round()
+        self.osq.answers["users"] = []
+        recs = self.col.round()
+        self.assertEqual([(r["event"]["kind"], r["event"]["action"]) for r in recs], [("event", "removed")])
+
+    def test_changed_path_counts_as_new(self):
+        self.col.round()
+        self.osq.answers["startup_items"] = [dict(STARTUP[0], path=r"C:\Users\analyst\AppData\Local\Temp\sync.exe")]
+        actions = sorted(r["event"]["action"] for r in self.col.round())
+        self.assertEqual(actions, ["added", "removed"])
+
+    def test_baseline_survives_restart(self):
+        self.col.round()
+        again = vh.Collector(self.dir, "ep-01", self.osq, plat="windows")
+        self.assertEqual(again.round(), [])
+
+    def test_failed_question_does_not_stop_the_round(self):
+        self.osq.fail.add("services")
+        recs = self.col.round()
+        self.assertIn("vela.host_error", [r["event"]["dataset"] for r in recs])
+        self.assertEqual(sum(r["event"]["dataset"] == "vela.host_baseline" for r in recs), len(vh.QUESTIONS) - 1)
+
+    def test_facts(self):
+        f = self.col.facts()
+        self.assertEqual(f["event"]["dataset"], "vela.host_facts")
+        self.assertIn("disk", f["vela"]["host"])
+
+
+class StoreInAnimus(unittest.TestCase):
+    def setUp(self):
+        self.saved = dict(vs.CFG)
+        vs.CFG.update(mode="ANIMUS", role="station")
+
+    def tearDown(self):
+        vs.CFG.clear(); vs.CFG.update(self.saved)
+
+    def test_accepts_host_records(self):
+        rec = vh.change_record(vh.QUESTIONS[0], STARTUP[0], "added", "ep-01")
+        self.assertIsNotNone(vs.normalize(rec))
+
+    def test_rejects_network_records(self):
+        net = {"event": {"kind": "alert", "dataset": "suricata.alert"}, "vela": {"mode": "ANIMUS"}}
+        self.assertIsNone(vs.normalize(net))
+        self.assertIsNone(vs.normalize({"event": {"kind": "event", "dataset": "zeek.conn"}}))
+
+    def test_server_keeps_accepting_lab_records(self):
+        vs.CFG["role"] = "server"
+        self.assertIsNotNone(vs.normalize({"event": {"kind": "event", "dataset": "osquery.users"}, "vela": {"mode": "ANIMUS"}}))
+
+
+if __name__ == "__main__":
+    unittest.main()
