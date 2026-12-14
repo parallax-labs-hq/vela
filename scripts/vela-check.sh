@@ -206,7 +206,7 @@ case "$ROLE" in
       st=$(grep -E '^VELA_STATION=' /etc/vela/animus.env | cut -d= -f2-)
       [[ "$st" == "$NAME" ]] && pass "ANIMUS name: $NAME" || fail "ANIMUS name is '$st', expected $NAME. Run: sudo vela-setup"
       ack=$(grep -E '^VELA_ANIMUS_ACK=' /etc/vela/animus.env | cut -d= -f2-)
-      [[ -z "$ack" ]] && pass "ANIMUS not started (a lab starts it)" || pass "ANIMUS started by a lab ($(systemctl is-active vela-animus-host 2>/dev/null))"
+      [[ -z "$ack" ]] && pass "ANIMUS not started (the Animus endpoint guide starts it)" || pass "ANIMUS started ($(systemctl is-active vela-animus-host 2>/dev/null))"
     elif [[ "$ROOT" == yes ]]; then fail "No /etc/vela/animus.env. Run: sudo vela-setup"; fi
     systemctl is-active --quiet docker 2>/dev/null && warn "Docker is running; an endpoint does not need it (sudo systemctl disable --now docker)"
     ;;
