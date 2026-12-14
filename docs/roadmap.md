@@ -24,7 +24,7 @@ a phase, lab or decision changes state.
 | Lab 0A Minerva build | **Done** on a mini PC (2026-12-13); Pi run pending | [lab-0a.md](lab-kits/lab-0a.md) |
 | Lab 0B reference station | Guide published; real-gear run next | [lab-0b.md](lab-kits/lab-0b.md) |
 | Lab addressing plan | **Live in every guide** (2026-12-14) | [lab-kits.md section 2](lab-kits.md#2-lab-addresses) |
-| Animus (ADR 0005) | **First slice built** 2026-12-14: ANIMUS mode, osquery host sensor, change alerts; not yet run on a real machine | [ADR 0005](decisions/0005-animus-host-sensor.md) |
+| Animus (ADR 0005) | **Engine and This machine view built** 2026-12-14 (osquery only); Windows runner and Lab 0C guide next; not yet run on a real machine | [ADR 0005](decisions/0005-animus-host-sensor.md) |
 | Classroom Wi-Fi lab (ADR 0004) | **Draft** design and guide (2026-12-14) | [classroom-wifi-lab.md](classroom-wifi-lab.md) |
 | ADR 0001 Pi benchmarks (tests 1, 2, 6) | **On hold** until the classroom Wi-Fi lab exists (parallax, 2026-12-13) | `scripts/bench/vela-bench-run.sh` |
 | Website parallax-labs.org | Live, public, HTTPS; search indexing off on purpose | parallax-labs.org repo |
