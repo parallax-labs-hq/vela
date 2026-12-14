@@ -43,66 +43,90 @@ server keep the same addresses they had in Lab 0A. Fixed addresses stay
 below .100 and rsw-01's automatic addresses (DHCP) start at .200, so the
 two never clash.
 
-**Why rsw-01 doesn't keep its factory addresses.** A new MikroTik router
-comes set to 192.168.88.x, and many students and teachers have the same
-gear at home. Moving a new router off its factory range on day one is
-standard practice: the lab then never collides with a home network a
-laptop is also joined to, and any device still on a factory address stands
-out. Step 8 does it.
+<details>
+<summary><b>Why rsw-01 doesn't keep its factory addresses.</b> Moving off 192.168.88.x avoids home-network collisions; step 8 does it.</summary>
 
-> **What's real in this lab.** sen-N1 captures real packets on its lab
-> port and analyzes them with a real intrusion detection engine (Suricata,
-> with the ET Open rules and Vela's teaching rules). vela-store keeps the
-> events, streams them to the dashboard and, in Part B, forwards them to
-> arx. Every alert comes from traffic on this lab. Two dashboard modules
-> are demo content: the **world threat map** (always pretend, and labeled
-> so) and the **toolkit** switches (Instruo is not built yet; they only
-> change the page). The **network map** shows a default layout until it is
-> configured. This guide's first run on real hardware is in progress, so if
-> what you see differs from a "You should see" line, report it.
+A new MikroTik router comes set to 192.168.88.x, and many students and
+teachers have the same gear at home. Moving a new router off its factory
+range on day one is standard practice: the lab then never collides with a
+home network a laptop is also joined to, and any device still on a factory
+address stands out. Step 8 does it.
 
-> **Choosing the hardware.** The guide calls every device by its role
-> name. The table shows what we use in our lab; any device that meets the
-> same needs works:
->
-> - **rsw-01** (we use a MikroTik RB5009UPr+S+IN): a router with a
->   built-in switch; at least 5 wired ports (one internet port left empty,
->   four for the lab); a DHCP server you can set to hand out **no gateway**
->   and whose address range you can change;
->   **hardware port mirroring** (SPAN), so it can copy traffic to a sensor;
->   runs normally with its internet port unplugged. Steps 6 to 8 use
->   MikroTik's WinBox; on another brand, do the same in its admin page:
->   name it rsw-01, give it the address 10.44.0.1/24, stop its DHCP
->   handing out a gateway and set its DHCP range to 10.44.0.200 to
->   10.44.0.254.
-> - **sen-N1** (we use a Raspberry Pi 5, 4 GB): a 64-bit Linux machine with
->   at least 4 GB of memory, one wired port and a way to install software.
->   The flashing steps are Raspberry Pi specific; the Vela install line works
->   on any Debian-based system.
-> - **ep-01** (we use a spare Raspberry Pi 5, 2 GB): any machine with a
->   wired port that can run ssh and curl.
-> - **adm-01** (a Windows PC): any PC with a wired port and a web browser.
+</details>
 
-> **Choosing names.** This guide uses role names (arx, rsw-01, sen-N1,
-> ep-01, adm-01). If you keep demo or model devices on the same network as
-> student lab devices, add a short prefix to every name so the two sets
-> never collide. Parallax Labs uses px: px-arx, px-rsw-01, px-sen-N1,
-> px-ep-01 and px-adm-01. Use the prefixed name everywhere the guide shows
-> the plain one, including hostnames, the names in the install lines and
-> .local addresses. Prefixed devices also add 100 to their lab address
-> (px-arx is 10.44.0.110, px-sen-N1 is 10.44.0.121, and so on).
->
-> When the Debian installer on arx asks for a **domain name**, use a
-> subdomain of a domain your organization owns (we use
-> lab.parallax-labs.org). If you don't own one, use home.arpa, which is
-> reserved for home and lab networks (RFC 8375).
+<details>
+<summary><b>What's real in this lab.</b> Real packets, real detection on the closed lab; two panels are demo.</summary>
 
-> **Before you start: software.** The Pis need their software installed
-> once. Installing is not part of the lab: it uses a temporary update path
-> that is closed again before the lab runs (see
-> [Getting software into a closed lab](../closed-lab-updates.md)). Steps 1
-> to 9 install sen-N1 over a temporary Wi-Fi update network; step 10 closes
-> it. arx gets its software the same way before Part B.
+sen-N1 captures real packets on its lab
+port and analyzes them with a real intrusion detection engine (Suricata,
+with the ET Open rules and Vela's teaching rules). vela-store keeps the
+events, streams them to the dashboard and, in Part B, forwards them to
+arx. Every alert comes from traffic on this lab. Two dashboard panels
+are demo content: the **world threat map** (always pretend, and labeled
+so) and the **toolkit** switches (Instruo is not built yet; they only
+change the page). The **network map** shows a default layout until it is
+configured. This guide's first run on real hardware is in progress, so if
+what you see differs from a "You should see" line, report it.
+
+</details>
+
+<details>
+<summary><b>Choosing the hardware.</b> What we use for each role, and what any replacement needs.</summary>
+
+The guide calls every device by its role
+name. The table shows what we use in our lab; any device that meets the
+same needs works:
+
+- **rsw-01** (we use a MikroTik RB5009UPr+S+IN): a router with a
+  built-in switch; at least 5 wired ports (one internet port left empty,
+  four for the lab); a DHCP server you can set to hand out **no gateway**
+  and whose address range you can change;
+  **hardware port mirroring** (SPAN), so it can copy traffic to a sensor;
+  runs normally with its internet port unplugged. Steps 6 to 8 use
+  MikroTik's WinBox; on another brand, do the same in its admin page:
+  name it rsw-01, give it the address 10.44.0.1/24, stop its DHCP
+  handing out a gateway and set its DHCP range to 10.44.0.200 to
+  10.44.0.254.
+- **sen-N1** (we use a Raspberry Pi 5, 4 GB): a 64-bit Linux machine with
+  at least 4 GB of memory, one wired port and a way to install software.
+  The flashing steps are Raspberry Pi specific; the Vela install line works
+  on any Debian-based system.
+- **ep-01** (we use a spare Raspberry Pi 5, 2 GB): any machine with a
+  wired port that can run ssh and curl.
+- **adm-01** (a Windows PC): any PC with a wired port and a web browser.
+
+</details>
+
+<details>
+<summary><b>Choosing names.</b> Role names like sen-N1; demo devices add the px prefix and 100 to their address.</summary>
+
+This guide uses role names (arx, rsw-01, sen-N1,
+ep-01, adm-01). If you keep demo or model devices on the same network as
+student lab devices, add a short prefix to every name so the two sets
+never collide. Parallax Labs uses px: px-arx, px-rsw-01, px-sen-N1,
+px-ep-01 and px-adm-01. Use the prefixed name everywhere the guide shows
+the plain one, including hostnames, the names in the install lines and
+.local addresses. Prefixed devices also add 100 to their lab address
+(px-arx is 10.44.0.110, px-sen-N1 is 10.44.0.121, and so on).
+
+When the Debian installer on arx asks for a **domain name**, use a
+subdomain of a domain your organization owns (we use
+lab.parallax-labs.org). If you don't own one, use home.arpa, which is
+reserved for home and lab networks (RFC 8375).
+
+</details>
+
+<details>
+<summary><b>Before you start: software.</b> Installed once over a temporary update network that step 10 closes.</summary>
+
+The Pis need their software installed
+once. Installing is not part of the lab: it uses a temporary update path
+that is closed again before the lab runs (see
+[Getting software into a closed lab](../closed-lab-updates.md)). Steps 1
+to 9 install sen-N1 over a temporary Wi-Fi update network; step 10 closes
+it. arx gets its software the same way before Part B.
+
+</details>
 
 
 **How the data flows:**

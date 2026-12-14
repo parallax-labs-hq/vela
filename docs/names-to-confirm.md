@@ -313,3 +313,12 @@ range (MikroTik 192.168.88.x) on day one. Full table:
 | rsw-01 port 6 = ap-01, port 7 = sensor capture port | Port plan added to Lab 0B's ports 2 to 5 |
 | Two-network check | The step-12 checklist every dual-homed workstation passes |
 | `docs/roadmap.md` sections "Status now", "Next up", "Waiting on parallax" | Roadmap layout |
+
+## Picked 2026-12-14: fold component (veto any)
+
+| Name | What it is |
+|---|---|
+| Fold | The expandable note component (brand.md "Fold (expandable note)"); CSS class `fold` |
+| `fold-group`, `fold-bar`, "Open all" / "Close all" | A run of folds, its toolbar and its button |
+| `fold-title`, `fold-gist`, `fold-body` | The parts of one fold (title, one-line gist, full note) |
+| "Why 10.44.0.x?" | Lab 0A fold explaining the lab range |

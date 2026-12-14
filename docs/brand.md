@@ -83,6 +83,37 @@ stops pulsing but stays visible.
 All three are open-licensed (SIL Open Font License). Self-host them on Pi
 stations, since classrooms may be offline.
 
+## Fold (expandable note)
+
+One component for every Parallax surface (guides, website, Vela docs and,
+later, the Vela UI): a note that shows **one line** until it is clicked.
+Use it for side notes a reader may skip ("What's real in this lab",
+"Choosing the hardware"), never for steps the reader must follow.
+
+Write it in Markdown so it also works on GitHub:
+
+```markdown
+<details>
+<summary><b>Choosing names.</b> One-line gist of the note.</summary>
+
+The full note, in normal Markdown (lists, links, code all work).
+
+</details>
+```
+
+- Keep the blank line after `</summary>` and before `</details>`, or GitHub
+  shows the Markdown as plain text.
+- `<details open>` starts it opened.
+- The bold part is the title; the rest of the summary is the gist (one
+  short sentence).
+- Treatment: solid 3 px left rail, no glow. Two or more folds in a row form
+  a group with an "Open all" button; their rails alternate **cyan, purple,
+  magenta** in brand order, and on wide screens closed folds sit two across.
+- A plain callout (blockquote, purple rail) stays the choice for a single
+  note that every reader should see.
+- Implementation: `details.fold` in the website's `site/assets/site.css`;
+  the guides reader turns Markdown `<details>` into it.
+
 ## Naming in public
 
 - Write "Parallax Labs · an independent project".

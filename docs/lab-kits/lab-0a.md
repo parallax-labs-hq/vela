@@ -36,10 +36,17 @@ No switch, no router, no internet.
 | adm-01 | 10.44.0.51 | 255.255.255.0 (/24) | none |
 
 These are the addresses every Vela lab gives these roles: the Vela server
-is always .10 and the admin console is always .51. 10.44.0.0/24 is a
-private range (RFC 1918) set aside for labs. It is deliberately not the
-range home routers use out of the box (such as 192.168.88.x, 192.168.0.x
-or 192.168.1.x), so the lab never collides with a home or school network.
+is always .10 and the admin console is always .51.
+
+<details>
+<summary><b>Why 10.44.0.x?</b> It never collides with a home or school network.</summary>
+
+10.44.0.0/24 is a private range (RFC 1918) set aside for labs. It is
+deliberately not the range home routers use out of the box (such as
+192.168.88.x, 192.168.0.x or 192.168.1.x), so the lab never collides with
+a home or school network that adm-01 is also joined to.
+
+</details>
 
 **How the data flows:**
 
@@ -51,37 +58,57 @@ adm-01  | Admin console           | endpoint  | views it over the lab cable
 note: Everything except adm-01 runs inside one Pi. In TEST mode Vela watches no real traffic.
 ```
 
-> **What's real in this lab.** The practice attack is made of synthetic
-> packets, but they are analyzed by a real intrusion detection engine
-> (Suricata, with the ET Open rules and Vela's teaching rules), stored by
-> vela-store and streamed live to the dashboard. Every alert you see is a
-> real detection of practice traffic. Two dashboard modules are demo
-> content: the **world threat map** (always pretend, and labeled so) and the
-> **toolkit** switches (Instruo is not built yet; they only change the
-> page). This guide's first run on real hardware is in progress, so if what
-> you see differs from a "You should see" line, report it.
+<details>
+<summary><b>What's real in this lab.</b> Practice traffic, real detection: every alert is real; two panels are demo.</summary>
 
-> **Choosing the hardware.** We use a Raspberry Pi 5 (4 GB) as vela-01.
-> Any 64-bit Linux machine works if it has at least 4 GB of memory, a wired
-> Ethernet port and a way to install software. Steps 1 and 2 are Raspberry
-> Pi specific; the Vela install line and every later step work on any
-> Debian-based system. adm-01 can be any PC with a wired port and a web
-> browser (the address steps show Windows).
+The practice attack is made of synthetic
+packets, but they are analyzed by a real intrusion detection engine
+(Suricata, with the ET Open rules and Vela's teaching rules), stored by
+vela-store and streamed live to the dashboard. Every alert you see is a
+real detection of practice traffic. Two dashboard panels are demo
+content: the **world threat map** (always pretend, and labeled so) and the
+**toolkit** switches (Instruo is not built yet; they only change the
+page). This guide's first run on real hardware is in progress, so if what
+you see differs from a "You should see" line, report it.
 
-> **Choosing names.** This guide uses role names (vela-01, adm-01). If
-> you keep demo or model devices on the same network as student lab
-> devices, add a short prefix to every name so the two sets never collide.
-> Parallax Labs uses px: px-vela-01 and px-adm-01. Use the prefixed name
-> everywhere the guide shows the plain one, including the hostname in
-> step 1, the name in the install line and the .local address in step 3.
-> Prefixed devices also add 100 to their lab address, so px-vela-01 is
-> 10.44.0.110 and px-adm-01 is 10.44.0.151.
+</details>
 
-> **Before you start: software.** vela-01 needs its software installed
-> once. Installing is not part of the lab: it uses a temporary update path
-> that is closed again before the lab begins (see
-> [Getting software into a closed lab](../closed-lab-updates.md)). Steps 1
-> to 4 install over a temporary Wi-Fi update network; step 7 closes it.
+<details>
+<summary><b>Choosing the hardware.</b> We use a Raspberry Pi 5 (4 GB); any 64-bit Linux machine with 4 GB and a wired port works.</summary>
+
+We use a Raspberry Pi 5 (4 GB) as vela-01.
+Any 64-bit Linux machine works if it has at least 4 GB of memory, a wired
+Ethernet port and a way to install software. Steps 1 and 2 are Raspberry
+Pi specific; the Vela install line and every later step work on any
+Debian-based system. adm-01 can be any PC with a wired port and a web
+browser (the address steps show Windows).
+
+</details>
+
+<details>
+<summary><b>Choosing names.</b> Role names like vela-01; demo devices add the px prefix and 100 to their address.</summary>
+
+This guide uses role names (vela-01, adm-01). If
+you keep demo or model devices on the same network as student lab
+devices, add a short prefix to every name so the two sets never collide.
+Parallax Labs uses px: px-vela-01 and px-adm-01. Use the prefixed name
+everywhere the guide shows the plain one, including the hostname in
+step 1, the name in the install line and the .local address in step 3.
+Prefixed devices also add 100 to their lab address, so px-vela-01 is
+10.44.0.110 and px-adm-01 is 10.44.0.151.
+
+</details>
+
+<details>
+<summary><b>Before you start: software.</b> Installed once over a temporary update network that step 7 closes.</summary>
+
+vela-01 needs its software installed
+once. Installing is not part of the lab: it uses a temporary update path
+that is closed again before the lab begins (see
+[Getting software into a closed lab](../closed-lab-updates.md)). Steps 1
+to 4 install over a temporary Wi-Fi update network; step 7 closes it.
+
+</details>
 
 ---
 
