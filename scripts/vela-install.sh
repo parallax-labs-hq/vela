@@ -1,12 +1,12 @@
 #!/bin/bash
-# vela-install.sh: install Vela on a station Pi (sen-NN) or the class server (arx).
+# vela-install.sh: install Vela on a station Pi (sen-NN) or the Vela server (vela-01, Arx build).
 #
 # Run it from inside a copy of the vela repo (a git clone, or the copy inside
 # the offline bundle):
 #
 #   Online (phone hotspot):  sudo scripts/vela-install.sh --role station --name sen-N1
 #   Offline (USB bundle):    sudo scripts/vela-install.sh --role station --name sen-N1 --bundle /media/usb/vela-bundle
-#   Class server:            sudo scripts/vela-install.sh --role server  --name arx [--bundle ...]
+#   Class server:            sudo scripts/vela-install.sh --role server  --name vela-01 [--bundle ...]
 #   Animus (one computer):   sudo scripts/vela-install.sh --role animus  --name ep-01   (runs scripts/vela-animus.sh)
 #   Data on another disk:    add --data /srv/vela   (default /var/lib/vela, logs /var/log/vela)
 #
@@ -39,7 +39,7 @@ if [[ "$ROLE" == animus ]]; then
   exec bash "$(cd "$(dirname "$0")" && pwd)/vela-animus.sh" install ${NAME:+--name "$NAME"}
 fi
 [[ "$ROLE" == station || "$ROLE" == server ]] || { echo "--role station, server or animus" >&2; exit 1; }
-[[ -n "$NAME" ]] || NAME=$([[ "$ROLE" == station ]] && echo sen-N1 || echo arx)
+[[ -n "$NAME" ]] || NAME=$([[ "$ROLE" == station ]] && echo sen-N1 || echo vela-01)
 # Letters (any case, e.g. sen-N1), digits and dashes. Hostnames ignore case.
 [[ "$NAME" =~ ^[A-Za-z0-9][A-Za-z0-9-]{0,30}$ ]] || { echo "--name: letters, digits and dashes only (no underscores)" >&2; exit 1; }
 if [[ -n "$DATA" ]]; then

@@ -135,7 +135,7 @@ Vela has three layers. These names, and "Vela", are **fixed**:
 | Layer | Name | Latin | What it is |
 |---|---|---|---|
 | Presentation | **Revelo** | "I unveil" | The screens: views made of dockable modules, one view per monitor (`ui/`) |
-| Monitoring | **Detego** | "I uncover" (root of *detect*) | Sensors, shipper and event store on each station; arx aggregates |
+| Monitoring | **Detego** | "I uncover" (root of *detect*) | Sensors, shipper and event store on each station; vela-01 aggregates |
 | Toolkit | **Instruo** | "I equip" (root of *instrument*) | Tools an admin switches on or off (targets, RED tools, lookups, scoreboard) |
 
 **Configuration names (approved by parallax 2026-12-12):** a station is
@@ -147,7 +147,7 @@ built one of two ways.
   separate boxes.
 
 These name configurations, not devices: devices keep their role names
-(vela-01 in the Minerva station; the server in an Arx build is still named arx).
+(the server is vela-01 in every build, Minerva or Arx; parallax 2026-12-14. Arx is the build name, not a hostname).
 
 **Every other name is a default a lab can rename** in the UI: views, modules
 and devices. Defaults still follow the naming
@@ -175,13 +175,13 @@ Equipment list for rebuilding the lab: [docs/reference-lab.md](docs/reference-la
   only: Vela, the layers (Revelo, Detego, Instruo), the modes (TEST, LIVE,
   ANIMUS), the Volenti mark and the kit names. **Devices use plain industry
   role codes**, so analysts read a network map the way a real SOC does. One
-  exception: the server keeps the name **arx** (parallax's choice).
+  exception: the server keeps the name **vela-01** (parallax's choice).
 - **Default device names (approved 2026-12-12; defaults a lab can rename).**
   Role code + a number. No underscores (not valid in hostnames, RFC 1123).
 
   | Default | Role |
   |---|---|
-  | `arx` | Vela server (aggregation, heavy tools, wall display) |
+  | `vela-01` | Vela server (aggregation, heavy tools, wall display) |
   | `rtr-01` | Router (when routing is its own box) |
   | `sw-01` | Switch (when switching is its own box; mirror ports live here) |
   | `rsw-01` | One box doing both router and switch jobs (e.g. a hAP ax³ with Wi-Fi off) |
@@ -204,7 +204,7 @@ Equipment list for rebuilding the lab: [docs/reference-lab.md](docs/reference-la
 
   Retired defaults (2026-12-12): castor, pollux, janus, specula, vigil-NN,
   athena, aeolus, argus-NN.
-- **Station:** A station is Vela's three layers working together on one network: Detego (the sensors that watch), Revelo (the views arx serves) and Instruo (the tools arx provides). arx is the citadel at its center. (Defined by parallax 2026-12-12.) The installer's `--role station`
+- **Station:** A station is Vela's three layers working together on one network: Detego (the sensors that watch), Revelo (the views vela-01 serves) and Instruo (the tools vela-01 provides). The Vela server, vela-01, sits at its center (in an Arx build, the citadel). (Defined by parallax 2026-12-12.) The installer's `--role station`
   and the `VELA_STATION` setting still mean "this sensor"; renaming them is
   open (Q24).
 - Benchmarks in ADR 0001 confirm the station budget (*open*).
@@ -213,7 +213,7 @@ Equipment list for rebuilding the lab: [docs/reference-lab.md](docs/reference-la
 
 Containers follow `vela-<component>`. Phase 1 built `vela-sensor`
 (Suricata), `vela-shipper` (Vector), `vela-store` (event store + Revelo web
-server, on stations and arx) and `vela-replay` (TEST traffic); proposed in
+server, on stations and vela-01) and `vela-replay` (TEST traffic); proposed in
 [ADR 0002](docs/decisions/0002-detego-pipeline.md) and listed in
 [docs/names-to-confirm.md](docs/names-to-confirm.md).
 
@@ -366,8 +366,8 @@ Two later directions, both proposals:
 | 11 | Proto kernel integration as AI-assisted detection helpers | Later |
 | 12 | ~~Full end-state tools inventory for Vela~~ **Answered in Phase 0B:** [docs/tools-inventory.md](docs/tools-inventory.md) | 0B |
 | 13 | RouterOS provisioning/troubleshooting scripts: folder and file names (deferred by parallax) | Later |
-| 14 | ~~Class server name~~ **Answered:** `arx` (section 5) | 0B |
-| 15 | Light station event store that forwards to the server (part of Q6). **Proposed:** vela-store forwards to arx (ADR 0002) | 1 |
+| 14 | ~~Class server name~~ **Answered:** `vela-01` (section 5) | 0B |
+| 15 | Light station event store that forwards to the server (part of Q6). **Proposed:** vela-store forwards to vela-01 (ADR 0002) | 1 |
 | 16 | Animus (personal machine mode): host sensor choice (osquery, Wazuh agent, Sysmon) with RAM/CPU cost; consent form wording for student machines. **Sensor answered 2026-12-14: osquery only** (ADR 0005); consent wording still open | After 1 |
 | 17 | ~~Amend hard rule 1 for external networks?~~ **Answered 2026-12-12:** yes. Allowed with the owner's written permission and a scope file, read-only, no RED; district network only with district IT's written permission (section 2). RED changed the same day: allowed only with the Volenti mark (Q22) | Later |
 | 18 | External networks: run under LIVE (plus an authorization record and scope file), or a fourth fixed mode with its own banner and rules? If a new mode, proposed name **Foris** (Latin "outside, out of doors", the opposite of Animus) | Later |
@@ -377,6 +377,6 @@ Two later directions, both proposals:
 | 22 | ~~Latin name for the pen-test mark~~ **Answered 2026-12-12:** **Volenti** (Latin "of the willing", from *volenti non fit iniuria*, "no injury is done to one who consents"; said voh-LEN-tee) | Later |
 | 23 | Volenti details: who may run RED on a marked network (teacher only, or students under supervision), the authorization template, and how the per-target allowlist is loaded | Later |
 | 24 | "Station" now means the whole site setup, so the code's per-device uses (installer `--role station`, `VELA_STATION`, `vela.station`, `deploy/station/`) need new names, e.g. `sensor`. **parallax decides** names | 1 |
-| 25 | Mirror port expansion (between endpoints; was Lab 1): rsw-01 is an RB5009 (hardware port mirroring, Marvell 88E6393X). Open: does sen-N1 take the mirror on a second port (USB Ethernet) so its main port keeps sending to arx? ([station-builds.md](docs/station-builds.md)). **Proposed 2026-12-14:** yes, a second port with no address (ADR 0004, classroom Wi-Fi lab) | Later |
-| 26 | Sensor-only build: a sensor that forwards to arx without its own local dashboard (one job per box) | 2 |
+| 25 | Mirror port expansion (between endpoints; was Lab 1): rsw-01 is an RB5009 (hardware port mirroring, Marvell 88E6393X). Open: does sen-N1 take the mirror on a second port (USB Ethernet) so its main port keeps sending to vela-01? ([station-builds.md](docs/station-builds.md)). **Proposed 2026-12-14:** yes, a second port with no address (ADR 0004, classroom Wi-Fi lab) | Later |
+| 26 | Sensor-only build: a sensor that forwards to vela-01 without its own local dashboard (one job per box) | 2 |
 | 27 | Classroom Wi-Fi lab (ADR 0004): accept the dual-homed design; school IT's written approval for the lab access point and for workstations joining the lab SSID | Before classroom LIVE use |

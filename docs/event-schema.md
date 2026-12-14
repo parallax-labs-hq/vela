@@ -52,7 +52,7 @@ metadata so every alert can link to ATT&CK.
 
 | `event.dataset` | Extra fields | Made by |
 |---|---|---|
-| `vela.health` | `vela.health.{cpu, ram_gb, ram_total_gb, temp_c, kernel_packets, kernel_drops}` | vela-store on each station, every 2 s, forwarded to arx |
+| `vela.health` | `vela.health.{cpu, ram_gb, ram_total_gb, temp_c, kernel_packets, kernel_drops}` | vela-store on each station, every 2 s, forwarded to vela-01 |
 | `vela.scenario` | `vela.scenario_id`, `vela.story.{step, steps, label, text, hint, all[]}` | vela-replay (TEST only) |
 | `suricata.stats` | `suricata.stats.capture.{kernel_packets, kernel_drops}` | Suricata, every 8 s; feeds the drop % |
 

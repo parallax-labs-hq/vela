@@ -41,7 +41,7 @@ kit**. Each one contains:
 A **PC** is a complete working computer: the computer itself, its power,
 a screen, keyboard and mouse (or a laptop), with a wired Ethernet port or a
 USB Ethernet adapter. Each lab names what the PC runs (for example Windows
-for adm-01, Debian for arx); everything else about it is the same as any
+for adm-01, Debian for vela-01); everything else about it is the same as any
 office computer.
 
 The Parallax Labs standard browser on every PC is **Brave**

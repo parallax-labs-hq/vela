@@ -11,8 +11,13 @@
 #   ep-01 ... ep-29       endpoint (osquery + Vela ANIMUS     .61 ... .89
 #                         installed, not started)
 #   sen-N1 ... sen-N19    network sensor (Vela station)       .21 ... .39
-#   vela-01               Minerva build (whole Vela stack)    .10
-#   arx                   Vela server (Arx build)             .10
+#   vela-01               the Vela server                     .10
+#                         --build arx (default): a dedicated
+#                         server fed by separate sensors
+#                         --build minerva: the whole Vela stack
+#                         on this one box (Minerva station guide)
+#   (arx                  old name, still accepted: same as
+#                         --name vela-01 --build arx)
 #   px-<any of these>     demo device                         100 + the above
 #
 # What it does (each step is safe to run again):
@@ -36,7 +41,9 @@
 #                      when a PC has exactly one wired port
 #   --account USER     administrator account (default parallax)
 #   --bundle DIR       install from an offline bundle (make-offline-bundle.sh)
-#   --data DIR         arx only: where Vela keeps its data (default /srv/vela
+#   --build B          vela-01 only: arx (default) or minerva; later runs
+#                      reuse the recorded build
+#   --data DIR         Arx build only: where Vela keeps its data (default /srv/vela
 #                      when that is a mounted disk, otherwise /var/lib/vela)
 #   --update           reinstall the newest Vela even if it is installed
 #   --no-upgrade       skip the system update in step 5
@@ -45,10 +52,11 @@
 # its own sign-off.
 set -euo pipefail
 
-NAME="" ADDRESS="" IFACE="" ACCOUNT="parallax" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no
+NAME="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="parallax" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --name) NAME="${2:-}"; shift 2 ;;
+    --build) BUILD="${2,,}"; shift 2 ;;
     --address) ADDRESS="${2:-}"; shift 2 ;;
     --lab-iface) IFACE="${2:-}"; shift 2 ;;
     --account) ACCOUNT="${2:-}"; shift 2 ;;
@@ -76,6 +84,7 @@ recorded() { [[ -f "$ROLEFILE" ]] && grep -E "^$1=" "$ROLEFILE" | tail -1 | cut 
 [[ -n "$NAME" ]] || NAME=$(recorded NAME)
 [[ -n "$NAME" ]] || die "--name is required on the first run (for example --name ep-01)."
 [[ -n "$IFACE" ]] || IFACE=$(recorded LAB_IFACE)
+[[ -n "$BUILD" ]] || BUILD=$(recorded BUILD)
 
 # Role and address from the name (docs/station-builds.md section 2).
 PX=0 base="$NAME"
@@ -86,13 +95,19 @@ if [[ "$base" =~ ^ep-(0[1-9]|[12][0-9])$ ]]; then
   ROLE=endpoint; LAST=$((60 + 10#${BASH_REMATCH[1]})); base="ep-${BASH_REMATCH[1]}"
 elif [[ "$base" =~ ^sen-N([1-9]|1[0-9])$ ]]; then
   ROLE=sensor; LAST=$((20 + BASH_REMATCH[1])); base="sen-N${BASH_REMATCH[1]}"
-elif [[ "$base" =~ ^vela-01$ ]]; then
-  ROLE=minerva; LAST=10; base="vela-01"
 elif [[ "$base" =~ ^arx$ ]]; then
-  ROLE=server; LAST=10; base="arx"
+  # Old name for the Arx build's server (parallax, 2026-12-14: the server is
+  # vela-01 in every build). Still accepted, provisioned as vela-01.
+  echo "vela-setup: the name arx is now vela-01 (Arx build); using that." >&2
+  base="vela-01"; BUILD=arx
+fi
+if [[ "$base" =~ ^vela-01$ ]]; then
+  base="vela-01"; LAST=10
+  [[ -n "$BUILD" ]] || BUILD=arx
+  case "$BUILD" in minerva) ROLE=minerva ;; arx) ROLE=server ;; *) die "--build must be minerva or arx (got '$BUILD')." ;; esac
 fi
 shopt -u nocasematch
-[[ -n "$ROLE" ]] || die "'$NAME' is not a role name this script provisions: ep-01 ... ep-29, sen-N1 ... sen-N19, vela-01 or arx, each optionally with the px- prefix."
+[[ -n "$ROLE" ]] || die "'$NAME' is not a role name this script provisions: ep-01 ... ep-29, sen-N1 ... sen-N19, or vela-01, each optionally with the px- prefix."
 NAME=$([[ $PX -eq 100 ]] && echo "px-$base" || echo "$base")
 [[ -n "$ADDRESS" ]] || ADDRESS="$LAB_PREFIX.$((LAST + PX))"
 [[ "$ADDRESS" =~ ^10\.44\.0\.([0-9]{1,3})$ ]] && (( BASH_REMATCH[1] >= 1 && BASH_REMATCH[1] <= 254 )) \
@@ -255,12 +270,12 @@ net.ipv4.ip_forward = 0
 net.ipv6.conf.all.forwarding = 0
 CONF
 if [[ "$ROLE" == server ]]; then
-  # arx publishes its dashboard port from a container, which needs Docker's
+  # the Arx build's server publishes its dashboard port from a container, which needs Docker's
   # forwarding; Docker then drops all forwarded traffic except its own.
-  sed -i 's/^net.ipv4.ip_forward = 0/# arx: Docker manages forwarding (FORWARD policy DROP)/' /etc/sysctl.d/90-vela-lab.conf
+  sed -i 's/^net.ipv4.ip_forward = 0/# Arx build: Docker manages forwarding (FORWARD policy DROP)/' /etc/sysctl.d/90-vela-lab.conf
 fi
 sysctl -q --system >/dev/null 2>&1 || true
-ok "IP forwarding off$([[ "$ROLE" == server ]] && echo ' (arx: left to Docker, which drops forwarded traffic)')"
+ok "IP forwarding off$([[ "$ROLE" == server ]] && echo ' (Arx build: left to Docker, which drops forwarded traffic)')"
 if [[ "$ROLE" == sensor ]] && systemctl is-active --quiet NetworkManager; then
   mirror_settings=(match.interface-name "eth1 eth2 eth3 enx*" connection.autoconnect yes ipv4.method disabled ipv6.method disabled)
   if nmcli -t -g connection.id con show vela-mirror >/dev/null 2>&1; then
@@ -377,6 +392,7 @@ cat > "$ROLEFILE" <<EOF
 # Written by vela-setup.sh. vela-setup and vela-check read it.
 NAME=$NAME
 ROLE=$ROLE
+BUILD=$BUILD
 ADDRESS=$ADDRESS
 LAB_IFACE=$IFACE
 ACCOUNT=$ACCOUNT

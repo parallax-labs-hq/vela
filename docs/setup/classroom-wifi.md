@@ -11,7 +11,7 @@ internet and everything else students already use, and join a separate
 > notice is removed.
 
 This guide starts from a finished [Reference station](reference-station.md) reference
-station: rsw-01, sen-N1, arx and adm-01 built and working in LIVE mode.
+station: rsw-01, sen-N1, vela-01 and adm-01 built and working in LIVE mode.
 
 ## Before you start: approvals
 
@@ -38,7 +38,7 @@ Ethernet unplugged for the length of the lab.
 | ap-01 | **Access point**: the lab Wi-Fi | MikroTik [cAP ax](https://mikrotik.com/product/cap_ax) | 1 | Powered by rsw-01; no power supply needed |
 | sen-N1 | **Sensor** | [Pi 4GB kit](../pi-kit.md) | 1 | From the Reference station guide, plus a USB Ethernet adapter |
 | USB Ethernet adapter | sen-N1's capture port | USB 3, gigabit, Realtek RTL8153 or ASIX AX88179 chip | 1 | Both chips work in Raspberry Pi OS with no driver install |
-| arx | **Server** | [PC](../pi-kit.md#pc) | 1 | From the Reference station |
+| vela-01 | **Server** | [PC](../pi-kit.md#pc) | 1 | From the Reference station |
 | adm-01 | **Admin console** | [PC](../pi-kit.md#pc) (Windows) | 1 | From the Reference station. Never joins the lab Wi-Fi |
 | Student workstations | **Workstations**: where students use Vela; their lab Wi-Fi traffic is watched | School-managed Windows PCs with Ethernet and Wi-Fi | one per seat | Keep their school names and their school Ethernet |
 
@@ -67,7 +67,7 @@ Ethernet cables added in this guide: 2, Cat 6, 1 to 3 m.
 |---|---|---|---|---|
 | rsw-01 | 10.44.0.1 | 255.255.255.0 (/24) | (it is the router) | Reference station |
 | ap-01 | 10.44.0.3 | 255.255.255.0 (/24) | none | [Provision ap-01](provision-ap-01.md) |
-| arx | 10.44.0.10 | 255.255.255.0 (/24) | none | Reference station |
+| vela-01 | 10.44.0.10 | 255.255.255.0 (/24) | none | Reference station |
 | sen-N1 | 10.44.0.21 | 255.255.255.0 (/24) | none | Reference station |
 | sen-N1 capture port | **no address** | | | Step 6 |
 | adm-01 | 10.44.0.51 | 255.255.255.0 (/24) | none | Reference station |
@@ -242,12 +242,12 @@ school image update.
 ## What's real in this lab
 
 sen-N1 captures a real copy of everything ap-01 passes to the wired lab:
-students' browser sessions to arx and any lab exercise traffic. Traffic
+students' browser sessions to vela-01 and any lab exercise traffic. Traffic
 between two workstations never reaches the wire (client isolation), and
 nothing on the school Ethernet is ever seen. Vela will also record each
 workstation's own background chatter on the lab Wi-Fi, such as Windows
 name-lookup broadcasts that carry device names. That is LIVE data: it
-stays on arx and never goes into a repository.
+stays on vela-01 and never goes into a repository.
 
 ## Troubleshooting
 

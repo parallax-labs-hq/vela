@@ -3,7 +3,7 @@
 vela-lookup (Instruo): offline CVE, known-exploited and ATT&CK lookups.
 
 Build the database once while online (at home, or into the offline bundle),
-then copy it to the station or arx. Lookups never touch the network.
+then copy it to the station or vela-01. Lookups never touch the network.
 
   python3 vela_lookup.py build OUT.sqlite3 [--kev FILE|URL] [--attack FILE|URL]
                                            [--cves DIR_OR_ZIP] [--fetch-kev-cves]

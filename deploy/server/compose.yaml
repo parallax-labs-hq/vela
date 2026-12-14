@@ -1,6 +1,6 @@
-# Class server (arx): the class-wide store and wall. Stations forward here.
+# Vela server (vela-01, Arx build): the class-wide store and wall. Stations forward here.
 #   docker compose --env-file /etc/vela/vela.env -f deploy/server/compose.yaml up -d
-# Open http://arx:8040 on the class wall display.
+# Open http://10.44.0.10:8040 on the class wall display.
 name: vela-server
 
 services:
@@ -12,7 +12,7 @@ services:
     environment:
       VELA_ROLE: server
       VELA_MODE: ${VELA_MODE:-TEST}
-      VELA_STATION: ${VELA_STATION:-arx}
+      VELA_STATION: ${VELA_STATION:-vela-01}
       VELA_STATIONS: ${VELA_STATIONS:-sen-N1}
       VELA_RETENTION_HOURS: ${VELA_RETENTION_HOURS:-168}
       VELA_DEVICES_JSON: ${VELA_DEVICES_JSON:-}

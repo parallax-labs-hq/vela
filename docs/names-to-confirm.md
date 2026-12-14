@@ -9,7 +9,7 @@ Already approved (not on this list): Vela, Revelo, Detego, Instruo, Animus,
 Volenti, Minerva and Arx as configuration names (2026-12-12: a Minerva
 build = the whole Vela stack on one box, a Pi or a mini PC; an Arx build =
 a dedicated server with sensors on separate boxes), and the device defaults (2026-12-12, plain industry role codes;
-Latin stays for the brand only): arx (server), rtr-01, sw-01, rsw-01
+Latin stays for the brand only): vela-01 (the Vela server in every build; was arx until parallax renamed it 2026-12-14, Arx stays a build name), rtr-01, sw-01, rsw-01
 (router + switch in one box), ap-01, sen-N1 (sensors: type code in capitals,
 N/S/H/R), adm-01 (admin console), ep-01 (endpoint). Retired: castor,
 pollux, janus, specula, vigil-NN.
@@ -394,7 +394,7 @@ All rows below are Claude's picks.
 | `scripts/routeros/rsw-setup.rsc`, `rsw-check.rsc` | RouterOS setup and READY check for rsw-01; `:global velaName`, `:global velaTimeZone` options |
 | `ap-01-provisioned` | Name of the export ap-01 keeps after provisioning |
 | `scripts/routeros/ap-setup.rsc`, `ap-check.rsc`; `:global velaWifiKey` | RouterOS setup and READY check for ap-01; the class key is typed at the terminal, never saved |
-| `provision-arx.md`, `provision-ap-01.md`; `/etc/network/interfaces.d/vela-update` | arx and ap-01 provisioning guides; arx's update-network Wi-Fi file |
+| `provision-vela-01.md` (was provision-arx.md), `provision-ap-01.md`; `/etc/network/interfaces.d/vela-update` | arx and ap-01 provisioning guides; arx's update-network Wi-Fi file |
 | `rsw-01-provisioned` | Name of the export rsw-01 keeps after provisioning |
 | `docs/setup/` | Folder for setup guides (admin builds) |
 | `provision-ep-01.md`, `provision-sen-n1.md`, `provision-rsw-01.md`, `provision-adm-01.md` | Provisioning guides, site titles "Provision ep-01" etc. |
@@ -413,3 +413,4 @@ All rows below are Claude's picks.
 | ops workstation, `ops-NN` (ops-01 = .91, .91 to .99) | A computer that does admin work inside a lab or a team; distinct from adm-01, the station admin console (range control) |
 | "station admin console", "range control" | adm-01's role in the two-team range: management zone, never in an exercise |
 | Two-team range; Team A, Team B; zones 0 management, 1 Team A, 2 Team B | Proposed expansion (design only) |
+| `vela-setup --build arx` (default) / `--build minerva`; lab-role `BUILD=` | Which build vela-01 is; `--name arx` still accepted and becomes vela-01 (Arx build) |

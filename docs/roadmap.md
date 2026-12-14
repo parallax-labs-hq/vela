@@ -35,7 +35,7 @@ a phase, lab or decision changes state.
 
 ## Next up (in order)
 
-1. **Reference station on real gear:** ep-01, rsw-01, sen-N1, arx, adm-01; first LIVE
+1. **Reference station on real gear:** ep-01, rsw-01, sen-N1, vela-01, adm-01; first LIVE
    on the closed lab network.
 2. **Classroom Wi-Fi lab:** parallax reviews ADR 0004, then asks school IT
    for the written approvals listed in the guide (SPEC Q27). First bench
@@ -66,7 +66,7 @@ a phase, lab or decision changes state.
 
 | Gear | Status | First needed |
 |---|---|---|
-| arx (mini PC server), adm-01, Pi 5 kits, MikroTik RB5009 (rsw-01) | Owned | Reference station |
+| vela-01 (mini PC server), adm-01, Pi 5 kits, MikroTik RB5009 (rsw-01) | Owned | Reference station |
 | MikroTik cAP ax (ap-01) | Owned (bought 2026-12-13) | Classroom Wi-Fi lab |
 | USB 3 gigabit Ethernet adapter for sen-N1 | **To buy** (about $15 to $25) | Classroom Wi-Fi lab |
 | MikroTik hEX S, two | Owned (second bought 2026-12-13) | rtr-01 in the decoupled lab; the second for a branch site |
@@ -95,7 +95,7 @@ About 85 commits to Vela and 30 to the website in that time.
 part: a whole phase can be drafted overnight. Three things are:
 
 1. **Hardware time.** Every phase has to run on real gear (a Raspberry Pi,
-   arx, the router-and-switch) before it counts as done. Each run is roughly
+   vela-01, the router-and-switch) before it counts as done. Each run is roughly
    one evening, and it only happens when parallax is at the bench.
 2. **Decisions.** Names, ADRs and merges wait for parallax. Batching them
    (one review sitting for many items) keeps the pipeline moving.
@@ -132,7 +132,7 @@ not yet bought.
 | Item | Depends on | Window | Confidence |
 |---|---|---|---|
 | Merge `phase-2` into `main`, after a test on a spare Pi | spare Pi run, parallax's merge OK | 12-15 to 12-23 | Medium |
-| **Reference station** on real gear (ep-01, rsw-01, sen-N1, arx, adm-01), first LIVE on the closed lab network | two bench sessions | 12-19 to 12-30 | Medium |
+| **Reference station** on real gear (ep-01, rsw-01, sen-N1, vela-01, adm-01), first LIVE on the closed lab network | two bench sessions | 12-19 to 12-30 | Medium |
 | **Phase 1 closed:** ADR 0002 accepted, handoff to Phase 2 written | Reference station | by 12-31 | Medium |
 | **Phase 2 BLUE core** accepted (triage, cases, explanations, reports are built; acceptance is running them on the Reference station) | merge, Reference station | 12-22 to 01-03 | Medium |
 
@@ -150,7 +150,7 @@ not yet bought.
 
 | Item | Depends on | Window | Confidence |
 |---|---|---|---|
-| **Phase 6 Classroom:** many stations on one arx class wall (started), assignments, grading | Phases 2 to 5 | 02-01 to 02-28 | Low |
+| **Phase 6 Classroom:** many stations on one vela-01 class wall (started), assignments, grading | Phases 2 to 5 | 02-01 to 02-28 | Low |
 | Student acceptable-use agreement final text (Q10), needed before LIVE classroom use | parallax, school admin | by 02-15 | Medium |
 | **Wireless expansion** (ap-01) | cAP ax | 01-23 to 02-14 | Medium |
 | **Decouple and segment expansion** (rtr-01 hEX S, sw-01 CRS326, VLANs) | buy hEX S and CRS326 | 02-06 to 02-28 | Low |
@@ -161,7 +161,7 @@ not yet bought.
 |---|---|---|---|
 | External networks: discovery and monitoring with the owner's written permission (Q18 LIVE vs. a fourth mode) | Phase 6, Q18 | March to May 2027 | Low |
 | Expansions (proposed: discovery, deception, RED vs. BLUE, two sites, classroom scale, two-team range) | approval, gear | spring 2027 onward | Low |
-| **Two-team range** (design only, parallax 2026-12-14): Team A and Team B zones on 10.44.1.x and 10.44.2.x, ep-01 to 05 vs ep-06 to 10, ops workstations per team, one arx with team views and a scoreboard, adm-01 as range control on the management zone | Decouple and segment (CRS326 VLANs), RED sandbox ADR, student roles | spring 2027 onward | Low |
+| **Two-team range** (design only, parallax 2026-12-14): Team A and Team B zones on 10.44.1.x and 10.44.2.x, ep-01 to 05 vs ep-06 to 10, ops workstations per team, one vela-01 with team views and a scoreboard, adm-01 as range control on the management zone | Decouple and segment (CRS326 VLANs), RED sandbox ADR, student roles | spring 2027 onward | Low |
 | Automated response, threat intel, Proto integration | later phases | after classroom use begins | Low |
 
 ## 3. Milestones in one line each

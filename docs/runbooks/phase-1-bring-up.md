@@ -1,11 +1,11 @@
-# Runbook: bring up sen-N1 and arx (Phase 1)
+# Runbook: bring up sen-N1 and vela-01 (Phase 1)
 
 From a blank Raspberry Pi 5 and a spare PC to a working Vela in **TEST mode**:
 Detego (Suricata + Vector + store) on the Pi, Revelo in a browser, and the
-class wall on `arx`. Then the ADR 0001 benchmarks.
+class wall on `vela-01`. Then the ADR 0001 benchmarks.
 
-Time: about 45 minutes for the Pi, 1 to 2 hours for `arx`, plus benchmark runs.
-Commands in `this style` run on the Pi or `arx` (Linux) unless marked
+Time: about 45 minutes for the Pi, 1 to 2 hours for `vela-01`, plus benchmark runs.
+Commands in `this style` run on the Pi or `vela-01` (Linux) unless marked
 **Windows**.
 
 ---
@@ -48,7 +48,7 @@ powershell -ExecutionPolicy Bypass -File scripts\make-offline-bundle.ps1 -Out E:
 
 - `cd` moves into your copy of the repo.
 - `git pull` downloads the latest commits from GitHub.
-- The script downloads Docker for the Pi and for `arx`, builds the Vela images
+- The script downloads Docker for the Pi and for `vela-01`, builds the Vela images
   for the Pi's ARM chip (through emulation, so the first build is slow), saves
   ET Open rules, and copies the repo. Replace `E:` with your USB drive letter.
 
@@ -141,7 +141,7 @@ are for kits that split the jobs). It has no Wi-Fi radios. Get **WinBox** for
 Windows from the official page: https://mikrotik.com/download
 
 Ports: ether1 (internet) stays **empty**, so the lab is closed. adm-01 (your
-PC) on ether2, sen-N1 on ether3, ep-01 on ether4, arx on ether5.
+PC) on ether2, sen-N1 on ether3, ep-01 on ether4, vela-01 on ether5.
 
 1. Plug your PC into ether2.
 2. In WinBox, open **Neighbors**, pick the RB5009, log in as `admin` with the
@@ -162,24 +162,24 @@ MikroTik's factory range (192.168.88.x, which home MikroTik gear also uses)
 to the lab range 10.44.0.0/24, stop handing out a gateway or DNS (so lab
 devices keep their own internet, hotspot or home Wi-Fi, instead of routing
 into a router with no uplink), and move the DHCP pool to .200 to .254 so it
-never clashes with the fixed lab addresses (arx .10, sen-N1 .21, adm-01 .51,
+never clashes with the fixed lab addresses (vela-01 .10, sen-N1 .21, adm-01 .51,
 ep-01 .61; full plan in [station-builds.md section 2](../station-builds.md#2-lab-addresses)).
 
 **Hardware mirror port: yes.** The RB5009's switch chip (Marvell 88E6393X)
 supports port mirroring
 ([MikroTik switch chip features](https://manual.mikrotik.com/docs/bridging-and-switching/switch-chip-features/)),
-so LIVE capture can later copy lab ports to arx's second NIC at no router CPU
+so LIVE capture can later copy lab ports to vela-01's second NIC at no router CPU
 cost. TEST mode does not need it; leave mirroring off tonight.
 
 ---
 
-## 4. Bring up `arx` (the class server)
+## 4. Bring up `vela-01` (the class server)
 
 Any 64-bit PC with 8 GB RAM or more and an SSD (see
 [reference-lab.md](../reference-lab.md)).
 
 1. Install **Debian 13** from the offline install USB (see
-   [Offline Debian install USB](../offline-debian-usb.md); it needs no network). Hostname `arx`. In software
+   [Offline Debian install USB](../offline-debian-usb.md); it needs no network). Hostname `vela-01`. In software
    selection, tick only **SSH server** and **standard system utilities**.
 2. Plug it into the SOHO switch. Then install Vela one of two ways.
 
@@ -187,13 +187,13 @@ Any 64-bit PC with 8 GB RAM or more and an SSD (see
    second disk; leave it out to use `/var/lib/vela`:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/get-vela.sh | sudo bash -s -- --role server --name arx --data /srv/vela
+curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/get-vela.sh | sudo bash -s -- --role server --name vela-01 --data /srv/vela
 ```
 
    **Offline, from the USB bundle:**
 
 ```bash
-sudo bash /mnt/usb/vela-bundle/vela/scripts/vela-install.sh --role server --name arx --bundle /mnt/usb/vela-bundle --data /srv/vela
+sudo bash /mnt/usb/vela-bundle/vela/scripts/vela-install.sh --role server --name vela-01 --bundle /mnt/usb/vela-bundle --data /srv/vela
 ```
 
    The station Pi can use the same one line with `--role station --name sen-N1`.
@@ -202,13 +202,13 @@ sudo bash /mnt/usb/vela-bundle/vela/scripts/vela-install.sh --role server --name
 
 ```bash
 sudo nano /etc/vela/vela.env
-#   VELA_FORWARD_URL=http://<arx address>:8040/api/ingest
+#   VELA_FORWARD_URL=http://<vela-01 address>:8040/api/ingest
 sudo systemctl restart vela
 ```
 
-4. Open `http://<arx address>:8040` on the class wall display. The top bar
+4. Open `http://<vela-01 address>:8040` on the class wall display. The top bar
    says `ARX · CLASS WALL`; sen-N1's alerts and health appear within seconds.
-   Add more stations to `VELA_STATIONS` in arx's `/etc/vela/vela.env`
+   Add more stations to `VELA_STATIONS` in vela-01's `/etc/vela/vela.env`
    (comma separated) and restart.
 
 Addresses stay on the devices. Never copy them into the repo (data rule).
@@ -295,7 +295,7 @@ Everything stays TEST. Suggested order:
    the district network. Power on.
 2. If the Pi is already installed: open `http://sen-N1.local:8040`. Done.
 3. If not: install from the USB bundle (section 3A), about 15 minutes.
-4. If `arx` is ready: section 4.
+4. If `vela-01` is ready: section 4.
 5. Show the Tour tab, then the Wall and Analyst views. Try renaming a module
    or a station from the "Rename things" dialog.
 6. Benchmarks 1, 2 and 6 fit in the 5 hours if the Pi is in place early.

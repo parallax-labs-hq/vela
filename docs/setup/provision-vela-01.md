@@ -1,7 +1,10 @@
-# Provision arx
+# Provision vela-01
 
-arx is the station's **server**: it receives every sensor's events, keeps
-them and serves the class dashboard. This guide builds it once, from a
+vela-01 is the station's **Vela server**: it receives every sensor's
+events, keeps them and serves the class dashboard. This is the **Arx
+build**: a dedicated server fed by separate sensors. (The Minerva build,
+the whole stack on one box, has its own guide:
+[Build a Minerva station](minerva-station.md).) This guide builds it once, from a
 blank PC to a checked server with its fixed lab address. Every station
 build and every lab then uses it as it is.
 
@@ -16,13 +19,13 @@ build and every lab then uses it as it is.
 | vela-setup.sh | Names the device, sets its lab address, switches off what a lab must not have, installs Vela as a server and records its role. Safe to run again |
 | vela-check.sh | Checks everything the setup script set, read only, and ends with READY or NOT READY |
 
-**What arx ends up with**
+**What vela-01 ends up with**
 
 | Setting | Value |
 |---|---|
-| Name | arx (demo device: px-arx) |
+| Name | vela-01 (demo device: px-vela-01) |
 | Account | parallax, with administrator (sudo) rights; ssh on |
-| Lab port | The wired port cabled to rsw-01: 10.44.0.10/24 (px-arx: 10.44.0.110), no gateway, no DNS |
+| Lab port | The wired port cabled to rsw-01: 10.44.0.10/24 (px-vela-01: 10.44.0.110), no gateway, no DNS |
 | Vela | Server role in /opt/vela, data on the second drive at /srv/vela, dashboard on port 8040 |
 | Other networks | Wi-Fi only through a USB adapter plugged in for updates; IP forwarding blocked for anything but Vela's own containers |
 
@@ -35,17 +38,17 @@ works if it has at least 8 GB of memory, an SSD, and a wired Ethernet
 port for the lab. A second drive for Vela's data is recommended, not
 required. Retired business mini PCs are the cheapest source. Turn any
 built-in Wi-Fi card **off** in the computer's firmware (BIOS) settings:
-arx joins the update network only through a USB Wi-Fi adapter that you
+vela-01 joins the update network only through a USB Wi-Fi adapter that you
 unplug afterwards, so it can never sit on two networks by accident.
 
 </details>
 
 <details>
-<summary><b>Choosing names.</b> The server is always arx; a demo server is px-arx and adds 100 to its address.</summary>
+<summary><b>Choosing names.</b> The server is always vela-01; a demo server is px-vela-01 and adds 100 to its address.</summary>
 
-The server keeps the name arx in every station. If you keep demo devices
-on the same network as student lab devices, name the demo server px-arx:
-use px-arx wherever this guide shows arx, including the hostname in step
+The server keeps the name vela-01 in every station. If you keep demo devices
+on the same network as student lab devices, name the demo server px-vela-01:
+use px-vela-01 wherever this guide shows vela-01, including the hostname in step
 1 and the name in step 5. Its lab address is then 10.44.0.110.
 
 </details>
@@ -58,7 +61,7 @@ use px-arx wherever this guide shows arx, including the hostname in step
 - A **USB Wi-Fi adapter** that Debian supports (that guide's Part 8
   checks it), and the **update network** (a phone hotspot works). See
   [Getting software into a closed lab](../closed-lab-updates.md), option A.
-- A keyboard and screen for arx for steps 1 to 3.
+- A keyboard and screen for vela-01 for steps 1 to 3.
 
 </details>
 
@@ -73,18 +76,18 @@ with these values where it asks:
 
 | Installer screen | Value |
 |---|---|
-| Hostname | **arx** (or px-arx) |
+| Hostname | **vela-01** (or px-vela-01) |
 | Domain name | Your organization's lab domain (Parallax Labs uses **lab.parallax-labs.org**; without one, **home.arpa**) |
 | Root password | Empty (so the next account gets administrator rights) |
 | Full name and username | **parallax** |
 | Password | A strong password. Record it |
 | Software selection | Only **SSH server** and **standard system utilities** |
 
-**You should see:** arx starts to a text login. Log in as parallax.
+**You should see:** vela-01 starts to a text login. Log in as parallax.
 
 ### Step 2. Add the data drive and the Wi-Fi tools
 
-1. If arx has a second drive, follow Part 3A of the same guide: it labels
+1. If vela-01 has a second drive, follow Part 3A of the same guide: it labels
    the drive **vela-data** and mounts it at **/srv/vela**.
 2. Follow **Part 5** (Wi-Fi firmware and tools from the DVD), then
    **Part 8** to check the USB Wi-Fi adapter.
@@ -135,12 +138,12 @@ ping -c 3 deb.debian.org
 
 allow-hotplug brings the Wi-Fi up when the adapter is plugged in and
 drops it when it is unplugged, so the update network exists only while
-you are updating. The file stays on arx for the next update. The lab
+you are updating. The file stays on vela-01 for the next update. The lab
 port's settings live in a separate file the setup script writes.
 
 </details>
 
-## Set up arx
+## Set up vela-01
 
 ### Step 4. Get the scripts
 
@@ -170,18 +173,18 @@ ip -br link
 2. Run the setup script, with that name in place of LAB-PORT:
 
 ```
-sudo bash vela-setup.sh --name arx --lab-iface LAB-PORT --data /srv/vela
+sudo bash vela-setup.sh --name vela-01 --lab-iface LAB-PORT --data /srv/vela
 ```
 
-   For a demo server, use **--name px-arx**. Leave out **--data
-   /srv/vela** if arx has no second drive (Vela then keeps its data in
-   /var/lib/vela). If arx has only one wired port, **--lab-iface** can be
+   For a demo server, use **--name px-vela-01**. Leave out **--data
+   /srv/vela** if vela-01 has no second drive (Vela then keeps its data in
+   /var/lib/vela). If vela-01 has only one wired port, **--lab-iface** can be
    left out too.
 
 It takes 20 to 30 minutes: the system update, then Docker and Vela.
 
 **You should see:** seven sections, "== 1/7" to "== 7/7", each with OK
-lines, then **Done. arx is provisioned.** NOTE lines are information,
+lines, then **Done. vela-01 is provisioned.** NOTE lines are information,
 not errors.
 
 <details>
@@ -189,10 +192,10 @@ not errors.
 
 | Script step | Value | See it with |
 |---|---|---|
-| 1. Name | arx, also in /etc/hosts | hostname |
+| 1. Name | vela-01, also in /etc/hosts | hostname |
 | 2. Account | parallax in the sudo group; ssh server on | groups parallax |
 | 3. Lab address | /etc/network/interfaces.d/vela-lab: the lab port, static 10.44.0.10/24, no gateway, no DNS. Any installer lines for that port in /etc/network/interfaces are commented out with #vela# (the original is kept as /etc/network/interfaces.before-vela) | cat /etc/network/interfaces.d/vela-lab |
-| 4. Safety | Docker manages forwarding for Vela's own containers only, with the FORWARD policy DROP, so arx never routes between networks | sudo iptables -S FORWARD |
+| 4. Safety | Docker manages forwarding for Vela's own containers only, with the FORWARD policy DROP, so vela-01 never routes between networks | sudo iptables -S FORWARD |
 | 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, tcpdump, nano | apt list --installed |
 | 6. Vela | Docker from Debian, Vela server in /opt/vela, data in /srv/vela, service vela starting at boot, settings /etc/vela/vela.env | systemctl status vela |
 | 7. Record | /etc/vela/lab-role; commands vela-setup and vela-check | cat /etc/vela/lab-role |
@@ -202,7 +205,7 @@ not errors.
 ### Step 6. Unplug the update path, restart and check
 
 1. Unplug the USB Wi-Fi adapter.
-2. Restart arx:
+2. Restart vela-01:
 
 ```
 sudo reboot
@@ -216,16 +219,16 @@ sudo vela-check
 
 **You should see:** PASS lines and a last line starting with **READY**,
 including **Vela health ok** and **Data disk mounted at /srv/vela** (if
-you added one). One WARN is expected until arx joins the station: "Lab
+you added one). One WARN is expected until vela-01 joins the station: "Lab
 cable not connected".
 
 ## Join the station
 
-arx is ready. The [Reference station](reference-station.md) guide cables
-it to rsw-01 port 5. Once it is cabled, sudo vela-check on arx should
+vela-01 is ready. The [Reference station](reference-station.md) guide cables
+it to rsw-01 port 5. Once it is cabled, sudo vela-check on vela-01 should
 still say READY, and ping 10.44.0.1 (rsw-01) should answer.
 
-> **px Hack: Label both ports.** arx has two kinds of network port and
+> **px Hack: Label both ports.** vela-01 has two kinds of network port and
 > only one of them may ever touch the lab. Put a "LAB" label next to the
 > lab port and an "UPDATE ONLY" label on the USB Wi-Fi adapter, and keep
 > the adapter in a drawer, not in the PC. A server that can't reach the
@@ -246,9 +249,9 @@ still say READY, and ping 10.44.0.1 (rsw-01) should answer.
 | vela-check: "/srv/vela is not a separate disk" | The data drive is not mounted: findmnt /srv/vela, then Part 3A of the Debian guide |
 | vela-check: "vela-lab file has a gateway or DNS line" | Run sudo vela-setup again; it rewrites the lab port's settings |
 
-### Updating arx later
+### Updating vela-01 later
 
-Updates use the update path, never the lab cable: unplug arx's lab cable,
+Updates use the update path, never the lab cable: unplug vela-01's lab cable,
 plug in the USB Wi-Fi adapter, run:
 
 ```
@@ -258,17 +261,17 @@ sudo vela-setup --update
 then unplug the adapter, plug the lab cable back in and run sudo
 vela-check. See [Getting software into a closed lab](../closed-lab-updates.md).
 
-### Why arx has no gateway and no DNS
+### Why vela-01 has no gateway and no DNS
 
 The lab network never leads to the internet. A gateway would give every
 device on it a path out, and a DNS server would send name lookups out.
-arx answers on its fixed address only, and every guide uses that address.
+vela-01 answers on its fixed address only, and every guide uses that address.
 
 ### Authorization
 
-arx stores what the station's sensors see. In LIVE mode that is real lab
-traffic, which never leaves arx and never goes into a repository (hard
-rule 3). Never connect arx to a school or district network
+vela-01 stores what the station's sensors see. In LIVE mode that is real lab
+traffic, which never leaves vela-01 and never goes into a repository (hard
+rule 3). Never connect vela-01 to a school or district network
 ([classroom-use.md](../classroom-use.md)).
 
 ### Official links

@@ -13,7 +13,7 @@ itself.
 
 ## 1. Summary
 
-- **Minimum deployment: one server.** The Vela server (default name arx), a
+- **Minimum deployment: one server.** The Vela server (default name vela-01), a
   workstation-class PC with two network interfaces
   ([reference-lab.md](reference-lab.md) section 4).
 - **Three data sources:** discovery (asset inventory and topology),

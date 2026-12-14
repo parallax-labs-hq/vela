@@ -38,7 +38,7 @@ on the ports)
 | ether2 | adm-01, admin console | |
 | ether3 | sen-N1, sensor | The sensor's own port: its address, and events to the server |
 | ether4 | ep-01, endpoint | |
-| ether5 | Vela server (arx) | |
+| ether5 | Vela server (vela-01) | |
 | ether6 | ap-01, access point | PoE power out; mirrored to ether7 |
 | ether7 | sen-N1 capture port | Not in the bridge: carries only the mirror copy |
 | ether8 | Spare lab port | |
@@ -255,7 +255,7 @@ rsw-01 is ready. Unplug its power to put it away; it keeps every setting.
 Run the check script whenever it joins a station.
 
 > **px Hack: Label the ports.** Print the port map and stick a label
-> under each port: adm-01, sen-N1, ep-01, arx, ap-01, CAPTURE, spare, and
+> under each port: adm-01, sen-N1, ep-01, vela-01, ap-01, CAPTURE, spare, and
 > a red DO NOT USE on ether1. The script labels the ports in WinBox, but
 > a cart of cables is wired by what is printed on the box. Colour-coded
 > cables help too: one colour for the capture cable, because nothing else

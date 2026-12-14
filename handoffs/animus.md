@@ -45,7 +45,7 @@ inside, never a network. Host sensor **osquery only** (parallax, SPEC Q16,
 
 - Fix whatever the first Pi run of the Animus endpoint finds; then accept the collector
   design in ADR 0005.
-- Forward Animus machines to arx so a class wall can show several suspect
+- Forward Animus machines to vela-01 so a class wall can show several suspect
   endpoints (the store already accepts ANIMUS records on a server).
 - More practice sets for vela-practice (for example an SSH authorized key,
   a shell profile line), each with an explanation and a clean step.

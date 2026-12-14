@@ -13,8 +13,8 @@ devices are provisioned.
 |---|---|---|---|---|
 | ep-01 | **Endpoint**: the machine being watched | [Pi 4GB kit](../pi-kit.md) | 1 | [Provision ep-01](provision-ep-01.md) |
 | rsw-01 | **Router and switch** in one box: the closed lab network | MikroTik RB5009UPr+S+IN | 1 | [Provision rsw-01](provision-rsw-01.md) |
-| sen-N1 | **Sensor**: sees the traffic and sends it to arx | [Pi 4GB kit](../pi-kit.md) | 1 | [Provision sen-N1](provision-sen-n1.md) |
-| arx | **Server**: stores and analyzes events, serves the dashboard | [PC](../pi-kit.md#pc) (the Vela server) | 1 | [Provision arx](provision-arx.md). See [reference lab](../reference-lab.md) |
+| sen-N1 | **Sensor**: sees the traffic and sends it to vela-01 | [Pi 4GB kit](../pi-kit.md) | 1 | [Provision sen-N1](provision-sen-n1.md) |
+| vela-01 | **Server**: stores and analyzes events, serves the dashboard | [PC](../pi-kit.md#pc) (the Vela server) | 1 | [Provision vela-01](provision-vela-01.md). See [reference lab](../reference-lab.md) |
 | adm-01 | **Admin console**: you run everything from here; never watched | [PC](../pi-kit.md#pc) (Windows) | 1 | [Provision adm-01](provision-adm-01.md) |
 
 **Connections** (Ethernet cables: 4, Cat 6, 1 to 2 m)
@@ -24,7 +24,7 @@ devices are provisioned.
 | 1 | adm-01, Ethernet port | Ethernet | rsw-01 port 2 (ether2) | Step 2 |
 | 2 | sen-N1, Ethernet port | Ethernet | rsw-01 port 3 (ether3) | Step 2 |
 | 3 | ep-01, Ethernet port | Ethernet | rsw-01 port 4 (ether4) | Step 2 |
-| 4 | arx, lab port | Ethernet | rsw-01 port 5 (ether5) | Step 7 |
+| 4 | vela-01, lab port | Ethernet | rsw-01 port 5 (ether5) | Step 7 |
 | none | rsw-01 port 1 (ether1, internet port) | none | **stays empty** (switched off) | |
 
 A **Pi kit** or **PC** means a complete working computer, with everything it needs to run ([what's included](../pi-kit.md)). Guides count only Ethernet cables, because the network connections are what Vela monitors.
@@ -34,7 +34,7 @@ A **Pi kit** or **PC** means a complete working computer, with everything it nee
 | Device | Lab address | Subnet mask | Gateway | Set by |
 |---|---|---|---|---|
 | rsw-01 | 10.44.0.1 | 255.255.255.0 (/24) | (it is the router) | Its provisioning |
-| arx | 10.44.0.10 | 255.255.255.0 (/24) | none | [Provision arx](provision-arx.md) |
+| vela-01 | 10.44.0.10 | 255.255.255.0 (/24) | none | [Provision vela-01](provision-vela-01.md) |
 | sen-N1 | 10.44.0.21 | 255.255.255.0 (/24) | none | Its provisioning |
 | adm-01 | 10.44.0.51 | 255.255.255.0 (/24) | none | Its provisioning |
 | ep-01 | 10.44.0.61 | 255.255.255.0 (/24) | none | Its provisioning |
@@ -52,7 +52,7 @@ sen-N1 captures real packets on its lab
 port and analyzes them with a real intrusion detection engine (Suricata,
 with the ET Open rules and Vela's teaching rules). vela-store keeps the
 events, streams them to the dashboard and, in Part B, forwards them to
-arx. Every alert comes from traffic on this closed lab network. Two dashboard panels
+vela-01. Every alert comes from traffic on this closed lab network. Two dashboard panels
 are demo content: the **world threat map** (always pretend, and labeled
 so) and the **toolkit** switches (Instruo is not built yet; they only
 change the page). The **network map** shows a default layout until it is
@@ -66,7 +66,7 @@ what you see differs from a "You should see" line, report it.
 
 The guide calls every device by its role name. The Devices table shows what
 we use; each provisioning guide's "Choosing the hardware" note lists what
-any replacement must do. arx is any 64-bit PC that runs Debian 13 with at
+any replacement must do. vela-01 is any 64-bit PC that runs Debian 13 with at
 least 8 GB of memory, an SSD and a wired port free for the lab (a USB
 Ethernet adapter adds one).
 
@@ -75,14 +75,14 @@ Ethernet adapter adds one).
 <details>
 <summary><b>Choosing names.</b> Role names like sen-N1; demo devices add the px prefix and 100 to their address.</summary>
 
-This guide uses role names (arx, rsw-01, sen-N1, ep-01, adm-01). Demo or
+This guide uses role names (vela-01, rsw-01, sen-N1, ep-01, adm-01). Demo or
 model devices that share a network with participant devices carry the
-prefix px and add 100 to their lab address (px-arx is 10.44.0.110,
+prefix px and add 100 to their lab address (px-vela-01 is 10.44.0.110,
 px-sen-N1 is 10.44.0.121, and so on); their provisioning guides set this
 from the name. Use the prefixed names and addresses everywhere this guide
 shows the plain ones.
 
-When the Debian installer on arx asks for a **domain name**, use a
+When the Debian installer on vela-01 asks for a **domain name**, use a
 subdomain of a domain your organization owns (we use
 lab.parallax-labs.org). If you don't own one, use home.arpa, which is
 reserved for home and lab networks (RFC 8375).
@@ -93,14 +93,14 @@ reserved for home and lab networks (RFC 8375).
 <summary><b>Before you start: provision every device.</b> Each one built once, each check READY.</summary>
 
 Build each device with its provisioning guide and run its check script to
-**READY** before this guide: adm-01, rsw-01, sen-N1, ep-01 and arx (the
+**READY** before this guide: adm-01, rsw-01, sen-N1, ep-01 and vela-01 (the
 Devices table links each guide). Provisioning uses a temporary update
-network; this guide never does. arx is needed only for Part B.
+network; this guide never does. vela-01 is needed only for Part B.
 
 </details>
 
-> **px Hack: Keep Minerva and arx on separate machines.** If you built a
-> [Minerva station](minerva-station.md), leave it as it is and build arx on
+> **px Hack: Keep Minerva and vela-01 on separate machines.** If you built a
+> [Minerva station](minerva-station.md), leave it as it is and build vela-01 on
 > a different computer. You keep a working demo station while you build
 > this one, and either can be rebuilt without touching the other. Retired
 > office PCs are the easy source for both, and for spare endpoints:
@@ -115,21 +115,22 @@ network; this guide never does. arx is needed only for Part B.
 ep-01  | Watched machine | endpoint  | does something
 rsw-01 | Router + switch | appliance | carries the traffic
 sen-N1 | Sensor          | appliance | sees it
-arx    | Vela server     | server    | stores and analyzes it
-adm-01 | Admin console   | endpoint  | views it on arx's dashboard
+vela-01    | Vela server     | server    | stores and analyzes it
+adm-01 | Admin console   | endpoint  | views it on vela-01's dashboard
 note: All five sit on the closed lab network that rsw-01 provides.
 ```
 
-**Two sittings.** Part A (steps 1 to 5) needs no arx: you cable the
-station and prove the sensor works. Part B (steps 6 to 12) connects arx
+**Two sittings.** Part A (steps 1 to 5) needs no vela-01: you cable the
+station and prove the sensor works. Part B (steps 6 to 12) connects vela-01
 and proves the whole flow. A **station** is Vela's three layers working
 together on one network: **Detego** (the sensors that watch), **Revelo**
-(the views arx serves) and **Instruo** (the tools arx provides). arx is
-the citadel at its center.
+(the views vela-01 serves) and **Instruo** (the tools vela-01 provides). The Vela
+server, vela-01, sits at its center: in this guide an Arx build, a
+dedicated server fed by a separate sensor.
 
 ---
 
-## Part A: cable the station and prove the sensor (no arx)
+## Part A: cable the station and prove the sensor (no vela-01)
 
 ### Step 1. Check the provisioned devices
 
@@ -243,7 +244,7 @@ curl "http://10.44.0.21:8040/?q=1'%20or%201=1"
 curl -d "user=demo&password=demo" http://10.44.0.21:8040/login
 ```
 
-Until arx is connected, the sensor keeps its own short-term copy, so you can
+Until vela-01 is connected, the sensor keeps its own short-term copy, so you can
 check it directly. On adm-01, open **Brave** (or any current browser) and go to:
 
 ```
@@ -260,22 +261,22 @@ address, 10.44.0.61, as the source:
 **The sensor works.** (The three lines only send harmless test text. They
 attack nothing.)
 
-**Stop here if arx isn't with you.** To pack up, run sudo poweroff on
+**Stop here if vela-01 isn't with you.** To pack up, run sudo poweroff on
 sen-N1 and ep-01, then unplug everything. Part B picks up from here.
 
 ---
 
-## Part B: connect arx and prove the whole flow
+## Part B: connect vela-01 and prove the whole flow
 
-Bring the whole station (rsw-01, sen-N1, ep-01, cables) to arx. **Plug
-nothing into the school or district network.** arx's lab port connects
+Bring the whole station (rsw-01, sen-N1, ep-01, cables) to vela-01. **Plug
+nothing into the school or district network.** vela-01's lab port connects
 only to rsw-01.
 
-### Step 6. Check arx
+### Step 6. Check vela-01
 
-arx is provisioned once with [Provision arx](provision-arx.md), which
-installs Vela as a server and gives arx's lab port 10.44.0.10. Log in to
-arx (keyboard and screen) and run:
+vela-01 is provisioned once with [Provision vela-01](provision-vela-01.md), which
+installs Vela as a server and gives vela-01's lab port 10.44.0.10. Log in to
+vela-01 (keyboard and screen) and run:
 
 ```
 sudo vela-check
@@ -283,21 +284,21 @@ sudo vela-check
 
 **You should see:** a last line starting with **READY**, and one WARN
 until step 7: "Lab cable not connected". If it says vela-check is not
-found, provision arx first.
+found, provision vela-01 first.
 
-### Step 7. Power up the station and plug in arx
+### Step 7. Power up the station and plug in vela-01
 
 1. Power on rsw-01, sen-N1 and ep-01, cabled as in step 2.
-2. Plug an Ethernet cable from arx's **lab port** (the one labeled LAB)
+2. Plug an Ethernet cable from vela-01's **lab port** (the one labeled LAB)
    into **port 5** of rsw-01.
-3. On arx, run sudo vela-check again.
+3. On vela-01, run sudo vela-check again.
 
 **You should see:** **READY**, now with "Lab cable connected" and the
 lab router 10.44.0.1 answering ping.
 
-### Step 8. Tell arx to expect sen-N1
+### Step 8. Tell vela-01 to expect sen-N1
 
-On arx, open the settings file:
+On vela-01, open the settings file:
 
 ```
 sudo nano /etc/vela/vela.env
@@ -315,7 +316,7 @@ Save (Ctrl+O, Enter, Ctrl+X) and restart:
 sudo systemctl restart vela
 ```
 
-### Step 9. Point sen-N1 at arx
+### Step 9. Point sen-N1 at vela-01
 
 From adm-01, log in to sen-N1 (ssh parallax@10.44.0.21) and open its
 settings file:
@@ -336,7 +337,7 @@ Save and restart:
 sudo systemctl restart vela
 ```
 
-### Step 10. Open arx's dashboard
+### Step 10. Open vela-01's dashboard
 
 On adm-01, open **Brave** (or any current browser) and go to:
 
@@ -352,10 +353,10 @@ station health within a few seconds.
 On ep-01 (ssh parallax@10.44.0.61), run the three lines from step 5
 again.
 
-**You should see on arx's dashboard:** the three alerts, with ep-01 as the
+**You should see on vela-01's dashboard:** the three alerts, with ep-01 as the
 source and **sen-N1** as the sensor that saw them.
 
-**The whole flow works.** ep-01 did something, sen-N1 saw it, arx stored
+**The whole flow works.** ep-01 did something, sen-N1 saw it, vela-01 stored
 and analyzed it, and you viewed it from adm-01. That is a SOC pipeline, end
 to end.
 
@@ -367,7 +368,7 @@ to end.
 ping -c 4 10.44.0.1
 ```
 
-2. Look at arx's dashboard.
+2. Look at vela-01's dashboard.
 
 **You should see:** nothing new. rsw-01's switch sends ep-01's traffic only
 to rsw-01, never to sen-N1's port, so the sensor never sees it. A sensor sees only the traffic that reaches
@@ -376,7 +377,7 @@ its own switch port.
 ## Done
 
 The reference station is built: every device provisioned, the sensor in
-LIVE mode on the closed lab network, and arx collecting its events. Run
+LIVE mode on the closed lab network, and vela-01 collecting its events. Run
 each device's check script at the start of every session.
 
 ---
@@ -394,15 +395,15 @@ Background and options. You don't need this to finish the steps above.
 | Browser can't open 10.44.0.21:8040 | On sen-N1, run hostname -I: it should list 10.44.0.21. If not, run sudo nmcli con up vela-lab |
 | Sensor log starts with REFUSING | Read the message: it names the safety check. "eth0 carries the default route" means rsw-01 is still handing out a gateway; run rsw-01's check script, fix what it reports, then unplug and replug sen-N1's cable |
 | No alerts after step 5 | Check step 4's log says LIVE on eth0, and that you ran the curl lines on ep-01 (the prompt shows parallax@ep-01) |
-| Step 7: arx's vela-check says the lab cable is not connected | Check the cable from arx's LAB port into rsw-01 port 5. Both ends' lights should be on. If arx was cabled on its other port, move the cable, or run sudo vela-setup --lab-iface with the port that is cabled |
-| arx shows no sen-N1 after step 10 | On sen-N1, check the VELA_FORWARD_URL line reads http://10.44.0.10:8040/api/ingest, then sudo systemctl restart vela. From sen-N1, ping -c 2 10.44.0.10 should answer |
+| Step 7: vela-01's vela-check says the lab cable is not connected | Check the cable from vela-01's LAB port into rsw-01 port 5. Both ends' lights should be on. If vela-01 was cabled on its other port, move the cable, or run sudo vela-setup --lab-iface with the port that is cabled |
+| vela-01 shows no sen-N1 after step 10 | On sen-N1, check the VELA_FORWARD_URL line reads http://10.44.0.10:8040/api/ingest, then sudo systemctl restart vela. From sen-N1, ping -c 2 10.44.0.10 should answer |
 | Lab addresses stop working while adm-01 is also on another network | That network probably uses 10.44.0.x too. Disconnect adm-01 from it and try again |
 | Alert times are wrong | The Pi has no clock without internet: sudo date -s "2026-12-13 19:00" with the real time |
 
 ### Why the sensor has its own dashboard at all
 
 Today's sensor software keeps a short-term copy of its events so it can run
-alone. This guide uses it only for the Part A self-check; arx is the
+alone. This guide uses it only for the Part A self-check; vela-01 is the
 place analysts work. A sensor-only build (no local dashboard) is an open
 item.
 
@@ -426,7 +427,7 @@ school or district wall jack, switch or Wi-Fi.
 
 ### Other ways to build the reference station
 
-- **Portable variant (no arx):** stop after Part A. One Pi is sensor,
+- **Portable variant (no vela-01):** stop after Part A. One Pi is sensor,
   storage and dashboard together; handy for demos, but it mixes jobs.
 - **No spare Pi for ep-01:** any laptop on port 4 works as the endpoint;
   run the curl lines there (on Windows, type curl.exe).
@@ -442,5 +443,5 @@ school or district wall jack, switch or Wi-Fi.
 - MikroTik RB5009UPr+S+IN: https://mikrotik.com/product/rb5009upr_s_in
 - RB5009UPr+S+IN user manual: https://help.mikrotik.com/docs/spaces/UM/pages/141197359/RB5009UPr+S+IN
 - WinBox and RouterOS downloads: https://mikrotik.com/download
-- Debian (for arx): https://www.debian.org/distrib/netinst
+- Debian (for vela-01): https://www.debian.org/distrib/netinst
 - Suricata documentation: https://docs.suricata.io/

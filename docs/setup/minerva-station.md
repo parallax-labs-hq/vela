@@ -227,13 +227,15 @@ ls vela-*.sh
 ### Step 6. Run the setup script
 
 ```
-sudo bash vela-setup.sh --name vela-01
+sudo bash vela-setup.sh --name vela-01 --build minerva
 ```
 
 For a demo device, use **--name px-vela-01** instead. It takes 30 to 45
-minutes: the system update, then Docker and the Vela containers. The
-name vela-01 tells the script to install the whole stack on this one
-device, which is what makes it a Minerva station.
+minutes: the system update, then Docker and the Vela containers.
+**--build minerva** tells the script to install the whole stack on this
+one device, which is what makes it a Minerva station. (Without it,
+vela-01 is set up as a dedicated server, as in
+[Provision vela-01](provision-vela-01.md).)
 
 **You should see:** seven sections, "== 1/7" to "== 7/7", each with OK
 lines, then **Done. vela-01 is provisioned.** NOTE lines are information,

@@ -6,8 +6,8 @@ vela-store: Detego's light event store and API. Python standard library only.
 - Keeps them in SQLite with a retention window
 - Streams them to Revelo (the UI) as Server-Sent Events:  GET  /api/stream
 - Serves the UI itself, and tells it which mode it's in:  GET  /api/config.js
-- On a station, forwards everything to arx when VELA_FORWARD_URL is set.
-  On arx (VELA_ROLE=server) the same program is the class aggregator.
+- On a station, forwards everything to vela-01 (Arx build) when VELA_FORWARD_URL is set.
+  On the Arx build server (VELA_ROLE=server) the same program is the class aggregator.
 
 Pi 5 cost (estimate, confirm with benchmarks): ~30-60 MB RAM, well under
 5% of one core at lab traffic, SQLite on NVMe.
@@ -93,7 +93,7 @@ def animus_allows(e):
 DEFAULT_DEVICES = [
     {"id": "rtr-01", "role": "router", "ip": "192.0.2.1"},
     {"id": "sw-01", "role": "switch", "ip": "192.0.2.2"},
-    {"id": "arx", "role": "class server", "ip": "192.0.2.10"},
+    {"id": "vela-01", "role": "Vela server (Arx build)", "ip": "192.0.2.10"},
     {"id": "ap-01", "role": "wi-fi ap", "ip": "192.0.2.20"},
 ]
 
@@ -516,7 +516,7 @@ def ingest(events, store, forward=True):
             STATS["rejected"] += 1
             continue
         ds = e["event"].get("dataset", "")
-        if ds == "vela.health":           # a station's health, forwarded to arx
+        if ds == "vela.health":           # a station's health, forwarded to the Arx build server
             with HEALTH_LOCK:
                 HEALTH[e["vela"]["station"]] = e["vela"].get("health", {})
             continue
@@ -998,7 +998,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/lookup":
             return self.lookup(args)
         if path == "/api/coverage/stations":
-            # Class view (arx): each station's current run and its last finished run.
+            # Class view (Arx build server): each station's current run and its last finished run.
             by = {}
             for r in self.store.runs(400):
                 by.setdefault(r["station"], []).append(r)

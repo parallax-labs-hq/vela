@@ -13,7 +13,7 @@
 
 ## 1. The idea
 
-Today Vela watches a **closed lab it built itself**: rtr-01, sw-01, arx,
+Today Vela watches a **closed lab it built itself**: rtr-01, sw-01, vela-01,
 ap-01 and the sensors. Vela already knows every device because the
 lab's own docs and scripts created them.
 
@@ -54,10 +54,10 @@ refuses anything but the lab network, which is the safe default.
   dates and hours, what Vela may do (passive only, or active scanning too),
   who to call if something breaks. A template goes in
   [classroom-use.md](classroom-use.md) next to the admin sign-off.
-- **Scope file** on arx: the subnets, VLANs and devices Vela may touch, and
+- **Scope file** on vela-01: the subnets, VLANs and devices Vela may touch, and
   the time window. **Vela refuses any discovery or polling outside the scope
   file** (enforced in code, like the sandbox is enforced by architecture).
-  The scope file holds real addresses, so it lives only on arx and never in a
+  The scope file holds real addresses, so it lives only on vela-01 and never in a
   repo.
 - **Read-only.** Vela never changes a setting on the owner's gear. It reads
   (SNMP read-only or SNMPv3 read user, API read keys) and listens.
@@ -85,10 +85,10 @@ packets:
 
 - **Mirror (SPAN) port** on the owner's core or uplink switch, set up by
   their IT (Vela does not configure it), or a **network tap** they approve.
-- A **sensor** on that port: a sensor Pi, or arx's second NIC for busier links.
+- A **sensor** on that port: a sensor Pi, or vela-01's second NIC for busier links.
 - **Pi 5 limit:** one 1 Gb port, and Suricata on a Pi tops out well below
   that (benchmarks in ADR 0001 will give the real number). A busy core link
-  needs arx or a dedicated x86 sensor; a quiet branch or lab link can use a
+  needs vela-01 or a dedicated x86 sensor; a quiet branch or lab link can use a
   Pi. Pick the busiest choke point first (usually the internet edge).
 - **Wireless traffic** between an AP and its clients is not on the wire.
   Vela sees it only where the AP hands it to the switch, plus the
@@ -96,7 +96,7 @@ packets:
 
 ### 3.4 Logs and flows from their gear
 
-The owner points their devices at arx:
+The owner points their devices at vela-01:
 
 | Feed | From | Gives |
 |---|---|---|
@@ -142,7 +142,7 @@ to do a pen test and launch attacks."
 ## 4. Data handling (stricter than the lab)
 
 - The data belongs to the network owner and can include staff and student
-  activity. It stays on arx, is kept only for the agreed dates, and is
+  activity. It stays on vela-01, is kept only for the agreed dates, and is
   deleted at the end. The owner's privacy policy applies on top of ours.
 - Never in a repo, a screenshot for the website, or a lesson handout
   (hard rule 3). Docs and examples keep using documentation addresses.
@@ -152,25 +152,25 @@ to do a pen test and launch attacks."
 Phase 1 stays a closed lab. These small choices keep the door open:
 
 - **Device inventory as data,** not hard-coded. The lab's own devices
-  (rtr-01, sw-01, arx, ap-01, sen-N1 ...) become the first entries in an
+  (rtr-01, sw-01, vela-01, ap-01, sen-N1 ...) become the first entries in an
   inventory; an external site is just a bigger inventory.
 - **Network map module** draws whatever the inventory holds, any number of
   APs and switches, grouped by site.
 - **Schema:** use ECS host, observer and network fields for devices, and
   plan one Vela field for the site (SPEC Q19).
 - **Adapters, not features:** syslog, SNMP, flow and controller inputs are
-  separate adapters on arx (Vector already reads syslog; flows need a
+  separate adapters on vela-01 (Vector already reads syslog; flows need a
   collector such as GoFlow2, to evaluate).
 
 ## 6. Resource cost (Respect the Pi)
 
 | Piece | Runs on | Cost (planning estimate) |
 |---|---|---|
-| Scope check, inventory, map | arx | Small (part of vela-store) |
-| Netdisco or LibreNMS (SNMP crawl) | arx | ~1–2 GB RAM, a database; not on a Pi |
-| Nmap scans | arx (or a Pi) | Bursty CPU, light RAM; rate-limited by design |
-| Syslog and flow collector | arx | Under 0.5 GB RAM at small-network volume |
-| Mirror-port sensor | sensor Pi (quiet links) or arx / x86 sensor (busy links) | Same as LIVE Suricata on a Pi; limited by the 1 Gb port and CPU |
+| Scope check, inventory, map | vela-01 | Small (part of vela-store) |
+| Netdisco or LibreNMS (SNMP crawl) | vela-01 | ~1–2 GB RAM, a database; not on a Pi |
+| Nmap scans | vela-01 (or a Pi) | Bursty CPU, light RAM; rate-limited by design |
+| Syslog and flow collector | vela-01 | Under 0.5 GB RAM at small-network volume |
+| Mirror-port sensor | sensor Pi (quiet links) or vela-01 / x86 sensor (busy links) | Same as LIVE Suricata on a Pi; limited by the 1 Gb port and CPU |
 
 ## 7. Practise it first in the lab
 

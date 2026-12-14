@@ -44,11 +44,11 @@ if [[ "${NAME,,}" == px-* ]]; then PX=100; base="${NAME:3}"; fi
 shopt -s nocasematch
 if [[ "$base" =~ ^ep-(0[1-9]|[12][0-9])$ ]]; then ROLE=endpoint; LAST=$((60 + 10#${BASH_REMATCH[1]}))
 elif [[ "$base" =~ ^sen-N([1-9]|1[0-9])$ ]]; then ROLE=sensor; LAST=$((20 + BASH_REMATCH[1]))
-elif [[ "$base" =~ ^vela-01$ ]]; then ROLE=minerva; LAST=10
-elif [[ "$base" =~ ^arx$ ]]; then ROLE=server; LAST=10
+elif [[ "$base" =~ ^vela-01$ ]]; then LAST=10; [[ "$(recorded BUILD)" == minerva ]] && ROLE=minerva || ROLE=server
+elif [[ "$base" =~ ^arx$ ]]; then ROLE=server; LAST=10   # old name for vela-01 (Arx build)
 fi
 shopt -u nocasematch
-[[ -n "$ROLE" ]] || { echo "vela-check: '$NAME' is not a role name (ep-01, sen-N1, vela-01, arx, optionally px-)." >&2; exit 1; }
+[[ -n "$ROLE" ]] || { echo "vela-check: '$NAME' is not a role name (ep-01, sen-N1, vela-01, optionally px-)." >&2; exit 1; }
 [[ -n "$ADDRESS" ]] || ADDRESS="10.44.0.$((LAST + PX))"
 [[ -n "$IFACE" ]] || { [[ -e /sys/class/net/eth0 ]] && IFACE=eth0; }
 SERVER="10.44.0.$((10 + PX))" GATEWAY="10.44.0.1"

@@ -4,8 +4,8 @@
 #
 #   scripts/make-offline-bundle.sh /path/to/usb/vela-bundle
 #
-# The bundle holds everything a station or arx needs with no internet:
-#   docker/   Docker static binaries + Compose plugin (aarch64 for the Pi, x86_64 for arx)
+# The bundle holds everything a station or vela-01 (Arx build) needs with no internet:
+#   docker/   Docker static binaries + Compose plugin (aarch64 for the Pi, x86_64 for an Arx build server)
 #   images/   vela-station-arm64.tar and vela-server-amd64.tar (docker save)
 #   rules/    suricata.rules: ET Open, downloaded today
 #   vela/     a copy of this repo (run the installer from here)
@@ -45,7 +45,7 @@ docker save --platform linux/arm64 -o "$OUT/images/vela-station-arm64.tar" \
   || docker save -o "$OUT/images/vela-station-arm64.tar" \
   vela-store:0.1 vela-replay:0.1 jasonish/suricata:8.0 timberio/vector:0.54.0-debian
 
-say "4/5 Server image for arx (linux/amd64)"
+say "4/5 Server image for vela-01 (Arx build) (linux/amd64)"
 docker buildx build --platform linux/amd64 -t vela-store:0.1 -f detego/store/Dockerfile --load .
 docker save -o "$OUT/images/vela-server-amd64.tar" vela-store:0.1
 

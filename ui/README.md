@@ -4,7 +4,7 @@ The Revelo layer: Vela's screens. Two ways to run it:
 
 - **Demo:** double-click `index.html`. It runs on **simulated data**
   (`feeds/simulated-feed.js`), so it works before any Raspberry Pi is plugged in.
-- **Connected:** `vela-store` serves this folder at `http://<station or arx>:8040`.
+- **Connected:** `vela-store` serves this folder at `http://<station or vela-01>:8040`.
   The page then loads `api/config.js`, and `feeds/live-feed.js` swaps the
   simulated feed for real events (Server-Sent Events from `api/stream`). The
   top bar shows `SEN-N1 · STATION` or `ARX · CLASS WALL` and the TEST or LIVE

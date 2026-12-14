@@ -18,12 +18,12 @@ and the first three expansions are set by parallax (2026-12-12, renamed
 
 ## 1. Principles
 
-- **One job per box.** arx is the server, sen-N1 the sensor, ep-01 the
+- **One job per box.** vela-01 is the server, sen-N1 the sensor, ep-01 the
   endpoint, adm-01 the admin console, rsw-01 the router-and-switch.
   Routing, switching and wireless are **roles** one box can combine (most
   routers switch; Layer 3 switches route). Builds split them into rtr-01,
   sw-01 and ap-01 only when the station needs it.
-- **Terms.** A **station** is Vela's three layers working together on one network: **Detego** (the sensors that watch), **Revelo** (the views arx serves) and **Instruo** (the tools arx provides). arx is the citadel at its center. A **sensor** sees only traffic that reaches its own switch
+- **Terms.** A **station** is Vela's three layers working together on one network: **Detego** (the sensors that watch), **Revelo** (the views vela-01 serves) and **Instruo** (the tools vela-01 provides). The Vela server, vela-01, sits at its center (in an Arx build, the citadel). A **sensor** sees only traffic that reaches its own switch
   port, so sensors go on **mirror (SPAN) ports**, one per monitoring point,
   never one per endpoint. The **admin console** is never watched.
 - **Two kinds of admin machine** (parallax, 2026-12-14; names proposed).
@@ -37,7 +37,7 @@ and the first three expansions are set by parallax (2026-12-12, renamed
   is a lab device like an endpoint, so it can be watched, attacked and
   scored. In a one-network station only adm-01 is needed.
 - **Data flow in every station:** endpoint does something → sensor sees it →
-  arx stores and analyzes it → admin console views it.
+  vela-01 stores and analyzes it → admin console views it.
 - **Hard rules hold in every station.** Every station is a closed network the
   organization controls (hard rule 1); RED tooling stays in the sandbox
   (hard rule 2).
@@ -58,10 +58,10 @@ and the first three expansions are set by parallax (2026-12-12, renamed
 - **Optional lab prefix.** Administrators who keep demo or model devices
   on the same network as student lab devices can add a short prefix to
   every role name so the two sets never collide. Parallax Labs uses px
-  (px-vela-01, px-arx, px-sen-N1). Without a shared network, no prefix is
+  (px-vela-01, px-sen-N1). Without a shared network, no prefix is
   needed.
 - **Domain names.** When an installer asks for a domain (the Debian
-  installer on arx does), use a subdomain of a domain your organization
+  installer on vela-01 does), use a subdomain of a domain your organization
   owns; Parallax Labs uses lab.parallax-labs.org. If you don't own one, use
   home.arpa, which is reserved for home and lab networks (RFC 8375).
 - **Same address in every lab.** Each device role keeps one fixed lab
@@ -116,7 +116,7 @@ provisioning script does this first.
 | .2 | Switch | sw-01 |
 | .3, .4 | Access points | ap-01, ap-02 |
 | .5 to .9 | Spare for network gear (for example a firewall) | |
-| .10 | **The Vela server**, whichever build | arx (Arx build), vela-01 (Minerva build) |
+| .10 | **The Vela server**, whichever build | vela-01, in a Minerva build or an Arx build |
 | .11 to .19 | Spare for more servers | |
 | .21 to .39 | Network sensors: .20 + the sensor number | sen-N1 = .21, sen-N2 = .22 ... sen-N12 = .32 |
 | .41, .42 | Scanners | sen-S1, sen-S2 |
@@ -125,13 +125,15 @@ provisioning script does this first.
 | .51 to .59 | Admin consoles: .50 + the console number | adm-01 = .51 |
 | .61 to .89 | Endpoints: .60 + the endpoint number | ep-01 = .61, ep-02 = .62 |
 | .91 to .99 | Ops workstations (proposed): .90 + the workstation number | ops-01 = .91 |
-| .100 to .199 | **Prefixed demo devices**: 100 + the role's address | px-arx or px-vela-01 = .110, px-sen-N1 = .121 |
+| .100 to .199 | **Prefixed demo devices**: 100 + the role's address | px-vela-01 = .110, px-sen-N1 = .121 |
 | .200 to .254 | DHCP pool: guests and anything not in this table | |
 
 Rules that go with it:
 
-- **One Vela server per network.** arx and vela-01 share .10 because a
-  station has one center: a lab uses one build or the other.
+- **One Vela server per network, always vela-01.** The server is vela-01 at
+  .10 in every build (parallax, 2026-12-14): a Minerva build runs the
+  whole stack on it, an Arx build runs it as a dedicated server fed by
+  separate sensors. Arx is the build's name, not a hostname.
 - **Prefixed devices add 100.** Demo or model devices that carry a lab
   prefix (see section 1) take 100 plus their role's address, so they never
   collide with the lab's own devices.
@@ -153,8 +155,8 @@ READY.
 | Endpoint | ep-01 (Pi 4GB kit) | [Provision ep-01](setup/provision-ep-01.md) | vela-setup.sh, vela-check.sh |
 | Network sensor | sen-N1 (Pi 4GB kit) | [Provision sen-N1](setup/provision-sen-n1.md) | vela-setup.sh, vela-check.sh |
 | Router and switch | rsw-01 (MikroTik RB5009) | [Provision rsw-01](setup/provision-rsw-01.md) | rsw-setup.rsc, rsw-check.rsc |
-| Minerva build | vela-01 (Pi 4GB kit or mini PC) | Built inside the [Minerva station](setup/minerva-station.md) guide, steps 1 to 9 (vela-setup --name vela-01) | vela-setup.sh, vela-check.sh |
-| Vela server | arx (mini PC, Debian 13) | [Provision arx](setup/provision-arx.md) | vela-setup.sh, vela-check.sh |
+| Vela server, Minerva build | vela-01 (Pi 4GB kit or mini PC) | Built inside the [Minerva station](setup/minerva-station.md) guide, steps 1 to 9 (vela-setup --name vela-01 --build minerva) | vela-setup.sh, vela-check.sh |
+| Vela server, Arx build | vela-01 (mini PC, Debian 13) | [Provision vela-01 (Arx build)](setup/provision-vela-01.md) | vela-setup.sh, vela-check.sh |
 | Router, switch, access point | Access point | ap-01 (MikroTik cAP ax) | [Provision ap-01](setup/provision-ap-01.md) | ap-setup.rsc, ap-check.rsc |
 | Router, switch (split) | rtr-01, sw-01 | *(to come with the Decouple and segment expansion)* | RouterOS scripts |
 
@@ -165,7 +167,7 @@ READY.
 | Build | What it is | Devices | Guide |
 |---|---|---|---|
 | **Minerva station** | Fastest start: one box runs the whole stack (a Minerva build) in TEST mode | vela-01, adm-01 | [Build a Minerva station](setup/minerva-station.md) |
-| **Reference station** | One job per box, LIVE on a closed lab network | ep-01, rsw-01, sen-N1, arx, adm-01 | [Build the reference station](setup/reference-station.md) |
+| **Reference station** | One job per box, LIVE on a closed lab network | ep-01, rsw-01, sen-N1, vela-01, adm-01 | [Build the reference station](setup/reference-station.md) |
 | **Animus endpoint** | One computer watching itself, no network capture | ep-01, adm-01 | [Set up Animus on an endpoint](setup/animus-endpoint.md) |
 | **Classroom Wi-Fi** *(draft)* | Student workstations join a lab Wi-Fi that reaches only Vela | + ap-01, sensor capture adapter | [Add classroom Wi-Fi to a station](setup/classroom-wifi.md) |
 
@@ -182,8 +184,8 @@ Expansions build on the reference station's gear.
 | Deception *(proposed)* | Catching an intruder with bait | sen-H1 (honeypot) | any |
 | RED vs BLUE *(proposed)* | Attack in the sandbox, detect, then tune (PURPLE) | sen-RT1 (RED tooling, sandbox only) | any |
 | Two sites *(proposed)* | WAN links, site-to-site VPN, multi-site monitoring | a branch with its own router and sensor | second rtr-01-class router |
-| Classroom scale *(proposed)* | Many teams, one arx | sen-N2 ... sen-N12, team views | 24-port sw-01 |
-| Two-team range *(proposed)* | Two teams on opposing sides of one range, like a cyber defense competition: each team defends its own zone, range control watches both | Team zones, ep-01 to ep-10, ops workstations per team, one sensor per team, team views and a scoreboard on arx | rtr-01 + sw-01 (VLANs) |
+| Classroom scale *(proposed)* | Many teams, one Vela server (vela-01) | sen-N2 ... sen-N12, team views | 24-port sw-01 |
+| Two-team range *(proposed)* | Two teams on opposing sides of one range, like a cyber defense competition: each team defends its own zone, range control watches both | Team zones, ep-01 to ep-10, ops workstations per team, one sensor per team, team views and a scoreboard on vela-01 | rtr-01 + sw-01 (VLANs) |
 
 ## 5. Builds in detail
 
@@ -199,11 +201,11 @@ squeezed into one box.
 
 ```
 ep-01 --+
-sen-N1 -+-- [rsw-01] --- arx
+sen-N1 -+-- [rsw-01] --- vela-01
 adm-01 -+
 ```
 
-An **Arx build**: a dedicated server (arx) collecting from a sensor on its
+An **Arx build**: a dedicated server (vela-01) collecting from a sensor on its
 own box (name approved by parallax 2026-12-12). One endpoint, one sensor,
 the server and the admin console on a closed router-and-switch. Proves the
 whole pipeline, and shows the first limit: the sensor sees only traffic
@@ -228,7 +230,7 @@ method, per MikroTik's
 [switch chip features](https://manual.mikrotik.com/docs/bridging-and-switching/switch-chip-features).
 rsw-01's provisioning already mirrors ether6 to ether7 and keeps ether7
 out of the bridge; sen-N1 captures on a USB Ethernet adapter there, so its
-own port stays free for sending events to arx (SPEC Q25).
+own port stays free for sending events to vela-01 (SPEC Q25).
 
 ### Wireless
 
@@ -261,9 +263,9 @@ stay as a second site's router.
   (hard rule 2); BLUE detects, then PURPLE tunes rules for what was missed.
 - **Two sites:** a branch (router, switch, sensor) linked to the main
   site by a cable acting as the WAN, optionally a VPN; branch sensors report
-  to arx.
+  to vela-01.
 - **Classroom scale:** one sensor per team on a 24-port switch, team
-  views on arx, the reference lab in
+  views on vela-01, the reference lab in
   [reference-lab.md](reference-lab.md).
 - **Two-team range** (asked by parallax, 2026-12-14; design only, not
   built). Two teams work the same range at the same time, on opposing
@@ -271,7 +273,7 @@ stay as a second site's router.
 
   | Zone | Network | Who and what |
   |---|---|---|
-  | 0, management | 10.44.0.0/24 | adm-01 (range control: builds, starts, stops and scores the exercise), arx (.10), the sensors' own ports. No team reaches it |
+  | 0, management | 10.44.0.0/24 | adm-01 (range control: builds, starts, stops and scores the exercise), vela-01 (.10), the sensors' own ports. No team reaches it |
   | 1, Team A | 10.44.1.0/24 | ep-01 to ep-05 (10.44.1.61 to .65), Team A's ops workstations (ops-01, ops-02 at .91, .92) |
   | 2, Team B | 10.44.2.0/24 | ep-06 to ep-10 (10.44.2.66 to .70), Team B's ops workstations (ops-03, ops-04 at .93, .94) |
 
@@ -279,7 +281,7 @@ stay as a second site's router.
   routes between the team zones only as the exercise's rules allow;
   sw-01 (CRS326) carries one VLAN per zone and mirrors each team's
   ports to its own sensor (sen-N1 for Team A, sen-N2 for Team B). One
-  arx stores both, with a team view per team (each team sees only its
+  vela-01 stores both, with a team view per team (each team sees only its
   own zone) and a wall scoreboard for range control.
 
   Open before it is built: the exercise format (both teams defend, or one
