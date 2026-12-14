@@ -293,7 +293,8 @@ http://10.44.0.61:8040/#machine
 - **EP-01 · WATCHED MACHINE** next to the Vela name.
 - Two views only: **This machine** and **Analyst**.
 - In the **This machine** panel, within one minute: the system, processor,
-  memory, time since restart, number of processes and free disk space,
+  memory, time since restart, number of processes, CPU, memory used,
+  temperature and free disk space,
   and under **What changed**: "No changes since the baseline yet."
 
 **Vela works.** The first answers are the baseline, so nothing is an
@@ -354,6 +355,13 @@ sudo vela-practice clean
 Within one minute, **What changed** shows a **− GONE** line for each
 change. A removal is recorded, not alerted. Resolve each alert with
 **Resolve: true positive** and the note **Removed in step 12.**
+
+Then, in the **This machine** panel, click **Host report**.
+
+**You should see:** a new browser tab with the host report: ep-01's
+facts, then a table of every change with its severity, ATT&CK technique,
+triage and your notes. Save it with **Ctrl+S**; it is the write-up an
+analyst hands over at the end of an investigation.
 
 ## Done
 

@@ -36,6 +36,8 @@ Analysts learn a tool from its manuals. Start here.
 
 AP codes are at topic or learning objective level. Check exact Essential Knowledge codes against the current Course and Exam Description before printing them in a syllabus.
 
+Below the facts, **Host report** opens a Markdown report of the machine and every change with its triage and analyst notes, for the end of an investigation.
+
 ## What Animus watches
 
 | Question | What a new row means | ATT&CK |

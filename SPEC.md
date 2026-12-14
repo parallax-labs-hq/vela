@@ -81,7 +81,7 @@ out at a network. Like TEST and LIVE, the mode name is fixed.
 | Event sources | Host telemetry only: **osquery** on Windows, macOS and Linux (chosen 2026-12-14, ADR 0005). Processes, logins, services, startup items, disk, CPU, temperature |
 | Detego | A host sensor next to (or instead of) the network sensor |
 | Revelo | A "this machine" view: health, recent changes, alerts for that one computer |
-| Instruo | Host actions an admin or owner switches on (scan now, list startup items, export a report) |
+| Instruo | Host actions an admin or owner switches on (scan now, list startup items, export a report). **Built 2026-12-14:** host report export (ADR 0005) |
 | RED team | **Never** |
 | Network capture | **None.** It watches the machine itself, not the network the machine sits on (that network may be a school or home network, which Animus never captures) |
 | Look | Its own banner, distinct from TEST and LIVE (to design) |

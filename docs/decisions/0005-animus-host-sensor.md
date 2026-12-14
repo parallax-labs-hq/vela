@@ -104,6 +104,15 @@ Running it (added 2026-12-14):
    nothing and changes only the machine it runs on, like vela-replay's
    practice traffic in TEST.
 
+8. **Host report** (Instruo host action, 2026-12-14): `/api/host/report`
+   and a "Host report" link in the This machine panel give a Markdown
+   report of the machine's facts and every change with severity, ATT&CK
+   technique, triage and analyst notes.
+9. **Noise control:** services on Linux are read from unit files, not
+   loaded units (sign-ins add and remove user@N.service), and UDP
+   listeners on ephemeral ports (32768 and up) are ignored (DNS, mDNS
+   and DHCP clients pick a new one each start).
+
 ## Consequences
 
 - One sensor and one set of skills on every OS; no server, no containers.
