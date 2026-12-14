@@ -1,6 +1,6 @@
 # 0005. Animus: osquery host sensor with change alerts
 
-- **Status:** Proposed (2026-12-14; first slice built; parallax to accept and answer SPEC Q16)
+- **Status:** Host sensor **Accepted** by parallax 2026-12-14 (osquery only, SPEC Q16); the collector design below is Proposed until the first real run
 - **Date:** 2026-12-14
 - **Phase:** After 1 (Animus, SPEC section 3); Lab 0C
 - **Decided by:** parallax
@@ -52,10 +52,11 @@ Constraints:
   per-process network connection events come close to network monitoring
   and need their own rule review.
 
-## Decision (proposed)
+## Decision
 
-**Option A, osquery,** as Animus's host sensor on every platform, with
-Sysmon kept as a possible later Windows add-on (its own ADR).
+**Option A, osquery only,** as Animus's host sensor on every platform
+(parallax, 2026-12-14). Sysmon and the Wazuh agent are not planned; the
+other card option, "osquery now, Sysmon later", was not chosen.
 
 How it works (built 2026-12-14 in `detego/host/vela_host.py`):
 
@@ -85,7 +86,7 @@ How it works (built 2026-12-14 in `detego/host/vela_host.py`):
 - One sensor and one set of skills on every OS; no server, no containers.
 - Animus is a scheduled-snapshot sensor: something added and removed within
   one minute is missed. Good enough for persistence (the point of the
-  lesson); real-time process telemetry waits for the Sysmon ADR.
+  lesson). Real-time process telemetry is out of scope (osquery only).
 - Follow-up work: the "This machine" view and Animus banner (Revelo); a
   Windows runner that installs osquery from the official MSI and starts
   vela-store and vela-host natively; then the Lab 0C guide from a real run.

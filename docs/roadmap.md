@@ -140,7 +140,7 @@ not yet bought.
 | **Phase 3 TEST sandbox:** scenario file format settled (Q9), three to five Snapgram and WorstBuy scenarios with synthetic captures | format decision | 12-28 to 01-17 | Medium |
 | **Phase 4 RED:** ADR 0003 (prototype vs. separate network namespace with firewall; which real tools), isolation tests on a Pi | ADR 0003 decision | 01-04 to 01-24 | Low |
 | **Phase 5 PURPLE:** detection coverage report is built; add the rule-tuning workflow | Phases 3 and 4 | 01-11 to 01-31 | Medium |
-| **Lab 0C / Animus:** "This machine" view, Windows runner, Lab 0C guide; host sensor proposed in ADR 0005 (Q16), consent wording | ADR 0005, one test machine | 12-14 to 01-31 | Medium |
+| **Lab 0C / Animus:** "This machine" view, Windows runner, Lab 0C guide; host sensor osquery only (ADR 0005, Q16 answered), consent wording | ADR 0005, one test machine | 12-14 to 01-31 | Medium |
 | **Lab 1** (traffic between endpoints, mirror port; Q25 second sensor port) | ep-02, rsw-01 | 01-09 to 01-24 | Medium |
 
 ### February 2027
