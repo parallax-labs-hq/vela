@@ -280,7 +280,7 @@ What each part means:
 
 ### Step 9. Open the dashboard
 
-On adm-01, open a web browser and go to:
+On adm-01, open **Brave** (or any current browser) and go to:
 
 ```
 http://10.44.0.61:8040/#machine

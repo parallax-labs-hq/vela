@@ -25,7 +25,7 @@ Two scripts do most of the work:
 | Wi-Fi | Used only for the temporary update network; off while a lab runs |
 | Windows Firewall | On for Domain, Private and Public; inbound blocked by default; three narrow lab rules |
 | Lid and sleep | Plugged in: closing the lid does nothing, never sleeps |
-| Tools | Microsoft Edge (built in), Firefox, OpenSSH client (built in), WinBox, Wireshark |
+| Tools | Brave (the Parallax Labs standard browser), Microsoft Edge (built in), OpenSSH client (built in), WinBox, Wireshark |
 
 <details>
 <summary><b>Choosing the hardware.</b> We use a Dell laptop (Core i7-9750H, 16 GB); any Windows 11 laptop with a wired port works.</summary>
@@ -232,16 +232,20 @@ lines, then "Done. Restart now".
 | 6. Sleep | Settings → System → Power & battery → **Screen, sleep, & hibernate timeouts** | Plugged in: turn off my screen after **30 minutes**, make my device sleep after **Never**; On battery: make my device sleep after **30 minutes** |
 | 6. USB power | Control Panel → Power Options → Change plan settings → Change advanced power settings → USB settings → **USB selective suspend setting** | Plugged in: **Disabled** (keeps a USB Ethernet adapter awake) |
 | 7. SSH | Settings → System → **Optional features** | **OpenSSH Client** listed as installed |
-| 8. Apps | Official downloads: Firefox (https://www.mozilla.org/firefox/new/), WinBox (https://mikrotik.com/download/winbox), Wireshark (https://www.wireshark.org/download.html) | Installed |
+| 8. Apps | Official downloads: Brave (https://brave.com/download/), WinBox (https://mikrotik.com/download/winbox), Wireshark (https://www.wireshark.org/download.html) | Installed |
 
 </details>
 
 <details>
-<summary><b>Why these apps.</b> Two browsers, ssh, WinBox for the MikroTik gear, Wireshark to read saved captures only.</summary>
+<summary><b>Why these apps.</b> Brave as the standard browser, ssh, WinBox for the MikroTik gear, Wireshark to read saved captures only.</summary>
 
-- **Microsoft Edge and Firefox:** the Vela dashboard is checked in two
-  browser engines, so a display problem can be told apart from a Vela
-  problem.
+- **Brave:** the Parallax Labs standard browser. Its Shields block ads and
+  trackers by default on every site, with no private window needed. It is
+  built on Chromium, so its developer tools match the Chrome DevTools
+  steps in most web-security walkthroughs. **Microsoft Edge** stays
+  installed as the fallback. An organization with a different standard
+  runs the setup script with **-Browser Firefox** or **-Browser None**
+  (and passes the same option to the check script).
 - **OpenSSH client:** built into Windows 11; every lab logs in to its Linux
   devices with ssh.
 - **WinBox:** MikroTik's Windows app for configuring the lab's MikroTik
@@ -253,6 +257,15 @@ lines, then "Done. Restart now".
   offers Npcap, leave it unticked.
 
 </details>
+
+> **px Hack: Shields down for the lab, not the web.** Brave's Shields can
+> blank a page or break a training challenge that loads scripts from
+> several places. On the Vela dashboard (for example http://10.44.0.10:8040) or a CTF
+> challenge site, click the **Brave Shields** lion icon at the right of the
+> address bar and switch **Shields** to **Down** for that site only;
+> everywhere else they stay up. To inspect a page, right-click it and
+> choose **Inspect**: it is the same tool as Chrome DevTools, so Chrome
+> walkthroughs apply step for step.
 
 ### Step 6. Restart and sign in as parallax
 
@@ -390,6 +403,7 @@ follows [classroom-use.md](classroom-use.md).
 - Dell Command | Update: https://www.dell.com/support/kbdoc/000177325/dell-command-update
 - HP drivers and HP Support Assistant: https://support.hp.com/drivers
 - Lenovo support and System Update: https://pcsupport.lenovo.com
-- Firefox: https://www.mozilla.org/firefox/new/
+- Brave: https://brave.com/download/
+- Brave Shields: https://brave.com/shields/
 - WinBox: https://mikrotik.com/download/winbox
 - Wireshark: https://www.wireshark.org/download.html

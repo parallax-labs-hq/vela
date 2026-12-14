@@ -374,3 +374,5 @@ range (MikroTik 192.168.88.x) on day one. Full table:
 |---|---|
 | px Hack | Field-recommendation callout (brand.md "px Hack (field recommendation)"); CSS class `px-hack` |
 | `px-hack-head`, `px-hack-mark`, `px-hack-label`, `px-hack-title`, `px-hack-body` | The parts of one px Hack (header row, the mark, the label, title, recommendation) |
+| `-Browser Brave` / `Firefox` / `None` | adm scripts option; Brave is the default (Parallax Labs standard browser, parallax 2026-12-14) |
+| px Hack "Shields down for the lab, not the web." | Brave tip in the adm-01 guide |

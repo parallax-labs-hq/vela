@@ -44,6 +44,9 @@ USB Ethernet adapter. Each lab names what the PC runs (for example Windows
 for adm-01, Debian for arx); everything else about it is the same as any
 office computer.
 
+The Parallax Labs standard browser on every PC is **Brave**
+(https://brave.com/download/); any current browser works in the labs.
+
 To set up a Windows 11 laptop as adm-01, follow
 [Provision adm-01: a Windows 11 admin console](admin-console-windows.md).
 

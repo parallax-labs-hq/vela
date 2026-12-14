@@ -270,7 +270,7 @@ curl -s localhost:8040/api/health; echo
 
 ### Step 9. Open the dashboard: Hello, Vela!
 
-On adm-01, open a web browser and go to:
+On adm-01, open **Brave** (or any current browser) and go to:
 
 ```
 http://10.44.0.10:8040

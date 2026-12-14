@@ -473,7 +473,7 @@ curl -d "user=demo&password=demo" http://10.44.0.21:8040/login
 ```
 
 Until arx is connected, the sensor keeps its own short-term copy, so you can
-check it directly. On adm-01, open a browser and go to:
+check it directly. On adm-01, open **Brave** (or any current browser) and go to:
 
 ```
 http://10.44.0.21:8040
@@ -629,7 +629,7 @@ sudo systemctl restart vela
 
 ### Step 18. Open arx's dashboard
 
-On adm-01, open a browser and go to:
+On adm-01, open **Brave** (or any current browser) and go to:
 
 ```
 http://10.44.0.10:8040
