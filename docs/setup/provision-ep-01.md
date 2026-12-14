@@ -274,6 +274,16 @@ whenever ep-01 joins a station, to confirm nothing has changed.
 > name on the card, not the name on the case. Label the cable end too:
 > a cable tagged ep-01 goes in the port marked ep-01 on rsw-01.
 
+> **px Hack: Asset names on the sticker, role names on the network.**
+> Hostnames are always role names (adm-01, ep-01, px-vela-01), so every
+> guide, script and dashboard works the same in every lab. A favorite
+> name on a sticker (Juno, Topaz) is an **asset name**: it says which
+> physical box this is, not what job it does today. Add it to the setup
+> line with **-AssetName Juno** (Windows) or **--asset Juno** (Linux) and
+> it is stored as the Computer description or the pretty hostname, so the
+> sticker and the device still match while the network sees only the
+> role. Record both in the gear inventory.
+
 ---
 
 ## Reference

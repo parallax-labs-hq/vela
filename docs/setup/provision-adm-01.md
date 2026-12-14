@@ -207,7 +207,10 @@ powershell -ExecutionPolicy Bypass -File .\adm-setup.ps1 -Name adm-01
    For a demo device, use **-Name px-adm-01** instead. If the PC has more
    than one wired adapter (for example a built-in port and a USB adapter),
    the script lists them and asks you to run it again with **-Adapter**
-   and the name of the one the lab cable will use.
+   and the name of the one the lab cable will use. To keep a sticker or
+   asset-tag name with the PC, add **-AssetName** and the name (for
+   example -AssetName Juno): it becomes the Computer description, and the
+   computer name stays adm-01.
 3. If setup used a Microsoft account, the script asks for a password for
    the new local account **parallax**: type a strong one twice and record
    it. It asks only when the account does not exist yet.
@@ -320,6 +323,16 @@ path closes; from then on:
 
 adm-01 is ready. Run the check script at the start of any lab session to
 confirm nothing has changed.
+
+> **px Hack: Asset names on the sticker, role names on the network.**
+> Hostnames are always role names (adm-01, ep-01, px-vela-01), so every
+> guide, script and dashboard works the same in every lab. A favorite
+> name on a sticker (Juno, Topaz) is an **asset name**: it says which
+> physical box this is, not what job it does today. Add it to the setup
+> line with **-AssetName Juno** (Windows) or **--asset Juno** (Linux) and
+> it is stored as the Computer description or the pretty hostname, so the
+> sticker and the device still match while the network sees only the
+> role. Record both in the gear inventory.
 
 ---
 

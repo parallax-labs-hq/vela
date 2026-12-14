@@ -40,6 +40,9 @@
 #   --lab-iface IF     the wired lab port; eth0 on a Pi, found automatically
 #                      when a PC has exactly one wired port
 #   --account USER     administrator account (default parallax)
+#   --asset NAME       optional asset name (the name on the device's sticker,
+#                      such as Juno). Set as the pretty hostname; the
+#                      hostname stays the role name
 #   --bundle DIR       install from an offline bundle (make-offline-bundle.sh)
 #   --build B          vela-01 only: arx (default) or minerva; later runs
 #                      reuse the recorded build
@@ -52,11 +55,12 @@
 # its own sign-off.
 set -euo pipefail
 
-NAME="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="parallax" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no
+NAME="" ASSET="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="parallax" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --name) NAME="${2:-}"; shift 2 ;;
     --build) BUILD="${2,,}"; shift 2 ;;
+    --asset) ASSET="${2:-}"; shift 2 ;;
     --address) ADDRESS="${2:-}"; shift 2 ;;
     --lab-iface) IFACE="${2:-}"; shift 2 ;;
     --account) ACCOUNT="${2:-}"; shift 2 ;;
@@ -85,6 +89,7 @@ recorded() { [[ -f "$ROLEFILE" ]] && grep -E "^$1=" "$ROLEFILE" | tail -1 | cut 
 [[ -n "$NAME" ]] || die "--name is required on the first run (for example --name ep-01)."
 [[ -n "$IFACE" ]] || IFACE=$(recorded LAB_IFACE)
 [[ -n "$BUILD" ]] || BUILD=$(recorded BUILD)
+[[ -n "$ASSET" ]] || ASSET=$(recorded ASSET)
 
 # Role and address from the name (docs/station-builds.md section 2).
 PX=0 base="$NAME"
@@ -154,6 +159,7 @@ echo "Provisioning $NAME ($ROLE) with lab address $ADDRESS/24 on $IFACE."
 step 1 "Device name"
 if [[ "$(hostname)" == "$NAME" ]]; then ok "Already named $NAME"
 else hostnamectl set-hostname "$NAME"; ok "Renamed to $NAME"; fi
+if [[ -n "$ASSET" ]]; then hostnamectl set-hostname --pretty "$ASSET"; ok "Asset name $ASSET (pretty hostname; the hostname stays $NAME)"; fi
 if grep -qE '^127\.0\.1\.1[[:space:]]' /etc/hosts; then
   sed -i -E "s/^127\.0\.1\.1[[:space:]].*/127.0.1.1\t$NAME/" /etc/hosts
 else
@@ -391,6 +397,7 @@ mkdir -p /etc/vela
 cat > "$ROLEFILE" <<EOF
 # Written by vela-setup.sh. vela-setup and vela-check read it.
 NAME=$NAME
+ASSET=$ASSET
 ROLE=$ROLE
 BUILD=$BUILD
 ADDRESS=$ADDRESS

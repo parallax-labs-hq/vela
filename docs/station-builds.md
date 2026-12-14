@@ -60,6 +60,11 @@ and the first three expansions are set by parallax (2026-12-12, renamed
   every role name so the two sets never collide. Parallax Labs uses px
   (px-vela-01, px-sen-N1). Without a shared network, no prefix is
   needed.
+- **Hostnames are role names; asset names are optional** (parallax,
+  2026-12-14). A device's hostname is always its role name, px-prefixed
+  for Parallax Labs' own devices. A personal or sticker name is an asset
+  name only, kept with --asset / -AssetName (see the px Hack in each
+  provisioning guide).
 - **Domain names.** When an installer asks for a domain (the Debian
   installer on vela-01 does), use a subdomain of a domain your organization
   owns; Parallax Labs uses lab.parallax-labs.org. If you don't own one, use

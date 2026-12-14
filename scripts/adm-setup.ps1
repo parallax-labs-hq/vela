@@ -26,6 +26,9 @@
 #   -Account     local administrator account name (default parallax)
 #   -Browser     Brave (default, the Parallax Labs standard), Firefox or None
 #   -SkipApps    skip step 8 (no internet needed)
+#   -AssetName   optional asset name (the name on the device's sticker or
+#                asset tag, such as Juno). Stored as the Computer
+#                description; the computer name stays the role name
 [CmdletBinding()]
 param(
   [string]$Name = "adm-01",
@@ -33,7 +36,8 @@ param(
   [string]$Adapter = "",
   [string]$Account = "parallax",
   [ValidateSet("Brave", "Firefox", "None")][string]$Browser = "Brave",
-  [switch]$SkipApps
+  [switch]$SkipApps,
+  [string]$AssetName = ""
 )
 $ErrorActionPreference = "Stop"
 $LabPrefix = "10.44.0"
@@ -99,6 +103,11 @@ else {
   if ($r.ReturnValue -ne 0) { throw "Windows refused the name $Name (error $($r.ReturnValue))." }
   $restartNeeded = $true
   Ok "Renamed to $Name (takes effect after a restart)"
+}
+if ($AssetName) {
+  $os = Get-CimInstance Win32_OperatingSystem
+  if ($os.Description -ceq $AssetName) { Ok "Asset name already $AssetName (Computer description)" }
+  else { Set-CimInstance -InputObject $os -Property @{ Description = $AssetName }; Ok "Asset name $AssetName set as the Computer description" }
 }
 
 # ---------- 2. Local administrator account ----------
