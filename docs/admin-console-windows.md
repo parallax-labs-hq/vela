@@ -71,68 +71,54 @@ from it.
 
 ## Set up Windows
 
-### Step 1. Run Windows setup with a local account
+### Step 1. Run Windows setup and create the account
 
 Start from a new PC or a reset one (**Settings → System → Recovery →
-Reset this PC → Remove everything**).
-
-> **px Hack: Switch off the maker's apps when you reset.** A retired or
-> refurbished PC still carries its maker's extra software, and a plain
-> reset puts it all back. In **Reset this PC → Remove everything**, on the
-> **Additional settings** screen click **Change settings** and set
-> **Restore preinstalled apps?** to **No**, then continue. Windows comes
-> back without the extras. The option only appears on PCs that shipped
-> with them.
-
-Windows setup then asks the following. Keep Ethernet unplugged and do not
-join Wi-Fi yet.
+Reset this PC → Remove everything**). Keep Ethernet unplugged. Windows
+setup needs internet, so join the update network over Wi-Fi when it asks.
 
 1. **Is this the right country or region?** Choose **United States**
    (or the organization's country). Click **Yes**.
 2. **Is this the right keyboard layout or input method?** Choose **US**
    (or the organization's layout). Click **Yes**.
 3. **Want to add a second keyboard layout?** Click **Skip**.
-4. **Let's connect you to a network.** Press **Shift+F10** (on some
-   laptops **Fn+Shift+F10**). A command window opens. Click inside it and
-   run these two lines, one at a time:
-
-```
-reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE /v BypassNRO /t REG_DWORD /d 1 /f
-```
-
-```
-shutdown /r /t 0
-```
-
-   The PC restarts and asks questions 1 to 3 again. Answer them the same way.
-5. **Let's connect you to a network.** Click **I don't have internet**.
-   On the next screen click **Continue with limited setup**.
-6. **Who's going to use this device?** Type **parallax**. Click **Next**.
-7. **Create a super memorable password.** Type a strong password and
-   click **Next**. Type it again and click **Next**.
-8. **Create security questions for this account.** Choose three questions
-   and answer each. Record the answers with the password.
-9. **Choose privacy settings for your device.** Set every item to **No**
+4. **Let's connect you to a network.** Choose the update network, type
+   its password and click **Next**. Setup may download updates and
+   restart.
+5. **Let's name your device** (only some versions ask). Type **adm-01**.
+   Click **Next**.
+6. Create the account. The screens differ by edition:
+   - **Windows 11 Pro:** at **How would you like to set up this device?**
+     choose **Set up for work or school** and click **Next**. On the
+     sign-in screen click **Sign-in options**, then **Domain join
+     instead**. At **Who's going to use this device?** type **parallax**
+     and click **Next**. Type a strong password twice, then choose and
+     answer three security questions. Record the password and answers.
+   - **Windows 11 Home** (or Pro without **Domain join instead**): sign in
+     with a Microsoft account the organization controls and set a PIN when
+     asked. The setup script (step 5) creates the local administrator
+     account **parallax**, and step 6 removes the Microsoft account.
+7. **Choose privacy settings for your device.** Set every item to **No**
    (Location, Find my device, Inking and typing, Tailored experiences,
    Advertising ID) and **Diagnostic data** to **Required only**. Click
    **Accept**.
-10. **Let's name your device** (only some Windows versions ask). Type
-    **adm-01**. Click **Next**.
-11. Any other screen that offers an extra service (phone link, backup,
-    Microsoft 365, Game Pass): choose **Skip**, **No** or **Decline**.
+8. Any other screen that offers an extra service (restore from another PC,
+   phone link, OneDrive backup, Microsoft 365, Game Pass): choose
+   **Skip**, **No**, **Not now** or **Decline**.
 
-**You should see:** the Windows desktop, signed in as parallax.
+**You should see:** the Windows desktop.
 
 <details>
-<summary><b>If setup insists on a Microsoft account.</b> Sign in with one, then the setup script adds the local account.</summary>
+<summary><b>Why not skip the internet requirement?</b> Microsoft has closed the shortcuts; the steps above are the reliable routes.</summary>
 
-Microsoft changes setup from time to time, and on some versions step 4
-or step 5 does not offer a way past the network screen. In that case
-join a Wi-Fi network at step 5, sign in with any Microsoft account the
-organization controls, and finish setup. In step 5 of this guide the
-setup script creates the local administrator account **parallax**; step 6
-removes the Microsoft account. Microsoft's own account options are
-described in
+Windows 11 setup requires internet and, on Home, a Microsoft account.
+Older shortcuts that skipped this from a command window (Shift+F10 with
+oobe\bypassnro, the BypassNRO registry value or start ms-cxh:localonly)
+no longer work on current Windows 11 releases, and Microsoft has not
+documented them, so this guide does not rely on them. Signing in once
+with an organization-controlled Microsoft account and then moving to a
+local administrator account is the route that works on every edition.
+Microsoft's account options are described in
 [Manage user accounts in Windows](https://support.microsoft.com/windows/manage-user-accounts-in-windows-104dc19f-6430-4b49-6a2b-e4dbd1dcdf32).
 
 </details>
@@ -145,6 +131,8 @@ described in
    Clear the **Connect automatically** box, click **Connect** and type its
    password.
 4. If Windows asks whether to make the PC discoverable, click **No**.
+
+If setup already joined the update network, check it is listed and go on.
 
 **You should see:** the update network listed as **Connected, secured**.
 
@@ -218,9 +206,9 @@ powershell -ExecutionPolicy Bypass -File .\adm-setup.ps1 -Name adm-01
    than one wired adapter (for example a built-in port and a USB adapter),
    the script lists them and asks you to run it again with **-Adapter**
    and the name of the one the lab cable will use.
-3. If it asks for a password for the local account **parallax**, type the
-   one you recorded in step 1 (or a new one if setup used a Microsoft
-   account). The script asks only when the account does not exist yet.
+3. If setup used a Microsoft account, the script asks for a password for
+   the new local account **parallax**: type a strong one twice and record
+   it. It asks only when the account does not exist yet.
 
 **You should see:** eight sections, "== 1/8" to "== 8/8", each with OK
 lines, then "Done. Restart now".
@@ -326,8 +314,8 @@ confirm nothing has changed.
 
 | Problem | Fix |
 |---|---|
-| Shift+F10 opens nothing in step 1 | Try Fn+Shift+F10. If neither works, follow the fold "If setup insists on a Microsoft account" |
-| "I don't have internet" is missing after the restart | Setup on this version blocks it. Follow the fold "If setup insists on a Microsoft account" |
+| Setup says it needs internet to continue | Join the update network at step 1, item 4. Setup cannot finish without it |
+| Pro setup has no **Domain join instead** | Use the Home route in step 1, item 6: sign in with a Microsoft account, then steps 5 and 6 move to the local account |
 | "running scripts is disabled on this system" | Start the script with the exact line in step 5 or 8 (powershell -ExecutionPolicy Bypass -File ...). It changes the policy for that one run only |
 | Setup script: "Run PowerShell as Administrator" | Close PowerShell and reopen it with **Run as administrator** (step 5) |
 | Setup script: "No wired Ethernet adapter found" | Plug in the USB Ethernet adapter (if the PC uses one) and run it again |
@@ -360,8 +348,12 @@ WinBox discovery ports, on the lab adapter alone.
 
 Everything in this guide works on Home. Pro adds tools adm-01 does not
 need (BitLocker management, Group Policy Editor, Remote Desktop host).
-Device encryption on Home stores its recovery key in a Microsoft account,
-so with a local account it stays off; keep adm-01 physically secured like
+Device encryption on Home stores its recovery key in a Microsoft account.
+If setup used one, check **Settings → Privacy & security → Device
+encryption**: when it is **On**, the recovery key stays in that Microsoft
+account (listed at https://account.microsoft.com/devices/recoverykey), so
+keep that account's sign-in in the organization's records before step 6
+removes it from this PC. Either way, keep adm-01 physically secured like
 any admin workstation.
 
 ### Updating adm-01 later
