@@ -44,8 +44,10 @@ if ($rebootKeys | Where-Object { Test-Path $_ }) { Warn "A restart is pending (u
 else { Pass "No restart pending" }
 
 # Name and account
-if ($env:COMPUTERNAME -ieq $Name) { Pass "Computer name is $Name" }
-else { Fail "Computer name is $($env:COMPUTERNAME), expected $Name (run adm-setup.ps1, then restart)" }
+$pendingName = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\ComputerName\ComputerName").ComputerName
+if ($env:COMPUTERNAME -ieq $Name -and $pendingName -ieq $Name) { Pass "Computer name is $Name" }
+elseif ($pendingName -ieq $Name) { Warn "Computer becomes $Name after a restart (now $($env:COMPUTERNAME)). Restart, then check again." }
+else { Fail "Computer name is $($env:COMPUTERNAME), expected $Name (run adm-setup.ps1 -Name $Name, then restart)" }
 
 $acct = Get-LocalUser -Name $Account -ErrorAction SilentlyContinue
 if ($acct -and $acct.Enabled) { Pass "Local account $Account exists" }

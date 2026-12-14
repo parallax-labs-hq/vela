@@ -41,6 +41,13 @@ $RulePrefix = "Vela lab - "
 function Step($n, $text) { Write-Host ""; Write-Host "== $n/8 $text" -ForegroundColor Cyan }
 function Ok($text) { Write-Host "   OK    $text" -ForegroundColor Green }
 function Note($text) { Write-Host "   NOTE  $text" -ForegroundColor Yellow }
+# Runs a Windows command-line tool (netsh, powercfg, winget) without letting
+# its error text stop the script; the caller checks $LASTEXITCODE.
+function Native([scriptblock]$Block) {
+  $old = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  try { & $Block 2>&1 | ForEach-Object { "$_" } } finally { $ErrorActionPreference = $old }
+}
 
 # ---------- Checks before changing anything ----------
 $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
@@ -78,10 +85,15 @@ Write-Host "Provisioning $Name with lab address $Address/24 on adapter '$Adapter
 
 # ---------- 1. Computer name ----------
 Step 1 "Computer name"
+# Compare with the name Windows will use after the next restart, so running
+# again with a different -Name (adm-01, then px-adm-01) renames cleanly.
 $restartNeeded = $false
-if ($env:COMPUTERNAME -ieq $Name) { Ok "Already named $Name" }
+$pending = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\ComputerName\ComputerName").ComputerName
+if ($pending -ieq $Name -and $env:COMPUTERNAME -ieq $Name) { Ok "Already named $Name" }
+elseif ($pending -ieq $Name) { $restartNeeded = $true; Ok "Will be named $Name after a restart" }
 else {
-  Rename-Computer -NewName $Name -Force -WarningAction SilentlyContinue
+  $r = Get-CimInstance Win32_ComputerSystem | Invoke-CimMethod -MethodName Rename -Arguments @{ Name = $Name }
+  if ($r.ReturnValue -ne 0) { throw "Windows refused the name $Name (error $($r.ReturnValue))." }
   $restartNeeded = $true
   Ok "Renamed to $Name (takes effect after a restart)"
 }
@@ -110,11 +122,12 @@ try {
 
 # ---------- 3. Lab address on the wired adapter ----------
 Step 3 "Lab address on '$Adapter'"
+if ($nic.Status -eq "Disabled") { Enable-NetAdapter -Name $Adapter -Confirm:$false; Start-Sleep -Seconds 3 }
 $idx = $nic.ifIndex
 # netsh sets the address in both the running and the saved configuration and
 # turns DHCP off in one go, even with no cable plugged in (New-NetIPAddress
 # refuses while the saved configuration still says DHCP).
-$out = netsh interface ipv4 set address name="$Adapter" source=static address=$Address mask=255.255.255.0 gateway=none 2>&1
+$out = Native { netsh interface ipv4 set address name="$Adapter" source=static address=$Address mask=255.255.255.0 gateway=none }
 if ($LASTEXITCODE -ne 0 -and -not (Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -IPAddress $Address -PolicyStore PersistentStore -ErrorAction SilentlyContinue)) {
   throw "Could not set $Address on '$Adapter': $out"
 }
@@ -124,9 +137,9 @@ foreach ($store in "ActiveStore", "PersistentStore") {
   Get-NetRoute -InterfaceIndex $idx -DestinationPrefix "0.0.0.0/0" -PolicyStore $store -ErrorAction SilentlyContinue |
     Remove-NetRoute -Confirm:$false -ErrorAction SilentlyContinue
 }
-netsh interface ipv4 set dnsservers name="$Adapter" source=static address=none register=none validate=no | Out-Null
+Native { netsh interface ipv4 set dnsservers name="$Adapter" source=static address=none register=none validate=no } | Out-Null
 Set-DnsClientServerAddress -InterfaceIndex $idx -ResetServerAddresses -ErrorAction SilentlyContinue
-Set-DnsClient -InterfaceIndex $idx -RegisterThisConnectionsAddress $false
+Set-DnsClient -InterfaceIndex $idx -RegisterThisConnectionsAddress $false -ErrorAction SilentlyContinue
 Ok "IPv4 $Address, subnet mask 255.255.255.0, no gateway, no DNS"
 
 # ---------- 4. Private network profile ----------
@@ -137,15 +150,18 @@ Step 4 "Private network profile for the lab network"
 # network connects.
 $fix = "Get-NetConnectionProfile -InterfaceIndex $idx -ErrorAction SilentlyContinue | Where-Object NetworkCategory -eq 'Public' | Set-NetConnectionProfile -NetworkCategory Private"
 $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -Command `"$fix`""
-$cls = Get-CimClass -ClassName MSFT_TaskEventTrigger -Namespace Root/Microsoft/Windows/TaskScheduler
-$onConnect = New-CimInstance -CimClass $cls -ClientOnly
-$onConnect.Enabled = $true
-$onConnect.Subscription = '<QueryList><Query Id="0" Path="Microsoft-Windows-NetworkProfile/Operational"><Select Path="Microsoft-Windows-NetworkProfile/Operational">*[System[(EventID=10000)]]</Select></Query></QueryList>'
-$triggers = @((New-ScheduledTaskTrigger -AtStartup), (New-ScheduledTaskTrigger -AtLogOn), $onConnect)
+$triggers = @((New-ScheduledTaskTrigger -AtStartup), (New-ScheduledTaskTrigger -AtLogOn))
+try {
+  $cls = Get-CimClass -ClassName MSFT_TaskEventTrigger -Namespace Root/Microsoft/Windows/TaskScheduler
+  $onConnect = New-CimInstance -CimClass $cls -ClientOnly
+  $onConnect.Enabled = $true
+  $onConnect.Subscription = '<QueryList><Query Id="0" Path="Microsoft-Windows-NetworkProfile/Operational"><Select Path="Microsoft-Windows-NetworkProfile/Operational">*[System[(EventID=10000)]]</Select></Query></QueryList>'
+  $triggers += $onConnect
+} catch { Note "Network-connect trigger unavailable; the task runs at startup and sign-in" }
 $taskPrincipal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
 Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $triggers -Principal $taskPrincipal `
   -Description "Keeps the Vela lab adapter's network on the Private profile." -Force | Out-Null
-Invoke-Expression $fix
+try { Invoke-Expression $fix } catch { }
 Ok "Scheduled task '$TaskName' registered"
 $prof = Get-NetConnectionProfile -InterfaceIndex $idx -ErrorAction SilentlyContinue
 if ($prof) { Ok "Lab network profile now: $($prof.NetworkCategory)" }
@@ -171,14 +187,14 @@ Ok "Allowed on the lab adapter only: ping from $LabCidr, WinBox discovery and MA
 Step 6 "Power and lid"
 $usbGroup = "2a737441-1930-4402-8d77-b2bebba308a3"
 $usbSuspend = "48e6b7a6-50f5-4782-a5d4-53bb8f07e226"
-powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0 | Out-Null   # lid, plugged in: Do nothing
-powercfg /setdcvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 1 | Out-Null   # lid, on battery: Sleep
-powercfg /change standby-timeout-ac 0 | Out-Null                               # sleep, plugged in: Never
-powercfg /change hibernate-timeout-ac 0 | Out-Null                             # hibernate, plugged in: Never
-powercfg /change monitor-timeout-ac 30 | Out-Null                              # screen off, plugged in: 30 minutes
-powercfg /change standby-timeout-dc 30 | Out-Null                              # sleep, on battery: 30 minutes
-powercfg /setacvalueindex SCHEME_CURRENT $usbGroup $usbSuspend 0 | Out-Null    # USB selective suspend, plugged in: Off
-powercfg /setactive SCHEME_CURRENT | Out-Null
+Native { powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0 } | Out-Null   # lid, plugged in: Do nothing
+Native { powercfg /setdcvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 1 } | Out-Null   # lid, on battery: Sleep
+Native { powercfg /change standby-timeout-ac 0 } | Out-Null                               # sleep, plugged in: Never
+Native { powercfg /change hibernate-timeout-ac 0 } | Out-Null                             # hibernate, plugged in: Never
+Native { powercfg /change monitor-timeout-ac 30 } | Out-Null                              # screen off, plugged in: 30 minutes
+Native { powercfg /change standby-timeout-dc 30 } | Out-Null                              # sleep, on battery: 30 minutes
+Native { powercfg /setacvalueindex SCHEME_CURRENT $usbGroup $usbSuspend 0 } | Out-Null    # USB selective suspend, plugged in: Off
+Native { powercfg /setactive SCHEME_CURRENT } | Out-Null
 Ok "Plugged in: lid does nothing, never sleeps, screen off after 30 minutes"
 Ok "On battery: lid sleeps, sleeps after 30 minutes"
 
@@ -186,8 +202,10 @@ Ok "On battery: lid sleeps, sleeps after 30 minutes"
 Step 7 "OpenSSH client (built into Windows)"
 if (Get-Command ssh.exe -ErrorAction SilentlyContinue) { Ok "ssh is available" }
 else {
-  Get-WindowsCapability -Online -Name "OpenSSH.Client*" | Where-Object State -ne "Installed" | Add-WindowsCapability -Online | Out-Null
-  Ok "OpenSSH client added"
+  try {
+    Get-WindowsCapability -Online -Name "OpenSSH.Client*" | Where-Object State -ne "Installed" | Add-WindowsCapability -Online | Out-Null
+    Ok "OpenSSH client added"
+  } catch { Note "Could not add the OpenSSH client (needs the update network). Run the script again once online." }
 }
 
 # ---------- 8. Apps ----------
@@ -206,9 +224,9 @@ else {
       @{ Id = "WiresharkFoundation.Wireshark"; Label = "Wireshark" }
     )
     foreach ($app in $apps) {
-      winget list --id $app.Id -e --accept-source-agreements | Out-Null
+      Native { winget list --id $app.Id -e --accept-source-agreements } | Out-Null
       if ($LASTEXITCODE -eq 0) { Ok "$($app.Label) already installed"; continue }
-      winget install --id $app.Id -e --source winget --silent --accept-package-agreements --accept-source-agreements | Out-Null
+      Native { winget install --id $app.Id -e --source winget --silent --accept-package-agreements --accept-source-agreements } | Out-Null
       if ($LASTEXITCODE -eq 0) { Ok "$($app.Label) installed" }
       else { Note "$($app.Label) did not install (winget exit code $LASTEXITCODE). Use the official link in the guide." }
     }

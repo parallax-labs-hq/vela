@@ -323,6 +323,7 @@ confirm nothing has changed.
 | Check: "Lab network profile is Public" | Unplug the lab cable, wait 10 seconds, plug it back in, wait 30 seconds and check again. Still Public: run the setup script again |
 | Check: "Lab adapter has a gateway" or "DNS servers" | Run the setup script again, or clear them by hand as in Lab 0A, step 6 |
 | Lab addresses stop working while adm-01 is also on another network | That network probably uses 10.44.0.x too. Disconnect from it and try again |
+| The console needs a different name (for example adm-01 to px-adm-01) | Run the setup script again with the new -Name, then restart. It renames the PC and moves the lab address (px-adm-01 gets 10.44.0.151) |
 | The lab cable was moved to a different port or USB adapter | Run the setup script again with -Adapter and that adapter's name. Find names with Get-NetAdapter |
 
 ### Why the admin console has no gateway and no DNS
