@@ -1,6 +1,6 @@
 # 0003. Learning layer: Parallax mark icon, standards on every panel
 
-- **Status:** Proposed
+- **Status:** Accepted (merged to main 2026-12-14; names veto-able in docs/names-to-confirm.md)
 - **Date:** 2026-12-13
 - **Phase:** 2 (BLUE core), groundwork for 6 (Classroom)
 - **Decided by:** parallax
@@ -129,7 +129,7 @@ Phase 6 makes it an Admin/Teacher role permission so students cannot.
 
 ## Decision
 
-Pending parallax: Option B, and the names below.
+Option B. parallax approved the merge on 2026-12-14; names follow the pick-and-veto rule.
 
 ## Names to confirm
 | Name | Where | Alternatives |
@@ -146,7 +146,6 @@ Pending parallax: Option B, and the names below.
 | `docs/panels/` with one page per panel, `<panel id>.md`, plus README.md index | Vela docs | `docs/analyst-guide/` |
 | "Manuals and references", "Full Vela docs page", "Vela docs ↗", "Check against what Vela recorded" | Pane, popup | |
 | "Learning icons" switch and "Classroom settings" group | Admin view, Action toolkit | "Learning shortcuts" |
-| Branch `drafts/teaching-panel` | Git | |
 
 ## Consequences
 

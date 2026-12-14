@@ -14,3 +14,8 @@ Every panel in Vela, what it shows, and how it ties to course and certification 
 | [Scenario steps](scenario-steps.md) | The steps of the current practice scenario. |
 | [Station health](station-health.md) | Whether each sensor is up, and how hard it is working. |
 | [Action toolkit](toolkit-panel.md) | The Instruo toolkit: tools the class can switch on, each with its purpose and the network it is allowed to touch. |
+| [Cases](case-board.md) | Cases group related alerts into one incident, with a timeline, ATT&CK techniques and the analyst's notes. |
+| [Discovered hosts](discovered-hosts.md) | Every address the sensors have seen, learned only from traffic (nothing is scanned). |
+| [Lookups](lookup-panel.md) | Offline lookups for CVEs, whether a weakness is being exploited in the wild, how likely exploitation is, and ATT&CK techniques. |
+| [Packet viewer](packet-viewer.md) | A capture read packet by packet: what each layer says, down to the bytes. |
+| [Detection coverage](detection-coverage.md) | The PURPLE check: did each attack step raise the alert it should have? A gap is a step with no matching alert. |

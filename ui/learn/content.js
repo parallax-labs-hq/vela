@@ -152,6 +152,67 @@
       deep: { title: "Before you switch a tool on", steps: ["Confirm the mode: RED tools run in TEST only.", "Confirm the target is inside the sandbox.",
         "Note the time, so you can find the traffic in the event stream.", "Switch it off when the exercise ends."] },
       notes: "Ties to the acceptable-use agreement. RED tooling never leaves the sandbox, enforced by the network design, not by this switch."
+    },
+    "case-board": {
+      docs: [["NIST SP 800-61 Rev. 3: incident response", "https://csrc.nist.gov/pubs/sp/800/61/r3/final", "standard"], ["MITRE ATT&CK: Enterprise techniques", "https://attack.mitre.org/techniques/enterprise/", "standard"], ["Vela event schema", "https://github.com/parallax-labs-hq/vela/blob/main/docs/event-schema.md", "vela"]],
+      targets: ["apcyb:skill-3.D", "apcyb:2.1.F", "apcyb:3.5", "apnet:4.1", "netplus:3.1", "ccna:5.2"],
+      what: "Cases group related alerts into one incident, with a timeline, ATT&CK techniques and the analyst's notes. A case ends as an incident report.",
+      terms: [["Case", "One incident and everything gathered about it."], ["Timeline", "The events of an incident in time order."],
+        ["Escalate", "Hand an alert or case to someone with more authority or skill."], ["Incident report", "The written record of what happened, what was done and what to change."]],
+      questions: ["Which alerts belong to the same incident, and why?", "What is the first event on the timeline?", "What should change so this does not happen again?"],
+      deep: { title: "Working a case", steps: ["Open a case from an escalated alert.", "Add related alerts and put the timeline in order.",
+        "Tag the ATT&CK techniques.", "Write notes as you go: what you checked and what you found.", "Close the case and export the incident report."] },
+      notes: "Grade the notes, not just the verdict. Strong notes say what was checked, what was ruled out and why."
+    },
+
+    "discovered-hosts": {
+      docs: [["Zeek documentation: logs", "https://docs.zeek.org/en/master/logs/index.html", "vendor"], ["RFC 5737: IPv4 documentation address blocks", "https://www.rfc-editor.org/rfc/rfc5737", "standard"], ["Vela reference lab", "https://github.com/parallax-labs-hq/vela/blob/main/docs/reference-lab.md", "vela"]],
+      targets: ["apnet:2.2", "apnet:3.6", "apcyb:3.1.B", "netplus:1.2", "netplus:1.7", "netplus:3.2", "ccna:1.1"],
+      what: "Every address the sensors have seen, learned only from traffic (nothing is scanned). Servers answer on services; endpoints only start conversations.",
+      terms: [["Passive discovery", "Learning what is on a network by listening, never by probing."], ["Asset inventory", "The list of devices an organization owns and expects."],
+        ["Rogue device", "A device on the network that should not be there."], ["Service", "A program answering on a port, like a web server on 443."]],
+      questions: ["Which hosts are servers and which are endpoints?", "Is there any host you did not expect?", "Which services does each server offer, and should it?"],
+      deep: { title: "Server or endpoint?", rows: [["Answers on a port", "Likely a server or network appliance"], ["Only starts connections", "Likely an endpoint"],
+        ["New and unexpected", "Check the asset inventory: could be a rogue device"], ["Many ports open", "Check why: is each service needed?"]] },
+      notes: "Pairs with the network map: students match discovered hosts to the role codes, then look for anything not on the map."
+    },
+
+    "lookup-panel": {
+      docs: [["CVE program: search CVE records", "https://www.cve.org/", "standard"], ["NIST National Vulnerability Database", "https://nvd.nist.gov/", "standard"],
+        ["CISA Known Exploited Vulnerabilities catalog", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", "standard"], ["FIRST EPSS: exploit prediction scores", "https://www.first.org/epss/", "standard"],
+        ["MITRE ATT&CK: Enterprise techniques", "https://attack.mitre.org/techniques/enterprise/", "standard"]],
+      targets: ["apcyb:3.1.C", "apcyb:4.1", "netplus:4.1", "ccna:5.1"],
+      what: "Offline lookups for CVEs, whether a weakness is being exploited in the wild, how likely exploitation is, and ATT&CK techniques.",
+      terms: [["CVE", "A public ID for one known weakness, like CVE-2021-44228."], ["CVSS", "A 0 to 10 score of how severe a weakness is."],
+        ["KEV", "CISA's list of weaknesses attackers are already using."], ["EPSS", "The estimated chance a weakness is exploited in the next 30 days."]],
+      questions: ["How severe is this CVE, and is it already exploited?", "Which should be patched first: a high CVSS score or a KEV listing?", "Which devices in the lab could be affected?"],
+      deep: { title: "Deciding what to patch first", steps: ["Is it on the KEV list? Patch first.", "High EPSS? Patch soon.", "High CVSS but low EPSS? Schedule it.", "Record the decision and the date."] },
+      notes: "Good debate prompt: severity (CVSS) and likelihood (EPSS, KEV) are different questions. Risk needs both."
+    },
+
+    "packet-viewer": {
+      docs: [["Wireshark user guide", "https://www.wireshark.org/docs/wsug_html_chunked/", "vendor"], ["RFC 791: Internet Protocol (IPv4)", "https://www.rfc-editor.org/rfc/rfc791", "standard"],
+        ["RFC 9293: Transmission Control Protocol", "https://www.rfc-editor.org/rfc/rfc9293", "standard"], ["IANA service name and port number registry", "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml", "standard"]],
+      targets: ["netplus:1.1", "netplus:1.4", "netplus:5.5", "apnet:4.2", "ccna:1.5", "apcyb:3.5"],
+      what: "A capture read packet by packet: what each layer says, down to the bytes. The same idea as Wireshark, built into the station.",
+      terms: [["Packet", "One unit of data on the network, wrapped in a header for each layer."], ["Header", "The fields a layer adds: addresses, ports, flags."],
+        ["Handshake", "TCP's SYN, SYN-ACK, ACK that opens a connection."], ["Payload", "The data the packet carries for the application."]],
+      questions: ["Which layer does each part of the packet belong to?", "Can you find the TCP handshake?", "Is the payload readable, or encrypted?"],
+      deep: { title: "Layers in a packet", rows: [["Ethernet (layer 2)", "MAC addresses"], ["IP (layer 3)", "Source and destination IP, TTL"], ["TCP or UDP (layer 4)", "Ports, flags, sequence numbers"], ["Application (layer 7)", "HTTP, DNS, and so on"]] },
+      notes: "Synthetic captures only (data rule). Have students annotate one packet's layers before opening a full capture."
+    },
+
+    "detection-coverage": {
+      docs: [["Suricata user guide: rules", "https://docs.suricata.io/en/latest/rules/index.html", "vendor"], ["MITRE ATT&CK: Enterprise techniques", "https://attack.mitre.org/techniques/enterprise/", "standard"],
+        ["Vela scenario 001: Snapgram port scan", "https://github.com/parallax-labs-hq/vela/blob/main/scenarios/001-snapgram-port-scan.yaml", "vela"]],
+      targets: ["apcyb:3.5", "apcyb:skill-3.D", "netplus:4.3", "ccna:5.1"],
+      what: "The PURPLE check: did each attack step raise the alert it should have? A gap is a step with no matching alert.",
+      terms: [["Detection gap", "An attack step that raised no alert."], ["Rule tuning", "Changing a rule so it catches the attack without flooding false positives."],
+        ["PURPLE team", "RED and BLUE working together to find and close gaps."], ["Coverage", "The share of attack steps that were detected."]],
+      questions: ["Which step has a gap, and why might the rule have missed it?", "What would you change in the rule?", "Did the change cause new false positives?"],
+      deep: { title: "Closing a gap", steps: ["Find the step with no matching alert.", "Read the rule that should have fired, in the Suricata manual's terms.", "Tune the rule.", "Run the scenario again.", "Confirm the gap closed and nothing else broke."] },
+      notes: "The loop (attack, detect, tune, repeat) is the core PURPLE lesson. Time-box it: one gap per class period."
     }
+
   };
 })();

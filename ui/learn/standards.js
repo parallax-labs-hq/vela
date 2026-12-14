@@ -45,6 +45,7 @@
       "apcyb:2.1.F": "Security controls, including detective controls (IDS, SIEM)",
       "apcyb:3.1": "Network vulnerabilities and attacks",
       "apcyb:3.1.A": "Identify common network attacks",
+      "apcyb:3.1.B": "How adversaries exploit network vulnerabilities (rogue devices, open ports)",
       "apcyb:3.1.C": "Assess and document risks from network vulnerabilities",
       "apcyb:3.3": "Protecting networks: segmentation",
       "apcyb:3.5": "Detecting network attacks",

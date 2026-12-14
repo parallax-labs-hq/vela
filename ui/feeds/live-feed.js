@@ -15,11 +15,11 @@
   function pad(n) { return String(n).padStart(2, "0"); }
 
   function start() {
-    fetch("api/events?kind=alert&limit=150").then(function (r) { return r.json(); }).then(function (list) {
+    fetch("api/alerts?limit=150").then(function (r) { return r.json(); }).then(function (list) {
       list.reverse().forEach(function (a) { deliver("alert", a); });
     }).catch(function () {});
     var es = new EventSource("api/stream");
-    ["alert", "flow", "rate", "health", "story"].forEach(function (t) {
+    ["alert", "flow", "rate", "health", "story", "triage", "case"].forEach(function (t) {
       es.addEventListener(t, function (m) { try { deliver(t, JSON.parse(m.data)); } catch (e) { console.error(e); } });
     });
     es.onerror = function () { deliver("connection", { ok: false }); };

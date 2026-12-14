@@ -1,0 +1,42 @@
+# Scenario 001: Snapgram. An attacker in the sandbox scans, guesses SSH
+# passwords, attacks the web app with SQL injection, then exports data.
+# Synthetic only: documentation addresses (RFC 5737), .example domains.
+#
+# Format (Phase 3, proposed; see docs/scenarios.md):
+#   steps[].generator  a function in detego/replay/make_synthetic_pcap.py
+#   steps[].expect     what a working detection setup should alert on during
+#                      the step; the detection-coverage report compares it with
+#                      the alerts that actually arrived (PURPLE).
+id: 001-snapgram-port-scan
+title: "Snapgram: scan, guess, inject, export"
+target: snapgram.example
+steps:
+  - label: Quiet
+    text: "Normal background traffic in {ST}'s sandbox. A few LOW alerts are expected."
+    hint: "Learn what normal looks like: a steady event rate and only LOW alerts."
+    generator: background
+    expect: {}
+  - label: Recon
+    text: "The RED attacker in {ST}'s sandbox pings hosts and scans the web server's ports."
+    hint: "Look for one address touching many ports in a few seconds (ATT&CK T1046)."
+    generator: step_recon
+    expect:
+      techniques: [T1018, T1046]
+  - label: Password guessing
+    text: "The attacker on {ST} is opening SSH connections over and over."
+    hint: "Look for many connections to port 22 from one address (ATT&CK T1110)."
+    generator: step_ssh
+    expect:
+      techniques: [T1110]
+  - label: Web attack
+    text: "The attacker on {ST} is sending SQL injection to snapgram.example."
+    hint: "Look for strange characters like ' OR 1=1 in web requests (ATT&CK T1190)."
+    generator: step_web
+    expect:
+      techniques: [T1190, T1595]
+  - label: Objective reached
+    text: "RED exported data on {ST}. Did BLUE catch the earlier steps?"
+    hint: "If BLUE spotted steps 2 to 4, this could have been stopped earlier."
+    generator: step_objective
+    expect:
+      techniques: [T1005]

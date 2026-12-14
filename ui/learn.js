@@ -37,8 +37,7 @@
 
   var ICON = "assets/parallax-mark.svg";
   // Vela's own docs hold everything; the icon is the shortcut into them.
-  // Draft branch for now; switch to blob/main when the branch merges.
-  var DOCS = "https://github.com/parallax-labs-hq/vela/blob/drafts/teaching-panel/docs/panels/";
+  var DOCS = "https://github.com/parallax-labs-hq/vela/blob/main/docs/panels/";
   function slug(h) { return h.toLowerCase().replace(/[^a-z0-9 -]/g, "").replace(/ /g, "-"); }
   function docLink(id, h) { return DOCS + id + ".md" + (h ? "#" + slug(h) : ""); }
   var paneOpen = {};
