@@ -66,7 +66,7 @@ Ethernet cables added in this guide: 2, Cat 6, 1 to 3 m.
 | Device | Lab address | Subnet mask | Gateway | Set in |
 |---|---|---|---|---|
 | rsw-01 | 10.44.0.1 | 255.255.255.0 (/24) | (it is the router) | Reference station |
-| ap-01 | 10.44.0.3 | 255.255.255.0 (/24) | none | Step 3 |
+| ap-01 | 10.44.0.3 | 255.255.255.0 (/24) | none | [Provision ap-01](provision-ap-01.md) |
 | arx | 10.44.0.10 | 255.255.255.0 (/24) | none | Reference station |
 | sen-N1 | 10.44.0.21 | 255.255.255.0 (/24) | none | Reference station |
 | sen-N1 capture port | **no address** | | | Step 6 |
@@ -108,53 +108,29 @@ READY, run the setup script again as in
    powers ap-01 through the cable.
 2. Wait 2 minutes, until ap-01's light stays on.
 
-### Step 3. Reset ap-01 and set it up as a plain access point
+### Step 3. Check ap-01
 
-1. In WinBox, click **Neighbors**. Click the row for the cAP ax (Identity
-   **MikroTik**, Board **cAP ax**). **Login:** admin. **Password:** the
-   one printed on ap-01's sticker. Click **Connect**.
-2. If asked, set a new admin password and write it down.
-3. Click **New Terminal** and run:
+ap-01 is provisioned once with [Provision ap-01](provision-ap-01.md): a
+plain access point at 10.44.0.3 with the SSID vela-lab, WPA2/WPA3 with
+the class key, client isolation on, the 2.4 GHz radio off and no DHCP
+server of its own.
 
-```
-/system reset-configuration no-defaults=yes skip-backup=yes
-```
-
-4. Type **y** to confirm. ap-01 restarts with no settings. Wait 2 minutes.
-5. In **Neighbors**, click ap-01's row again and connect with **Login:**
-   admin and the same password as before *(verify)*.
-6. Click **New Terminal** and paste these lines, one at a time. Replace
-   LAB-WIFI-KEY with a key of 16 or more characters that you write down
-   for the class (never commit it anywhere):
+1. In WinBox, click **Neighbors** and connect to **ap-01** by its MAC
+   address (Login admin, the password you set when you provisioned it).
+2. Click **New Terminal** and run:
 
 ```
-/system identity set name=ap-01
-/interface bridge add name=bridge auto-mac=no
-/interface bridge port add bridge=bridge interface=ether1
-/interface bridge port add bridge=bridge interface=wifi1
-/ip address add address=10.44.0.3/24 interface=bridge
-/interface wifi set wifi1 configuration.mode=ap configuration.ssid=vela-lab configuration.country="United States" security.authentication-types=wpa2-psk,wpa3-psk security.passphrase=LAB-WIFI-KEY datapath.client-isolation=yes disabled=no
-/interface wifi set wifi2 disabled=yes
+/import file-name=ap-check.rsc
 ```
 
-| Setting | Value | Why |
-|---|---|---|
-| Identity | ap-01 | Role name |
-| Bridge members | ether1 and wifi1 | Wi-Fi clients reach the wired lab through rsw-01 |
-| ap-01's address | 10.44.0.3/24, no gateway | Same address in every lab |
-| wifi1 (5 GHz) | mode ap, SSID vela-lab, country United States | One lab SSID |
-| Security | WPA2-PSK and WPA3-PSK, the class key | Works with every current Windows PC |
-| Client isolation | yes | Workstations can't reach each other over the lab Wi-Fi |
-| wifi2 (2.4 GHz) | disabled | Less interference with the school's own Wi-Fi |
-| DHCP server on ap-01 | none | rsw-01 hands out every lab address |
-
-**You should see:** the prompt change to [admin@ap-01] >.
+**You should see:** a last line starting with **READY**.
 
 ### Step 4. Check channel and power with school IT
 
-In WinBox, open **WiFi → wifi1 → Channel**. Set **Frequency** to the
-channel school IT approved, then **OK**. If school IT named a transmit
-power, set it on the **Configuration** tab, **Tx Power** field.
+In WinBox, open **WiFi → wifi1 → Channel**. Check **Frequency** is the
+channel school IT approved (set in [Provision ap-01](provision-ap-01.md),
+step 7). If school IT named a transmit power, check the **Configuration**
+tab, **Tx Power** field.
 
 ## Part C: sen-N1's capture port
 

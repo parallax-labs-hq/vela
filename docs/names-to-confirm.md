@@ -50,7 +50,6 @@ pollux, janus, specula, vigil-NN.
 |---|---|
 | `/etc/vela/vela.env` | Settings file |
 | `/opt/vela` | Installed copy of the repo |
-| `/opt/vela-bundle` | Rules copied from the USB bundle |
 | `/var/lib/vela/` (`store`, `pcap-inbox`, `suricata`, `vector`, `bench`) | Data folders |
 | `/var/log/vela/suricata` | Suricata logs (rotated daily) |
 | `vela.service` | systemd service that starts Vela at boot |
@@ -382,7 +381,7 @@ range (MikroTik 192.168.88.x) on day one. Full table:
 ## Device provisioning, setup guides and student labs (2026-12-14, overnight)
 
 parallax asked for a provisioning guide and scripts for every device role,
-a custom Pi image, "Lab" for student labs only, and objective tags on labs.
+"Lab" for student labs only, and objective tags on labs.
 All rows below are Claude's picks.
 
 | Name | What it is |
@@ -393,6 +392,9 @@ All rows below are Claude's picks.
 | NetworkManager profiles `vela-lab`, `vela-mirror` | Lab address with no gateway or DNS; capture adapter up with no address (sensors) |
 | `/etc/NetworkManager/conf.d/90-vela-lab.conf`, `/etc/sysctl.d/90-vela-lab.conf` | No automatic wired profiles; no forwarding |
 | `scripts/routeros/rsw-setup.rsc`, `rsw-check.rsc` | RouterOS setup and READY check for rsw-01; `:global velaName`, `:global velaTimeZone` options |
+| `ap-01-provisioned` | Name of the export ap-01 keeps after provisioning |
+| `scripts/routeros/ap-setup.rsc`, `ap-check.rsc`; `:global velaWifiKey` | RouterOS setup and READY check for ap-01; the class key is typed at the terminal, never saved |
+| `provision-arx.md`, `provision-ap-01.md`; `/etc/network/interfaces.d/vela-update` | arx and ap-01 provisioning guides; arx's update-network Wi-Fi file |
 | `rsw-01-provisioned` | Name of the export rsw-01 keeps after provisioning |
 | `docs/setup/` | Folder for setup guides (admin builds) |
 | `provision-ep-01.md`, `provision-sen-n1.md`, `provision-rsw-01.md`, `provision-adm-01.md` | Provisioning guides, site titles "Provision ep-01" etc. |
@@ -408,8 +410,3 @@ All rows below are Claude's picks.
 | Framework ids `apcsp`, `secplus` | AP Computer Science Principles; CompTIA Security+ SY0-701 (added to ui/learn/standards.js) |
 | Site groups "Provision devices", "Build a station", "Student labs", "Admin guides" | Guides menu sections on parallax-labs.org |
 | "Objectives this lab meets", "Filter labs by course or certification" | Tag block and filter headings on the guides site |
-| "Parallax Vela (Raspberry Pi OS Lite 64-bit)" | Name of the custom Pi image in Raspberry Pi Imager |
-| `image/`, `build-pi-image.sh`, `os-list.py`, `vela-pi-<stamp>.img.xz`, `vela-pi.json` | Image build folder, script, Imager repository helper, image file, repository file |
-| `/opt/vela-bundle` | Offline bundle in the image (osquery, station images, rules, repo copy) |
-| `vela-firstboot.service`, `vela-firstboot.sh`, `/var/log/vela-firstboot.log` | First-boot setup from the Imager hostname |
-| Release tags `pi-image-<stamp>`, `pi-image-latest`; workflow `pi-image.yml` | Where the image and the stable Imager URL live |

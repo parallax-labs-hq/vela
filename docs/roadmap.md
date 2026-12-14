@@ -22,7 +22,6 @@ a phase, lab or decision changes state.
 | Phases 2 to 6 prototypes | **Merged to `main` 2026-12-14** (off by default or additive) | [phase-2 handoff](../handoffs/phase-2.md) |
 | Learning layer (ADR 0003) | **Accepted and merged 2026-12-14**; all 15 panels have learning content | [ADR 0003](decisions/0003-teaching-panel.md) |
 | Device provisioning (build each device once per role) | **Published 2026-12-14:** ep-01, sen-N1, rsw-01 and adm-01 guides with setup and READY-check scripts (vela-setup, vela-check, rsw-setup.rsc, rsw-check.rsc); first run on a real Pi (px-ep-01) 2026-12-14; RouterOS scripts not yet run on gear | [station-builds.md section 3](station-builds.md#3-provision-each-device-once) |
-| Parallax Vela Pi image | Built on GitHub Actions from the official Raspberry Pi OS Lite; sets itself up at first boot from the Imager hostname | [image/](../image/), workflow pi-image |
 | Student labs | "Lab" means student labs only (2026-12-14). Lab 1, Hello, Vela! is an outline, tagged with course and cert objectives | [student-labs.md](student-labs.md), [labs.json](labs/labs.json) |
 | Minerva station guide | **Done** on a mini PC (2026-12-13); Pi run pending | [minerva-station.md](setup/minerva-station.md) |
 | Reference station guide | Guide published; real-gear run next | [reference-station.md](setup/reference-station.md) |

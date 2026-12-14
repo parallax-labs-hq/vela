@@ -145,7 +145,8 @@ READY.
 | Router and switch | rsw-01 (MikroTik RB5009) | [Provision rsw-01](setup/provision-rsw-01.md) | rsw-setup.rsc, rsw-check.rsc |
 | Minerva build | vela-01 (Pi 4GB kit or mini PC) | Built inside the [Minerva station](setup/minerva-station.md) guide, steps 1 to 9 (vela-setup --name vela-01) | vela-setup.sh, vela-check.sh |
 | Vela server | arx (mini PC, Debian 13) | [Provision arx](setup/provision-arx.md) | vela-setup.sh, vela-check.sh |
-| Router, switch, access point | rtr-01, sw-01, ap-01 | *(to come; ap-01 is set up by hand in the [classroom Wi-Fi](setup/classroom-wifi.md) guide today)* | RouterOS scripts |
+| Router, switch, access point | Access point | ap-01 (MikroTik cAP ax) | [Provision ap-01](setup/provision-ap-01.md) | ap-setup.rsc, ap-check.rsc |
+| Router, switch (split) | rtr-01, sw-01 | *(to come with the Decouple and segment expansion)* | RouterOS scripts |
 
 ## 4. Builds and expansions
 

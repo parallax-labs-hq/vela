@@ -40,7 +40,7 @@
 #                      when that is a mounted disk, otherwise /var/lib/vela)
 #   --update           reinstall the newest Vela even if it is installed
 #   --no-upgrade       skip the system update in step 5
-#   --firstboot        used by the Pi image's first-boot service
+#   --firstboot        run unattended (no prompts); for automated builds
 # Never turns on LIVE mode and never starts ANIMUS: each lab does that, with
 # its own sign-off.
 set -euo pipefail
