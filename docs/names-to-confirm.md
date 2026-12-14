@@ -116,7 +116,13 @@ In use in the first Animus slice. Mark ✅ keep or ✏️ with a new name.
 | `scripts/vela-animus.ps1` (actions `install`, `start`, `status`, `stop`, `reset`; options `-Ack`, `-Name`, `-Port`, `-Interval`) | Windows runner for ANIMUS (no Docker) |
 | `C:\ProgramData\Vela` (`logs\`, `host\`, `animus.pids`) | Animus data, logs and process list on the watched Windows computer |
 | `VELA_STORE_BIND` | Address vela-store listens on (127.0.0.1 by default in ANIMUS, all addresses otherwise) |
-| Scheduled task `vela-hello` | Lab 0C's harmless test change |
+| Scheduled task `vela-hello` | Harmless test change (Windows runner) |
+| `scripts/vela-animus.sh`, command `vela-animus` (`install`, `start`, `status`, `stop`, `reset`; `--ack`, `--bind`, `--name`) | Linux runner for ANIMUS (Lab 0C) |
+| Installer option `--role animus` | get-vela.sh / vela-install.sh hand off to vela-animus.sh |
+| `/etc/vela/animus.env`; services `vela-animus-store`, `vela-animus-host` | Animus settings and services on Linux |
+| `scripts/animus-practice.sh`, command `vela-practice` (`plant [account|cron|service|all]`, `status`, `clean`) | Plants and removes Lab 0C's harmless suspicious changes |
+| `vela-practice` (account, `/etc/cron.d/vela-practice`, `vela-practice.service` on 127.0.0.1:8088) | The practice changes themselves |
+| "suspect endpoint" / "suspect machine" | Lab 0C's description of ep-01 |
 
 ## Proposed 2026-12-12: lab kits and external networks
 

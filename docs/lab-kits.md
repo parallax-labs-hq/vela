@@ -120,7 +120,7 @@ Rules that go with it:
 |---|---|---|---|
 | **0A. Minerva build** | Fastest start: one Pi runs the whole stack (a Minerva build) in TEST mode | vela-01, adm-01 | [Lab 0A](lab-kits/lab-0a.md) |
 | **0B. Reference station** | One job per box, LIVE on a closed lab network | ep-01, rsw-01, sen-N1, arx, adm-01 | [Lab 0B](lab-kits/lab-0b.md) |
-| **0C. Animus** | One computer watching itself, no network capture | ep-01 | [Lab 0C](lab-kits/lab-0c.md) |
+| **0C. Animus** | One computer watching itself, no network capture: a suspect Pi investigated from the admin console | ep-01, adm-01 | [Lab 0C](lab-kits/lab-0c.md) |
 
 Labs 1 and up build on Lab 0B's gear.
 
@@ -161,10 +161,12 @@ sensor sees only traffic sent to it.
 
 ### Lab 0C. Animus
 
-Animus mode on one Windows computer, ep-01: the osquery host sensor plus
-the "This machine" view, no network capture (SPEC section 3, ADR 0005).
-Run with scripts/vela-animus.ps1; no Docker and no lab gear. First real
-run pending.
+A Pi 2GB kit plays a suspect endpoint, ep-01 (10.44.0.61), running Vela
+in ANIMUS mode: the osquery host sensor plus the "This machine" view, no
+network capture (SPEC section 3, ADR 0005). adm-01 investigates over one
+lab cable. A practice script plants harmless, labeled changes (account,
+scheduled job, service with a local-only port) and removes them. No
+Docker. First real run pending.
 
 ### Lab 1. Between endpoints
 

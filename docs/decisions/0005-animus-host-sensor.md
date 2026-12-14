@@ -61,7 +61,7 @@ other card option, "osquery now, Sysmon later", was not chosen.
 How it works (built 2026-12-14 in `detego/host/vela_host.py`):
 
 1. A small collector (Python standard library, no containers) asks osquery
-   five questions every 60 seconds: startup items, services (systemd units
+   five questions every 60 seconds: startup items, services (systemd unit files
    on Linux, launchd on macOS), scheduled tasks (crontab on Linux and
    macOS), local user accounts, and listening ports with their process.
    Each round starts osqueryi once per question; no osquery service is
@@ -80,6 +80,29 @@ How it works (built 2026-12-14 in `detego/host/vela_host.py`):
 4. Guards: the collector refuses to start unless `VELA_MODE=ANIMUS` and
    `VELA_ANIMUS_ACK=owner-or-consent`. Every network sensor (vela-sensor,
    vela-zeek through vela_guard.py, vela-replay) refuses to start in ANIMUS.
+
+Running it (added 2026-12-14):
+
+5. **Linux (Lab 0C):** `get-vela.sh --role animus` runs
+   `scripts/vela-animus.sh install`: osquery from its official GitHub
+   release (.deb for arm64 or amd64), Vela in /opt/vela, systemd services
+   vela-animus-store and vela-animus-host, settings in
+   /etc/vela/animus.env. Nothing starts until
+   `vela-animus start --ack owner-or-consent`. `--bind` sets the dashboard
+   address (default 127.0.0.1; Lab 0C uses ep-01's lab address so adm-01
+   can investigate over the lab cable).
+6. **Windows:** `scripts/vela-animus.ps1` does the same with winget
+   packages and no services (dashboard on 127.0.0.1 only).
+7. **Practice changes:** `scripts/animus-practice.sh` (command
+   vela-practice) plants harmless, labeled changes on the watched machine
+   so Lab 0C has something to investigate (parallax asked for a "suspect
+   device", 2026-12-14): a locked account with no shell, a cron job that
+   runs /bin/true, and a service with a web server on 127.0.0.1:8088.
+   `clean` removes them all. It runs only where animus.env says ANIMUS with
+   the consent setting. **parallax to confirm** this is not "RED tooling"
+   under SPEC section 3 ("RED team: never"): it sends no traffic, exploits
+   nothing and changes only the machine it runs on, like vela-replay's
+   practice traffic in TEST.
 
 ## Consequences
 
