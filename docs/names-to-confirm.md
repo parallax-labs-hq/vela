@@ -378,3 +378,38 @@ range (MikroTik 192.168.88.x) on day one. Full table:
 | `px-hack-head`, `px-hack-mark`, `px-hack-label`, `px-hack-title`, `px-hack-body` | The parts of one px Hack (header row, the mark, the label, title, recommendation) |
 | `-Browser Brave` / `Firefox` / `None` | adm scripts option; Brave is the default (Parallax Labs standard browser, parallax 2026-12-14) |
 | px Hack "Shields down for the lab, not the web." | Brave tip in the adm-01 guide |
+
+## Device provisioning, setup guides and student labs (2026-12-14, overnight)
+
+parallax asked for a provisioning guide and scripts for every device role,
+a custom Pi image, "Lab" for student labs only, and objective tags on labs.
+All rows below are Claude's picks.
+
+| Name | What it is |
+|---|---|
+| `scripts/vela-setup.sh`, command `vela-setup` | Provisions a Linux lab device for its role from its name (ep-NN, sen-NN, vela-01, arx; px- prefix adds 100) |
+| `scripts/vela-check.sh`, command `vela-check` | Read-only check of a provisioned device; PASS / WARN / FAIL lines, then READY or NOT READY |
+| `/etc/vela/lab-role` | Record of the device's name, role, address, lab port and account |
+| NetworkManager profiles `vela-lab`, `vela-mirror` | Lab address with no gateway or DNS; capture adapter up with no address (sensors) |
+| `/etc/NetworkManager/conf.d/90-vela-lab.conf`, `/etc/sysctl.d/90-vela-lab.conf` | No automatic wired profiles; no forwarding |
+| `scripts/routeros/rsw-setup.rsc`, `rsw-check.rsc` | RouterOS setup and READY check for rsw-01; `:global velaName`, `:global velaTimeZone` options |
+| `rsw-01-provisioned` | Name of the export rsw-01 keeps after provisioning |
+| `docs/setup/` | Folder for setup guides (admin builds) |
+| `provision-ep-01.md`, `provision-sen-n1.md`, `provision-rsw-01.md`, `provision-adm-01.md` | Provisioning guides, site titles "Provision ep-01" etc. |
+| `minerva-station.md` "Build a Minerva station" | Was Lab 0A |
+| `reference-station.md` "Build the Reference station" | Was Lab 0B |
+| `animus-endpoint.md` "Set up Animus on an endpoint" | Was Lab 0C |
+| `classroom-wifi.md` "Add classroom Wi-Fi to a station" | Was classroom-wifi-lab.md |
+| `docs/station-builds.md` "Station builds" | Was lab-kits.md; builds and expansions |
+| Mirror port, Wireless, Decouple and segment (expansions) | Were Labs 1, 2, 3 |
+| `docs/student-labs.md` "Student labs" | Student lab progression and rules |
+| `docs/labs/`, `lab-NN-kebab-name.md` | Student lab guides; first: `lab-01-hello-vela.md` "Lab 1: Hello, Vela!" |
+| `docs/labs/labs.json` | Machine-readable list of student labs and their objective tags |
+| Framework ids `apcsp`, `secplus` | AP Computer Science Principles; CompTIA Security+ SY0-701 (added to ui/learn/standards.js) |
+| Site groups "Provision devices", "Build a station", "Student labs", "Admin guides" | Guides menu sections on parallax-labs.org |
+| "Objectives this lab meets", "Filter labs by course or certification" | Tag block and filter headings on the guides site |
+| "Parallax Vela (Raspberry Pi OS Lite 64-bit)" | Name of the custom Pi image in Raspberry Pi Imager |
+| `image/`, `build-pi-image.sh`, `os-list.py`, `vela-pi-<stamp>.img.xz`, `vela-pi.json` | Image build folder, script, Imager repository helper, image file, repository file |
+| `/opt/vela-bundle` | Offline bundle in the image (osquery, station images, rules, repo copy) |
+| `vela-firstboot.service`, `vela-firstboot.sh`, `/var/log/vela-firstboot.log` | First-boot setup from the Imager hostname |
+| Release tags `pi-image-<stamp>`, `pi-image-latest`; workflow `pi-image.yml` | Where the image and the stable Imager URL live |
