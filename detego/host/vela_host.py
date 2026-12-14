@@ -100,7 +100,10 @@ QUESTIONS = [
         "id": "listening_ports",
         "sql": {"any": "SELECT DISTINCT p.name AS process, l.port, "
                        "CASE l.protocol WHEN 6 THEN 'tcp' WHEN 17 THEN 'udp' ELSE l.protocol END AS protocol, l.address "
-                       "FROM listening_ports l JOIN processes p USING (pid) WHERE l.port != 0"},
+                       "FROM listening_ports l JOIN processes p USING (pid) WHERE l.port != 0 "
+                       # Short-lived UDP sockets (DNS lookups, mDNS, DHCP clients) take a random
+                       # port from the ephemeral range on every start: watching them is only noise.
+                       "AND NOT (l.protocol = 17 AND l.port >= 32768)"},
         "key": ("process", "port", "protocol", "address"),
         "label": "listening port",
         "rule": ("1200005", "VELA ANIMUS new listening port", 2),

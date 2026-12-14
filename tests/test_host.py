@@ -138,6 +138,27 @@ class StoreInAnimus(unittest.TestCase):
         self.assertIsNone(vs.normalize(net))
         self.assertIsNone(vs.normalize({"event": {"kind": "event", "dataset": "zeek.conn"}}))
 
+    def test_host_report_lists_changes_and_triage(self):
+        import json as _j
+        store = vs.Store(os.path.join(tempfile.mkdtemp(prefix="vela-host-rep-"), "r.sqlite3"))
+        a = vh.change_record(vh.QUESTIONS[0], STARTUP[0], "added", "ep-01")
+        a["event"]["id"] = "host-a1"
+        g = vh.change_record(vh.QUESTIONS[3], USERS[0], "removed", "ep-01")
+        self.assertEqual(vs.ingest([a, g], store, forward=False), 2)
+        store.set_triage(["host-a1"], "resolved", "benign", "analyst", "installed on purpose")
+        md = vs.host_report(store)
+        self.assertIn("## Changes since the baseline", md)
+        self.assertIn("New startup item: ExampleSync", md)
+        self.assertIn("T1547", md)
+        self.assertIn("resolved (benign)", md)
+        self.assertIn("installed on purpose", md)
+        self.assertIn("Removed user account: analyst", md)
+        self.assertIn("no network traffic was captured", md)
+
+    def test_ephemeral_udp_ports_are_not_watched(self):
+        q = [q for q in vh.QUESTIONS if q["id"] == "listening_ports"][0]
+        self.assertIn("l.port >= 32768", vh.sql_for(q, "linux"))
+
     def test_server_keeps_accepting_lab_records(self):
         vs.CFG["role"] = "server"
         self.assertIsNotNone(vs.normalize({"event": {"kind": "event", "dataset": "osquery.users"}, "vela": {"mode": "ANIMUS"}}))
