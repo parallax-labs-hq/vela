@@ -111,16 +111,21 @@ try {
 # ---------- 3. Lab address on the wired adapter ----------
 Step 3 "Lab address on '$Adapter'"
 $idx = $nic.ifIndex
-Set-NetIPInterface -InterfaceIndex $idx -AddressFamily IPv4 -Dhcp Disabled
-Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -ErrorAction SilentlyContinue |
-  Where-Object { $_.IPAddress -ne $Address -or $_.PrefixLength -ne 24 } |
-  Remove-NetIPAddress -Confirm:$false -ErrorAction SilentlyContinue
-Get-NetRoute -InterfaceIndex $idx -DestinationPrefix "0.0.0.0/0" -ErrorAction SilentlyContinue |
-  Remove-NetRoute -Confirm:$false -ErrorAction SilentlyContinue
-if (-not (Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -IPAddress $Address -ErrorAction SilentlyContinue)) {
-  New-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -IPAddress $Address -PrefixLength 24 | Out-Null
+# netsh sets the address in both the running and the saved configuration and
+# turns DHCP off in one go, even with no cable plugged in (New-NetIPAddress
+# refuses while the saved configuration still says DHCP).
+$out = netsh interface ipv4 set address name="$Adapter" source=static address=$Address mask=255.255.255.0 gateway=none 2>&1
+if ($LASTEXITCODE -ne 0 -and -not (Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -IPAddress $Address -PolicyStore PersistentStore -ErrorAction SilentlyContinue)) {
+  throw "Could not set $Address on '$Adapter': $out"
 }
-Set-DnsClientServerAddress -InterfaceIndex $idx -ResetServerAddresses
+foreach ($store in "ActiveStore", "PersistentStore") {
+  Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -PolicyStore $store -ErrorAction SilentlyContinue |
+    Where-Object { $_.IPAddress -ne $Address } | Remove-NetIPAddress -Confirm:$false -ErrorAction SilentlyContinue
+  Get-NetRoute -InterfaceIndex $idx -DestinationPrefix "0.0.0.0/0" -PolicyStore $store -ErrorAction SilentlyContinue |
+    Remove-NetRoute -Confirm:$false -ErrorAction SilentlyContinue
+}
+netsh interface ipv4 set dnsservers name="$Adapter" source=static address=none register=none validate=no | Out-Null
+Set-DnsClientServerAddress -InterfaceIndex $idx -ResetServerAddresses -ErrorAction SilentlyContinue
 Set-DnsClient -InterfaceIndex $idx -RegisterThisConnectionsAddress $false
 Ok "IPv4 $Address, subnet mask 255.255.255.0, no gateway, no DNS"
 
