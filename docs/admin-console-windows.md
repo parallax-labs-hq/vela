@@ -74,8 +74,18 @@ from it.
 ### Step 1. Run Windows setup with a local account
 
 Start from a new PC or a reset one (**Settings → System → Recovery →
-Reset this PC → Remove everything**). Windows setup then asks the
-following. Keep Ethernet unplugged and do not join Wi-Fi yet.
+Reset this PC → Remove everything**).
+
+> **px Hack: Switch off the maker's apps when you reset.** A retired or
+> refurbished PC still carries its maker's extra software, and a plain
+> reset puts it all back. In **Reset this PC → Remove everything**, on the
+> **Additional settings** screen click **Change settings** and set
+> **Restore preinstalled apps?** to **No**, then continue. Windows comes
+> back without the extras. The option only appears on PCs that shipped
+> with them.
+
+Windows setup then asks the following. Keep Ethernet unplugged and do not
+join Wi-Fi yet.
 
 1. **Is this the right country or region?** Choose **United States**
    (or the organization's country). Click **Yes**.

@@ -110,6 +110,16 @@ to 4 install over a temporary Wi-Fi update network; step 7 closes it.
 
 </details>
 
+> **px Hack: Give the Minerva build a machine of its own.** A box that
+> runs the whole stack is easiest to trust when nothing else lives on it,
+> so keep it off everyday work. If you'd rather not buy a Pi, retired
+> office PCs are the cheapest source: organizations replace desktops every
+> few years, and the outgoing business mini and small-form-factor PCs (4
+> cores, 8 GB or more, an SSD, a wired port) run a Minerva build well and
+> make good lab endpoints too. Ask your IT department what's in the
+> surplus pile before buying new; in schools, that's the district's
+> retired PCs.
+
 ---
 
 ## Install the software

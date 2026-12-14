@@ -128,6 +128,17 @@ it. arx gets its software the same way before Part B.
 
 </details>
 
+> **px Hack: Keep Minerva and arx on separate machines.** If you built a
+> Minerva build in [Lab 0A](lab-0a.md), leave it as it is and build arx on
+> a different computer. You keep a working demo station while you build
+> this one, and either can be rebuilt without touching the other. Retired
+> office PCs are the easy source for both, and for spare endpoints:
+> the business mini and small-form-factor PCs that organizations replace
+> every few years (4 cores, 8 to 16 GB, an SSD) make good servers. Ask your
+> IT department for its surplus; in schools, that's the district's retired
+> PCs. arx needs a wired port free for the lab, and a USB Ethernet adapter
+> adds one.
+
 
 **How the data flows:**
 

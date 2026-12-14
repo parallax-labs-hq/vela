@@ -47,6 +47,12 @@ office computer.
 To set up a Windows 11 laptop as adm-01, follow
 [Provision adm-01: a Windows 11 admin console](admin-console-windows.md).
 
+> **px Hack: Bring a DisplayPort-to-HDMI cable.** Business mini PCs, the
+> usual retired office machines, often have only DisplayPort video
+> outputs, while most classroom screens and TVs take HDMI. A plain
+> (passive) DisplayPort-to-HDMI cable works on nearly all of them; if the
+> screen stays black, try an active adapter. Keep one in the lab kit.
+
 ## Official links
 
 - Raspberry Pi 5: https://www.raspberrypi.com/products/raspberry-pi-5/

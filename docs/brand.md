@@ -115,6 +115,54 @@ The full note, in normal Markdown (lists, links, code all work).
 - Implementation: `details.fold` in the website's `site/assets/site.css`;
   the guides reader turns Markdown `<details>` into it.
 
+## px Hack (field recommendation)
+
+A **px Hack** is a practical recommendation from the field: something
+administrators learn by doing that vendor documentation usually leaves
+out (where to find cheap hardware, which setup option to switch off, which
+cable to bring). It is a recommendation, never a required step: a reader
+who skips it still finishes the guide.
+
+Write it as a blockquote whose first line opens with the bold label and a
+short title:
+
+```markdown
+> **px Hack: Bring a DisplayPort cable.** Business mini PCs often have
+> only DisplayPort. A DisplayPort-to-HDMI cable fits any classroom screen.
+```
+
+- The label is always exactly **px Hack** (lowercase px, capital H),
+  followed by a colon and a title that ends with a period. The title is
+  optional: a quote that opens with **px Hack.** alone also works.
+- Everything after the title is normal Markdown (more lines of the quote,
+  lists and links all work). GitHub shows it as a quote that starts in
+  bold, so it still reads well there.
+- Voice: industry, like the rest of the guides ("administrators",
+  "organizations"). Say why the hack helps in one sentence, then what to do.
+- Use it sparingly: at most one per step, and never for something the
+  reader must do (that is a step) or a side note they may skip (that is a
+  fold).
+- Treatment: **always magenta.** A 1.5 px magenta outline on all four
+  sides, the Parallax Labs mark in solid magenta, and the label **px Hack**
+  in magenta JetBrains Mono (semibold, wide letter spacing), then the title
+  in Space Grotesk. No glow, no fill color: the outline is the signal.
+  Magenta here is the brand accent, not the RED team, and the mark plus
+  label mean it never relies on color alone.
+- Implementation: `.px-hack` in the website's `site/assets/site.css`; the
+  guides reader turns the Markdown blockquote into `aside.px-hack`. Plain
+  HTML pages can write the same markup:
+
+```html
+<aside class="px-hack" aria-label="px Hack: Title">
+  <div class="px-hack-head">
+    <svg class="px-hack-mark">…the mark, fill and stroke currentColor…</svg>
+    <span class="px-hack-label">px Hack</span>
+    <span class="px-hack-title">Title</span>
+  </div>
+  <div class="px-hack-body"><p>The recommendation.</p></div>
+</aside>
+```
+
 ## Naming in public
 
 - Write "Parallax Labs · an independent project".

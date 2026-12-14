@@ -365,3 +365,12 @@ range (MikroTik 192.168.88.x) on day one. Full table:
 | parallax | The local administrator account on adm-01 (same user name as the Pis) |
 | Vela lab - keep lab network Private | Scheduled task that sets the lab adapter's network back to Private |
 | Vela lab - ping (ICMPv4-In), Vela lab - WinBox discovery (UDP 5678-In), Vela lab - WinBox MAC connect (UDP 20561-In) | adm-01 firewall rules, lab adapter and Private profile only |
+
+## Picked 2026-12-14: px Hack callout (veto any)
+
+"px Hack" itself was chosen by parallax (2026-12-14); the rest are picks.
+
+| Name | What it is |
+|---|---|
+| px Hack | Field-recommendation callout (brand.md "px Hack (field recommendation)"); CSS class `px-hack` |
+| `px-hack-head`, `px-hack-mark`, `px-hack-label`, `px-hack-title`, `px-hack-body` | The parts of one px Hack (header row, the mark, the label, title, recommendation) |
