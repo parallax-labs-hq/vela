@@ -50,11 +50,58 @@ and keeps every box to **one job**. Labs 0A to 3 are set by parallax
   installer on arx does), use a subdomain of a domain your organization
   owns; Parallax Labs uses lab.parallax-labs.org. If you don't own one, use
   home.arpa, which is reserved for home and lab networks (RFC 8375).
+- **Same address in every lab.** Each device role keeps one fixed lab
+  address in every lab, set on the device itself, so moving from one lab
+  to the next never means re-addressing gear that is already built
+  (parallax, 2026-12-13). The table is in section 2. The router that is
+  the gateway is always .1. When a later lab splits the network into
+  zones (VLANs), each zone gets its own range but a device keeps the same
+  last number.
 - **Guides look back, never ahead.** A lab guide may cite an earlier lab
   but never mentions later labs (parallax, 2026-12-12). The progression
   lives here, not in the guides.
 
-## 2. The progression
+## 2. Lab addresses
+
+Every lab uses the private range **192.168.88.0/24** (RFC 1918), the range
+MikroTik routers use out of the box. Fixed addresses are two digits
+(.1 to .99) and are set on each device; the router's DHCP pool is cut to
+**.200 to .254**, so it never hands out a fixed address to someone else.
+
+| Address | Role | Devices |
+|---|---|---|
+| .1 | Gateway: the router for the lab network | rsw-01 (Lab 0B to 2), rtr-01 (Lab 3 on) |
+| .2 | Switch | sw-01 |
+| .3, .4 | Access points | ap-01, ap-02 |
+| .5 to .9 | Spare for network gear (for example a firewall) | |
+| .10 | **The Vela server**, whichever build | arx (Arx build), vela-01 (Minerva build) |
+| .11 to .19 | Spare for more servers | |
+| .21 to .39 | Network sensors: .20 + the sensor number | sen-N1 = .21, sen-N2 = .22 ... sen-N12 = .32 |
+| .41, .42 | Scanners | sen-S1, sen-S2 |
+| .45, .46 | Honeypots | sen-H1, sen-H2 |
+| .48, .49 | RED tooling (sandbox only, hard rule 2) | sen-RT1, sen-RT2 |
+| .51 to .59 | Admin consoles: .50 + the console number | adm-01 = .51 |
+| .61 to .89 | Endpoints: .60 + the endpoint number | ep-01 = .61, ep-02 = .62 |
+| .90 to .99 | Spare | |
+| .100 to .199 | **Prefixed demo devices**: 100 + the role's address | px-arx or px-vela-01 = .110, px-sen-N1 = .121 |
+| .200 to .254 | DHCP pool: guests and anything not in this table | |
+
+Rules that go with it:
+
+- **One Vela server per network.** arx and vela-01 share .10 because a
+  station has one center: a lab uses one build or the other.
+- **Prefixed devices add 100.** Demo or model devices that carry a lab
+  prefix (see section 1) take 100 plus their role's address, so they never
+  collide with the lab's own devices.
+- **Gateway left empty.** In a closed lab no device gets a gateway or DNS
+  server: nothing on the lab network is meant to reach the internet.
+- **Watch for a second 192.168.88.x network.** Home networks built on a
+  MikroTik router use the same range. A computer connected to both at
+  once (for example on home Wi-Fi and the lab cable) can send lab traffic
+  the wrong way. Guides connect the admin console to one of them at a
+  time.
+
+## 3. The progression
 
 ### Lab 0: Hello, Vela! (three ways to install)
 
@@ -79,13 +126,13 @@ Labs 1 and up build on Lab 0B's gear.
 | 7. Two sites *(proposed)* | WAN links, site-to-site VPN, multi-site monitoring | a branch with its own router and sensor | second rtr-01-class router |
 | 8. Classroom scale *(proposed)* | Many teams, one arx | sen-N2 ... sen-N12, team views | 24-port sw-01 |
 
-## 3. Labs in detail
+## 4. Labs in detail
 
 ### Lab 0A. Minerva build
 
 A **Minerva build** is the whole Vela stack on one box (a Pi or a mini
 PC; name approved by parallax 2026-12-12). In Lab 0A one Pi 5 (vela-01) runs sensor, event store and dashboard together, in
-TEST mode, viewed from adm-01's browser over the update network. No network
+TEST mode, viewed from adm-01's browser over a single lab cable. No network
 gear. Honest about being Vela squeezed into one box.
 
 ### Lab 0B. Reference station
@@ -161,7 +208,7 @@ a second site's router in Lab 7.
   views on arx, the reference lab in
   [reference-lab.md](reference-lab.md).
 
-## 4. Pi memory per role
+## 5. Pi memory per role
 
 ADR 0001 sets sensors at **Pi 5 8 GB**. The sen-N1 benchmark on a 4 GB Pi
 (planned 2026-12-12) decides whether labs may list 4 GB (SPEC Q21).
@@ -172,7 +219,7 @@ ADR 0001 sets sensors at **Pi 5 8 GB**. The sen-N1 benchmark on a 4 GB Pi
 | 4 GB | Sensor with a lighter tool set (to confirm) |
 | 2 GB | Endpoint (ep-NN), not a sensor |
 
-## 5. Open items
+## 6. Open items
 
 - Lab names (SPEC Q20).
 - Lab 1: whether the sensor takes the mirror on a second port (SPEC Q25).

@@ -26,6 +26,23 @@ apart.
 
 A **Pi kit** or **PC** means a complete working computer, with everything it needs to run ([what's included](../pi-kit.md)). Labs count only Ethernet cables, because the network connections are what Vela monitors.
 
+**Lab addresses** (fixed; each device sets its own)
+
+| Device | Lab address | Subnet mask | Gateway | Set in |
+|---|---|---|---|---|
+| rsw-01 | 192.168.88.1 | 255.255.255.0 (/24) | (it is the router) | Already set at the factory |
+| arx | 192.168.88.10 | 255.255.255.0 (/24) | none | Step 15 |
+| sen-N1 | 192.168.88.21 | 255.255.255.0 (/24) | none | Step 9 |
+| adm-01 | 192.168.88.51 | 255.255.255.0 (/24) | none | Step 7 |
+| ep-01 | 192.168.88.61 | 255.255.255.0 (/24) | none | Step 10 |
+| Anything else | rsw-01 hands out 192.168.88.200 to .254 | | none | Step 8 |
+
+The router is always .1, the Vela server .10, the first sensor .21, the
+first admin console .51 and the first endpoint .61. adm-01 and the Vela
+server keep the same addresses they had in Lab 0A. Fixed addresses stay
+below .100 and rsw-01's automatic addresses (DHCP) start at .200, so the
+two never clash.
+
 > **What's real in this lab.** sen-N1 captures real packets on its lab
 > port and analyzes them with a real intrusion detection engine (Suricata,
 > with the ET Open rules and Vela's teaching rules). vela-store keeps the
@@ -43,11 +60,14 @@ A **Pi kit** or **PC** means a complete working computer, with everything it nee
 >
 > - **rsw-01** (we use a MikroTik RB5009UPr+S+IN): a router with a
 >   built-in switch; at least 5 wired ports (one internet port left empty,
->   four for the lab); a DHCP server you can set to hand out **no gateway**;
+>   four for the lab); a DHCP server you can set to hand out **no gateway**
+>   and whose address range you can change;
 >   **hardware port mirroring** (SPAN), so it can copy traffic to a sensor;
 >   runs normally with its internet port unplugged. Steps 6 to 8 use
 >   MikroTik's WinBox; on another brand, do the same in its admin page:
->   name it rsw-01 and stop its DHCP handing out a gateway.
+>   name it rsw-01, give it the address 192.168.88.1/24, stop its DHCP
+>   handing out a gateway and set its DHCP range to 192.168.88.200 to
+>   192.168.88.254.
 > - **sen-N1** (we use a Raspberry Pi 5, 4 GB): a 64-bit Linux machine with
 >   at least 4 GB of memory, one wired port and a way to install software.
 >   The flashing steps are Raspberry Pi specific; the Vela install line works
@@ -62,7 +82,8 @@ A **Pi kit** or **PC** means a complete working computer, with everything it nee
 > never collide. Parallax Labs uses px: px-arx, px-rsw-01, px-sen-N1,
 > px-ep-01 and px-adm-01. Use the prefixed name everywhere the guide shows
 > the plain one, including hostnames, the names in the install lines and
-> .local addresses.
+> .local addresses. Prefixed devices also add 100 to their lab address
+> (px-arx is 192.168.88.110, px-sen-N1 is 192.168.88.121, and so on).
 >
 > When the Debian installer on arx asks for a **domain name**, use a
 > subdomain of a domain your organization owns (we use
@@ -75,6 +96,12 @@ A **Pi kit** or **PC** means a complete working computer, with everything it nee
 > [Getting software into a closed lab](../closed-lab-updates.md)). Steps 1
 > to 9 install sen-N1 over a temporary Wi-Fi update network; step 10 closes
 > it. arx gets its software the same way before Part B.
+
+> **Does your home network use 192.168.88.x?** Home networks built on a
+> MikroTik router use the same range as this lab. In Part A adm-01 is on
+> the update network and the lab at the same time, so if your home network
+> uses 192.168.88.x, don't use it as the update network: use a phone
+> hotspot instead.
 
 **How the data flows:**
 
@@ -196,6 +223,20 @@ https://mikrotik.com/download and open it.
 1. Plug rsw-01 into power.
 2. Plug an Ethernet cable from adm-01 into **port 2** (ether2). Leave
    **port 1** (ether1, the internet port) **empty**.
+3. Give adm-01 its lab address. On adm-01, open **Settings → Network &
+   internet → Ethernet**. Next to **IP assignment**, click **Edit**, choose
+   **Manual**, turn on **IPv4**, and fill in:
+   - IP address: **192.168.88.51**
+   - Subnet mask: **255.255.255.0**
+   - Gateway: **empty**
+   - Preferred DNS: **empty**, and its DNS over HTTPS: **Off**
+   - Alternate DNS: **empty**, and its DNS over HTTPS: **Off**
+
+   Leave the **IPv6** switch **off**, then click **Save**. (If you did Lab
+   0A on this PC, this is already set: check it reads 192.168.88.51.)
+
+**You should see:** the Ethernet page shows the IPv4 address
+192.168.88.51.
 
 adm-01 stays on the update network until sen-N1's install finishes. Step 10 closes it.
 
@@ -209,7 +250,7 @@ adm-01 stays on the update network until sen-N1's install finishes. Step 10 clos
    Enter:
 
 ```
-/system identity set name=rsw-01; /ip dhcp-server network set [find] gateway=""
+/system identity set name=rsw-01; /ip dhcp-server network set [find] gateway=""; /ip pool set [find] ranges=192.168.88.200-192.168.88.254
 ```
 
 **You should see:** the terminal prompt change to
@@ -218,8 +259,10 @@ adm-01 stays on the update network until sen-N1's install finishes. Step 10 clos
 [admin@rsw-01] >
 ```
 
-That named the box rsw-01 and stopped it giving anyone a route to the
-internet. (Its ports can supply PoE power; devices that don't ask for PoE,
+That named the box rsw-01, stopped it giving anyone a route to the
+internet, and moved its automatic addresses (DHCP) to 192.168.88.200 to
+.254, out of the way of the lab's fixed addresses. rsw-01 itself keeps
+192.168.88.1, its factory address. (Its ports can supply PoE power; devices that don't ask for PoE,
 like these Pis and PCs, get none, so that's safe.)
 
 ### Step 9. Check the sensor is running
@@ -235,6 +278,17 @@ curl -s localhost:8040/api/health; echo
 ```
 "ok": true
 ```
+
+Then give sen-N1 its lab address. In the same window, run this one line:
+
+```
+sudo nmcli con add type ethernet ifname eth0 con-name vela-lab ipv4.method manual ipv4.addresses 192.168.88.21/24 connection.autoconnect-priority 10
+```
+
+It gives sen-N1's Ethernet port the fixed lab address 192.168.88.21, with
+no gateway, and makes that the setting the port always uses.
+
+**You should see:** a line saying the connection "vela-lab" was added.
 
 ### Step 10. Cable the lab
 
@@ -252,8 +306,10 @@ Now close the update path. The lab runs on rsw-01's network only:
 5. Log in to sen-N1 again, this time through rsw-01:
 
 ```
-ssh parallax@sen-N1.local
+ssh parallax@192.168.88.21
 ```
+
+   Type **yes** if it asks about a fingerprint, then your password.
 
 6. Turn sen-N1's Wi-Fi off, so it stays off the update network:
 
@@ -263,6 +319,41 @@ sudo nmcli radio wifi off
 
 **You should see:** the prompt ending in parallax@sen-N1:~ $ again. From
 now on every device talks only over the lab network.
+
+Now give ep-01 its lab address. ep-01 starts with an automatic address
+from rsw-01, so you reach it by name this once:
+
+7. Open a **second** PowerShell window on adm-01 and run:
+
+```
+ssh parallax@ep-01.local
+```
+
+   Type **yes** if it asks about a fingerprint, then your password.
+
+8. On ep-01, run this one line:
+
+```
+sudo nmcli con add type ethernet ifname eth0 con-name vela-lab ipv4.method manual ipv4.addresses 192.168.88.61/24 connection.autoconnect-priority 10
+```
+
+9. Restart ep-01 so it switches to its fixed address:
+
+```
+sudo reboot
+```
+
+   The window says the connection closed. Wait 1 minute, then log in at
+   the new address:
+
+```
+ssh parallax@192.168.88.61
+```
+
+   Type **yes** if it asks about a fingerprint, then your password.
+
+**You should see:** the prompt ending in parallax@ep-01:~ $. Keep this
+window open for step 12.
 
 ### Step 11. Switch the sensor to LIVE
 
@@ -306,35 +397,30 @@ vela-sensor: LIVE mode on lab interface eth0
 
 ### Step 12. Sensor self-check: Hello, network
 
-Open a **second** PowerShell window on adm-01 and log in to the endpoint:
+In the second PowerShell window (logged in to ep-01 from step 10), run
+these three lines one at a time:
 
 ```
-ssh parallax@ep-01.local
-```
-
-On ep-01, run these three lines one at a time:
-
-```
-curl -A "nmap-test" http://sen-N1.local:8040/
+curl -A "nmap-test" http://192.168.88.21:8040/
 ```
 
 ```
-curl "http://sen-N1.local:8040/?q=1'%20or%201=1"
+curl "http://192.168.88.21:8040/?q=1'%20or%201=1"
 ```
 
 ```
-curl -d "user=demo&password=demo" http://sen-N1.local:8040/login
+curl -d "user=demo&password=demo" http://192.168.88.21:8040/login
 ```
 
 Until arx is connected, the sensor keeps its own short-term copy, so you can
 check it directly. On adm-01, open a browser and go to:
 
 ```
-http://sen-N1.local:8040
+http://192.168.88.21:8040
 ```
 
 **You should see:** a **LIVE** banner and three alerts with ep-01's lab
-address as the source:
+address, 192.168.88.61, as the source:
 
 - VELA Web scanner user-agent seen
 - VELA SQL injection attempt in a web request
@@ -376,14 +462,69 @@ curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/
 2. Plug an Ethernet cable from arx's **lab port** into **port 5** of
    rsw-01.
 
-### Step 15. Find arx's lab address
+### Step 15. Give arx its lab address
 
-In WinBox on adm-01, connect to rsw-01 and open **IP → DHCP Server →
-Leases**.
+On arx (keyboard and screen):
 
-**You should see:** a line for arx (and sen-N1, ep-01). Write down arx's
-address. Below it's called ARX-ADDRESS; type the real one wherever you see
-that.
+1. List the network ports:
+
+```
+ip -br link
+```
+
+   Find the **lab port**: the wired port that shows **UP** now that it is
+   cabled to rsw-01. Wired port names start with **en** (for example
+   enp1s0, or enx followed by 12 letters and numbers for a USB Ethernet
+   adapter). Below it's called LAB-PORT; type the real name wherever you
+   see that.
+
+2. Check whether the Debian installer already set up that port:
+
+```
+grep -n LAB-PORT /etc/network/interfaces
+```
+
+   If it prints any lines, open the file and put a **#** at the start of
+   each line it printed, so they stop counting:
+
+```
+sudo nano /etc/network/interfaces
+```
+
+   Save: press **Ctrl+O**, then **Enter**, then **Ctrl+X**. If it printed
+   nothing, skip to part 3.
+
+3. Create the lab address file:
+
+```
+sudo nano /etc/network/interfaces.d/vela-lab
+```
+
+   Type these three lines, with the real port name in place of LAB-PORT:
+
+```
+auto LAB-PORT
+iface LAB-PORT inet static
+    address 192.168.88.10/24
+```
+
+   Save (Ctrl+O, Enter, Ctrl+X). There is no gateway line on purpose: the
+   lab never leads to the internet.
+
+4. Restart arx so it picks up the address:
+
+```
+sudo reboot
+```
+
+   Log in again once it has started, and check:
+
+```
+ip -br addr show LAB-PORT
+```
+
+**You should see:** the lab port is **UP** with the address
+192.168.88.10/24.
 
 ### Step 16. Tell arx to expect sen-N1
 
@@ -407,17 +548,17 @@ sudo systemctl restart vela
 
 ### Step 17. Point sen-N1 at arx
 
-From adm-01, log in to sen-N1 (ssh parallax@sen-N1.local) and open its
+From adm-01, log in to sen-N1 (ssh parallax@192.168.88.21) and open its
 settings file:
 
 ```
 sudo nano /etc/vela/vela.env
 ```
 
-Set this line, with arx's real address in place of ARX-ADDRESS:
+Set this line:
 
 ```
-VELA_FORWARD_URL=http://ARX-ADDRESS:8040/api/ingest
+VELA_FORWARD_URL=http://192.168.88.10:8040/api/ingest
 ```
 
 Save and restart:
@@ -428,10 +569,10 @@ sudo systemctl restart vela
 
 ### Step 18. Open arx's dashboard
 
-On adm-01, open a browser and go to (with arx's real address):
+On adm-01, open a browser and go to:
 
 ```
-http://ARX-ADDRESS:8040
+http://192.168.88.10:8040
 ```
 
 **You should see:** the top bar says **ARX**, and sen-N1 appears in
@@ -439,7 +580,7 @@ station health within a few seconds.
 
 ### Step 19. Hello, World: the whole flow
 
-On ep-01 (ssh parallax@ep-01.local), run the three lines from step 12
+On ep-01 (ssh parallax@192.168.88.61), run the three lines from step 12
 again.
 
 **You should see on arx's dashboard:** the three alerts, with ep-01 as the
@@ -452,11 +593,11 @@ to end.
 ### Step 20. First exercise: what can one sensor see?
 
 1. Write down a guess: will Vela alert when ep-01 talks to **rsw-01**
-   instead of sen-N1?
+   (192.168.88.1) instead of sen-N1?
 2. On ep-01, run:
 
 ```
-ping -c 4 rsw-01
+ping -c 4 192.168.88.1
 ```
 
 3. Look at arx's dashboard.
@@ -480,13 +621,17 @@ Background and options. You don't need this to finish the steps above.
 | Problem | Fix |
 |---|---|
 | ssh can't find sen-N1.local | Wait 2 more minutes. Still failing: on your update network's list of connected devices, find the Pi's address and use ssh parallax@ followed by that address |
-| ssh can't find ep-01.local | Check ep-01's cable is in port 4 and wait 2 more minutes. Still failing: in WinBox, open IP → DHCP Server → Leases and use ep-01's address |
+| ssh can't find ep-01.local (step 10) | Check ep-01's cable is in port 4 and wait 2 more minutes. Still failing: in WinBox, open IP → DHCP Server → Leases and use ep-01's address there (it starts with 192.168.88.2) |
+| ssh to 192.168.88.21 or .61 times out | Check the cable is in the right port and adm-01's Ethernet shows 192.168.88.51. On that Pi (keyboard and screen), run sudo nmcli con up vela-lab |
 | The install stops with an error | Run the same install line again; it is safe to repeat |
-| Browser can't open sen-N1.local:8040 | On sen-N1, run hostname -I and use the first address it prints, with :8040 after it |
+| Browser can't open 192.168.88.21:8040 | On sen-N1, run hostname -I: it should list 192.168.88.21. If not, run sudo nmcli con up vela-lab |
 | Sensor log starts with REFUSING | Read the message: it names the safety check. "eth0 carries the default route" means rsw-01 is still handing out a gateway; repeat step 8 part 3, then unplug and replug sen-N1's cable |
 | No alerts after step 12 | Check step 11's log says LIVE on eth0, and that you ran the curl lines on ep-01 (the prompt shows parallax@ep-01) |
-| arx shows no sen-N1 after step 18 | On sen-N1, check the VELA_FORWARD_URL address matches step 15, then sudo systemctl restart vela |
-| ping can't find rsw-01 | Use rsw-01's address from WinBox (IP → Addresses) instead |
+| Step 15: no lab port shows UP | Check the cable from arx's lab port into rsw-01 port 5. Both ends' lights should be on |
+| Step 15: the address is missing after the restart | Run sudo ifup LAB-PORT and read the error. "Unknown interface" means a typo in the port name in /etc/network/interfaces.d/vela-lab |
+| arx has a desktop (NetworkManager) and step 15 did nothing | Instead, run the nmcli line from step 9 on arx with LAB-PORT in place of eth0 and 192.168.88.10/24 in place of 192.168.88.21/24 |
+| arx shows no sen-N1 after step 18 | On sen-N1, check the VELA_FORWARD_URL line reads http://192.168.88.10:8040/api/ingest, then sudo systemctl restart vela. From sen-N1, ping -c 2 192.168.88.10 should answer |
+| Lab addresses stop working while adm-01 is also on another network | That network probably uses 192.168.88.x too. Disconnect adm-01 from it and try again |
 | Alert times are wrong | The Pi has no clock without internet: sudo date -s "2026-12-13 19:00" with the real time |
 
 ### Why the sensor has its own dashboard at all

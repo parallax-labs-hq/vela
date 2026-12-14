@@ -28,6 +28,17 @@ A **Pi kit** or **PC** means a complete working computer, with everything it nee
 **The lab network** is a single Ethernet cable between adm-01 and vela-01.
 No switch, no router, no internet.
 
+**Lab addresses** (fixed; each device sets its own)
+
+| Device | Lab address | Subnet mask | Gateway |
+|---|---|---|---|
+| vela-01 | 192.168.88.10 | 255.255.255.0 (/24) | none |
+| adm-01 | 192.168.88.51 | 255.255.255.0 (/24) | none |
+
+These are the addresses every Vela lab gives these roles: the Vela server
+is always .10 and the admin console is always .51. 192.168.88.0/24 is a
+private range (RFC 1918), the same range MikroTik routers use by default.
+
 **How the data flows:**
 
 ```flow
@@ -61,6 +72,13 @@ note: Everything except adm-01 runs inside one Pi. In TEST mode Vela watches no 
 > Parallax Labs uses px: px-vela-01 and px-adm-01. Use the prefixed name
 > everywhere the guide shows the plain one, including the hostname in
 > step 1, the name in the install line and the .local address in step 3.
+> Prefixed devices also add 100 to their lab address, so px-vela-01 is
+> 192.168.88.110 and px-adm-01 is 192.168.88.151.
+
+> **Does your home network use 192.168.88.x?** Home networks built on a
+> MikroTik router use the same range as this lab. If yours does, keep
+> adm-01 connected to only one network at a time: step 7 disconnects it
+> from the update network before you use the lab cable.
 
 > **Before you start: software.** vela-01 needs its software installed
 > once. Installing is not part of the lab: it uses a temporary update path
@@ -152,8 +170,8 @@ sudo nmcli con add type ethernet ifname eth0 con-name vela-lab ipv4.method manua
 ```
 
 It gives vela-01's Ethernet port the fixed lab address 192.168.88.10 and
-makes that the setting the port always uses. 192.168.88.0/24 is a private
-range (RFC 1918), the same lab range MikroTik routers use by default.
+makes that the setting the port always uses. No gateway: the lab cable
+never leads to the internet.
 
 **You should see:** a line saying the connection "vela-lab" was added.
 
@@ -163,12 +181,16 @@ range (RFC 1918), the same lab range MikroTik routers use by default.
 2. On adm-01, open **Settings → Network & internet → Ethernet**.
 3. Next to **IP assignment**, click **Edit**, choose **Manual**, turn on
    **IPv4**, and fill in:
-   - IP address: **192.168.88.1**
+   - IP address: **192.168.88.51**
    - Subnet mask: **255.255.255.0**
-   - Gateway and DNS: **leave empty**
+   - Gateway: **empty**
+   - Preferred DNS: **empty**, and its DNS over HTTPS: **Off**
+   - Alternate DNS: **empty**, and its DNS over HTTPS: **Off**
+
+   Leave the **IPv6** switch **off**.
 4. Click **Save**.
 
-**You should see:** the Ethernet page shows the IPv4 address 192.168.88.1.
+**You should see:** the Ethernet page shows the IPv4 address 192.168.88.51.
 
 ### Step 7. Log in over the lab cable and close the update path
 
@@ -258,7 +280,7 @@ sudo shutdown -h now
 | Problem | Fix |
 |---|---|
 | Step 3: ssh can't find vela-01.local | Wait 2 more minutes. Still failing: on your update network's list of connected devices, find the Pi's address and use ssh parallax@ followed by that address |
-| Step 7: ssh to 192.168.88.10 times out | Check the cable is in both devices and that adm-01's Ethernet shows 192.168.88.1. On vela-01 (keyboard and screen), run nmcli con up vela-lab |
+| Step 7: ssh to 192.168.88.10 times out | Check the cable is in both devices and that adm-01's Ethernet shows 192.168.88.51. On vela-01 (keyboard and screen), run nmcli con up vela-lab |
 | The install stops with an error | Run the same install line again; it is safe to repeat |
 | Step 5 prints nothing | Vela is still starting. Wait 2 minutes, then run sudo systemctl status vela and check it says "active" |
 | The browser can't open the dashboard | Check step 7 works first (ssh over the cable). The address is http://192.168.88.10:8040 |

@@ -276,3 +276,24 @@ Already approved: "panel" (one dashboard box showing one tool; replaces
 | `ui/assets/parallax-mark.svg` | The Parallax mark |
 | `vela.learn.on`, `vela.learn.frameworks`, `vela.learn.teacher` | Browser storage keys |
 | `docs/decisions/0003-teaching-panel.md` | The design record |
+
+## Picked 2026-12-14: lab addressing plan (veto any)
+
+parallax's rule (2026-12-13): each device role keeps the same fixed
+address in every lab; the router that is the gateway is .1. Prefixed demo
+devices add 100 (parallax's idea). Full table:
+[lab-kits.md section 2](lab-kits.md#2-lab-addresses).
+
+| Name or number | What it is |
+|---|---|
+| "Lab addresses" | Section and table name in lab-kits.md and each lab guide |
+| .1 gateway, .2 sw-01, .3/.4 ap-01/ap-02, .5 to .9 spare network gear | Network gear block |
+| .10 the Vela server (arx or vela-01), .11 to .19 spare servers | Server block |
+| .21 to .39 sen-N1 to sen-N19 (.20 + number) | Network sensors |
+| .41/.42 sen-S1/S2, .45/.46 sen-H1/H2, .48/.49 sen-RT1/RT2 | Other sensor types |
+| .51 to .59 adm-01 to adm-09 (.50 + number) | Admin consoles |
+| .61 to .89 ep-01 to ep-29 (.60 + number) | Endpoints |
+| .90 to .99 | Spare |
+| .100 to .199 | Prefixed demo devices (100 + role address, px-arx = .110) |
+| .200 to .254 | DHCP pool (rsw-01 step 8 command shrinks MikroTik's default .10 to .254) |
+| `/etc/network/interfaces.d/vela-lab` | arx's lab-address file (matches the Pis' `vela-lab` connection name) |

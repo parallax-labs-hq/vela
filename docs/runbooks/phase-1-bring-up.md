@@ -149,12 +149,14 @@ PC) on ether2, sen-N1 on ether3, ep-01 on ether4, arx on ether5.
 3. **New Terminal**, paste this one line:
 
 ```
-/system identity set name=rsw-01; /ip dhcp-server network set [find] gateway=""
+/system identity set name=rsw-01; /ip dhcp-server network set [find] gateway=""; /ip pool set [find] ranges=192.168.88.200-192.168.88.254
 ```
 
-It names the router `rsw-01` and stops handing out a gateway, so lab devices
-keep their own internet (hotspot or home Wi-Fi) instead of routing into a
-router with no uplink. Keep MikroTik's default lab addresses for now.
+It names the router `rsw-01`, stops handing out a gateway (so lab devices
+keep their own internet, hotspot or home Wi-Fi, instead of routing into a
+router with no uplink), and moves its DHCP pool to .200 to .254 so it never
+clashes with the fixed lab addresses (arx .10, sen-N1 .21, adm-01 .51,
+ep-01 .61; full plan in [lab-kits.md section 2](../lab-kits.md#2-lab-addresses)).
 
 **Hardware mirror port: yes.** The RB5009's switch chip (Marvell 88E6393X)
 supports port mirroring
