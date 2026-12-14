@@ -35,7 +35,7 @@ PROGRESS = os.environ.get("VELA_SANDBOX_PROGRESS", "/var/lib/vela/sandbox/progre
 STEP_SECS = float(os.environ.get("VELA_STEP_SECONDS", "40"))
 PAUSE_SECS = float(os.environ.get("VELA_LOOP_PAUSE_SECONDS", "20"))
 # Places that must be unreachable from the sandbox (lab, host, internet; documentation and common addresses).
-OUTSIDE = [("192.0.2.1", 80), ("198.51.100.1", 80), ("172.17.0.1", 8040), ("192.168.88.1", 80), ("10.0.0.1", 80), ("1.1.1.1", 443)]
+OUTSIDE = [("192.0.2.1", 80), ("198.51.100.1", 80), ("172.17.0.1", 8040), ("192.168.88.1", 80), ("10.44.0.1", 80), ("10.44.0.10", 8040), ("10.0.0.1", 80), ("1.1.1.1", 443)]
 UA_SCANNER = "sqlmap/1.8 (https://sqlmap.org)"
 UA_BROWSER = "Mozilla/5.0 (X11; Linux aarch64) Firefox/140.0"
 
