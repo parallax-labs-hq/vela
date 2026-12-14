@@ -1,6 +1,6 @@
 # adm-check.ps1
 # Confirms a Windows admin console (adm-01) is ready for Vela labs.
-# Read-only: it changes nothing. Guide: docs/admin-console-windows.md
+# Read-only: it changes nothing. Guide: docs/setup/provision-adm-01.md
 #
 # Run in PowerShell (Administrator not required):
 #   powershell -ExecutionPolicy Bypass -File .\adm-check.ps1 -Name px-adm-01

@@ -1,5 +1,5 @@
 # rsw-setup.rsc: provision a MikroTik RB5009 as rsw-01, the router-and-switch
-# of a closed Vela lab, once, for every lab. Guide: docs/router-switch-mikrotik.md
+# of a closed Vela lab, once, for every lab. Guide: docs/setup/provision-rsw-01.md
 #
 # Start from the factory default configuration, connected in WinBox by MAC
 # address. Upload this file in WinBox (Files), then in New Terminal:
@@ -29,7 +29,7 @@
 :if ($name = "px-rsw-01") do={ :set last 101 }
 :local addr ("10.44.0." . $last)
 :local cidr ($addr . "/24")
-:if ([:len [/interface bridge find name=bridge]] = 0) do={ :error "No bridge named 'bridge'. Reset to the factory default configuration first (guide step 4)." }
+:if ([:len [/interface bridge find name=bridge]] = 0) do={ :error "No bridge named 'bridge'. Reset to the factory default configuration first (guide step 3)." }
 :put ("Provisioning " . $name . " with lab address " . $cidr . " on " . [/system routerboard get model])
 
 :put "== 1/8 Name"

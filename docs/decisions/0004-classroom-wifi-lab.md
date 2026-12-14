@@ -75,7 +75,7 @@ Constraints:
 ## Decision
 
 Option A, pending parallax's acceptance and school IT's written approval.
-The guide is [docs/classroom-wifi-lab.md](../classroom-wifi-lab.md)
+The guide is [docs/setup/classroom-wifi.md](../setup/classroom-wifi.md)
 (draft).
 
 ## Consequences

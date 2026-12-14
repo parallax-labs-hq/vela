@@ -1,4 +1,4 @@
-# Lab 0A: Hello, Vela! (Minerva build)
+# Build a Minerva station
 
 The fastest way to see Vela working: **one Raspberry Pi runs the whole
 stack**, and you watch it from your own PC's web browser. Vela on one box
@@ -298,7 +298,7 @@ the attacker starts working.
 
 ## Done
 
-Lab 0A is complete. To shut the Pi down safely, in PowerShell on vela-01
+The Minerva station is built. To shut the Pi down safely, in PowerShell on vela-01
 run:
 
 ```

@@ -174,7 +174,7 @@ Phase 1 stays a closed lab. These small choices keep the door open:
 
 ## 7. Practise it first in the lab
 
-The **Incognita** lab kit (proposed, [lab-kits.md](lab-kits.md)) is a lab
+The **Incognita** lab kit (proposed, [station-builds.md](station-builds.md)) is a lab
 network built by the administrator and left unlabeled, so analysts run the
 discover-and-map steps on gear Parallax Labs controls. That works under
 today's hard rules and is the safe rehearsal for this phase.

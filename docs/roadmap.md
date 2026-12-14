@@ -21,12 +21,12 @@ a phase, lab or decision changes state.
 | Phase 1 station stack (ADR 0002, proposed) | Built; runs on a mini PC (Lab 0A); real Pi run pending | [phase-1 handoff](../handoffs/phase-1.md) |
 | Phases 2 to 6 prototypes | **Merged to `main` 2026-12-14** (off by default or additive) | [phase-2 handoff](../handoffs/phase-2.md) |
 | Learning layer (ADR 0003) | **Accepted and merged 2026-12-14**; all 15 panels have learning content | [ADR 0003](decisions/0003-teaching-panel.md) |
-| Lab 0A Minerva build | **Done** on a mini PC (2026-12-13); Pi run pending | [lab-0a.md](lab-kits/lab-0a.md) |
-| Lab 0B reference station | Guide published; real-gear run next | [lab-0b.md](lab-kits/lab-0b.md) |
-| Lab 0C Animus | Guide published 2026-12-14 (suspect Pi ep-01 + adm-01); first real run next | [lab-0c.md](lab-kits/lab-0c.md) |
-| Lab addressing plan | **Live in every guide** (2026-12-14) | [lab-kits.md section 2](lab-kits.md#2-lab-addresses) |
+| Lab 0A Minerva build | **Done** on a mini PC (2026-12-13); Pi run pending | [minerva-station.md](setup/minerva-station.md) |
+| Lab 0B reference station | Guide published; real-gear run next | [reference-station.md](setup/reference-station.md) |
+| Lab 0C Animus | Guide published 2026-12-14 (suspect Pi ep-01 + adm-01); first real run next | [animus-endpoint.md](setup/animus-endpoint.md) |
+| Lab addressing plan | **Live in every guide** (2026-12-14) | [station-builds.md section 2](station-builds.md#2-lab-addresses) |
 | Animus (ADR 0005) | **Built** 2026-12-14 (osquery only): host sensor, This machine view, Linux and Windows runners, practice script, Lab 0C guide; first real run next | [ADR 0005](decisions/0005-animus-host-sensor.md) |
-| Classroom Wi-Fi lab (ADR 0004) | **Draft** design and guide (2026-12-14) | [classroom-wifi-lab.md](classroom-wifi-lab.md) |
+| Classroom Wi-Fi lab (ADR 0004) | **Draft** design and guide (2026-12-14) | [classroom-wifi.md](setup/classroom-wifi.md) |
 | ADR 0001 Pi benchmarks (tests 1, 2, 6) | **On hold** until the classroom Wi-Fi lab exists (parallax, 2026-12-13) | `scripts/bench/vela-bench-run.sh` |
 | Website parallax-labs.org | Live, public, HTTPS; search indexing off on purpose | parallax-labs.org repo |
 | Naming | Claude picks, parallax can veto (2026-12-13) | [names-to-confirm.md](names-to-confirm.md) |

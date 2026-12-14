@@ -1,5 +1,5 @@
 # rsw-check.rsc: confirm rsw-01 (MikroTik RB5009) is ready for every Vela lab.
-# Read-only: it changes nothing. Guide: docs/router-switch-mikrotik.md
+# Read-only: it changes nothing. Guide: docs/setup/provision-rsw-01.md
 #
 # Upload this file in WinBox (Files), then in New Terminal:
 #   /import file-name=rsw-check.rsc
@@ -23,7 +23,7 @@
 :local model [/system routerboard get model]
 :if ([:typeof [:find $model "RB5009"]] != "nil") do={ :put ("PASS  Model " . $model) } else={ :set warns ($warns + 1); :put ("WARN  Model " . $model . ": this check is written for the RB5009") }
 :local ver [/system resource get version]
-:if ([:pick $ver 0 1] = "7") do={ :put ("PASS  RouterOS " . $ver) } else={ :set fails ($fails + 1); :put ("FAIL  RouterOS " . $ver . ": install RouterOS 7 (guide step 3)") }
+:if ([:pick $ver 0 1] = "7") do={ :put ("PASS  RouterOS " . $ver) } else={ :set fails ($fails + 1); :put ("FAIL  RouterOS " . $ver . ": install RouterOS 7 (guide step 4)") }
 :local fwNow [/system routerboard get current-firmware]
 :local fwNew [/system routerboard get upgrade-firmware]
 :if ($fwNow = $fwNew) do={ :put ("PASS  Firmware " . $fwNow . " matches RouterOS") } else={ :set warns ($warns + 1); :put ("WARN  Firmware " . $fwNow . ", RouterOS offers " . $fwNew . ": run /system routerboard upgrade, then /system reboot") }
@@ -76,7 +76,7 @@
 
 # Management
 :if ([:len [/ip service find disabled=no name~"^(telnet|ftp|www|www-ssl|api|api-ssl)\$"]] = 0) do={ :put "PASS  Only WinBox and ssh are on" } else={ :set warns ($warns + 1); :put "WARN  Telnet, FTP, web or API service is on" }
-:if ([:len [/user find name=admin]] = 1) do={ :put "PASS  admin account present (password set in guide step 4)" }
+:if ([:len [/user find name=admin]] = 1) do={ :put "PASS  admin account present (password set in guide step 3)" }
 
 :put ""
 :if ($fails = 0) do={ :put ("READY: " . $name . " passed with " . $warns . " warning(s).") } else={ :put ("NOT READY: " . $fails . " FAIL line(s), " . $warns . " warning(s). Fix the FAIL lines and run again.") }

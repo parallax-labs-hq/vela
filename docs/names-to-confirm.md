@@ -319,7 +319,7 @@ devices add 100 (parallax's idea). Range (parallax, 2026-12-13): labs
 reserve 10.44.0.0/16; flat labs use 10.44.0.0/24, zones (VLANs) use
 10.44.Z.0/24 with the same last numbers. Routers move off their factory
 range (MikroTik 192.168.88.x) on day one. Full table:
-[lab-kits.md section 2](lab-kits.md#2-lab-addresses).
+[lab-kits.md section 2](station-builds.md#2-lab-addresses).
 
 | Name or number | What it is |
 |---|---|

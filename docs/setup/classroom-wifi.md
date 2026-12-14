@@ -1,16 +1,16 @@
-# Classroom Wi-Fi lab
+# Add classroom Wi-Fi to a station
 
 Student workstations stay on the school network over Ethernet, for
 internet and everything else students already use, and join a separate
 **lab Wi-Fi** that reaches only Vela. Vela watches only the lab side.
 
 > **Status: DRAFT, not yet run on hardware (2026-12-14).** Design record:
-> [ADR 0004](decisions/0004-classroom-wifi-lab.md) (proposed). Commands
+> [ADR 0004](../decisions/0004-classroom-wifi-lab.md) (proposed). Commands
 > marked *(verify)* have not been tested on this exact gear. Do not use
 > this guide with students until it has been run once end to end and this
 > notice is removed.
 
-This guide starts from a finished [Lab 0B](lab-kits/lab-0b.md) reference
+This guide starts from a finished [Lab 0B](reference-station.md) reference
 station: rsw-01, sen-N1, arx and adm-01 built and working in LIVE mode.
 
 ## Before you start: approvals
@@ -23,8 +23,8 @@ Keep the signed copies with the station's records.
 | Lab access point in the room | School or district IT | ap-01 may broadcast one lab SSID in the named room, on the named channel, at low power |
 | School workstations join the lab SSID | School or district IT | The named workstations may join the lab SSID while staying on the school network over Ethernet; the lab Wi-Fi gives no gateway, so nothing routes between the two networks |
 | What Vela watches | School or district IT | Vela captures only the lab network (10.44.0.0/24) through a mirror port on the lab router; it never captures the school network |
-| LIVE monitoring | School administration | Sign-off per [classroom use](classroom-use.md) |
-| Acceptable use | Each student | The student acceptable-use agreement per [classroom use](classroom-use.md) |
+| LIVE monitoring | School administration | Sign-off per [classroom use](../classroom-use.md) |
+| Acceptable use | Each student | The student acceptable-use agreement per [classroom use](../classroom-use.md) |
 
 If school IT does not approve the workstations joining a second network,
 stop here. The workstations can instead join the lab Wi-Fi with their
@@ -36,10 +36,10 @@ Ethernet unplugged for the length of the lab.
 |---|---|---|---|---|
 | rsw-01 | **Router and switch**: the closed lab network | MikroTik RB5009UPr+S+IN | 1 | From Lab 0B. Powers ap-01 over the cable (PoE) |
 | ap-01 | **Access point**: the lab Wi-Fi | MikroTik [cAP ax](https://mikrotik.com/product/cap_ax) | 1 | Powered by rsw-01; no power supply needed |
-| sen-N1 | **Sensor** | [Pi 4GB kit](pi-kit.md) | 1 | From Lab 0B, plus a USB Ethernet adapter |
+| sen-N1 | **Sensor** | [Pi 4GB kit](../pi-kit.md) | 1 | From Lab 0B, plus a USB Ethernet adapter |
 | USB Ethernet adapter | sen-N1's capture port | USB 3, gigabit, Realtek RTL8153 or ASIX AX88179 chip | 1 | Both chips work in Raspberry Pi OS with no driver install |
-| arx | **Server** | [PC](pi-kit.md#pc) | 1 | From Lab 0B |
-| adm-01 | **Admin console** | [PC](pi-kit.md#pc) (Windows) | 1 | From Lab 0B. Never joins the lab Wi-Fi |
+| arx | **Server** | [PC](../pi-kit.md#pc) | 1 | From Lab 0B |
+| adm-01 | **Admin console** | [PC](../pi-kit.md#pc) (Windows) | 1 | From Lab 0B. Never joins the lab Wi-Fi |
 | Student workstations | **Workstations**: where students use Vela; their lab Wi-Fi traffic is watched | School-managed Windows PCs with Ethernet and Wi-Fi | one per seat | Keep their school names and their school Ethernet |
 
 > **Choosing the hardware.** Any access point that can bridge one SSID to

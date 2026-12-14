@@ -1,4 +1,4 @@
-# Lab 0C: Hello, Vela! (Animus)
+# Set up Animus on an endpoint
 
 Vela looking inward at **one computer** instead of out at a network.
 **ANIMUS** mode (Latin "mind, inner self") watches a machine from the
@@ -422,7 +422,7 @@ sudo shutdown -h now
 
 ## Done
 
-Lab 0C is complete.
+Animus on ep-01 is done; ep-01 is a plain endpoint again.
 
 ---
 

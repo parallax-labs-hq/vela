@@ -59,7 +59,7 @@ Current status and dates: [docs/roadmap.md](docs/roadmap.md).
 
 - **Demo, no install:** double-click [`ui/index.html`](ui/index.html)
   (simulated data).
-- **Lab guides:** [docs/lab-kits.md](docs/lab-kits.md) (Lab 0A, 0B and up),
+- **Lab guides:** [docs/station-builds.md](docs/station-builds.md) (Lab 0A, 0B and up),
   also at <https://parallax-labs.org/guides/>.
 - **Runbook:** [docs/runbooks/phase-1-bring-up.md](docs/runbooks/phase-1-bring-up.md)
   (works offline from a USB bundle).
@@ -74,11 +74,11 @@ permission (see [docs/classroom-use.md](docs/classroom-use.md)). See
 - [CLAUDE.md](CLAUDE.md): how this project is built and the rules for contributors (human or AI)
 - [docs/brand.md](docs/brand.md): palette, team colors, severity scale, mode treatments
 - [docs/classroom-use.md](docs/classroom-use.md): authorization and acceptable use
-- [docs/decisions/](docs/decisions/): architecture decision records
+- [docs/decisions/](docs/decisions): architecture decision records
 - [docs/event-schema.md](docs/event-schema.md): event fields (ECS + `vela.*`)
-- [docs/runbooks/](docs/runbooks/): step-by-step setup guides
+- [docs/runbooks/](docs/runbooks): step-by-step setup guides
 - [docs/roadmap.md](docs/roadmap.md): status, what's next, and estimated dates
-- [docs/lab-kits.md](docs/lab-kits.md): the numbered lab progression and lab addresses
+- [docs/station-builds.md](docs/station-builds.md): the numbered lab progression and lab addresses
 - [docs/names-to-confirm.md](docs/names-to-confirm.md): every name Claude picked (parallax can veto any)
 
 ## License

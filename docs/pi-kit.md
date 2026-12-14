@@ -48,7 +48,7 @@ The Parallax Labs standard browser on every PC is **Brave**
 (https://brave.com/download/); any current browser works in the labs.
 
 To set up a Windows 11 laptop as adm-01, follow
-[Provision adm-01: a Windows 11 admin console](admin-console-windows.md).
+[Provision adm-01: a Windows 11 admin console](setup/provision-adm-01.md).
 
 > **px Hack: Bring a DisplayPort-to-HDMI cable.** Business mini PCs, the
 > usual retired office machines, often have only DisplayPort video

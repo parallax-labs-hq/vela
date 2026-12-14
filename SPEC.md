@@ -271,7 +271,7 @@ Status, next steps and estimated dates are kept in one place:
 | 5 | PURPLE: joint exercises, detection-gap reports, rule tuning | Coverage report built; tuning workflow not started |
 | 6 | Classroom: multiple stations, teacher console, assignments, grading | Class coverage started; learning layer (ADR 0003) merged |
 | After 1 | Animus, the personal machine mode (section 3): host sensor, "this machine" view, host actions | First slice built: ANIMUS mode and osquery host sensor (ADR 0005; osquery only, approved 2026-12-14) |
-| Labs | Lab 0 install series (0A Minerva build, 0B reference station, 0C Animus) then Labs 1 to 8 ([docs/lab-kits.md](docs/lab-kits.md)); Labs 0A to 3 set by parallax 2026-12-12 | 0A done; 0B next on real gear |
+| Labs | Lab 0 install series (0A Minerva build, 0B reference station, 0C Animus) then Labs 1 to 8 ([docs/station-builds.md](docs/station-builds.md)); Labs 0A to 3 set by parallax 2026-12-12 | 0A done; 0B next on real gear |
 | Classroom Wi-Fi lab | Student workstations reach Vela over a lab-only Wi-Fi network while their wired link stays on the school network (ADR 0004, proposed) | Draft design and guide |
 | Later (proposed) | External networks: discover, map and monitor a network Vela did not build, with the owner's written permission ([docs/external-networks.md](docs/external-networks.md)) | Proposed |
 | Later | Automated response, threat intel, Proto integration | Not started |
@@ -332,7 +332,7 @@ Status, next steps and estimated dates are kept in one place:
 parallax: "this first lab is small but we need to build for the future."
 Two later directions, both proposals:
 
-- **Lab kits** ([docs/lab-kits.md](docs/lab-kits.md)): a few pre-made
+- **Lab kits** ([docs/station-builds.md](docs/station-builds.md)): a few pre-made
   network layouts other teachers can follow, from one solo station up to a
   segmented network, an HQ + branch pair and a wireless campus, plus a
   "mystery network" kit for practising discovery. Same station in every kit.
@@ -377,6 +377,6 @@ Two later directions, both proposals:
 | 22 | ~~Latin name for the pen-test mark~~ **Answered 2026-12-12:** **Volenti** (Latin "of the willing", from *volenti non fit iniuria*, "no injury is done to one who consents"; said voh-LEN-tee) | Later |
 | 23 | Volenti details: who may run RED on a marked network (teacher only, or students under supervision), the authorization template, and how the per-target allowlist is loaded | Later |
 | 24 | "Station" now means the whole site setup, so the code's per-device uses (installer `--role station`, `VELA_STATION`, `vela.station`, `deploy/station/`) need new names, e.g. `sensor`. **parallax decides** names | 1 |
-| 25 | Lab 1 (between endpoints): rsw-01 is an RB5009 (hardware port mirroring, Marvell 88E6393X). Open: does sen-N1 take the mirror on a second port (USB Ethernet) so its main port keeps sending to arx? ([lab-kits.md](docs/lab-kits.md)). **Proposed 2026-12-14:** yes, a second port with no address (ADR 0004, classroom Wi-Fi lab) | Later |
+| 25 | Lab 1 (between endpoints): rsw-01 is an RB5009 (hardware port mirroring, Marvell 88E6393X). Open: does sen-N1 take the mirror on a second port (USB Ethernet) so its main port keeps sending to arx? ([station-builds.md](docs/station-builds.md)). **Proposed 2026-12-14:** yes, a second port with no address (ADR 0004, classroom Wi-Fi lab) | Later |
 | 26 | Sensor-only build: a sensor that forwards to arx without its own local dashboard (one job per box) | 2 |
 | 27 | Classroom Wi-Fi lab (ADR 0004): accept the dual-homed design; school IT's written approval for the lab access point and for workstations joining the lab SSID | Before classroom LIVE use |

@@ -22,7 +22,7 @@ inside, never a network. Host sensor **osquery only** (parallax, SPEC Q16,
 | Linux runner and installer role | `scripts/vela-animus.sh`, `get-vela.sh --role animus` |
 | Windows runner (no services; 127.0.0.1 only) | `scripts/vela-animus.ps1` |
 | Practice changes for Lab 0C | `scripts/animus-practice.sh` (`vela-practice plant/clean`) |
-| Lab 0C guide: suspect Pi ep-01 (10.44.0.61) investigated from adm-01 | `docs/lab-kits/lab-0c.md`, site #lab-0c |
+| Lab 0C guide: suspect Pi ep-01 (10.44.0.61) investigated from adm-01 | `docs/setup/animus-endpoint.md`, site #animus-endpoint |
 | Tests (made-up rows only; osquery never called) | `tests/test_host.py`, `tests/test_guard.py` |
 
 ## Not yet verified

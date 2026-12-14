@@ -4,7 +4,7 @@
 #
 #   sudo bash vela-setup.sh --name ep-01
 #
-# The name decides the role and the fixed lab address (docs/lab-kits.md
+# The name decides the role and the fixed lab address (docs/station-builds.md
 # section 2). A demo device adds the px prefix and 100 to its address.
 #
 #   Name                  Role                               Lab address
@@ -77,7 +77,7 @@ recorded() { [[ -f "$ROLEFILE" ]] && grep -E "^$1=" "$ROLEFILE" | tail -1 | cut 
 [[ -n "$NAME" ]] || die "--name is required on the first run (for example --name ep-01)."
 [[ -n "$IFACE" ]] || IFACE=$(recorded LAB_IFACE)
 
-# Role and address from the name (docs/lab-kits.md section 2).
+# Role and address from the name (docs/station-builds.md section 2).
 PX=0 base="$NAME"
 if [[ "${NAME,,}" == px-* ]]; then PX=100; base="${NAME:3}"; fi
 ROLE="" LAST=0
@@ -291,6 +291,14 @@ else
   else note "No internet: not installed yet: ${missing[*]}. Run vela-setup again on the update network."; fi
 fi
 
+# A Pi 5 keeps time with the official RTC battery (closed labs have no time
+# server), but only charges it when asked. Harmless with no battery fitted.
+if grep -qi "raspberry pi 5" /proc/device-tree/model 2>/dev/null && [[ -f /boot/firmware/config.txt ]]; then
+  if grep -q '^dtparam=rtc_bbat_vchg=' /boot/firmware/config.txt; then ok "RTC battery charging already on"
+  else printf '\n# Vela lab (vela-setup.sh): charge the RTC battery so the clock survives power-off.\ndtparam=rtc_bbat_vchg=3000000\n' >> /boot/firmware/config.txt
+    ok "RTC battery charging on (takes effect after a restart)"; fi
+fi
+
 # ---------- 6. Role software ----------
 step 6 "Vela for the $ROLE role"
 SRC=""
@@ -385,6 +393,6 @@ command -v vela-check >/dev/null && ok "Commands: sudo vela-setup (run again any
   || note "vela-check not installed: put vela-check.sh next to vela-setup.sh and run again"
 
 echo ""
-echo "Done. $NAME is provisioned. Run:  vela-check"
+echo "Done. $NAME is provisioned. Check it:  sudo vela-check"
 [[ "$(hostname)" != "$NAME" || -f /var/run/reboot-required ]] && echo "A restart finishes the update or rename:  sudo reboot"
 exit 0

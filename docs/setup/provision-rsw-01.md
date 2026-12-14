@@ -1,0 +1,319 @@
+# Provision rsw-01: a MikroTik router-and-switch
+
+This guide builds **rsw-01**, the router-and-switch that makes a Vela
+station's closed lab network. It is built **once**, with every port set
+for every station that uses it: the admin console, sensor, endpoint and
+server ports, a powered port for an access point, and a mirror port that
+copies the access point's traffic to the sensor. Allow about 45 minutes.
+
+Two RouterOS scripts do the work. RouterOS scripts end in .rsc; you upload
+them to rsw-01 and run them there.
+
+| Script | What it does |
+|---|---|
+| [scripts/routeros/rsw-setup.rsc](../../scripts/routeros/rsw-setup.rsc) | Names the router, moves it off its factory range to 10.44.0.1, sets DHCP to hand out lab addresses with no gateway and no DNS, switches the internet port off, labels every port, mirrors the access point's port to the sensor's capture port and turns off unused services. Safe to run again. |
+| [scripts/routeros/rsw-check.rsc](../../scripts/routeros/rsw-check.rsc) | Changes nothing. Prints PASS, WARN or FAIL for every item in this guide and ends with READY or NOT READY. |
+
+**What rsw-01 ends up with**
+
+| Item | Value |
+|---|---|
+| Name | rsw-01 (px-rsw-01 for a demo device) |
+| Lab address | **10.44.0.1**/24 on the bridge (px: 10.44.0.101); the factory 192.168.88.1 is gone |
+| DHCP | Hands out 10.44.0.200 to 10.44.0.254 with **no gateway and no DNS server** |
+| DNS | Answers no lookups; router.lan points at its own address |
+| Internet port (ether1) | **Switched off**, DHCP client off, no default route |
+| Ports | See the port map below |
+| Mirror | Every frame in and out of ether6 copied to ether7 |
+| PoE | ether6 powers a device that asks for it (an access point) |
+| Management | WinBox and ssh only; telnet, FTP, web and API off |
+| RouterOS | Current stable release, firmware to match |
+
+**Port map** (the same in every station; the script writes these labels
+on the ports)
+
+| Port | Role | Notes |
+|---|---|---|
+| ether1 | Internet port | **Stays empty**: switched off |
+| ether2 | adm-01, admin console | |
+| ether3 | sen-N1, sensor | The sensor's own port: its address, and events to the server |
+| ether4 | ep-01, endpoint | |
+| ether5 | Vela server (arx) | |
+| ether6 | ap-01, access point | PoE power out; mirrored to ether7 |
+| ether7 | sen-N1 capture port | Not in the bridge: carries only the mirror copy |
+| ether8 | Spare lab port | |
+| sfp-sfpplus1 | Spare | |
+
+<details>
+<summary><b>Choosing the hardware.</b> We use a MikroTik RB5009UPr+S+IN; any router with a switch chip that mirrors ports, at least 7 ports and PoE out works.</summary>
+
+We use a MikroTik
+[RB5009UPr+S+IN](https://mikrotik.com/product/rb5009upr_s_in): eight
+gigabit ports with PoE out, a 10-gigabit SFP+ cage, no Wi-Fi, and a
+Marvell 88E6393X switch chip that copies (mirrors) one port's traffic to
+another in hardware. The RB5009UG+S+IN is the same router without PoE;
+with it, power the access point from its own supply. Any router works if
+it has a built-in switch with **hardware port mirroring**, at least 7
+wired ports, a DHCP server you can set to hand out **no gateway**, and
+runs normally with its internet port unplugged. These scripts are
+MikroTik RouterOS 7; on another brand, set the values in
+"What rsw-01 ends up with" in its admin page.
+
+</details>
+
+<details>
+<summary><b>Choosing names.</b> rsw-01 is always 10.44.0.1; a demo device is px-rsw-01 at 10.44.0.101.</summary>
+
+The router that is the lab's gateway is always .1
+([Station builds, section 2](../station-builds.md#2-lab-addresses)). A
+demo router that shares a network with participant devices is px-rsw-01
+at 10.44.0.101. Tell both scripts the name before you run them (steps 6
+and 7).
+
+</details>
+
+<details>
+<summary><b>Before you start.</b> adm-01 provisioned, a temporary update network, one Ethernet cable, the password sticker.</summary>
+
+- **adm-01,** provisioned with [Provision adm-01](provision-adm-01.md),
+  which installs WinBox.
+- **An update network** for adm-01 only, to download RouterOS and the
+  scripts ([Getting software into a closed lab](../closed-lab-updates.md),
+  option C: firmware through adm-01). rsw-01 itself never goes online.
+- **One Ethernet cable** (Cat 6, 1 to 2 m).
+- **The password sticker** on the bottom of rsw-01 (MikroTik routers made
+  since 2021 ship with a unique admin password).
+- A place to record the new admin password.
+
+</details>
+
+---
+
+## Get the files
+
+### Step 1. Download the scripts on adm-01
+
+On adm-01, joined to the update network, open **PowerShell** and run
+these two lines:
+
+```
+cd $env:USERPROFILE\Downloads
+```
+
+```
+foreach ($s in "rsw-setup.rsc","rsw-check.rsc") { Invoke-WebRequest "https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/routeros/$s" -Headers @{ Accept = "application/vnd.github.raw" } -OutFile $s }
+```
+
+The second line downloads both scripts from the official Vela repository
+through GitHub's API, which always serves the newest version.
+
+**You should see:** both files listed when you run dir rsw-*.
+
+### Step 2. Download RouterOS for rsw-01
+
+1. In Brave on adm-01, open https://mikrotik.com/download.
+2. In the **RouterOS** table, find the **ARM64** row (the RB5009 is an
+   ARM64 router) and the **Stable** column.
+3. Click **Main package** to download routeros-7.x.x-arm64.npk (the x's are
+   the version) to Downloads.
+
+**You should see:** a file starting **routeros-7** and ending
+**-arm64.npk** in Downloads.
+
+## Set up rsw-01
+
+### Step 3. Connect adm-01 to rsw-01
+
+1. Plug rsw-01 into power. Wait 1 minute.
+2. Plug the Ethernet cable into adm-01's lab port and into rsw-01
+   **ether2**. Leave **ether1** (the internet port) **empty**.
+3. On adm-01, open **WinBox** and click the **Neighbors** tab. In the row
+   for the router, click its **MAC Address** (six pairs of letters and
+   numbers, such as 00:00:5E:00:53:01), not its IP address. Connecting by
+   MAC address keeps WinBox connected while the router's address changes.
+4. **Login:** admin. **Password:** the one on the sticker. Click
+   **Connect**.
+5. If it asks, set a new admin password and record it.
+
+**You should see:** the WinBox window for the router. The title bar shows
+its identity, **MikroTik** on a new router.
+
+<details>
+<summary><b>Router used before?</b> Reset it to the factory default configuration first.</summary>
+
+The setup script starts from MikroTik's
+default configuration. If rsw-01 was used before (for example set up by
+hand in an earlier version of a guide), reset it: click **New Terminal**,
+run the line below, type **y**, and wait 2 minutes.
+
+```
+/system reset-configuration skip-backup=yes
+```
+
+Then connect again as in step 3, parts 3 to 5. The password is the
+sticker one again.
+
+</details>
+
+### Step 4. Update RouterOS and the firmware
+
+1. Click **Files** in the left menu. Drag the routeros-7...-arm64.npk file
+   from Downloads into the Files window and wait for the upload to finish.
+2. Click **New Terminal** and run:
+
+```
+/system reboot
+```
+
+   Type **y**. rsw-01 installs the update while it restarts (about 3
+   minutes). Connect again as in step 3, parts 3 and 4.
+3. Update the firmware to match. In **New Terminal**, run:
+
+```
+/system routerboard upgrade
+```
+
+   Type **y**, then restart again:
+
+```
+/system reboot
+```
+
+   Type **y**, wait 2 minutes and connect again.
+
+**You should see:** in **New Terminal**, /system resource print shows
+**version** with the release you downloaded.
+
+### Step 5. Upload the scripts
+
+Click **Files**. Drag **rsw-setup.rsc** and **rsw-check.rsc** from
+Downloads into the Files window.
+
+**You should see:** both files in the Files list.
+
+### Step 6. Run the setup script
+
+In **New Terminal**, for a demo device only, first run:
+
+```
+:global velaName "px-rsw-01"
+```
+
+Then, for every router:
+
+```
+/import file-name=rsw-setup.rsc
+```
+
+**You should see:** eight sections, "== 1/8" to "== 8/8", each with OK
+lines, then **Done. rsw-01 is provisioned at 10.44.0.1.** The terminal
+prompt changes to [admin@rsw-01] >.
+
+<details>
+<summary><b>What the script sets, and where to see it in WinBox.</b> Every setting, for review or a router where scripts are not allowed.</summary>
+
+| Script step | Where in WinBox | Value |
+|---|---|---|
+| 1. Name | System → Identity | rsw-01 |
+| 2. Ports | Bridge → Ports; Interfaces → Ethernet → Comment | ether2 to ether6, ether8 and sfp-sfpplus1 in **bridge**; ether7 not in it; each port labelled as in the port map |
+| 3. Lab address | IP → Addresses | 10.44.0.1/24 on bridge, network 10.44.0.0; nothing else |
+| 4. DHCP | IP → Pool; IP → DHCP Server → DHCP / Networks / Leases | Pool default-dhcp 10.44.0.200-10.44.0.254; server defconf on bridge; one network 10.44.0.0/24 with Gateway empty, DNS Servers empty, **DNS None** on; old leases removed |
+| 5. DNS | IP → DNS; IP → DNS → Static | **Allow Remote Requests** off, no servers; router.lan = 10.44.0.1 |
+| 6. Internet port | Interfaces → ether1; IP → DHCP Client | ether1 **disabled**; its DHCP client disabled |
+| 7. Mirror | Switch → Port → ether6; Switch → switch1 | ether6: **Mirror Ingress** and **Mirror Egress** on, **Mirror Ingress Target** ether7; switch1: **Mirror Egress Target** ether7 |
+| 7. PoE | Interfaces → ether6 → PoE | **PoE Out:** auto on |
+| 8. Services | IP → Services | telnet, ftp, www, www-ssl, api, api-ssl disabled; ssh and winbox enabled |
+| 8. Clock | System → Clock | Time zone autodetect off; time zone America/Los_Angeles |
+
+</details>
+
+### Step 7. Run the check script
+
+In **New Terminal** (for a demo device, run the :global line from step 6
+first):
+
+```
+/import file-name=rsw-check.rsc
+```
+
+**You should see:** PASS lines and a last line starting with **READY**.
+A WARN about firmware means step 4, part 3 was skipped.
+
+### Step 8. Save a copy of the settings
+
+In **New Terminal**, run:
+
+```
+/export file=rsw-01-provisioned
+```
+
+It saves the settings (without passwords) as rsw-01-provisioned.rsc in
+**Files**. Drag it from the Files window to adm-01's Downloads and keep it
+with the station's records.
+
+rsw-01 is ready. Unplug its power to put it away; it keeps every setting.
+Run the check script whenever it joins a station.
+
+> **px Hack: Label the ports.** Print the port map and stick a label
+> under each port: adm-01, sen-N1, ep-01, arx, ap-01, CAPTURE, spare, and
+> a red DO NOT USE on ether1. The script labels the ports in WinBox, but
+> a cart of cables is wired by what is printed on the box. Colour-coded
+> cables help too: one colour for the capture cable, because nothing else
+> belongs in ether7.
+
+---
+
+## Reference
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Step 3: the router is not in Neighbors | Check the cable is in ether2 (not ether1) and the router's lights are on. Wait 1 more minute and click **Refresh** |
+| Step 3: "wrong username or password" | Use the sticker password. If it was changed and lost, reset the router with its reset button as the user manual shows |
+| Step 4: the version did not change | The .npk was for another architecture. Download the **ARM64** main package and repeat step 4 |
+| Step 6: "No bridge named 'bridge'" | The router is not on the factory default configuration. Do the "Router used before?" reset in step 3 |
+| Step 6: WinBox disconnects | You connected by IP address. In Neighbors, connect again by **MAC Address** and run step 6 again: it is safe to repeat |
+| Step 6: a NOTE about the mirror | This router's switch chip did not take the mirror settings. Set port mirroring by hand for that model (Switch chip features, below) |
+| Check: "The router has other addresses" | The factory address is still there. Run step 6 again |
+| Check: "DHCP hands out the gateway" | Run step 6 again. Devices that already took a lease: unplug and replug their cables |
+| After setup, WinBox by IP fails | Use 10.44.0.1, not 192.168.88.1, and check adm-01 shows 10.44.0.51 |
+
+### Why the internet port is off
+
+A Vela station is a closed network (hard rule 1). Leaving ether1 empty is
+the rule; switching it off makes the rule hold even if someone plugs a
+cable into it. RouterOS updates come through adm-01 as in step 4, never
+through ether1.
+
+### Why DHCP hands out no gateway and no DNS
+
+A gateway tells a device "send internet traffic here"; a lab has no
+internet, and a gateway would make the lab look like a way out. Devices
+that need a fixed address set their own (every provisioned device does);
+DHCP is only for guests and student workstations, which keep their own
+internet on another network.
+
+### Updating rsw-01 later
+
+On adm-01, on the update network, download the newest ARM64 main package
+(step 2), then repeat steps 3 to 4 and run the check script. Settings
+stay as they are.
+
+### Authorization
+
+rsw-01 makes a network the organization controls. Never connect any port
+to a school or district wall jack, switch or Wi-Fi.
+
+### Official links
+
+- RB5009UPr+S+IN: https://mikrotik.com/product/rb5009upr_s_in
+- RB5009UPr+S+IN user manual: https://help.mikrotik.com/docs/spaces/UM/pages/141197359/RB5009UPr+S+IN
+- RouterOS and WinBox downloads: https://mikrotik.com/download
+- WinBox: https://mikrotik.com/download/winbox
+- RouterOS upgrading and installation: https://help.mikrotik.com/docs/spaces/ROS/pages/328142/Upgrading+and+installation
+- Switch chip features (port mirroring): https://manual.mikrotik.com/docs/bridging-and-switching/switch-chip-features
+- DHCP server: https://help.mikrotik.com/docs/spaces/ROS/pages/24805500/DHCP
+- RouterOS scripting: https://help.mikrotik.com/docs/spaces/ROS/pages/47579229/Scripting
+- Configuration export: https://help.mikrotik.com/docs/spaces/ROS/pages/328155/Configuration+Management
+- GitHub API, repository contents: https://docs.github.com/rest/repos/contents

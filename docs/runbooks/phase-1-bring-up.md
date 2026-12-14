@@ -163,7 +163,7 @@ to the lab range 10.44.0.0/24, stop handing out a gateway or DNS (so lab
 devices keep their own internet, hotspot or home Wi-Fi, instead of routing
 into a router with no uplink), and move the DHCP pool to .200 to .254 so it
 never clashes with the fixed lab addresses (arx .10, sen-N1 .21, adm-01 .51,
-ep-01 .61; full plan in [lab-kits.md section 2](../lab-kits.md#2-lab-addresses)).
+ep-01 .61; full plan in [station-builds.md section 2](../station-builds.md#2-lab-addresses)).
 
 **Hardware mirror port: yes.** The RB5009's switch chip (Marvell 88E6393X)
 supports port mirroring

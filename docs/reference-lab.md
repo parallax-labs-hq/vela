@@ -19,7 +19,7 @@ and the end-state [tools inventory](tools-inventory.md).
 Start with the Starter tier. Every later tier reuses the same station.
 
 Other network layouts (home network, segmented, HQ + branch, wireless
-campus, mystery network) are proposed in [lab-kits.md](lab-kits.md).
+campus, mystery network) are proposed in [station-builds.md](station-builds.md).
 
 ## 2. Station (all tiers)
 

@@ -1,6 +1,6 @@
 # adm-setup.ps1
 # Provisions a Windows 11 (Home or Pro) laptop as an admin console (adm-01)
-# for Vela labs. Guide: docs/admin-console-windows.md
+# for Vela labs. Guide: docs/setup/provision-adm-01.md
 #
 # What it does (each step is safe to run again):
 #   1. Names the PC (adm-01, or px-adm-01 for a demo device).
