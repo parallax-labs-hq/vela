@@ -185,6 +185,14 @@ ls vela-*.sh
 
 ### Step 6. Run the setup script
 
+On the guides site, fill in the options you need and the command updates
+to match:
+
+| Option | Fill in | What it does |
+|---|---|---|
+| **--name** | ep-01 (required) | The role name. px-ep-01 for a demo device; ep-02 for a second endpoint |
+| **--asset** | Juno | The name on the device's sticker (see the asset-name tip below). Stored as the pretty hostname; the hostname stays the role name |
+
 ```
 sudo bash vela-setup.sh --name ep-01
 ```

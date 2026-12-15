@@ -200,6 +200,17 @@ files are in its scripts folder.
 cd $env:USERPROFILE\Downloads
 ```
 
+   On the guides site, fill in the options you need and the command
+   updates to match:
+
+| Option | Fill in | What it does |
+|---|---|---|
+| **-Name** | adm-01 (required) | The role name. px-adm-01 for a demo device |
+| **-AssetName** | Juno | The name on the PC's sticker. It becomes the Computer description; the computer name stays adm-01 |
+| **-Adapter** | Ethernet 2 | The wired adapter the lab cable uses. Only needed when the PC has more than one |
+| **-Browser** | Brave | The standard browser to install: Brave (default), Firefox or None |
+| **-SkipApps** | on or off | Skips the apps step (browser, WinBox, Wireshark), so no internet is needed |
+
 ```
 powershell -ExecutionPolicy Bypass -File .\adm-setup.ps1 -Name adm-01
 ```

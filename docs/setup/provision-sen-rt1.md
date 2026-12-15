@@ -331,7 +331,16 @@ for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.
 4. Run the setup script. Use **--name px-sen-RT1** for a demo device.
    **--metasploit** is optional: it adds about 1 GB (see
    [The tools](#the-tools)). To store the name on the device's sticker,
-   add **--asset** and that name (see the asset-name tip below):
+   add **--asset** and that name (see the asset-name tip below). On the
+   guides site, fill in the options below and the command updates to
+   match:
+
+| Option | Fill in | What it does |
+|---|---|---|
+| **--name** | sen-RT1 (required) | The role name. px-sen-RT1 for a demo device |
+| **--asset** | Diabolus | The name on the device's sticker. Stored as the pretty hostname; the hostname stays the role name |
+| **--metasploit** | on or off | Also installs Metasploit Framework (about 1 GB) |
+| **--lab-iface** | enp1s0 | The wired lab port. Only needed when sen-RT1 has more than one wired port |
 
 ```
 sudo bash vela-setup.sh --name sen-RT1 --metasploit

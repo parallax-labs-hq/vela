@@ -226,6 +226,14 @@ ls vela-*.sh
 
 ### Step 6. Run the setup script
 
+On the guides site, fill in the options you need and the command updates
+to match:
+
+| Option | Fill in | What it does |
+|---|---|---|
+| **--name** | vela-01 (required) | The role name. px-vela-01 for a demo device |
+| **--asset** | Minerva | The name on the device's sticker. Stored as the pretty hostname; the hostname stays vela-01 |
+
 ```
 sudo bash vela-setup.sh --name vela-01 --build minerva
 ```

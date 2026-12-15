@@ -197,6 +197,14 @@ ls vela-*.sh
 
 ### Step 6. Run the setup script
 
+On the guides site, fill in the options you need and the command updates
+to match:
+
+| Option | Fill in | What it does |
+|---|---|---|
+| **--name** | sen-N1 (required) | The role name. px-sen-N1 for a demo device; sen-N2 for a second sensor |
+| **--asset** | Topaz | The name on the device's sticker (see the asset-name tip below). Stored as the pretty hostname; the hostname stays the role name |
+
 ```
 sudo bash vela-setup.sh --name sen-N1
 ```

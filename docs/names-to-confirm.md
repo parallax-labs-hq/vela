@@ -418,3 +418,4 @@ All rows below are Claude's picks.
 | `vela-rt-guard` service, `/etc/vela/rt-guard.nft`, nftables table `vela_rt_guard`; "red-team guard" | Firewall on sen-RT that lets traffic out only to 10.44.0.0/16 on the lab port |
 | `vela-setup --metasploit`; lab-role `METASPLOIT=` | Optional Metasploit Framework install on sen-RT |
 | `/srv/redteam` | Mount point of sen-RT's optional second drive (captures, word lists, results), mounted by UUID, owned by parallax |
+| Options table: header "Option \| Fill in \| What it does" right before a command; "on or off" = switch, "(required)" = always on | Guide convention: the guides site turns it into fields that fill in the command below (2026-12-15) |

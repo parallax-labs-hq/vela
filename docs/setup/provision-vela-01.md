@@ -170,7 +170,16 @@ ls vela-*.sh
 ip -br link
 ```
 
-2. Run the setup script, with that name in place of LAB-PORT:
+2. Run the setup script, with that name in place of LAB-PORT. On the
+   guides site, fill in the options below and the command updates to
+   match:
+
+| Option | Fill in | What it does |
+|---|---|---|
+| **--name** | vela-01 (required) | The role name. px-vela-01 for a demo server |
+| **--lab-iface** | enp1s0 | The lab port you found in step 1. Untick it if vela-01 has only one wired port |
+| **--data** | /srv/vela | Where Vela keeps its data. Untick it if vela-01 has no second drive (data then goes in /var/lib/vela) |
+| **--asset** | Juno | The name on the server's sticker (see the asset-name tip below). Stored as the pretty hostname; the hostname stays vela-01 |
 
 ```
 sudo bash vela-setup.sh --name vela-01 --lab-iface LAB-PORT --data /srv/vela
