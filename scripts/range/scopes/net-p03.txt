@@ -1,0 +1,3 @@
+# Scope net-p03: AP Networking Project 3 Lock it down (phase 2): the requested scan of ep-01 and the password-guessing attempt (Part 3)
+# Loaded on sen-RT1 with: sudo vela-play scope net-p03   (one address or network per line)
+10.44.0.61   # ep-01

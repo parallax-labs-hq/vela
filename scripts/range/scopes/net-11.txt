@@ -1,3 +1,0 @@
-# Scope net-11: AP Networking Project 4 Store downtime: the store server
-# Loaded on sen-RT1 with: sudo vela-play scope net-11   (one address or network per line)
-10.44.0.70   # ep-10, Parallax Supply Co.

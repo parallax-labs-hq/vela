@@ -1,0 +1,6 @@
+# Scope net-p08: AP Networking Project 8 Segment the office (phase 2): MAC flood on the practice switch only (Part 4)
+# Loaded on sen-RT1 with: sudo vela-play scope net-p08   (one address or network per line)
+# The flood is layer 2 and goes only out of sen-RT1's lab port, which is plugged into the
+# isolated practice switch for this part. No IP targets: the practice endpoints use the
+# range card's addresses in 10.44.99.0/24, which is never routed on the bench.
+10.44.99.0/24   # practice switch endpoints

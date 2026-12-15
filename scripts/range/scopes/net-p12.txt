@@ -1,0 +1,5 @@
+# Scope net-p12: AP Networking Project 12 Store downtime SOC (phases 2 and 3): the store server
+# Loaded on sen-RT1 with: sudo vela-play scope net-p12   (one address or network per line)
+10.44.0.70   # ep-10, Parallax Supply Co.
+10.44.0.62   # ep-02
+10.44.0.63   # ep-03

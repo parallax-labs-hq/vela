@@ -479,3 +479,6 @@ All rows below are Claude's picks.
 | labs.json fields `unit` and `days` (minutes = days × 50) | Course-site grouping and day budget |
 | Practice LAN 10.44.30.0/24 and "Internet" 10.44.31.0/24 (Lab 3.3); practice switch endpoints 10.44.99.0/24 (Lab 3.5); lab IPv6 2001:db8:44::/64 (Lab 4.6); zone 5 not used | Lab address plans |
 | Scope ids `net-08`, `net-27` | MAC flood (Lab 3.5), the watch-the-network event day (Lab 4.5) |
+| AP Networking projects: Team launch, Help desk, Lock it down, Small office rescue, Office upgrade, Guard the office, Build the makerspace, Segment the office, Game Day network, Read the wire, Branch office, Store downtime SOC, Network jobs and AI; files `project-NN-slug.md`, slugs `apnet-pNN-slug`, ids `net-p01` to `net-p13` | The 13-project AP Networking year (parallax chose 13 projects with phases, 2026-12-15); same layout as AP Cybersecurity |
+| `docs/labs/apnet/archive/`, "review labs (archived)", labs.json `kind: project`, `replaces`, `status: archived`, `archived_into` | Where the 29 single-topic labs live now, and how labs.json links them to their project |
+| Scope ids `net-p03`, `net-p06`, `net-p08`, `net-p09`, `net-p12` (were net-02, 06, 08, 12, 11 and 27) | Range scopes follow the project ids |

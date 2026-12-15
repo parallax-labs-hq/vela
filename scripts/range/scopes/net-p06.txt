@@ -1,0 +1,4 @@
+# Scope net-p06: AP Networking Project 6 Guard the office (phase 2): the visitor (zone 4) probes the office and the guest router
+# Loaded on sen-RT1 with: sudo vela-play scope net-p06   (one address or network per line)
+10.44.0.0/24 # the office network (zone 0)
+10.44.4.1    # rsw-01, guest gateway

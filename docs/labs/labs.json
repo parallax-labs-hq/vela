@@ -34,13 +34,14 @@
       "course": "vela"
     },
     {
-      "id": "net-13",
+      "id": "net-p01",
       "course": "apnet",
-      "number": "1.0",
+      "kind": "project",
+      "number": 1,
       "unit": 1,
-      "title": "Lab 1.0: Team launch",
-      "slug": "apnet-1-0-team-launch",
-      "path": "docs/labs/apnet/lab-1-0-team-launch.md",
+      "title": "Project 1: Team launch",
+      "slug": "apnet-p01-team-launch",
+      "path": "docs/labs/apnet/project-01-team-launch.md",
       "status": "draft",
       "days": 2,
       "minutes": 100,
@@ -56,7 +57,717 @@
         "ops-01",
         "vela-01"
       ],
+      "replaces": [
+        "net-13"
+      ],
       "tags": []
+    },
+    {
+      "id": "net-p02",
+      "course": "apnet",
+      "kind": "project",
+      "number": 2,
+      "unit": 1,
+      "title": "Project 2: Help desk",
+      "slug": "apnet-p02-help-desk",
+      "path": "docs/labs/apnet/project-02-help-desk.md",
+      "status": "draft",
+      "days": 16,
+      "minutes": 800,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station",
+        "classroom-wifi"
+      ],
+      "tools": [
+        "ssh",
+        "top, free, df, ethtool",
+        "iperf3",
+        "Vela dashboard",
+        "vela-fault",
+        "nmcli, iw",
+        "ping"
+      ],
+      "devices": [
+        "ep-01",
+        "ops-01",
+        "ep-10",
+        "rsw-01",
+        "vela-01",
+        "ep-04",
+        "ap-01",
+        "ep-02",
+        "adm-01"
+      ],
+      "scenario": "1A (College Board AP Networking scenario)",
+      "replaces": [
+        "net-01",
+        "net-14",
+        "net-16"
+      ],
+      "tags": [
+        "apnet:1.1",
+        "apnet:1.1.B",
+        "apnet:1.2",
+        "netplus:5.1",
+        "netplus:5.2",
+        "netplus:5.4",
+        "netplus:5.5",
+        "ccna:1.4",
+        "ccna:1.10",
+        "netplus:2.3",
+        "ccna:1.11"
+      ]
+    },
+    {
+      "id": "net-p03",
+      "course": "apnet",
+      "kind": "project",
+      "number": 3,
+      "unit": 1,
+      "title": "Project 3: Lock it down",
+      "slug": "apnet-p03-lock-it-down",
+      "path": "docs/labs/apnet/project-03-lock-it-down.md",
+      "status": "draft",
+      "days": 10,
+      "minutes": 500,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "tools": [
+        "Brave",
+        "ClamAV (to build)",
+        "approved AI tool",
+        "Vela dashboard",
+        "ss",
+        "systemctl",
+        "nftables",
+        "nmap (administrator)",
+        "faillock",
+        "practice router"
+      ],
+      "devices": [
+        "ep-10",
+        "ep-02",
+        "ops-01",
+        "vela-01",
+        "ep-01",
+        "sen-RT1",
+        "sen-N1",
+        "rsw-01"
+      ],
+      "replaces": [
+        "net-15",
+        "net-02"
+      ],
+      "tags": [
+        "apnet:1.3",
+        "apnet:1.4",
+        "netplus:4.1",
+        "netplus:4.2",
+        "ccna:5.1",
+        "netplus:1.4",
+        "netplus:4.3",
+        "ccna:5.7",
+        "apcyb:4.1"
+      ]
+    },
+    {
+      "id": "net-p04",
+      "course": "apnet",
+      "kind": "project",
+      "number": 4,
+      "unit": 2,
+      "title": "Project 4: Small office rescue",
+      "slug": "apnet-p04-small-office-rescue",
+      "path": "docs/labs/apnet/project-04-small-office-rescue.md",
+      "status": "draft",
+      "days": 21,
+      "minutes": 1050,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "tools": [
+        "ip, ping",
+        "WinBox (read only)",
+        "vela-fault",
+        "rsw-fault",
+        "Vela dashboard",
+        "Wireshark OUI list",
+        "tcpdump",
+        "approved AI tool",
+        "WinBox",
+        "ping, ip",
+        "rsw-fault (to build)"
+      ],
+      "devices": [
+        "rsw-01",
+        "ep-01",
+        "ep-02",
+        "ep-03",
+        "ep-04",
+        "ops-01",
+        "ap-01",
+        "sen-N1",
+        "vela-01",
+        "adm-01",
+        "sw-01"
+      ],
+      "scenario": "2A (College Board AP Networking scenario)",
+      "replaces": [
+        "net-17",
+        "net-03",
+        "net-04"
+      ],
+      "tags": [
+        "apnet:2.1",
+        "apnet:2.2",
+        "netplus:5.1",
+        "netplus:5.2",
+        "netplus:5.3",
+        "netplus:5.5",
+        "ccna:1.10",
+        "netplus:1.6",
+        "netplus:1.7",
+        "netplus:3.1",
+        "ccna:1.13",
+        "ccna:2.3",
+        "netplus:3.4",
+        "ccna:1.4",
+        "ccna:4.3"
+      ]
+    },
+    {
+      "id": "net-p05",
+      "course": "apnet",
+      "kind": "project",
+      "number": 5,
+      "unit": 2,
+      "title": "Project 5: Office upgrade",
+      "slug": "apnet-p05-office-upgrade",
+      "path": "docs/labs/apnet/project-05-office-upgrade.md",
+      "status": "draft",
+      "days": 13,
+      "minutes": 650,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "tools": [
+        "WinBox",
+        "iperf3",
+        "Vela dashboard",
+        "tcpdump",
+        "arping",
+        "WinBox (read only)",
+        "vela-fault",
+        "approved AI tool",
+        "Samba (to build)"
+      ],
+      "devices": [
+        "ap-01",
+        "ep-04",
+        "ep-10",
+        "ep-01",
+        "rsw-01",
+        "sen-N1",
+        "vela-01",
+        "ops-01",
+        "ep-02",
+        "ep-03"
+      ],
+      "replaces": [
+        "net-05",
+        "net-18",
+        "net-19"
+      ],
+      "tags": [
+        "apnet:2.3",
+        "apnet:1.2",
+        "apnet:2.4",
+        "netplus:1.5",
+        "netplus:2.1",
+        "netplus:2.3",
+        "netplus:5.4",
+        "ccna:1.11",
+        "netplus:3.4",
+        "ccna:1.10",
+        "ccna:4.3",
+        "netplus:1.4"
+      ]
+    },
+    {
+      "id": "net-p06",
+      "course": "apnet",
+      "kind": "project",
+      "number": 6,
+      "unit": 2,
+      "title": "Project 6: Guard the office",
+      "slug": "apnet-p06-guard-the-office",
+      "path": "docs/labs/apnet/project-06-guard-the-office.md",
+      "status": "draft",
+      "days": 9,
+      "minutes": 450,
+      "mode": "LIVE",
+      "stations": [
+        "practice-kit",
+        "reference-station"
+      ],
+      "tools": [
+        "practice router",
+        "nc",
+        "vela-fault",
+        "WinBox firewall",
+        "curl, nc",
+        "Vela dashboard",
+        "rsw-lab profile (to build)"
+      ],
+      "devices": [
+        "ep-03",
+        "ep-04",
+        "rsw-01",
+        "ap-01",
+        "ep-01",
+        "ep-10",
+        "sen-RT1",
+        "sen-N1",
+        "vela-01",
+        "ops-01"
+      ],
+      "replaces": [
+        "net-20",
+        "net-06"
+      ],
+      "tags": [
+        "apnet:2.5",
+        "apnet:2.6",
+        "netplus:4.1",
+        "netplus:4.3",
+        "ccna:5.1",
+        "ccna:5.7",
+        "netplus:4.2",
+        "ccna:5.6",
+        "apcyb:3.1.A"
+      ]
+    },
+    {
+      "id": "net-p07",
+      "course": "apnet",
+      "kind": "project",
+      "number": 7,
+      "unit": 3,
+      "title": "Project 7: Build the makerspace",
+      "slug": "apnet-p07-build-the-makerspace",
+      "path": "docs/labs/apnet/project-07-build-the-makerspace.md",
+      "status": "draft",
+      "days": 18,
+      "minutes": 900,
+      "mode": "TEST",
+      "stations": [
+        "reference-station",
+        "practice-kit"
+      ],
+      "tools": [
+        "iperf3",
+        "WinBox (read only)",
+        "approved AI tool",
+        "WinBox",
+        "tcpdump",
+        "vela-zone",
+        "crimper and cable tester",
+        "practice router",
+        "curl"
+      ],
+      "devices": [
+        "ap-01",
+        "ep-04",
+        "ep-01",
+        "ep-02",
+        "rsw-01",
+        "sw-01",
+        "ops-01",
+        "rtr-02",
+        "ep-03"
+      ],
+      "replaces": [
+        "net-21",
+        "net-22",
+        "net-23"
+      ],
+      "tags": [
+        "apnet:3.1",
+        "apnet:3.2",
+        "apnet:3.3",
+        "netplus:1.6",
+        "netplus:2.3",
+        "ccna:1.2",
+        "ccna:1.11",
+        "netplus:2.1",
+        "ccna:2.1",
+        "ccna:2.5",
+        "netplus:1.5",
+        "netplus:3.4",
+        "netplus:5.2",
+        "ccna:1.3",
+        "ccna:1.6",
+        "ccna:4.3"
+      ]
+    },
+    {
+      "id": "net-p08",
+      "course": "apnet",
+      "kind": "project",
+      "number": 8,
+      "unit": 3,
+      "title": "Project 8: Segment the office",
+      "slug": "apnet-p08-segment-the-office",
+      "path": "docs/labs/apnet/project-08-segment-the-office.md",
+      "status": "draft",
+      "days": 15,
+      "minutes": 750,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "tools": [
+        "WinBox VLANs",
+        "tcpdump",
+        "tracepath",
+        "Vela dashboard",
+        "vela-zone",
+        "WinBox firewall",
+        "nc",
+        "practice switch",
+        "sen-RT1 (instructor)"
+      ],
+      "devices": [
+        "rsw-01",
+        "sw-01",
+        "ep-01",
+        "ep-02",
+        "ep-03",
+        "ep-10",
+        "ops-01",
+        "vela-01",
+        "sen-N1"
+      ],
+      "replaces": [
+        "net-07",
+        "net-08"
+      ],
+      "tags": [
+        "apnet:3.4",
+        "apnet:3.2",
+        "apnet:3.3",
+        "apnet:3.5",
+        "netplus:1.6",
+        "netplus:1.7",
+        "netplus:2.2",
+        "ccna:1.6",
+        "ccna:1.13",
+        "ccna:2.1",
+        "ccna:2.2",
+        "netplus:4.3",
+        "netplus:5.1",
+        "netplus:5.3",
+        "ccna:5.6",
+        "ccna:5.7",
+        "apcyb:3.3"
+      ]
+    },
+    {
+      "id": "net-p09",
+      "course": "apnet",
+      "kind": "project",
+      "number": 9,
+      "unit": 3,
+      "title": "Project 9: Game Day network (capstone)",
+      "slug": "apnet-p09-game-day-network",
+      "path": "docs/labs/apnet/project-09-game-day-network.md",
+      "status": "draft",
+      "days": 15,
+      "minutes": 750,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station",
+        "classroom-wifi"
+      ],
+      "tools": [
+        "WinBox",
+        "rsw-fault",
+        "vela-fault",
+        "Vela dashboard",
+        "Game Day kit (to build)",
+        "vela-zone"
+      ],
+      "devices": [
+        "rsw-01",
+        "sw-01",
+        "ap-01",
+        "ep-01",
+        "ep-02",
+        "ep-03",
+        "ep-04",
+        "ep-10",
+        "ops-01",
+        "vela-01",
+        "sen-N1",
+        "sen-RT1",
+        "adm-01"
+      ],
+      "scenario": "3A (College Board AP Networking scenario)",
+      "replaces": [
+        "net-24",
+        "net-12"
+      ],
+      "tags": [
+        "apnet:3.6",
+        "apnet:3.1",
+        "apnet:3.2",
+        "apnet:3.3",
+        "apnet:3.4",
+        "apnet:3.5",
+        "apnet:4.5",
+        "netplus:5.1",
+        "netplus:5.3",
+        "netplus:5.4",
+        "ccna:1.13",
+        "ccna:4.3",
+        "netplus:1.6",
+        "netplus:1.7",
+        "netplus:2.2",
+        "netplus:2.3",
+        "netplus:4.3",
+        "ccna:1.6",
+        "ccna:2.1",
+        "ccna:2.2",
+        "ccna:5.6",
+        "apcyb:3.3"
+      ]
+    },
+    {
+      "id": "net-p10",
+      "course": "apnet",
+      "kind": "project",
+      "number": 10,
+      "unit": 4,
+      "title": "Project 10: Read the wire",
+      "slug": "apnet-p10-read-the-wire",
+      "path": "docs/labs/apnet/project-10-read-the-wire.md",
+      "status": "draft",
+      "days": 10,
+      "minutes": 500,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "tools": [
+        "ip, ss, ping, tracepath, curl",
+        "RouterOS terminal",
+        "Wireshark",
+        "Vela dashboard",
+        "ssh, sftp",
+        "man",
+        "tcpdump"
+      ],
+      "devices": [
+        "ops-01",
+        "ep-10",
+        "ep-01",
+        "rsw-01",
+        "sen-N1",
+        "vela-01",
+        "ep-02"
+      ],
+      "replaces": [
+        "net-09",
+        "net-26"
+      ],
+      "tags": [
+        "apnet:4.2",
+        "apnet:4.3",
+        "netplus:1.1",
+        "netplus:1.4",
+        "netplus:5.5",
+        "ccna:1.5",
+        "ccna:1.10"
+      ]
+    },
+    {
+      "id": "net-p11",
+      "course": "apnet",
+      "kind": "project",
+      "number": 11,
+      "unit": 4,
+      "title": "Project 11: Branch office",
+      "slug": "apnet-p11-branch-office",
+      "path": "docs/labs/apnet/project-11-branch-office.md",
+      "status": "draft",
+      "days": 10,
+      "minutes": 500,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "tools": [
+        "WinBox routes",
+        "tracepath",
+        "ping -D",
+        "Vela dashboard",
+        "OSPF",
+        "NAT",
+        "WinBox",
+        "Netwatch",
+        "Wireshark",
+        "ping -6"
+      ],
+      "devices": [
+        "rsw-01",
+        "rtr-02",
+        "ep-01",
+        "ep-03",
+        "sen-N1",
+        "vela-01",
+        "ops-01",
+        "ep-02",
+        "ep-10"
+      ],
+      "replaces": [
+        "net-10",
+        "net-28"
+      ],
+      "tags": [
+        "apnet:4.4",
+        "apnet:4.1",
+        "apnet:4.6",
+        "netplus:2.1",
+        "netplus:3.3",
+        "ccna:3.1",
+        "ccna:3.3",
+        "ccna:3.4",
+        "ccna:4.1",
+        "apcsp:4.2",
+        "netplus:1.7",
+        "netplus:3.2",
+        "ccna:1.8",
+        "ccna:1.9"
+      ]
+    },
+    {
+      "id": "net-p12",
+      "course": "apnet",
+      "kind": "project",
+      "number": 12,
+      "unit": 4,
+      "title": "Project 12: Store downtime SOC",
+      "slug": "apnet-p12-store-downtime-soc",
+      "path": "docs/labs/apnet/project-12-store-downtime-soc.md",
+      "status": "draft",
+      "days": 16,
+      "minutes": 800,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "tools": [
+        "Vela dashboard",
+        "WinBox (read only)",
+        "rsw-01 export",
+        "event script (to build)",
+        "WinBox",
+        "WinBox (bridge hosts)",
+        "Brave"
+      ],
+      "devices": [
+        "rsw-01",
+        "ep-02",
+        "ep-03",
+        "ep-10",
+        "sen-N1",
+        "vela-01",
+        "ops-01",
+        "sen-RT1",
+        "rtr-02",
+        "ep-01"
+      ],
+      "scenario": "4A (College Board AP Networking scenario)",
+      "replaces": [
+        "net-25",
+        "net-27",
+        "net-11"
+      ],
+      "tags": [
+        "apnet:4.1",
+        "apnet:4.5",
+        "apcyb:1.5",
+        "netplus:3.2",
+        "netplus:4.1",
+        "ccna:5.1",
+        "apcyb:3.5",
+        "netplus:2.2",
+        "netplus:4.2",
+        "netplus:4.3",
+        "ccna:2.1",
+        "ccna:5.2",
+        "apcyb:3.1.A",
+        "apcyb:skill-3.D",
+        "secplus:2.4",
+        "secplus:4.9"
+      ]
+    },
+    {
+      "id": "net-p13",
+      "course": "apnet",
+      "kind": "project",
+      "number": 13,
+      "unit": 4,
+      "title": "Project 13: Network jobs and AI",
+      "slug": "apnet-p13-network-jobs-and-ai",
+      "path": "docs/labs/apnet/project-13-network-jobs-and-ai.md",
+      "status": "draft",
+      "days": 2,
+      "minutes": 100,
+      "mode": "TEST",
+      "stations": [
+        "reference-station"
+      ],
+      "tools": [
+        "approved AI tool",
+        "research sources"
+      ],
+      "devices": [],
+      "replaces": [
+        "net-29"
+      ],
+      "tags": []
+    },
+    {
+      "id": "net-13",
+      "course": "apnet",
+      "number": "1.0",
+      "unit": 1,
+      "title": "Lab 1.0: Team launch",
+      "slug": "apnet-1-0-team-launch",
+      "path": "docs/labs/apnet/archive/lab-1-0-team-launch.md",
+      "status": "archived",
+      "days": 2,
+      "minutes": 100,
+      "mode": "TEST",
+      "stations": [
+        "reference-station"
+      ],
+      "tools": [
+        "Vela dashboard",
+        "Team charter"
+      ],
+      "devices": [
+        "ops-01",
+        "vela-01"
+      ],
+      "tags": [],
+      "archived_into": "net-p01"
     },
     {
       "id": "net-01",
@@ -65,8 +776,8 @@
       "unit": 1,
       "title": "Lab 1.1: The sluggish endpoint",
       "slug": "apnet-1-1-sluggish-endpoint",
-      "path": "docs/labs/apnet/lab-1-1-sluggish-endpoint.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-1-1-sluggish-endpoint.md",
+      "status": "archived",
       "days": 5,
       "minutes": 250,
       "mode": "LIVE",
@@ -98,7 +809,8 @@
         "netplus:5.5",
         "ccna:1.4",
         "ccna:1.10"
-      ]
+      ],
+      "archived_into": "net-p02"
     },
     {
       "id": "net-14",
@@ -107,8 +819,8 @@
       "unit": 1,
       "title": "Lab 1.2: Get the most from the connection",
       "slug": "apnet-1-2-get-the-most-from-the-connection",
-      "path": "docs/labs/apnet/lab-1-2-get-the-most-from-the-connection.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-1-2-get-the-most-from-the-connection.md",
+      "status": "archived",
       "days": 4,
       "minutes": 200,
       "mode": "TEST",
@@ -133,7 +845,8 @@
         "netplus:2.3",
         "netplus:5.4",
         "ccna:1.11"
-      ]
+      ],
+      "archived_into": "net-p02"
     },
     {
       "id": "net-15",
@@ -142,8 +855,8 @@
       "unit": 1,
       "title": "Lab 1.3: What could go wrong",
       "slug": "apnet-1-3-what-could-go-wrong",
-      "path": "docs/labs/apnet/lab-1-3-what-could-go-wrong.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-1-3-what-could-go-wrong.md",
+      "status": "archived",
       "days": 4,
       "minutes": 200,
       "mode": "TEST",
@@ -167,7 +880,8 @@
         "netplus:4.1",
         "netplus:4.2",
         "ccna:5.1"
-      ]
+      ],
+      "archived_into": "net-p03"
     },
     {
       "id": "net-02",
@@ -176,8 +890,8 @@
       "unit": 1,
       "title": "Lab 1.4: Lock down the endpoint",
       "slug": "apnet-1-4-lock-down-the-endpoint",
-      "path": "docs/labs/apnet/lab-1-4-lock-down-the-endpoint.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-1-4-lock-down-the-endpoint.md",
+      "status": "archived",
       "days": 6,
       "minutes": 300,
       "mode": "LIVE",
@@ -210,7 +924,8 @@
         "ccna:5.1",
         "ccna:5.7",
         "apcyb:4.1"
-      ]
+      ],
+      "archived_into": "net-p03"
     },
     {
       "id": "net-16",
@@ -219,8 +934,8 @@
       "unit": 1,
       "title": "Project 1: Help desk shift",
       "slug": "apnet-p1-help-desk-shift",
-      "path": "docs/labs/apnet/project-1-help-desk-shift.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/project-1-help-desk-shift.md",
+      "status": "archived",
       "days": 7,
       "minutes": 350,
       "mode": "TEST",
@@ -249,7 +964,8 @@
         "netplus:5.1",
         "netplus:5.4",
         "ccna:1.10"
-      ]
+      ],
+      "archived_into": "net-p02"
     },
     {
       "id": "net-17",
@@ -258,8 +974,8 @@
       "unit": 2,
       "title": "Lab 2.1: Missed connection",
       "slug": "apnet-2-1-missed-connection",
-      "path": "docs/labs/apnet/lab-2-1-missed-connection.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-2-1-missed-connection.md",
+      "status": "archived",
       "days": 5,
       "minutes": 250,
       "mode": "TEST",
@@ -287,7 +1003,8 @@
         "netplus:5.3",
         "netplus:5.5",
         "ccna:1.10"
-      ]
+      ],
+      "archived_into": "net-p04"
     },
     {
       "id": "net-03",
@@ -296,8 +1013,8 @@
       "unit": 2,
       "title": "Lab 2.2: Map the shared network",
       "slug": "apnet-2-2-map-the-shared-network",
-      "path": "docs/labs/apnet/lab-2-2-map-the-shared-network.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-2-2-map-the-shared-network.md",
+      "status": "archived",
       "days": 8,
       "minutes": 400,
       "mode": "LIVE",
@@ -331,7 +1048,8 @@
         "netplus:3.1",
         "ccna:1.13",
         "ccna:2.3"
-      ]
+      ],
+      "archived_into": "net-p04"
     },
     {
       "id": "net-05",
@@ -340,8 +1058,8 @@
       "unit": 2,
       "title": "Lab 2.3a: Upgrade the Wi-Fi",
       "slug": "apnet-2-3a-upgrade-the-wifi",
-      "path": "docs/labs/apnet/lab-2-3a-upgrade-the-wifi.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-2-3a-upgrade-the-wifi.md",
+      "status": "archived",
       "days": 4,
       "minutes": 200,
       "mode": "LIVE",
@@ -371,7 +1089,8 @@
         "netplus:2.3",
         "netplus:5.4",
         "ccna:1.11"
-      ]
+      ],
+      "archived_into": "net-p05"
     },
     {
       "id": "net-18",
@@ -380,8 +1099,8 @@
       "unit": 2,
       "title": "Lab 2.3b: Addresses for everyone",
       "slug": "apnet-2-3b-addresses-for-everyone",
-      "path": "docs/labs/apnet/lab-2-3b-addresses-for-everyone.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-2-3b-addresses-for-everyone.md",
+      "status": "archived",
       "days": 3,
       "minutes": 150,
       "mode": "TEST",
@@ -405,7 +1124,8 @@
         "netplus:3.4",
         "ccna:1.10",
         "ccna:4.3"
-      ]
+      ],
+      "archived_into": "net-p05"
     },
     {
       "id": "net-19",
@@ -414,8 +1134,8 @@
       "unit": 2,
       "title": "Lab 2.4: The media server",
       "slug": "apnet-2-4-media-server",
-      "path": "docs/labs/apnet/lab-2-4-media-server.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-2-4-media-server.md",
+      "status": "archived",
       "days": 6,
       "minutes": 300,
       "mode": "TEST",
@@ -439,7 +1159,8 @@
         "netplus:1.4",
         "netplus:3.4",
         "ccna:1.10"
-      ]
+      ],
+      "archived_into": "net-p05"
     },
     {
       "id": "net-20",
@@ -448,8 +1169,8 @@
       "unit": 2,
       "title": "Lab 2.5: Find the weak spots",
       "slug": "apnet-2-5-find-the-weak-spots",
-      "path": "docs/labs/apnet/lab-2-5-find-the-weak-spots.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-2-5-find-the-weak-spots.md",
+      "status": "archived",
       "days": 4,
       "minutes": 200,
       "mode": "TEST",
@@ -471,7 +1192,8 @@
         "netplus:4.3",
         "ccna:5.1",
         "ccna:5.7"
-      ]
+      ],
+      "archived_into": "net-p06"
     },
     {
       "id": "net-06",
@@ -480,8 +1202,8 @@
       "unit": 2,
       "title": "Lab 2.6: Guard the network",
       "slug": "apnet-2-6-guard-the-network",
-      "path": "docs/labs/apnet/lab-2-6-guard-the-network.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-2-6-guard-the-network.md",
+      "status": "archived",
       "days": 5,
       "minutes": 250,
       "mode": "LIVE",
@@ -514,7 +1236,8 @@
         "ccna:5.1",
         "ccna:5.6",
         "apcyb:3.1.A"
-      ]
+      ],
+      "archived_into": "net-p06"
     },
     {
       "id": "net-04",
@@ -523,8 +1246,8 @@
       "unit": 2,
       "title": "Project 2: Computer lab disconnected",
       "slug": "apnet-p2-computer-lab-disconnected",
-      "path": "docs/labs/apnet/project-2-computer-lab-disconnected.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/project-2-computer-lab-disconnected.md",
+      "status": "archived",
       "days": 8,
       "minutes": 400,
       "mode": "LIVE",
@@ -563,7 +1286,8 @@
         "ccna:1.4",
         "ccna:1.10",
         "ccna:4.3"
-      ]
+      ],
+      "archived_into": "net-p04"
     },
     {
       "id": "net-21",
@@ -572,8 +1296,8 @@
       "unit": 3,
       "title": "Lab 3.1: Plan the network",
       "slug": "apnet-3-1-plan-the-network",
-      "path": "docs/labs/apnet/lab-3-1-plan-the-network.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-3-1-plan-the-network.md",
+      "status": "archived",
       "days": 5,
       "minutes": 250,
       "mode": "TEST",
@@ -600,7 +1324,8 @@
         "netplus:2.3",
         "ccna:1.2",
         "ccna:1.11"
-      ]
+      ],
+      "archived_into": "net-p07"
     },
     {
       "id": "net-22",
@@ -609,8 +1334,8 @@
       "unit": 3,
       "title": "Lab 3.2: Switches, loops and topologies",
       "slug": "apnet-3-2-switches-loops-topologies",
-      "path": "docs/labs/apnet/lab-3-2-switches-loops-topologies.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-3-2-switches-loops-topologies.md",
+      "status": "archived",
       "days": 6,
       "minutes": 300,
       "mode": "TEST",
@@ -637,7 +1362,8 @@
         "ccna:1.2",
         "ccna:2.1",
         "ccna:2.5"
-      ]
+      ],
+      "archived_into": "net-p07"
     },
     {
       "id": "net-23",
@@ -646,8 +1372,8 @@
       "unit": 3,
       "title": "Lab 3.3: Cable and build a LAN",
       "slug": "apnet-3-3-cable-and-build-a-lan",
-      "path": "docs/labs/apnet/lab-3-3-cable-and-build-a-lan.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-3-3-cable-and-build-a-lan.md",
+      "status": "archived",
       "days": 7,
       "minutes": 350,
       "mode": "TEST",
@@ -675,7 +1401,8 @@
         "ccna:1.3",
         "ccna:1.6",
         "ccna:4.3"
-      ]
+      ],
+      "archived_into": "net-p07"
     },
     {
       "id": "net-07",
@@ -684,8 +1411,8 @@
       "unit": 3,
       "title": "Lab 3.4: Segment and subnet",
       "slug": "apnet-3-4-segment-and-subnet",
-      "path": "docs/labs/apnet/lab-3-4-segment-and-subnet.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-3-4-segment-and-subnet.md",
+      "status": "archived",
       "days": 8,
       "minutes": 400,
       "mode": "LIVE",
@@ -721,7 +1448,8 @@
         "ccna:1.13",
         "ccna:2.1",
         "ccna:2.2"
-      ]
+      ],
+      "archived_into": "net-p08"
     },
     {
       "id": "net-08",
@@ -730,8 +1458,8 @@
       "unit": 3,
       "title": "Lab 3.5: Filter between zones",
       "slug": "apnet-3-5-filter-between-zones",
-      "path": "docs/labs/apnet/lab-3-5-filter-between-zones.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-3-5-filter-between-zones.md",
+      "status": "archived",
       "days": 7,
       "minutes": 350,
       "mode": "LIVE",
@@ -764,7 +1492,8 @@
         "ccna:5.6",
         "ccna:5.7",
         "apcyb:3.3"
-      ]
+      ],
+      "archived_into": "net-p08"
     },
     {
       "id": "net-24",
@@ -773,8 +1502,8 @@
       "unit": 3,
       "title": "Lab 3.6: Swap and fix",
       "slug": "apnet-3-6-swap-and-fix",
-      "path": "docs/labs/apnet/lab-3-6-swap-and-fix.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-3-6-swap-and-fix.md",
+      "status": "archived",
       "days": 5,
       "minutes": 250,
       "mode": "TEST",
@@ -805,7 +1534,8 @@
         "netplus:5.4",
         "ccna:1.13",
         "ccna:4.3"
-      ]
+      ],
+      "archived_into": "net-p09"
     },
     {
       "id": "net-12",
@@ -814,8 +1544,8 @@
       "unit": 3,
       "title": "Project 3: Game Day network (capstone)",
       "slug": "apnet-p3-game-day-network",
-      "path": "docs/labs/apnet/project-3-game-day-network.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/project-3-game-day-network.md",
+      "status": "archived",
       "days": 10,
       "minutes": 500,
       "mode": "LIVE",
@@ -864,7 +1594,8 @@
         "ccna:2.2",
         "ccna:5.6",
         "apcyb:3.3"
-      ]
+      ],
+      "archived_into": "net-p09"
     },
     {
       "id": "net-25",
@@ -873,8 +1604,8 @@
       "unit": 4,
       "title": "Lab 4.1: When networks fail",
       "slug": "apnet-4-1-when-networks-fail",
-      "path": "docs/labs/apnet/lab-4-1-when-networks-fail.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-4-1-when-networks-fail.md",
+      "status": "archived",
       "days": 4,
       "minutes": 200,
       "mode": "LIVE",
@@ -901,7 +1632,8 @@
         "netplus:3.2",
         "netplus:4.1",
         "ccna:5.1"
-      ]
+      ],
+      "archived_into": "net-p12"
     },
     {
       "id": "net-09",
@@ -910,8 +1642,8 @@
       "unit": 4,
       "title": "Lab 4.2: Read the wire",
       "slug": "apnet-4-2-read-the-wire",
-      "path": "docs/labs/apnet/lab-4-2-read-the-wire.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-4-2-read-the-wire.md",
+      "status": "archived",
       "days": 5,
       "minutes": 250,
       "mode": "LIVE",
@@ -940,7 +1672,8 @@
         "netplus:5.5",
         "ccna:1.5",
         "ccna:1.10"
-      ]
+      ],
+      "archived_into": "net-p10"
     },
     {
       "id": "net-26",
@@ -949,8 +1682,8 @@
       "unit": 4,
       "title": "Lab 4.3: Command line operator",
       "slug": "apnet-4-3-command-line-operator",
-      "path": "docs/labs/apnet/lab-4-3-command-line-operator.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-4-3-command-line-operator.md",
+      "status": "archived",
       "days": 5,
       "minutes": 250,
       "mode": "TEST",
@@ -972,7 +1705,8 @@
         "netplus:1.4",
         "netplus:5.5",
         "ccna:1.5"
-      ]
+      ],
+      "archived_into": "net-p10"
     },
     {
       "id": "net-10",
@@ -981,8 +1715,8 @@
       "unit": 4,
       "title": "Lab 4.4: Paths and failures",
       "slug": "apnet-4-4-paths-and-failures",
-      "path": "docs/labs/apnet/lab-4-4-paths-and-failures.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-4-4-paths-and-failures.md",
+      "status": "archived",
       "days": 6,
       "minutes": 300,
       "mode": "LIVE",
@@ -1017,7 +1751,8 @@
         "ccna:3.4",
         "ccna:4.1",
         "apcsp:4.2"
-      ]
+      ],
+      "archived_into": "net-p11"
     },
     {
       "id": "net-27",
@@ -1026,8 +1761,8 @@
       "unit": 4,
       "title": "Lab 4.5: Watch the network",
       "slug": "apnet-4-5-watch-the-network",
-      "path": "docs/labs/apnet/lab-4-5-watch-the-network.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-4-5-watch-the-network.md",
+      "status": "archived",
       "days": 7,
       "minutes": 350,
       "mode": "LIVE",
@@ -1058,7 +1793,8 @@
         "netplus:4.3",
         "ccna:2.1",
         "ccna:5.2"
-      ]
+      ],
+      "archived_into": "net-p12"
     },
     {
       "id": "net-28",
@@ -1067,8 +1803,8 @@
       "unit": 4,
       "title": "Lab 4.6: Built to last",
       "slug": "apnet-4-6-built-to-last",
-      "path": "docs/labs/apnet/lab-4-6-built-to-last.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-4-6-built-to-last.md",
+      "status": "archived",
       "days": 4,
       "minutes": 200,
       "mode": "TEST",
@@ -1096,7 +1832,8 @@
         "netplus:3.3",
         "ccna:1.8",
         "ccna:1.9"
-      ]
+      ],
+      "archived_into": "net-p11"
     },
     {
       "id": "net-29",
@@ -1105,8 +1842,8 @@
       "unit": 4,
       "title": "Lab 4.7: Network jobs and AI",
       "slug": "apnet-4-7-network-jobs-and-ai",
-      "path": "docs/labs/apnet/lab-4-7-network-jobs-and-ai.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/lab-4-7-network-jobs-and-ai.md",
+      "status": "archived",
       "days": 2,
       "minutes": 100,
       "mode": "TEST",
@@ -1118,7 +1855,8 @@
         "research sources"
       ],
       "devices": [],
-      "tags": []
+      "tags": [],
+      "archived_into": "net-p13"
     },
     {
       "id": "net-11",
@@ -1127,8 +1865,8 @@
       "unit": 4,
       "title": "Project 4: Store downtime, live",
       "slug": "apnet-p4-store-downtime-live",
-      "path": "docs/labs/apnet/project-4-store-downtime-live.md",
-      "status": "draft",
+      "path": "docs/labs/apnet/archive/project-4-store-downtime-live.md",
+      "status": "archived",
       "days": 5,
       "minutes": 250,
       "mode": "LIVE",
@@ -1160,7 +1898,8 @@
         "netplus:4.2",
         "secplus:2.4",
         "secplus:4.9"
-      ]
+      ],
+      "archived_into": "net-p12"
     },
     {
       "id": "cyb-01",
