@@ -129,7 +129,7 @@ provisioning script does this first.
 | .48, .49 | RED tooling (sandbox only, hard rule 2) | sen-RT1, sen-RT2 |
 | .51 to .59 | Admin consoles: .50 + the console number | adm-01 = .51 |
 | .61 to .89 | Endpoints: .60 + the endpoint number | ep-01 = .61, ep-02 = .62 |
-| .91 to .99 | Ops workstations (proposed): .90 + the workstation number | ops-01 = .91 |
+| .91 to .99 | Ops workstations: .90 + the workstation number | ops-01 = .91 ([Provision ops-01](setup/provision-ops-01.md)) |
 | .100 to .199 | **Prefixed demo devices**: 100 + the role's address | px-vela-01 = .110, px-sen-N1 = .121 |
 | .200 to .254 | DHCP pool: guests and anything not in this table | |
 
@@ -147,6 +147,11 @@ Rules that go with it:
 - **Zones keep the last number.** When a lab splits the network into
   zones (VLANs), each zone takes its own 10.44.Z.0/24 (Z is the zone number) and every device
   keeps its last number (the Vela server is still .10).
+- **A second site.** A lab that joins two sites puts the branch on
+  **10.44.10.0/24** behind rtr-02 (10.44.10.1), and the links between the
+  sites on **10.44.254.0/30** (link A: rsw-01 .1, rtr-02 .2) and
+  **10.44.254.4/30** (link B: rsw-01 .5, rtr-02 .6)
+  ([Provision rtr-02](setup/provision-rtr-02.md)).
 
 ## 3. Provision each device once
 
@@ -164,8 +169,11 @@ READY.
 | Vela server, Arx build | vela-01 (mini PC, Debian 13) | [Provision vela-01 (Arx build)](setup/provision-vela-01.md) | vela-setup.sh, vela-check.sh |
 | Red-team workstation | sen-RT1 (mini PC, Debian 13 with Xfce) | [Provision sen-RT1](setup/provision-sen-rt1.md) | vela-setup.sh, vela-check.sh (red-team guard: traffic out to the lab network only) |
 | Practice target | ep-10 (mini PC, Debian 13, no desktop) | [Provision ep-10](setup/provision-ep-10.md) | vela-setup.sh --targets, vela-check.sh (Juice Shop as Parallax Supply Co. and DVWA, lab port only) |
-| Router, switch, access point | Access point | ap-01 (MikroTik cAP ax) | [Provision ap-01](setup/provision-ap-01.md) | ap-setup.rsc, ap-check.rsc |
-| Router, switch (split) | rtr-01, sw-01 | *(to come with the Decouple and segment expansion)* | RouterOS scripts |
+| Access point | ap-01 (MikroTik cAP ax) | [Provision ap-01](setup/provision-ap-01.md) | ap-setup.rsc, ap-check.rsc |
+| Second switch | sw-01 (MikroTik hEX S; on rsw-01 ether8) | [Provision sw-01](setup/provision-sw-01.md) | sw-setup.rsc, sw-check.rsc |
+| Branch router | rtr-02 (MikroTik hEX S; branch 10.44.10.0/24, links 10.44.254.0/30 and .4/30) | [Provision rtr-02](setup/provision-rtr-02.md) | rtr-setup.rsc, rtr-check.rsc |
+| Ops workstation (team seat) | ops-01 (mini PC, Debian 13 with Xfce) | [Provision ops-01](setup/provision-ops-01.md) | vela-setup.sh, vela-check.sh (WinBox, Brave, Wireshark, network tools) |
+| Router (split) | rtr-01 | *(to come with the Decouple and segment expansion)* | RouterOS scripts |
 
 ## 4. Builds and expansions
 

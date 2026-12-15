@@ -448,3 +448,9 @@ All rows below are Claude's picks.
 | SSIDs gameday-staff, gameday-guest, vela-guest | Lab 12 venue Wi-Fi and Lab 6 guest Wi-Fi (2026-12-15) |
 | Tools: vela-zone, vela-fault, rsw-fault, rsw-lab net-NN profiles, lab-read user, Game Day kit, lab tools add-on | Tools the AP Networking labs need, not built yet (2026-12-15) |
 
+| `sw-setup.rsc`, `sw-check.rsc`, `sw-01-provisioned`; `rtr-setup.rsc`, `rtr-check.rsc`, `rtr-02-provisioned` | RouterOS setup and READY check for sw-01 (hEX S, plain switch, 10.44.0.2) and rtr-02 (hEX S, branch router), and the exports they keep (2026-12-15) |
+| `provision-ops-01.md`, `provision-sw-01.md`, `provision-rtr-02.md` | Provisioning guides, site titles "Provision ops-01", "Provision sw-01", "Provision rtr-02" (2026-12-15) |
+| vela-setup ops role: `--name ops-01` ... `ops-09` (.91 to .99), `--browser brave|firefox|none`, `BROWSER=` in /etc/vela/lab-role, WinBox in `/opt/winbox` (command `winbox`) | The ops workstation build (2026-12-15) |
+| `vela-iperf3` (service), "speed test server" | iperf3 server on port 5201 on the practice target (vela-setup --targets), inside the target guard (2026-12-15) |
+| rsw-01 ether8 label "sw-01 switch uplink"; "bench mirror" (ether6 and ether8 copied to ether7) | rsw-01 port map for the AP Networking bench (2026-12-15) |
+| rtr-02 port labels: ether1 "Link A (main)", ether2 "Link B (backup)", ether3 "Branch: ep-03" | Branch router port map (2026-12-15) |

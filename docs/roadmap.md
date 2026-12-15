@@ -21,7 +21,7 @@ a phase, lab or decision changes state.
 | Phase 1 station stack (ADR 0002, proposed) | Built; runs on a mini PC (Minerva station); real Pi run pending | [phase-1 handoff](../handoffs/phase-1.md) |
 | Phases 2 to 6 prototypes | **Merged to `main` 2026-12-14** (off by default or additive) | [phase-2 handoff](../handoffs/phase-2.md) |
 | Learning layer (ADR 0003) | **Accepted and merged 2026-12-14**; all 15 panels have learning content | [ADR 0003](decisions/0003-teaching-panel.md) |
-| Device provisioning (build each device once per role) | **Published 2026-12-14:** ep-01, sen-N1, rsw-01 and adm-01 guides with setup and READY-check scripts (vela-setup, vela-check, rsw-setup.rsc, rsw-check.rsc); first run on a real Pi (px-ep-01) 2026-12-14; RouterOS scripts not yet run on gear | [station-builds.md section 3](station-builds.md#3-provision-each-device-once) |
+| Device provisioning (build each device once per role) | **Published 2026-12-14:** ep-01, sen-N1, rsw-01 and adm-01 guides with setup and READY-check scripts (vela-setup, vela-check, rsw-setup.rsc, rsw-check.rsc); first run on a real Pi (px-ep-01) 2026-12-14; RouterOS scripts not yet run on gear. **Added 2026-12-15** for the AP Networking bench: ops-01 (team seat), sw-01 and rtr-02 (hEX S) guides and scripts, rsw-01 mirrors ether8 too, lab tools (iperf3, tcpdump; speed test server on ep-10); not yet run on gear | [station-builds.md section 3](station-builds.md#3-provision-each-device-once) |
 | Student labs | "Lab" means student labs only (2026-12-14). Lab 1, Hello, Vela! is an outline, tagged with course and cert objectives | [student-labs.md](student-labs.md), [labs.json](labs/labs.json) |
 | Minerva station guide | **Done** on a mini PC (2026-12-13); Pi run pending | [minerva-station.md](setup/minerva-station.md) |
 | Reference station guide | Guide published; real-gear run next | [reference-station.md](setup/reference-station.md) |
@@ -69,13 +69,13 @@ a phase, lab or decision changes state.
 | vela-01 (mini PC server), adm-01, Pi 5 kits, MikroTik RB5009 (rsw-01) | Owned | Reference station |
 | MikroTik cAP ax (ap-01) | Owned (bought 2026-12-13) | Classroom Wi-Fi lab |
 | USB 3 gigabit Ethernet adapter for sen-N1 | **To buy** (about $15 to $25) | Classroom Wi-Fi lab |
-| MikroTik hEX S, two | Owned (second bought 2026-12-13) | rtr-01 in the decoupled lab; the second for a branch site |
+| MikroTik hEX S, two | Owned (second bought 2026-12-13) | sw-01 on the AP Networking bench ([Provision sw-01](setup/provision-sw-01.md)) and rtr-02, the branch router ([Provision rtr-02](setup/provision-rtr-02.md)) |
 | MikroTik CRS326-24G-2S+RM switch (sw-01) | **School to buy** | Decoupled lab, classroom scale |
 | Firewall appliance (OPNsense on a Protectli Vault, or Netgate/pfSense) | **School to buy** | Segmented and multi-site labs |
 | USB to RJ45 console cable | Suggested | Recovering a locked-out MikroTik |
 | Red-team workstation sen-RT1 (mini PC, 16 GB) | Owned (built 2026-12-15); [Provision sen-RT1](setup/provision-sen-rt1.md) first run in progress | RED vs BLUE (proposed) |
 | Practice target ep-10 (HP G4 mini PC, 16 GB, two SSDs) | Owned; [Provision ep-10](setup/provision-ep-10.md) first run in progress (2026-12-15) | RED vs BLUE (proposed) |
-| One more mini PC (16 GB) | Owned (2026-12-15), role not assigned yet | |
+| One more mini PC (16 GB) | Owned (2026-12-15), role not assigned yet; suggested: ops-01, the team seat ([Provision ops-01](setup/provision-ops-01.md)) | AP Networking labs |
 
 ## 1. How the estimates were made (from 2026-12-13)
 
