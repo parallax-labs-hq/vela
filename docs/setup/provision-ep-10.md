@@ -224,7 +224,21 @@ ip -br link
    settings for. Check that exactly **one** name starts with enx; if a
    second USB adapter is plugged in, unplug it.
 
-2. Give the USB adapter its update settings and bring it up. This one line
+2. Install a DHCP client from the install USB. An install with no network
+   leaves none, and the update connection needs one to get an address from
+   your router. Plug the install USB back in, then paste this line. It finds
+   the USB's DVD part, installs **dhcpcd-base** from it, and tidies up:
+
+```
+D=$(lsblk -rpno NAME,FSTYPE | awk '$2=="iso9660"{print $1}' | tail -1); sudo mkdir -p /mnt/usb && sudo mount -o ro $D /mnt/usb && printf 'Types: deb\nURIs: file:/mnt/usb\nSuites: trixie\nComponents: main\nTrusted: yes\n' | sudo tee /etc/apt/sources.list.d/usb-dvd.sources && sudo sed -i 's/^deb cdrom:/# deb cdrom:/' /etc/apt/sources.list; sudo apt update && sudo apt install -y dhcpcd-base; sudo rm -f /etc/apt/sources.list.d/usb-dvd.sources; sudo umount /mnt/usb
+```
+
+   **You should see:** apt ends with "Setting up dhcpcd-base". Warnings
+   about internet addresses that cannot be reached are normal here. Unplug
+   the install USB. (Skip this part if dhcpcd --version already prints a
+   version.)
+
+3. Give the USB adapter its update settings and bring it up. This one line
    finds the enx name by itself, writes the settings file
    /etc/network/interfaces.d/vela-update and starts the port, so there is
    no long name to type:
@@ -234,9 +248,10 @@ P=$(ls /sys/class/net | grep '^enx'); printf 'allow-hotplug %s\niface %s inet dh
 ```
 
    **You should see:** the two settings lines printed back, starting with
-   allow-hotplug enx, then a few DHCP lines ending with an address.
+   allow-hotplug enx, then a few dhcpcd lines ending with "leased" and an
+   address.
 
-3. Test the internet:
+4. Test the internet:
 
 ```
 ping -c 3 deb.debian.org
@@ -497,7 +512,7 @@ sudo rm -rf /var/lib/docker
 4. Follow [step 2](#step-2-optional-add-a-second-drive-for-the-targets)
    from its part 1 to the end. Its part 5 makes the folder again.
 5. Join the update network: [step 3](#step-3-join-the-update-network-over-usb-ethernet),
-   the line in part 2 (safe to run again).
+   the line in part 3 (safe to run again).
 6. Run the setup again. It starts Docker on the new drive, downloads the
    three images and starts the targets:
 
@@ -515,7 +530,7 @@ sudo vela-setup
 | Problem | Fix |
 |---|---|
 | Step 3: ifup says "no such device" or prints its usage | No enx port was found, or two were: run ip -br link, plug in exactly one USB adapter, and run the line again |
-| Step 3: ifup says no DHCP client is installed | Install it from the install USB: plug the USB back in, sudo mount /dev/sdb1 /media/cdrom (the USB's name from lsblk), sudo apt install dhcpcd-base, then run the step 3 line again |
+| Step 3: ifup says no DHCP client is installed | Part 2 did not finish: check the install USB is plugged in (lsblk lists it with type iso9660), run part 2 again, then part 3 |
 | Step 3: no ping replies | Check the cable goes to a network with internet, then sudo ifdown $P and sudo ifup $P (in a new terminal, run the step 3 line again) |
 | Step 4: "Package 'curl' has no installation candidate" | apt has not downloaded Debian's online list. Check ping -c 3 deb.debian.org (if it fails, redo step 3), check cat /etc/apt/sources.list.d/debian.sources shows the archive (if not, run part 1 again), then sudo apt update must end with no "Err" lines |
 | Step 4: "more than one wired port" | The script could not tell which port is the lab port (usually because the update network is not up). Check step 3, or add --lab-iface and the built-in port's name (the en name without an x, from ip -br link) |
