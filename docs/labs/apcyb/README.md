@@ -48,14 +48,14 @@ between, is the course's [project path](https://github.com/parallax-labs-hq/apse
 | [20. Three LANs, one hull](lab-20-three-lans-one-hull.md) | 3 | 3 | Split one network into three VLANs and prove the isolation | LIVE |
 | [21. Two firewalls for the clinic](lab-21-two-firewalls.md) | 3 | 3 | Write ordered firewall rules from written requirements and test them with the red team | LIVE |
 | [22. Signature or anomaly](lab-22-signature-or-anomaly.md) | 3 | 3 | Write a signature rule and an anomaly threshold for the same attack and compare what each catches and misses | LIVE |
-| 23. Device inventory *(to write)* | 4 | 2 | Find and classify every device on the station and rate each one's risk by criticality and data | LIVE |
-| 24. Malware zoo *(to write)* | 4 | 3 | Classify malware by behavior with harmless stand-ins and catch the antivirus test file with scheduled scans | LIVE |
+| [23. Device inventory](lab-23-device-inventory.md) | 4 | 2 | Find and classify every device on the station and rate each one's risk by criticality and data | LIVE |
+| [24. Malware zoo](lab-24-malware-zoo.md) | 4 | 3 | Classify malware by behavior with harmless stand-ins and catch the antivirus test file with scheduled scans | LIVE |
 | [25. The connected tractor](lab-25-connected-tractor.md) | 4 | 3 | Assess an IoT controller, harden it and prove the fixes with a rescan | LIVE |
-| 26. Patch day *(to write)* | 4 | 3 | Match outdated software to known flaws, patch it through the closed lab's update path and prove the fix | LIVE |
-| 27. Harden the host *(to write)* | 4 | 3 | Score a Linux endpoint with a hardening audit, close what it finds and score it again | LIVE |
+| [26. Patch day](lab-26-patch-day.md) | 4 | 3 | Match outdated software to known flaws, patch it through the closed lab's update path and prove the fix | LIVE |
+| [27. Harden the host](lab-27-harden-the-host.md) | 4 | 3 | Score a Linux endpoint with a hardening audit, close what it finds and score it again | LIVE |
 | [28. Lock the door](lab-28-lock-the-door.md) | 4 | 3 | Set password and lockout policy to match a written policy, then let the red team test it | LIVE |
-| 29. Second factor *(to write)* | 4 | 3 | Add a one-time-code second factor to sign-in and watch a stolen password stop working | LIVE |
-| 30. Endpoint watch *(to write)* | 4 | 3 | Choose detection for three different devices and measure speed, false alarms and blind spots | ANIMUS |
+| [29. Second factor](lab-29-second-factor.md) | 4 | 3 | Add a one-time-code second factor to sign-in and watch a stolen password stop working | LIVE |
+| [30. Endpoint watch](lab-30-endpoint-watch.md) | 4 | 3 | Choose detection for three different devices and measure speed, false alarms and blind spots | ANIMUS |
 | [31. Read the logs](lab-31-read-the-logs.md) | 4 | 2 | Investigate a compromised machine from the inside and report the indicators | ANIMUS |
 | 32. Lost laptop *(to write)* | 5 | 3 | Read everything on an unencrypted drive, then encrypt files and a whole drive and try again | TEST |
 | 33. Key length race *(to write)* | 5 | 2 | Brute-force tiny keys, time them, and work out why real keys are long | TEST |

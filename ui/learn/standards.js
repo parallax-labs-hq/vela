@@ -77,6 +77,7 @@
       "apcyb:5.6": "Detecting attacks on data and applications",
       "apcyb:skill-3.D": "Detect and classify cyberattacks by analyzing digital evidence",
       // AP Cybersecurity labs (docs/labs/apcyb), LO level, from the course repo lessons
+      "apcyb:4.3.B": "How anti-malware software protects a device",
       "apcyb:1.3.A": "Adversary types by skill level and motive",
       "apcyb:2.1.B": "Adversary types",
       "apcyb:2.1.D": "Risk assessment: threats, vulnerabilities, likelihood, severity",
