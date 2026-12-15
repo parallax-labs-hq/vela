@@ -1,5 +1,5 @@
 {
-  "about": "Student labs manifest. One entry per lab. tags are keys of Vela.standards.items in ui/learn/standards.js (framework:code), the single source of truth for course and certification objectives. The guides site and a future all-labs page read this file.",
+  "about": "Student labs manifest. One entry per lab. tags are keys of Vela.standards.items in ui/learn/standards.js (framework:code), the single source of truth for course and certification objectives. The guides site and a future all-labs page read this file. course is vela (shared), apnet or apcyb; numbers count within a course.",
   "version": 1,
   "standards": "ui/learn/standards.js",
   "labs": [
@@ -12,8 +12,13 @@
       "status": "outline",
       "minutes": 45,
       "mode": "TEST",
-      "stations": ["minerva-station", "reference-station"],
-      "tools": ["Vela dashboard"],
+      "stations": [
+        "minerva-station",
+        "reference-station"
+      ],
+      "tools": [
+        "Vela dashboard"
+      ],
       "tags": [
         "apcsp:5.6",
         "apnet:4.5",
@@ -25,6 +30,64 @@
         "ccna:5.1",
         "secplus:2.4",
         "secplus:4.4"
+      ],
+      "course": "vela"
+    },
+    {
+      "id": "net-12",
+      "course": "apnet",
+      "number": 12,
+      "title": "Lab 12: Game Day network",
+      "slug": "apnet-12-game-day-network",
+      "path": "docs/labs/apnet/lab-12-game-day-network.md",
+      "status": "draft",
+      "minutes": 300,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station",
+        "classroom-wifi"
+      ],
+      "tools": [
+        "Vela dashboard",
+        "WinBox",
+        "Game Day kit (to build)",
+        "vela-zone (to build)"
+      ],
+      "devices": [
+        "rsw-01",
+        "sw-01",
+        "ap-01",
+        "vela-01",
+        "sen-N1",
+        "ops-01",
+        "ep-01",
+        "ep-02",
+        "ep-03",
+        "ep-04",
+        "ep-10",
+        "sen-RT1",
+        "adm-01"
+      ],
+      "scenario": "3A Game Day Network Design",
+      "tags": [
+        "apnet:3.1",
+        "apnet:3.2",
+        "apnet:3.3",
+        "apnet:3.4",
+        "apnet:3.5",
+        "apnet:3.6",
+        "apnet:4.5",
+        "netplus:1.6",
+        "netplus:1.7",
+        "netplus:2.2",
+        "netplus:2.3",
+        "netplus:4.3",
+        "netplus:5.4",
+        "ccna:1.6",
+        "ccna:2.1",
+        "ccna:2.2",
+        "ccna:5.6",
+        "apcyb:3.3"
       ]
     }
   ]
