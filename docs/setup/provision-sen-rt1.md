@@ -79,7 +79,8 @@ in step 1 and the name in step 4.
 - The **offline Debian install USB** from
   [Offline Debian install USB](../offline-debian-usb.md), Parts 1 and 2.
 - A **USB Wi-Fi adapter** that Debian supports (that guide's Part 8
-  checks it), and the **update network** (a phone hotspot works). See
+  checks it), and the **update network** (a home or office network you control, by
+  cable or Wi-Fi). See
   [Getting software into a closed lab](../closed-lab-updates.md), option A.
 - A keyboard, mouse and screen for sen-RT1.
 
@@ -107,6 +108,7 @@ one.
 
 | Installer screen | Value |
 |---|---|
+| Primary network interface | The USB adapter on the update network (**wl...** for the USB Wi-Fi adapter, then its network name and password; **enx...** for a USB Ethernet adapter). Not the built-in port: it becomes the lab port |
 | Hostname | **sen-RT1** (or px-sen-RT1) |
 | Domain name | Your organization's lab domain (Parallax Labs uses **lab.parallax-labs.org**; without one, **home.arpa**) |
 | Root password | Empty (so the next account gets administrator rights) |
@@ -213,6 +215,10 @@ Save captures and results under /srv/redteam (for example
 /srv/redteam/captures).
 
 ### Step 3. Join the update network
+
+> **Joined the update network during the install?** Then it is already set
+> up: skip to the ping at the end of this step. Do the rest only if the
+> ping fails or you installed with no update network.
 
 The lab cable stays **unplugged** for this step. Plug in the USB Wi-Fi
 adapter, turn on the update network and open **Terminal Emulator**.

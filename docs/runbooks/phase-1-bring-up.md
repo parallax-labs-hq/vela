@@ -16,7 +16,7 @@ Commands in `this style` run on the Pi or `vela-01` (Linux) unless marked
 |---|---|---|
 | Your isolated SOHO demo box | Lab network you control, no school uplink | TEST. LIVE only after the classroom-use steps in [classroom-use.md](../classroom-use.md) |
 | School or district CS lab (for example CyberPatriot weekend) | **District network** | **TEST only.** Do not plug any Vela device into a district wall jack, switch or Wi-Fi. Bring the SOHO box and keep Vela on it |
-| Phone hotspot | Internet for installs only | Installs and updates. **Never LIVE capture on the hotspot side** |
+| Update network (home or office, cable or Wi-Fi) | Internet for installs only | Installs and updates. **Never LIVE capture on the update network** |
 
 > **Hard rule 1:** LIVE mode monitors only the lab network Parallax Labs
 > controls, never the district or school network. In the CS lab, leave
@@ -56,7 +56,7 @@ Expect roughly 1.5 to 2.5 GB. If a download fails, check the Docker version at
 `download.docker.com/linux/static/stable/aarch64/` and rerun with
 `-DockerVersion <version>`.
 
-If you will have the phone hotspot instead, you can skip the bundle: the
+If you will have the update network instead, you can skip the bundle: the
 installer downloads everything (section 3B). Making the bundle anyway is a
 good backup.
 
@@ -69,7 +69,7 @@ good backup.
 2. Click **Edit settings** (the gear):
    - Hostname: `sen-N1`
    - Username `parallax` and a password you will remember (not saved anywhere in the repo)
-   - Wireless LAN: your phone hotspot, Wi-Fi country US (only for the online install)
+   - Wireless LAN: your update network, Wi-Fi country US (only for the online install)
    - Time zone and keyboard layout for where you are
    - Services: **Enable SSH** with password authentication
 3. Write, put the card in the Pi, plug it into the SOHO switch, power on.
@@ -98,7 +98,7 @@ sudo bash /mnt/usb/vela-bundle/vela/scripts/vela-install.sh \
      --role station --name sen-N1 --bundle /mnt/usb/vela-bundle
 ```
 
-### 3B. Online (phone hotspot)
+### 3B. Online (update network)
 
 **Unplug the Pi's Ethernet cable first.** If the Pi is also wired to the lab
 router, the wired route wins and the install finds no internet. Plug the cable
@@ -160,7 +160,7 @@ Connect WinBox by the router's MAC address (not IP) so the session survives
 the address change. These lines name the router `rsw-01`, move it off
 MikroTik's factory range (192.168.88.x, which home MikroTik gear also uses)
 to the lab range 10.44.0.0/24, stop handing out a gateway or DNS (so lab
-devices keep their own internet, hotspot or home Wi-Fi, instead of routing
+devices keep their own internet (the update network) instead of routing
 into a router with no uplink), and move the DHCP pool to .200 to .254 so it
 never clashes with the fixed lab addresses (vela-01 .10, sen-N1 .21, adm-01 .51,
 ep-01 .61; full plan in [station-builds.md section 2](../station-builds.md#2-lab-addresses)).
@@ -183,7 +183,7 @@ Any 64-bit PC with 8 GB RAM or more and an SSD (see
    selection, tick only **SSH server** and **standard system utilities**.
 2. Plug it into the SOHO switch. Then install Vela one of two ways.
 
-   **With internet (hotspot), one line.** `--data` puts Vela's data on a
+   **With internet (update network), one line.** `--data` puts Vela's data on a
    second disk; leave it out to use `/var/lib/vela`:
 
 ```bash

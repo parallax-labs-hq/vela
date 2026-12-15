@@ -23,7 +23,7 @@ current.
 
 | Option | Use it when | Devices | Main risk |
 |---|---|---|---|
-| A. Temporary Wi-Fi update network | Quick installs and routine updates | sen-N1, vela-01 (USB Wi-Fi adapter), adm-01 | A device sits on two networks at once |
+| A. Temporary update network (cable or Wi-Fi) | Quick installs and routine updates | sen-N1, vela-01 (USB Wi-Fi adapter), adm-01 | A device sits on two networks at once |
 | B. USB offline bundle | No update network is allowed, or the site is air-gapped | sen-N1, vela-01 | Removable media can carry malware |
 | C. Vendor packages through adm-01 | Network gear firmware | rsw-01 and other MikroTik devices | Wrong package for the hardware |
 | D. Local mirror on vela-01 (planned) | Many devices, one download | All Linux devices | vela-01 itself still needs option A or B |
@@ -31,11 +31,13 @@ current.
 Endpoints that exist only to be watched (ep-01 in the Reference station) do not need
 updates during a lab. They stay on the lab network only.
 
-## 2. Option A: temporary Wi-Fi update network
+## 2. Option A: temporary update network
 
 Any internet connection the organization controls that is **not** the lab
-and **not** a school or district network: a phone hotspot, a dedicated
-travel router, or a separate guest network at the administrator's own site.
+and **not** a school or district network: for example a home or office
+network, or a separate guest network at the administrator's own site. A
+device joins it by cable (its built-in port or a USB Ethernet adapter) or
+by Wi-Fi (built in or a USB Wi-Fi adapter), whichever it has.
 
 **Set it up**
 

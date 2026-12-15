@@ -58,7 +58,7 @@ from it.
 
 - **An update network:** any internet connection the organization controls
   that is not the lab and not a school or district network, such as a
-  phone hotspot ([option A](../closed-lab-updates.md)). adm-01 joins it over
+  home or office network, by cable or Wi-Fi ([option A](../closed-lab-updates.md)). adm-01 joins it over
   Wi-Fi.
 - **The laptop's power supply,** plugged in for the whole guide.
 - **No Ethernet cable** in adm-01 until step 7.
@@ -141,8 +141,8 @@ If setup already joined the update network, check it is listed and go on.
 1. Open **Settings → Windows Update → Advanced options** and set:
    - **Receive updates for other Microsoft products:** On
    - **Get me up to date:** Off
-   - **Download updates over metered connections:** On (phone hotspots
-     usually count as metered)
+   - **Download updates over metered connections:** On (so updates still download if the
+     update network is marked as metered)
    - **Notify me when a restart is required to finish updating:** On
    - **Active hours:** Manually, **7:00 AM** to **7:00 PM**
 2. Go back to **Windows Update**. Set **Get the latest updates as soon as

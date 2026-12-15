@@ -72,7 +72,7 @@ Use that name in Raspberry Pi Imager (step 2) and in the setup line
   (step 2) and a microSD card reader.
 - **An update network:** any internet connection the organization controls
   that is not the lab and not a school or district network, such as a
-  phone hotspot ([option A](../closed-lab-updates.md)). sen-N1 joins it
+  home or office network, by cable or Wi-Fi ([option A](../closed-lab-updates.md)). sen-N1 joins it
   over Wi-Fi for setup only. The install downloads about 1.5 GB.
 - **One Ethernet cable** (Cat 6, 1 to 2 m), for step 8.
 - A place to record the password (the organization's password manager or
@@ -158,7 +158,7 @@ so a restart never brings the flashed values back.
 4. Wait 5 minutes: the first boot applies the settings and restarts once.
 
 **You should see:** sen-N1 listed as a connected device on the update
-network (for a phone hotspot, on the phone's hotspot screen).
+network (on your router's list of connected devices).
 
 ### Step 4. Log in to sen-N1
 
@@ -323,7 +323,7 @@ whenever sen-N1 joins a station, to confirm nothing has changed.
 | Step 4: ssh can't find sen-N1.local | Wait 2 more minutes. Still failing: on the update network's list of connected devices, find the Pi's address and use ssh parallax@ followed by that address |
 | Step 4: "REMOTE HOST IDENTIFICATION HAS CHANGED" | The card was reflashed. On adm-01 run ssh-keygen -R sen-N1.local (or -R 10.44.0.21), then log in again |
 | Step 5: curl says 403 or "rate limit" | GitHub allows 60 downloads an hour per network. Wait 10 minutes and run it again |
-| Step 6: "no internet and no offline bundle" | sen-N1 is not on the update network. Check sudo nmcli radio wifi says enabled and the hotspot is on, then run it again |
+| Step 6: "no internet and no offline bundle" | sen-N1 is not on the update network. Check sudo nmcli radio wifi says enabled and the update network is up, then run it again |
 | Step 6 stops during the container build | The update network dropped. Run the setup line again with --update added at the end |
 | Check: "Vela does not answer on port 8040" | Wait 2 minutes after a restart, then check again. Still failing: sudo systemctl restart vela, wait 2 minutes |
 | Check: "Other profiles can start on eth0" | A DHCP profile is still there. Run sudo vela-setup |

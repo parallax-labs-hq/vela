@@ -60,7 +60,7 @@ Use that name in Raspberry Pi Imager (step 2) and in the setup line
   (step 2) and a microSD card reader.
 - **An update network:** any internet connection the organization controls
   that is not the lab and not a school or district network, such as a
-  phone hotspot ([option A](../closed-lab-updates.md)). ep-01 joins it over
+  home or office network, by cable or Wi-Fi ([option A](../closed-lab-updates.md)). ep-01 joins it over
   Wi-Fi for setup only.
 - **One Ethernet cable** (Cat 6, 1 to 2 m), for step 8.
 - A place to record the password (the organization's password manager or
@@ -146,7 +146,7 @@ so a restart never brings the flashed values back.
 4. Wait 5 minutes: the first boot applies the settings and restarts once.
 
 **You should see:** ep-01 listed as a connected device on the update
-network (for a phone hotspot, on the phone's hotspot screen).
+network (on your router's list of connected devices).
 
 ### Step 4. Log in to ep-01
 
@@ -303,7 +303,7 @@ whenever ep-01 joins a station, to confirm nothing has changed.
 | Step 4: ssh can't find ep-01.local | Wait 2 more minutes. Still failing: on the update network's list of connected devices, find the Pi's address and use ssh parallax@ followed by that address |
 | Step 4: "REMOTE HOST IDENTIFICATION HAS CHANGED" | The card was reflashed. On adm-01 run ssh-keygen -R ep-01.local (or -R 10.44.0.61), then log in again |
 | Step 5: curl says 403 or "rate limit" | GitHub allows 60 downloads an hour per network. Wait 10 minutes and run it again |
-| Step 6: "no internet and no offline bundle" | ep-01 is not on the update network. Check sudo nmcli radio wifi says enabled and the hotspot is on, then run it again |
+| Step 6: "no internet and no offline bundle" | ep-01 is not on the update network. Check sudo nmcli radio wifi says enabled and the update network is up, then run it again |
 | Step 6: "could not find the osquery package" | GitHub could not be reached for a moment. Run the setup line again; it skips what is done |
 | Step 8: ssh to 10.44.0.61 times out | Run sudo vela-check on ep-01 (keyboard and screen, or over Wi-Fi): its "Lab port" lines name the problem. Check adm-01 shows 10.44.0.51 on its Ethernet |
 | Check: "Other profiles can start on eth0" | A DHCP profile is still there. Run sudo vela-setup |

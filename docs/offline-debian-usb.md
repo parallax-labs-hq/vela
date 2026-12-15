@@ -1,10 +1,12 @@
 # Offline Debian install USB
 
-Build one USB drive that installs **Debian 13** on a PC with **no network
-at all**, and that also carries the packages the installer does not add by
-itself: every Wi-Fi and Bluetooth firmware package, wireless tools, and
-Docker Engine. With it, a new Debian computer never needs Wi-Fi or a
-hotspot to get going, and a USB Wi-Fi adapter plugged in later just works.
+Build one USB drive that installs **Debian 13** from the drive itself,
+and that also carries the packages the installer does not add by itself:
+every Wi-Fi and Bluetooth firmware package, wireless tools, and Docker
+Engine. Connect the new computer to your **update network** (a home or
+office network you control, by cable or Wi-Fi) before you start, so the
+installer sets up that connection; and a USB Wi-Fi adapter plugged in
+later just works.
 
 **What you need**
 
@@ -13,7 +15,11 @@ hotspot to get going, and a USB Wi-Fi adapter plugged in later just works.
   drive; any USB drive works. **Everything on it is erased.**
 - The computer you are installing: any 64-bit (amd64) PC that can boot
   from USB.
-- About 5 GB of downloads. On a phone hotspot, check your data plan first.
+- About 5 GB of downloads. On a metered connection, check your data plan first.
+- The **update network**: an internet connection you control that is not
+  the lab and not a school or district network, reached by a network cable
+  or by Wi-Fi ([Getting software into a closed lab](closed-lab-updates.md),
+  option A).
 
 **How the drive is laid out when you are done**
 
@@ -133,9 +139,10 @@ later.
 | Language | **English** |
 | Location | **United States** |
 | Keyboard | **American English** |
-| Network autoconfiguration failed | **Continue**. This appears because no network cable is plugged in. |
-| Configure the network | **Do not configure the network at this time** |
-| Primary network interface | The wired interface: its name starts with **en**. This appears only if the computer has Wi-Fi. |
+| Before you start | Connect the computer to the **update network**: a network cable (into a built-in port or a USB Ethernet adapter), or a USB Wi-Fi adapter. If your device guide says its built-in port becomes the lab port, use a USB adapter for the update network |
+| Primary network interface | The port on the update network: **en...** for the built-in port, **enx...** for a USB Ethernet adapter, **wl...** for Wi-Fi |
+| Wireless network and passphrase | Wi-Fi only: the update network's name and password |
+| Network autoconfiguration failed | Appears only when the port has no connection. Check the cable or the Wi-Fi password and choose **Retry**. With no update network at all, choose **Continue**, then **Do not configure the network at this time**: Debian still installs, but you then need the fixes in the box below this table |
 | Hostname | The device's name (see your lab guide for naming) |
 | Domain name | Your organization's lab domain. Parallax Labs uses **lab.parallax-labs.org**; without one, use **home.arpa** |
 | Root password | **Leave BOTH boxes EMPTY** (the password box and the re-enter box), then choose Continue. Do not type a password here. With no root password, the user you create next gets administrator rights through sudo, which every command in this guide uses. |
@@ -157,6 +164,12 @@ later.
 
 The computer restarts into Debian. Log in with the username and password
 you created.
+
+> **Installed with no update network?** Then Debian has no DHCP client
+> (the program that gets an address from a router), so the update
+> connection cannot start until you add one from this USB. Your device
+> guide's update step shows how; a server guide such as
+> [Provision ep-10](setup/provision-ep-10.md) has it as one line.
 
 > **If sudo says you are not in the sudoers file** (or **sudo: command not
 > found**: then the install left sudo out entirely; the Provision ep-10

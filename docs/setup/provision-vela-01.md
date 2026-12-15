@@ -59,7 +59,8 @@ use px-vela-01 wherever this guide shows vela-01, including the hostname in step
 - The **offline Debian install USB** from
   [Offline Debian install USB](../offline-debian-usb.md), Parts 1 and 2.
 - A **USB Wi-Fi adapter** that Debian supports (that guide's Part 8
-  checks it), and the **update network** (a phone hotspot works). See
+  checks it), and the **update network** (a home or office network you control, by
+  cable or Wi-Fi). See
   [Getting software into a closed lab](../closed-lab-updates.md), option A.
 - A keyboard and screen for vela-01 for steps 1 to 3.
 
@@ -76,6 +77,7 @@ with these values where it asks:
 
 | Installer screen | Value |
 |---|---|
+| Primary network interface | The USB adapter on the update network (**wl...** for the USB Wi-Fi adapter, then its network name and password; **enx...** for a USB Ethernet adapter). Not the built-in port: it becomes the lab port |
 | Hostname | **vela-01** (or px-vela-01) |
 | Domain name | Your organization's lab domain (Parallax Labs uses **lab.parallax-labs.org**; without one, **home.arpa**) |
 | Root password | Empty (so the next account gets administrator rights) |
@@ -96,6 +98,10 @@ with these values where it asks:
 one), and ip -br link lists the adapter with a name starting with **wl**.
 
 ### Step 3. Join the update network
+
+> **Joined the update network during the install?** Then it is already set
+> up: skip to the ping at the end of this step. Do the rest only if the
+> ping fails or you installed with no update network.
 
 1. Find the Wi-Fi adapter's name (it starts with **wl**):
 

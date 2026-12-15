@@ -187,7 +187,7 @@ so a restart never brings the flashed values back.
 4. Wait 5 minutes: the first boot applies the settings and restarts once.
 
 **You should see:** vela-01 listed as a connected device on the update
-network (for a phone hotspot, on the phone's hotspot screen).
+network (on your router's list of connected devices).
 
 ### Step 4. Log in to vela-01
 
