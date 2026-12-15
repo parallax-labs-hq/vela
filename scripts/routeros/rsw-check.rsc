@@ -65,9 +65,12 @@
 :if ($inBridge = 6) do={ :put "PASS  ether2-ether6 and ether8 in the lab bridge" } else={ :set fails ($fails + 1); :put "FAIL  Some of ether2-ether6 and ether8 are not in the lab bridge" }
 :if ([:len [/interface bridge port find interface=ether7]] = 0) do={ :put "PASS  ether7 (capture port) is not in the bridge" } else={ :set fails ($fails + 1); :put "FAIL  ether7 is in the bridge: it must carry only the mirror copy" }
 :local mir "none"
+:local mir8 "none"
 :do { :local f [:parse ":return [/interface ethernet switch port get [find name=ether6] mirror-ingress-target]"]; :set mir [:tostr [$f]] } on-error={}
+:do { :local f [:parse ":if ([/interface ethernet switch port get [find name=ether8] mirror-ingress] = true) do={ :return [/interface ethernet switch port get [find name=ether8] mirror-ingress-target] }; :return \"none\""]; :set mir8 [:tostr [$f]] } on-error={}
 :if ($mir != "ether7") do={ :do { :local g [:parse ":return [/interface ethernet switch get [find] mirror-target]"]; :set mir [:tostr [$g]] } on-error={} }
 :if ($mir = "ether7") do={ :put "PASS  ether6 is mirrored to ether7" } else={ :set fails ($fails + 1); :put "FAIL  ether6 is not mirrored to ether7 (run rsw-setup.rsc)" }
+:if ($mir8 = "ether7") do={ :put "PASS  ether8 (sw-01 uplink) is mirrored to ether7" } else={ :set warns ($warns + 1); :put "WARN  ether8 is not mirrored to ether7: the sensor cannot see traffic to and from sw-01 (run rsw-setup.rsc)" }
 :do {
   :local f [:parse ":return [/interface ethernet poe get [find name=ether6] poe-out]"]
   :local po [:tostr [$f]]

@@ -407,8 +407,10 @@ with **READY**. One WARN is expected until sen-RT1 joins the station:
 
 ## Join the station
 
-sen-RT1 is ready. Cable its lab port to **ether8** of rsw-01 (the spare
-lab port in the [rsw-01 port map](provision-rsw-01.md)). Once it is
+sen-RT1 is ready. Cable its lab port to **sw-01 ether4** when a lab uses
+it ([Provision sw-01](provision-sw-01.md)); in a station without sw-01,
+use rsw-01's spare **ether8** (the
+[rsw-01 port map](provision-rsw-01.md)). Once it is
 cabled, sudo vela-check on sen-RT1 should still say READY, and this
 should answer:
 

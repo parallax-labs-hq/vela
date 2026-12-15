@@ -16,7 +16,8 @@
 #   4. DHCP 10.44.0.200-10.44.0.254 with no gateway and no DNS server.
 #   5. DNS: the router answers no lookups; router.lan points at its address.
 #   6. Internet port ether1 switched off (the lab is closed).
-#   7. ether6 mirrored to ether7 (sensor capture port); PoE on ether6 for an access point.
+#   7. ether6 (access point) and ether8 (sw-01, the second switch) mirrored to
+#      ether7 (sensor capture port); PoE on ether6 for an access point.
 #   8. Management: WinBox and ssh only; time zone.
 
 :global velaName
@@ -47,8 +48,8 @@
 /interface ethernet set [find default-name=ether4] comment="ep-01 endpoint"
 /interface ethernet set [find default-name=ether5] comment="Vela server (arx)"
 /interface ethernet set [find default-name=ether6] comment="ap-01 access point (PoE)"
-/interface ethernet set [find default-name=ether7] comment="sen-N1 capture port: mirror of ether6, not in the bridge"
-/interface ethernet set [find default-name=ether8] comment="Spare lab port"
+/interface ethernet set [find default-name=ether7] comment="sen-N1 capture port: mirror of ether6 and ether8, not in the bridge"
+/interface ethernet set [find default-name=ether8] comment="sw-01 switch uplink (spare lab port without sw-01); mirrored"
 :put "   OK    ether2-ether6 and ether8 in the lab bridge; ether7 out of it; ports labelled"
 
 :put "== 3/8 Lab address"
@@ -92,17 +93,20 @@
 :put "   OK    ether1 switched off and its DHCP client off: no way out of the lab"
 
 :put "== 7/8 Mirror and PoE"
-:local mirrored true
+:local mirrored "both"
 :do {
-  :local f [:parse "/interface ethernet switch port set [find name=ether6] mirror-ingress=yes mirror-egress=yes mirror-ingress-target=ether7; /interface ethernet switch set [find] mirror-egress-target=ether7"]
+  :local f [:parse "/interface ethernet switch port set [find name=ether6] mirror-ingress=yes mirror-egress=yes mirror-ingress-target=ether7; /interface ethernet switch port set [find name=ether8] mirror-ingress=yes mirror-egress=yes mirror-ingress-target=ether7; /interface ethernet switch set [find] mirror-egress-target=ether7"]
   $f
 } on-error={
   :do {
     :local g [:parse "/interface ethernet switch set [find] mirror-source=ether6 mirror-target=ether7"]
     $g
-  } on-error={ :set mirrored false }
+    :set mirrored "ether6"
+  } on-error={ :set mirrored "none" }
 }
-:if ($mirrored) do={ :put "   OK    Every frame in and out of ether6 is copied to ether7" } else={ :put "   NOTE  This switch chip did not take the mirror settings: set port mirroring by hand (guide, Reference)" }
+:if ($mirrored = "both") do={ :put "   OK    Every frame in and out of ether6 and ether8 is copied to ether7" }
+:if ($mirrored = "ether6") do={ :put "   NOTE  This switch chip mirrors one port only: ether6 is copied to ether7, ether8 is not (guide, Reference)" }
+:if ($mirrored = "none") do={ :put "   NOTE  This switch chip did not take the mirror settings: set port mirroring by hand (guide, Reference)" }
 :do { :local f [:parse "/interface ethernet poe set [find name=ether6] poe-out=auto-on"]; $f; :put "   OK    ether6 gives PoE power to a device that asks for it" } on-error={ :put "   NOTE  No PoE on this model: power the access point with its own supply" }
 
 :put "== 8/8 Management and clock"

@@ -3,15 +3,16 @@
 This guide builds **rsw-01**, the router-and-switch that makes a Vela
 station's closed lab network. It is built **once**, with every port set
 for every station that uses it: the admin console, sensor, endpoint and
-server ports, a powered port for an access point, and a mirror port that
-copies the access point's traffic to the sensor. Allow about 45 minutes.
+server ports, a powered port for an access point, an uplink port for the
+second switch (sw-01), and a mirror port that copies the access point's
+and the second switch's traffic to the sensor. Allow about 45 minutes.
 
 Two RouterOS scripts do the work. RouterOS scripts end in .rsc; you upload
 them to rsw-01 and run them there.
 
 | Script | What it does |
 |---|---|
-| [scripts/routeros/rsw-setup.rsc](../../scripts/routeros/rsw-setup.rsc) | Names the router, moves it off its factory range to 10.44.0.1, sets DHCP to hand out lab addresses with no gateway and no DNS, switches the internet port off, labels every port, mirrors the access point's port to the sensor's capture port and turns off unused services. Safe to run again. |
+| [scripts/routeros/rsw-setup.rsc](../../scripts/routeros/rsw-setup.rsc) | Names the router, moves it off its factory range to 10.44.0.1, sets DHCP to hand out lab addresses with no gateway and no DNS, switches the internet port off, labels every port, mirrors the access point's port and the second switch's uplink to the sensor's capture port and turns off unused services. Safe to run again. |
 | [scripts/routeros/rsw-check.rsc](../../scripts/routeros/rsw-check.rsc) | Changes nothing. Prints PASS, WARN or FAIL for every item in this guide and ends with READY or NOT READY. |
 
 **What rsw-01 ends up with**
@@ -24,7 +25,7 @@ them to rsw-01 and run them there.
 | DNS | Answers no lookups; router.lan points at its own address |
 | Internet port (ether1) | **Switched off**, DHCP client off, no default route |
 | Ports | See the port map below |
-| Mirror | Every frame in and out of ether6 copied to ether7 |
+| Mirror | Every frame in and out of ether6 and ether8 copied to ether7 |
 | PoE | ether6 powers a device that asks for it (an access point) |
 | Management | WinBox and ssh only; telnet, FTP, web and API off |
 | RouterOS | Current stable release, firmware to match |
@@ -40,8 +41,8 @@ on the ports)
 | ether4 | ep-01, endpoint | |
 | ether5 | Vela server (vela-01) | |
 | ether6 | ap-01, access point | PoE power out; mirrored to ether7 |
-| ether7 | sen-N1 capture port | Not in the bridge: carries only the mirror copy |
-| ether8 | Spare lab port | |
+| ether7 | sen-N1 capture port | Not in the bridge: carries only the mirror copy of ether6 and ether8 |
+| ether8 | sw-01, the second switch (its ether1) | Mirrored to ether7. A spare lab port in a station without sw-01 ([Provision sw-01](provision-sw-01.md)) |
 | sfp-sfpplus1 | Spare | |
 
 <details>
@@ -220,7 +221,7 @@ prompt changes to [admin@rsw-01] >.
 | 4. DHCP | IP → Pool; IP → DHCP Server → DHCP / Networks / Leases | Pool default-dhcp 10.44.0.200-10.44.0.254; server defconf on bridge; one network 10.44.0.0/24 with Gateway empty, DNS Servers empty, **DNS None** on; old leases removed |
 | 5. DNS | IP → DNS; IP → DNS → Static | **Allow Remote Requests** off, no servers; router.lan = 10.44.0.1 |
 | 6. Internet port | Interfaces → ether1; IP → DHCP Client | ether1 **disabled**; its DHCP client disabled |
-| 7. Mirror | Switch → Port → ether6; Switch → switch1 | ether6: **Mirror Ingress** and **Mirror Egress** on, **Mirror Ingress Target** ether7; switch1: **Mirror Egress Target** ether7 |
+| 7. Mirror | Switch → Port → ether6 and ether8; Switch → switch1 | ether6 and ether8: **Mirror Ingress** and **Mirror Egress** on, **Mirror Ingress Target** ether7; switch1: **Mirror Egress Target** ether7 |
 | 7. PoE | Interfaces → ether6 → PoE | **PoE Out:** auto on |
 | 8. Services | IP → Services | telnet, ftp, www, www-ssl, api, api-ssl disabled; ssh and winbox enabled |
 | 8. Clock | System → Clock | Time zone autodetect off; time zone America/Los_Angeles |
@@ -255,7 +256,7 @@ rsw-01 is ready. Unplug its power to put it away; it keeps every setting.
 Run the check script whenever it joins a station.
 
 > **px Hack: Label the ports.** Print the port map and stick a label
-> under each port: adm-01, sen-N1, ep-01, vela-01, ap-01, CAPTURE, spare, and
+> under each port: adm-01, sen-N1, ep-01, vela-01, ap-01, CAPTURE, sw-01, and
 > a red DO NOT USE on ether1. The script labels the ports in WinBox, but
 > a cart of cables is wired by what is printed on the box. Colour-coded
 > cables help too: one colour for the capture cable, because nothing else
@@ -274,10 +275,20 @@ Run the check script whenever it joins a station.
 | Step 4: the version did not change | The .npk was for another architecture. Download the **ARM64** main package and repeat step 4 |
 | Step 6: "No bridge named 'bridge'" | The router is not on the factory default configuration. Do the "Router used before?" reset in step 3 |
 | Step 6: WinBox disconnects | You connected by IP address. In Neighbors, connect again by **MAC Address** and run step 6 again: it is safe to repeat |
-| Step 6: a NOTE about the mirror | This router's switch chip did not take the mirror settings. Set port mirroring by hand for that model (Switch chip features, below) |
+| Step 6: a NOTE about the mirror | This router's switch chip did not take the mirror settings, or mirrors one port only. Set port mirroring by hand for that model (Switch chip features, below) |
+| Check: "ether8 is not mirrored to ether7" | rsw-01 was provisioned before the second switch was added to its mirror. Run step 6 again: it is safe to repeat and changes nothing else |
 | Check: "The router has other addresses" | The factory address is still there. Run step 6 again |
 | Check: "DHCP hands out the gateway" | Run step 6 again. Devices that already took a lease: unplug and replug their cables |
 | After setup, WinBox by IP fails | Use 10.44.0.1, not 192.168.88.1, and check adm-01 shows 10.44.0.51 |
+
+### Two ports into one capture port
+
+ether6 and ether8 are each gigabit ports, and so is ether7. When both are
+busy at once (two speed tests at full rate, for example) their copies add
+up to more than ether7 can carry, and the switch drops the extra copies.
+The traffic itself is never slowed; only the sensor misses part of it,
+and Vela's capture counters show the gap. Everyday lab traffic is far
+below that.
 
 ### Why the internet port is off
 
