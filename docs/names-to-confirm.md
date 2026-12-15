@@ -454,3 +454,15 @@ All rows below are Claude's picks.
 | `vela-iperf3` (service), "speed test server" | iperf3 server on port 5201 on the practice target (vela-setup --targets), inside the target guard (2026-12-15) |
 | rsw-01 ether8 label "sw-01 switch uplink"; "bench mirror" (ether6 and ether8 copied to ether7) | rsw-01 port map for the AP Networking bench (2026-12-15) |
 | rtr-02 port labels: ether1 "Link A (main)", ether2 "Link B (backup)", ether3 "Branch: ep-03" | Branch router port map (2026-12-15) |
+
+## Picked 2026-12-15: range tools (veto any)
+
+| Name | What it is |
+|---|---|
+| `vela-zone` command; `/etc/vela/zone` record (ZONE, ADDRESS, GATEWAY, PROFILE) | Moves a provisioned device into a lab zone (`10.44.Z.<its number>`, gateway `10.44.Z.1`) and back to zone 0; `--gateway`, `--profile`, `--dry-run` options |
+| `vela-fault` command; faults `busy-cpu`, `memory-hog`, `full-disk`, `slow-link`, `exposed`, `wrong-mask`, `duplicate-address`, `dhcp-no-answer`; state in `/var/lib/vela/faults`; units `vela-lab-indexer`, `vela-lab-cache`, `vela-lab-share`, `vela-lab-legacy`, `vela-lab-local`; `/opt/vela-lab/share`, `/var/log/vela-lab-cache.log` | Plants and clears harmless troubleshooting faults on an endpoint; `--as`, `--profile`, `--auto-clear`, `reset-firewall --table` |
+| `rsw-fault.rsc`; globals `velaFault`, `velaFaultPort`, `velaFaultAction`; faults `port-off`, `dhcp-off`, `wifi-off` | RouterOS fault script for rsw-01, sw-01, ap-01 |
+| `vela-play` command; `/etc/vela/scope.txt`, `/etc/vela/range-lab`; `/var/log/vela/plays.log`; packs in `/var/lib/vela/plays`, built-in plays in `/usr/local/share/vela/range`; units `vela-play-<id>` | Range-play runner: scope-checked red-team plays on sen-RT, setup plays on endpoints; `scope`, `install`, `log` subcommands |
+| Scope ids `cyb-02/04/06/07/09/10/12/13/17`, `net-02/06/11/12` (scopes/<id>.txt) | Per-lab target lists (supersedes the earlier `/etc/vela/scope-labN.txt` form) |
+| Setup plays `accounts`, `clinic-server`, `drop-server`, `office-traffic` | Non-attack plays shipped in the public repo; red-team plays stay in the instructor pack pending the public/instructor decision |
+| `.play` file format (header `# key: value`, `!`, then bash); keys `summary`, `runs-on`, `labs` | Range-play definition format |

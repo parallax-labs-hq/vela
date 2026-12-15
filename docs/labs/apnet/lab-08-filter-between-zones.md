@@ -148,7 +148,7 @@ Answer on your own. Questions 1 and 2 answer the mission questions; use your evi
 | Tool | What it does | Status |
 |---|---|---|
 | rsw-lab net-08 | Lab profile: builds the zones and the inherited rules, and resets them | **to build** |
-| vela-zone | Moves endpoints between zones | **to build** |
+| vela-zone | Moves endpoints between zones | built 2026-12-15 (not yet run on gear) |
 | ep-10 database port | Something answering on TCP 3306 on ep-10 (the target guard already allows it) | **to check** |
 | Provision ops-01 | The team seat | **to build** |
 

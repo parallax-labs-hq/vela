@@ -62,7 +62,7 @@ The other rsw-01 ports stay as in the reference station (zone 0).
 | Access | A full-access RouterOS user for the team on rsw-01 and sw-01 |
 
 At the end, restore rsw-01 and sw-01, move every endpoint back to zone 0
-**(to build: vela-zone 0)**, and run
+**(vela-zone 0)**, and run
 every check script to READY.
 
 ## What students learn
@@ -135,7 +135,7 @@ sudo tcpdump -n -i eth0 arp
 | Gateway | none | 10.44.1.1 |
 
    Then move ep-02, ep-03 and ep-10 with the zone tool
-   **(to build: vela-zone)**.
+   **(vela-zone)**.
 
 ### Period 3. Verify
 
@@ -190,7 +190,7 @@ Answer on your own. Questions 1 to 3 answer the mission questions; use your evid
 | Tool | What it does | Status |
 |---|---|---|
 | Provision sw-01 | The access switch: name, 10.44.0.2, labeled ports, saved settings | **to build** |
-| vela-zone | Moves an endpoint to zone Z (10.44.Z.<its number>, gateway 10.44.Z.1) and back | **to build** |
+| vela-zone | Moves an endpoint to zone Z (10.44.Z.<its number>, gateway 10.44.Z.1) and back | built 2026-12-15 (not yet run on gear) |
 | Lab tools add-on | tcpdump on endpoints | **to build** |
 | Provision ops-01 | The team seat | **to build** |
 

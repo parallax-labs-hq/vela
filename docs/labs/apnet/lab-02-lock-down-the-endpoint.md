@@ -42,7 +42,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | Item | Ready when |
 |---|---|
 | Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode, with sen-RT1 on sw-01 ether4 |
-| Extra services | Planted on ep-01 from the instructor packet **(to build: vela-fault, "exposed" set)**: labeled, harmless services that listen on the lab port |
+| Extra services | Planted on ep-01 from the instructor packet **(vela-fault, "exposed" set)**: labeled, harmless services that listen on the lab port |
 | Scan requests | A paper or shared-form request ticket per team (target, ports, time window, who asked) |
 | Authorization | sen-RT1 runs only from adm-01's instructions, only against ep-01, only inside the closed lab ([classroom use](../../classroom-use.md)) |
 
@@ -157,7 +157,7 @@ Answer on your own. Questions 1 to 3 answer the mission questions; use your evid
 
 | Tool | What it does | Status |
 |---|---|---|
-| vela-fault, "exposed" set | Adds and removes labeled, harmless services that listen on the lab port, and resets the students' host firewall | **to build** |
+| vela-fault, "exposed" set | Adds and removes labeled, harmless services that listen on the lab port, and resets the students' host firewall | built 2026-12-15 (not yet run on gear) |
 | Provision ops-01 | The team seat | **to build** |
 
 ## Open questions for parallax

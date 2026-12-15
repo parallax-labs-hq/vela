@@ -1,0 +1,3 @@
+# Scope cyb-13: Lab 13 Read the logs: the workshop computer
+# Loaded on sen-RT1 with: sudo vela-play scope cyb-13   (one address or network per line)
+10.44.0.61   # ep-01

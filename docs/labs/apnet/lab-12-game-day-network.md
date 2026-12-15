@@ -246,7 +246,7 @@ the change log (time, device, what, why, who).
 
 ### Day 3. Move the devices and light the Wi-Fi
 
-10. Move each endpoint into its zone **(to build: vela-zone)**. On one
+10. Move each endpoint into its zone **(vela-zone)**. On one
     player station, do it by hand first so everyone sees what changes:
     the address, the subnet mask and the gateway. Then check with:
 
@@ -370,7 +370,7 @@ Answer on your own. Questions 1 to 3 answer the mission questions; use your evid
 | Tool | What it does | Status |
 |---|---|---|
 | Game Day kit | On ep-10: a match server (UDP 7777), a scoreboard page (TCP 8088) and a stream ingest (TCP 5201). On ep-02 and ep-03: a player client that sends match traffic and reports latency, jitter and loss. On ep-01: a steady stream upload. On ep-04: crowd traffic. Needs ep-10's target guard to allow the three new ports | **to build** |
-| vela-zone | Moves an endpoint to 10.44.Z.<its number> with gateway 10.44.Z.1, and back to zone 0 with no gateway | **to build** |
+| vela-zone | Moves an endpoint to 10.44.Z.<its number> with gateway 10.44.Z.1, and back to zone 0 with no gateway | built 2026-12-15 (not yet run on gear) |
 | Provision ops-01 | The team's engineering and NOC seat: Debian 13 with Xfce, WinBox, Brave and Wireshark, at 10.44.0.91 | **to build** |
 | Provision sw-01 | The stage switch: name, 10.44.0.2, ports labeled, settings saved | **to build** |
 | Instructor packet | The game day incidents and the reference build, on the instructor site | written |

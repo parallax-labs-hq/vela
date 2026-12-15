@@ -799,13 +799,35 @@ if [[ -f "$self" && "${self##*/}" == vela-setup* && "$self" != /usr/local/sbin/v
 for c in "$here/vela-check.sh" "${SRC:+$SRC/scripts/vela-check.sh}"; do
   [[ -n "$c" && -f "$c" ]] && { install -m 755 "$c" /usr/local/bin/vela-check; break; }
 done
+# The range tools, installed where their labs use them (docs/range-tools.md):
+#   vela-zone  every provisioned device (moves it into a lab zone and back)
+#   vela-fault endpoints (plants and clears troubleshooting faults)
+#   vela-play  endpoints (setup plays) and sen-RT (red-team plays), plus the
+#              setup plays and scope files under /usr/local/share/vela/range
+src_scripts=""; for d in "$here" "${SRC:+$SRC/scripts}"; do [[ -n "$d" && -f "$d/vela-zone.sh" ]] && { src_scripts="$d"; break; }; done
+if [[ -n "$src_scripts" ]]; then
+  install -m 755 "$src_scripts/vela-zone.sh" /usr/local/bin/vela-zone
+  case "$ROLE" in
+    endpoint) install -m 755 "$src_scripts/vela-fault.sh" /usr/local/bin/vela-fault
+              install -m 755 "$src_scripts/vela-play.sh" /usr/local/bin/vela-play ;;
+    redteam)  install -m 755 "$src_scripts/vela-play.sh" /usr/local/bin/vela-play ;;
+  esac
+  if [[ "$ROLE" == endpoint || "$ROLE" == redteam ]] && [[ -d "$src_scripts/range" ]]; then
+    install -d -m 755 /usr/local/share/vela/range
+    cp -r "$src_scripts/range/." /usr/local/share/vela/range/
+    chown -R root:root /usr/local/share/vela/range; chmod -R go-w /usr/local/share/vela/range
+  fi
+fi
 ok "Role recorded in $ROLEFILE"
-command -v vela-check >/dev/null && ok "Commands: sudo vela-setup (run again any time) and vela-check" \
+cmds="vela-check"; command -v vela-zone >/dev/null && cmds+=", vela-zone"
+command -v vela-fault >/dev/null && cmds+=", vela-fault"; command -v vela-play >/dev/null && cmds+=", vela-play"
+command -v vela-check >/dev/null && ok "Commands: sudo vela-setup (run again any time), $cmds" \
   || note "vela-check not installed: put vela-check.sh next to vela-setup.sh and run again"
 
 echo ""
 echo "Done. $NAME is provisioned. Check it:  sudo vela-check"
 [[ "$TARGETS" == yes ]] && echo "Practice targets: Parallax Supply Co. http://$ADDRESS:3000 and DVWA http://$ADDRESS/, speed test server port 5201 (lab port only)."
 [[ "$ROLE" == redteam ]] && echo "Red-team guard on: $NAME reaches the lab network only. Update it later with sudo vela-setup on the update network."
+[[ "$ROLE" == redteam ]] && echo "Range plays: install the instructor pack (sudo vela-play install FILE), then load a lab scope (sudo vela-play scope cyb-07)."
 [[ "$(hostname)" != "$NAME" || -f /var/run/reboot-required ]] && echo "A restart finishes the update or rename:  sudo reboot"
 exit 0

@@ -55,7 +55,7 @@ A /30 holds exactly two usable addresses: one for each router.
 | rtr-02 | Provisioned as the branch router: name, 10.44.10.1 on its LAN ports, link addresses on ether1 and ether2, no routes **(to build: Provision rtr-02)** |
 | Cabling | ap-01 unplugged from rsw-01 ether6 and ep-01 moved to sw-01 ether3 for this lab; links A and B and ep-03 cabled as above |
 | rsw-01 | The lab profile takes ether6 and ether4 out of the bridge and gives them the link addresses; the mirror stays on ether6 (link A) **(to build: rsw-lab net-10)** |
-| Endpoints | ep-01 given its gateway, ep-03 moved to the branch subnet **(to build: vela-zone)** |
+| Endpoints | ep-01 given its gateway, ep-03 moved to the branch subnet **(vela-zone)** |
 | Saved settings | rsw-01 and rtr-02 each have a saved copy of their provisioned settings |
 
 At the end, run the profile's reset, restore both routers, move ep-01 and
@@ -179,7 +179,7 @@ Answer on your own. Questions 1 to 3 answer the mission questions; use your evid
 |---|---|---|
 | Provision rtr-02 | The branch router: name, branch subnet, link addresses, saved settings | **to build** |
 | rsw-lab net-10 | Lab profile: link ports on rsw-01, and the reset | **to build** |
-| vela-zone | Sets an endpoint's subnet and gateway, and puts it back | **to build** |
+| vela-zone | Sets an endpoint's subnet and gateway, and puts it back | built 2026-12-15 (not yet run on gear) |
 | Provision ops-01 | The team seat | **to build** |
 
 ## Open questions for parallax

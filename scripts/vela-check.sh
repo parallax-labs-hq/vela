@@ -54,9 +54,25 @@ shopt -u nocasematch
 [[ -n "$ADDRESS" ]] || ADDRESS="10.44.0.$((LAST + PX))"
 [[ -n "$IFACE" ]] || { [[ -e /sys/class/net/eth0 ]] && IFACE=eth0; }
 SERVER="10.44.0.$((10 + PX))" GATEWAY="10.44.0.1"
+# A lab may move this device into a zone with vela-zone (docs/range-tools.md):
+# then the zone's address and gateway are the expected ones.
+ZONE=0 ZONE_GW="" ZONE_NOTE=""
+if [[ -r /etc/vela/zone ]]; then
+  ZONE=$(grep -E '^ZONE=' /etc/vela/zone | cut -d= -f2); ZONE=${ZONE:-0}
+  zp=$(grep -E '^PROFILE=' /etc/vela/zone | cut -d= -f2)
+  if [[ "$ZONE" != 0 && -n "$zp" && "$zp" != vela-lab ]]; then
+    ZONE_NOTE="profile $zp (not the wired lab port) is in zone $ZONE"; ZONE=0
+  fi
+  if [[ "$ZONE" != 0 ]]; then
+    ADDRESS=$(grep -E '^ADDRESS=' /etc/vela/zone | cut -d= -f2)
+    ZONE_GW=$(grep -E '^GATEWAY=' /etc/vela/zone | cut -d= -f2); GATEWAY="$ZONE_GW"
+  fi
+fi
 case "$ROLE" in endpoint|ops) MINMEM=3500 ;; sensor|minerva) MINMEM=3500 ;; server|redteam) MINMEM=7500 ;; esac
 
 printf '%sChecking %s (%s, lab address %s on %s)%s\n' "$C" "$NAME" "$ROLE" "$ADDRESS" "${IFACE:-?}" "$N"
+[[ -z "$ZONE_NOTE" ]] || warn "Wi-Fi $ZONE_NOTE. Home again after the lab: sudo vela-zone 0"
+[[ "$ZONE" == 0 ]] || warn "In lab zone $ZONE ($ADDRESS, gateway $ZONE_GW) for a lab. Home again after the lab: sudo vela-zone 0"
 [[ "$ROOT" == yes ]] || warn "Not run with sudo: a few checks are skipped. Run: sudo vela-check"
 
 # ---------- System ----------
@@ -125,7 +141,11 @@ else
       [[ "$(g connection.interface-name)" == "$IFACE" ]] && pass "vela-lab profile is on $IFACE" || fail "vela-lab profile is on '$(g connection.interface-name)', not $IFACE"
       [[ "$(g ipv4.method)" == manual ]] && pass "vela-lab: fixed address (DHCP off)" || fail "vela-lab uses $(g ipv4.method), not a fixed address"
       [[ "$(g ipv4.addresses)" == "$ADDRESS/24" ]] && pass "vela-lab: $ADDRESS/24" || fail "vela-lab address is '$(g ipv4.addresses)', expected $ADDRESS/24"
-      [[ -z "$(g ipv4.gateway)" ]] && pass "vela-lab: no gateway" || fail "vela-lab has a gateway ($(g ipv4.gateway)); it must be empty"
+      if [[ -n "$ZONE_GW" ]]; then
+        [[ "$(g ipv4.gateway)" == "$ZONE_GW" ]] && pass "vela-lab: zone $ZONE gateway $ZONE_GW" || fail "vela-lab gateway is '$(g ipv4.gateway)', expected $ZONE_GW for zone $ZONE (sudo vela-zone $ZONE, or sudo vela-zone 0)"
+      else
+        [[ -z "$(g ipv4.gateway)" ]] && pass "vela-lab: no gateway" || fail "vela-lab has a gateway ($(g ipv4.gateway)); it must be empty"
+      fi
       [[ -z "$(g ipv4.dns)" ]] && pass "vela-lab: no DNS" || fail "vela-lab has DNS servers ($(g ipv4.dns)); they must be empty"
       [[ "$(g connection.autoconnect)" == yes ]] && pass "vela-lab starts by itself" || fail "vela-lab does not start by itself (autoconnect off)"
     else
@@ -161,7 +181,11 @@ else
     if [[ "$addrs" == "$ADDRESS/24" ]]; then pass "IPv4 on $IFACE: $ADDRESS/24 only"
     elif [[ " $addrs " == *" $ADDRESS/24 "* ]]; then fail "Extra addresses on $IFACE: $addrs (DHCP or old settings). Run: sudo vela-setup"
     else fail "$IFACE has '${addrs:-no address}', expected $ADDRESS/24"; fi
-    ip route show default | grep -qw "dev $IFACE" && fail "$IFACE carries a default route (a gateway); the lab has none" || pass "No default route on $IFACE"
+    if [[ -n "$ZONE_GW" ]]; then
+      ip route show default | grep -qw "via $ZONE_GW" && pass "Default route via the zone $ZONE router $ZONE_GW" || warn "No default route via $ZONE_GW yet"
+    else
+      ip route show default | grep -qw "dev $IFACE" && fail "$IFACE carries a default route (a gateway); the lab has none" || pass "No default route on $IFACE"
+    fi
     if [[ "$ADDRESS" != "$SERVER" ]]; then
       ping -c 1 -W 2 "$SERVER" >/dev/null 2>&1 && pass "Vela server $SERVER answers ping" || warn "Vela server $SERVER does not answer ping (fine if this lab has none, or it is off)"
     fi

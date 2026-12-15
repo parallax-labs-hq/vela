@@ -164,7 +164,7 @@ rules and the closed lab network.
 
 | Tool | What it does | Labs |
 |---|---|---|
-| **Range plays** (vela-play on sen-RT1) | Runs a named, pre-scoped attack sequence (for example guess-ssh, scan-clinic, arp-path, web-attacks) with the standard tools already on sen-RT1. Refuses any target outside the lab's scope file and logs every run, so the red-team steps are the same every class | 3, 6, 13, 14, 18, 21, 25, 28, 31, 39, 43 |
+| **Range plays** (vela-play on sen-RT1) | Runs a named, pre-scoped attack sequence (for example guess-ssh, scan-clinic, arp-path, web-attacks) with the standard tools already on sen-RT1. Refuses any target outside the lab's scope file and logs every run, so the red-team steps are the same every class. **vela-play runner built 2026-12-15 ([range tools](../../range-tools.md)); the attack plays ship in the instructor play pack (not yet run on gear)** | 3, 6, 13, 14, 18, 21, 25, 28, 31, 39, 43 |
 | **Practice inbox** (vela-mail on vela-01) | A local-only web mail inbox (for example Mailpit, MIT license) loaded with made-up messages; nothing can leave the lab | 2 |
 | **Lure page** (on ep-10) | A made-up Snapgram sign-in page served on the lab network, for the phishing lab; logs visits, stores nothing typed | 2 |
 | **HTTPS on ep-10** | A TLS front (a local certificate authority) for one practice site, so students compare what an eavesdropper sees with and without encryption | 4, 36 |

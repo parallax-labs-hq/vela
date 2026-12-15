@@ -114,9 +114,9 @@ that blind spot on purpose.
 | Bench mirror | all | rsw-01 copies ether8 as well as ether6 to the sensor's capture port |
 | Provision rtr-02 | 10 | The branch router (the other hEX S) |
 | Lab tools add-on | 1, 5, 7, 12 | iperf3 on endpoints and an iperf3 server on ep-10 (TCP 5201); tcpdump on endpoints |
-| vela-zone | 6, 7, 8, 10, 12 | Moves an endpoint to zone Z (10.44.Z.<its number>, gateway 10.44.Z.1) and back to zone 0 |
-| vela-fault | 1, 2, 4 | Plants and clears named, harmless faults on an endpoint |
-| rsw-fault | 4 | Plants named faults on rsw-01 or ap-01 |
+| vela-zone | 6, 7, 8, 10, 12 | Moves an endpoint to zone Z (10.44.Z.<its number>, gateway 10.44.Z.1) and back to zone 0. **Built 2026-12-15 ([range tools](range-tools.md)), not yet run on gear** |
+| vela-fault | 1, 2, 4 | Plants and clears named, harmless faults on an endpoint. **Built 2026-12-15 ([range tools](range-tools.md)), not yet run on gear** |
+| rsw-fault | 4 | Plants named faults on rsw-01 or ap-01. **Built 2026-12-15 ([range tools](range-tools.md)), not yet run on gear** |
 | rsw-lab profiles | 6, 8, 10 | One RouterOS profile per lab that adds that lab's settings on top of provisioning, and a reset that removes them |
 | lab-read user | 3 | A read-only RouterOS user on rsw-01 and ap-01 |
 | Game Day kit | 12 | Match server, scoreboard and stream ingest on ep-10; player, stream and crowd clients on endpoints |

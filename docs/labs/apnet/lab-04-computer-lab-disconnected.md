@@ -47,7 +47,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 |---|---|
 | Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode, with ep-02 on sw-01 ether3 and ep-04 on vela-lab |
 | Saved settings | rsw-01 and ap-01 each have a saved copy of their provisioned settings |
-| Faults | Planted from the instructor packet: router faults with the lab fault script **(to build: rsw-fault)**, endpoint faults with **(to build: vela-fault)**, and any cable faults by hand. Each team's mix differs |
+| Faults | Planted from the instructor packet: router faults with the lab fault script **(rsw-fault)**, endpoint faults with **(vela-fault)**, and any cable faults by hand. Each team's mix differs |
 | User reports | The instructor packet's user-report cards, one per symptom |
 | Access | A full-access RouterOS user for the team on rsw-01 and ap-01, removed after the lab |
 
@@ -167,8 +167,8 @@ Answer on your own. Questions 1 to 3 answer the mission questions; use your evid
 
 | Tool | What it does | Status |
 |---|---|---|
-| rsw-fault | RouterOS script that plants a named set of faults on rsw-01 or ap-01 and records what it changed | **to build** |
-| vela-fault | Plants and clears endpoint faults (wrong mask, an address that duplicates another device's, DHCP switched on with no answer) | **to build** |
+| rsw-fault | RouterOS script that plants a named set of faults on rsw-01 or ap-01 and records what it changed | built 2026-12-15 (not yet run on gear) |
+| vela-fault | Plants and clears endpoint faults (wrong mask, an address that duplicates another device's, DHCP switched on with no answer) | built 2026-12-15 (not yet run on gear) |
 | Provision ops-01 | The team seat | **to build** |
 
 ## Open questions for parallax

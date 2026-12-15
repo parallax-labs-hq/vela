@@ -1,0 +1,59 @@
+# summary: a plain HTTP upload/download page on an endpoint (the "drop box"), wiped on stop
+# runs-on: endpoint
+# labs: cyb-15
+# A setup play (no attack). It serves a tiny upload-and-download page on the
+# lab address, plain HTTP on purpose, so the encryption lab can show what an
+# eavesdropper sees. Everything uploaded is deleted on stop.
+#   sudo vela-play drop-server --start   http://<lab address>:8090/
+#   sudo vela-play drop-server --stop    stop and delete every upload
+#   vela-play drop-server --status
+!
+DROP_DIR=/srv/vela-lab/drop
+UNIT_SCRIPT="$STATE_DIR/drop.py"
+
+play_start() {
+  install -d -m 777 "$DROP_DIR"
+  # A minimal upload/download handler. Serves and stores only under DROP_DIR.
+  cat > "$UNIT_SCRIPT" <<'PY'
+import http.server, cgi, os, html, sys
+ROOT = sys.argv[1]
+class H(http.server.BaseHTTPRequestHandler):
+    def _page(self):
+        files = sorted(os.listdir(ROOT))
+        links = "".join(f'<li><a href="/files/{html.escape(f)}">{html.escape(f)}</a></li>' for f in files) or "<li>(none yet)</li>"
+        return (b"<!doctype html><title>Drop box (made up)</title>"
+                b"<h1>Lab drop box</h1><p>Plain HTTP on purpose, for the lab.</p>"
+                b'<form method=post enctype=multipart/form-data><input type=file name=f>'
+                b'<button>Upload</button></form><ul>' + links.encode() + b"</ul>")
+    def do_GET(self):
+        if self.path.startswith("/files/"):
+            name = os.path.basename(self.path[len("/files/"):])
+            p = os.path.join(ROOT, name)
+            if os.path.isfile(p):
+                self.send_response(200); self.end_headers()
+                with open(p, "rb") as fh: self.wfile.write(fh.read())
+                return
+            self.send_error(404); return
+        self.send_response(200); self.send_header("Content-Type", "text/html"); self.end_headers()
+        self.wfile.write(self._page())
+    def do_POST(self):
+        form = cgi.FieldStorage(fp=self.rfile, headers=self.headers,
+                                environ={"REQUEST_METHOD": "POST", "CONTENT_TYPE": self.headers["Content-Type"]})
+        if "f" in form and form["f"].filename:
+            name = os.path.basename(form["f"].filename)
+            with open(os.path.join(ROOT, name), "wb") as out: out.write(form["f"].file.read())
+        self.send_response(303); self.send_header("Location", "/"); self.end_headers()
+    def log_message(self, *a): pass
+http.server.HTTPServer((sys.argv[2], 8090), H).serve_forever()
+PY
+  bg_start drop python3 "$UNIT_SCRIPT" "$DROP_DIR" "$LAB_ADDR"
+  ok "Drop box on http://$LAB_ADDR:8090/ (plain HTTP, for the lab)"
+}
+
+play_stop() {
+  bg_stop drop
+  rm -rf "$DROP_DIR"
+  ok "Stopped and deleted every upload"
+}
+
+play_status() { bg_status drop; }

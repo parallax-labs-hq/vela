@@ -1,0 +1,35 @@
+# summary: a made-up records server on an endpoint (HTTP listing + a login), for scanning practice
+# runs-on: endpoint
+# labs: cyb-06 cyb-09
+# A setup play (no attack). It serves a plain HTTP file listing of made-up
+# "records" on the lab address, so a scanning lab has something to find. No
+# real data: the files are generated here. Stops cleanly and deletes them.
+#   sudo vela-play clinic-server --start   serve on http://<lab address>:8000
+#   sudo vela-play clinic-server --stop    stop and delete the files
+#   vela-play clinic-server --status
+# The service listens on the lab address only, never the update network.
+!
+SRV_DIR=/srv/vela-lab/clinic
+UNIT=vela-play-clinic-http
+
+play_start() {
+  install -d -m 755 "$SRV_DIR"
+  # Made-up records only. Documentation-only content; nothing real.
+  cat > "$SRV_DIR/README.txt" <<'EOF'
+Harbor Point Clinic (made up) — practice records server for a Vela lab.
+All names, numbers and records here are invented for teaching.
+EOF
+  printf 'patient_id,name,visit\nHP-001,A. Example,checkup\nHP-002,B. Example,follow-up\n' > "$SRV_DIR/records.csv"
+  printf 'Harbor Point Clinic backup notes (made up)\n- nightly copy at 02:00\n' > "$SRV_DIR/backup-notes.txt"
+  # Bind to the lab address only.
+  bg_start clinic-http python3 -m http.server 8000 --bind "$LAB_ADDR" --directory "$SRV_DIR"
+  ok "Records listing on http://$LAB_ADDR:8000/ (made-up files only)"
+}
+
+play_stop() {
+  bg_stop clinic-http
+  rm -rf "$SRV_DIR"
+  ok "Stopped and deleted the made-up records"
+}
+
+play_status() { bg_status clinic-http; }

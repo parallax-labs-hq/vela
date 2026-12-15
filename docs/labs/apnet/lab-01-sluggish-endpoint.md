@@ -43,7 +43,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode (ep-10 on sw-01 ether5) |
 | ops-01 | Provisioned, at 10.44.0.91 **(to build: Provision ops-01)** |
 | Speed test server | iperf3 answers on ep-10, TCP 5201, and the iperf3 client is on ep-01 **(to build: lab tools add-on)** |
-| The planted problems | Set on ep-01 from the instructor packet with the fault tool **(to build: vela-fault)**. Each team gets its own mix |
+| The planted problems | Set on ep-01 from the instructor packet with the fault tool **(vela-fault)**. Each team gets its own mix |
 | Accounts | Each team has the lab account for ep-01 **(see open question 1)** |
 | Authorization | Administrator sign-off and acceptable-use agreements on file ([classroom use](../../classroom-use.md)) |
 
@@ -169,7 +169,7 @@ Answer on your own. Questions 1 to 3 answer the mission questions; use your evid
 
 | Tool | What it does | Status |
 |---|---|---|
-| vela-fault | Plants and clears named, harmless faults on an endpoint (a busy process, a full disk, a slow link setting) | **to build** |
+| vela-fault | Plants and clears named, harmless faults on an endpoint (a busy process, a full disk, a slow link setting) | built 2026-12-15 (not yet run on gear) |
 | Lab tools add-on | iperf3 client on endpoints, iperf3 server on ep-10 (TCP 5201) with its target guard opened for that port | **to build** |
 | Provision ops-01 | The team seat: Debian 13 with Xfce, WinBox, Brave, Wireshark | **to build** |
 
