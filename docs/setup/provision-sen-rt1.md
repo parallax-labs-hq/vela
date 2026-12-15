@@ -243,6 +243,49 @@ ping -c 3 deb.debian.org
 **You should see:** "successfully activated" after step 2 and three
 replies after step 3.
 
+<details>
+<summary><b>Option: update over a wired network with a USB Ethernet adapter.</b> For a wired network you control; never the lab port.</summary>
+
+A USB Ethernet adapter (or a USB hub or dock with an Ethernet port) works
+as the update path instead of Wi-Fi. It must never be the lab port, and
+it must never be a school or district network.
+
+1. Unplug the cable from sen-RT1's built-in port (the future lab port).
+   Plug the adapter into a network with internet, then list the ports:
+
+```
+ip -br link
+```
+
+   The built-in port starts with **en** (eno1 or enp0s31f6, for example):
+   write it down, it is the **LAB-PORT** for step 4. The USB adapter starts
+   with **enx** followed by 12 letters and numbers: that is **USB-PORT**.
+
+2. Save an update profile on the adapter, with USB-PORT in place of the
+   name, and start it:
+
+```
+sudo nmcli con add type ethernet ifname USB-PORT con-name vela-update ipv4.method auto ipv6.method disabled
+```
+
+```
+sudo nmcli con up vela-update
+```
+
+3. Check the internet answers:
+
+```
+ping -c 3 deb.debian.org
+```
+
+In step 4, add **--lab-iface LAB-PORT** to the setup line, so the script
+never touches the adapter. When setup is done, unplug the adapter's
+cable (a hub can stay for the keyboard and screen). The profile stays
+saved for the next update, and the red-team guard blocks that port
+whenever setup is not running.
+
+</details>
+
 ## Set up sen-RT1
 
 ### Step 4. Get the scripts and run the setup
