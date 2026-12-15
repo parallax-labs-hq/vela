@@ -1,0 +1,8 @@
+# Scope cyb-p06: Project 6 Harden the network: every lab target its missions use
+# Loaded on sen-RT1 with: sudo vela-play scope cyb-p06   (one address or network per line)
+10.44.0.1    # rsw-01
+10.44.0.2    # sw-01
+10.44.0.3    # ap-01
+10.44.0.61   # ep-01, shelter records computer
+10.44.0.62   # ep-02, a family's tablet
+10.44.0.63   # ep-03, a volunteer laptop

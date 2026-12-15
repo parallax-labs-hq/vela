@@ -1,3 +1,0 @@
-# Scope cyb-15: Lab 15 Wrong answers: ep-02 only (the rogue DHCP and DNS answers)
-# Loaded on sen-RT1 with: sudo vela-play scope cyb-15   (one address or network per line)
-10.44.0.62   # ep-02, the staff computer that gets the wrong answers

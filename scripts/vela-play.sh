@@ -4,7 +4,7 @@
 # Guide: docs/range-tools.md.
 #
 #   vela-play list                    the plays on this device
-#   sudo vela-play scope cyb-14       load a lab's scope (sen-RT only):
+#   sudo vela-play scope cyb-p05       load a lab's scope (sen-RT only):
 #                                     /etc/vela/scope.txt lists its targets
 #   vela-play scope                   show the loaded scope
 #   sudo vela-play scope off          unload it: red-team plays refuse to run
@@ -134,13 +134,13 @@ case "$CMD" in
     want="${1:-}"
     if [[ -z "$want" ]]; then
       if [[ -n "$ACTIVE_LAB" && -r "$SCOPE" ]]; then say "Scope loaded: $ACTIVE_LAB ($SCOPE)"; cat "$SCOPE"
-      else say "No scope loaded. Red-team plays will not run. Load one: sudo vela-play scope LAB (for example cyb-14)"; fi
+      else say "No scope loaded. Red-team plays will not run. Load one: sudo vela-play scope LAB (for example cyb-p05)"; fi
       exit 0
     fi
     [[ $EUID -eq 0 ]] || die "run with sudo."
     if [[ "$want" == off ]]; then rm -f "$SCOPE" "$LABFILE"; logrun "scope off"; ok "Scope unloaded: red-team plays refuse to run"; exit 0; fi
     [[ "$ROLE" == redteam ]] || die "scopes are loaded on the red-team workstation (sen-RT1, sen-RT2) only."
-    [[ "$want" =~ ^(cyb|net)-[0-9]{2}$ ]] || die "a lab id looks like cyb-14 or net-12 (labs.json ids)."
+    [[ "$want" =~ ^(cyb|net)-p?[0-9]{2}$ ]] || die "a lab id looks like cyb-p05, net-p03 or net-12 (labs.json ids)."
     src=""; for d in "$PACKDIR/scopes" "$SHARE/scopes"; do [[ -f "$d/$want.txt" ]] && { src="$d/$want.txt"; break; }; done
     [[ -n "$src" ]] || die "no scope for $want. Scopes on this device: $(ls "$SHARE/scopes" "$PACKDIR/scopes" 2>/dev/null | grep -o '^[a-z]*-[0-9]*' | sort -u | xargs)"
     while read -r e; do

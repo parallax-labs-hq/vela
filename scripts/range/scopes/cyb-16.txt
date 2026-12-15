@@ -1,3 +1,0 @@
-# Scope cyb-16: Lab 16 Flood tank: the flood tank only (no cable to the main lab)
-# Loaded on sen-RT1 with: sudo vela-play scope cyb-16   (one address or network per line)
-10.44.40.0/24  # the tank: sw-02, ep-04, ep-05

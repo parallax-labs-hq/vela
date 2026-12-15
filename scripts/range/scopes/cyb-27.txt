@@ -1,3 +1,0 @@
-# Scope cyb-27: Lab 27 Harden the host: the soft host
-# Loaded on sen-RT1 with: sudo vela-play scope cyb-27   (one address or network per line)
-10.44.0.62   # ep-02

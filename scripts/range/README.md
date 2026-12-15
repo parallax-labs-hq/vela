@@ -11,7 +11,7 @@ class, driven by the command `vela-play` (installed by `vela-setup`; source in
   practice services on an endpoint. No attack, and nothing here sends traffic
   at another device except the benign `office-traffic` generator, which checks
   its own destination against the lab range first.
-- `scopes/*.txt` — the per-lab target lists (`cyb-14`, `net-p06`, …). Every
+- `scopes/*.txt` — the per-project target lists (`cyb-p05`, `net-p06`, …). Every
   address is in the lab range `10.44.0.0/16`. `vela-play scope <lab>` loads one
   on sen-RT1; red-team plays refuse to run without one.
 

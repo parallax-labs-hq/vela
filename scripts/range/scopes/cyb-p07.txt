@@ -1,0 +1,11 @@
+# Scope cyb-p07: Project 7 Segment and detect: every lab target its missions use
+# Loaded on sen-RT1 with: sudo vela-play scope cyb-p07   (one address or network per line)
+10.44.11.61  # ep-01, weapons console
+10.44.12.62  # ep-02, operations
+10.44.12.91  # ops-01, operations
+10.44.13.63  # ep-03, crew recreation
+10.44.20.70  # ep-10, portal in the DMZ
+10.44.21.61  # ep-01, staff (internal)
+10.44.21.62  # ep-02, records (internal)
+10.44.0.61   # ep-01
+10.44.0.70   # ep-10

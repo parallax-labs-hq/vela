@@ -1902,13 +1902,777 @@
       "archived_into": "net-p12"
     },
     {
+      "id": "cyb-p01",
+      "course": "apcyb",
+      "kind": "project",
+      "number": "P1",
+      "title": "Project 1: Open the SOC",
+      "slug": "apcyb-p01-open-the-soc",
+      "path": "docs/labs/apcyb/project-01-open-the-soc.md",
+      "status": "draft",
+      "unit": 1,
+      "days": 6,
+      "minutes": 300,
+      "mode": "TEST + LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "vela-01",
+        "sen-N1",
+        "sen-RT1",
+        "ep-01",
+        "ep-02",
+        "ep-10"
+      ],
+      "summary": "Launch the team's security operations center: rules and roles, who attacks and why, and triage at machine speed with an AI helper",
+      "tags": [
+        "apcyb:2.1.B",
+        "apcyb:2.1.F",
+        "apcyb:1.3.A",
+        "apcyb:2.1.C",
+        "apcyb:skill-3.D",
+        "apcyb:1.4.A",
+        "apcyb:1.5",
+        "apcyb:1.5.A",
+        "apcyb:1.5.B",
+        "apcyb:3.5.B",
+        "secplus:1.1",
+        "secplus:5.6",
+        "secplus:2.1",
+        "secplus:4.4",
+        "secplus:4.7"
+      ],
+      "replaces": [
+        "cyb-01",
+        "cyb-05",
+        "cyb-06"
+      ]
+    },
+    {
+      "id": "cyb-p02",
+      "course": "apcyb",
+      "kind": "project",
+      "number": "P2",
+      "title": "Project 2: Snapgram's bad week",
+      "slug": "apcyb-p02-snapgrams-bad-week",
+      "path": "docs/labs/apcyb/project-02-snapgrams-bad-week.md",
+      "status": "draft",
+      "unit": 1,
+      "days": 6,
+      "minutes": 300,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "vela-01",
+        "sen-N1",
+        "ep-01",
+        "ep-02",
+        "ep-10",
+        "sen-RT1",
+        "ap-01",
+        "ap-02"
+      ],
+      "summary": "One week of attacks on Snapgram staff: a phishing lure, password guessing and an evil-twin Wi-Fi network, each found in Vela and stopped",
+      "tags": [
+        "apcyb:1.1.A",
+        "apcyb:1.1.B",
+        "apcyb:1.1.C",
+        "apcyb:2.1.A",
+        "apcyb:skill-3.D",
+        "apcyb:1.2.A",
+        "apcyb:1.2.B",
+        "apcyb:1.2.C",
+        "apcyb:3.5.E",
+        "apcyb:4.4.D",
+        "apcyb:1.3.B",
+        "apcyb:1.3.C",
+        "apcyb:3.2.B",
+        "secplus:2.2",
+        "secplus:2.4",
+        "secplus:5.6",
+        "secplus:4.6"
+      ],
+      "replaces": [
+        "cyb-02",
+        "cyb-03",
+        "cyb-04"
+      ]
+    },
+    {
+      "id": "cyb-p03",
+      "course": "apcyb",
+      "kind": "project",
+      "number": "P3",
+      "title": "Project 3: Kill chain and risk",
+      "slug": "apcyb-p03-kill-chain-and-risk",
+      "path": "docs/labs/apcyb/project-03-kill-chain-and-risk.md",
+      "status": "draft",
+      "unit": 2,
+      "days": 7,
+      "minutes": 350,
+      "mode": "TEST + LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "vela-01"
+      ],
+      "summary": "Replay a full attack step by step, then turn what it reached into a risk register with layered controls",
+      "tags": [
+        "apcyb:2.1.A",
+        "apcyb:2.1.B",
+        "apcyb:2.1.C",
+        "apcyb:3.5",
+        "apcyb:skill-3.D",
+        "apcyb:2.1.D",
+        "apcyb:2.1.E",
+        "apcyb:2.1.F",
+        "apcyb:2.1.G",
+        "apcyb:3.1.C",
+        "secplus:2.2",
+        "secplus:2.4",
+        "secplus:1.1",
+        "secplus:5.6"
+      ],
+      "replaces": [
+        "cyb-07",
+        "cyb-08"
+      ]
+    },
+    {
+      "id": "cyb-p04",
+      "course": "apcyb",
+      "kind": "project",
+      "number": "P4",
+      "title": "Project 4: Secure the building",
+      "slug": "apcyb-p04-secure-the-building",
+      "path": "docs/labs/apcyb/project-04-secure-the-building.md",
+      "status": "draft",
+      "unit": 2,
+      "days": 11,
+      "minutes": 550,
+      "mode": "TEST + LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "rsw-01",
+        "sw-01",
+        "vela-01",
+        "sen-N1",
+        "ep-01",
+        "ep-02",
+        "ep-03"
+      ],
+      "summary": "Test the lab room's physical security with a consented drill and a planted drop box, build detective controls, then investigate a week of badge logs",
+      "tags": [
+        "apcyb:2.2.A",
+        "apcyb:2.2.B",
+        "apcyb:2.2.C",
+        "apcyb:2.3.B",
+        "apcyb:2.1.A",
+        "apcyb:2.1.F",
+        "apcyb:2.1.G",
+        "apcyb:2.4.A",
+        "apcyb:2.4.B",
+        "apcyb:2.4.C",
+        "apcyb:3.1.B",
+        "apcyb:2.3.A",
+        "apcyb:skill-3.D",
+        "secplus:2.2",
+        "secplus:5.6",
+        "secplus:2.4",
+        "secplus:1.1",
+        "secplus:4.9",
+        "ccna:5.2"
+      ],
+      "replaces": [
+        "cyb-09",
+        "cyb-10",
+        "cyb-11",
+        "cyb-12"
+      ]
+    },
+    {
+      "id": "cyb-p05",
+      "course": "apcyb",
+      "kind": "project",
+      "number": "P5",
+      "title": "Project 5: Attacks on the wire",
+      "slug": "apcyb-p05-attacks-on-the-wire",
+      "path": "docs/labs/apcyb/project-05-attacks-on-the-wire.md",
+      "status": "draft",
+      "unit": 3,
+      "days": 9,
+      "minutes": 450,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "vela-01",
+        "sen-N1",
+        "sen-RT1",
+        "ep-10",
+        "ep-02",
+        "rsw-01",
+        "sw-01",
+        "ep-01",
+        "ep-04",
+        "ep-05"
+      ],
+      "summary": "Scan the network, poison its address tables, answer with a rogue DHCP and DNS server and flood a switch, catching and stopping each one",
+      "tags": [
+        "apcyb:3.1",
+        "apcyb:3.1.B",
+        "apcyb:3.1.C",
+        "apcyb:3.5.A",
+        "apcyb:3.5.E",
+        "apcyb:skill-3.D",
+        "apcyb:3.1.A",
+        "apcyb:3.2.A",
+        "apcyb:3.3.B",
+        "secplus:2.3",
+        "secplus:4.3",
+        "secplus:4.4",
+        "secplus:2.4",
+        "secplus:2.5",
+        "netplus:4.3",
+        "netplus:4.2"
+      ],
+      "replaces": [
+        "cyb-13",
+        "cyb-14",
+        "cyb-15",
+        "cyb-16"
+      ]
+    },
+    {
+      "id": "cyb-p06",
+      "course": "apcyb",
+      "kind": "project",
+      "number": "P6",
+      "title": "Project 6: Harden the network",
+      "slug": "apcyb-p06-harden-the-network",
+      "path": "docs/labs/apcyb/project-06-harden-the-network.md",
+      "status": "draft",
+      "unit": 3,
+      "days": 7,
+      "minutes": 350,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "rsw-01",
+        "sw-01",
+        "ap-01",
+        "ops-01",
+        "sen-RT1",
+        "vela-01",
+        "sen-N1",
+        "ep-02",
+        "ep-03",
+        "ep-01"
+      ],
+      "summary": "Write the network policies, then secure the Wi-Fi and build a VPN for remote work, auditing every device against the policy",
+      "tags": [
+        "apcyb:3.2.A",
+        "apcyb:3.1.B",
+        "apcyb:3.1.C",
+        "apcyb:2.1.F",
+        "apcyb:3.2.B",
+        "apcyb:3.5.A",
+        "apcyb:3.5.C",
+        "apcyb:3.5.D",
+        "apcyb:3.5.E",
+        "apcyb:1.3.C",
+        "apcyb:5.4.A",
+        "netplus:4.3",
+        "secplus:4.5",
+        "secplus:5.4",
+        "secplus:4.1",
+        "secplus:4.4",
+        "secplus:3.2"
+      ],
+      "replaces": [
+        "cyb-17",
+        "cyb-18",
+        "cyb-19"
+      ]
+    },
+    {
+      "id": "cyb-p07",
+      "course": "apcyb",
+      "kind": "project",
+      "number": "P7",
+      "title": "Project 7: Segment and detect",
+      "slug": "apcyb-p07-segment-and-detect",
+      "path": "docs/labs/apcyb/project-07-segment-and-detect.md",
+      "status": "draft",
+      "unit": 3,
+      "days": 9,
+      "minutes": 450,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "rsw-01",
+        "sw-01",
+        "vela-01",
+        "sen-N1",
+        "sen-RT1",
+        "ep-01",
+        "ep-02",
+        "ep-03",
+        "ops-01",
+        "fw-01",
+        "ep-10"
+      ],
+      "summary": "Split the network into VLANs, write ordered firewall rules for a clinic, then write signature and anomaly detections for what gets through",
+      "tags": [
+        "apcyb:3.3",
+        "apcyb:3.3.A",
+        "apcyb:3.3.B",
+        "apcyb:3.1.B",
+        "apcyb:3.2.A",
+        "apcyb:3.4.A",
+        "apcyb:3.4.B",
+        "apcyb:3.4.C",
+        "apcyb:3.4.D",
+        "apcyb:3.5.A",
+        "apcyb:3.5.B",
+        "apcyb:3.5.C",
+        "apcyb:3.5.D",
+        "apcyb:3.5.E",
+        "apcyb:skill-3.D",
+        "netplus:4.3",
+        "netplus:3.2",
+        "ccna:5.1",
+        "ccna:5.6",
+        "secplus:3.2",
+        "secplus:4.5",
+        "secplus:4.4"
+      ],
+      "replaces": [
+        "cyb-20",
+        "cyb-21",
+        "cyb-22"
+      ]
+    },
+    {
+      "id": "cyb-p08",
+      "course": "apcyb",
+      "kind": "project",
+      "number": "P8",
+      "title": "Project 8: Know your devices",
+      "slug": "apcyb-p08-know-your-devices",
+      "path": "docs/labs/apcyb/project-08-know-your-devices.md",
+      "status": "draft",
+      "unit": 4,
+      "days": 8,
+      "minutes": 400,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "vela-01",
+        "sen-N1",
+        "ops-01",
+        "ep-01",
+        "ep-02",
+        "ep-03",
+        "ep-10",
+        "ap-01",
+        "sen-RT1"
+      ],
+      "summary": "Inventory every device and rate its risk, classify malware by behavior with harmless stand-ins, then assess and harden an IoT controller",
+      "tags": [
+        "apcyb:4.1.A",
+        "apcyb:4.1.C",
+        "apcyb:4.1.D",
+        "apcyb:4.1.B",
+        "apcyb:4.3.B",
+        "apcyb:4.3.C",
+        "apcyb:4.1",
+        "apcyb:4.3.A",
+        "apcyb:4.3.D",
+        "apcyb:4.4.B",
+        "secplus:4.1",
+        "secplus:4.3",
+        "secplus:2.4",
+        "secplus:2.3"
+      ],
+      "replaces": [
+        "cyb-23",
+        "cyb-24",
+        "cyb-25"
+      ]
+    },
+    {
+      "id": "cyb-p09",
+      "course": "apcyb",
+      "kind": "project",
+      "number": "P9",
+      "title": "Project 9: Patch and harden",
+      "slug": "apcyb-p09-patch-and-harden",
+      "path": "docs/labs/apcyb/project-09-patch-and-harden.md",
+      "status": "draft",
+      "unit": 4,
+      "days": 6,
+      "minutes": 300,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "ep-02",
+        "ep-10",
+        "sen-RT1",
+        "vela-01",
+        "sen-N1",
+        "ops-01"
+      ],
+      "summary": "Find and patch outdated software through the lab's own package shelf, then audit and harden a Linux host, proving each step with the red cell's scans",
+      "tags": [
+        "apcyb:4.1.C",
+        "apcyb:4.3.A",
+        "apcyb:4.3.C",
+        "apcyb:4.3.D",
+        "secplus:2.3",
+        "secplus:4.3",
+        "secplus:2.5",
+        "secplus:4.1"
+      ],
+      "replaces": [
+        "cyb-26",
+        "cyb-27"
+      ]
+    },
+    {
+      "id": "cyb-p10",
+      "course": "apcyb",
+      "kind": "project",
+      "number": "P10",
+      "title": "Project 10: Prove who you are",
+      "slug": "apcyb-p10-prove-who-you-are",
+      "path": "docs/labs/apcyb/project-10-prove-who-you-are.md",
+      "status": "draft",
+      "unit": 4,
+      "days": 6,
+      "minutes": 300,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "ep-02",
+        "sen-RT1",
+        "vela-01",
+        "sen-N1",
+        "ops-01"
+      ],
+      "summary": "Set password and lockout policy from a written policy, let the red cell crack and guess, then add a second factor and watch a stolen password fail",
+      "tags": [
+        "apcyb:4.2.A",
+        "apcyb:4.2.B",
+        "apcyb:4.2.C",
+        "apcyb:4.2.D",
+        "apcyb:4.4.D",
+        "secplus:4.6",
+        "secplus:2.4"
+      ],
+      "replaces": [
+        "cyb-28",
+        "cyb-29"
+      ]
+    },
+    {
+      "id": "cyb-p11",
+      "course": "apcyb",
+      "kind": "project",
+      "number": "P11",
+      "title": "Project 11: Watch the endpoints",
+      "slug": "apcyb-p11-watch-the-endpoints",
+      "path": "docs/labs/apcyb/project-11-watch-the-endpoints.md",
+      "status": "draft",
+      "unit": 4,
+      "days": 5,
+      "minutes": 250,
+      "mode": "LIVE + ANIMUS",
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "ep-01",
+        "ep-10",
+        "ep-03",
+        "sen-RT1",
+        "sen-N1",
+        "vela-01"
+      ],
+      "summary": "Choose and measure detection for three different devices, then investigate a compromised machine from the inside",
+      "tags": [
+        "apcyb:4.4.A",
+        "apcyb:4.4.B",
+        "apcyb:4.4.C",
+        "apcyb:skill-3.D",
+        "apcyb:4.4",
+        "apcyb:4.4.D",
+        "apcyb:4.1.B",
+        "apcyb:2.1.C",
+        "secplus:4.4",
+        "secplus:4.9",
+        "secplus:2.4",
+        "secplus:4.8"
+      ],
+      "replaces": [
+        "cyb-30",
+        "cyb-31"
+      ]
+    },
+    {
+      "id": "cyb-p12",
+      "course": "apcyb",
+      "kind": "project",
+      "number": "P12",
+      "title": "Project 12: Data at rest",
+      "slug": "apcyb-p12-data-at-rest",
+      "path": "docs/labs/apcyb/project-12-data-at-rest.md",
+      "status": "draft",
+      "unit": 5,
+      "days": 8,
+      "minutes": 400,
+      "mode": "TEST + LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "ep-01",
+        "ops-01",
+        "ep-02"
+      ],
+      "summary": "Read a lost drive, encrypt files and a whole drive, race tiny keys to see why real keys are long, then set least-privilege file permissions with a honeypot file",
+      "tags": [
+        "apcyb:5.2.A",
+        "apcyb:5.3.A",
+        "apcyb:5.3.B",
+        "apcyb:5.4.B",
+        "apcyb:5.1.A",
+        "apcyb:5.2.C",
+        "apcyb:5.2.D",
+        "apcyb:5.6.A",
+        "apcyb:5.6.B",
+        "secplus:1.4",
+        "secplus:3.3",
+        "secplus:4.6"
+      ],
+      "replaces": [
+        "cyb-32",
+        "cyb-33",
+        "cyb-34"
+      ]
+    },
+    {
+      "id": "cyb-p13",
+      "course": "apcyb",
+      "kind": "project",
+      "number": "P13",
+      "title": "Project 13: Trust on the wire",
+      "slug": "apcyb-p13-trust-on-the-wire",
+      "path": "docs/labs/apcyb/project-13-trust-on-the-wire.md",
+      "status": "draft",
+      "unit": 5,
+      "days": 6,
+      "minutes": 300,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "ep-01",
+        "ep-02",
+        "ep-10",
+        "sen-RT1",
+        "vela-01",
+        "sen-N1",
+        "ops-01"
+      ],
+      "summary": "Exchange keys and encrypted files and catch a tampered file by its hash, then run a lab certificate authority and spot an on-path attacker's fake certificate",
+      "tags": [
+        "apcyb:5.3.A",
+        "apcyb:5.3.B",
+        "apcyb:5.4.A",
+        "apcyb:5.4.B",
+        "apcyb:5.4.C",
+        "apcyb:5.6.D",
+        "apcyb:5.2.B",
+        "secplus:1.4"
+      ],
+      "replaces": [
+        "cyb-36",
+        "cyb-37"
+      ]
+    },
+    {
+      "id": "cyb-p14",
+      "course": "apcyb",
+      "kind": "project",
+      "number": "P14",
+      "title": "Project 14: Secure the store",
+      "slug": "apcyb-p14-secure-the-store",
+      "path": "docs/labs/apcyb/project-14-secure-the-store.md",
+      "status": "draft",
+      "unit": 5,
+      "days": 9,
+      "minutes": 450,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "ep-10",
+        "sen-RT1",
+        "sen-N1",
+        "vela-01",
+        "ep-02"
+      ],
+      "summary": "Audit Parallax Supply Co. for broken access control, attack and fix injection flaws, then fix a small app the right way and hand it to the red cell",
+      "tags": [
+        "apcyb:5.1.A",
+        "apcyb:5.1.C",
+        "apcyb:5.2.B",
+        "apcyb:5.2.C",
+        "apcyb:5.1.B",
+        "apcyb:5.5.A",
+        "apcyb:5.5.B",
+        "apcyb:5.6.E",
+        "apcyb:skill-3.D",
+        "secplus:2.3",
+        "secplus:4.6",
+        "secplus:2.4",
+        "secplus:2.5",
+        "secplus:4.1"
+      ],
+      "replaces": [
+        "cyb-38",
+        "cyb-39",
+        "cyb-40"
+      ]
+    },
+    {
+      "id": "cyb-p15",
+      "course": "apcyb",
+      "kind": "project",
+      "number": "P15",
+      "title": "Project 15: Catch and respond",
+      "slug": "apcyb-p15-catch-and-respond",
+      "path": "docs/labs/apcyb/project-15-catch-and-respond.md",
+      "status": "draft",
+      "unit": 5,
+      "days": 9,
+      "minutes": 450,
+      "mode": "LIVE + TEST",
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "sen-H1",
+        "ep-02",
+        "sen-RT1",
+        "sen-N1",
+        "vela-01",
+        "ops-01",
+        "ep-10"
+      ],
+      "summary": "Set honeypots and hash checks and time them against the red cell, hunt a week of web logs, then run the response to a store breach end to end",
+      "tags": [
+        "apcyb:5.6.A",
+        "apcyb:5.6.B",
+        "apcyb:5.6.C",
+        "apcyb:5.6.D",
+        "apcyb:5.1.B",
+        "apcyb:5.6.E",
+        "apcyb:skill-3.D",
+        "apcyb:5.1.C",
+        "apcyb:5.2.A",
+        "apcyb:5.2.B",
+        "secplus:1.2",
+        "secplus:4.4",
+        "secplus:2.4",
+        "secplus:4.9",
+        "secplus:3.3",
+        "secplus:4.8",
+        "secplus:5.4"
+      ],
+      "replaces": [
+        "cyb-41",
+        "cyb-42",
+        "cyb-35"
+      ]
+    },
+    {
+      "id": "cyb-p16",
+      "course": "apcyb",
+      "kind": "project",
+      "number": "P16",
+      "title": "Project 16: Red vs Blue: Defend Snapgram",
+      "slug": "apcyb-p16-red-vs-blue",
+      "path": "docs/labs/apcyb/project-16-red-vs-blue.md",
+      "status": "draft",
+      "unit": 6,
+      "days": 4,
+      "minutes": 200,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "rsw-01",
+        "sw-01",
+        "ap-01",
+        "vela-01",
+        "sen-N1",
+        "sen-H1",
+        "sen-RT1",
+        "adm-01",
+        "ep-01",
+        "ep-02",
+        "ep-03",
+        "ep-10",
+        "ops-01"
+      ],
+      "summary": "Capstone: harden and defend a whole station against a time-boxed red team and score detection coverage",
+      "tags": [
+        "apcyb:2.1.C",
+        "apcyb:2.1.G",
+        "apcyb:3.1",
+        "apcyb:3.4.D",
+        "apcyb:3.5",
+        "apcyb:4.4",
+        "apcyb:5.6",
+        "apcyb:skill-3.D",
+        "secplus:4.4",
+        "secplus:4.8",
+        "netplus:4.3"
+      ],
+      "replaces": [
+        "cyb-43"
+      ]
+    },
+    {
       "id": "cyb-01",
       "course": "apcyb",
       "number": 1,
       "title": "Lab 1: Rules of engagement",
       "slug": "apcyb-01-rules-of-engagement",
-      "path": "docs/labs/apcyb/lab-01-rules-of-engagement.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-01-rules-of-engagement.md",
+      "status": "archived",
       "minutes": 100,
       "mode": "TEST",
       "unit": 1,
@@ -1924,7 +2688,8 @@
         "apcyb:2.1.F",
         "secplus:1.1",
         "secplus:5.6"
-      ]
+      ],
+      "archived_into": "cyb-p01"
     },
     {
       "id": "cyb-02",
@@ -1932,8 +2697,8 @@
       "number": 2,
       "title": "Lab 2: Phish in the queue",
       "slug": "apcyb-02-phish-in-the-queue",
-      "path": "docs/labs/apcyb/lab-02-phish-in-the-queue.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-02-phish-in-the-queue.md",
+      "status": "archived",
       "minutes": 100,
       "mode": "LIVE",
       "unit": 1,
@@ -1957,7 +2722,8 @@
         "secplus:2.2",
         "secplus:2.4",
         "secplus:5.6"
-      ]
+      ],
+      "archived_into": "cyb-p02"
     },
     {
       "id": "cyb-03",
@@ -1965,8 +2731,8 @@
       "number": 3,
       "title": "Lab 3: Who's guessing?",
       "slug": "apcyb-03-whos-guessing",
-      "path": "docs/labs/apcyb/lab-03-whos-guessing.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-03-whos-guessing.md",
+      "status": "archived",
       "minutes": 100,
       "mode": "LIVE",
       "unit": 1,
@@ -1989,7 +2755,8 @@
         "apcyb:skill-3.D",
         "secplus:2.4",
         "secplus:4.6"
-      ]
+      ],
+      "archived_into": "cyb-p02"
     },
     {
       "id": "cyb-04",
@@ -1997,8 +2764,8 @@
       "number": 4,
       "title": "Lab 4: Twin networks",
       "slug": "apcyb-04-twin-networks",
-      "path": "docs/labs/apcyb/lab-04-twin-networks.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-04-twin-networks.md",
+      "status": "archived",
       "minutes": 100,
       "mode": "LIVE",
       "unit": 1,
@@ -2021,7 +2788,8 @@
         "apcyb:3.5.E",
         "secplus:2.2",
         "secplus:2.4"
-      ]
+      ],
+      "archived_into": "cyb-p02"
     },
     {
       "id": "cyb-05",
@@ -2029,8 +2797,8 @@
       "number": 5,
       "title": "Lab 5: Threat brief",
       "slug": "apcyb-05-threat-brief",
-      "path": "docs/labs/apcyb/lab-05-threat-brief.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-05-threat-brief.md",
+      "status": "archived",
       "minutes": 100,
       "mode": "TEST",
       "unit": 1,
@@ -2047,7 +2815,8 @@
         "apcyb:2.1.C",
         "apcyb:skill-3.D",
         "secplus:2.1"
-      ]
+      ],
+      "archived_into": "cyb-p01"
     },
     {
       "id": "cyb-06",
@@ -2055,8 +2824,8 @@
       "number": 6,
       "title": "Lab 6: Machine speed",
       "slug": "apcyb-06-machine-speed",
-      "path": "docs/labs/apcyb/lab-06-machine-speed.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-06-machine-speed.md",
+      "status": "archived",
       "minutes": 100,
       "mode": "LIVE",
       "unit": 1,
@@ -2082,7 +2851,8 @@
         "apcyb:skill-3.D",
         "secplus:4.4",
         "secplus:4.7"
-      ]
+      ],
+      "archived_into": "cyb-p01"
     },
     {
       "id": "cyb-07",
@@ -2090,8 +2860,8 @@
       "number": 7,
       "title": "Lab 7: Anatomy of an attack",
       "slug": "apcyb-07-anatomy-of-an-attack",
-      "path": "docs/labs/apcyb/lab-07-anatomy-of-an-attack.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-07-anatomy-of-an-attack.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "TEST",
       "unit": 2,
@@ -2110,7 +2880,8 @@
         "apcyb:skill-3.D",
         "secplus:2.2",
         "secplus:2.4"
-      ]
+      ],
+      "archived_into": "cyb-p03"
     },
     {
       "id": "cyb-08",
@@ -2118,8 +2889,8 @@
       "number": 8,
       "title": "Lab 8: Risk register",
       "slug": "apcyb-08-risk-register",
-      "path": "docs/labs/apcyb/lab-08-risk-register.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-08-risk-register.md",
+      "status": "archived",
       "minutes": 200,
       "mode": "LIVE",
       "unit": 2,
@@ -2137,7 +2908,8 @@
         "secplus:1.1",
         "secplus:2.2",
         "secplus:5.6"
-      ]
+      ],
+      "archived_into": "cyb-p03"
     },
     {
       "id": "cyb-09",
@@ -2145,8 +2917,8 @@
       "number": 9,
       "title": "Lab 9: Tailgate drill",
       "slug": "apcyb-09-tailgate-drill",
-      "path": "docs/labs/apcyb/lab-09-tailgate-drill.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-09-tailgate-drill.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "TEST",
       "unit": 2,
@@ -2164,7 +2936,8 @@
         "secplus:2.2",
         "secplus:5.6",
         "ccna:5.2"
-      ]
+      ],
+      "archived_into": "cyb-p04"
     },
     {
       "id": "cyb-10",
@@ -2172,8 +2945,8 @@
       "number": 10,
       "title": "Lab 10: The drop box",
       "slug": "apcyb-10-the-drop-box",
-      "path": "docs/labs/apcyb/lab-10-the-drop-box.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-10-the-drop-box.md",
+      "status": "archived",
       "minutes": 100,
       "mode": "LIVE",
       "unit": 2,
@@ -2203,7 +2976,8 @@
         "apcyb:3.1.B",
         "secplus:2.2",
         "secplus:2.4"
-      ]
+      ],
+      "archived_into": "cyb-p04"
     },
     {
       "id": "cyb-11",
@@ -2211,8 +2985,8 @@
       "number": 11,
       "title": "Lab 11: Guard the room",
       "slug": "apcyb-11-guard-the-room",
-      "path": "docs/labs/apcyb/lab-11-guard-the-room.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-11-guard-the-room.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "LIVE",
       "unit": 2,
@@ -2233,7 +3007,8 @@
         "secplus:1.1",
         "secplus:5.6",
         "ccna:5.2"
-      ]
+      ],
+      "archived_into": "cyb-p04"
     },
     {
       "id": "cyb-12",
@@ -2241,8 +3016,8 @@
       "number": 12,
       "title": "Lab 12: Badge trail",
       "slug": "apcyb-12-badge-trail",
-      "path": "docs/labs/apcyb/lab-12-badge-trail.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-12-badge-trail.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "TEST",
       "unit": 2,
@@ -2260,7 +3035,8 @@
         "apcyb:skill-3.D",
         "secplus:2.4",
         "secplus:4.9"
-      ]
+      ],
+      "archived_into": "cyb-p04"
     },
     {
       "id": "cyb-13",
@@ -2268,8 +3044,8 @@
       "number": 13,
       "title": "Lab 13: Scan before they do",
       "slug": "apcyb-13-scan-before-they-do",
-      "path": "docs/labs/apcyb/lab-13-scan-before-they-do.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-13-scan-before-they-do.md",
+      "status": "archived",
       "minutes": 100,
       "mode": "LIVE",
       "unit": 3,
@@ -2294,7 +3070,8 @@
         "secplus:2.3",
         "secplus:4.3",
         "secplus:4.4"
-      ]
+      ],
+      "archived_into": "cyb-p05"
     },
     {
       "id": "cyb-14",
@@ -2302,8 +3079,8 @@
       "number": 14,
       "title": "Lab 14: On the path",
       "slug": "apcyb-14-on-the-path",
-      "path": "docs/labs/apcyb/lab-14-on-the-path.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-14-on-the-path.md",
+      "status": "archived",
       "minutes": 100,
       "mode": "LIVE",
       "unit": 3,
@@ -2329,7 +3106,8 @@
         "apcyb:skill-3.D",
         "secplus:2.4",
         "secplus:2.5"
-      ]
+      ],
+      "archived_into": "cyb-p05"
     },
     {
       "id": "cyb-15",
@@ -2337,8 +3115,8 @@
       "number": 15,
       "title": "Lab 15: Wrong answers",
       "slug": "apcyb-15-wrong-answers",
-      "path": "docs/labs/apcyb/lab-15-wrong-answers.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-15-wrong-answers.md",
+      "status": "archived",
       "minutes": 100,
       "mode": "LIVE",
       "unit": 3,
@@ -2364,7 +3142,8 @@
         "netplus:4.3",
         "secplus:2.4",
         "secplus:2.5"
-      ]
+      ],
+      "archived_into": "cyb-p05"
     },
     {
       "id": "cyb-16",
@@ -2372,8 +3151,8 @@
       "number": 16,
       "title": "Lab 16: Flood tank",
       "slug": "apcyb-16-flood-tank",
-      "path": "docs/labs/apcyb/lab-16-flood-tank.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-16-flood-tank.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "LIVE",
       "unit": 3,
@@ -2394,7 +3173,8 @@
         "netplus:4.2",
         "netplus:4.3",
         "secplus:2.4"
-      ]
+      ],
+      "archived_into": "cyb-p05"
     },
     {
       "id": "cyb-17",
@@ -2402,8 +3182,8 @@
       "number": 17,
       "title": "Lab 17: Write the policy",
       "slug": "apcyb-17-write-the-policy",
-      "path": "docs/labs/apcyb/lab-17-write-the-policy.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-17-write-the-policy.md",
+      "status": "archived",
       "minutes": 100,
       "mode": "LIVE",
       "unit": 3,
@@ -2427,7 +3207,8 @@
         "netplus:4.3",
         "secplus:4.5",
         "secplus:5.4"
-      ]
+      ],
+      "archived_into": "cyb-p06"
     },
     {
       "id": "cyb-18",
@@ -2435,8 +3216,8 @@
       "number": 18,
       "title": "Lab 18: Shelter Wi-Fi",
       "slug": "apcyb-18-shelter-wifi",
-      "path": "docs/labs/apcyb/lab-18-shelter-wifi.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-18-shelter-wifi.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "LIVE",
       "unit": 3,
@@ -2464,7 +3245,8 @@
         "netplus:4.3",
         "secplus:4.1",
         "secplus:4.4"
-      ]
+      ],
+      "archived_into": "cyb-p06"
     },
     {
       "id": "cyb-19",
@@ -2472,8 +3254,8 @@
       "number": 19,
       "title": "Lab 19: Remote door",
       "slug": "apcyb-19-remote-door",
-      "path": "docs/labs/apcyb/lab-19-remote-door.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-19-remote-door.md",
+      "status": "archived",
       "minutes": 100,
       "mode": "LIVE",
       "unit": 3,
@@ -2494,7 +3276,8 @@
         "apcyb:5.4.A",
         "netplus:4.3",
         "secplus:3.2"
-      ]
+      ],
+      "archived_into": "cyb-p06"
     },
     {
       "id": "cyb-20",
@@ -2502,8 +3285,8 @@
       "number": 20,
       "title": "Lab 20: Three LANs, one hull",
       "slug": "apcyb-20-three-lans-one-hull",
-      "path": "docs/labs/apcyb/lab-20-three-lans-one-hull.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-20-three-lans-one-hull.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "LIVE",
       "unit": 3,
@@ -2531,7 +3314,8 @@
         "netplus:4.3",
         "ccna:5.1",
         "secplus:3.2"
-      ]
+      ],
+      "archived_into": "cyb-p07"
     },
     {
       "id": "cyb-21",
@@ -2539,8 +3323,8 @@
       "number": 21,
       "title": "Lab 21: Two firewalls for the clinic",
       "slug": "apcyb-21-two-firewalls",
-      "path": "docs/labs/apcyb/lab-21-two-firewalls.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-21-two-firewalls.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "LIVE",
       "unit": 3,
@@ -2569,7 +3353,8 @@
         "netplus:4.3",
         "ccna:5.6",
         "secplus:4.5"
-      ]
+      ],
+      "archived_into": "cyb-p07"
     },
     {
       "id": "cyb-22",
@@ -2577,8 +3362,8 @@
       "number": 22,
       "title": "Lab 22: Signature or anomaly",
       "slug": "apcyb-22-signature-or-anomaly",
-      "path": "docs/labs/apcyb/lab-22-signature-or-anomaly.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-22-signature-or-anomaly.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "LIVE",
       "unit": 3,
@@ -2602,7 +3387,8 @@
         "apcyb:skill-3.D",
         "netplus:3.2",
         "secplus:4.4"
-      ]
+      ],
+      "archived_into": "cyb-p07"
     },
     {
       "id": "cyb-23",
@@ -2610,8 +3396,8 @@
       "number": 23,
       "title": "Lab 23: Device inventory",
       "slug": "apcyb-23-device-inventory",
-      "path": "docs/labs/apcyb/lab-23-device-inventory.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-23-device-inventory.md",
+      "status": "archived",
       "minutes": 100,
       "mode": "LIVE",
       "unit": 4,
@@ -2635,7 +3421,8 @@
         "apcyb:4.1.D",
         "secplus:4.1",
         "secplus:4.3"
-      ]
+      ],
+      "archived_into": "cyb-p08"
     },
     {
       "id": "cyb-24",
@@ -2643,8 +3430,8 @@
       "number": 24,
       "title": "Lab 24: Malware zoo",
       "slug": "apcyb-24-malware-zoo",
-      "path": "docs/labs/apcyb/lab-24-malware-zoo.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-24-malware-zoo.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "LIVE",
       "unit": 4,
@@ -2666,7 +3453,8 @@
         "apcyb:4.3.C",
         "secplus:2.4",
         "secplus:4.1"
-      ]
+      ],
+      "archived_into": "cyb-p08"
     },
     {
       "id": "cyb-25",
@@ -2674,8 +3462,8 @@
       "number": 25,
       "title": "Lab 25: The connected tractor",
       "slug": "apcyb-25-connected-tractor",
-      "path": "docs/labs/apcyb/lab-25-connected-tractor.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-25-connected-tractor.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "LIVE",
       "unit": 4,
@@ -2701,7 +3489,8 @@
         "apcyb:4.4.B",
         "secplus:2.3",
         "secplus:4.1"
-      ]
+      ],
+      "archived_into": "cyb-p08"
     },
     {
       "id": "cyb-26",
@@ -2709,8 +3498,8 @@
       "number": 26,
       "title": "Lab 26: Patch day",
       "slug": "apcyb-26-patch-day",
-      "path": "docs/labs/apcyb/lab-26-patch-day.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-26-patch-day.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "LIVE",
       "unit": 4,
@@ -2731,7 +3520,8 @@
         "apcyb:4.3.C",
         "secplus:2.3",
         "secplus:4.3"
-      ]
+      ],
+      "archived_into": "cyb-p09"
     },
     {
       "id": "cyb-27",
@@ -2739,8 +3529,8 @@
       "number": 27,
       "title": "Lab 27: Harden the host",
       "slug": "apcyb-27-harden-the-host",
-      "path": "docs/labs/apcyb/lab-27-harden-the-host.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-27-harden-the-host.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "LIVE",
       "unit": 4,
@@ -2761,7 +3551,8 @@
         "apcyb:4.3.D",
         "secplus:2.5",
         "secplus:4.1"
-      ]
+      ],
+      "archived_into": "cyb-p09"
     },
     {
       "id": "cyb-28",
@@ -2769,8 +3560,8 @@
       "number": 28,
       "title": "Lab 28: Lock the door",
       "slug": "apcyb-28-lock-the-door",
-      "path": "docs/labs/apcyb/lab-28-lock-the-door.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-28-lock-the-door.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "LIVE",
       "unit": 4,
@@ -2792,7 +3583,8 @@
         "apcyb:4.4.D",
         "secplus:4.6",
         "secplus:2.4"
-      ]
+      ],
+      "archived_into": "cyb-p10"
     },
     {
       "id": "cyb-29",
@@ -2800,8 +3592,8 @@
       "number": 29,
       "title": "Lab 29: Second factor",
       "slug": "apcyb-29-second-factor",
-      "path": "docs/labs/apcyb/lab-29-second-factor.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-29-second-factor.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "LIVE",
       "unit": 4,
@@ -2822,7 +3614,8 @@
         "apcyb:4.2.D",
         "apcyb:4.4.D",
         "secplus:4.6"
-      ]
+      ],
+      "archived_into": "cyb-p10"
     },
     {
       "id": "cyb-30",
@@ -2830,8 +3623,8 @@
       "number": 30,
       "title": "Lab 30: Endpoint watch",
       "slug": "apcyb-30-endpoint-watch",
-      "path": "docs/labs/apcyb/lab-30-endpoint-watch.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-30-endpoint-watch.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "ANIMUS",
       "unit": 4,
@@ -2854,7 +3647,8 @@
         "apcyb:skill-3.D",
         "secplus:4.4",
         "secplus:4.9"
-      ]
+      ],
+      "archived_into": "cyb-p11"
     },
     {
       "id": "cyb-31",
@@ -2862,8 +3656,8 @@
       "number": 31,
       "title": "Lab 31: Read the logs",
       "slug": "apcyb-31-read-the-logs",
-      "path": "docs/labs/apcyb/lab-31-read-the-logs.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-31-read-the-logs.md",
+      "status": "archived",
       "minutes": 100,
       "mode": "ANIMUS",
       "unit": 4,
@@ -2885,7 +3679,8 @@
         "secplus:2.4",
         "secplus:4.8",
         "secplus:4.9"
-      ]
+      ],
+      "archived_into": "cyb-p11"
     },
     {
       "id": "cyb-32",
@@ -2893,8 +3688,8 @@
       "number": 32,
       "title": "Lab 32: Lost laptop",
       "slug": "apcyb-32-lost-laptop",
-      "path": "docs/labs/apcyb/lab-32-lost-laptop.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-32-lost-laptop.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "TEST",
       "unit": 5,
@@ -2912,7 +3707,8 @@
         "apcyb:5.3.B",
         "secplus:1.4",
         "secplus:3.3"
-      ]
+      ],
+      "archived_into": "cyb-p12"
     },
     {
       "id": "cyb-33",
@@ -2920,8 +3716,8 @@
       "number": 33,
       "title": "Lab 33: Key length race",
       "slug": "apcyb-33-key-length-race",
-      "path": "docs/labs/apcyb/lab-33-key-length-race.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-33-key-length-race.md",
+      "status": "archived",
       "minutes": 100,
       "mode": "TEST",
       "unit": 5,
@@ -2936,7 +3732,8 @@
         "apcyb:5.3.A",
         "apcyb:5.4.B",
         "secplus:1.4"
-      ]
+      ],
+      "archived_into": "cyb-p12"
     },
     {
       "id": "cyb-34",
@@ -2944,8 +3741,8 @@
       "number": 34,
       "title": "Lab 34: Need to know",
       "slug": "apcyb-34-need-to-know",
-      "path": "docs/labs/apcyb/lab-34-need-to-know.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-34-need-to-know.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "LIVE",
       "unit": 5,
@@ -2966,7 +3763,8 @@
         "apcyb:5.6.B",
         "secplus:4.6",
         "secplus:3.3"
-      ]
+      ],
+      "archived_into": "cyb-p12"
     },
     {
       "id": "cyb-35",
@@ -2974,8 +3772,8 @@
       "number": 35,
       "title": "Lab 35: Breach response",
       "slug": "apcyb-35-breach-response",
-      "path": "docs/labs/apcyb/lab-35-breach-response.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-35-breach-response.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "LIVE",
       "unit": 5,
@@ -2997,7 +3795,8 @@
         "secplus:3.3",
         "secplus:4.8",
         "secplus:5.4"
-      ]
+      ],
+      "archived_into": "cyb-p15"
     },
     {
       "id": "cyb-36",
@@ -3005,8 +3804,8 @@
       "number": 36,
       "title": "Lab 36: Sealed messages",
       "slug": "apcyb-36-sealed-messages",
-      "path": "docs/labs/apcyb/lab-36-sealed-messages.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-36-sealed-messages.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "LIVE",
       "unit": 5,
@@ -3030,7 +3829,8 @@
         "apcyb:5.4.C",
         "apcyb:5.6.D",
         "secplus:1.4"
-      ]
+      ],
+      "archived_into": "cyb-p13"
     },
     {
       "id": "cyb-37",
@@ -3038,8 +3838,8 @@
       "number": 37,
       "title": "Lab 37: Certificates",
       "slug": "apcyb-37-certificates",
-      "path": "docs/labs/apcyb/lab-37-certificates.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-37-certificates.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "LIVE",
       "unit": 5,
@@ -3059,7 +3859,8 @@
         "apcyb:5.4.A",
         "apcyb:5.4.C",
         "secplus:1.4"
-      ]
+      ],
+      "archived_into": "cyb-p13"
     },
     {
       "id": "cyb-38",
@@ -3067,8 +3868,8 @@
       "number": 38,
       "title": "Lab 38: Store audit",
       "slug": "apcyb-38-store-audit",
-      "path": "docs/labs/apcyb/lab-38-store-audit.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-38-store-audit.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "LIVE",
       "unit": 5,
@@ -3089,7 +3890,8 @@
         "apcyb:5.2.C",
         "secplus:2.3",
         "secplus:4.6"
-      ]
+      ],
+      "archived_into": "cyb-p14"
     },
     {
       "id": "cyb-39",
@@ -3097,8 +3899,8 @@
       "number": 39,
       "title": "Lab 39: Clean the inputs",
       "slug": "apcyb-39-clean-the-inputs",
-      "path": "docs/labs/apcyb/lab-39-clean-the-inputs.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-39-clean-the-inputs.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "LIVE",
       "unit": 5,
@@ -3122,7 +3924,8 @@
         "secplus:2.3",
         "secplus:2.4",
         "secplus:2.5"
-      ]
+      ],
+      "archived_into": "cyb-p14"
     },
     {
       "id": "cyb-40",
@@ -3130,8 +3933,8 @@
       "number": 40,
       "title": "Lab 40: Secure by design sprint",
       "slug": "apcyb-40-secure-by-design-sprint",
-      "path": "docs/labs/apcyb/lab-40-secure-by-design-sprint.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-40-secure-by-design-sprint.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "LIVE",
       "unit": 5,
@@ -3151,7 +3954,8 @@
         "apcyb:5.5.B",
         "secplus:2.3",
         "secplus:4.1"
-      ]
+      ],
+      "archived_into": "cyb-p14"
     },
     {
       "id": "cyb-41",
@@ -3159,8 +3963,8 @@
       "number": 41,
       "title": "Lab 41: Tripwires",
       "slug": "apcyb-41-tripwires",
-      "path": "docs/labs/apcyb/lab-41-tripwires.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-41-tripwires.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "LIVE",
       "unit": 5,
@@ -3182,7 +3986,8 @@
         "apcyb:5.6.D",
         "secplus:1.2",
         "secplus:4.4"
-      ]
+      ],
+      "archived_into": "cyb-p15"
     },
     {
       "id": "cyb-42",
@@ -3190,8 +3995,8 @@
       "number": 42,
       "title": "Lab 42: Log hunt",
       "slug": "apcyb-42-log-hunt",
-      "path": "docs/labs/apcyb/lab-42-log-hunt.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-42-log-hunt.md",
+      "status": "archived",
       "minutes": 150,
       "mode": "TEST",
       "unit": 5,
@@ -3209,7 +4014,8 @@
         "apcyb:skill-3.D",
         "secplus:2.4",
         "secplus:4.9"
-      ]
+      ],
+      "archived_into": "cyb-p15"
     },
     {
       "id": "cyb-43",
@@ -3217,8 +4023,8 @@
       "number": 43,
       "title": "Lab 43: Red vs Blue: Defend Snapgram",
       "slug": "apcyb-43-red-vs-blue",
-      "path": "docs/labs/apcyb/lab-43-red-vs-blue.md",
-      "status": "draft",
+      "path": "docs/labs/apcyb/archive/lab-43-red-vs-blue.md",
+      "status": "archived",
       "minutes": 200,
       "mode": "LIVE",
       "unit": 6,
@@ -3253,7 +4059,8 @@
         "secplus:4.4",
         "secplus:4.8",
         "netplus:4.3"
-      ]
+      ],
+      "archived_into": "cyb-p16"
     }
   ]
 }

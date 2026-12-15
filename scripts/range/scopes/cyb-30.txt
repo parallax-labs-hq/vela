@@ -1,5 +1,0 @@
-# Scope cyb-30: Lab 30 Endpoint watch: the three watched devices
-# Loaded on sen-RT1 with: sudo vela-play scope cyb-30   (one address or network per line)
-10.44.0.61   # ep-01, workstation (Animus)
-10.44.0.63   # ep-03, tractor controller
-10.44.0.70   # ep-10, web server

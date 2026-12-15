@@ -1,0 +1,5 @@
+# Scope cyb-p11: Project 11 Watch the endpoints: every lab target its missions use
+# Loaded on sen-RT1 with: sudo vela-play scope cyb-p11   (one address or network per line)
+10.44.0.61   # ep-01, workstation (Animus)
+10.44.0.63   # ep-03, tractor controller
+10.44.0.70   # ep-10, web server

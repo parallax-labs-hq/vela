@@ -1,5 +1,0 @@
-# Scope cyb-17: Lab 17 Write the policy: the lab's own network gear
-# Loaded on sen-RT1 with: sudo vela-play scope cyb-17   (one address or network per line)
-10.44.0.1    # rsw-01
-10.44.0.2    # sw-01
-10.44.0.3    # ap-01

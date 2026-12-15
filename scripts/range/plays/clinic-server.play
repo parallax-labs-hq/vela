@@ -1,6 +1,6 @@
 # summary: a made-up records server on an endpoint (HTTP listing + a login), for scanning practice
 # runs-on: endpoint
-# labs: cyb-13 cyb-21
+# labs: cyb-p05 cyb-p07
 # A setup play (no attack). It serves a plain HTTP file listing of made-up
 # "records" on the lab address, so a scanning lab has something to find. No
 # real data: the files are generated here. Stops cleanly and deletes them.

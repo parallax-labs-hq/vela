@@ -1,0 +1,4 @@
+# Scope cyb-p13: Project 13 Trust on the wire: every lab target its missions use
+# Loaded on sen-RT1 with: sudo vela-play scope cyb-p13   (one address or network per line)
+10.44.0.70   # ep-10, the store
+10.44.0.200/29  # analyst seats (DHCP .200 to .207)

@@ -1,0 +1,6 @@
+# Scope cyb-p05: Project 5 Attacks on the wire: every lab target its missions use
+# Loaded on sen-RT1 with: sudo vela-play scope cyb-p05   (one address or network per line)
+10.44.0.70   # ep-10, the patient portal
+10.44.0.62   # ep-02, the records server stand-in
+10.44.0.61   # ep-01, office computer
+10.44.40.0/24  # the tank: sw-02, ep-04, ep-05

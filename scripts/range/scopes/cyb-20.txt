@@ -1,6 +1,0 @@
-# Scope cyb-20: Lab 20 Three LANs, one hull: the ship's zones the infected crew laptop scans
-# Loaded on sen-RT1 with: sudo vela-play scope cyb-20   (one address or network per line)
-10.44.11.61  # ep-01, weapons console
-10.44.12.62  # ep-02, operations
-10.44.12.91  # ops-01, operations
-10.44.13.63  # ep-03, crew recreation

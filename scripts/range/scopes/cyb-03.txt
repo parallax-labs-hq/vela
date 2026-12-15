@@ -1,3 +1,0 @@
-# Scope cyb-03: Lab 3 Who's guessing? ep-01 SSH only
-# Loaded on sen-RT1 with: sudo vela-play scope cyb-03   (one address or network per line)
-10.44.0.61   # ep-01, the staff computer

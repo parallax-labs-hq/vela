@@ -1,106 +1,83 @@
-# AP Cybersecurity labs
+# AP Cybersecurity projects
 
-Hands-on labs for the AP Cybersecurity course, built on the College
+Hands-on projects for the AP Cybersecurity course, built on the College
 Board's unit scenarios (Course and Exam Description, effective fall 2026)
 but turned into work students **do**: they watch real attacks cross a
 closed lab network, configure the defenses themselves and prove them with
-evidence from Vela. Each lab names the scenario it leans on by topic; it
-never copies College Board text.
+evidence from Vela. Each mission names the scenario or topic it leans
+on; nothing copies College Board text.
 
-The labs cover the **whole course as projects** (parallax, 2026-12-15):
-with the course's own projects and AI labs they fill every unit's days,
-so a team of 5 to 8 students can learn AP Cybersecurity from these pages
-in order, with no lecture needed.
+The course runs as **16 projects** (parallax, 2026-12-15). Each project
+lasts one to two weeks, runs on one range setup and one storyline, and
+covers several standards through two to four **missions**. With the
+course's own projects and AI labs they fill every unit's days, so a team
+of 5 to 8 students can learn AP Cybersecurity from these pages in order,
+with no lecture needed.
 
-> **Status: DRAFT for review (2026-12-15).** Every lab below is a full
-> draft written for parallax to review one at a time. None has been run
-> on real gear yet, so every "You should see" line needs a dry run.
-> Tools marked *(to build)* do not exist yet; see
-> [Tools to build](#tools-to-build).
+> **Status: DRAFT for review (2026-12-15).** Every project below is a
+> full draft for parallax to review one at a time. None has been run on
+> real gear yet, so every "You should see" line needs a dry run. Tools
+> marked *(to build)* do not exist yet; see [Tools to build](#tools-to-build).
 
-## The labs
+## The projects
 
 The full day-by-day path, with the course's own projects and AI labs in
 between, is the course's [project path](https://github.com/parallax-labs-hq/apsec-course-repo/blob/main/course-guide/project-path.md).
 
-| Lab | Unit | Days | Students do | Mode |
-|---|---|---|---|---|
-| [1. Rules of engagement](lab-01-rules-of-engagement.md) | 1 | 2 | Course launch as a project: form the team, assign roles, learn the law and ethics of security work, sign the lab agreement and tour a running station | TEST |
-| [2. Phish in the queue](lab-02-phish-in-the-queue.md) | 1 | 2 | Triage reported messages, then find in Vela which endpoint followed the lure | LIVE |
-| [3. Who's guessing?](lab-03-whos-guessing.md) | 1 | 2 | Watch a password-guessing attack, read the login evidence, then beat it with passphrases | LIVE |
-| [4. Twin networks](lab-04-twin-networks.md) | 1 | 2 | Spot an evil twin in a Wi-Fi survey and see what an eavesdropper reads with and without encryption | LIVE |
-| [5. Threat brief](lab-05-threat-brief.md) | 1 | 2 | Profile the adversaries behind three made-up campaigns by skill and motive, from evidence | TEST |
-| [6. Machine speed](lab-06-machine-speed.md) | 1 | 2 | Triage an automated attack by hand, then with an AI triage helper, verifying every call | LIVE |
-| [7. Anatomy of an attack](lab-07-anatomy-of-an-attack.md) | 2 | 3 | Replay a full attack in Vela and map every step to the phases of a cyberattack and the tactics behind it | TEST |
-| [8. Risk register](lab-08-risk-register.md) | 2 | 4 | Inventory the station's assets, rate risks, choose strategies and layer controls in defense in depth | LIVE |
-| [9. Tailgate drill](lab-09-tailgate-drill.md) | 2 | 3 | Run a consented physical-security drill in the lab room and score which controls caught each attempt | TEST |
-| [10. The drop box](lab-10-the-drop-box.md) | 2 | 2 | Walk the lab space for physical weaknesses, then catch a rogue device someone plugged in | LIVE |
-| [11. Guard the room](lab-11-guard-the-room.md) | 2 | 3 | Build and place detective controls for the lab room and train your peers to spot physical attacks | LIVE |
-| [12. Badge trail](lab-12-badge-trail.md) | 2 | 3 | Investigate a week of made-up badge, door and camera logs to find tailgating, a cloned card and an after-hours visit | TEST |
-| [13. Scan before they do](lab-13-scan-before-they-do.md) | 3 | 2 | Run an authorized vulnerability scan, rate each finding and watch the scan from the defender's side | LIVE |
-| [14. On the path](lab-14-on-the-path.md) | 3 | 2 | Catch ARP poisoning in the address tables and the capture, then lock it down | LIVE |
-| [15. Wrong answers](lab-15-wrong-answers.md) | 3 | 2 | Catch a rogue DHCP server and forged DNS answers, then switch on DHCP snooping | LIVE |
-| [16. Flood tank](lab-16-flood-tank.md) | 3 | 3 | Watch MAC flooding and a broadcast ICMP surge in an isolated tank, then set the limits that stop them | LIVE |
-| [17. Write the policy](lab-17-write-the-policy.md) | 3 | 2 | Write Snapgram's network device policies, audit the lab gear against them and fix the gaps | LIVE |
-| [18. Shelter Wi-Fi](lab-18-shelter-wifi.md) | 3 | 3 | Configure ap-01 securely and place detective controls that catch a misbehaving guest | LIVE |
-| [19. Remote door](lab-19-remote-door.md) | 3 | 2 | Build a VPN for a remote worker and prove what it protects and what it doesn't | LIVE |
-| [20. Three LANs, one hull](lab-20-three-lans-one-hull.md) | 3 | 3 | Split one network into three VLANs and prove the isolation | LIVE |
-| [21. Two firewalls for the clinic](lab-21-two-firewalls.md) | 3 | 3 | Write ordered firewall rules from written requirements and test them with the red team | LIVE |
-| [22. Signature or anomaly](lab-22-signature-or-anomaly.md) | 3 | 3 | Write a signature rule and an anomaly threshold for the same attack and compare what each catches and misses | LIVE |
-| [23. Device inventory](lab-23-device-inventory.md) | 4 | 2 | Find and classify every device on the station and rate each one's risk by criticality and data | LIVE |
-| [24. Malware zoo](lab-24-malware-zoo.md) | 4 | 3 | Classify malware by behavior with harmless stand-ins and catch the antivirus test file with scheduled scans | LIVE |
-| [25. The connected tractor](lab-25-connected-tractor.md) | 4 | 3 | Assess an IoT controller, harden it and prove the fixes with a rescan | LIVE |
-| [26. Patch day](lab-26-patch-day.md) | 4 | 3 | Match outdated software to known flaws, patch it through the closed lab's update path and prove the fix | LIVE |
-| [27. Harden the host](lab-27-harden-the-host.md) | 4 | 3 | Score a Linux endpoint with a hardening audit, close what it finds and score it again | LIVE |
-| [28. Lock the door](lab-28-lock-the-door.md) | 4 | 3 | Set password and lockout policy to match a written policy, then let the red team test it | LIVE |
-| [29. Second factor](lab-29-second-factor.md) | 4 | 3 | Add a one-time-code second factor to sign-in and watch a stolen password stop working | LIVE |
-| [30. Endpoint watch](lab-30-endpoint-watch.md) | 4 | 3 | Choose detection for three different devices and measure speed, false alarms and blind spots | ANIMUS |
-| [31. Read the logs](lab-31-read-the-logs.md) | 4 | 2 | Investigate a compromised machine from the inside and report the indicators | ANIMUS |
-| [32. Lost laptop](lab-32-lost-laptop.md) | 5 | 3 | Read everything on an unencrypted drive, then encrypt files and a whole drive and try again | TEST |
-| [33. Key length race](lab-33-key-length-race.md) | 5 | 2 | Brute-force tiny keys, time them, and work out why real keys are long | TEST |
-| [34. Need to know](lab-34-need-to-know.md) | 5 | 3 | Set Linux permissions and ACLs for made-up staff, then catch access to a honeypot file | LIVE |
-| [35. Breach response](lab-35-breach-response.md) | 5 | 3 | Run the response to a made-up store breach: scope the regulated data, contain it and write the notifications | LIVE |
-| [36. Sealed messages](lab-36-sealed-messages.md) | 5 | 3 | Exchange keys and encrypted files across the lab network and catch a tampered file by its hash | LIVE |
-| [37. Certificates](lab-37-certificates.md) | 5 | 3 | Run a lab certificate authority, put the store on HTTPS and see what an on-path attacker's fake certificate looks like | LIVE |
-| [38. Store audit](lab-38-store-audit.md) | 5 | 3 | Audit Parallax Supply Co. for broken access control and exposed data, then write its security policies | LIVE |
-| [39. Clean the inputs](lab-39-clean-the-inputs.md) | 5 | 3 | Find SQL injection, XSS and traversal in web logs, then switch on input handling and attack again | LIVE |
-| [40. Secure by design sprint](lab-40-secure-by-design-sprint.md) | 5 | 3 | Fix a small vulnerable web app the right way, then hand it to the red team | LIVE |
-| [41. Tripwires](lab-41-tripwires.md) | 5 | 3 | Deploy a honeypot and file-integrity checks, then measure how fast each catches the red team | LIVE |
-| [42. Log hunt](lab-42-log-hunt.md) | 5 | 3 | Hunt a week of made-up web logs for injection, traversal and overflow attempts and write the detections | TEST |
-| [43. Red vs Blue: Defend Snapgram](lab-43-red-vs-blue.md) | 6 | 4 | Capstone: harden and defend a whole station against a time-boxed red team and score detection coverage | LIVE |
+| Project | Unit | Days | What the team does | Missions (archived review labs) | Mode |
+|---|---|---|---|---|---|
+| [1. Open the SOC](project-01-open-the-soc.md) | 1 | 6 | Launch the team's security operations center: rules and roles, who attacks and why, and triage at machine speed with an AI helper | [1. Rules of engagement](archive/lab-01-rules-of-engagement.md), [5. Threat brief](archive/lab-05-threat-brief.md), [6. Machine speed](archive/lab-06-machine-speed.md) | TEST + LIVE |
+| [2. Snapgram's bad week](project-02-snapgrams-bad-week.md) | 1 | 6 | One week of attacks on Snapgram staff: a phishing lure, password guessing and an evil-twin Wi-Fi network, each found in Vela and stopped | [2. Phish in the queue](archive/lab-02-phish-in-the-queue.md), [3. Who's guessing?](archive/lab-03-whos-guessing.md), [4. Twin networks](archive/lab-04-twin-networks.md) | LIVE |
+| [3. Kill chain and risk](project-03-kill-chain-and-risk.md) | 2 | 7 | Replay a full attack step by step, then turn what it reached into a risk register with layered controls | [7. Anatomy of an attack](archive/lab-07-anatomy-of-an-attack.md), [8. Risk register](archive/lab-08-risk-register.md) | TEST + LIVE |
+| [4. Secure the building](project-04-secure-the-building.md) | 2 | 11 | Test the lab room's physical security with a consented drill and a planted drop box, build detective controls, then investigate a week of badge logs | [9. Tailgate drill](archive/lab-09-tailgate-drill.md), [10. The drop box](archive/lab-10-the-drop-box.md), [11. Guard the room](archive/lab-11-guard-the-room.md), [12. Badge trail](archive/lab-12-badge-trail.md) | TEST + LIVE |
+| [5. Attacks on the wire](project-05-attacks-on-the-wire.md) | 3 | 9 | Scan the network, poison its address tables, answer with a rogue DHCP and DNS server and flood a switch, catching and stopping each one | [13. Scan before they do](archive/lab-13-scan-before-they-do.md), [14. On the path](archive/lab-14-on-the-path.md), [15. Wrong answers](archive/lab-15-wrong-answers.md), [16. Flood tank](archive/lab-16-flood-tank.md) | LIVE |
+| [6. Harden the network](project-06-harden-the-network.md) | 3 | 7 | Write the network policies, then secure the Wi-Fi and build a VPN for remote work, auditing every device against the policy | [17. Write the policy](archive/lab-17-write-the-policy.md), [18. Shelter Wi-Fi](archive/lab-18-shelter-wifi.md), [19. Remote door](archive/lab-19-remote-door.md) | LIVE |
+| [7. Segment and detect](project-07-segment-and-detect.md) | 3 | 9 | Split the network into VLANs, write ordered firewall rules for a clinic, then write signature and anomaly detections for what gets through | [20. Three LANs, one hull](archive/lab-20-three-lans-one-hull.md), [21. Two firewalls for the clinic](archive/lab-21-two-firewalls.md), [22. Signature or anomaly](archive/lab-22-signature-or-anomaly.md) | LIVE |
+| [8. Know your devices](project-08-know-your-devices.md) | 4 | 8 | Inventory every device and rate its risk, classify malware by behavior with harmless stand-ins, then assess and harden an IoT controller | [23. Device inventory](archive/lab-23-device-inventory.md), [24. Malware zoo](archive/lab-24-malware-zoo.md), [25. The connected tractor](archive/lab-25-connected-tractor.md) | LIVE |
+| [9. Patch and harden](project-09-patch-and-harden.md) | 4 | 6 | Find and patch outdated software through the lab's own package shelf, then audit and harden a Linux host, proving each step with the red cell's scans | [26. Patch day](archive/lab-26-patch-day.md), [27. Harden the host](archive/lab-27-harden-the-host.md) | LIVE |
+| [10. Prove who you are](project-10-prove-who-you-are.md) | 4 | 6 | Set password and lockout policy from a written policy, let the red cell crack and guess, then add a second factor and watch a stolen password fail | [28. Lock the door](archive/lab-28-lock-the-door.md), [29. Second factor](archive/lab-29-second-factor.md) | LIVE |
+| [11. Watch the endpoints](project-11-watch-the-endpoints.md) | 4 | 5 | Choose and measure detection for three different devices, then investigate a compromised machine from the inside | [30. Endpoint watch](archive/lab-30-endpoint-watch.md), [31. Read the logs](archive/lab-31-read-the-logs.md) | LIVE + ANIMUS |
+| [12. Data at rest](project-12-data-at-rest.md) | 5 | 8 | Read a lost drive, encrypt files and a whole drive, race tiny keys to see why real keys are long, then set least-privilege file permissions with a honeypot file | [32. Lost laptop](archive/lab-32-lost-laptop.md), [33. Key length race](archive/lab-33-key-length-race.md), [34. Need to know](archive/lab-34-need-to-know.md) | TEST + LIVE |
+| [13. Trust on the wire](project-13-trust-on-the-wire.md) | 5 | 6 | Exchange keys and encrypted files and catch a tampered file by its hash, then run a lab certificate authority and spot an on-path attacker's fake certificate | [36. Sealed messages](archive/lab-36-sealed-messages.md), [37. Certificates](archive/lab-37-certificates.md) | LIVE |
+| [14. Secure the store](project-14-secure-the-store.md) | 5 | 9 | Audit Parallax Supply Co. for broken access control, attack and fix injection flaws, then fix a small app the right way and hand it to the red cell | [38. Store audit](archive/lab-38-store-audit.md), [39. Clean the inputs](archive/lab-39-clean-the-inputs.md), [40. Secure by design sprint](archive/lab-40-secure-by-design-sprint.md) | LIVE |
+| [15. Catch and respond](project-15-catch-and-respond.md) | 5 | 9 | Set honeypots and hash checks and time them against the red cell, hunt a week of web logs, then run the response to a store breach end to end | [41. Tripwires](archive/lab-41-tripwires.md), [42. Log hunt](archive/lab-42-log-hunt.md), [35. Breach response](archive/lab-35-breach-response.md) | LIVE + TEST |
+| [16. Red vs Blue: Defend Snapgram](project-16-red-vs-blue.md) | 6 | 4 | Capstone: harden and defend a whole station against a time-boxed red team and score detection coverage | [43. Red vs Blue: Defend Snapgram](archive/lab-43-red-vs-blue.md) | LIVE |
 
-Labs follow the course's units in order (Unit 1: labs 1 to 4, Unit 2:
-lab 5, Unit 3: labs 6 to 10, Unit 4: labs 11 to 13, Unit 5: labs 14 to 16,
-after the exam: lab 17). They start after [Lab 1: Hello, Vela!](../lab-01-hello-vela.md),
-which every course shares.
+**Review labs.** The 43 single-topic labs the projects were built from
+are kept in [archive/](archive/) as review material: each still has its
+own Briefing, Mission questions and Debrief, so a student can revisit one
+topic on its own. Teams run the projects.
+
+Projects follow the course's units in order and start after
+[Lab 1: Hello, Vela!](../lab-01-hello-vela.md), which every course shares.
 
 ## How a team works
 
 | Role | Does | Rotates |
 |---|---|---|
-| **Range lead** | Gets the range ready from the setup guides and the lab's "Range setup" table, runs range plays, resets after the lab | Every lab |
-| **Red cell** (up to 4) | Plays the attacker, only from sen-RT1, only inside the lab's scope | Every unit |
+| **Range lead** | Gets the range ready from the setup guides and the project's "Range setup" table, runs range plays, resets after each mission | Every mission |
+| **Red cell** (up to 4) | Plays the attacker, only from sen-RT1, only inside the project's scope | Every unit |
 | **Blue cell** (up to 4) | Defends, configures and investigates; the SOC in Vela | Every unit |
-| **Scribe** | Keeps the team's evidence log and AI-use log | Every lab |
+| **Scribe** | Keeps the team's evidence log and AI-use log | Every mission |
 
-A team of 8 splits 4v4 for red and blue labs; a team of 5 runs one red
+A team of 8 splits 4v4 for red and blue missions; a team of 5 runs one red
 operator and four defenders. Everyone answers the Briefing and the
 Mission questions, and everyone writes their own Debrief.
 
-## Rules every AP Cybersecurity lab follows
+## Rules every AP Cybersecurity project follows
 
 All the rules in [Student labs](../../student-labs.md#rules-every-lab-follows),
 plus:
 
 - **Authorization, isolation, consent** (the course's
   [attack-lab safety rules](https://github.com/parallax-labs-hq/apsec-course-repo/blob/main/course-guide/attack-lab-safety.md)).
-  Every lab opens with them. Attacks run **only** from sen-RT1, **only**
-  against the lab devices the lab names, on the closed lab network
+  Every mission opens with them. Attacks run **only** from sen-RT1, **only**
+  against the lab devices the mission names, on the closed lab network
   (hard rule 2). Every student has a signed lab agreement and the station
   has the administrator sign-off for LIVE mode
   ([classroom use](../../classroom-use.md)).
-- **The red team is a role, not a person.** Early labs give the red side
-  to the range lead running a range play; later labs give it to a red
+- **The red team is a role, not a person.** Early projects give the red side
+  to the range lead running a range play; later projects give it to a red
   cell. Whoever sits at sen-RT1 stays inside the scope the lab lists.
 - **A supervising adult** signs off LIVE mode and is in the room whenever
   sen-RT1 runs (hard rule 5). Everything else the team runs itself.
@@ -115,25 +92,25 @@ plus:
   made-up name.
 - **Evidence or it didn't happen.** Every finding cites what proves it: an
   alert, a log line, a packet, a table entry, a hash.
-- **Reset after every lab.** The administrator restores each device the
-  lab changed (the "Reset" box in each lab), so the next class starts
+- **Reset after every mission.** The range lead restores each device the
+  mission changed (the "Reset" section of each project), so the next class starts
   clean. Devices are built once and reused all year.
 - **Briefing, Mission questions, Debrief** (parallax, 2026-12-15; a KWL
-  chart in industry words). Every lab opens with a **Briefing** (one or
+  chart in industry words), once per project. Every project opens with a **Briefing** (one or
   two questions on what students already know) and **Mission questions**
   (the two or three things the team must answer by the end, kept in
   view). It closes with a **Debrief** that answers each mission question
   with evidence and adds one question that ties back to an earlier
-  concept or hints at a coming one, without naming a later lab.
+  concept or hints at a coming one, without naming a later project.
 - **Answer keys stay private.** Expected findings and grading notes go on
   the instructor site, never in this repository.
 
 ## The AP Cybersecurity range
 
-Every lab uses some of these devices. Each is built once for its role and
+Every project uses some of these devices. Each is built once for its role and
 keeps its fixed lab address all year
 ([station builds, section 2](../../station-builds.md#2-lab-addresses)).
-Labs that split the network into zones (labs 16, 19, 20 and 21) use
+Labs that split the network into zones (Projects 5, 6 and 7) use
 10.44.Z.0/24 and keep each device's last number.
 
 | Device | Address | Job in these labs | Provisioned with |
@@ -165,24 +142,24 @@ that port.
 Labs use these where marked *(to build)*. Each one stays inside the hard
 rules and the closed lab network.
 
-| Tool | What it does | Labs |
+| Tool | What it does | Projects |
 |---|---|---|
-| **Range plays** (vela-play on sen-RT1 and the range lead's seat) | Runs a named, pre-scoped sequence (attacks such as guess-ssh, arp-path, flood, scan-variants, fake-cert; setups such as soft-host, legacy-app, file-server, store-breach) with tools already on the devices. Refuses any target outside the lab's scope file, logs every run and has an undo, so every team gets the same lab. **vela-play runner built 2026-12-15 ([range tools](../../range-tools.md)); the attack plays ship in the instructor play pack (not yet run on gear)** | 3, 5, 6, 12 to 16, 18 to 32, 34 to 38, 40 to 43 |
-| **Data plays** (threat-brief, badge-week, web-week) | Generate made-up campaigns, a random week of physical logs and a random week of web logs, with the answers kept on the instructor site | 5, 12, 42 |
+| **Range plays** (vela-play on sen-RT1 and the range lead's seat) | Runs a named, pre-scoped sequence (attacks such as guess-ssh, arp-path, flood, scan-variants, fake-cert; setups such as soft-host, legacy-app, file-server, store-breach) with tools already on the devices. Refuses any target outside the lab's scope file, logs every run and has an undo, so every team gets the same lab. **vela-play runner built 2026-12-15 ([range tools](../../range-tools.md)); the attack plays ship in the instructor play pack (not yet run on gear)** | 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 |
+| **Data plays** (threat-brief, badge-week, web-week) | Generate made-up campaigns, a random week of physical logs and a random week of web logs, with the answers kept on the instructor site | 1, 4, 15 |
 | **Practice inbox** (vela-mail on vela-01) | A local-only web mail inbox (for example Mailpit, MIT license) loaded with made-up messages; nothing can leave the lab | 2 |
 | **Lure page** (on ep-10) | A made-up Snapgram sign-in page served on the lab network, for the phishing lab; logs visits, stores nothing typed | 2 |
-| **HTTPS front door** (https-door on ep-10) | A TLS proxy in front of one practice site using a certificate the team issues | 4, 36, 37 |
-| **AI triage helper** | Scores and summarizes alerts with a local model on the lab server, always showing its evidence and confidence; the analyst accepts or rejects every call | 6 |
-| **Door and motion sensor** (vela-door on a Pi) | A magnetic door contact and a motion sensor on GPIO that send events to Vela | 11, 12 |
-| **Lab DNS** (on vela-01) | A small DNS server for lab names, so rogue-answer attacks have something to fake *(design change: parallax to accept or veto)* | 15 |
-| **Honeypot** (sen-H1, OpenCanary or Cowrie) | Fake services that alert the moment anyone touches them | 10, 41, 43 |
-| **IoT controller simulator** (on ep-03) | A made-up tractor controller with a web panel, Telnet and plain-text telemetry, default credentials on, resettable | 25, 30 |
-| **Package shelf** (on vela-01) | A local apt mirror filled over the update network before class, so patching happens on the closed lab network | 26 |
-| **Ticket Desk** (made-up app, 1.0 and 1.1) | An outdated app with a made-up advisory, so every team has a finding to patch | 26 |
-| **Supply Notes** (Flask app) | A small note app with five design flaws for the team to fix in code; reference fix on the instructor site | 40 |
-| **Key race** (vela-race) | Brute-forces toy keys and factors tiny RSA moduli, with timings | 33 |
-| **Malware zoo specimens** | Harmless scripts that behave like a worm, trojan, ransomware (rename only), spyware and logic bomb, inside one lab folder, with an undo | 24 |
-| **Animus file watch** | Adds watched files (a honeypot file, a key folder) to Animus's questions, so a read or change raises an alert | 34, 41 |
-| **Web log forwarding** (ep-10 to vela-01) | Sends the practice store's web logs to Vela | 30, 35 |
-| **Vela detections from a search, and an anomaly threshold** | Saves a search or a rate threshold as a detection | 22, 42 |
-| **Scoreboard** (detection coverage per team) | Turns the detection-coverage panel into a per-team score for red vs blue | 43 |
+| **HTTPS front door** (https-door on ep-10) | A TLS proxy in front of one practice site using a certificate the team issues | 2, 13 |
+| **AI triage helper** | Scores and summarizes alerts with a local model on the lab server, always showing its evidence and confidence; the analyst accepts or rejects every call | 1 |
+| **Door and motion sensor** (vela-door on a Pi) | A magnetic door contact and a motion sensor on GPIO that send events to Vela | 4 |
+| **Lab DNS** (on vela-01) | A small DNS server for lab names, so rogue-answer attacks have something to fake *(design change: parallax to accept or veto)* | 5 |
+| **Honeypot** (sen-H1, OpenCanary or Cowrie) | Fake services that alert the moment anyone touches them | 4, 15, 16 |
+| **IoT controller simulator** (on ep-03) | A made-up tractor controller with a web panel, Telnet and plain-text telemetry, default credentials on, resettable | 8, 11 |
+| **Package shelf** (on vela-01) | A local apt mirror filled over the update network before class, so patching happens on the closed lab network | 9 |
+| **Ticket Desk** (made-up app, 1.0 and 1.1) | An outdated app with a made-up advisory, so every team has a finding to patch | 9 |
+| **Supply Notes** (Flask app) | A small note app with five design flaws for the team to fix in code; reference fix on the instructor site | 14 |
+| **Key race** (vela-race) | Brute-forces toy keys and factors tiny RSA moduli, with timings | 12 |
+| **Malware zoo specimens** | Harmless scripts that behave like a worm, trojan, ransomware (rename only), spyware and logic bomb, inside one lab folder, with an undo | 8 |
+| **Animus file watch** | Adds watched files (a honeypot file, a key folder) to Animus's questions, so a read or change raises an alert | 12, 15 |
+| **Web log forwarding** (ep-10 to vela-01) | Sends the practice store's web logs to Vela | 11, 15 |
+| **Vela detections from a search, and an anomaly threshold** | Saves a search or a rate threshold as a detection | 7, 15 |
+| **Scoreboard** (detection coverage per team) | Turns the detection-coverage panel into a per-team score for red vs blue | 16 |

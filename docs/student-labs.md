@@ -129,56 +129,31 @@ the [range tools](range-tools.md) vela-zone, vela-fault and rsw-fault.
 | ep-04 | 2 and on | A fifth Pi 4GB kit for the Wi-Fi endpoint |
 | Instructor packets | all | Answer notes and reference builds, sign-in only at instructor.parallax-labs.org/apnet/labs/ |
 
-## AP Cybersecurity labs
+## AP Cybersecurity projects
 
-> **Status: DRAFT (2026-12-15).** Forty-three hands-on labs that cover the
-> whole AP Cybersecurity course as projects, in order, for a team of 5 to 8
-> students. With the course's own projects and AI labs they fill every
-> unit's days. The device range, team roles and tools still to build are
-> on the [AP Cybersecurity labs](labs/apcyb/README.md) page.
+> **Status: DRAFT (2026-12-15).** Sixteen projects that cover the whole AP
+> Cybersecurity course, in order, for a team of 5 to 8 students. With the
+> course's own projects and AI labs they fill every unit's days. Each
+> project is a set of missions on one range setup; the single-topic labs
+> they came from are kept as review material in
+> [archive](labs/apcyb/archive/). The device range, team roles and tools
+> still to build are on the [AP Cybersecurity projects](labs/apcyb/README.md) page.
 
-| Lab | Unit | Days | What students do | Mode |
-|---|---|---|---|---|
-| [1. Rules of engagement](labs/apcyb/lab-01-rules-of-engagement.md) | 1 | 2 | Course launch as a project: form the team, assign roles, learn the law and ethics of security work, sign the lab agreement and tour a running station | TEST |
-| [2. Phish in the queue](labs/apcyb/lab-02-phish-in-the-queue.md) | 1 | 2 | Triage reported messages, then find in Vela which endpoint followed the lure | LIVE |
-| [3. Who's guessing?](labs/apcyb/lab-03-whos-guessing.md) | 1 | 2 | Watch a password-guessing attack, read the login evidence, then beat it with passphrases | LIVE |
-| [4. Twin networks](labs/apcyb/lab-04-twin-networks.md) | 1 | 2 | Spot an evil twin in a Wi-Fi survey and see what an eavesdropper reads with and without encryption | LIVE |
-| [5. Threat brief](labs/apcyb/lab-05-threat-brief.md) | 1 | 2 | Profile the adversaries behind three made-up campaigns by skill and motive, from evidence | TEST |
-| [6. Machine speed](labs/apcyb/lab-06-machine-speed.md) | 1 | 2 | Triage an automated attack by hand, then with an AI triage helper, verifying every call | LIVE |
-| [7. Anatomy of an attack](labs/apcyb/lab-07-anatomy-of-an-attack.md) | 2 | 3 | Replay a full attack in Vela and map every step to the phases of a cyberattack and the tactics behind it | TEST |
-| [8. Risk register](labs/apcyb/lab-08-risk-register.md) | 2 | 4 | Inventory the station's assets, rate risks, choose strategies and layer controls in defense in depth | LIVE |
-| [9. Tailgate drill](labs/apcyb/lab-09-tailgate-drill.md) | 2 | 3 | Run a consented physical-security drill in the lab room and score which controls caught each attempt | TEST |
-| [10. The drop box](labs/apcyb/lab-10-the-drop-box.md) | 2 | 2 | Walk the lab space for physical weaknesses, then catch a rogue device someone plugged in | LIVE |
-| [11. Guard the room](labs/apcyb/lab-11-guard-the-room.md) | 2 | 3 | Build and place detective controls for the lab room and train your peers to spot physical attacks | LIVE |
-| [12. Badge trail](labs/apcyb/lab-12-badge-trail.md) | 2 | 3 | Investigate a week of made-up badge, door and camera logs to find tailgating, a cloned card and an after-hours visit | TEST |
-| [13. Scan before they do](labs/apcyb/lab-13-scan-before-they-do.md) | 3 | 2 | Run an authorized vulnerability scan, rate each finding and watch the scan from the defender's side | LIVE |
-| [14. On the path](labs/apcyb/lab-14-on-the-path.md) | 3 | 2 | Catch ARP poisoning in the address tables and the capture, then lock it down | LIVE |
-| [15. Wrong answers](labs/apcyb/lab-15-wrong-answers.md) | 3 | 2 | Catch a rogue DHCP server and forged DNS answers, then switch on DHCP snooping | LIVE |
-| [16. Flood tank](labs/apcyb/lab-16-flood-tank.md) | 3 | 3 | Watch MAC flooding and a broadcast ICMP surge in an isolated tank, then set the limits that stop them | LIVE |
-| [17. Write the policy](labs/apcyb/lab-17-write-the-policy.md) | 3 | 2 | Write Snapgram's network device policies, audit the lab gear against them and fix the gaps | LIVE |
-| [18. Shelter Wi-Fi](labs/apcyb/lab-18-shelter-wifi.md) | 3 | 3 | Configure ap-01 securely and place detective controls that catch a misbehaving guest | LIVE |
-| [19. Remote door](labs/apcyb/lab-19-remote-door.md) | 3 | 2 | Build a VPN for a remote worker and prove what it protects and what it doesn't | LIVE |
-| [20. Three LANs, one hull](labs/apcyb/lab-20-three-lans-one-hull.md) | 3 | 3 | Split one network into three VLANs and prove the isolation | LIVE |
-| [21. Two firewalls for the clinic](labs/apcyb/lab-21-two-firewalls.md) | 3 | 3 | Write ordered firewall rules from written requirements and test them with the red team | LIVE |
-| [22. Signature or anomaly](labs/apcyb/lab-22-signature-or-anomaly.md) | 3 | 3 | Write a signature rule and an anomaly threshold for the same attack and compare what each catches and misses | LIVE |
-| [23. Device inventory](labs/apcyb/lab-23-device-inventory.md) | 4 | 2 | Find and classify every device on the station and rate each one's risk by criticality and data | LIVE |
-| [24. Malware zoo](labs/apcyb/lab-24-malware-zoo.md) | 4 | 3 | Classify malware by behavior with harmless stand-ins and catch the antivirus test file with scheduled scans | LIVE |
-| [25. The connected tractor](labs/apcyb/lab-25-connected-tractor.md) | 4 | 3 | Assess an IoT controller, harden it and prove the fixes with a rescan | LIVE |
-| [26. Patch day](labs/apcyb/lab-26-patch-day.md) | 4 | 3 | Match outdated software to known flaws, patch it through the closed lab's update path and prove the fix | LIVE |
-| [27. Harden the host](labs/apcyb/lab-27-harden-the-host.md) | 4 | 3 | Score a Linux endpoint with a hardening audit, close what it finds and score it again | LIVE |
-| [28. Lock the door](labs/apcyb/lab-28-lock-the-door.md) | 4 | 3 | Set password and lockout policy to match a written policy, then let the red team test it | LIVE |
-| [29. Second factor](labs/apcyb/lab-29-second-factor.md) | 4 | 3 | Add a one-time-code second factor to sign-in and watch a stolen password stop working | LIVE |
-| [30. Endpoint watch](labs/apcyb/lab-30-endpoint-watch.md) | 4 | 3 | Choose detection for three different devices and measure speed, false alarms and blind spots | ANIMUS |
-| [31. Read the logs](labs/apcyb/lab-31-read-the-logs.md) | 4 | 2 | Investigate a compromised machine from the inside and report the indicators | ANIMUS |
-| [32. Lost laptop](labs/apcyb/lab-32-lost-laptop.md) | 5 | 3 | Read everything on an unencrypted drive, then encrypt files and a whole drive and try again | TEST |
-| [33. Key length race](labs/apcyb/lab-33-key-length-race.md) | 5 | 2 | Brute-force tiny keys, time them, and work out why real keys are long | TEST |
-| [34. Need to know](labs/apcyb/lab-34-need-to-know.md) | 5 | 3 | Set Linux permissions and ACLs for made-up staff, then catch access to a honeypot file | LIVE |
-| [35. Breach response](labs/apcyb/lab-35-breach-response.md) | 5 | 3 | Run the response to a made-up store breach: scope the regulated data, contain it and write the notifications | LIVE |
-| [36. Sealed messages](labs/apcyb/lab-36-sealed-messages.md) | 5 | 3 | Exchange keys and encrypted files across the lab network and catch a tampered file by its hash | LIVE |
-| [37. Certificates](labs/apcyb/lab-37-certificates.md) | 5 | 3 | Run a lab certificate authority, put the store on HTTPS and see what an on-path attacker's fake certificate looks like | LIVE |
-| [38. Store audit](labs/apcyb/lab-38-store-audit.md) | 5 | 3 | Audit Parallax Supply Co. for broken access control and exposed data, then write its security policies | LIVE |
-| [39. Clean the inputs](labs/apcyb/lab-39-clean-the-inputs.md) | 5 | 3 | Find SQL injection, XSS and traversal in web logs, then switch on input handling and attack again | LIVE |
-| [40. Secure by design sprint](labs/apcyb/lab-40-secure-by-design-sprint.md) | 5 | 3 | Fix a small vulnerable web app the right way, then hand it to the red team | LIVE |
-| [41. Tripwires](labs/apcyb/lab-41-tripwires.md) | 5 | 3 | Deploy a honeypot and file-integrity checks, then measure how fast each catches the red team | LIVE |
-| [42. Log hunt](labs/apcyb/lab-42-log-hunt.md) | 5 | 3 | Hunt a week of made-up web logs for injection, traversal and overflow attempts and write the detections | TEST |
-| [43. Red vs Blue: Defend Snapgram](labs/apcyb/lab-43-red-vs-blue.md) | 6 | 4 | Capstone: harden and defend a whole station against a time-boxed red team and score detection coverage | LIVE |
+| Project | Unit | Days | What the team does | Missions (archived review labs) | Mode |
+|---|---|---|---|---|---|
+| [1. Open the SOC](labs/apcyb/project-01-open-the-soc.md) | 1 | 6 | Launch the team's security operations center: rules and roles, who attacks and why, and triage at machine speed with an AI helper | [1. Rules of engagement](labs/apcyb/archive/lab-01-rules-of-engagement.md), [5. Threat brief](labs/apcyb/archive/lab-05-threat-brief.md), [6. Machine speed](labs/apcyb/archive/lab-06-machine-speed.md) | TEST + LIVE |
+| [2. Snapgram's bad week](labs/apcyb/project-02-snapgrams-bad-week.md) | 1 | 6 | One week of attacks on Snapgram staff: a phishing lure, password guessing and an evil-twin Wi-Fi network, each found in Vela and stopped | [2. Phish in the queue](labs/apcyb/archive/lab-02-phish-in-the-queue.md), [3. Who's guessing?](labs/apcyb/archive/lab-03-whos-guessing.md), [4. Twin networks](labs/apcyb/archive/lab-04-twin-networks.md) | LIVE |
+| [3. Kill chain and risk](labs/apcyb/project-03-kill-chain-and-risk.md) | 2 | 7 | Replay a full attack step by step, then turn what it reached into a risk register with layered controls | [7. Anatomy of an attack](labs/apcyb/archive/lab-07-anatomy-of-an-attack.md), [8. Risk register](labs/apcyb/archive/lab-08-risk-register.md) | TEST + LIVE |
+| [4. Secure the building](labs/apcyb/project-04-secure-the-building.md) | 2 | 11 | Test the lab room's physical security with a consented drill and a planted drop box, build detective controls, then investigate a week of badge logs | [9. Tailgate drill](labs/apcyb/archive/lab-09-tailgate-drill.md), [10. The drop box](labs/apcyb/archive/lab-10-the-drop-box.md), [11. Guard the room](labs/apcyb/archive/lab-11-guard-the-room.md), [12. Badge trail](labs/apcyb/archive/lab-12-badge-trail.md) | TEST + LIVE |
+| [5. Attacks on the wire](labs/apcyb/project-05-attacks-on-the-wire.md) | 3 | 9 | Scan the network, poison its address tables, answer with a rogue DHCP and DNS server and flood a switch, catching and stopping each one | [13. Scan before they do](labs/apcyb/archive/lab-13-scan-before-they-do.md), [14. On the path](labs/apcyb/archive/lab-14-on-the-path.md), [15. Wrong answers](labs/apcyb/archive/lab-15-wrong-answers.md), [16. Flood tank](labs/apcyb/archive/lab-16-flood-tank.md) | LIVE |
+| [6. Harden the network](labs/apcyb/project-06-harden-the-network.md) | 3 | 7 | Write the network policies, then secure the Wi-Fi and build a VPN for remote work, auditing every device against the policy | [17. Write the policy](labs/apcyb/archive/lab-17-write-the-policy.md), [18. Shelter Wi-Fi](labs/apcyb/archive/lab-18-shelter-wifi.md), [19. Remote door](labs/apcyb/archive/lab-19-remote-door.md) | LIVE |
+| [7. Segment and detect](labs/apcyb/project-07-segment-and-detect.md) | 3 | 9 | Split the network into VLANs, write ordered firewall rules for a clinic, then write signature and anomaly detections for what gets through | [20. Three LANs, one hull](labs/apcyb/archive/lab-20-three-lans-one-hull.md), [21. Two firewalls for the clinic](labs/apcyb/archive/lab-21-two-firewalls.md), [22. Signature or anomaly](labs/apcyb/archive/lab-22-signature-or-anomaly.md) | LIVE |
+| [8. Know your devices](labs/apcyb/project-08-know-your-devices.md) | 4 | 8 | Inventory every device and rate its risk, classify malware by behavior with harmless stand-ins, then assess and harden an IoT controller | [23. Device inventory](labs/apcyb/archive/lab-23-device-inventory.md), [24. Malware zoo](labs/apcyb/archive/lab-24-malware-zoo.md), [25. The connected tractor](labs/apcyb/archive/lab-25-connected-tractor.md) | LIVE |
+| [9. Patch and harden](labs/apcyb/project-09-patch-and-harden.md) | 4 | 6 | Find and patch outdated software through the lab's own package shelf, then audit and harden a Linux host, proving each step with the red cell's scans | [26. Patch day](labs/apcyb/archive/lab-26-patch-day.md), [27. Harden the host](labs/apcyb/archive/lab-27-harden-the-host.md) | LIVE |
+| [10. Prove who you are](labs/apcyb/project-10-prove-who-you-are.md) | 4 | 6 | Set password and lockout policy from a written policy, let the red cell crack and guess, then add a second factor and watch a stolen password fail | [28. Lock the door](labs/apcyb/archive/lab-28-lock-the-door.md), [29. Second factor](labs/apcyb/archive/lab-29-second-factor.md) | LIVE |
+| [11. Watch the endpoints](labs/apcyb/project-11-watch-the-endpoints.md) | 4 | 5 | Choose and measure detection for three different devices, then investigate a compromised machine from the inside | [30. Endpoint watch](labs/apcyb/archive/lab-30-endpoint-watch.md), [31. Read the logs](labs/apcyb/archive/lab-31-read-the-logs.md) | LIVE + ANIMUS |
+| [12. Data at rest](labs/apcyb/project-12-data-at-rest.md) | 5 | 8 | Read a lost drive, encrypt files and a whole drive, race tiny keys to see why real keys are long, then set least-privilege file permissions with a honeypot file | [32. Lost laptop](labs/apcyb/archive/lab-32-lost-laptop.md), [33. Key length race](labs/apcyb/archive/lab-33-key-length-race.md), [34. Need to know](labs/apcyb/archive/lab-34-need-to-know.md) | TEST + LIVE |
+| [13. Trust on the wire](labs/apcyb/project-13-trust-on-the-wire.md) | 5 | 6 | Exchange keys and encrypted files and catch a tampered file by its hash, then run a lab certificate authority and spot an on-path attacker's fake certificate | [36. Sealed messages](labs/apcyb/archive/lab-36-sealed-messages.md), [37. Certificates](labs/apcyb/archive/lab-37-certificates.md) | LIVE |
+| [14. Secure the store](labs/apcyb/project-14-secure-the-store.md) | 5 | 9 | Audit Parallax Supply Co. for broken access control, attack and fix injection flaws, then fix a small app the right way and hand it to the red cell | [38. Store audit](labs/apcyb/archive/lab-38-store-audit.md), [39. Clean the inputs](labs/apcyb/archive/lab-39-clean-the-inputs.md), [40. Secure by design sprint](labs/apcyb/archive/lab-40-secure-by-design-sprint.md) | LIVE |
+| [15. Catch and respond](labs/apcyb/project-15-catch-and-respond.md) | 5 | 9 | Set honeypots and hash checks and time them against the red cell, hunt a week of web logs, then run the response to a store breach end to end | [41. Tripwires](labs/apcyb/archive/lab-41-tripwires.md), [42. Log hunt](labs/apcyb/archive/lab-42-log-hunt.md), [35. Breach response](labs/apcyb/archive/lab-35-breach-response.md) | LIVE + TEST |
+| [16. Red vs Blue: Defend Snapgram](labs/apcyb/project-16-red-vs-blue.md) | 6 | 4 | Capstone: harden and defend a whole station against a time-boxed red team and score detection coverage | [43. Red vs Blue: Defend Snapgram](labs/apcyb/archive/lab-43-red-vs-blue.md) | LIVE |

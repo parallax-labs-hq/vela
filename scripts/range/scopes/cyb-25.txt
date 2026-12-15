@@ -1,4 +1,0 @@
-# Scope cyb-25: Lab 25 The connected tractor: the tractor controller and the farm office
-# Loaded on sen-RT1 with: sudo vela-play scope cyb-25   (one address or network per line)
-10.44.0.63   # ep-03, the tractor controller
-10.44.0.61   # ep-01, the farm office computer
