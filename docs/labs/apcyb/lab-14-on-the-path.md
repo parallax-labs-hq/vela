@@ -1,4 +1,4 @@
-# Lab 7: On the path
+# Lab 14: On the path
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > Uses range play arp-path and a Vela ARP rule *(to build)*.
@@ -40,7 +40,12 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 1. How does an attacker get between two devices on the same network, and what evidence proves it?
 2. Which defenses prevent the attack, which only detect it, and which limit the damage?
 
-## Administrator: before class
+## Range setup: before you start
+
+The team's **range lead** (a rotating role) gets the range ready with the
+[setup guides](../../station-builds.md), before the lab starts. A
+**supervising adult** signs off LIVE mode and is in the room whenever
+sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
@@ -120,9 +125,9 @@ Pick **two** defenses, apply them, then run the attack again.
 
 | Defense | Where | How you prove it works |
 |---|---|---|
-| A static ARP entry for the file server | ep-01 (the administrator applies the line you write) | ip neigh show keeps the real MAC during the attack |
+| A static ARP entry for the file server | ep-01 (the range lead applies the line you write) | ip neigh show keeps the real MAC during the attack |
 | Encrypt the file transfer (SSH copy instead of HTTP) | ep-01 and ep-02 | The red operator's capture shows only encrypted data |
-| Port security: one known MAC per port | sw-01 (the administrator applies the settings you write) | sen-RT1's port drops frames that claim another device's MAC |
+| Port security: one known MAC per port | sw-01 (the range lead applies the settings you write) | sen-RT1's port drops frames that claim another device's MAC |
 | An alert on MAC changes | Vela (already on from step 5) | Detects, does not prevent: note the time from start to alert |
 
 8. **Write each change exactly** before it is applied (the command or the

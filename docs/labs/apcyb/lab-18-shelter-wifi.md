@@ -1,4 +1,4 @@
-# Lab 10: Shelter Wi-Fi
+# Lab 18: Shelter Wi-Fi
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > The misbehaving guest needs a lab Wi-Fi adapter on sen-RT1 *(guard
@@ -40,7 +40,12 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 1. Which wireless settings protect a shared network, and what does each one stop?
 2. Which detective controls catch a misbehaving user, and what do they cost?
 
-## Administrator: before class
+## Range setup: before you start
+
+The team's **range lead** (a rotating role) gets the range ready with the
+[setup guides](../../station-builds.md), before the lab starts. A
+**supervising adult** signs off LIVE mode and is in the room whenever
+sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
@@ -132,7 +137,7 @@ Official manual: [MikroTik WiFi](https://help.mikrotik.com/docs/display/ROS/WiFi
     Weigh speed, cost, false positives and false negatives for a shelter
     run by volunteers.
 12. **Respond.** Write the action you would take (for example: block the
-    guest's MAC on ap-01) and the administrator applies it. Confirm in
+    guest's MAC on ap-01) and the range lead applies it. Confirm in
     Vela that the alerts stop.
 
 ## Part D: Report (30 minutes)
@@ -155,7 +160,7 @@ What you learned. Answer each mission question with evidence from this lab, then
 
 1. **Mission question 1.** Which wireless settings protect a shared network, and what does each one stop? Cite the evidence that proves your answer.
 2. **Mission question 2.** Which detective controls catch a misbehaving user, and what do they cost? Cite the evidence that proves your answer.
-3. In Lab 3 you spotted an evil twin from the user's side. Now that you configured the access point, what would you tell the shelter's volunteers to check so families don't join a twin?
+3. In Lab 4 you spotted an evil twin from the user's side. Now that you configured the access point, what would you tell the shelter's volunteers to check so families don't join a twin?
 
 ## Reset
 

@@ -1,4 +1,4 @@
-# Lab 4: Machine speed
+# Lab 6: Machine speed
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > Needs the range play auto-campaign and the AI triage helper *(to
@@ -19,7 +19,7 @@ AI-Powered Cyber Defense.
 | Unit | 1 · Introduction to Security |
 | Mode | LIVE on the closed lab network |
 | Teams | Pairs |
-| Devices | vela-01, sen-N1, sen-RT1 (administrator as red team), ep-01, ep-02, ep-10, analyst seats |
+| Devices | vela-01, sen-N1, sen-RT1 (range lead as red team), ep-01, ep-02, ep-10, analyst seats |
 | AI | The AI triage helper runs on a local model on the lab server; no student data or prompt leaves the lab. No-AI alternative: the printed helper output for the same run |
 
 > **Authorization, isolation, consent.** The campaign targets only ep-01,
@@ -40,7 +40,12 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 1. How is an automated attack different from one a person runs by hand, and what in the evidence shows it?
 2. How can AI help analysts keep up, and what must a person still check?
 
-## Administrator: before class
+## Range setup: before you start
+
+The team's **range lead** (a rotating role) gets the range ready with the
+[setup guides](../../station-builds.md), before the lab starts. A
+**supervising adult** signs off LIVE mode and is in the room whenever
+sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
@@ -69,7 +74,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 1.4.A, 1.5, 1.5.A,
 1. **Open Vela** at http://10.44.0.10:8040, LIVE banner showing. Open
    the Alert queue and the ATT&CK techniques panel.
 2. **The campaign runs.** Start the 10-minute timer when the
-   administrator starts auto-campaign.
+   range lead starts auto-campaign.
 3. **Triage by hand.** In 10 minutes, fill as many rows as you can:
 
    | Time | Alert | Source → destination | Attack stage (recon, access, action) | Priority 1 to 3 |
@@ -81,7 +86,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 1.4.A, 1.5, 1.5.A,
 
 ## Round 2: With the AI helper (35 minutes)
 
-5. **The helper is on.** The administrator switches on the AI triage
+5. **The helper is on.** The range lead switches on the AI triage
    helper and runs auto-campaign again.
 6. **Read the helper's summary.** For each group of alerts, it gives a
    stage, a priority, a confidence and the evidence it used.

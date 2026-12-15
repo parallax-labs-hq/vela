@@ -1,4 +1,4 @@
-# Lab 13: Read the logs
+# Lab 31: Read the logs
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > The intrusion is staged by range play intrusion-lab13 *(to build)*
@@ -22,7 +22,7 @@ of Compromise.
 | Devices | ep-01 (the workshop workstation, Animus running), analyst seats |
 
 > **Authorization, isolation, consent.** The intrusion was staged by the
-> administrator on ep-01 with made-up accounts before class. ANIMUS mode
+> range lead on ep-01 with made-up accounts before class. ANIMUS mode
 > watches only ep-01, which belongs to the lab. Read-only today: look,
 > don't change anything on ep-01.
 
@@ -40,7 +40,12 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 1. Which indicators of compromise does an intrusion leave on a machine and in its logs?
 2. How do you tell password spraying from guessing one account, and rebuild what happened in order?
 
-## Administrator: before class
+## Range setup: before you start
+
+The team's **range lead** (a rotating role) gets the range ready with the
+[setup guides](../../station-builds.md), before the lab starts. A
+**supervising adult** signs off LIVE mode and is in the room whenever
+sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
@@ -123,7 +128,7 @@ What you learned. Answer each mission question with evidence from this lab, then
 
 1. **Mission question 1.** Which indicators of compromise does an intrusion leave on a machine and in its logs? Cite the evidence that proves your answer.
 2. **Mission question 2.** How do you tell password spraying from guessing one account, and rebuild what happened in order? Cite the evidence that proves your answer.
-3. In Lab 12 you configured lockout. Would that setting have stopped this spray? Use the attempts per account from your table to explain.
+3. In Lab 28 you configured lockout. Would that setting have stopped this spray? Use the attempts per account from your table to explain.
 
 ## Reset
 

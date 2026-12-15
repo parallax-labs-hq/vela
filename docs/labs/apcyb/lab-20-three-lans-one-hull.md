@@ -1,4 +1,4 @@
-# Lab 8: Three LANs, one hull
+# Lab 20: Three LANs, one hull
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > Moving endpoints into zones uses range play zones *(to build)*.
@@ -21,7 +21,7 @@ Submarine.
 | Devices | rsw-01, sw-01, vela-01, sen-N1, sen-RT1 (the infected crew laptop), ep-01 (weapons console), ep-02 (operations server), ep-03 (crew media box), ops-01 (operations workstation), analyst seats |
 
 > **Authorization, isolation, consent.** Changes go only on sw-01 and
-> rsw-01, and only after the administrator saves a baseline you can
+> rsw-01, and only after the range lead saves a baseline you can
 > restore. sen-RT1 scans only the lab addresses this lab lists. Keep the
 > management rule first: never lock adm-01 out of the switch.
 
@@ -39,7 +39,12 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 1. How do VLANs contain an infected device, and how do you prove it?
 2. Why do different segments get different policies?
 
-## Administrator: before class
+## Range setup: before you start
+
+The team's **range lead** (a rotating role) gets the range ready with the
+[setup guides](../../station-builds.md), before the lab starts. A
+**supervising adult** signs off LIVE mode and is in the room whenever
+sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
@@ -87,7 +92,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 3.3, 3.3.A, 3.3.B,
 
 Official manual: [MikroTik Bridge VLAN Table](https://help.mikrotik.com/docs/spaces/ROS/pages/28606465/Bridge+VLAN+Table) and [Bridging and Switching](https://help.mikrotik.com/docs/spaces/ROS/pages/328068/Bridging+and+Switching).
 
-4. **Before any change:** the administrator confirms the baseline is
+4. **Before any change:** the range lead confirms the baseline is
    saved. Write the restore steps on your sheet.
 5. **Assign access ports.** In WebFig, Bridge → Ports, set each
    endpoint's port **PVID** to its zone's VLAN, and **Frame Types** to
@@ -98,8 +103,8 @@ Official manual: [MikroTik Bridge VLAN Table](https://help.mikrotik.com/docs/spa
    uplink to rsw-01 as **Tagged**.
 7. **Turn on filtering last.** Bridge → Bridge → bridge1 → VLAN
    Filtering **on**. If you lose the page, stop and call the
-   administrator.
-8. **The administrator runs zones lab8**, which moves every endpoint to
+   range lead.
+8. **The range lead runs zones lab8**, which moves every endpoint to
    its zone address.
 
    **You should see:** each endpoint answering only on its zone address.

@@ -1,4 +1,4 @@
-# Lab 12: Lock the door
+# Lab 28: Lock the door
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > The red-team test uses range play guess-ssh *(to build)*.
@@ -40,7 +40,12 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 1. How does a computer store passwords, and why do two identical passwords look different?
 2. Which sign-in settings stop online attacks, which help against offline ones, and how do you prove them?
 
-## Administrator: before class
+## Range setup: before you start
+
+The team's **range lead** (a rotating role) gets the range ready with the
+[setup guides](../../station-builds.md), before the lab starts. A
+**supervising adult** signs off LIVE mode and is in the room whenever
+sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
@@ -147,7 +152,7 @@ Official manuals: [pam_pwquality](https://manpages.debian.org/trixie/libpam-pwqu
    login guessing** alert, and on ep-02 (sudo faillock) accounts locking
    after five tries. Record how many guesses got through before each
    lock.
-9. **Offline.** The administrator copies ep-02's hash file for the
+9. **Offline.** The range lead copies ep-02's hash file for the
    made-up accounts to sen-RT1 (/srv/redteam/lab12/hashes.txt). The red
    operator runs John the Ripper with the course's short word list for
    5 minutes:
@@ -186,7 +191,7 @@ What you learned. Answer each mission question with evidence from this lab, then
 
 1. **Mission question 1.** How does a computer store passwords, and why do two identical passwords look different? Cite the evidence that proves your answer.
 2. **Mission question 2.** Which sign-in settings stop online attacks, which help against offline ones, and how do you prove them? Cite the evidence that proves your answer.
-3. In Lab 2 you watched guessing from the network's side. Today you set the rules on the machine. Which of today's settings would have changed the evidence you saw back then, and how?
+3. In Lab 3 you watched guessing from the network's side. Today you set the rules on the machine. Which of today's settings would have changed the evidence you saw back then, and how?
 
 ## Reset
 

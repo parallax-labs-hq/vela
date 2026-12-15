@@ -1,4 +1,4 @@
-# Lab 5: The drop box
+# Lab 10: The drop box
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 
@@ -22,9 +22,9 @@ Snapgram Labs in this course).
 | Devices | rsw-01, sw-01, vela-01, sen-N1, ep-01, ep-02, ep-03 (the drop box), analyst seats |
 
 > **Authorization, isolation, consent.** The walk-through covers only the
-> lab area the administrator marks on the floor plan. Look, photograph
+> lab area the range lead marks on the floor plan. Look, photograph
 > nothing that shows a person, and touch no equipment. The drop box is a
-> lab device the administrator plants. Badge logs and camera notes are
+> lab device the range lead plants. Badge logs and camera notes are
 > made up.
 
 ## Briefing
@@ -41,7 +41,12 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 1. How can a physical weakness become a way into the network?
 2. How do analysts tie network evidence to physical evidence, and what can each prove?
 
-## Administrator: before class
+## Range setup: before you start
+
+The team's **range lead** (a rotating role) gets the range ready with the
+[setup guides](../../station-builds.md), before the lab starts. A
+**supervising adult** signs off LIVE mode and is in the room whenever
+sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
@@ -87,7 +92,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 2.1.F, 2.1.G, 2.2.A,
 
 ## Part B: Something new on the network (35 minutes)
 
-The administrator announces: "Security operations noticed something odd
+The range lead announces: "Security operations noticed something odd
 this period. Find out what."
 
 4. **Open Vela** at http://10.44.0.10:8040 and the Discovered hosts
@@ -100,15 +105,15 @@ this period. Find out what."
 5. **Name it.** Open the host's events. Write its first-seen time, its
    hardware (MAC) address, the name it announced (printer-2f) and what
    it tried to contact.
-6. **Find the port.** The administrator projects sw-01's log and the
+6. **Find the port.** The range lead projects sw-01's log and the
    router's DHCP leases (read only). Find the port that came up and the
    lease that matches the MAC address. Write both, with times.
 7. **Tie it to the building.** In the made-up badge log and camera
    notes, find who was in the lab area within five minutes of the port
    coming up. Write what the evidence shows and what it does **not**
    prove.
-8. **Contain it.** Tell the administrator which port to disable. The
-   administrator disables it on sw-01 and you confirm in Vela that the
+8. **Contain it.** Tell the range lead which port to disable. The
+   range lead disables it on sw-01 and you confirm in Vela that the
    host's events stop.
 
    **You should see:** no new events from that address after the port is
@@ -147,7 +152,7 @@ What you learned. Answer each mission question with evidence from this lab, then
 
 1. **Mission question 1.** How can a physical weakness become a way into the network? Cite the evidence that proves your answer.
 2. **Mission question 2.** How do analysts tie network evidence to physical evidence, and what can each prove? Cite the evidence that proves your answer.
-3. In Lab 2 the network saw a password attack even when it failed. What do the two labs together say about where detection should sit in defense in depth?
+3. In Lab 3 the network saw a password attack even when it failed. What do the two labs together say about where detection should sit in defense in depth?
 
 ## Reset
 

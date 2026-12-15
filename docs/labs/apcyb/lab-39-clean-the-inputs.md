@@ -1,4 +1,4 @@
-# Lab 16: Clean the inputs
+# Lab 39: Clean the inputs
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 
@@ -40,13 +40,18 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 1. How do injection attacks work, and what fingerprints do they leave in logs?
 2. How does input sanitization stop a whole class of attack, and why keep detecting after the fix?
 
-## Administrator: before class
+## Range setup: before you start
+
+The team's **range lead** (a rotating role) gets the range ready with the
+[setup guides](../../station-builds.md), before the lab starts. A
+**supervising adult** signs off LIVE mode and is in the room whenever
+sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
 | Station | ep-10, sen-RT1, vela-01 and sen-N1 end vela-check in **READY**; Vela in **LIVE** mode |
 | DVWA | Reset (DVWA → Setup → Create / Reset Database) and its security level set to **low** |
-| Practice card | Each group has the Lab 16 practice card (instructor site): one input per attack type for DVWA |
+| Practice card | Each group has the Lab 39 practice card (instructor site): one input per attack type for DVWA |
 | Log access | The log analyst signs in to ep-10 as **parallax** from ops-01 (or reads the projected logs) |
 | Paperwork | LIVE sign-off and lab agreements on file |
 
@@ -137,7 +142,7 @@ What you learned. Answer each mission question with evidence from this lab, then
 
 1. **Mission question 1.** How do injection attacks work, and what fingerprints do they leave in logs? Cite the evidence that proves your answer.
 2. **Mission question 2.** How does input sanitization stop a whole class of attack, and why keep detecting after the fix? Cite the evidence that proves your answer.
-3. In Lab 1 you found a lure in network evidence; today you found attacks in web server logs. What does an analyst gain by having both kinds of evidence for the same event?
+3. In Lab 2 you found a lure in network evidence; today you found attacks in web server logs. What does an analyst gain by having both kinds of evidence for the same event?
 
 ## Reset
 

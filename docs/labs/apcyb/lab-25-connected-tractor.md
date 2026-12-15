@@ -1,4 +1,4 @@
-# Lab 11: The connected tractor
+# Lab 25: The connected tractor
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > Needs the IoT controller simulator on ep-03 *(to build)*.
@@ -41,7 +41,12 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 1. What makes a connected device risky, and why does its job (its criticality) change the rating?
 2. Which hardening changes close the most risk, and how do you prove they worked?
 
-## Administrator: before class
+## Range setup: before you start
+
+The team's **range lead** (a rotating role) gets the range ready with the
+[setup guides](../../station-builds.md), before the lab starts. A
+**supervising adult** signs off LIVE mode and is in the room whenever
+sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
@@ -85,7 +90,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 4.1, 4.1.A, 4.1.C,
 3. **Try the default.** The assessor looks up the default sign-in in the
    made-up Prairie Line manual (on the lab share) and tries it on the web
    panel at http://10.44.0.63 from sen-RT1's browser.
-4. **Remote stop.** With the administrator watching, the assessor sends
+4. **Remote stop.** With the range lead watching, the assessor sends
    the stop command described in the manual from sen-RT1. The
    simulator's screen shows the tractor stopping.
 5. **Watch from the defense.** The analyst records every alert and

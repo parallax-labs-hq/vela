@@ -1,4 +1,4 @@
-# Lab 9: Two firewalls for the clinic
+# Lab 21: Two firewalls for the clinic
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > The three zones are set up by range play zones *(to build)*.
@@ -22,7 +22,7 @@ Leans on College Board Scenario 3A, Protecting Patient Medical Data.
 
 > **Authorization, isolation, consent.** The clinic is made up and so
 > are its records. Rules go only on fw-01 and rsw-01, after the
-> administrator saves a baseline. Testing runs from sen-RT1 and ep-03
+> range lead saves a baseline. Testing runs from sen-RT1 and ep-03
 > only, to the addresses in the zones table. Keep the management rule
 > first on both firewalls.
 
@@ -40,7 +40,12 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 1. How do you turn written requirements into ordered firewall rules, and why does order matter?
 2. Where do firewalls belong, and how do you prove each rule does its job?
 
-## Administrator: before class
+## Range setup: before you start
+
+The team's **range lead** (a rotating role) gets the range ready with the
+[setup guides](../../station-builds.md), before the lab starts. A
+**supervising adult** signs off LIVE mode and is in the room whenever
+sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
@@ -103,7 +108,7 @@ and [Building your first firewall](https://help.mikrotik.com/docs/spaces/ROS/pag
    The first row on both is "established, related: accept" (R5). The
    last row is "drop, log" (R6).
 3. **Check the order.** Swap two rows on purpose and predict what breaks.
-   Then put them back. The administrator signs off the tables before
+   Then put them back. The range lead signs off the tables before
    anything is typed.
 
 ## Part B: Apply (40 minutes)
@@ -155,7 +160,7 @@ and [Building your first firewall](https://help.mikrotik.com/docs/spaces/ROS/pag
 ## Part D: The red team's turn (30 minutes)
 
 12. **One group's tester attacks another group's design** (after the
-    administrator restores that group's rules), using only the scans and
+    range lead restores that group's rules), using only the scans and
     page requests above. Report any path that breaks a requirement.
 13. **Fix and retest** anything the red team found.
 
@@ -171,7 +176,7 @@ What you learned. Answer each mission question with evidence from this lab, then
 
 1. **Mission question 1.** How do you turn written requirements into ordered firewall rules, and why does order matter? Cite the evidence that proves your answer.
 2. **Mission question 2.** Where do firewalls belong, and how do you prove each rule does its job? Cite the evidence that proves your answer.
-3. In Lab 6 you scanned the clinic before it had firewalls. Compare that scan with today's: which findings did your rules remove, and which risk is still there?
+3. In Lab 13 you scanned the clinic before it had firewalls. Compare that scan with today's: which findings did your rules remove, and which risk is still there?
 
 ## Reset
 

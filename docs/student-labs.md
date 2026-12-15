@@ -125,30 +125,54 @@ that blind spot on purpose.
 
 ## AP Cybersecurity labs
 
-> **Status: DRAFT (2026-12-15).** Seventeen hands-on labs for the AP
-> Cybersecurity course, one per College Board unit scenario plus network
-> attacks, web attacks and a red vs blue capstone. Each turns the
-> scenario into work students do on the lab network. Numbered within the
-> course. The full list, the device range they draw from and the tools
-> still to build are on the [AP Cybersecurity labs](labs/apcyb/README.md)
-> page.
+> **Status: DRAFT (2026-12-15).** Forty-three hands-on labs that cover the
+> whole AP Cybersecurity course as projects, in order, for a team of 5 to 8
+> students. With the course's own projects and AI labs they fill every
+> unit's days. The device range, team roles and tools still to build are
+> on the [AP Cybersecurity labs](labs/apcyb/README.md) page.
 
-| Lab | Unit and scenario | What students do | Status |
-|---|---|---|---|
-| [1. Phish in the queue](labs/apcyb/lab-01-phish-in-the-queue.md) | 1 · Scenario 1A | Triage reported messages and find who clicked | draft |
-| [2. Who's guessing?](labs/apcyb/lab-02-whos-guessing.md) | 1 · Scenario 1B | Watch a password attack, then beat it | draft |
-| [3. Twin networks](labs/apcyb/lab-03-twin-networks.md) | 1 · Scenario 1C | Spot an evil twin; HTTP vs HTTPS on it | draft |
-| [4. Machine speed](labs/apcyb/lab-04-machine-speed.md) | 1 · Scenarios 1D, 1E | Triage an automated attack by hand and with AI | draft |
-| [5. The drop box](labs/apcyb/lab-05-the-drop-box.md) | 2 · Scenario 2A | Walk the space; catch a rogue device | draft |
-| [6. Scan before they do](labs/apcyb/lab-06-scan-before-they-do.md) | 3 · Scenario 3A | Authorized scan, rated findings | draft |
-| [7. On the path](labs/apcyb/lab-07-on-the-path.md) | 3 · Topics 3.1, 3.5 | Catch and stop ARP poisoning | draft |
-| [8. Three LANs, one hull](labs/apcyb/lab-08-three-lans-one-hull.md) | 3 · Scenario 3C | Build three VLANs and prove isolation | draft |
-| [9. Two firewalls for the clinic](labs/apcyb/lab-09-two-firewalls.md) | 3 · Scenario 3A | Ordered rules on two firewalls, tested by red | draft |
-| [10. Shelter Wi-Fi](labs/apcyb/lab-10-shelter-wifi.md) | 3 · Scenario 3B | Secure the AP; detect a noisy guest | draft |
-| [11. The connected tractor](labs/apcyb/lab-11-connected-tractor.md) | 4 · Scenario 4A | Assess and harden an IoT controller | draft |
-| [12. Lock the door](labs/apcyb/lab-12-lock-the-door.md) | 4 · Scenario 4B | Set sign-in policy; test online and offline | draft |
-| [13. Read the logs](labs/apcyb/lab-13-read-the-logs.md) | 4 · Scenario 4C | Investigate a compromised machine | draft |
-| [14. Need to know](labs/apcyb/lab-14-need-to-know.md) | 5 · Scenario 5A | Permissions, ACLs and a honeypot file | draft |
-| [15. Sealed messages](labs/apcyb/lab-15-sealed-messages.md) | 5 · Scenario 5B | Keys, encryption, hashes and signatures | draft |
-| [16. Clean the inputs](labs/apcyb/lab-16-clean-the-inputs.md) | 5 · Topics 5.1, 5.5, 5.6 | Web attacks, their logs, and the fix | draft |
-| [17. Red vs Blue: Defend Snapgram](labs/apcyb/lab-17-red-vs-blue.md) | 6 · Capstone | Harden, defend and score detection | draft |
+| Lab | Unit | Days | What students do | Mode |
+|---|---|---|---|---|
+| [1. Rules of engagement](labs/apcyb/lab-01-rules-of-engagement.md) | 1 | 2 | Course launch as a project: form the team, assign roles, learn the law and ethics of security work, sign the lab agreement and tour a running station | TEST |
+| [2. Phish in the queue](labs/apcyb/lab-02-phish-in-the-queue.md) | 1 | 2 | Triage reported messages, then find in Vela which endpoint followed the lure | LIVE |
+| [3. Who's guessing?](labs/apcyb/lab-03-whos-guessing.md) | 1 | 2 | Watch a password-guessing attack, read the login evidence, then beat it with passphrases | LIVE |
+| [4. Twin networks](labs/apcyb/lab-04-twin-networks.md) | 1 | 2 | Spot an evil twin in a Wi-Fi survey and see what an eavesdropper reads with and without encryption | LIVE |
+| [5. Threat brief](labs/apcyb/lab-05-threat-brief.md) | 1 | 2 | Profile the adversaries behind three made-up campaigns by skill and motive, from evidence | TEST |
+| [6. Machine speed](labs/apcyb/lab-06-machine-speed.md) | 1 | 2 | Triage an automated attack by hand, then with an AI triage helper, verifying every call | LIVE |
+| [7. Anatomy of an attack](labs/apcyb/lab-07-anatomy-of-an-attack.md) | 2 | 3 | Replay a full attack in Vela and map every step to the phases of a cyberattack and the tactics behind it | TEST |
+| [8. Risk register](labs/apcyb/lab-08-risk-register.md) | 2 | 4 | Inventory the station's assets, rate risks, choose strategies and layer controls in defense in depth | LIVE |
+| [9. Tailgate drill](labs/apcyb/lab-09-tailgate-drill.md) | 2 | 3 | Run a consented physical-security drill in the lab room and score which controls caught each attempt | TEST |
+| [10. The drop box](labs/apcyb/lab-10-the-drop-box.md) | 2 | 2 | Walk the lab space for physical weaknesses, then catch a rogue device someone plugged in | LIVE |
+| [11. Guard the room](labs/apcyb/lab-11-guard-the-room.md) | 2 | 3 | Build and place detective controls for the lab room and train your peers to spot physical attacks | LIVE |
+| [12. Badge trail](labs/apcyb/lab-12-badge-trail.md) | 2 | 3 | Investigate a week of made-up badge, door and camera logs to find tailgating, a cloned card and an after-hours visit | TEST |
+| [13. Scan before they do](labs/apcyb/lab-13-scan-before-they-do.md) | 3 | 2 | Run an authorized vulnerability scan, rate each finding and watch the scan from the defender's side | LIVE |
+| [14. On the path](labs/apcyb/lab-14-on-the-path.md) | 3 | 2 | Catch ARP poisoning in the address tables and the capture, then lock it down | LIVE |
+| 15. Wrong answers *(to write)* | 3 | 2 | Catch a rogue DHCP server and forged DNS answers, then switch on DHCP snooping | LIVE |
+| 16. Flood tank *(to write)* | 3 | 3 | Watch MAC flooding and a broadcast ICMP surge in an isolated tank, then set the limits that stop them | LIVE |
+| 17. Write the policy *(to write)* | 3 | 2 | Write Snapgram's network device policies, audit the lab gear against them and fix the gaps | LIVE |
+| [18. Shelter Wi-Fi](labs/apcyb/lab-18-shelter-wifi.md) | 3 | 3 | Configure ap-01 securely and place detective controls that catch a misbehaving guest | LIVE |
+| 19. Remote door *(to write)* | 3 | 2 | Build a VPN for a remote worker and prove what it protects and what it doesn't | LIVE |
+| [20. Three LANs, one hull](labs/apcyb/lab-20-three-lans-one-hull.md) | 3 | 3 | Split one network into three VLANs and prove the isolation | LIVE |
+| [21. Two firewalls for the clinic](labs/apcyb/lab-21-two-firewalls.md) | 3 | 3 | Write ordered firewall rules from written requirements and test them with the red team | LIVE |
+| 22. Signature or anomaly *(to write)* | 3 | 3 | Write a signature rule and an anomaly threshold for the same attack and compare what each catches and misses | LIVE |
+| 23. Device inventory *(to write)* | 4 | 2 | Find and classify every device on the station and rate each one's risk by criticality and data | LIVE |
+| 24. Malware zoo *(to write)* | 4 | 3 | Classify malware by behavior with harmless stand-ins and catch the antivirus test file with scheduled scans | LIVE |
+| [25. The connected tractor](labs/apcyb/lab-25-connected-tractor.md) | 4 | 3 | Assess an IoT controller, harden it and prove the fixes with a rescan | LIVE |
+| 26. Patch day *(to write)* | 4 | 3 | Match outdated software to known flaws, patch it through the closed lab's update path and prove the fix | LIVE |
+| 27. Harden the host *(to write)* | 4 | 3 | Score a Linux endpoint with a hardening audit, close what it finds and score it again | LIVE |
+| [28. Lock the door](labs/apcyb/lab-28-lock-the-door.md) | 4 | 3 | Set password and lockout policy to match a written policy, then let the red team test it | LIVE |
+| 29. Second factor *(to write)* | 4 | 3 | Add a one-time-code second factor to sign-in and watch a stolen password stop working | LIVE |
+| 30. Endpoint watch *(to write)* | 4 | 3 | Choose detection for three different devices and measure speed, false alarms and blind spots | ANIMUS |
+| [31. Read the logs](labs/apcyb/lab-31-read-the-logs.md) | 4 | 2 | Investigate a compromised machine from the inside and report the indicators | ANIMUS |
+| 32. Lost laptop *(to write)* | 5 | 3 | Read everything on an unencrypted drive, then encrypt files and a whole drive and try again | TEST |
+| 33. Key length race *(to write)* | 5 | 2 | Brute-force tiny keys, time them, and work out why real keys are long | TEST |
+| [34. Need to know](labs/apcyb/lab-34-need-to-know.md) | 5 | 3 | Set Linux permissions and ACLs for made-up staff, then catch access to a honeypot file | LIVE |
+| 35. Breach response *(to write)* | 5 | 3 | Run the response to a made-up store breach: scope the regulated data, contain it and write the notifications | LIVE |
+| [36. Sealed messages](labs/apcyb/lab-36-sealed-messages.md) | 5 | 3 | Exchange keys and encrypted files across the lab network and catch a tampered file by its hash | LIVE |
+| 37. Certificates *(to write)* | 5 | 3 | Run a lab certificate authority, put the store on HTTPS and see what an on-path attacker's fake certificate looks like | LIVE |
+| 38. Store audit *(to write)* | 5 | 3 | Audit Parallax Supply Co. for broken access control and exposed data, then write its security policies | LIVE |
+| [39. Clean the inputs](labs/apcyb/lab-39-clean-the-inputs.md) | 5 | 3 | Find SQL injection, XSS and traversal in web logs, then switch on input handling and attack again | LIVE |
+| 40. Secure by design sprint *(to write)* | 5 | 3 | Fix a small vulnerable web app the right way, then hand it to the red team | LIVE |
+| 41. Tripwires *(to write)* | 5 | 3 | Deploy a honeypot and file-integrity checks, then measure how fast each catches the red team | LIVE |
+| 42. Log hunt *(to write)* | 5 | 3 | Hunt a week of made-up web logs for injection, traversal and overflow attempts and write the detections | TEST |
+| [43. Red vs Blue: Defend Snapgram](labs/apcyb/lab-43-red-vs-blue.md) | 6 | 4 | Capstone: harden and defend a whole station against a time-boxed red team and score detection coverage | LIVE |

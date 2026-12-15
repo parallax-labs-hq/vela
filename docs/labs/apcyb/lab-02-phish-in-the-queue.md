@@ -1,4 +1,4 @@
-# Lab 1: Phish in the queue
+# Lab 2: Phish in the queue
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > Needs the practice inbox and the lure page *(to build)*.
@@ -39,12 +39,17 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 1. How can you tell a phishing message from a real one, using only evidence in the message?
 2. Once one phish is reported, how does an analyst find out whether anyone took the bait?
 
-## Administrator: before class
+## Range setup: before you start
+
+The team's **range lead** (a rotating role) gets the range ready with the
+[setup guides](../../station-builds.md), before the lab starts. A
+**supervising adult** signs off LIVE mode and is in the room whenever
+sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
 | Station | vela-01, sen-N1, ep-01, ep-02 and ep-10 each end vela-check in **READY**; Vela is in **LIVE** mode on the lab network |
-| Practice inbox *(to build)* | vela-mail on vela-01 shows the Lab 1 message set (12 made-up messages to staff at snapgram.example) at http://10.44.0.10:8025 |
+| Practice inbox *(to build)* | vela-mail on vela-01 shows the Lab 2 message set (12 made-up messages to staff at snapgram.example) at http://10.44.0.10:8025 |
 | Lure page *(to build)* | The made-up Snapgram sign-in page answers at http://10.44.0.70:8081 and is listed as a lure in the message set |
 | The click | During Part B, from ep-02, open the lure link once (the "staff member who clicked"); ep-01 opens only the real staff page. Students must not know which endpoint clicked |
 | Paperwork | LIVE sign-off and every student's lab agreement on file ([classroom use](../../classroom-use.md)) |
@@ -92,7 +97,7 @@ AP Cybersecurity 1.1.A, 1.1.B, 1.1.C, 2.1.A, skill 3.D; Security+ 2.2,
 
 ## Part B: Did anyone click? (40 minutes)
 
-The administrator tells the class: "One lure address is confirmed. Find
+The range lead tells the class: "One lure address is confirmed. Find
 out whether anyone on the network opened it."
 
 5. **Open Vela.** Go to http://10.44.0.10:8040 and find the LIVE banner

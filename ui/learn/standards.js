@@ -77,6 +77,11 @@
       "apcyb:5.6": "Detecting attacks on data and applications",
       "apcyb:skill-3.D": "Detect and classify cyberattacks by analyzing digital evidence",
       // AP Cybersecurity labs (docs/labs/apcyb), LO level, from the course repo lessons
+      "apcyb:1.3.A": "Adversary types by skill level and motive",
+      "apcyb:2.1.B": "Adversary types",
+      "apcyb:2.1.D": "Risk assessment: threats, vulnerabilities, likelihood, severity",
+      "apcyb:2.1.E": "Risk strategies and residual risk",
+      "apcyb:2.3.A": "Managerial controls for physical security",
       "apcyb:1.1.A": "Recognize social engineering indicators (urgency, intimidation)",
       "apcyb:1.1.B": "How social engineering exploits human psychology",
       "apcyb:1.1.C": "Impacts of social engineering on victims",
@@ -204,7 +209,9 @@
       "secplus:4.6": "Implement and maintain identity and access management",
       "secplus:4.7": "Automation and orchestration in secure operations",
       "secplus:4.8": "Incident response activities",
-      "secplus:5.6": "Implement security awareness practices"
+      "secplus:5.6": "Implement security awareness practices",
+      "secplus:1.1": "Compare and contrast various types of security controls",
+      "secplus:2.1": "Common threat actors and motivations"
     }
   };
 })();

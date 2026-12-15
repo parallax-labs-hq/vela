@@ -1,4 +1,4 @@
-# Lab 6: Scan before they do
+# Lab 13: Scan before they do
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 
@@ -40,7 +40,12 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 1. What does a vulnerability scan reveal, and what makes it an assessment and not an attack?
 2. How do raw scan findings become rated risks a manager can act on?
 
-## Administrator: before class
+## Range setup: before you start
+
+The team's **range lead** (a rotating role) gets the range ready with the
+[setup guides](../../station-builds.md), before the lab starts. A
+**supervising adult** signs off LIVE mode and is in the room whenever
+sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|

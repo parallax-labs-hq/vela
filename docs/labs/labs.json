@@ -532,20 +532,40 @@
       "id": "cyb-01",
       "course": "apcyb",
       "number": 1,
-      "title": "Lab 1: Phish in the queue",
-      "slug": "apcyb-01-phish-in-the-queue",
-      "path": "docs/labs/apcyb/lab-01-phish-in-the-queue.md",
+      "title": "Lab 1: Rules of engagement",
+      "slug": "apcyb-01-rules-of-engagement",
+      "path": "docs/labs/apcyb/lab-01-rules-of-engagement.md",
       "status": "draft",
       "minutes": 100,
-      "mode": "LIVE",
+      "mode": "TEST",
+      "unit": 1,
       "stations": [
         "reference-station"
       ],
-      "tools": [
-        "Vela dashboard",
-        "Practice inbox (to build)",
-        "Lure page (to build)",
-        "CyberChef"
+      "devices": [
+        "vela-01"
+      ],
+      "summary": "Course launch as a project: form the team, assign roles, learn the law and ethics of security work, sign the lab agreement and tour a running station",
+      "tags": [
+        "apcyb:2.1.B",
+        "apcyb:2.1.F",
+        "secplus:1.1",
+        "secplus:5.6"
+      ]
+    },
+    {
+      "id": "cyb-02",
+      "course": "apcyb",
+      "number": 2,
+      "title": "Lab 2: Phish in the queue",
+      "slug": "apcyb-02-phish-in-the-queue",
+      "path": "docs/labs/apcyb/lab-02-phish-in-the-queue.md",
+      "status": "draft",
+      "minutes": 100,
+      "mode": "LIVE",
+      "unit": 1,
+      "stations": [
+        "reference-station"
       ],
       "devices": [
         "vela-01",
@@ -554,7 +574,7 @@
         "ep-02",
         "ep-10"
       ],
-      "scenario": "1A Detecting Phishing Messages",
+      "summary": "Triage reported messages, then find in Vela which endpoint followed the lure",
       "tags": [
         "apcyb:1.1.A",
         "apcyb:1.1.B",
@@ -567,23 +587,18 @@
       ]
     },
     {
-      "id": "cyb-02",
+      "id": "cyb-03",
       "course": "apcyb",
-      "number": 2,
-      "title": "Lab 2: Who's guessing?",
-      "slug": "apcyb-02-whos-guessing",
-      "path": "docs/labs/apcyb/lab-02-whos-guessing.md",
+      "number": 3,
+      "title": "Lab 3: Who's guessing?",
+      "slug": "apcyb-03-whos-guessing",
+      "path": "docs/labs/apcyb/lab-03-whos-guessing.md",
       "status": "draft",
       "minutes": 100,
       "mode": "LIVE",
+      "unit": 1,
       "stations": [
         "reference-station"
-      ],
-      "tools": [
-        "Vela dashboard",
-        "Range plays (to build)",
-        "Hydra",
-        "CeWL"
       ],
       "devices": [
         "vela-01",
@@ -591,7 +606,7 @@
         "sen-RT1",
         "ep-01"
       ],
-      "scenario": "1B Detecting Unauthorized Logins",
+      "summary": "Watch a password-guessing attack, read the login evidence, then beat it with passphrases",
       "tags": [
         "apcyb:1.2.A",
         "apcyb:1.2.B",
@@ -604,23 +619,18 @@
       ]
     },
     {
-      "id": "cyb-03",
+      "id": "cyb-04",
       "course": "apcyb",
-      "number": 3,
-      "title": "Lab 3: Twin networks",
-      "slug": "apcyb-03-twin-networks",
-      "path": "docs/labs/apcyb/lab-03-twin-networks.md",
+      "number": 4,
+      "title": "Lab 4: Twin networks",
+      "slug": "apcyb-04-twin-networks",
+      "path": "docs/labs/apcyb/lab-04-twin-networks.md",
       "status": "draft",
       "minutes": 100,
       "mode": "LIVE",
+      "unit": 1,
       "stations": [
         "reference-station"
-      ],
-      "tools": [
-        "Vela dashboard",
-        "nmcli",
-        "Packet viewer",
-        "HTTPS on ep-10 (to build)"
       ],
       "devices": [
         "ap-01",
@@ -630,7 +640,7 @@
         "ep-02",
         "ep-10"
       ],
-      "scenario": "1C Public Wi-Fi",
+      "summary": "Spot an evil twin in a Wi-Fi survey and see what an eavesdropper reads with and without encryption",
       "tags": [
         "apcyb:1.3.B",
         "apcyb:1.3.C",
@@ -641,22 +651,44 @@
       ]
     },
     {
-      "id": "cyb-04",
+      "id": "cyb-05",
       "course": "apcyb",
-      "number": 4,
-      "title": "Lab 4: Machine speed",
-      "slug": "apcyb-04-machine-speed",
-      "path": "docs/labs/apcyb/lab-04-machine-speed.md",
+      "number": 5,
+      "title": "Lab 5: Threat brief",
+      "slug": "apcyb-05-threat-brief",
+      "path": "docs/labs/apcyb/lab-05-threat-brief.md",
       "status": "draft",
       "minutes": 100,
-      "mode": "LIVE",
+      "mode": "TEST",
+      "unit": 1,
       "stations": [
         "reference-station"
       ],
-      "tools": [
-        "Vela dashboard",
-        "Range plays (to build)",
-        "AI triage helper (to build)"
+      "devices": [
+        "vela-01"
+      ],
+      "summary": "Profile the adversaries behind three made-up campaigns by skill and motive, from evidence",
+      "tags": [
+        "apcyb:1.3.A",
+        "apcyb:2.1.B",
+        "apcyb:2.1.C",
+        "apcyb:skill-3.D",
+        "secplus:2.1"
+      ]
+    },
+    {
+      "id": "cyb-06",
+      "course": "apcyb",
+      "number": 6,
+      "title": "Lab 6: Machine speed",
+      "slug": "apcyb-06-machine-speed",
+      "path": "docs/labs/apcyb/lab-06-machine-speed.md",
+      "status": "draft",
+      "minutes": 100,
+      "mode": "LIVE",
+      "unit": 1,
+      "stations": [
+        "reference-station"
       ],
       "devices": [
         "vela-01",
@@ -666,7 +698,7 @@
         "ep-02",
         "ep-10"
       ],
-      "scenario": "1D AI-Powered Cyberattacks; 1E AI-Powered Cyber Defense",
+      "summary": "Triage an automated attack by hand, then with an AI triage helper, verifying every call",
       "tags": [
         "apcyb:1.4.A",
         "apcyb:1.5",
@@ -680,22 +712,100 @@
       ]
     },
     {
-      "id": "cyb-05",
+      "id": "cyb-07",
       "course": "apcyb",
-      "number": 5,
-      "title": "Lab 5: The drop box",
-      "slug": "apcyb-05-the-drop-box",
-      "path": "docs/labs/apcyb/lab-05-the-drop-box.md",
+      "number": 7,
+      "title": "Lab 7: Anatomy of an attack",
+      "slug": "apcyb-07-anatomy-of-an-attack",
+      "path": "docs/labs/apcyb/lab-07-anatomy-of-an-attack.md",
       "status": "draft",
-      "minutes": 100,
-      "mode": "LIVE",
+      "minutes": 150,
+      "mode": "TEST",
+      "unit": 2,
       "stations": [
         "reference-station"
       ],
-      "tools": [
-        "Vela dashboard",
-        "Discovered hosts",
-        "Honeypot (to build)"
+      "devices": [
+        "vela-01"
+      ],
+      "summary": "Replay a full attack in Vela and map every step to the phases of a cyberattack and the tactics behind it",
+      "tags": [
+        "apcyb:2.1.A",
+        "apcyb:2.1.B",
+        "apcyb:2.1.C",
+        "apcyb:3.5",
+        "apcyb:skill-3.D",
+        "secplus:2.2",
+        "secplus:2.4"
+      ]
+    },
+    {
+      "id": "cyb-08",
+      "course": "apcyb",
+      "number": 8,
+      "title": "Lab 8: Risk register",
+      "slug": "apcyb-08-risk-register",
+      "path": "docs/labs/apcyb/lab-08-risk-register.md",
+      "status": "draft",
+      "minutes": 200,
+      "mode": "LIVE",
+      "unit": 2,
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [],
+      "summary": "Inventory the station's assets, rate risks, choose strategies and layer controls in defense in depth",
+      "tags": [
+        "apcyb:2.1.D",
+        "apcyb:2.1.E",
+        "apcyb:2.1.F",
+        "apcyb:2.1.G",
+        "apcyb:3.1.C",
+        "secplus:1.1",
+        "secplus:2.2",
+        "secplus:5.6"
+      ]
+    },
+    {
+      "id": "cyb-09",
+      "course": "apcyb",
+      "number": 9,
+      "title": "Lab 9: Tailgate drill",
+      "slug": "apcyb-09-tailgate-drill",
+      "path": "docs/labs/apcyb/lab-09-tailgate-drill.md",
+      "status": "draft",
+      "minutes": 150,
+      "mode": "TEST",
+      "unit": 2,
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [],
+      "summary": "Run a consented physical-security drill in the lab room and score which controls caught each attempt",
+      "tags": [
+        "apcyb:2.2.A",
+        "apcyb:2.2.B",
+        "apcyb:2.2.C",
+        "apcyb:2.3.B",
+        "apcyb:2.1.A",
+        "secplus:2.2",
+        "secplus:5.6",
+        "ccna:5.2"
+      ]
+    },
+    {
+      "id": "cyb-10",
+      "course": "apcyb",
+      "number": 10,
+      "title": "Lab 10: The drop box",
+      "slug": "apcyb-10-the-drop-box",
+      "path": "docs/labs/apcyb/lab-10-the-drop-box.md",
+      "status": "draft",
+      "minutes": 100,
+      "mode": "LIVE",
+      "unit": 2,
+      "stations": [
+        "reference-station"
       ],
       "devices": [
         "rsw-01",
@@ -706,7 +816,7 @@
         "ep-02",
         "ep-03"
       ],
-      "scenario": "2A Securing Xtensr Labs",
+      "summary": "Walk the lab space for physical weaknesses, then catch a rogue device someone plugged in",
       "tags": [
         "apcyb:2.1.F",
         "apcyb:2.1.G",
@@ -723,23 +833,75 @@
       ]
     },
     {
-      "id": "cyb-06",
+      "id": "cyb-11",
       "course": "apcyb",
-      "number": 6,
-      "title": "Lab 6: Scan before they do",
-      "slug": "apcyb-06-scan-before-they-do",
-      "path": "docs/labs/apcyb/lab-06-scan-before-they-do.md",
+      "number": 11,
+      "title": "Lab 11: Guard the room",
+      "slug": "apcyb-11-guard-the-room",
+      "path": "docs/labs/apcyb/lab-11-guard-the-room.md",
       "status": "draft",
-      "minutes": 100,
+      "minutes": 150,
       "mode": "LIVE",
+      "unit": 2,
       "stations": [
         "reference-station"
       ],
-      "tools": [
-        "Vela dashboard",
-        "Nmap",
-        "Lookups",
-        "Range plays (to build)"
+      "devices": [
+        "ep-03",
+        "vela-01"
+      ],
+      "summary": "Build and place detective controls for the lab room and train your peers to spot physical attacks",
+      "tags": [
+        "apcyb:2.3.A",
+        "apcyb:2.3.B",
+        "apcyb:2.4.A",
+        "apcyb:2.4.B",
+        "apcyb:2.1.F",
+        "secplus:1.1",
+        "secplus:5.6",
+        "ccna:5.2"
+      ]
+    },
+    {
+      "id": "cyb-12",
+      "course": "apcyb",
+      "number": 12,
+      "title": "Lab 12: Badge trail",
+      "slug": "apcyb-12-badge-trail",
+      "path": "docs/labs/apcyb/lab-12-badge-trail.md",
+      "status": "draft",
+      "minutes": 150,
+      "mode": "TEST",
+      "unit": 2,
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "vela-01"
+      ],
+      "summary": "Investigate a week of made-up badge, door and camera logs to find tailgating, a cloned card and an after-hours visit",
+      "tags": [
+        "apcyb:2.4.A",
+        "apcyb:2.4.C",
+        "apcyb:2.2.A",
+        "apcyb:skill-3.D",
+        "secplus:2.4",
+        "secplus:4.9"
+      ]
+    },
+    {
+      "id": "cyb-13",
+      "course": "apcyb",
+      "number": 13,
+      "title": "Lab 13: Scan before they do",
+      "slug": "apcyb-13-scan-before-they-do",
+      "path": "docs/labs/apcyb/lab-13-scan-before-they-do.md",
+      "status": "draft",
+      "minutes": 100,
+      "mode": "LIVE",
+      "unit": 3,
+      "stations": [
+        "reference-station"
       ],
       "devices": [
         "vela-01",
@@ -748,7 +910,7 @@
         "ep-10",
         "ep-02"
       ],
-      "scenario": "3A Protecting Patient Medical Data",
+      "summary": "Run an authorized vulnerability scan, rate each finding and watch the scan from the defender's side",
       "tags": [
         "apcyb:3.1",
         "apcyb:3.1.B",
@@ -762,23 +924,18 @@
       ]
     },
     {
-      "id": "cyb-07",
+      "id": "cyb-14",
       "course": "apcyb",
-      "number": 7,
-      "title": "Lab 7: On the path",
-      "slug": "apcyb-07-on-the-path",
-      "path": "docs/labs/apcyb/lab-07-on-the-path.md",
+      "number": 14,
+      "title": "Lab 14: On the path",
+      "slug": "apcyb-14-on-the-path",
+      "path": "docs/labs/apcyb/lab-14-on-the-path.md",
       "status": "draft",
       "minutes": 100,
       "mode": "LIVE",
+      "unit": 3,
       "stations": [
         "reference-station"
-      ],
-      "tools": [
-        "Vela dashboard",
-        "Packet viewer",
-        "Wireshark",
-        "Range plays (to build)"
       ],
       "devices": [
         "rsw-01",
@@ -789,7 +946,7 @@
         "ep-01",
         "ep-02"
       ],
-      "scenario": "Topics 3.1 and 3.5",
+      "summary": "Catch ARP poisoning in the address tables and the capture, then lock it down",
       "tags": [
         "apcyb:3.1.A",
         "apcyb:3.1.B",
@@ -802,108 +959,18 @@
       ]
     },
     {
-      "id": "cyb-08",
+      "id": "cyb-18",
       "course": "apcyb",
-      "number": 8,
-      "title": "Lab 8: Three LANs, one hull",
-      "slug": "apcyb-08-three-lans-one-hull",
-      "path": "docs/labs/apcyb/lab-08-three-lans-one-hull.md",
+      "number": 18,
+      "title": "Lab 18: Shelter Wi-Fi",
+      "slug": "apcyb-18-shelter-wifi",
+      "path": "docs/labs/apcyb/lab-18-shelter-wifi.md",
       "status": "draft",
       "minutes": 150,
       "mode": "LIVE",
+      "unit": 3,
       "stations": [
         "reference-station"
-      ],
-      "tools": [
-        "Vela dashboard",
-        "WebFig",
-        "Nmap",
-        "Range plays (to build)"
-      ],
-      "devices": [
-        "rsw-01",
-        "sw-01",
-        "vela-01",
-        "sen-N1",
-        "sen-RT1",
-        "ep-01",
-        "ep-02",
-        "ep-03",
-        "ops-01"
-      ],
-      "scenario": "3C Protecting a Network on a Naval Submarine",
-      "tags": [
-        "apcyb:3.3",
-        "apcyb:3.3.A",
-        "apcyb:3.3.B",
-        "apcyb:3.1.B",
-        "apcyb:3.2.A",
-        "netplus:4.3",
-        "ccna:5.1",
-        "secplus:3.2"
-      ]
-    },
-    {
-      "id": "cyb-09",
-      "course": "apcyb",
-      "number": 9,
-      "title": "Lab 9: Two firewalls for the clinic",
-      "slug": "apcyb-09-two-firewalls",
-      "path": "docs/labs/apcyb/lab-09-two-firewalls.md",
-      "status": "draft",
-      "minutes": 150,
-      "mode": "LIVE",
-      "stations": [
-        "reference-station"
-      ],
-      "tools": [
-        "Vela dashboard",
-        "RouterOS firewall",
-        "Nmap",
-        "Range plays (to build)"
-      ],
-      "devices": [
-        "fw-01",
-        "rsw-01",
-        "vela-01",
-        "sen-N1",
-        "sen-RT1",
-        "ep-03",
-        "ep-10",
-        "ep-02",
-        "ep-01"
-      ],
-      "scenario": "3A Protecting Patient Medical Data",
-      "tags": [
-        "apcyb:3.3.A",
-        "apcyb:3.4.A",
-        "apcyb:3.4.B",
-        "apcyb:3.4.C",
-        "apcyb:3.4.D",
-        "apcyb:3.5.A",
-        "netplus:4.3",
-        "ccna:5.6",
-        "secplus:4.5"
-      ]
-    },
-    {
-      "id": "cyb-10",
-      "course": "apcyb",
-      "number": 10,
-      "title": "Lab 10: Shelter Wi-Fi",
-      "slug": "apcyb-10-shelter-wifi",
-      "path": "docs/labs/apcyb/lab-10-shelter-wifi.md",
-      "status": "draft",
-      "minutes": 150,
-      "mode": "LIVE",
-      "stations": [
-        "reference-station"
-      ],
-      "tools": [
-        "Vela dashboard",
-        "WebFig",
-        "nmcli",
-        "Range plays (to build)"
       ],
       "devices": [
         "ap-01",
@@ -915,7 +982,7 @@
         "ep-01",
         "sen-RT1"
       ],
-      "scenario": "3B Configuring a Secure Wireless Network",
+      "summary": "Configure ap-01 securely and place detective controls that catch a misbehaving guest",
       "tags": [
         "apcyb:3.2.A",
         "apcyb:3.2.B",
@@ -929,23 +996,93 @@
       ]
     },
     {
-      "id": "cyb-11",
+      "id": "cyb-20",
       "course": "apcyb",
-      "number": 11,
-      "title": "Lab 11: The connected tractor",
-      "slug": "apcyb-11-connected-tractor",
-      "path": "docs/labs/apcyb/lab-11-connected-tractor.md",
+      "number": 20,
+      "title": "Lab 20: Three LANs, one hull",
+      "slug": "apcyb-20-three-lans-one-hull",
+      "path": "docs/labs/apcyb/lab-20-three-lans-one-hull.md",
       "status": "draft",
       "minutes": 150,
       "mode": "LIVE",
+      "unit": 3,
       "stations": [
         "reference-station"
       ],
-      "tools": [
-        "Vela dashboard",
-        "Nmap",
-        "nftables",
-        "IoT controller simulator (to build)"
+      "devices": [
+        "rsw-01",
+        "sw-01",
+        "vela-01",
+        "sen-N1",
+        "sen-RT1",
+        "ep-01",
+        "ep-02",
+        "ep-03",
+        "ops-01"
+      ],
+      "summary": "Split one network into three VLANs and prove the isolation",
+      "tags": [
+        "apcyb:3.3",
+        "apcyb:3.3.A",
+        "apcyb:3.3.B",
+        "apcyb:3.1.B",
+        "apcyb:3.2.A",
+        "netplus:4.3",
+        "ccna:5.1",
+        "secplus:3.2"
+      ]
+    },
+    {
+      "id": "cyb-21",
+      "course": "apcyb",
+      "number": 21,
+      "title": "Lab 21: Two firewalls for the clinic",
+      "slug": "apcyb-21-two-firewalls",
+      "path": "docs/labs/apcyb/lab-21-two-firewalls.md",
+      "status": "draft",
+      "minutes": 150,
+      "mode": "LIVE",
+      "unit": 3,
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "fw-01",
+        "rsw-01",
+        "vela-01",
+        "sen-N1",
+        "sen-RT1",
+        "ep-03",
+        "ep-10",
+        "ep-02",
+        "ep-01"
+      ],
+      "summary": "Write ordered firewall rules from written requirements and test them with the red team",
+      "tags": [
+        "apcyb:3.3.A",
+        "apcyb:3.4.A",
+        "apcyb:3.4.B",
+        "apcyb:3.4.C",
+        "apcyb:3.4.D",
+        "apcyb:3.5.A",
+        "netplus:4.3",
+        "ccna:5.6",
+        "secplus:4.5"
+      ]
+    },
+    {
+      "id": "cyb-25",
+      "course": "apcyb",
+      "number": 25,
+      "title": "Lab 25: The connected tractor",
+      "slug": "apcyb-25-connected-tractor",
+      "path": "docs/labs/apcyb/lab-25-connected-tractor.md",
+      "status": "draft",
+      "minutes": 150,
+      "mode": "LIVE",
+      "unit": 4,
+      "stations": [
+        "reference-station"
       ],
       "devices": [
         "ep-03",
@@ -954,7 +1091,7 @@
         "vela-01",
         "sen-N1"
       ],
-      "scenario": "4A Designing Secure Connected Farm Equipment",
+      "summary": "Assess an IoT controller, harden it and prove the fixes with a rescan",
       "tags": [
         "apcyb:4.1",
         "apcyb:4.1.A",
@@ -969,24 +1106,18 @@
       ]
     },
     {
-      "id": "cyb-12",
+      "id": "cyb-28",
       "course": "apcyb",
-      "number": 12,
-      "title": "Lab 12: Lock the door",
-      "slug": "apcyb-12-lock-the-door",
-      "path": "docs/labs/apcyb/lab-12-lock-the-door.md",
+      "number": 28,
+      "title": "Lab 28: Lock the door",
+      "slug": "apcyb-28-lock-the-door",
+      "path": "docs/labs/apcyb/lab-28-lock-the-door.md",
       "status": "draft",
       "minutes": 150,
       "mode": "LIVE",
+      "unit": 4,
       "stations": [
         "reference-station"
-      ],
-      "tools": [
-        "Vela dashboard",
-        "PAM",
-        "faillock",
-        "John the Ripper",
-        "Range plays (to build)"
       ],
       "devices": [
         "ep-02",
@@ -994,7 +1125,7 @@
         "vela-01",
         "sen-N1"
       ],
-      "scenario": "4B Configuring Authentication Settings",
+      "summary": "Set password and lockout policy to match a written policy, then let the red team test it",
       "tags": [
         "apcyb:4.2.A",
         "apcyb:4.2.B",
@@ -1006,27 +1137,23 @@
       ]
     },
     {
-      "id": "cyb-13",
+      "id": "cyb-31",
       "course": "apcyb",
-      "number": 13,
-      "title": "Lab 13: Read the logs",
-      "slug": "apcyb-13-read-the-logs",
-      "path": "docs/labs/apcyb/lab-13-read-the-logs.md",
+      "number": 31,
+      "title": "Lab 31: Read the logs",
+      "slug": "apcyb-31-read-the-logs",
+      "path": "docs/labs/apcyb/lab-31-read-the-logs.md",
       "status": "draft",
       "minutes": 100,
       "mode": "ANIMUS",
+      "unit": 4,
       "stations": [
         "reference-station"
-      ],
-      "tools": [
-        "Animus (This machine)",
-        "journalctl",
-        "Range plays (to build)"
       ],
       "devices": [
         "ep-01"
       ],
-      "scenario": "4C Analyzing Log Files for Indicators of Compromise",
+      "summary": "Investigate a compromised machine from the inside and report the indicators",
       "tags": [
         "apcyb:4.4",
         "apcyb:4.4.A",
@@ -1041,29 +1168,24 @@
       ]
     },
     {
-      "id": "cyb-14",
+      "id": "cyb-34",
       "course": "apcyb",
-      "number": 14,
-      "title": "Lab 14: Need to know",
-      "slug": "apcyb-14-need-to-know",
-      "path": "docs/labs/apcyb/lab-14-need-to-know.md",
+      "number": 34,
+      "title": "Lab 34: Need to know",
+      "slug": "apcyb-34-need-to-know",
+      "path": "docs/labs/apcyb/lab-34-need-to-know.md",
       "status": "draft",
       "minutes": 150,
       "mode": "LIVE",
+      "unit": 5,
       "stations": [
         "reference-station"
-      ],
-      "tools": [
-        "chmod",
-        "setfacl",
-        "auditd",
-        "Animus file watch (to build)"
       ],
       "devices": [
         "ep-02",
         "ops-01"
       ],
-      "scenario": "5A Protecting Sensitive Data",
+      "summary": "Set Linux permissions and ACLs for made-up staff, then catch access to a honeypot file",
       "tags": [
         "apcyb:5.1.A",
         "apcyb:5.2.A",
@@ -1076,22 +1198,18 @@
       ]
     },
     {
-      "id": "cyb-15",
+      "id": "cyb-36",
       "course": "apcyb",
-      "number": 15,
-      "title": "Lab 15: Sealed messages",
-      "slug": "apcyb-15-sealed-messages",
-      "path": "docs/labs/apcyb/lab-15-sealed-messages.md",
+      "number": 36,
+      "title": "Lab 36: Sealed messages",
+      "slug": "apcyb-36-sealed-messages",
+      "path": "docs/labs/apcyb/lab-36-sealed-messages.md",
       "status": "draft",
       "minutes": 150,
       "mode": "LIVE",
+      "unit": 5,
       "stations": [
         "reference-station"
-      ],
-      "tools": [
-        "OpenSSL",
-        "Packet viewer",
-        "Range plays (to build)"
       ],
       "devices": [
         "ep-01",
@@ -1101,7 +1219,7 @@
         "vela-01",
         "sen-N1"
       ],
-      "scenario": "5B Sending Encrypted Messages",
+      "summary": "Exchange keys and encrypted files across the lab network and catch a tampered file by its hash",
       "tags": [
         "apcyb:5.3.A",
         "apcyb:5.3.B",
@@ -1113,22 +1231,18 @@
       ]
     },
     {
-      "id": "cyb-16",
+      "id": "cyb-39",
       "course": "apcyb",
-      "number": 16,
-      "title": "Lab 16: Clean the inputs",
-      "slug": "apcyb-16-clean-the-inputs",
-      "path": "docs/labs/apcyb/lab-16-clean-the-inputs.md",
+      "number": 39,
+      "title": "Lab 39: Clean the inputs",
+      "slug": "apcyb-39-clean-the-inputs",
+      "path": "docs/labs/apcyb/lab-39-clean-the-inputs.md",
       "status": "draft",
       "minutes": 150,
       "mode": "LIVE",
+      "unit": 5,
       "stations": [
         "reference-station"
-      ],
-      "tools": [
-        "Vela dashboard",
-        "DVWA",
-        "docker logs"
       ],
       "devices": [
         "ep-10",
@@ -1136,7 +1250,7 @@
         "vela-01",
         "sen-N1"
       ],
-      "scenario": "Topics 5.1, 5.5 and 5.6",
+      "summary": "Find SQL injection, XSS and traversal in web logs, then switch on input handling and attack again",
       "tags": [
         "apcyb:5.1.B",
         "apcyb:5.1.C",
@@ -1150,23 +1264,18 @@
       ]
     },
     {
-      "id": "cyb-17",
+      "id": "cyb-43",
       "course": "apcyb",
-      "number": 17,
-      "title": "Lab 17: Red vs Blue: Defend Snapgram",
-      "slug": "apcyb-17-red-vs-blue",
-      "path": "docs/labs/apcyb/lab-17-red-vs-blue.md",
+      "number": 43,
+      "title": "Lab 43: Red vs Blue: Defend Snapgram",
+      "slug": "apcyb-43-red-vs-blue",
+      "path": "docs/labs/apcyb/lab-43-red-vs-blue.md",
       "status": "draft",
       "minutes": 200,
       "mode": "LIVE",
+      "unit": 6,
       "stations": [
         "reference-station"
-      ],
-      "tools": [
-        "Vela dashboard",
-        "Detection coverage",
-        "Scoreboard (to build)",
-        "Range plays (to build)"
       ],
       "devices": [
         "rsw-01",
@@ -1183,7 +1292,7 @@
         "ep-10",
         "ops-01"
       ],
-      "scenario": "Units 1 to 5 (capstone)",
+      "summary": "Capstone: harden and defend a whole station against a time-boxed red team and score detection coverage",
       "tags": [
         "apcyb:2.1.C",
         "apcyb:2.1.G",

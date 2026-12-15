@@ -1,4 +1,4 @@
-# Lab 14: Need to know
+# Lab 34: Need to know
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > Part C uses auditd now; Animus file watch *(to build)* would put the
@@ -41,7 +41,12 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 1. How does least privilege decide who gets which access, and how do you set and prove it?
 2. How can you detect someone reading data they have no reason to touch?
 
-## Administrator: before class
+## Range setup: before you start
+
+The team's **range lead** (a rotating role) gets the range ready with the
+[setup guides](../../station-builds.md), before the lab starts. A
+**supervising adult** signs off LIVE mode and is in the room whenever
+sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|

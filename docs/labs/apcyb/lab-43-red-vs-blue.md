@@ -1,4 +1,4 @@
-# Lab 17: Red vs Blue: Defend Snapgram
+# Lab 43: Red vs Blue: Defend Snapgram
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > Scoring uses the detection-coverage panel; a per-team scoreboard is
@@ -19,7 +19,7 @@ end.
 |---|---|
 | Unit | 6 · After the Exam |
 | Mode | LIVE on the closed lab network |
-| Teams | Blue teams of four (network, hosts, applications, SOC), a red cell of three that rotates each round, and the administrator as **white team** (range control and referee) |
+| Teams | Blue teams of four (network, hosts, applications, SOC), a red cell of three that rotates each round, and the range lead as **white team** (range control and referee) |
 | Devices | rsw-01, sw-01, ap-01, vela-01, sen-N1, sen-H1, sen-RT1, adm-01 (white team only), ep-01, ep-02, ep-03, ep-10, ops-01, analyst seats |
 
 > **Authorization, isolation, consent.** The red cell attacks only the
@@ -43,7 +43,12 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 1. Which layers of defense actually stop or slow a determined red team?
 2. Where are the gaps in detection coverage, and how would you close them?
 
-## Administrator: before class
+## Range setup: before you start
+
+The team's **range lead** (a rotating role) gets the range ready with the
+[setup guides](../../station-builds.md), before the lab starts. A
+**supervising adult** signs off LIVE mode and is in the room whenever
+sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|

@@ -1,4 +1,4 @@
-# Lab 3: Twin networks
+# Lab 4: Twin networks
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > Part C needs HTTPS on ep-10 *(to build)*.
@@ -40,7 +40,12 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 1. How can you tell a real network from an evil twin that copies its name?
 2. What can whoever runs a Wi-Fi network read, with and without encryption?
 
-## Administrator: before class
+## Range setup: before you start
+
+The team's **range lead** (a rotating role) gets the range ready with the
+[setup guides](../../station-builds.md), before the lab starts. A
+**supervising adult** signs off LIVE mode and is in the room whenever
+sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
@@ -148,7 +153,7 @@ What you learned. Answer each mission question with evidence from this lab, then
 
 1. **Mission question 1.** How can you tell a real network from an evil twin that copies its name? Cite the evidence that proves your answer.
 2. **Mission question 2.** What can whoever runs a Wi-Fi network read, with and without encryption? Cite the evidence that proves your answer.
-3. In Lab 1 a lure page collected a password over plain HTTP. How do today's results change your advice to staff about both lures and public Wi-Fi?
+3. In Lab 2 a lure page collected a password over plain HTTP. How do today's results change your advice to staff about both lures and public Wi-Fi?
 
 ## Reset
 

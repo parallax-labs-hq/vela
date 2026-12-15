@@ -1,8 +1,8 @@
-# Lab 2: Who's guessing?
+# Lab 3: Who's guessing?
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > The red-team step uses a range play *(to build)*; until then the
-> administrator runs the same tools by hand on sen-RT1.
+> range lead runs the same tools by hand on sen-RT1.
 
 Someone is trying to sign in to Snapgram's staff server over and over.
 Students watch a **password-guessing attack** happen live, read the
@@ -17,7 +17,7 @@ Leans on College Board Scenario 1B, Detecting Unauthorized Logins.
 | Unit | 1 · Introduction to Security |
 | Mode | LIVE on the closed lab network |
 | Teams | Pairs |
-| Devices | vela-01, sen-N1, sen-RT1 (administrator as red team), ep-01 (the staff server), analyst seats |
+| Devices | vela-01, sen-N1, sen-RT1 (range lead as red team), ep-01 (the staff server), analyst seats |
 
 > **Authorization, isolation, consent.** The only target is ep-01, and
 > only the made-up accounts this lab creates on it. sen-RT1's guard keeps
@@ -39,7 +39,12 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 1. What pattern in the evidence shows a password-guessing attack, and not a person who forgot their password?
 2. Why do some passwords fall to guessing in minutes while others survive?
 
-## Administrator: before class
+## Range setup: before you start
+
+The team's **range lead** (a rotating role) gets the range ready with the
+[setup guides](../../station-builds.md), before the lab starts. A
+**supervising adult** signs off LIVE mode and is in the room whenever
+sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
@@ -69,15 +74,15 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 1.2.A, 1.2.B, 1.2.C,
 1. **Read your account's profile** on the "Meet the team" page. Each pair
    is one made-up staff member.
 2. **Choose a password the way a busy person would.** Write it on the
-   slip the administrator hands out and fold it. Use only the profile's
-   details or a common word, **nothing real**. The administrator sets it
+   slip the range lead hands out and fold it. Use only the profile's
+   details or a common word, **nothing real**. The range lead sets it
    on ep-01 for your account.
 
 ## Part B: Watch the attack (30 minutes)
 
 3. **Open Vela** at http://10.44.0.10:8040 and keep the Alert queue and
    Event rate panels in view.
-4. **The red team starts.** The administrator runs range play
+4. **The red team starts.** The range lead runs range play
    **guess-ssh** on sen-RT1: it builds a word list from the "Meet the
    team" page and tries it against every lab account on ep-01's SSH
    service, slowly enough to watch.
@@ -95,7 +100,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 1.2.A, 1.2.B, 1.2.C,
    | How many tries per minute? | | |
    | Is it one account or many? | | |
 
-6. **Look from the server's side.** The administrator projects ep-01's
+6. **Look from the server's side.** The range lead projects ep-01's
    sign-in log (sudo journalctl -u ssh --since "10 min ago"). Find a
    failed line for your account and copy its time and source address.
    **You should see:** lines that read "Failed password for" with an
@@ -110,7 +115,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 1.2.A, 1.2.B, 1.2.C,
    common word, short, or reused pattern.
 9. **Make a passphrase.** Pick four random words (roll dice or use the
    word cards), add nothing personal, and write it on a new slip. The
-   administrator sets it and runs guess-ssh again.
+   range lead sets it and runs guess-ssh again.
 
    **You should see:** the same alert in Vela (the attack is still
    visible), but no account falls.
