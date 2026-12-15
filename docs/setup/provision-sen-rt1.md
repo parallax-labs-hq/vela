@@ -261,11 +261,12 @@ ip -br link
    write it down, it is the **LAB-PORT** for step 4. The USB adapter starts
    with **enx** followed by 12 letters and numbers: that is **USB-PORT**.
 
-2. Save an update profile on the adapter, with USB-PORT in place of the
-   name, and start it:
+2. Save an update profile on the adapter and start it. This line finds
+   the enx name by itself (exactly one USB adapter plugged in), so there
+   is no long name to type:
 
 ```
-sudo nmcli con add type ethernet ifname USB-PORT con-name vela-update ipv4.method auto ipv6.method disabled
+sudo nmcli con add type ethernet ifname $(ls /sys/class/net | grep '^enx') con-name vela-update ipv4.method auto ipv6.method disabled
 ```
 
 ```
@@ -278,8 +279,9 @@ sudo nmcli con up vela-update
 ping -c 3 deb.debian.org
 ```
 
-In step 4, add **--lab-iface LAB-PORT** to the setup line, so the script
-never touches the adapter. When setup is done, unplug the adapter's
+In step 4 the script picks the built-in port as the lab port by itself,
+because the adapter carries the update network; if it stops and asks, add
+**--lab-iface LAB-PORT** to the setup line. When setup is done, unplug the adapter's
 cable (a hub can stay for the keyboard and screen). The profile stays
 saved for the next update, and the red-team guard blocks that port
 whenever setup is not running.

@@ -217,40 +217,52 @@ no NetworkManager, so the update connection is a small settings file.
 ip -br link
 ```
 
-   The built-in port starts with **en** and has no x after it (eno1 or
-   enp0s31f6, for example): write it down, it is the **LAB-PORT** for
-   step 4. The USB adapter starts with **enx** followed by 12 letters and
-   numbers: that is **USB-PORT**. Both show **DOWN** for now, even with
-   a cable in: that is normal on a server install, which brings up only
-   the ports it has settings for. The next part gives USB-PORT its
-   settings, and the setup script in step 4 sets up LAB-PORT.
+   The built-in port starts with **en** and has no x after it (eno1, for
+   example). The USB adapter starts with **enx** followed by 12 letters and
+   numbers. Both show **DOWN** for now, even with a cable in: that is
+   normal on a server install, which brings up only the ports it has
+   settings for. Check that exactly **one** name starts with enx; if a
+   second USB adapter is plugged in, unplug it.
 
-2. Create the update connection's settings file:
-
-```
-sudo nano /etc/network/interfaces.d/vela-update
-```
-
-   Type these two lines, with the adapter's name in place of USB-PORT:
+2. Give the USB adapter its update settings and bring it up. This one line
+   finds the enx name by itself, writes the settings file
+   /etc/network/interfaces.d/vela-update and starts the port, so there is
+   no long name to type:
 
 ```
-allow-hotplug USB-PORT
-iface USB-PORT inet dhcp
+P=$(ls /sys/class/net | grep '^enx'); printf 'allow-hotplug %s\niface %s inet dhcp\n' $P $P | sudo tee /etc/network/interfaces.d/vela-update; sudo ifup $P
 ```
 
-   Save: **Ctrl+O**, **Enter**, **Ctrl+X**.
+   **You should see:** the two settings lines printed back, starting with
+   allow-hotplug enx, then a few DHCP lines ending with an address.
 
-3. Bring it up and test it:
-
-```
-sudo ifup USB-PORT
-```
+3. Test the internet:
 
 ```
 ping -c 3 deb.debian.org
 ```
 
 **You should see:** three replies. **Do not plug in the lab cable yet.**
+
+> **px Hack: Paste the rest over ssh.** Typing long commands at the
+> console is slow and error-prone. Once the update network works, show
+> ep-10's address on it:
+>
+> ```
+> ip -br -4 addr show $P
+> ```
+>
+> Then, on adm-01 or any computer on the same network, open a terminal
+> (PowerShell on Windows) and connect with that address in place of
+> ADDRESS. Every command from step 4 on can then be copied from this guide
+> and pasted:
+>
+> ```
+> ssh parallax@ADDRESS
+> ```
+>
+> The ssh session ends when ep-10 restarts in step 5; do step 5's check at
+> the console or ssh in again before you unplug the update cable.
 
 <details>
 <summary><b>Why a separate file and allow-hotplug.</b> The update port is never the lab port.</summary>
@@ -308,8 +320,9 @@ for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.
 
 4. Run the setup script. Use **--name px-ep-10** for a demo device.
    **--targets** adds the practice targets and is what makes this endpoint
-   the target. **--lab-iface** is needed here because the USB adapter is a
-   second wired port: give the built-in port's name from step 3. To store
+   the target. The script picks the built-in port as the lab port by
+   itself, because the USB adapter carries the update network; give
+   **--lab-iface** only if it stops and asks for it. To store
    the name on the device's sticker, add **--asset** and that name. On the
    guides site, fill in the options below and the command updates to
    match:
@@ -318,11 +331,11 @@ for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.
 |---|---|---|
 | **--name** | ep-10 (required) | The role name. px-ep-10 for a demo device |
 | **--targets** | on or off (required) | Runs Parallax Supply Co. (Juice Shop) and DVWA, reachable on the lab port only |
-| **--lab-iface** | eno1 (required) | The built-in wired port (LAB-PORT from step 3), never the USB adapter |
+| **--lab-iface** | eno1 | The built-in wired port, never the USB adapter. Only needed if the script stops and asks for it |
 | **--asset** | Mercurius | The name on the device's sticker. Stored as the pretty hostname; the hostname stays the role name |
 
 ```
-sudo bash vela-setup.sh --name ep-10 --targets --lab-iface LAB-PORT
+sudo bash vela-setup.sh --name ep-10 --targets
 ```
 
 It takes 10 to 25 minutes: the system update, osquery and Animus, then
@@ -484,7 +497,7 @@ sudo rm -rf /var/lib/docker
 4. Follow [step 2](#step-2-optional-add-a-second-drive-for-the-targets)
    from its part 1 to the end. Its part 5 makes the folder again.
 5. Join the update network: [step 3](#step-3-join-the-update-network-over-usb-ethernet),
-   part 3 only (sudo ifup USB-PORT; the settings file is already there).
+   the line in part 2 (safe to run again).
 6. Run the setup again. It starts Docker on the new drive, downloads the
    three images and starts the targets:
 
@@ -501,11 +514,11 @@ sudo vela-setup
 
 | Problem | Fix |
 |---|---|
-| Step 3: ifup says "no such device" | The name is wrong or the adapter is not plugged in: run ip -br link again and copy the enx name exactly |
-| Step 3: ifup says no DHCP client is installed | Install it from the install USB: plug the USB back in, sudo mount /dev/sdb1 /media/cdrom (the USB's name from lsblk), sudo apt install dhcpcd-base, then sudo ifup USB-PORT |
-| Step 3: no ping replies | Check the cable goes to a network with internet, then sudo ifdown USB-PORT and sudo ifup USB-PORT |
+| Step 3: ifup says "no such device" or prints its usage | No enx port was found, or two were: run ip -br link, plug in exactly one USB adapter, and run the line again |
+| Step 3: ifup says no DHCP client is installed | Install it from the install USB: plug the USB back in, sudo mount /dev/sdb1 /media/cdrom (the USB's name from lsblk), sudo apt install dhcpcd-base, then run the step 3 line again |
+| Step 3: no ping replies | Check the cable goes to a network with internet, then sudo ifdown $P and sudo ifup $P (in a new terminal, run the step 3 line again) |
 | Step 4: "Package 'curl' has no installation candidate" | apt has not downloaded Debian's online list. Check ping -c 3 deb.debian.org (if it fails, redo step 3), check cat /etc/apt/sources.list.d/debian.sources shows the archive (if not, run part 1 again), then sudo apt update must end with no "Err" lines |
-| Step 4: "more than one wired port" | Add --lab-iface and the built-in port's name (LAB-PORT from step 3) |
+| Step 4: "more than one wired port" | The script could not tell which port is the lab port (usually because the update network is not up). Check step 3, or add --lab-iface and the built-in port's name (the en name without an x, from ip -br link) |
 | Step 4: "the internet reaches this device through" the lab port | The internet cable is in the built-in port. Move it to the USB adapter (step 3) and run the line again |
 | Step 4: "could not download" an image | Docker Hub or GitHub's registry did not answer. Wait a few minutes and run the same line again; it is safe to repeat |
 | vela-check: "Parallax Supply Co. does not answer" | Juice Shop takes about a minute to start. Wait, check again; if it still fails, sudo docker logs vela-juice-shop shows why |

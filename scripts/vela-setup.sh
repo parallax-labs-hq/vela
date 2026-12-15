@@ -157,7 +157,12 @@ if [[ -z "$IFACE" ]]; then
   if [[ -e /sys/class/net/eth0/device ]]; then IFACE=eth0
   else
     mapfile -t ports < <(wired_ports)
+    # A USB Ethernet adapter (enx...) that carries the update network is never
+    # the lab port: with one built-in port left, that one is the lab port.
+    upd=$(ip route show default 2>/dev/null | sed -nE 's/.* dev (enx[0-9a-f]+).*/\1/p' | head -1)
+    builtin=(); for p in "${ports[@]}"; do [[ "$p" == enx* ]] || builtin+=("$p"); done
     if [[ ${#ports[@]} -eq 1 ]]; then IFACE=${ports[0]}
+    elif [[ -n "$upd" && ${#builtin[@]} -eq 1 ]]; then IFACE=${builtin[0]}; echo "Lab port: $IFACE (the built-in port; $upd carries the update network)."
     elif [[ ${#ports[@]} -eq 0 ]]; then die "no wired Ethernet port found. Plug in the USB Ethernet adapter and run again."
     else die "more than one wired port: ${ports[*]}. Run again with --lab-iface and the one the lab cable uses (ip -br link lists them)."
     fi
