@@ -190,15 +190,16 @@ tracepath -n 10.44.2.70
 - **Shrink one zone.** Range control approves one change: zone 2 from
   /24 to the /27 your plan chose. Change the router's address on the
   zone 2 VLAN interface and the zone 2 DHCP pool to match. Log both.
-- **Prove the boundary.** Give a test address just outside the /27 to
-  ep-10 (range card) and show it can no longer reach its gateway, then
-  put it back inside. Explain the result in binary.
+- **Prove the boundary.** ep-10's usual address (.70) is outside the
+  /27, so first move it inside (range card) and show it reaches its
+  gateway. Then give it a test address just outside the /27 and show it
+  can't. Explain both results in binary.
 - **Close the gaps** with two least privilege controls and prove each:
   - turn off every unused port on rsw-01 and sw-01, then show a cable in
     one of them gets no link
   - add DHCP reservations for the zone 1 endpoints so each always gets
     its planned address
-- **Put zone 2 back to /24** when done (range card).
+- **Put zone 2 back to /24** and ep-10 back to .70 when done (range card).
 
 ## Evidence of learning
 
