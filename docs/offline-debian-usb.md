@@ -158,7 +158,9 @@ later.
 The computer restarts into Debian. Log in with the username and password
 you created.
 
-> **If sudo says you are not in the sudoers file.** A root password was set
+> **If sudo says you are not in the sudoers file** (or **sudo: command not
+> found**: then the install left sudo out entirely; the Provision ep-10
+> guide's step 1 has a one-line fix from this USB). A root password was set
 > during the install, so your user did not get administrator rights. Fix it
 > once with the commands below, then continue with the guide.
 >

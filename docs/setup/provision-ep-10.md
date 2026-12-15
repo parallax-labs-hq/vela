@@ -124,8 +124,29 @@ desktop, because ep-10 is a server that nobody sits at.
 
 **You should see:** ep-10 starts to a text login. Log in as parallax.
 
-If sudo whoami says you are not in the sudoers file, follow the box at
-the end of Part 3 of the Debian guide.
+<details>
+<summary><b>sudo: command not found, or not in the sudoers file?</b> A root password was set during the install. One line fixes it.</summary>
+
+With a root password, the installer leaves sudo out (or leaves parallax
+out of it). Fix it from the install USB, which also gives ep-10 the DHCP
+client step 3 needs. Plug the install USB in, become root with the root
+password you set:
+
+```
+su -
+```
+
+then paste this line. It installs sudo and dhcpcd-base from the USB, gives
+parallax administrator rights and tidies up:
+
+```
+D=$(lsblk -rpno NAME,FSTYPE | awk '$2=="iso9660"{print $1}' | tail -1); mkdir -p /mnt/usb && mount -o ro $D /mnt/usb && printf 'Types: deb\nURIs: file:/mnt/usb\nSuites: trixie\nComponents: main\nTrusted: yes\n' > /etc/apt/sources.list.d/usb-dvd.sources && sed -i 's/^deb cdrom:/# deb cdrom:/' /etc/apt/sources.list; apt update && apt install -y sudo dhcpcd-base && usermod -aG sudo parallax; rm -f /etc/apt/sources.list.d/usb-dvd.sources; umount /mnt/usb
+```
+
+Type exit twice to log out completely, log back in as parallax, and check
+that sudo whoami prints **root**. Step 3's part 2 is then already done.
+
+</details>
 
 ### Step 2. Optional: add a second drive for the targets
 
