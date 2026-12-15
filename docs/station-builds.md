@@ -162,6 +162,7 @@ READY.
 | Router and switch | rsw-01 (MikroTik RB5009) | [Provision rsw-01](setup/provision-rsw-01.md) | rsw-setup.rsc, rsw-check.rsc |
 | Vela server, Minerva build | vela-01 (Pi 4GB kit or mini PC) | Built inside the [Minerva station](setup/minerva-station.md) guide, steps 1 to 9 (vela-setup --name vela-01 --build minerva) | vela-setup.sh, vela-check.sh |
 | Vela server, Arx build | vela-01 (mini PC, Debian 13) | [Provision vela-01 (Arx build)](setup/provision-vela-01.md) | vela-setup.sh, vela-check.sh |
+| Red-team workstation | sen-RT1 (mini PC, Debian 13 with Xfce) | [Provision sen-RT1](setup/provision-sen-rt1.md) | vela-setup.sh, vela-check.sh (red-team guard: traffic out to the lab network only) |
 | Router, switch, access point | Access point | ap-01 (MikroTik cAP ax) | [Provision ap-01](setup/provision-ap-01.md) | ap-setup.rsc, ap-check.rsc |
 | Router, switch (split) | rtr-01, sw-01 | *(to come with the Decouple and segment expansion)* | RouterOS scripts |
 

@@ -414,3 +414,6 @@ All rows below are Claude's picks.
 | "station admin console", "range control" | adm-01's role in the two-team range: management zone, never in an exercise |
 | Two-team range; Team A, Team B; zones 0 management, 1 Team A, 2 Team B | Proposed expansion (design only) |
 | `vela-setup --build arx` (default) / `--build minerva`; lab-role `BUILD=` | Which build vela-01 is; `--name arx` still accepted and becomes vela-01 (Arx build) |
+| `provision-sen-rt1.md` "Provision sen-RT1"; vela-setup role `redteam` (`--name sen-RT1`/`sen-RT2`, .48/.49) | Red-team workstation provisioning guide and role (2026-12-15) |
+| `vela-rt-guard` service, `/etc/vela/rt-guard.nft`, nftables table `vela_rt_guard`; "red-team guard" | Firewall on sen-RT that lets traffic out only to 10.44.0.0/16 on the lab port |
+| `vela-setup --metasploit`; lab-role `METASPLOIT=` | Optional Metasploit Framework install on sen-RT |

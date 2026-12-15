@@ -1,0 +1,352 @@
+# Provision sen-RT1: the red-team workstation
+
+sen-RT1 is the station's **red-team workstation**: the box an operator
+attacks from, so that analysts on the other side of the station can
+detect, investigate and respond. It carries the attack tools and nothing
+else, and a **red-team guard** on the box itself lets it send traffic only
+to the lab network. This guide builds it once, from a Debian 13 desktop
+install to a checked workstation with its fixed lab address, and every
+station then uses it as it is. Allow about an hour, most of it waiting for
+the setup script.
+
+> **Authorized use only.** Attack tools are legal to own and illegal to
+> point at systems you have no permission to test. sen-RT1 reaches only
+> the closed lab network (hard rule 2): never connect it to a school,
+> district or home network. Running it anywhere else needs the
+> **Volenti** mark, the owner's written penetration-test authorization
+> naming the targets, dates and times, allowed techniques and an
+> emergency contact ([External networks](../external-networks.md)).
+> Operators work under the administrator's supervision and the
+> acceptable-use agreement in [Classroom use](../classroom-use.md).
+
+> **First run.** The setup script has run on Debian 13 for the Vela server;
+> the red-team role is new and its first run on real hardware is in
+> progress. If what you see differs from a "You should see" line, report it.
+
+**Scripts** (from the official Vela repository)
+
+| Script | What it does |
+|---|---|
+| [scripts/vela-setup.sh](../../scripts/vela-setup.sh) | Names the device, sets its fixed lab address, keeps it from routing between networks, updates it, installs the attack tools and switches on the red-team guard. Safe to run again |
+| [scripts/vela-check.sh](../../scripts/vela-check.sh) | Changes nothing. Prints PASS, WARN or FAIL for every item in this guide, including a test that the internet is out of reach, and ends with READY or NOT READY |
+
+**What sen-RT1 ends up with**
+
+| Setting | Value |
+|---|---|
+| Name | sen-RT1 (demo device: px-sen-RT1) |
+| System | Debian 13 with the Xfce desktop, fully updated |
+| Account | **parallax**, an administrator (sudo), ssh with password; may capture with Wireshark without sudo |
+| Lab port | The wired port: IPv4 **10.44.0.48** (px-sen-RT1: 10.44.0.148), subnet mask 255.255.255.0, no gateway, no DNS, IPv6 off, no automatic (DHCP) settings |
+| Red-team guard | Service **vela-rt-guard**, on at every start: traffic out may go **only** to 10.44.0.0/16 on the lab port. The internet, the update network and any other network are dropped, and nothing is forwarded |
+| Wi-Fi | Built-in Wi-Fi off in the firmware (BIOS). Updates use a USB Wi-Fi adapter that is unplugged afterwards |
+| Tools | See [The tools](#the-tools) below. Metasploit Framework is optional |
+| Commands | **sudo vela-setup** (run the setup again, also to update) and **sudo vela-check** (check) |
+
+<details>
+<summary><b>Choosing the hardware.</b> We use an HP mini PC with 16 GB; any 64-bit PC with 8 GB, an SSD and a wired port works.</summary>
+
+We use an HP G6 business mini PC (Intel Core i5, 16 GB
+memory, SSD). Any 64-bit PC works if it has at least 8 GB of memory, an
+SSD with 64 GB free and a wired Ethernet port. Password cracking (hashcat,
+John the Ripper) is the heaviest job here and runs on the processor, so
+more cores finish faster. Retired business mini PCs are the cheapest
+source.
+
+In the computer's firmware (BIOS) settings, turn the built-in **Wi-Fi
+card off** and **booting from USB off**. sen-RT1 then reaches the update
+network only through a USB Wi-Fi adapter that you plug in to update and
+unplug afterwards, so it can never sit on two networks by accident.
+
+</details>
+
+<details>
+<summary><b>Choosing names.</b> sen-RT1 and sen-RT2 take .48 and .49; a demo device adds px and 100 to its address.</summary>
+
+Red-team workstations take .48 and .49: sen-RT1 is 10.44.0.48 and sen-RT2
+is 10.44.0.49 ([Station builds, section 2](../station-builds.md#2-lab-addresses)).
+A demo device that shares a network with participant devices adds the
+prefix px and 100 to its address: px-sen-RT1 is 10.44.0.148. Use the
+prefixed name everywhere this guide shows sen-RT1, including the hostname
+in step 1 and the name in step 4.
+
+</details>
+
+<details>
+<summary><b>Before you start.</b> The offline Debian install USB, a USB Wi-Fi adapter and the update network.</summary>
+
+- The **offline Debian install USB** from
+  [Offline Debian install USB](../offline-debian-usb.md), Parts 1 and 2.
+- A **USB Wi-Fi adapter** that Debian supports (that guide's Part 8
+  checks it), and the **update network** (a phone hotspot works). See
+  [Getting software into a closed lab](../closed-lab-updates.md), option A.
+- A keyboard, mouse and screen for sen-RT1.
+
+</details>
+
+---
+
+## Install Debian
+
+### Step 1. Install Debian 13 with the Xfce desktop
+
+Follow [Offline Debian install USB](../offline-debian-usb.md), **Part 3**,
+with these values where it asks. They differ from that guide in one row:
+sen-RT1 gets a desktop, because Wireshark and web testing are easier with
+one.
+
+| Installer screen | Value |
+|---|---|
+| Hostname | **sen-RT1** (or px-sen-RT1) |
+| Domain name | Your organization's lab domain (Parallax Labs uses **lab.parallax-labs.org**; without one, **home.arpa**) |
+| Root password | Empty (so the next account gets administrator rights) |
+| Full name and username | **parallax** |
+| Password | A strong password. Record it |
+| Software selection | Tick **Debian desktop environment**, **Xfce**, **SSH server** and **standard system utilities**. Untick **GNOME** and every other box |
+
+**You should see:** sen-RT1 starts to the Xfce login screen. Log in as
+parallax.
+
+Already installed Debian 13 with a desktop under another hostname? Keep
+it: the setup script in step 4 renames it. Check that sudo works (open
+**Terminal Emulator** and run sudo whoami; it prints **root**). If it
+says you are not in the sudoers file, follow the box at the end of Part 3
+of the Debian guide.
+
+### Step 2. Add the Wi-Fi firmware
+
+Follow [Offline Debian install USB](../offline-debian-usb.md) **Part 5**
+(Wi-Fi firmware from the DVD), then **Part 8** to check the USB Wi-Fi
+adapter.
+
+**You should see:** ip -br link lists the adapter with a name starting
+with **wl**.
+
+### Step 3. Join the update network
+
+The lab cable stays **unplugged** for this step. Plug in the USB Wi-Fi
+adapter, turn on the update network and open **Terminal Emulator**.
+
+1. Turn Wi-Fi on and list the networks it can see:
+
+```
+sudo nmcli radio wifi on
+```
+
+```
+nmcli device wifi list
+```
+
+2. Join the update network. Type its name in place of UPDATE-NETWORK; it
+   asks for the password:
+
+```
+sudo nmcli --ask device wifi connect "UPDATE-NETWORK"
+```
+
+3. Check the internet answers:
+
+```
+ping -c 3 deb.debian.org
+```
+
+**You should see:** "successfully activated" after step 2 and three
+replies after step 3.
+
+## Set up sen-RT1
+
+### Step 4. Get the scripts and run the setup
+
+1. Download both scripts from the official Vela repository through
+   GitHub's API, which always serves the newest version:
+
+```
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done
+```
+
+2. Run the setup script. Use **--name px-sen-RT1** for a demo device.
+   **--metasploit** is optional: it adds about 1 GB (see
+   [The tools](#the-tools)). To store the name on the device's sticker,
+   add **--asset** and that name (see the asset-name tip below):
+
+```
+sudo bash vela-setup.sh --name sen-RT1 --metasploit
+```
+
+   If sen-RT1 has more than one wired port, the script stops and lists
+   them: run the line again with **--lab-iface** and the port's name (wired
+   names start with **en**).
+
+It takes 15 to 30 minutes: the system update, then the tools.
+
+**You should see:** seven sections, "== 1/7" to "== 7/7", each with OK
+lines, then **Done. sen-RT1 is provisioned.** and **Red-team guard on**.
+A NOTE line listing tools "not in this system's package archive" is
+information, not an error.
+
+<details>
+<summary><b>What the script sets, and how to see it.</b> Every setting, with the command that shows it.</summary>
+
+| Script step | Value | See it with |
+|---|---|---|
+| 1. Name | sen-RT1, also in /etc/hosts; asset name as the pretty hostname | hostnamectl |
+| 2. Account | parallax in the sudo group; ssh server on | groups parallax |
+| 3. Lab address | NetworkManager profile **vela-lab** on the wired port: 10.44.0.48/24, no gateway, no DNS, IPv6 off; no other wired profile can start on that port | nmcli con show vela-lab |
+| 4. Safety | IP forwarding off | sysctl net.ipv4.ip_forward |
+| 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, tcpdump, nano | apt list --installed |
+| 6. Red-team tools and guard | The tools below; parallax in the wireshark group; the guard rules in /etc/vela/rt-guard.nft and the service vela-rt-guard, enabled at boot | sudo nft list table inet vela_rt_guard |
+| 7. Record | /etc/vela/lab-role; commands vela-setup and vela-check | cat /etc/vela/lab-role |
+
+</details>
+
+### Step 5. Close the update path, restart and check
+
+1. Turn Wi-Fi off and unplug the USB Wi-Fi adapter:
+
+```
+sudo nmcli radio wifi off
+```
+
+2. Restart sen-RT1:
+
+```
+sudo reboot
+```
+
+3. Log in again, open **Terminal Emulator** and run:
+
+```
+sudo vela-check
+```
+
+**You should see:** PASS lines, including **Red-team guard on** and
+**Internet not reachable (as it should be)**, and a last line starting
+with **READY**. One WARN is expected until sen-RT1 joins the station:
+"Lab cable not connected".
+
+## Join the station
+
+sen-RT1 is ready. Cable its lab port to **ether8** of rsw-01 (the spare
+lab port in the [rsw-01 port map](provision-rsw-01.md)). Once it is
+cabled, sudo vela-check on sen-RT1 should still say READY, and this
+should answer:
+
+```
+ping -c 3 10.44.0.1
+```
+
+> **px Hack: Keep targets on their own devices.** Practice targets such
+> as OWASP Juice Shop (a deliberately insecure web store) and DVWA belong
+> on a separate target device in the lab, never on the red-team
+> workstation. An attack that runs from sen-RT1 to a target on the same
+> box never crosses the network, so the sensors and analysts see nothing.
+> Across the wire, every scan and exploit becomes evidence on the Vela
+> dashboard, which is the half of the exercise the analysts are there for.
+
+> **px Hack: Label it red.** Put a red "RED TEAM: LAB ONLY" label on
+> sen-RT1 and an "UPDATE ONLY" label on its USB Wi-Fi adapter, and keep
+> the adapter in a drawer. Anyone picking it up should know at a glance
+> that it never joins another network.
+
+> **px Hack: Asset names on the sticker, role names on the network.**
+> The hostname is always the role name (sen-RT1, px-sen-RT1), so every
+> guide and script works the same in every lab. A sticker name is
+> the **asset name**: it is stored as the pretty hostname
+> with **--asset**, and recorded with the role in the gear inventory.
+
+---
+
+## Reference
+
+### The tools
+
+All tools except Metasploit come from Debian's own package archive and
+update with the system. Tools Debian 13 does not carry are skipped and
+listed by the setup script.
+
+| Tool | Used for | Official page |
+|---|---|---|
+| Nmap and Ncat | Host discovery, port and service scans; a network Swiss army knife | https://nmap.org/ |
+| Wireshark and tshark | Reading captured traffic, with a window or in the terminal | https://www.wireshark.org/ |
+| tcpdump | Capturing traffic in the terminal | https://www.tcpdump.org/ |
+| hping3, arp-scan, netdiscover, masscan | Crafted packets, local discovery, fast wide scans | https://packages.debian.org/trixie/hping3 |
+| Hydra | Online password guessing against login services | https://github.com/vanhauser-thc/thc-hydra |
+| John the Ripper, hashcat | Offline password cracking (on the processor) | https://www.openwall.com/john/ and https://hashcat.net/hashcat/ |
+| crunch, CeWL | Building word lists | https://packages.debian.org/trixie/crunch |
+| sqlmap | Finding and using SQL injection | https://sqlmap.org/ |
+| gobuster, dirb, ffuf | Finding hidden web pages and folders | https://github.com/OJ/gobuster |
+| WhatWeb | Identifying what a web server runs | https://github.com/urbanadventurer/WhatWeb |
+| smbclient, Impacket, nbtscan, onesixtyone, snmp | Windows file sharing, Windows protocols, NetBIOS and SNMP | https://github.com/fortra/impacket |
+| dsniff, Ettercap, bettercap | Person-in-the-middle on the lab network | https://www.bettercap.org/ |
+| Metasploit Framework *(optional, --metasploit)* | Exploits and payloads, from Rapid7's official package repository | https://docs.metasploit.com/ |
+
+Add a web testing proxy by hand if you want one: **OWASP ZAP**
+(https://www.zaproxy.org/download/) or **Burp Suite Community Edition**
+(https://portswigger.net/burp/communitydownload). Install it on the update
+network, then run sudo vela-check again.
+
+### How the red-team guard works
+
+The guard is a firewall table (nftables) on sen-RT1 itself. Its rules, in
+/etc/vela/rt-guard.nft, drop every packet going out except:
+
+- traffic to the lab network 10.44.0.0/16 through the lab port,
+- replies to connections that others opened to sen-RT1,
+- local name announcements on the lab port (mDNS), and DHCP requests so
+  the update network can hand the USB Wi-Fi adapter an address.
+
+Nothing is forwarded between networks. The station's design keeps the lab
+closed already (no gateway, no DNS, rsw-01's internet port off); the guard
+is a second lock on the one device built to attack. sudo vela-setup pauses
+it while it runs, so updates can download, and switches it back on when
+it ends, even after an error.
+
+### Updating sen-RT1 later
+
+Updates use the update path, never the lab cable: unplug the lab cable,
+plug in the USB Wi-Fi adapter, do step 3, then run:
+
+```
+sudo vela-setup
+```
+
+It updates the system and every tool (Metasploit too, if installed). Then
+do step 5 again and plug the lab cable back in. See
+[Getting software into a closed lab](../closed-lab-updates.md).
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Step 3: "No Wi-Fi device found" | The adapter is not recognized or Wi-Fi is off: sudo nmcli radio wifi on, then Part 8 of [Offline Debian install USB](../offline-debian-usb.md) |
+| Step 3: ping fails after joining | The guard was already on from an earlier run and setup has not paused it yet. Run step 4 anyway: the script pauses the guard before it checks the internet |
+| Step 4: "more than one wired port" | Run the line again with --lab-iface and the lab port's name |
+| Step 4 stops with an error | Run the same line again; it is safe to repeat. The guard goes back on by itself |
+| vela-check: "Red-team guard is OFF" | sudo systemctl start vela-rt-guard, then sudo vela-check |
+| vela-check: "This device reached the internet" | sudo nmcli radio wifi off, unplug the USB Wi-Fi adapter, sudo systemctl start vela-rt-guard, then check again |
+| Wireshark lists no interfaces | Log out and back in once after setup, so the wireshark group applies |
+
+### Why sen-RT1 has no gateway and no DNS
+
+The lab network never leads to the internet. A gateway would give sen-RT1
+a path out, and a DNS server would send name lookups out. Targets are
+reached by their fixed lab addresses.
+
+### Authorization
+
+sen-RT1 exists to attack, so the rules are strict (hard rule 2 in the
+Vela repository's CLAUDE.md and [Classroom use](../classroom-use.md)):
+only the closed lab network, or an external network carrying the Volenti
+mark and then only the listed targets during the listed window. Never the
+district or school network without district IT's written penetration-test
+authorization. Captures made on sen-RT1 stay on it and never go into a
+repository (hard rule 3).
+
+### Official links
+
+- Debian 13 (trixie): https://www.debian.org/releases/trixie/
+- Debian package search (to see what Debian 13 carries): https://packages.debian.org/trixie/
+- nftables: https://wiki.nftables.org/
+- NetworkManager command line (nmcli): https://networkmanager.dev/docs/api/latest/nmcli.html
+- Metasploit Framework installers: https://docs.metasploit.com/docs/using-metasploit/getting-started/nightly-installers.html
+- OWASP Juice Shop: https://owasp.org/www-project-juice-shop/
