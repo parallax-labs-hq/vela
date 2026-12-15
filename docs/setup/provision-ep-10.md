@@ -130,7 +130,8 @@ the end of Part 3 of the Debian guide.
 ### Step 2. Optional: add a second drive for the targets
 
 Skip this step if ep-10 has only one internal drive: everything works the
-same, and vela-check shows one expected WARN about it. This step gives the
+same, and vela-check shows one expected WARN about it. To add a drive
+later, see [Adding a second drive later](#adding-a-second-drive-later). This step gives the
 second SSD to Docker, which keeps the targets' containers and data on it,
 by mounting it at **/var/lib/docker** before Docker is installed. The
 commands assume the second drive is **sda**; step 1 proves it.
@@ -455,6 +456,43 @@ It updates the system, downloads the newest Juice Shop, DVWA and MariaDB
 images and restarts the targets (which also resets Parallax Supply Co.).
 Then do step 5 again and plug the lab cable back in. See
 [Getting software into a closed lab](../closed-lab-updates.md).
+
+### Adding a second drive later
+
+ep-10 built with one drive can take a second SSD at any time. Moving the
+targets onto it takes about 15 minutes and one setup run on the update
+network, which downloads the targets again. Parallax Supply Co. and DVWA
+start fresh afterwards, as after any reset.
+
+1. Shut ep-10 down (sudo poweroff), fit the second SSD and start it again.
+2. Stop Docker, so nothing writes to its folder while it moves:
+
+```
+sudo systemctl stop docker.socket docker
+```
+
+3. Delete Docker's old data on the system drive. This removes the target
+   containers and images only; the setup run in step 6 brings them back:
+
+```
+sudo rm -rf /var/lib/docker
+```
+
+4. Follow [step 2](#step-2-optional-add-a-second-drive-for-the-targets)
+   from its part 1 to the end. Its part 5 makes the folder again.
+5. Join the update network: [step 3](#step-3-join-the-update-network-over-usb-ethernet),
+   part 3 only (sudo ifup USB-PORT; the settings file is already there).
+6. Run the setup again. It starts Docker on the new drive, downloads the
+   three images and starts the targets:
+
+```
+sudo vela-setup
+```
+
+7. Do [step 5](#step-5-close-the-update-path-restart-and-check) again.
+
+**You should see:** vela-check now shows **Target data on its own drive
+(/var/lib/docker)** as a PASS instead of the WARN.
 
 ### Troubleshooting
 
