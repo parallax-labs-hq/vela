@@ -424,3 +424,19 @@ All rows below are Claude's picks.
 | "Parallax Supply Co." | The store name Juice Shop shows on ep-10 (theme pink-bluegrey, Parallax logo); `deploy/targets/juice-shop-parallax.yml` |
 | `vela-target-guard` service, `/etc/vela/target-guard.nft`, nftables table `vela_target_guard`; "target guard"; `/etc/vela/targets/` | Firewall on ep-10 that lets ports 80, 3000, 3306 answer on the lab port only; branding folder |
 | Drive label `vela-targets` mounted at `/var/lib/docker` | ep-10's second SSD for the targets' containers and data |
+
+## Picked 2026-12-15: AP Cybersecurity labs (veto any)
+
+| Name | What it is |
+|---|---|
+| `docs/labs/apcyb/`, ids `cyb-NN`, site slugs `apcyb-NN-name`, labs.json `"course": "apcyb"` | AP Cybersecurity student labs (agreed with the AP Networking labs layout) |
+| Lab titles: Phish in the queue, Who's guessing?, Twin networks, Machine speed, The drop box, Scan before they do, On the path, Three LANs, one hull, Two firewalls for the clinic, Shelter Wi-Fi, The connected tractor, Lock the door, Read the logs, Need to know, Sealed messages, Clean the inputs, Red vs Blue: Defend Snapgram | Labs 1 to 17 |
+| "AP Cybersecurity range" | The device set the AP Cybersecurity labs draw from (docs/labs/apcyb/README.md) |
+| `fw-01` (.5) | A dedicated firewall appliance (a hEX S in our lab); first used as the clinic's edge firewall |
+| `ap-02` as "the twin" | A spare access point used as an evil twin in the Wi-Fi lab |
+| "Range plays", `vela-play <name>` on sen-RT1 (guess-ssh, auto-campaign, arp-path, noisy-guest, intrusion-lab13, snapgram-day ...) | Tool to build: named, scope-checked attack and setup sequences |
+| `/etc/vela/scope-labN.txt` | Per-lab scope file on sen-RT1 |
+| `vela-mail` (practice inbox), "lure page", "AI triage helper", "IoT controller simulator", "Animus file watch", "Scoreboard" | Tools to build for the labs |
+| Made-up settings: Harbor Point Clinic, Eastside emergency shelter, the submarine *Deep Lantern*, Prairie Line Equipment; Snapgram Labs, Snapgram's prototype workshop | College Board scenario settings that Snapgram and WorstBuy don't fit (name checks still to run) |
+| Made-up staff for Lab 14: Ana Ruiz, Ben Okafor, Cleo Park, Dev Shah, Eli Moss | Hardware lab staff accounts |
+| "Reflections" | The closing section of every lab (parallax, 2026-12-15) |

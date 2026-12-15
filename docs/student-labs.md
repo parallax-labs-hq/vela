@@ -70,3 +70,33 @@ for one idea. Getting the station working is never a student's lab
 | 10. Paths and failures | 4 | Route between two sites, break a link, measure recovery | rsw-01, a second router, endpoints | to write |
 | 11. Store downtime, live | 4 · Scenario 4A | Investigate a live incident on the store server as the SOC | the full station, ep-10, sen-RT1 | to write |
 | **12. Game Day network** | 3 · Scenario 3A (capstone) | Plan, build and run an event network that uses every box | every box | [draft](labs/apnet/lab-12-game-day-network.md) |
+
+## AP Cybersecurity labs
+
+> **Status: DRAFT (2026-12-15).** Seventeen hands-on labs for the AP
+> Cybersecurity course, one per College Board unit scenario plus network
+> attacks, web attacks and a red vs blue capstone. Each turns the
+> scenario into work students do on the lab network. Numbered within the
+> course. The full list, the device range they draw from and the tools
+> still to build are on the [AP Cybersecurity labs](labs/apcyb/README.md)
+> page.
+
+| Lab | Unit and scenario | What students do | Status |
+|---|---|---|---|
+| [1. Phish in the queue](labs/apcyb/lab-01-phish-in-the-queue.md) | 1 · Scenario 1A | Triage reported messages and find who clicked | draft |
+| [2. Who's guessing?](labs/apcyb/lab-02-whos-guessing.md) | 1 · Scenario 1B | Watch a password attack, then beat it | draft |
+| [3. Twin networks](labs/apcyb/lab-03-twin-networks.md) | 1 · Scenario 1C | Spot an evil twin; HTTP vs HTTPS on it | draft |
+| [4. Machine speed](labs/apcyb/lab-04-machine-speed.md) | 1 · Scenarios 1D, 1E | Triage an automated attack by hand and with AI | draft |
+| [5. The drop box](labs/apcyb/lab-05-the-drop-box.md) | 2 · Scenario 2A | Walk the space; catch a rogue device | draft |
+| [6. Scan before they do](labs/apcyb/lab-06-scan-before-they-do.md) | 3 · Scenario 3A | Authorized scan, rated findings | draft |
+| [7. On the path](labs/apcyb/lab-07-on-the-path.md) | 3 · Topics 3.1, 3.5 | Catch and stop ARP poisoning | draft |
+| [8. Three LANs, one hull](labs/apcyb/lab-08-three-lans-one-hull.md) | 3 · Scenario 3C | Build three VLANs and prove isolation | draft |
+| [9. Two firewalls for the clinic](labs/apcyb/lab-09-two-firewalls.md) | 3 · Scenario 3A | Ordered rules on two firewalls, tested by red | draft |
+| [10. Shelter Wi-Fi](labs/apcyb/lab-10-shelter-wifi.md) | 3 · Scenario 3B | Secure the AP; detect a noisy guest | draft |
+| [11. The connected tractor](labs/apcyb/lab-11-connected-tractor.md) | 4 · Scenario 4A | Assess and harden an IoT controller | draft |
+| [12. Lock the door](labs/apcyb/lab-12-lock-the-door.md) | 4 · Scenario 4B | Set sign-in policy; test online and offline | draft |
+| [13. Read the logs](labs/apcyb/lab-13-read-the-logs.md) | 4 · Scenario 4C | Investigate a compromised machine | draft |
+| [14. Need to know](labs/apcyb/lab-14-need-to-know.md) | 5 · Scenario 5A | Permissions, ACLs and a honeypot file | draft |
+| [15. Sealed messages](labs/apcyb/lab-15-sealed-messages.md) | 5 · Scenario 5B | Keys, encryption, hashes and signatures | draft |
+| [16. Clean the inputs](labs/apcyb/lab-16-clean-the-inputs.md) | 5 · Topics 5.1, 5.5, 5.6 | Web attacks, their logs, and the fix | draft |
+| [17. Red vs Blue: Defend Snapgram](labs/apcyb/lab-17-red-vs-blue.md) | 6 · Capstone | Harden, defend and score detection | draft |
