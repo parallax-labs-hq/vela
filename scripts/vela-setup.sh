@@ -11,6 +11,9 @@
 #   ep-01 ... ep-29       endpoint (osquery + Vela ANIMUS     .61 ... .89
 #                         installed, not started)
 #   sen-N1 ... sen-N19    network sensor (Vela station)       .21 ... .39
+#   sen-RT1, sen-RT2      red-team workstation: attack tools  .48, .49
+#                         behind the red-team guard (sends
+#                         traffic to the lab network only)
 #   vela-01               the Vela server                     .10
 #                         --build arx (default): a dedicated
 #                         server fed by separate sensors
@@ -49,13 +52,16 @@
 #   --data DIR         Arx build only: where Vela keeps its data (default /srv/vela
 #                      when that is a mounted disk, otherwise /var/lib/vela)
 #   --update           reinstall the newest Vela even if it is installed
+#   --metasploit       sen-RT only: also install Metasploit Framework from
+#                      Rapid7's official package repository (about 1 GB);
+#                      later runs keep it
 #   --no-upgrade       skip the system update in step 5
 #   --firstboot        run unattended (no prompts); for automated builds
 # Never turns on LIVE mode and never starts ANIMUS: each lab does that, with
 # its own sign-off.
 set -euo pipefail
 
-NAME="" ASSET="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="parallax" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no
+NAME="" ASSET="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="parallax" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no MSF=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --name) NAME="${2:-}"; shift 2 ;;
@@ -67,9 +73,10 @@ while [[ $# -gt 0 ]]; do
     --bundle) BUNDLE="${2:-}"; shift 2 ;;
     --data) DATA="${2%/}"; shift 2 ;;
     --update) UPDATE=yes; shift ;;
+    --metasploit) MSF=yes; shift ;;
     --no-upgrade) UPGRADE=no; shift ;;
     --firstboot) FIRSTBOOT=yes; shift ;;
-    -h|--help) sed -n 2,46p "$0"; exit 0 ;;
+    -h|--help) sed -n 2,52p "$0"; exit 0 ;;
     *) echo "vela-setup: unknown option $1 (see --help)" >&2; exit 1 ;;
   esac
 done
@@ -90,6 +97,7 @@ recorded() { [[ -f "$ROLEFILE" ]] && grep -E "^$1=" "$ROLEFILE" | tail -1 | cut 
 [[ -n "$IFACE" ]] || IFACE=$(recorded LAB_IFACE)
 [[ -n "$BUILD" ]] || BUILD=$(recorded BUILD)
 [[ -n "$ASSET" ]] || ASSET=$(recorded ASSET)
+[[ -n "$MSF" ]] || MSF=$(recorded METASPLOIT)
 
 # Role and address from the name (docs/station-builds.md section 2).
 PX=0 base="$NAME"
@@ -100,6 +108,8 @@ if [[ "$base" =~ ^ep-(0[1-9]|[12][0-9])$ ]]; then
   ROLE=endpoint; LAST=$((60 + 10#${BASH_REMATCH[1]})); base="ep-${BASH_REMATCH[1]}"
 elif [[ "$base" =~ ^sen-N([1-9]|1[0-9])$ ]]; then
   ROLE=sensor; LAST=$((20 + BASH_REMATCH[1])); base="sen-N${BASH_REMATCH[1]}"
+elif [[ "$base" =~ ^sen-RT([12])$ ]]; then
+  ROLE=redteam; LAST=$((47 + BASH_REMATCH[1])); base="sen-RT${BASH_REMATCH[1]}"
 elif [[ "$base" =~ ^arx$ ]]; then
   # Old name for the Arx build's server (parallax, 2026-12-14: the server is
   # vela-01 in every build). Still accepted, provisioned as vela-01.
@@ -112,7 +122,8 @@ if [[ "$base" =~ ^vela-01$ ]]; then
   case "$BUILD" in minerva) ROLE=minerva ;; arx) ROLE=server ;; *) die "--build must be minerva or arx (got '$BUILD')." ;; esac
 fi
 shopt -u nocasematch
-[[ -n "$ROLE" ]] || die "'$NAME' is not a role name this script provisions: ep-01 ... ep-29, sen-N1 ... sen-N19, or vela-01, each optionally with the px- prefix."
+[[ -n "$ROLE" ]] || die "'$NAME' is not a role name this script provisions: ep-01 ... ep-29, sen-N1 ... sen-N19, sen-RT1, sen-RT2, or vela-01, each optionally with the px- prefix."
+[[ "$MSF" != yes || "$ROLE" == redteam ]] || die "--metasploit is for the red-team workstation (sen-RT1, sen-RT2) only."
 NAME=$([[ $PX -eq 100 ]] && echo "px-$base" || echo "$base")
 [[ -n "$ADDRESS" ]] || ADDRESS="$LAB_PREFIX.$((LAST + PX))"
 [[ "$ADDRESS" =~ ^10\.44\.0\.([0-9]{1,3})$ ]] && (( BASH_REMATCH[1] >= 1 && BASH_REMATCH[1] <= 254 )) \
@@ -145,6 +156,22 @@ if [[ -z "$IFACE" ]]; then
 fi
 [[ -e "/sys/class/net/$IFACE" ]] || die "no network port named $IFACE (ip -br link lists them)."
 [[ ! -e "/sys/class/net/$IFACE/wireless" ]] || die "$IFACE is Wi-Fi. The lab port must be wired."
+
+# The red-team guard (installed in step 6) lets a sen-RT device send traffic
+# to the lab network only. Setup pauses it to reach the update network and
+# always switches it back on when it ends, even after an error.
+GUARD_PAUSED=no TMP=""
+cleanup() {
+  [[ -n "$TMP" ]] && rm -rf "$TMP"
+  if [[ "$GUARD_PAUSED" == yes ]]; then
+    systemctl start vela-rt-guard >/dev/null 2>&1 && echo "   OK    Red-team guard back on" \
+      || echo "   NOTE  Red-team guard did not restart: sudo systemctl start vela-rt-guard"
+  fi
+}
+trap cleanup EXIT
+if [[ "$ROLE" == redteam ]] && systemctl is-active --quiet vela-rt-guard 2>/dev/null; then
+  systemctl stop vela-rt-guard && GUARD_PAUSED=yes && echo "Red-team guard paused while setup runs."
+fi
 
 ONLINE=no
 curl -fsS -m 8 -o /dev/null https://api.github.com/ 2>/dev/null && ONLINE=yes
@@ -323,7 +350,7 @@ fi
 # ---------- 6. Role software ----------
 step 6 "Vela for the $ROLE role"
 SRC=""
-TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+TMP=$(mktemp -d)
 get_vela() {  # sets SRC to a copy of the vela repo
   if [[ -n "$BUNDLE" && -d "$BUNDLE/vela/scripts" ]]; then SRC="$BUNDLE/vela"; return; fi
   [[ "$ONLINE" == yes ]] || die "no internet and no offline bundle. Join the update network (or give --bundle) and run again."
@@ -389,6 +416,91 @@ PY
     systemctl restart vela >/dev/null 2>&1 || note "Vela did not restart; vela-check shows why"
     ok "Vela installed as $NAME ($( [[ $ROLE == minerva ]] && echo 'Minerva build' || echo "$vrole" ), TEST mode)"
     ;;
+  redteam)
+    # Attack tools from Debian's own archive. The core group must install;
+    # each of the rest installs where Debian 13 carries it, or is listed.
+    RT_CORE=(nftables nmap ncat tshark wireshark)
+    RT_MORE=(hydra john hashcat pocl-opencl-icd sqlmap gobuster dirb ffuf whatweb hping3 arp-scan netdiscover
+      masscan nbtscan onesixtyone snmp smbclient python3-impacket crunch cewl dsniff ettercap-text-only bettercap)
+    if [[ "$ONLINE" == yes ]]; then
+      echo "wireshark-common wireshark-common/install-setuid boolean true" | debconf-set-selections
+      apt-get -y -q install "${RT_CORE[@]}" >/dev/null
+      ok "Core tools: ${RT_CORE[*]}"
+      have=() skipped=()
+      for p in "${RT_MORE[@]}"; do
+        if apt-cache policy "$p" 2>/dev/null | grep -qE 'Candidate: [^(]'; then have+=("$p"); else skipped+=("$p"); fi
+      done
+      if [[ ${#have[@]} -gt 0 ]]; then apt-get -y -q install "${have[@]}" >/dev/null; ok "Attack tools: ${have[*]}"; fi
+      [[ ${#skipped[@]} -eq 0 ]] || note "Not in this system's package archive, skipped: ${skipped[*]}"
+      if [[ "$MSF" == yes ]]; then
+        if command -v msfconsole >/dev/null && [[ "$UPDATE" == no ]]; then
+          ok "Metasploit Framework already installed (the system update keeps it current)"
+        else
+          # Rapid7's official installer: adds apt.metasploit.com and installs metasploit-framework.
+          curl -fsSL -H "Accept: application/vnd.github.raw" -o "$TMP/msfinstall" \
+            https://api.github.com/repos/rapid7/metasploit-omnibus/contents/config/templates/metasploit-framework-wrappers/msfupdate.erb
+          chmod 755 "$TMP/msfinstall"
+          apt-get -y -q install gnupg >/dev/null
+          rm -f /usr/share/keyrings/metasploit-framework.gpg   # the installer's gpg step asks before overwriting it
+          "$TMP/msfinstall" >/dev/null
+          ok "Metasploit Framework installed from Rapid7's repository"
+        fi
+      fi
+    else
+      missing=(); for p in "${RT_CORE[@]}"; do dpkg -s "$p" >/dev/null 2>&1 || missing+=("$p"); done
+      if [[ ${#missing[@]} -eq 0 ]]; then ok "Core tools already installed"
+      else note "No internet: not installed yet: ${missing[*]}. Run vela-setup again on the update network."; fi
+    fi
+    if getent group wireshark >/dev/null; then
+      usermod -aG wireshark "$ACCOUNT"
+      ok "$ACCOUNT may capture with Wireshark without sudo (from the next log in)"
+    fi
+    command -v nft >/dev/null || die "nftables is not installed, so the red-team guard cannot start. Run vela-setup again on the update network."
+    # The red-team guard: hard rule 2 enforced on the device itself. Traffic
+    # out may go only to the lab network on the lab port; nothing is forwarded.
+    mkdir -p /etc/vela
+    cat > /etc/vela/rt-guard.nft <<GUARD
+# Vela red-team guard (vela-setup.sh). This device may send traffic only to
+# the lab network (10.44.0.0/16) on its lab port $IFACE. Everything else
+# going out is dropped: the internet, the update network, a school network.
+table inet vela_rt_guard
+delete table inet vela_rt_guard
+table inet vela_rt_guard {
+  chain output {
+    type filter hook output priority 0; policy drop;
+    oif "lo" accept
+    ct state established,related accept
+    oifname "$IFACE" ip daddr 10.44.0.0/16 accept
+    oifname "$IFACE" ip daddr 224.0.0.251 udp dport 5353 accept
+    udp sport 68 udp dport 67 accept
+  }
+  chain forward {
+    type filter hook forward priority 0; policy drop;
+  }
+}
+GUARD
+    cat > /etc/systemd/system/vela-rt-guard.service <<'UNIT'
+[Unit]
+Description=Vela red-team guard: traffic out to the lab network only
+DefaultDependencies=no
+Before=network-pre.target
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/vela/rt-guard.nft
+ExecStop=/usr/sbin/nft delete table inet vela_rt_guard
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+    systemctl daemon-reload
+    systemctl enable vela-rt-guard >/dev/null 2>&1
+    GUARD_PAUSED=yes   # cleanup switches it on (or back on) when setup ends
+    ok "Red-team guard installed: traffic out to 10.44.0.0/16 on $IFACE only, nothing forwarded, on at every start"
+    systemctl is-active --quiet docker 2>/dev/null && note "Docker is running here. Targets belong on their own devices, not on the red-team workstation"
+    ;;
 esac
 
 # ---------- 7. Record the role and install the commands ----------
@@ -403,6 +515,7 @@ BUILD=$BUILD
 ADDRESS=$ADDRESS
 LAB_IFACE=$IFACE
 ACCOUNT=$ACCOUNT
+METASPLOIT=$MSF
 SET_UP=$(date -u +%Y-%m-%dT%H:%MZ)
 EOF
 self="$(readlink -f "$0" 2>/dev/null || true)"
@@ -417,5 +530,6 @@ command -v vela-check >/dev/null && ok "Commands: sudo vela-setup (run again any
 
 echo ""
 echo "Done. $NAME is provisioned. Check it:  sudo vela-check"
+[[ "$ROLE" == redteam ]] && echo "Red-team guard on: $NAME reaches the lab network only. Update it later with sudo vela-setup on the update network."
 [[ "$(hostname)" != "$NAME" || -f /var/run/reboot-required ]] && echo "A restart finishes the update or rename:  sudo reboot"
 exit 0

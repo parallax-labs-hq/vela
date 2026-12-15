@@ -44,15 +44,16 @@ if [[ "${NAME,,}" == px-* ]]; then PX=100; base="${NAME:3}"; fi
 shopt -s nocasematch
 if [[ "$base" =~ ^ep-(0[1-9]|[12][0-9])$ ]]; then ROLE=endpoint; LAST=$((60 + 10#${BASH_REMATCH[1]}))
 elif [[ "$base" =~ ^sen-N([1-9]|1[0-9])$ ]]; then ROLE=sensor; LAST=$((20 + BASH_REMATCH[1]))
+elif [[ "$base" =~ ^sen-RT([12])$ ]]; then ROLE=redteam; LAST=$((47 + BASH_REMATCH[1]))
 elif [[ "$base" =~ ^vela-01$ ]]; then LAST=10; [[ "$(recorded BUILD)" == minerva ]] && ROLE=minerva || ROLE=server
 elif [[ "$base" =~ ^arx$ ]]; then ROLE=server; LAST=10   # old name for vela-01 (Arx build)
 fi
 shopt -u nocasematch
-[[ -n "$ROLE" ]] || { echo "vela-check: '$NAME' is not a role name (ep-01, sen-N1, vela-01, optionally px-)." >&2; exit 1; }
+[[ -n "$ROLE" ]] || { echo "vela-check: '$NAME' is not a role name (ep-01, sen-N1, sen-RT1, vela-01, optionally px-)." >&2; exit 1; }
 [[ -n "$ADDRESS" ]] || ADDRESS="10.44.0.$((LAST + PX))"
 [[ -n "$IFACE" ]] || { [[ -e /sys/class/net/eth0 ]] && IFACE=eth0; }
 SERVER="10.44.0.$((10 + PX))" GATEWAY="10.44.0.1"
-case "$ROLE" in endpoint) MINMEM=3500 ;; sensor|minerva) MINMEM=3500 ;; server) MINMEM=7500 ;; esac
+case "$ROLE" in endpoint) MINMEM=3500 ;; sensor|minerva) MINMEM=3500 ;; server|redteam) MINMEM=7500 ;; esac
 
 printf '%sChecking %s (%s, lab address %s on %s)%s\n' "$C" "$NAME" "$ROLE" "$ADDRESS" "${IFACE:-?}" "$N"
 [[ "$ROOT" == yes ]] || warn "Not run with sudo: a few checks are skipped. Run: sudo vela-check"
@@ -184,7 +185,8 @@ for d in /sys/class/net/*; do
   w=${d##*/}
   ip -4 -o addr show dev "$w" | grep -q inet && wifi_up="$w"
 done
-if [[ -n "$wifi_up" && "${carrier:-0}" == 1 ]]; then warn "Wi-Fi ($wifi_up) is connected while the lab cable is in. Close the update path: sudo nmcli radio wifi off"
+if [[ -n "$wifi_up" && "$ROLE" == redteam && "${carrier:-0}" == 1 ]]; then fail "Wi-Fi ($wifi_up) is connected while the lab cable is in. The red-team workstation is never on two networks: sudo nmcli radio wifi off"
+elif [[ -n "$wifi_up" && "${carrier:-0}" == 1 ]]; then warn "Wi-Fi ($wifi_up) is connected while the lab cable is in. Close the update path: sudo nmcli radio wifi off"
 elif [[ -n "$wifi_up" ]]; then pass "Wi-Fi connected and lab cable out (update network use)"
 else pass "Wi-Fi not connected"; fi
 
@@ -235,6 +237,34 @@ case "$ROLE" in
     if [[ "$ROLE" == server ]]; then
       mountpoint -q /srv/vela && pass "Data disk mounted at /srv/vela" || warn "/srv/vela is not a separate disk (fine if this server has one disk)"
     fi
+    ;;
+  redteam)
+    systemctl is-enabled --quiet vela-rt-guard 2>/dev/null && pass "Red-team guard starts at boot" || fail "Red-team guard not installed or not enabled. Run: sudo vela-setup"
+    if systemctl is-active --quiet vela-rt-guard 2>/dev/null; then pass "Red-team guard on"
+    else fail "Red-team guard is OFF: this device could reach other networks. Run: sudo systemctl start vela-rt-guard"; fi
+    if [[ "$ROOT" == yes ]] && command -v nft >/dev/null; then
+      rules=$(nft list chain inet vela_rt_guard output 2>/dev/null || true)
+      if [[ "$rules" == *"policy drop"* && "$rules" == *"10.44.0.0/16"* ]]; then
+        pass "Guard rules: traffic out to 10.44.0.0/16 only, everything else dropped"
+        [[ "$rules" == *"oifname \"$IFACE\""* ]] && pass "Guard is tied to the lab port $IFACE" || fail "Guard is not tied to the lab port $IFACE. Run: sudo vela-setup"
+      else fail "Guard rules missing or changed. Run: sudo vela-setup"; fi
+    fi
+    if curl -fsS -m 5 -o /dev/null https://api.github.com/ 2>/dev/null; then fail "This device reached the internet. Turn the Wi-Fi off and start the guard: sudo nmcli radio wifi off; sudo systemctl start vela-rt-guard"
+    else pass "Internet not reachable (as it should be)"; fi
+    for t in nmap ncat tshark wireshark tcpdump; do
+      command -v "$t" >/dev/null && pass "Tool: $t" || fail "Tool missing: $t. Run sudo vela-setup on the update network"
+    done
+    found=() gone=()
+    for t in hydra john hashcat sqlmap gobuster ffuf whatweb hping3 arp-scan netdiscover masscan smbclient; do
+      command -v "$t" >/dev/null && found+=("$t") || gone+=("$t")
+    done
+    [[ ${#found[@]} -gt 0 ]] && pass "Attack tools: ${found[*]}"
+    [[ ${#gone[@]} -eq 0 ]] || warn "Not installed: ${gone[*]} (Debian 13 may not carry some; run sudo vela-setup on the update network)"
+    if [[ "$(recorded METASPLOIT)" == yes ]]; then
+      command -v msfconsole >/dev/null && pass "Metasploit Framework installed" || fail "Metasploit was asked for but is missing. Run sudo vela-setup --metasploit on the update network"
+    fi
+    id -nG "$ACCOUNT" 2>/dev/null | tr ' ' '\n' | grep -qx wireshark && pass "$ACCOUNT may capture with Wireshark" || warn "$ACCOUNT is not in the wireshark group (captures need sudo). Run: sudo vela-setup"
+    systemctl is-active --quiet docker 2>/dev/null && warn "Docker is running. Targets belong on their own devices, not on the red-team workstation"
     ;;
 esac
 
