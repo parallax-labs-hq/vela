@@ -41,6 +41,7 @@ the setup script.
 | Red-team guard | Service **vela-rt-guard**, on at every start: traffic out may go **only** to 10.44.0.0/16 on the lab port. The internet, the update network and any other network are dropped, and nothing is forwarded |
 | Wi-Fi | Built-in Wi-Fi off in the firmware (BIOS). Updates use a USB Wi-Fi adapter that is unplugged afterwards |
 | Tools | See [The tools](#the-tools) below. Metasploit Framework is optional |
+| Data drive (optional) | A second SSD mounted at **/srv/redteam** for captures, word lists and results (step 2A) |
 | Commands | **sudo vela-setup** (run the setup again, also to update) and **sudo vela-check** (check) |
 
 <details>
@@ -127,6 +128,89 @@ adapter.
 
 **You should see:** ip -br link lists the adapter with a name starting
 with **wl**.
+
+### Step 2A. Optional: a second drive for captures and word lists
+
+Skip this step if sen-RT1 has only one internal drive. A second SSD keeps
+packet captures, word lists and results off the system drive. This step
+mounts it at **/srv/redteam**, owned by parallax. These commands assume the
+second drive is **nvme0n1**; step 1 proves it.
+
+1. List the drives:
+
+```
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL
+```
+
+   Debian is on the drive that has a partition mounted at **/** (on a
+   mini PC with one SATA SSD and one NVMe drive, often **sda**). The
+   second drive is the **other** internal disk, with **nothing** under
+   MOUNTPOINTS.
+
+> **Stop if nvme0n1 shows / or /boot/efi under MOUNTPOINTS.** That is the
+> system drive, and the next commands erase the whole drive you name. Use
+> the other drive's name everywhere below instead, including the partition
+> name (nvme0n1p1 becomes, for example, nvme1n1p1, or sdb1 for a SATA
+> drive named sdb).
+
+2. Erase any old partitions on it:
+
+```
+sudo wipefs --all /dev/nvme0n1
+```
+
+3. Make one partition that fills the drive:
+
+```
+printf 'label: gpt\n,,L\n' | sudo sfdisk /dev/nvme0n1
+```
+
+4. Format the partition:
+
+```
+sudo mkfs.ext4 /dev/nvme0n1p1
+```
+
+5. Make the folder it mounts on:
+
+```
+sudo mkdir -p /srv/redteam
+```
+
+6. Mount it at every start, by the partition's ID (UUID). The nofail
+   option lets sen-RT1 still start if the drive is ever missing:
+
+```
+echo "UUID=$(sudo blkid -s UUID -o value /dev/nvme0n1p1) /srv/redteam ext4 defaults,nofail 0 2" | sudo tee -a /etc/fstab
+```
+
+7. Load the change, mount it now and give it to parallax:
+
+```
+sudo systemctl daemon-reload
+```
+
+```
+sudo mount /srv/redteam
+```
+
+```
+sudo chown parallax:parallax /srv/redteam
+```
+
+8. Check it:
+
+```
+findmnt /srv/redteam
+```
+
+**You should see:** **/srv/redteam** on /dev/nvme0n1p1 with type
+**ext4**. If it shows nothing, run cat /etc/fstab: the last line must
+start with **UUID=** followed by letters and numbers. If the UUID is
+empty, delete that line with sudo nano /etc/fstab, then repeat steps 6 to 8.
+
+Save captures and results under /srv/redteam (for example
+/srv/redteam/captures).
 
 ### Step 3. Join the update network
 
