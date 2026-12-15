@@ -87,7 +87,7 @@ their fixed addresses, and run vela-check.
 |---|---|
 | AP Networking | 3.3 |
 | CompTIA Network+ (N10-009) | 1.5, 2.3, 3.4, 5.2 |
-| Cisco CCNA (200-301) | 1.3, 1.6, 2.3 |
+| Cisco CCNA (200-301) | 1.3, 1.6, 4.3 |
 
 ## Steps
 
