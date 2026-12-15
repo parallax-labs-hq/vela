@@ -220,7 +220,10 @@ ip -br link
    The built-in port starts with **en** and has no x after it (eno1 or
    enp0s31f6, for example): write it down, it is the **LAB-PORT** for
    step 4. The USB adapter starts with **enx** followed by 12 letters and
-   numbers: that is **USB-PORT**.
+   numbers: that is **USB-PORT**. Both show **DOWN** for now, even with
+   a cable in: that is normal on a server install, which brings up only
+   the ports it has settings for. The next part gives USB-PORT its
+   settings, and the setup script in step 4 sets up LAB-PORT.
 
 2. Create the update connection's settings file:
 
