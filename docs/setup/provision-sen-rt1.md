@@ -441,6 +441,7 @@ do step 5 again and plug the lab cable back in. See
 |---|---|
 | Step 3: "No Wi-Fi device found" | The adapter is not recognized or Wi-Fi is off: sudo nmcli radio wifi on, then Part 8 of [Offline Debian install USB](../offline-debian-usb.md) |
 | Step 3: ping fails after joining | The guard was already on from an earlier run and setup has not paused it yet. Run step 4 anyway: the script pauses the guard before it checks the internet |
+| Step 4: "Package 'curl' has no installation candidate" | apt has not downloaded Debian's online list. Check ping -c 3 deb.debian.org (if it fails, redo step 3), check cat /etc/apt/sources.list.d/debian.sources shows the archive (if not, run part 1 again), then sudo apt update must end with no "Err" lines |
 | Step 4: "more than one wired port" | Run the line again with --lab-iface and the lab port's name |
 | Step 4 stops with an error | Run the same line again; it is safe to repeat. The guard goes back on by itself |
 | vela-check: "Red-team guard is OFF" | sudo systemctl start vela-rt-guard, then sudo vela-check |
