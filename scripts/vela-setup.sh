@@ -9,7 +9,9 @@
 #
 #   Name                  Role                               Lab address
 #   ep-01 ... ep-29       endpoint (osquery + Vela ANIMUS     .61 ... .89
-#                         installed, not started)
+#                         installed, not started); with
+#                         --targets also a practice target
+#                         (Juice Shop, DVWA), e.g. ep-10 .70
 #   sen-N1 ... sen-N19    network sensor (Vela station)       .21 ... .39
 #   sen-RT1, sen-RT2      red-team workstation: attack tools  .48, .49
 #                         behind the red-team guard (sends
@@ -55,13 +57,17 @@
 #   --metasploit       sen-RT only: also install Metasploit Framework from
 #                      Rapid7's official package repository (about 1 GB);
 #                      later runs keep it
+#   --targets          endpoint only: also run the practice targets in Docker,
+#                      reachable on the lab port only: OWASP Juice Shop branded
+#                      as Parallax Supply Co. (port 3000) and DVWA (port 80).
+#                      Later runs keep them and pull their newest images online
 #   --no-upgrade       skip the system update in step 5
 #   --firstboot        run unattended (no prompts); for automated builds
 # Never turns on LIVE mode and never starts ANIMUS: each lab does that, with
 # its own sign-off.
 set -euo pipefail
 
-NAME="" ASSET="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="parallax" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no MSF=""
+NAME="" ASSET="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="parallax" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no MSF="" TARGETS=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --name) NAME="${2:-}"; shift 2 ;;
@@ -74,9 +80,10 @@ while [[ $# -gt 0 ]]; do
     --data) DATA="${2%/}"; shift 2 ;;
     --update) UPDATE=yes; shift ;;
     --metasploit) MSF=yes; shift ;;
+    --targets) TARGETS=yes; shift ;;
     --no-upgrade) UPGRADE=no; shift ;;
     --firstboot) FIRSTBOOT=yes; shift ;;
-    -h|--help) sed -n 2,52p "$0"; exit 0 ;;
+    -h|--help) sed -n 2,67p "$0"; exit 0 ;;
     *) echo "vela-setup: unknown option $1 (see --help)" >&2; exit 1 ;;
   esac
 done
@@ -98,6 +105,7 @@ recorded() { [[ -f "$ROLEFILE" ]] && grep -E "^$1=" "$ROLEFILE" | tail -1 | cut 
 [[ -n "$BUILD" ]] || BUILD=$(recorded BUILD)
 [[ -n "$ASSET" ]] || ASSET=$(recorded ASSET)
 [[ -n "$MSF" ]] || MSF=$(recorded METASPLOIT)
+[[ -n "$TARGETS" ]] || TARGETS=$(recorded TARGETS)
 
 # Role and address from the name (docs/station-builds.md section 2).
 PX=0 base="$NAME"
@@ -124,6 +132,7 @@ fi
 shopt -u nocasematch
 [[ -n "$ROLE" ]] || die "'$NAME' is not a role name this script provisions: ep-01 ... ep-29, sen-N1 ... sen-N19, sen-RT1, sen-RT2, or vela-01, each optionally with the px- prefix."
 [[ "$MSF" != yes || "$ROLE" == redteam ]] || die "--metasploit is for the red-team workstation (sen-RT1, sen-RT2) only."
+[[ "$TARGETS" != yes || "$ROLE" == endpoint ]] || die "--targets is for an endpoint (ep-01 ... ep-29) only. Practice targets never go on the red-team workstation or a Vela device."
 NAME=$([[ $PX -eq 100 ]] && echo "px-$base" || echo "$base")
 [[ -n "$ADDRESS" ]] || ADDRESS="$LAB_PREFIX.$((LAST + PX))"
 [[ "$ADDRESS" =~ ^10\.44\.0\.([0-9]{1,3})$ ]] && (( BASH_REMATCH[1] >= 1 && BASH_REMATCH[1] <= 254 )) \
@@ -334,6 +343,7 @@ step 5 "System update and lab tools"
 export DEBIAN_FRONTEND=noninteractive
 TOOLS=(curl ca-certificates python3 openssh-server iputils-ping bind9-dnsutils netcat-openbsd ethtool nano)
 [[ "$ROLE" != endpoint ]] && TOOLS+=(tcpdump)
+[[ "$TARGETS" == yes ]] && TOOLS+=(docker.io nftables)
 if [[ "$ONLINE" == yes ]]; then
   # An offline install (Debian DVD or USB, no network mirror) leaves apt with
   # no online archive, so updates and tools could not download. Add Debian's
@@ -383,6 +393,113 @@ get_vela() {  # sets SRC to a copy of the vela repo
 set_env() {  # set_env FILE KEY VALUE
   if grep -qE "^$2=" "$1"; then sed -i "s|^$2=.*|$2=$3|" "$1"; else echo "$2=$3" >> "$1"; fi
 }
+docker_no_forward() {  # Docker never turns IP forwarding on (host networking only)
+  mkdir -p /etc/docker
+  python3 - <<'PY'
+import json, os
+p = "/etc/docker/daemon.json"
+d = {}
+if os.path.exists(p):
+    try: d = json.load(open(p))
+    except ValueError: d = {}
+if d.get("ip-forward") is not False:
+    d["ip-forward"] = False
+    json.dump(d, open(p, "w"), indent=2)
+PY
+  if ! systemctl restart docker || ! docker info >/dev/null 2>&1; then
+    python3 -c 'import json;p="/etc/docker/daemon.json";d=json.load(open(p));d.pop("ip-forward",None);json.dump(d,open(p,"w"),indent=2)'
+    systemctl restart docker
+    note "Docker would not start with forwarding off; put back as it was"
+  fi
+  sysctl -q -w net.ipv4.ip_forward=0 >/dev/null
+  ok "Docker never turns forwarding on"
+}
+# Practice targets on an endpoint (--targets). Every container uses the host
+# network, so nothing is forwarded, and the target guard (nftables) lets the
+# target ports answer on the lab port only, never on the update network.
+TARGET_DIR=/etc/vela/targets
+JS_IMAGE=docker.io/bkimminich/juice-shop:latest
+DVWA_IMAGE=ghcr.io/digininja/dvwa:latest
+DB_IMAGE=docker.io/library/mariadb:10
+install_targets() {
+  command -v docker >/dev/null || die "Docker is not installed, so the practice targets cannot run. Run vela-setup again on the update network."
+  command -v nft >/dev/null || die "nftables is not installed, so the target guard cannot start. Run vela-setup again on the update network."
+  docker_no_forward
+  mountpoint -q /var/lib/docker && ok "Target data on its own drive (/var/lib/docker)" \
+    || note "/var/lib/docker is on the system drive (fine with one drive; see the guide's second-drive step)"
+  # The branding files (Parallax Supply Co.) come with the Vela repository.
+  if [[ ! -f "$TARGET_DIR/juice-shop-parallax.yml" || "$UPDATE" == yes || "$ONLINE" == yes ]]; then
+    [[ -n "$SRC" ]] || get_vela
+    install -d -m 755 "$TARGET_DIR"
+    for f in juice-shop-parallax.yml parallax-logo.svg parallax-favicon.png; do
+      install -m 644 "$SRC/deploy/targets/$f" "$TARGET_DIR/$f"
+    done
+    ok "Store branding in $TARGET_DIR"
+  fi
+  if [[ "$ONLINE" == yes ]]; then
+    for img in "$JS_IMAGE" "$DVWA_IMAGE" "$DB_IMAGE"; do
+      docker pull -q "$img" >/dev/null || die "could not download $img. Check the update network and run again."
+    done
+    ok "Target images up to date: Juice Shop, DVWA, MariaDB"
+  fi
+  for img in "$JS_IMAGE" "$DVWA_IMAGE" "$DB_IMAGE"; do
+    docker image inspect "$img" >/dev/null 2>&1 || die "no copy of $img yet. Run vela-setup again on the update network."
+  done
+  # The target guard: ports 80 (DVWA), 3000 (Juice Shop) and 3306 (DVWA's
+  # database) answer only on the lab port. Written before the targets start.
+  cat > /etc/vela/target-guard.nft <<GUARD
+# Vela target guard (vela-setup.sh). The practice targets on this device
+# answer only on the lab port $IFACE: never on the update network or any
+# other port. Everything else is left as it is.
+table inet vela_target_guard
+delete table inet vela_target_guard
+table inet vela_target_guard {
+  chain input {
+    type filter hook input priority 0; policy accept;
+    iif "lo" accept
+    iifname != "$IFACE" tcp dport { 80, 3000, 3306 } drop
+  }
+}
+GUARD
+  cat > /etc/systemd/system/vela-target-guard.service <<'UNIT'
+[Unit]
+Description=Vela target guard: practice targets answer on the lab port only
+DefaultDependencies=no
+Before=network-pre.target docker.service
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/vela/target-guard.nft
+ExecStop=/usr/sbin/nft delete table inet vela_target_guard
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+  systemctl daemon-reload
+  systemctl enable vela-target-guard >/dev/null 2>&1
+  systemctl restart vela-target-guard
+  ok "Target guard on: ports 80, 3000 and 3306 answer on $IFACE only"
+  # (Re)create the containers, so a new image or new branding takes effect.
+  # Juice Shop starts fresh every time; DVWA keeps its database in a volume.
+  docker rm -f vela-juice-shop vela-dvwa vela-dvwa-db >/dev/null 2>&1 || true
+  docker run -d --name vela-dvwa-db --restart unless-stopped --network host \
+    -e MARIADB_ROOT_PASSWORD=dvwa -e MARIADB_DATABASE=dvwa -e MARIADB_USER=dvwa -e 'MARIADB_PASSWORD=p@ssw0rd' \
+    -v vela-dvwa-db:/var/lib/mysql "$DB_IMAGE" --bind-address=127.0.0.1 >/dev/null
+  docker run -d --name vela-dvwa --restart unless-stopped --network host \
+    -e DB_SERVER=127.0.0.1 -e DEFAULT_SECURITY_LEVEL=low "$DVWA_IMAGE" >/dev/null
+  docker run -d --name vela-juice-shop --restart unless-stopped --network host -e NODE_ENV=parallax \
+    -v "$TARGET_DIR/juice-shop-parallax.yml:/juice-shop/config/parallax.yml:ro" \
+    -v "$TARGET_DIR/parallax-logo.svg:/juice-shop/frontend/dist/frontend/assets/public/images/parallax-logo.svg:ro" \
+    -v "$TARGET_DIR/parallax-favicon.png:/juice-shop/frontend/dist/frontend/assets/public/parallax-favicon.png:ro" \
+    "$JS_IMAGE" >/dev/null
+  ok "Targets started: Parallax Supply Co. (Juice Shop) on http://$ADDRESS:3000, DVWA on http://$ADDRESS/"
+  local i
+  for i in $(seq 1 30); do curl -fsS -m 3 -o /dev/null http://127.0.0.1:3000/ 2>/dev/null && break; sleep 3; done
+  curl -fsS -m 3 http://127.0.0.1:3000/ 2>/dev/null | grep -q 'Parallax Supply Co.' \
+    && ok "Parallax Supply Co. answers" || note "Juice Shop is still starting; sudo vela-check in a minute shows it"
+}
 case "$ROLE" in
   endpoint)
     if ! command -v osqueryi >/dev/null && [[ -n "$BUNDLE" ]]; then
@@ -399,6 +516,7 @@ case "$ROLE" in
     # Lab 0C's start line can then leave out --bind; ANIMUS still waits for a lab to start it.
     set_env /etc/vela/animus.env VELA_STORE_BIND "$ADDRESS"
     ok "ANIMUS installed as $NAME, not started (a lab starts it with its own confirmation)"
+    [[ "$TARGETS" == yes ]] && install_targets
     ;;
   sensor|minerva|server)
     vrole=station; [[ "$ROLE" == server ]] && vrole=server
@@ -416,25 +534,7 @@ case "$ROLE" in
     set_env /etc/vela/vela.env VELA_STATION "$NAME"
     if [[ "$vrole" == station ]]; then
       # Stations use the host network only, so Docker never needs to forward.
-      mkdir -p /etc/docker
-      python3 - <<'PY'
-import json, os
-p = "/etc/docker/daemon.json"
-d = {}
-if os.path.exists(p):
-    try: d = json.load(open(p))
-    except ValueError: d = {}
-if d.get("ip-forward") is not False:
-    d["ip-forward"] = False
-    json.dump(d, open(p, "w"), indent=2)
-PY
-      if ! systemctl restart docker || ! docker info >/dev/null 2>&1; then
-        python3 -c 'import json;p="/etc/docker/daemon.json";d=json.load(open(p));d.pop("ip-forward",None);json.dump(d,open(p,"w"),indent=2)'
-        systemctl restart docker
-        note "Docker would not start with forwarding off; put back as it was"
-      fi
-      sysctl -q -w net.ipv4.ip_forward=0 >/dev/null
-      ok "Docker never turns forwarding on"
+      docker_no_forward
     fi
     systemctl restart vela >/dev/null 2>&1 || note "Vela did not restart; vela-check shows why"
     ok "Vela installed as $NAME ($( [[ $ROLE == minerva ]] && echo 'Minerva build' || echo "$vrole" ), TEST mode)"
@@ -548,6 +648,7 @@ ADDRESS=$ADDRESS
 LAB_IFACE=$IFACE
 ACCOUNT=$ACCOUNT
 METASPLOIT=$MSF
+TARGETS=$TARGETS
 SET_UP=$(date -u +%Y-%m-%dT%H:%MZ)
 EOF
 self="$(readlink -f "$0" 2>/dev/null || true)"
@@ -562,6 +663,7 @@ command -v vela-check >/dev/null && ok "Commands: sudo vela-setup (run again any
 
 echo ""
 echo "Done. $NAME is provisioned. Check it:  sudo vela-check"
+[[ "$TARGETS" == yes ]] && echo "Practice targets: Parallax Supply Co. http://$ADDRESS:3000 and DVWA http://$ADDRESS/ (lab port only)."
 [[ "$ROLE" == redteam ]] && echo "Red-team guard on: $NAME reaches the lab network only. Update it later with sudo vela-setup on the update network."
 [[ "$(hostname)" != "$NAME" || -f /var/run/reboot-required ]] && echo "A restart finishes the update or rename:  sudo reboot"
 exit 0

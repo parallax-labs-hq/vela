@@ -43,6 +43,7 @@ pollux, janus, specula, vigil-NN.
 | `vela-store` | Event store, live stream and web server for Revelo (station and arx) |
 | `vela-replay` | TEST scenario traffic (synthetic pcaps) |
 | Compose projects `vela` (station) and `vela-server` (arx) | Group names Docker shows |
+| `vela-juice-shop`, `vela-dvwa`, `vela-dvwa-db`; volume `vela-dvwa-db` | Practice target containers on ep-10 (2026-12-15) |
 
 ## On the devices
 
@@ -419,3 +420,7 @@ All rows below are Claude's picks.
 | `vela-setup --metasploit`; lab-role `METASPLOIT=` | Optional Metasploit Framework install on sen-RT |
 | `/srv/redteam` | Mount point of sen-RT's optional second drive (captures, word lists, results), mounted by UUID, owned by parallax |
 | Options table: header "Option \| Fill in \| What it does" right before a command; "on or off" = switch, "(required)" = always on | Guide convention: the guides site turns it into fields that fill in the command below (2026-12-15) |
+| `provision-ep-10.md` "Provision ep-10"; `vela-setup --targets`; lab-role `TARGETS=` | Practice target guide and option: an endpoint (ep-10, .70) that also runs Juice Shop and DVWA (2026-12-15) |
+| "Parallax Supply Co." | The store name Juice Shop shows on ep-10 (theme pink-bluegrey, Parallax logo); `deploy/targets/juice-shop-parallax.yml` |
+| `vela-target-guard` service, `/etc/vela/target-guard.nft`, nftables table `vela_target_guard`; "target guard"; `/etc/vela/targets/` | Firewall on ep-10 that lets ports 80, 3000, 3306 answer on the lab port only; branding folder |
+| Drive label `vela-targets` mounted at `/var/lib/docker` | ep-10's second SSD for the targets' containers and data |

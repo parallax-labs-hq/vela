@@ -74,7 +74,8 @@ a phase, lab or decision changes state.
 | Firewall appliance (OPNsense on a Protectli Vault, or Netgate/pfSense) | **School to buy** | Segmented and multi-site labs |
 | USB to RJ45 console cable | Suggested | Recovering a locked-out MikroTik |
 | Red-team workstation sen-RT1 (mini PC, 16 GB) | Owned (built 2026-12-15); [Provision sen-RT1](setup/provision-sen-rt1.md) first run in progress | RED vs BLUE (proposed) |
-| Two more mini PCs (16 GB) | Owned (2026-12-15), roles not assigned yet | |
+| Practice target ep-10 (HP G4 mini PC, 16 GB, two SSDs) | Owned; [Provision ep-10](setup/provision-ep-10.md) first run in progress (2026-12-15) | RED vs BLUE (proposed) |
+| One more mini PC (16 GB) | Owned (2026-12-15), role not assigned yet | |
 
 ## 1. How the estimates were made (from 2026-12-13)
 

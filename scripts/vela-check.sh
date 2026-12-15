@@ -205,7 +205,31 @@ case "$ROLE" in
       ack=$(grep -E '^VELA_ANIMUS_ACK=' /etc/vela/animus.env | cut -d= -f2-)
       [[ -z "$ack" ]] && pass "ANIMUS not started (the Animus endpoint guide starts it)" || pass "ANIMUS started ($(systemctl is-active vela-animus-host 2>/dev/null))"
     elif [[ "$ROOT" == yes ]]; then fail "No /etc/vela/animus.env. Run: sudo vela-setup"; fi
-    systemctl is-active --quiet docker 2>/dev/null && warn "Docker is running; an endpoint does not need it (sudo systemctl disable --now docker)"
+    if [[ "$(recorded TARGETS)" == yes ]]; then
+      section "Practice targets"
+      systemctl is-active --quiet docker && pass "Docker running" || fail "Docker not running (sudo systemctl restart docker)"
+      if [[ "$ROOT" == yes ]]; then
+        grep -qsE '"ip-forward":[[:space:]]*false' /etc/docker/daemon.json && pass "Docker never turns forwarding on" || fail "Docker may turn IP forwarding on. Run: sudo vela-setup"
+        for c in vela-juice-shop vela-dvwa vela-dvwa-db; do
+          [[ "$(docker inspect -f '{{.State.Running}}' "$c" 2>/dev/null)" == true ]] && pass "Container $c running" || fail "Container $c not running. Run: sudo vela-setup"
+        done
+        mountpoint -q /var/lib/docker && pass "Target data on its own drive (/var/lib/docker)" || warn "/var/lib/docker is on the system drive (fine if this device has one drive)"
+      fi
+      curl -fsS -m 5 http://127.0.0.1:3000/ 2>/dev/null | grep -q 'Parallax Supply Co.' \
+        && pass "Parallax Supply Co. (Juice Shop) answers on port 3000" \
+        || fail "Parallax Supply Co. does not answer on port 3000 (it takes about a minute after a start; then sudo vela-setup)"
+      curl -fsS -m 5 http://127.0.0.1/login.php 2>/dev/null | grep -q 'DVWA' \
+        && pass "DVWA answers on port 80" || fail "DVWA does not answer on port 80. Run: sudo vela-setup"
+      systemctl is-enabled --quiet vela-target-guard 2>/dev/null && pass "Target guard starts at boot" || fail "Target guard not installed or not enabled. Run: sudo vela-setup"
+      if systemctl is-active --quiet vela-target-guard 2>/dev/null; then pass "Target guard on"
+      else fail "Target guard is OFF: the targets could answer on other networks. Run: sudo systemctl start vela-target-guard"; fi
+      if [[ "$ROOT" == yes ]] && command -v nft >/dev/null; then
+        rules=$(nft list chain inet vela_target_guard input 2>/dev/null || true)
+        [[ "$rules" == *"iifname != \"$IFACE\""* ]] && pass "Targets answer on the lab port $IFACE only" || fail "Target guard rules missing or not tied to $IFACE. Run: sudo vela-setup"
+      fi
+    else
+      systemctl is-active --quiet docker 2>/dev/null && warn "Docker is running; an endpoint does not need it (sudo systemctl disable --now docker)"
+    fi
     ;;
   sensor|minerva|server)
     systemctl is-active --quiet docker && pass "Docker running" || fail "Docker not running (sudo systemctl restart docker)"

@@ -1,0 +1,500 @@
+# Provision ep-10: the practice target
+
+ep-10 is the station's **practice target**: an endpoint that runs two
+deliberately insecure web applications for the red team to attack.
+**Parallax Supply Co.** is OWASP Juice Shop, a web store full of planted
+security flaws, dressed in Parallax colors. **DVWA** (Damn Vulnerable Web
+Application) is a classic set of beginner web exercises. Because the target
+sits on its own device, every attack from the red-team workstation
+([sen-RT1](provision-sen-rt1.md)) crosses the lab network, where Vela's
+sensors and analysts can see it, and ep-10 is also a normal Vela endpoint
+(osquery and Animus installed). This guide builds it once, from a Debian 13
+server install to a checked target with its fixed lab address, and every
+station then uses it as it is. Allow about 45 minutes, most of it waiting
+for the setup script.
+
+> **Authorized use only.** ep-10 is vulnerable on purpose. It belongs on
+> the closed lab network only (hard rule 2): never connect its lab port to
+> a school, district or home network. The setup script also keeps both
+> applications off every port except the lab port, so they stay hidden
+> while ep-10 is on the update network. Attack it only from the lab, under
+> the administrator's supervision and the acceptable-use agreement in
+> [Classroom use](../classroom-use.md).
+
+> **First run.** The target option of the setup script is new and its
+> first run on real hardware is in progress. If what you see differs from
+> a "You should see" line, report it.
+
+**Scripts** (from the official Vela repository)
+
+| Script | What it does |
+|---|---|
+| [scripts/vela-setup.sh](../../scripts/vela-setup.sh) | Names the device, sets its fixed lab address, keeps it from routing between networks, updates it, installs the endpoint tools, starts both targets and switches on the target guard. Safe to run again |
+| [scripts/vela-check.sh](../../scripts/vela-check.sh) | Changes nothing. Prints PASS, WARN or FAIL for every item in this guide, including that both targets answer, and ends with READY or NOT READY |
+
+**What ep-10 ends up with**
+
+| Setting | Value |
+|---|---|
+| Name | ep-10 (demo device: px-ep-10) |
+| System | Debian 13 with no desktop (a server install), fully updated |
+| Account | **parallax**, an administrator (sudo), ssh with password |
+| Lab port | The built-in wired port: IPv4 **10.44.0.70** (px-ep-10: 10.44.0.170), subnet mask 255.255.255.0, no gateway, no DNS, no automatic (DHCP) settings |
+| Parallax Supply Co. | OWASP Juice Shop with Parallax branding, at **http://10.44.0.70:3000** |
+| DVWA | At **http://10.44.0.70/**, security level **low** to start |
+| Target guard | Service **vela-target-guard**, on at every start: ports 80, 3000 and 3306 answer **only** on the lab port |
+| Vela endpoint | osquery and Vela Animus installed, not started (the [Animus endpoint](animus-endpoint.md) guide starts it) |
+| Target drive | The second SSD holds the targets' containers and data, mounted at **/var/lib/docker** (step 2) |
+| Update path | A USB Ethernet adapter (or a USB hub with an Ethernet port) on a network you control, plugged in only to update |
+| Commands | **sudo vela-setup** (run the setup again, also to update) and **sudo vela-check** (check) |
+
+<details>
+<summary><b>Choosing the hardware.</b> We use an HP mini PC with 16 GB and two SSDs; any 64-bit PC with 8 GB, an SSD and a wired port works.</summary>
+
+We use an HP ProDesk 600 G4 Desktop Mini (Intel Core i5, 16 GB memory, two
+SSDs) and a USB hub with an Ethernet port for updates. Any 64-bit PC
+works if it has at least 8 GB of memory, an SSD with 32 GB free and a wired
+Ethernet port. Juice Shop needs about 500 MB of memory and DVWA with its
+database about 300 MB, so the rest is room for Animus and for many
+attackers at once. A second SSD is recommended, not required: it keeps the
+targets apart from the system, so a broken target can be wiped without
+reinstalling Debian. Retired business mini PCs are the cheapest source.
+
+In the computer's firmware (BIOS) settings, turn any built-in **Wi-Fi card
+off** and **booting from USB off** once Debian is installed. ep-10 then
+reaches the update network only through the USB adapter that you plug in
+to update.
+
+</details>
+
+<details>
+<summary><b>Choosing names.</b> Any endpoint name works; we use ep-10 (.70). A demo device adds px and 100 to its address.</summary>
+
+The target is an endpoint, so it takes an endpoint name and address:
+ep-01 to ep-29 are 10.44.0.61 to .89
+([Station builds, section 2](../station-builds.md#2-lab-addresses)).
+We use **ep-10** (10.44.0.70) so the target keeps the same address in
+every station, clear of the everyday endpoints that start at ep-01. A demo
+device that shares a network with participant devices adds the prefix px
+and 100 to its address: px-ep-10 is 10.44.0.170. Use the prefixed name
+everywhere this guide shows ep-10, including the hostname in step 1 and
+the name in step 4.
+
+</details>
+
+<details>
+<summary><b>Before you start.</b> The offline Debian install USB, a USB Ethernet adapter or hub, and a network with internet.</summary>
+
+- The **offline Debian install USB** from
+  [Offline Debian install USB](../offline-debian-usb.md), Parts 1 and 2.
+- A **USB Ethernet adapter**, or a USB hub or dock with an Ethernet port,
+  and a cable to a **wired network with internet that you control** (a
+  home router works). Never a school or district network. See
+  [Getting software into a closed lab](../closed-lab-updates.md).
+- A keyboard and screen for ep-10 for steps 1 to 4.
+
+</details>
+
+---
+
+## Install Debian
+
+> **Already installed?** If ep-10 already runs Debian 13 with no desktop
+> (only **SSH server** and **standard system utilities** ticked), skip
+> step 1: check that sudo whoami prints **root**, then go on with
+> [step 2](#step-2-add-the-target-drive). The setup script in step 4
+> renames it, so the hostname you typed during the install does not
+> matter.
+
+### Step 1. Install Debian 13 with no desktop
+
+Follow [Offline Debian install USB](../offline-debian-usb.md), **Part 3**,
+with these values where it asks. They match that guide's defaults: no
+desktop, because ep-10 is a server that nobody sits at.
+
+| Installer screen | Value |
+|---|---|
+| Hostname | **ep-10** (or px-ep-10) |
+| Domain name | Your organization's lab domain (Parallax Labs uses **lab.parallax-labs.org**; without one, **home.arpa**) |
+| Root password | Empty (so the next account gets administrator rights) |
+| Full name and username | **parallax** |
+| Password | A strong password. Record it |
+| Disk to partition | The **NVMe** drive. Leave the other SSD alone: step 2 uses it |
+| Software selection | Only **SSH server** and **standard system utilities**. No desktop and no **web server**: the targets bring their own web servers |
+
+**You should see:** ep-10 starts to a text login. Log in as parallax.
+
+If sudo whoami says you are not in the sudoers file, follow the box at
+the end of Part 3 of the Debian guide.
+
+### Step 2. Add the target drive
+
+Skip this step if ep-10 has only one internal drive. This step gives the
+second SSD to Docker, which keeps the targets' containers and data on it,
+by mounting it at **/var/lib/docker** before Docker is installed. The
+commands assume the second drive is **sda**; step 1 proves it.
+
+1. Unplug the install USB if it is still in, then list the drives:
+
+```
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL
+```
+
+   Debian is on the drive that has a partition mounted at **/** (on an HP
+   mini PC with an NVMe drive and a SATA SSD, often **nvme0n1**). The
+   second drive is the **other** internal disk, with **nothing** under
+   MOUNTPOINTS.
+
+> **Stop if sda shows / or /boot/efi under MOUNTPOINTS.** That is the
+> system drive, and the next commands erase the whole drive you name. Use
+> the other drive's name everywhere below instead, including the partition
+> name (sda1 becomes, for example, nvme1n1p1 for an NVMe drive named
+> nvme1n1).
+
+2. Erase any old partitions on it:
+
+```
+sudo wipefs --all /dev/sda
+```
+
+3. Make one partition that fills the drive:
+
+```
+printf 'label: gpt\n,,L\n' | sudo sfdisk /dev/sda
+```
+
+4. Format the partition and name it vela-targets:
+
+```
+sudo mkfs.ext4 -L vela-targets /dev/sda1
+```
+
+5. Make the folder it mounts on:
+
+```
+sudo mkdir -p /var/lib/docker
+```
+
+6. Mount it at every start, by its name. The nofail option lets ep-10
+   still start if the drive is ever missing:
+
+```
+echo 'LABEL=vela-targets /var/lib/docker ext4 defaults,nofail 0 2' | sudo tee -a /etc/fstab
+```
+
+7. Load the change and mount it now:
+
+```
+sudo systemctl daemon-reload
+```
+
+```
+sudo mount /var/lib/docker
+```
+
+8. Check it:
+
+```
+findmnt /var/lib/docker
+```
+
+**You should see:** **/var/lib/docker** on /dev/sda1 (your partition name)
+with type **ext4**. If it shows nothing, check the line you added with cat
+/etc/fstab, fix any typing mistake with sudo nano /etc/fstab, and repeat
+steps 7 and 8.
+
+### Step 3. Join the update network over USB Ethernet
+
+The lab cable stays **unplugged** for this step. ep-10 has no desktop and
+no NetworkManager, so the update connection is a small settings file.
+
+1. Plug the USB Ethernet adapter (or the hub) into ep-10 and cable it to
+   your network with internet. Then list the ports:
+
+```
+ip -br link
+```
+
+   The built-in port starts with **en** and has no x after it (eno1 or
+   enp0s31f6, for example): write it down, it is the **LAB-PORT** for
+   step 4. The USB adapter starts with **enx** followed by 12 letters and
+   numbers: that is **USB-PORT**.
+
+2. Create the update connection's settings file:
+
+```
+sudo nano /etc/network/interfaces.d/vela-update
+```
+
+   Type these two lines, with the adapter's name in place of USB-PORT:
+
+```
+allow-hotplug USB-PORT
+iface USB-PORT inet dhcp
+```
+
+   Save: **Ctrl+O**, **Enter**, **Ctrl+X**.
+
+3. Bring it up and test it:
+
+```
+sudo ifup USB-PORT
+```
+
+```
+ping -c 3 deb.debian.org
+```
+
+**You should see:** three replies. **Do not plug in the lab cable yet.**
+
+<details>
+<summary><b>Why a separate file and allow-hotplug.</b> The update port is never the lab port.</summary>
+
+allow-hotplug brings the adapter up when it is plugged in, and it asks the
+network for an address (DHCP), so it works on any router you control. The
+file stays on ep-10 for the next update. The lab port's settings live in a
+separate file that the setup script writes, with a fixed address and no
+gateway. The target guard keeps Juice Shop and DVWA from answering on the
+USB adapter, so the targets never show up on the update network.
+
+</details>
+
+## Set up ep-10
+
+### Step 4. Get the scripts and run the setup
+
+1. Give apt Debian's online package archive. An install from the DVD or
+   USB with no network mirror has none, so apt cannot download anything
+   yet. These two lines add it (skip them if /etc/apt/sources.list already
+   lists deb.debian.org):
+
+```
+printf 'Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie trixie-updates\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n\nTypes: deb\nURIs: http://security.debian.org/debian-security\nSuites: trixie-security\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n' | sudo tee /etc/apt/sources.list.d/debian.sources
+```
+
+```
+sudo sed -i 's/^deb cdrom:/# deb cdrom:/' /etc/apt/sources.list
+```
+
+   The second line turns off the installer's DVD entry. If it says "No such
+   file or directory", that is fine: there is no entry to turn off.
+
+2. Refresh the package list and install curl, the download tool the next
+   line uses. You do not need to run a full upgrade here: the setup script
+   updates the whole system in its step 5.
+
+```
+sudo apt update
+```
+
+```
+sudo apt install -y curl
+```
+
+   **You should see:** apt update ends without "Err" lines, and curl
+   --version prints a version.
+
+3. Download both scripts from the official Vela repository through
+   GitHub's API, which always serves the newest version:
+
+```
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done
+```
+
+4. Run the setup script. Use **--name px-ep-10** for a demo device.
+   **--targets** adds the practice targets and is what makes this endpoint
+   the target. **--lab-iface** is needed here because the USB adapter is a
+   second wired port: give the built-in port's name from step 3. To store
+   the name on the device's sticker, add **--asset** and that name. On the
+   guides site, fill in the options below and the command updates to
+   match:
+
+| Option | Fill in | What it does |
+|---|---|---|
+| **--name** | ep-10 (required) | The role name. px-ep-10 for a demo device |
+| **--targets** | on or off (required) | Runs Parallax Supply Co. (Juice Shop) and DVWA, reachable on the lab port only |
+| **--lab-iface** | eno1 (required) | The built-in wired port (LAB-PORT from step 3), never the USB adapter |
+| **--asset** | Mercurius | The name on the device's sticker. Stored as the pretty hostname; the hostname stays the role name |
+
+```
+sudo bash vela-setup.sh --name ep-10 --targets --lab-iface LAB-PORT
+```
+
+It takes 10 to 25 minutes: the system update, osquery and Animus, then
+Docker and the three target images (about 1 GB in all).
+
+**You should see:** seven sections, "== 1/7" to "== 7/7", each with OK
+lines, including **Target guard on** and **Parallax Supply Co. answers**,
+then **Done. ep-10 is provisioned.** and the two target addresses.
+
+<details>
+<summary><b>What the script sets, and how to see it.</b> Every setting, with the command that shows it.</summary>
+
+| Script step | Value | See it with |
+|---|---|---|
+| 1. Name | ep-10, also in /etc/hosts; asset name as the pretty hostname | hostnamectl |
+| 2. Account | parallax in the sudo group; ssh server on | groups parallax |
+| 3. Lab address | /etc/network/interfaces.d/vela-lab on the lab port: 10.44.0.70/24, no gateway, no DNS | cat /etc/network/interfaces.d/vela-lab |
+| 4. Safety | IP forwarding off | sysctl net.ipv4.ip_forward |
+| 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, nano, docker.io, nftables | apt list --installed |
+| 6. Endpoint and targets | osquery and Vela Animus (not started); Docker set never to forward; branding in /etc/vela/targets; the target guard in /etc/vela/target-guard.nft and the service vela-target-guard; containers **vela-juice-shop**, **vela-dvwa** and **vela-dvwa-db**, all on the host network and restarted at every start | sudo docker ps |
+| 7. Record | /etc/vela/lab-role (with TARGETS=yes); commands vela-setup and vela-check | cat /etc/vela/lab-role |
+
+</details>
+
+### Step 5. Close the update path, restart and check
+
+1. Unplug the network cable from the USB adapter. A hub can stay plugged
+   in for the keyboard.
+
+2. Restart ep-10:
+
+```
+sudo reboot
+```
+
+3. Log in again and run:
+
+```
+sudo vela-check
+```
+
+**You should see:** PASS lines, including **Parallax Supply Co. (Juice
+Shop) answers on port 3000**, **DVWA answers on port 80**, **Target guard
+on** and **Target data on its own drive**, and a last line starting with
+**READY**. One WARN is expected until ep-10 joins the station: "Lab cable
+not connected". Juice Shop takes about a minute to start after a restart;
+if its line fails, wait and run the check again.
+
+## Join the station
+
+ep-10 is ready. Cable its built-in port to a free lab port on rsw-01 (see
+the [rsw-01 port map](provision-rsw-01.md)). Once it is cabled, sudo
+vela-check on ep-10 should still say READY, and this should answer:
+
+```
+ping -c 3 10.44.0.1
+```
+
+Then, from sen-RT1 or adm-01, open the targets in a browser:
+
+| Target | Address | First sign-in |
+|---|---|---|
+| Parallax Supply Co. | http://10.44.0.70:3000 | None needed: register a customer account, or find a way in. That is the exercise |
+| DVWA | http://10.44.0.70/ | Username **admin**, password **password** (DVWA's published default). On the first visit, click **Create / Reset Database** at the bottom of the setup page, then sign in |
+
+For px-ep-10, use 10.44.0.170 in both addresses.
+
+### Resetting the targets between classes
+
+- **Parallax Supply Co.** starts fresh, with every challenge unsolved, each
+  time its container restarts:
+
+```
+sudo docker restart vela-juice-shop
+```
+
+- **DVWA** keeps its database. In DVWA, open **Setup / Reset DB** and click
+  **Create / Reset Database**.
+
+> **px Hack: Keep the target and the attacker on different boxes.** An
+> attack that runs from sen-RT1 to a target on the same box never crosses
+> the network, so the sensors and analysts see nothing. With ep-10 on its
+> own port, every scan, login guess and injection is a real packet on the
+> lab network: evidence for the analysts' half of the exercise.
+
+> **px Hack: Label it.** Put a "TARGET: LAB ONLY" label on ep-10 and an
+> "UPDATE ONLY" label on the USB adapter's cable. A deliberately
+> vulnerable web store must never end up on a school or home network
+> because someone grabbed the nearest box.
+
+> **px Hack: Asset names on the sticker, role names on the network.**
+> The hostname is always the role name (ep-10, px-ep-10), so every guide
+> and script works the same in every lab. A sticker name is the **asset
+> name**: it is stored as the pretty hostname with **--asset**, and
+> recorded with the role in the gear inventory.
+
+---
+
+## Reference
+
+### The targets
+
+| Target | What it is | Official page |
+|---|---|---|
+| OWASP Juice Shop (shown as **Parallax Supply Co.**) | A modern web store with over 100 planted flaws across the OWASP Top 10, a built-in score board and hints. The Parallax name, logo, dark magenta theme and welcome banner come from Juice Shop's own customization settings; the flaws and challenges are unchanged, so the official companion guide still applies | https://owasp.org/www-project-juice-shop/ |
+| DVWA | Damn Vulnerable Web Application: short exercises (brute force, command injection, SQL injection, cross-site scripting and more), each at four security levels, low to impossible | https://github.com/digininja/DVWA |
+
+Both run from their projects' official container images: Juice Shop from
+Docker Hub (bkimminich/juice-shop), DVWA from the project's GitHub
+container registry (ghcr.io/digininja/dvwa), and DVWA's database from
+the official MariaDB image. The branding file is
+[deploy/targets/juice-shop-parallax.yml](../../deploy/targets/juice-shop-parallax.yml).
+
+### How the target guard works
+
+The guard is a firewall table (nftables) on ep-10 itself. Its rule, in
+/etc/vela/target-guard.nft, drops connections to ports 80 (DVWA), 3000
+(Juice Shop) and 3306 (DVWA's database) that arrive on any port other than
+the lab port. DVWA's database also listens only inside ep-10. Everything
+else, such as ssh, works as on any endpoint. The containers use ep-10's
+own network (host networking), so Docker never forwards traffic and IP
+forwarding stays off.
+
+### Updating ep-10 later
+
+Updates use the update path, never the lab cable: unplug the lab cable,
+cable the USB adapter to your network with internet, then run:
+
+```
+sudo vela-setup
+```
+
+It updates the system, downloads the newest Juice Shop, DVWA and MariaDB
+images and restarts the targets (which also resets Parallax Supply Co.).
+Then do step 5 again and plug the lab cable back in. See
+[Getting software into a closed lab](../closed-lab-updates.md).
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Step 3: ifup says "no such device" | The name is wrong or the adapter is not plugged in: run ip -br link again and copy the enx name exactly |
+| Step 3: ifup says no DHCP client is installed | Install it from the install USB: plug the USB back in, sudo mount /dev/sdb1 /media/cdrom (the USB's name from lsblk), sudo apt install dhcpcd-base, then sudo ifup USB-PORT |
+| Step 3: no ping replies | Check the cable goes to a network with internet, then sudo ifdown USB-PORT and sudo ifup USB-PORT |
+| Step 4: "Package 'curl' has no installation candidate" | apt has not downloaded Debian's online list. Check ping -c 3 deb.debian.org (if it fails, redo step 3), check cat /etc/apt/sources.list.d/debian.sources shows the archive (if not, run part 1 again), then sudo apt update must end with no "Err" lines |
+| Step 4: "more than one wired port" | Add --lab-iface and the built-in port's name (LAB-PORT from step 3) |
+| Step 4: "the internet reaches this device through" the lab port | The internet cable is in the built-in port. Move it to the USB adapter (step 3) and run the line again |
+| Step 4: "could not download" an image | Docker Hub or GitHub's registry did not answer. Wait a few minutes and run the same line again; it is safe to repeat |
+| vela-check: "Parallax Supply Co. does not answer" | Juice Shop takes about a minute to start. Wait, check again; if it still fails, sudo docker logs vela-juice-shop shows why |
+| vela-check: "Target guard is OFF" | sudo systemctl start vela-target-guard, then sudo vela-check |
+| vela-check: "/var/lib/docker is on the system drive" | Fine with one drive. With two, findmnt /var/lib/docker, then step 2 |
+| DVWA says "Could not connect to the database" | Its database is still starting: wait 30 seconds and reload. Then click **Create / Reset Database** |
+
+### Why ep-10 has no gateway and no DNS
+
+The lab network never leads to the internet. A gateway would give ep-10 a
+path out, and a DNS server would send name lookups out. Attackers reach
+the targets by their fixed lab addresses.
+
+### Authorization
+
+ep-10 is built to be attacked, inside the closed lab only (hard rules 1
+and 2 in the Vela repository's CLAUDE.md, and
+[Classroom use](../classroom-use.md)). Never cable its lab port to a
+school, district or home network, and never forward its ports to the
+internet. Anything participants type into the targets (accounts, reviews,
+uploaded files) stays on ep-10 and never goes into a repository (hard
+rule 3).
+
+### Official links
+
+- Debian 13 (trixie): https://www.debian.org/releases/trixie/
+- Docker in Debian (docker.io): https://packages.debian.org/trixie/docker.io
+- OWASP Juice Shop: https://owasp.org/www-project-juice-shop/
+- Juice Shop customization (the branding settings): https://pwning.owasp-juice.shop/companion-guide/latest/part4/customization.html
+- Juice Shop container image: https://hub.docker.com/r/bkimminich/juice-shop
+- DVWA: https://github.com/digininja/DVWA
+- MariaDB container image: https://hub.docker.com/_/mariadb
+- nftables: https://wiki.nftables.org/
+- ifupdown network settings (interfaces file): https://manpages.debian.org/trixie/ifupdown/interfaces.5.en.html

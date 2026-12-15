@@ -1,0 +1,27 @@
+# Parallax Supply Co.: OWASP Juice Shop with Parallax Labs branding.
+# Juice Shop reads this file when NODE_ENV=parallax (vela-setup.sh mounts it as
+# /juice-shop/config/parallax.yml) and merges it over its own default.yml, so
+# only the keys below change. Everything stays offline: the logo and favicon
+# are files, never URLs (a URL would make Juice Shop download it at start,
+# and the lab has no internet).
+# Customization reference: https://pwning.owasp-juice.shop/companion-guide/latest/part4/customization.html
+server:
+  port: 3000
+application:
+  name: 'Parallax Supply Co.'
+  logo: parallax-logo.svg
+  favicon: parallax-favicon.png
+  # Juice Shop offers only built-in themes. pink-bluegrey is the dark one in
+  # magenta, the Cybersecurity pathway's end of the Parallax gradient.
+  theme: pink-bluegrey
+  showVersionNumber: true
+  showGitHubLinks: false
+  welcomeBanner:
+    showOnFirstStart: true
+    title: 'Welcome to Parallax Supply Co.'
+    message: "<p><strong>Parallax Supply Co.</strong> is a practice target: a web store full of deliberately planted security flaws, for authorized training in a closed Parallax Labs network only.</p><p>It is <strong>OWASP Juice Shop</strong>, the open-source training app from the Open Worldwide Application Security Project, dressed in Parallax colors. Its challenges, hints and the official companion guide all still apply.</p><p>Every request you send crosses the lab network, and Vela's analysts are watching.</p>"
+  cookieConsent:
+    message: 'This store uses cookies, and some of them are worth a closer look.'
+    dismissText: 'Got it'
+    linkText: 'Learn more'
+    linkUrl: 'https://owasp.org/www-project-juice-shop/'

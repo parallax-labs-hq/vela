@@ -410,7 +410,8 @@ ping -c 3 10.44.0.1
 
 > **px Hack: Keep targets on their own devices.** Practice targets such
 > as OWASP Juice Shop (a deliberately insecure web store) and DVWA belong
-> on a separate target device in the lab, never on the red-team
+> on a separate target device in the lab
+> ([Provision ep-10](provision-ep-10.md)), never on the red-team
 > workstation. An attack that runs from sen-RT1 to a target on the same
 > box never crosses the network, so the sensors and analysts see nothing.
 > Across the wire, every scan and exploit becomes evidence on the Vela

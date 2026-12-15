@@ -190,8 +190,9 @@ you created.
 > It prints **root**.
 
 > **Back to your guide.** Came here from a device guide? Return to it:
-> [Provision vela-01, step 2](setup/provision-vela-01.md#step-2-add-the-data-drive-and-the-wi-fi-tools)
-> or [Provision sen-RT1, step 2](setup/provision-sen-rt1.md#step-2-add-the-wi-fi-firmware).
+> [Provision vela-01, step 2](setup/provision-vela-01.md#step-2-add-the-data-drive-and-the-wi-fi-tools),
+> [Provision sen-RT1, step 2](setup/provision-sen-rt1.md#step-2-add-the-wi-fi-firmware)
+> or [Provision ep-10, step 2](setup/provision-ep-10.md#step-2-add-the-target-drive).
 
 ## Part 3A. Optional: a second drive for Vela data
 
