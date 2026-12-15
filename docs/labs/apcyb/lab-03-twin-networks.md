@@ -26,6 +26,20 @@ authenticity.
 > **never join a lab network from your own phone or laptop**, and never
 > set up a network named after a real business. Every account is made up.
 
+## Briefing
+
+What you already know. Answer in two or three lines each before you start; there are no wrong answers.
+
+- How do you decide which Wi-Fi network to join in a café?
+- What does the padlock in a browser's address bar mean to you?
+
+## Mission questions
+
+Your team must be able to answer these by the end of the lab. Keep them in view while you work.
+
+1. How can you tell a real network from an evil twin that copies its name?
+2. What can whoever runs a Wi-Fi network read, with and without encryption?
+
 ## Administrator: before class
 
 | Item | Ready when |
@@ -128,10 +142,12 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 1.3.B, 1.3.C, 3.2.B,
   comparison table.
 - The staff guide.
 
-## Reflections
+## Debrief
 
-1. An evil twin copies a network's name. Which piece of survey evidence would you trust most to tell twins apart, and why?
-2. Explain, using your comparison table, exactly what HTTPS protected on the twin and what it still revealed.
+What you learned. Answer each mission question with evidence from this lab, then the last question.
+
+1. **Mission question 1.** How can you tell a real network from an evil twin that copies its name? Cite the evidence that proves your answer.
+2. **Mission question 2.** What can whoever runs a Wi-Fi network read, with and without encryption? Cite the evidence that proves your answer.
 3. In Lab 1 a lure page collected a password over plain HTTP. How do today's results change your advice to staff about both lures and public Wi-Fi?
 
 ## Reset

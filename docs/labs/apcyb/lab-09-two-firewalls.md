@@ -26,6 +26,20 @@ Leans on College Board Scenario 3A, Protecting Patient Medical Data.
 > only, to the addresses in the zones table. Keep the management rule
 > first on both firewalls.
 
+## Briefing
+
+What you already know. Answer in two or three lines each before you start; there are no wrong answers.
+
+- A guard checks a list at a door. What goes wrong if the list is in the wrong order?
+- Which parts of a clinic's network should the public be able to reach?
+
+## Mission questions
+
+Your team must be able to answer these by the end of the lab. Keep them in view while you work.
+
+1. How do you turn written requirements into ordered firewall rules, and why does order matter?
+2. Where do firewalls belong, and how do you prove each rule does its job?
+
 ## Administrator: before class
 
 | Item | Ready when |
@@ -151,10 +165,12 @@ and [Building your first firewall](https://help.mikrotik.com/docs/spaces/ROS/pag
 - The proof table with evidence for R1 to R6.
 - The red team's report and your fixes.
 
-## Reflections
+## Debrief
 
-1. First match wins. Describe one rule-order mistake you predicted or found and what it would have exposed at the clinic.
-2. Why does the portal belong in a screened subnet, and why does the records server sit behind a second firewall?
+What you learned. Answer each mission question with evidence from this lab, then the last question.
+
+1. **Mission question 1.** How do you turn written requirements into ordered firewall rules, and why does order matter? Cite the evidence that proves your answer.
+2. **Mission question 2.** Where do firewalls belong, and how do you prove each rule does its job? Cite the evidence that proves your answer.
 3. In Lab 6 you scanned the clinic before it had firewalls. Compare that scan with today's: which findings did your rules remove, and which risk is still there?
 
 ## Reset

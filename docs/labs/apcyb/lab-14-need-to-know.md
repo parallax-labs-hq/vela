@@ -27,6 +27,20 @@ Snapgram's hardware lab).
 > text. Act as a staff member only with sudo -u on ep-02, never with
 > anyone's real account.
 
+## Briefing
+
+What you already know. Answer in two or three lines each before you start; there are no wrong answers.
+
+- Who at a school should be able to read student grades, and who should be able to change them?
+- How would you know if someone opened a file they shouldn't have?
+
+## Mission questions
+
+Your team must be able to answer these by the end of the lab. Keep them in view while you work.
+
+1. How does least privilege decide who gets which access, and how do you set and prove it?
+2. How can you detect someone reading data they have no reason to touch?
+
 ## Administrator: before class
 
 | Item | Ready when |
@@ -161,10 +175,12 @@ Official manuals: [chmod](https://manpages.debian.org/trixie/coreutils/chmod.1.e
 - Every command you ran, with the proof table.
 - The ausearch record and the detection comparison.
 
-## Reflections
+## Debrief
 
-1. Pick one person in the hardware lab and explain how least privilege decided every cell of their row in your matrix.
-2. Permissions prevent; the honeypot file detects. Why does sensitive data need both?
+What you learned. Answer each mission question with evidence from this lab, then the last question.
+
+1. **Mission question 1.** How does least privilege decide who gets which access, and how do you set and prove it? Cite the evidence that proves your answer.
+2. **Mission question 2.** How can you detect someone reading data they have no reason to touch? Cite the evidence that proves your answer.
 3. Think ahead: permissions protect files at rest on this computer. What else would protect the same research if a copy ever had to travel across a network?
 
 ## Reset

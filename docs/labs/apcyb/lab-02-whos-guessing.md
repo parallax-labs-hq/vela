@@ -25,6 +25,20 @@ Leans on College Board Scenario 1B, Detecting Unauthorized Logins.
 > a password you use anywhere else, not even as an example. Guessing
 > passwords on any system you don't own is a crime.
 
+## Briefing
+
+What you already know. Answer in two or three lines each before you start; there are no wrong answers.
+
+- How do you choose passwords for accounts you don't care much about?
+- Where could a stranger learn your pet's name or your birthday?
+
+## Mission questions
+
+Your team must be able to answer these by the end of the lab. Keep them in view while you work.
+
+1. What pattern in the evidence shows a password-guessing attack, and not a person who forgot their password?
+2. Why do some passwords fall to guessing in minutes while others survive?
+
 ## Administrator: before class
 
 | Item | Ready when |
@@ -114,10 +128,12 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 1.2.A, 1.2.B, 1.2.C,
 - The password ratings and the passphrase calculation.
 - Three recommended controls tied to the evidence.
 
-## Reflections
+## Debrief
 
-1. What pattern in the evidence told you this was a password-guessing attack and not a person who forgot their password?
-2. Why did the passwords built from the profile fall first, and what made your passphrase survive?
+What you learned. Answer each mission question with evidence from this lab, then the last question.
+
+1. **Mission question 1.** What pattern in the evidence shows a password-guessing attack, and not a person who forgot their password? Cite the evidence that proves your answer.
+2. **Mission question 2.** Why do some passwords fall to guessing in minutes while others survive? Cite the evidence that proves your answer.
 3. Vela saw the attack even when every guess failed. Think ahead: if an attacker stole the file where the server stores passwords instead of guessing online, what would no longer slow them down?
 
 ## Reset

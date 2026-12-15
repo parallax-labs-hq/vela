@@ -27,6 +27,20 @@ Equipment.
 > machine or other connected device: in the real world that is illegal
 > and can hurt people.
 
+## Briefing
+
+What you already know. Answer in two or three lines each before you start; there are no wrong answers.
+
+- Name three things in a home or on a farm that connect to the internet but are not computers.
+- Who updates the software on those devices, and how often?
+
+## Mission questions
+
+Your team must be able to answer these by the end of the lab. Keep them in view while you work.
+
+1. What makes a connected device risky, and why does its job (its criticality) change the rating?
+2. Which hardening changes close the most risk, and how do you prove they worked?
+
 ## Administrator: before class
 
 | Item | Ready when |
@@ -135,10 +149,12 @@ The engineer makes the changes on ep-03; the group decides them first.
 - A one-page memo to the Prairie Line manager: ship or don't ship, and
   why.
 
-## Reflections
+## Debrief
 
-1. Why does the tractor's criticality change how you rated the same weaknesses you might ignore on a smart light bulb?
-2. Which hardening change closed the most risk, and how did your rescan prove it?
+What you learned. Answer each mission question with evidence from this lab, then the last question.
+
+1. **Mission question 1.** What makes a connected device risky, and why does its job (its criticality) change the rating? Cite the evidence that proves your answer.
+2. **Mission question 2.** Which hardening changes close the most risk, and how do you prove they worked? Cite the evidence that proves your answer.
 3. Think ahead: an embedded controller may never run antivirus or detailed logging. If an attacker did get in, where else could you look for evidence that something changed?
 
 ## Reset

@@ -26,6 +26,20 @@ Network.
 > devices join. Never join from your own phone. The attacking guest is
 > sen-RT1, aimed only at the lab addresses below.
 
+## Briefing
+
+What you already know. Answer in two or three lines each before you start; there are no wrong answers.
+
+- What makes a Wi-Fi network "secure" in your opinion?
+- Should everyone on a public Wi-Fi network be able to see each other's devices?
+
+## Mission questions
+
+Your team must be able to answer these by the end of the lab. Keep them in view while you work.
+
+1. Which wireless settings protect a shared network, and what does each one stop?
+2. Which detective controls catch a misbehaving user, and what do they cost?
+
 ## Administrator: before class
 
 | Item | Ready when |
@@ -135,10 +149,12 @@ Official manual: [MikroTik WiFi](https://help.mikrotik.com/docs/display/ROS/WiFi
 - The incident answer with evidence, the detection-method comparison,
   and the report.
 
-## Reflections
+## Debrief
 
-1. List the three wireless settings that did the most to protect the shelter's families and explain what each one stops.
-2. Signature alerts caught the noisy guest. What would anomaly detection have added, and what would it have cost the volunteers in false alarms?
+What you learned. Answer each mission question with evidence from this lab, then the last question.
+
+1. **Mission question 1.** Which wireless settings protect a shared network, and what does each one stop? Cite the evidence that proves your answer.
+2. **Mission question 2.** Which detective controls catch a misbehaving user, and what do they cost? Cite the evidence that proves your answer.
 3. In Lab 3 you spotted an evil twin from the user's side. Now that you configured the access point, what would you tell the shelter's volunteers to check so families don't join a twin?
 
 ## Reset

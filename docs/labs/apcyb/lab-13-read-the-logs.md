@@ -26,6 +26,20 @@ of Compromise.
 > watches only ep-01, which belongs to the lab. Read-only today: look,
 > don't change anything on ep-01.
 
+## Briefing
+
+What you already know. Answer in two or three lines each before you start; there are no wrong answers.
+
+- If you came back to your computer and something felt off, what would you check first?
+- What could an intruder leave behind so they can come back later?
+
+## Mission questions
+
+Your team must be able to answer these by the end of the lab. Keep them in view while you work.
+
+1. Which indicators of compromise does an intrusion leave on a machine and in its logs?
+2. How do you tell password spraying from guessing one account, and rebuild what happened in order?
+
 ## Administrator: before class
 
 | Item | Ready when |
@@ -103,10 +117,12 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 4.4, 4.4.A, 4.4.C,
 - The pattern table with log lines.
 - The timeline, IoC list and forensic report.
 
-## Reflections
+## Debrief
 
-1. Name the indicators of compromise you found and say which came from the host and which from the sign-in log.
-2. How did the numbers in the log tell you this was password spraying and not guessing one account?
+What you learned. Answer each mission question with evidence from this lab, then the last question.
+
+1. **Mission question 1.** Which indicators of compromise does an intrusion leave on a machine and in its logs? Cite the evidence that proves your answer.
+2. **Mission question 2.** How do you tell password spraying from guessing one account, and rebuild what happened in order? Cite the evidence that proves your answer.
 3. In Lab 12 you configured lockout. Would that setting have stopped this spray? Use the attempts per account from your table to explain.
 
 ## Reset

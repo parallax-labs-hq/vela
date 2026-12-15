@@ -26,6 +26,20 @@ assessment before the design).
 > breaks the lab agreement and, outside a lab, the law. The clinic, its
 > patients and its records are made up.
 
+## Briefing
+
+What you already know. Answer in two or three lines each before you start; there are no wrong answers.
+
+- What is the difference between a locksmith checking your locks and a burglar trying them?
+- What does an open port on a computer let other computers do?
+
+## Mission questions
+
+Your team must be able to answer these by the end of the lab. Keep them in view while you work.
+
+1. What does a vulnerability scan reveal, and what makes it an assessment and not an attack?
+2. How do raw scan findings become rated risks a manager can act on?
+
 ## Administrator: before class
 
 | Item | Ready when |
@@ -128,10 +142,12 @@ Official manual: [Nmap reference guide](https://nmap.org/book/man.html).
 - The watchers' alert log with times.
 - The rated findings table and the assessment summary.
 
-## Reflections
+## Debrief
 
-1. Your scan was the same reconnaissance an attacker does. What made it an assessment and not an attack?
-2. Pick one finding and walk through how you turned it into a risk rating: impact, how hard to exploit, and whether it is known exploited.
+What you learned. Answer each mission question with evidence from this lab, then the last question.
+
+1. **Mission question 1.** What does a vulnerability scan reveal, and what makes it an assessment and not an attack? Cite the evidence that proves your answer.
+2. **Mission question 2.** How do raw scan findings become rated risks a manager can act on? Cite the evidence that proves your answer.
 3. Think ahead: the clinic will now put firewalls in front of the portal and the records. Based on your findings, which ports should a firewall leave reachable from outside, and which should it hide?
 
 ## Reset

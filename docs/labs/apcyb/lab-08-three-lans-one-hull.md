@@ -25,6 +25,20 @@ Submarine.
 > restore. sen-RT1 scans only the lab addresses this lab lists. Keep the
 > management rule first: never lock adm-01 out of the switch.
 
+## Briefing
+
+What you already know. Answer in two or three lines each before you start; there are no wrong answers.
+
+- Why might a business keep its guest Wi-Fi separate from its office network?
+- If one computer on a network is infected, what else can it reach?
+
+## Mission questions
+
+Your team must be able to answer these by the end of the lab. Keep them in view while you work.
+
+1. How do VLANs contain an infected device, and how do you prove it?
+2. Why do different segments get different policies?
+
 ## Administrator: before class
 
 | Item | Ready when |
@@ -129,10 +143,12 @@ Official manual: [MikroTik Bridge VLAN Table](https://help.mikrotik.com/docs/spa
 - The reachability table with scan output and Vela evidence.
 - The recommended features and final diagram.
 
-## Reflections
+## Debrief
 
-1. How did VLANs contain the infected crew laptop? Use your reachability table as proof.
-2. Segments get different policies. Why does the weapons LAN get the strictest one, and what does "strict" mean for it in practice?
+What you learned. Answer each mission question with evidence from this lab, then the last question.
+
+1. **Mission question 1.** How do VLANs contain an infected device, and how do you prove it? Cite the evidence that proves your answer.
+2. **Mission question 2.** Why do different segments get different policies? Cite the evidence that proves your answer.
 3. VLANs separate traffic, but a router can still join them. Think ahead: what kind of rules would let operations reach only what it needs while keeping everything else apart?
 
 ## Reset

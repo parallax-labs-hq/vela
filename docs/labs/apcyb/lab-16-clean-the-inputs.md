@@ -26,6 +26,20 @@ applications) and 5.6 (detecting attacks on applications).
 > school's, is an attack on someone else's system: illegal, and against
 > your lab agreement.
 
+## Briefing
+
+What you already know. Answer in two or three lines each before you start; there are no wrong answers.
+
+- What happens when a website treats what you type as instructions instead of plain text?
+- Where would a web server keep a record of every request?
+
+## Mission questions
+
+Your team must be able to answer these by the end of the lab. Keep them in view while you work.
+
+1. How do injection attacks work, and what fingerprints do they leave in logs?
+2. How does input sanitization stop a whole class of attack, and why keep detecting after the fix?
+
 ## Administrator: before class
 
 | Item | Ready when |
@@ -117,10 +131,12 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 5.1.B, 5.1.C, 5.5.A,
 - The log lines with fingerprints and the Vela alerts.
 - The before-and-after comparison, risk ratings and recommendation.
 
-## Reflections
+## Debrief
 
-1. All four attacks shared one root cause. Name it and show where you saw it in the source.
-2. After the fix, the attacks still appeared in the logs and in Vela. Why do defenders keep detection on after they fix the code?
+What you learned. Answer each mission question with evidence from this lab, then the last question.
+
+1. **Mission question 1.** How do injection attacks work, and what fingerprints do they leave in logs? Cite the evidence that proves your answer.
+2. **Mission question 2.** How does input sanitization stop a whole class of attack, and why keep detecting after the fix? Cite the evidence that proves your answer.
 3. In Lab 1 you found a lure in network evidence; today you found attacks in web server logs. What does an analyst gain by having both kinds of evidence for the same event?
 
 ## Reset

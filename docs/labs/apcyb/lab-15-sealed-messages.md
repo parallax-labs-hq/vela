@@ -24,6 +24,20 @@ Leans on College Board Scenario 5B, Sending Encrypted Messages.
 > end of class. The red team may only replace files on the lab drop
 > server, never touch a partner's machine.
 
+## Briefing
+
+What you already know. Answer in two or three lines each before you start; there are no wrong answers.
+
+- How could two people who have never met agree on a secret code without anyone overhearing?
+- How would you know if someone changed a file before you received it?
+
+## Mission questions
+
+Your team must be able to answer these by the end of the lab. Keep them in view while you work.
+
+1. Which key encrypts and which decrypts, and why do real systems combine AES and RSA?
+2. How do a hash and a signature show that a file was changed, and who sent it?
+
 ## Administrator: before class
 
 | Item | Ready when |
@@ -150,10 +164,12 @@ Official manual for every command below:
 - Every command and its output, including "Verified OK".
 - The swap detection and the engineer's note.
 
-## Reflections
+## Debrief
 
-1. Explain which key you used to encrypt, which to sign, and why each choice matters.
-2. The red team swapped a file. What did the hash prove, and what did the signature add that the hash alone could not?
+What you learned. Answer each mission question with evidence from this lab, then the last question.
+
+1. **Mission question 1.** Which key encrypts and which decrypts, and why do real systems combine AES and RSA? Cite the evidence that proves your answer.
+2. **Mission question 2.** How do a hash and a signature show that a file was changed, and who sent it? Cite the evidence that proves your answer.
 3. In Lab 3 HTTPS hid a password on an evil twin. Using today's work, explain what is happening underneath HTTPS: what is shared publicly, and what never leaves a machine?
 
 ## Reset

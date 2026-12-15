@@ -26,6 +26,20 @@ network attacks), with Snapgram's office as the setting.
 > outside a lab it is illegal and it breaks networks. The "files" are
 > made up.
 
+## Briefing
+
+What you already know. Answer in two or three lines each before you start; there are no wrong answers.
+
+- How does a computer find another device on its own local network?
+- What happens when two devices claim the same address?
+
+## Mission questions
+
+Your team must be able to answer these by the end of the lab. Keep them in view while you work.
+
+1. How does an attacker get between two devices on the same network, and what evidence proves it?
+2. Which defenses prevent the attack, which only detect it, and which limit the damage?
+
 ## Administrator: before class
 
 | Item | Ready when |
@@ -124,10 +138,12 @@ Pick **two** defenses, apply them, then run the attack again.
 - The alert and the capture lines that prove the attack.
 - The defense table: change, proof, rating.
 
-## Reflections
+## Debrief
 
-1. Explain in two sentences why ARP poisoning works and what single piece of evidence proves it.
-2. Which of your defenses prevented the attack, which only detected it, and which limited the damage? Why do you need more than one?
+What you learned. Answer each mission question with evidence from this lab, then the last question.
+
+1. **Mission question 1.** How does an attacker get between two devices on the same network, and what evidence proves it? Cite the evidence that proves your answer.
+2. **Mission question 2.** Which defenses prevent the attack, which only detect it, and which limit the damage? Cite the evidence that proves your answer.
 3. The attacker had to be on the same network segment. Think ahead: how would splitting staff computers and servers into separate networks change who can even try this attack?
 
 ## Reset

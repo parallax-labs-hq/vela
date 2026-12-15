@@ -26,6 +26,20 @@ Leans on College Board Scenario 4B, Configuring Authentication Settings.
 > deleted at the end of class. Never test or crack a password you did not
 > make up for this lab.
 
+## Briefing
+
+What you already know. Answer in two or three lines each before you start; there are no wrong answers.
+
+- How do you think a website checks your password without keeping a copy of it?
+- What should happen after someone types a wrong password ten times?
+
+## Mission questions
+
+Your team must be able to answer these by the end of the lab. Keep them in view while you work.
+
+1. How does a computer store passwords, and why do two identical passwords look different?
+2. Which sign-in settings stop online attacks, which help against offline ones, and how do you prove them?
+
 ## Administrator: before class
 
 | Item | Ready when |
@@ -166,10 +180,12 @@ Official manuals: [pam_pwquality](https://manpages.debian.org/trixie/libpam-pwqu
 - The policy-to-settings table and the verification table.
 - The online and offline results, and the configuration record.
 
-## Reflections
+## Debrief
 
-1. Explain how a salt made the two identical made-up passwords look different, and why that slows an attacker.
-2. Lockout stopped the online attack but not the offline one. What is the difference between the two, and what protects against each?
+What you learned. Answer each mission question with evidence from this lab, then the last question.
+
+1. **Mission question 1.** How does a computer store passwords, and why do two identical passwords look different? Cite the evidence that proves your answer.
+2. **Mission question 2.** Which sign-in settings stop online attacks, which help against offline ones, and how do you prove them? Cite the evidence that proves your answer.
 3. In Lab 2 you watched guessing from the network's side. Today you set the rules on the machine. Which of today's settings would have changed the evidence you saw back then, and how?
 
 ## Reset

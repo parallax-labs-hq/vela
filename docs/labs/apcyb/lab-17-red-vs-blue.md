@@ -29,6 +29,20 @@ end.
 > their hands off the keyboard. adm-01 is never a target. Every account
 > and file is made up.
 
+## Briefing
+
+What you already know. Answer in two or three lines each before you start; there are no wrong answers.
+
+- Think back over the year: which control did you trust most, and why?
+- What do you expect to see first in Vela when an attack starts?
+
+## Mission questions
+
+Your team must be able to answer these by the end of the lab. Keep them in view while you work.
+
+1. Which layers of defense actually stop or slow a determined red team?
+2. Where are the gaps in detection coverage, and how would you close them?
+
 ## Administrator: before class
 
 | Item | Ready when |
@@ -125,15 +139,13 @@ no traffic sent.
 - The SOC's call log and the red cell's evidence.
 - The score, the joint report and the presentation.
 
-## Reflections
+## Debrief
 
-1. Which single layer of your defense did the most work, and which
-   attack step would have succeeded if that layer had been missing?
-2. Find one gap in your detection coverage. Was it a missing sensor, a
-   missing rule, or a call the SOC missed, and how would you close it?
-3. Look back at the year: which earlier lab's evidence (a scan, an ARP
-   table, a log line, a hash) did you lean on most today, and why does
-   that kind of evidence matter in a real incident?
+What you learned. Answer each mission question with evidence from this lab, then the last question.
+
+1. **Mission question 1.** Which layers of defense actually stop or slow a determined red team? Cite the evidence that proves your answer.
+2. **Mission question 2.** Where are the gaps in detection coverage, and how would you close them? Cite the evidence that proves your answer.
+3. Look back at the year: which earlier lab's evidence (a scan, an ARP table, a log line, a hash) did you lean on most today, and why does that kind of evidence matter in a real incident?
 
 ## Reset
 

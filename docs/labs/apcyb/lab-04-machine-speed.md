@@ -26,6 +26,20 @@ AI-Powered Cyber Defense.
 > ep-02 and ep-10, from sen-RT1, on the closed lab network. The AI helper
 > sees only this lab's alerts, which contain no personal data.
 
+## Briefing
+
+What you already know. Answer in two or three lines each before you start; there are no wrong answers.
+
+- Where have you seen AI used to make something faster or bigger than a person could?
+- If a tool tells you an alert is "95% malicious", what would you want to know before you believe it?
+
+## Mission questions
+
+Your team must be able to answer these by the end of the lab. Keep them in view while you work.
+
+1. How is an automated attack different from one a person runs by hand, and what in the evidence shows it?
+2. How can AI help analysts keep up, and what must a person still check?
+
 ## Administrator: before class
 
 | Item | Ready when |
@@ -102,10 +116,12 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 1.4.A, 1.5, 1.5.A,
 - The five verified calls with proof, and the helper's mistake.
 - The signs of automation and the two human-only decisions.
 
-## Reflections
+## Debrief
 
-1. What made the attack look like a program and not a person? Name two signs from the evidence.
-2. The AI helper made you faster. What did you have to do to keep its mistakes from becoming your mistakes?
+What you learned. Answer each mission question with evidence from this lab, then the last question.
+
+1. **Mission question 1.** How is an automated attack different from one a person runs by hand, and what in the evidence shows it? Cite the evidence that proves your answer.
+2. **Mission question 2.** How can AI help analysts keep up, and what must a person still check? Cite the evidence that proves your answer.
 3. Think ahead: the helper scores alerts with a confidence. If Snapgram raised or lowered the confidence it needs before it alerts, what would happen to missed attacks and to false alarms?
 
 ## Reset

@@ -65,10 +65,13 @@ plus:
 - **Reset after every lab.** The administrator restores each device the
   lab changed (the "Reset" box in each lab), so the next class starts
   clean. Devices are built once and reused all year.
-- **Reflections close every lab** (parallax, 2026-12-15): two or three
-  questions that unpack the lab and pin down its learning target. One may
-  tie back to an earlier concept or hint at a coming one, without naming
-  a later lab.
+- **Briefing, Mission questions, Debrief** (parallax, 2026-12-15; a KWL
+  chart in industry words). Every lab opens with a **Briefing** (one or
+  two questions on what students already know) and **Mission questions**
+  (the two or three things the team must answer by the end, kept in
+  view). It closes with a **Debrief** that answers each mission question
+  with evidence and adds one question that ties back to an earlier
+  concept or hints at a coming one, without naming a later lab.
 - **Answer keys stay private.** Expected findings and grading notes go on
   the instructor site, never in this repository.
 

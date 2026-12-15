@@ -27,6 +27,20 @@ Snapgram Labs in this course).
 > lab device the administrator plants. Badge logs and camera notes are
 > made up.
 
+## Briefing
+
+What you already know. Answer in two or three lines each before you start; there are no wrong answers.
+
+- What stops a stranger from walking into the back rooms of a store or school?
+- If someone plugged a small computer into a wall port here, who would notice?
+
+## Mission questions
+
+Your team must be able to answer these by the end of the lab. Keep them in view while you work.
+
+1. How can a physical weakness become a way into the network?
+2. How do analysts tie network evidence to physical evidence, and what can each prove?
+
 ## Administrator: before class
 
 | Item | Ready when |
@@ -127,10 +141,12 @@ this period. Find out what."
 - The layered controls table, the monitoring placement and the risk
   summary.
 
-## Reflections
+## Debrief
 
-1. How did a physical weakness (an open port, a quiet moment in the room) turn into a network foothold?
-2. You tied the drop box to the building by time. What did the network evidence prove, what did the badge log add, and what could neither prove?
+What you learned. Answer each mission question with evidence from this lab, then the last question.
+
+1. **Mission question 1.** How can a physical weakness become a way into the network? Cite the evidence that proves your answer.
+2. **Mission question 2.** How do analysts tie network evidence to physical evidence, and what can each prove? Cite the evidence that proves your answer.
 3. In Lab 2 the network saw a password attack even when it failed. What do the two labs together say about where detection should sit in defense in depth?
 
 ## Reset

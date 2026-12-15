@@ -25,6 +25,20 @@ Leans on College Board Scenario 1A, Detecting Phishing Messages.
 > or test a real suspicious message from your own accounts: report it to
 > the person who runs that account.
 
+## Briefing
+
+What you already know. Answer in two or three lines each before you start; there are no wrong answers.
+
+- What makes you trust a message from someone you have never met?
+- If one person at a company clicks a bad link, who else is at risk?
+
+## Mission questions
+
+Your team must be able to answer these by the end of the lab. Keep them in view while you work.
+
+1. How can you tell a phishing message from a real one, using only evidence in the message?
+2. Once one phish is reported, how does an analyst find out whether anyone took the bait?
+
 ## Administrator: before class
 
 | Item | Ready when |
@@ -116,10 +130,12 @@ out whether anyone on the network opened it."
 - The case in Vela: lure address, endpoint, time, password yes or no.
 - The response list and the staff guide.
 
-## Reflections
+## Debrief
 
-1. In your own words, why does phishing target people instead of computers? Use one message from your queue as the example.
-2. The reported message was a lead, and the network answered "who clicked?" What evidence linked the lure to one endpoint, and what would you have had to guess without it?
+What you learned. Answer each mission question with evidence from this lab, then the last question.
+
+1. **Mission question 1.** How can you tell a phishing message from a real one, using only evidence in the message? Cite the evidence that proves your answer.
+2. **Mission question 2.** Once one phish is reported, how does an analyst find out whether anyone took the bait? Cite the evidence that proves your answer.
 3. In Lab 1: Hello, Vela! you read alerts from a practice story. Today the story was real lab traffic. What did you check today that you would also check first in a real incident?
 
 ## Reset

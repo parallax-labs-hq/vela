@@ -439,4 +439,4 @@ All rows below are Claude's picks.
 | `vela-mail` (practice inbox), "lure page", "AI triage helper", "IoT controller simulator", "Animus file watch", "Scoreboard" | Tools to build for the labs |
 | Made-up settings: Harbor Point Clinic, Eastside emergency shelter, the submarine *Deep Lantern*, Prairie Line Equipment; Snapgram Labs, Snapgram's prototype workshop | College Board scenario settings that Snapgram and WorstBuy don't fit (name checks still to run) |
 | Made-up staff for Lab 14: Ana Ruiz, Ben Okafor, Cleo Park, Dev Shah, Eli Moss | Hardware lab staff accounts |
-| "Reflections" | The closing section of every lab (parallax, 2026-12-15) |
+| "Briefing", "Mission questions", "Debrief" | The opening and closing sections of every lab (KWL; parallax, 2026-12-15) |
