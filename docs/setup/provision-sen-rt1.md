@@ -247,14 +247,45 @@ replies after step 3.
 
 ### Step 4. Get the scripts and run the setup
 
-1. Download both scripts from the official Vela repository through
+1. Give apt Debian's online package archive. An install from the DVD or
+   USB with no network mirror has none, so apt cannot download anything
+   yet. These two lines add it (skip them if /etc/apt/sources.list already
+   lists deb.debian.org):
+
+```
+printf 'Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie trixie-updates\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n\nTypes: deb\nURIs: http://security.debian.org/debian-security\nSuites: trixie-security\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n' | sudo tee /etc/apt/sources.list.d/debian.sources
+```
+
+```
+sudo sed -i 's/^deb cdrom:/# deb cdrom:/' /etc/apt/sources.list
+```
+
+   The second line turns off the installer's DVD entry. If it says "No such
+   file or directory", that is fine: there is no entry to turn off.
+
+2. Refresh the package list and install curl, the download tool the next
+   line uses. You do not need to run a full upgrade here: the setup script
+   updates the whole system in its step 5.
+
+```
+sudo apt update
+```
+
+```
+sudo apt install -y curl
+```
+
+   **You should see:** apt update ends without "Err" lines, and curl
+   --version prints a version.
+
+3. Download both scripts from the official Vela repository through
    GitHub's API, which always serves the newest version:
 
 ```
 for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done
 ```
 
-2. Run the setup script. Use **--name px-sen-RT1** for a demo device.
+4. Run the setup script. Use **--name px-sen-RT1** for a demo device.
    **--metasploit** is optional: it adds about 1 GB (see
    [The tools](#the-tools)). To store the name on the device's sticker,
    add **--asset** and that name (see the asset-name tip below):

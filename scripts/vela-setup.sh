@@ -325,6 +325,19 @@ export DEBIAN_FRONTEND=noninteractive
 TOOLS=(curl ca-certificates python3 openssh-server iputils-ping bind9-dnsutils netcat-openbsd ethtool nano)
 [[ "$ROLE" != endpoint ]] && TOOLS+=(tcpdump)
 if [[ "$ONLINE" == yes ]]; then
+  # An offline install (Debian DVD or USB, no network mirror) leaves apt with
+  # no online archive, so updates and tools could not download. Add Debian's
+  # own archive once; Raspberry Pi OS already lists it.
+  if ! grep -rqsE 'deb\.debian\.org|security\.debian\.org' /etc/apt/sources.list /etc/apt/sources.list.d/ \
+     && [[ "$OS_CODENAME" == trixie ]]; then
+    printf '%s\n' "Types: deb" "URIs: http://deb.debian.org/debian" "Suites: trixie trixie-updates" \
+      "Components: main non-free-firmware" "Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg" "" \
+      "Types: deb" "URIs: http://security.debian.org/debian-security" "Suites: trixie-security" \
+      "Components: main non-free-firmware" "Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg" \
+      > /etc/apt/sources.list.d/debian.sources
+    ok "Added Debian's online package archive (/etc/apt/sources.list.d/debian.sources)"
+  fi
+  [[ -f /etc/apt/sources.list ]] && sed -i 's/^deb cdrom:/# deb cdrom:/' /etc/apt/sources.list
   apt-get update -q >/dev/null
   if [[ "$UPGRADE" == yes ]]; then
     apt-get -y -q -o Dpkg::Options::=--force-confold full-upgrade >/dev/null
