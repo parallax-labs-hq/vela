@@ -49,8 +49,8 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| Baseline | sw-01 and rsw-01 each have a saved configuration named **baseline-lab8** (System → Backup) |
-| Zone addresses | Range play **zones lab8** moves each endpoint into its zone address, keeping its last number (table below). It undoes itself with **zones --flat** |
+| Baseline | sw-01 and rsw-01 each have a saved configuration named **baseline-lab20** (System → Backup) |
+| Zone addresses | Range play **zones lab20** moves each endpoint into its zone address, keeping its last number (table below). It undoes itself with **zones --flat** |
 | Switch access | Each group signs in to sw-01's web page (WebFig) from ops-01 with the made-up group account; the management port stays on VLAN 1 |
 | Paperwork | LIVE sign-off and lab agreements on file |
 
@@ -104,7 +104,7 @@ Official manual: [MikroTik Bridge VLAN Table](https://help.mikrotik.com/docs/spa
 7. **Turn on filtering last.** Bridge → Bridge → bridge1 → VLAN
    Filtering **on**. If you lose the page, stop and call the
    range lead.
-8. **The range lead runs zones lab8**, which moves every endpoint to
+8. **The range lead runs zones lab20**, which moves every endpoint to
    its zone address.
 
    **You should see:** each endpoint answering only on its zone address.
@@ -158,7 +158,7 @@ What you learned. Answer each mission question with evidence from this lab, then
 
 ## Reset
 
-Run range play **zones --flat**, then restore **baseline-lab8** on sw-01
+Run range play **zones --flat**, then restore **baseline-lab20** on sw-01
 and rsw-01. Every endpoint returns to its 10.44.0.x address.
 
 ## Notes for parallax (draft only)

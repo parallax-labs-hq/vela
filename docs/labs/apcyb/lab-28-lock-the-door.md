@@ -50,7 +50,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| ep-02 | Range play **accounts-lab12** creates the made-up accounts (visitor1 to visitor8, two of them with the same made-up password) and saves ep-02's PAM files as a baseline |
+| ep-02 | Range play **accounts-lab28** creates the made-up accounts (visitor1 to visitor8, two of them with the same made-up password) and saves ep-02's PAM files as a baseline |
 | Admin access | Each pair signs in to ep-02 as **sysadmin** (sudo allowed) from ops-01 |
 | Policy | Snapgram's made-up "Workstation sign-in policy" handed out (below) |
 | Paperwork | LIVE sign-off and lab agreements on file |
@@ -153,13 +153,13 @@ Official manuals: [pam_pwquality](https://manpages.debian.org/trixie/libpam-pwqu
    after five tries. Record how many guesses got through before each
    lock.
 9. **Offline.** The range lead copies ep-02's hash file for the
-   made-up accounts to sen-RT1 (/srv/redteam/lab12/hashes.txt). The red
+   made-up accounts to sen-RT1 (/srv/redteam/lab28/hashes.txt). The red
    operator runs John the Ripper with the course's short word list for
    5 minutes:
 
    ```
-   john --wordlist=/srv/redteam/wordlists/lab12.txt /srv/redteam/lab12/hashes.txt
-   john --show /srv/redteam/lab12/hashes.txt
+   john --wordlist=/srv/redteam/wordlists/lab28.txt /srv/redteam/lab28/hashes.txt
+   john --show /srv/redteam/lab28/hashes.txt
    ```
 
    Record which made-up passwords fell. Did your lockout setting slow
@@ -195,13 +195,13 @@ What you learned. Answer each mission question with evidence from this lab, then
 
 ## Reset
 
-Run range play **accounts-lab12 --remove** (it deletes the accounts and
+Run range play **accounts-lab28 --remove** (it deletes the accounts and
 restores the PAM baseline), restore the .bak files, and delete
-/srv/redteam/lab12 on sen-RT1.
+/srv/redteam/lab28 on sen-RT1.
 
 ## Notes for parallax (draft only)
 
-- Range play accounts-lab12 *(to build)* creates made-up accounts with a
+- Range play accounts-lab28 *(to build)* creates made-up accounts with a
   mix of weak and strong made-up passwords; the list and expected results
   go on the instructor site.
 - Debian 13 enables pam_faillock through pam-auth-update; the dry run

@@ -50,9 +50,9 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| fw-01 | A MikroTik hEX S (any RouterOS router with three or more ports works) between the outside zone and the DMZ, with the lab's management rule first and **no other filter rules**; baseline saved as **baseline-lab9** |
-| rsw-01 | Routes between the DMZ and the internal zone with **no filter rules** except the management rule; baseline saved as **baseline-lab9** |
-| Zones | Range play **zones lab9** moves each device to its address in the zones table |
+| fw-01 | A MikroTik hEX S (any RouterOS router with three or more ports works) between the outside zone and the DMZ, with the lab's management rule first and **no other filter rules**; baseline saved as **baseline-lab21** |
+| rsw-01 | Routes between the DMZ and the internal zone with **no filter rules** except the management rule; baseline saved as **baseline-lab21** |
+| Zones | Range play **zones lab21** moves each device to its address in the zones table |
 | Clinic services | Range play **clinic-server** on ep-02 (records listing on port 8000, SSH on 22); ep-10's portal on port 3000 |
 | Paperwork | LIVE sign-off and lab agreements on file |
 
@@ -180,7 +180,7 @@ What you learned. Answer each mission question with evidence from this lab, then
 
 ## Reset
 
-Restore **baseline-lab9** on fw-01 and rsw-01, then run range plays
+Restore **baseline-lab21** on fw-01 and rsw-01, then run range plays
 **clinic-server --stop** and **zones --flat**.
 
 ## Notes for parallax (draft only)

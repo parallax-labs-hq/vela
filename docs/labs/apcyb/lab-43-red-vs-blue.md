@@ -53,7 +53,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| Baselines | rsw-01, sw-01 and ap-01 configurations saved as **baseline-lab17**; range play **snapgram-day** restores every endpoint to its starting state |
+| Baselines | rsw-01, sw-01 and ap-01 configurations saved as **baseline-lab43**; range play **snapgram-day** restores every endpoint to its starting state |
 | Starting weaknesses | snapgram-day leaves known weaknesses for the blue team to find: weak made-up passwords on ep-01, an open file listing on ep-02, DVWA at **low** on ep-10, no firewall rules between staff and servers, an unused switch port enabled |
 | Honeypot | sen-H1 *(to build)* running fake services on the lab network |
 | Scoreboard | The detection-coverage panel set to this exercise's objectives (below); the per-team scoreboard *(to build)* if available |
@@ -154,7 +154,7 @@ What you learned. Answer each mission question with evidence from this lab, then
 
 ## Reset
 
-Restore **baseline-lab17** on rsw-01, sw-01 and ap-01, run range play
+Restore **baseline-lab43** on rsw-01, sw-01 and ap-01, run range play
 **snapgram-day --reset**, clear the exercise's alerts, and file the
 signed rules of engagement.
 

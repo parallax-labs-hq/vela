@@ -164,15 +164,15 @@ that blind spot on purpose.
 | [29. Second factor](labs/apcyb/lab-29-second-factor.md) | 4 | 3 | Add a one-time-code second factor to sign-in and watch a stolen password stop working | LIVE |
 | [30. Endpoint watch](labs/apcyb/lab-30-endpoint-watch.md) | 4 | 3 | Choose detection for three different devices and measure speed, false alarms and blind spots | ANIMUS |
 | [31. Read the logs](labs/apcyb/lab-31-read-the-logs.md) | 4 | 2 | Investigate a compromised machine from the inside and report the indicators | ANIMUS |
-| 32. Lost laptop *(to write)* | 5 | 3 | Read everything on an unencrypted drive, then encrypt files and a whole drive and try again | TEST |
-| 33. Key length race *(to write)* | 5 | 2 | Brute-force tiny keys, time them, and work out why real keys are long | TEST |
+| [32. Lost laptop](labs/apcyb/lab-32-lost-laptop.md) | 5 | 3 | Read everything on an unencrypted drive, then encrypt files and a whole drive and try again | TEST |
+| [33. Key length race](labs/apcyb/lab-33-key-length-race.md) | 5 | 2 | Brute-force tiny keys, time them, and work out why real keys are long | TEST |
 | [34. Need to know](labs/apcyb/lab-34-need-to-know.md) | 5 | 3 | Set Linux permissions and ACLs for made-up staff, then catch access to a honeypot file | LIVE |
-| 35. Breach response *(to write)* | 5 | 3 | Run the response to a made-up store breach: scope the regulated data, contain it and write the notifications | LIVE |
+| [35. Breach response](labs/apcyb/lab-35-breach-response.md) | 5 | 3 | Run the response to a made-up store breach: scope the regulated data, contain it and write the notifications | LIVE |
 | [36. Sealed messages](labs/apcyb/lab-36-sealed-messages.md) | 5 | 3 | Exchange keys and encrypted files across the lab network and catch a tampered file by its hash | LIVE |
-| 37. Certificates *(to write)* | 5 | 3 | Run a lab certificate authority, put the store on HTTPS and see what an on-path attacker's fake certificate looks like | LIVE |
-| 38. Store audit *(to write)* | 5 | 3 | Audit Parallax Supply Co. for broken access control and exposed data, then write its security policies | LIVE |
+| [37. Certificates](labs/apcyb/lab-37-certificates.md) | 5 | 3 | Run a lab certificate authority, put the store on HTTPS and see what an on-path attacker's fake certificate looks like | LIVE |
+| [38. Store audit](labs/apcyb/lab-38-store-audit.md) | 5 | 3 | Audit Parallax Supply Co. for broken access control and exposed data, then write its security policies | LIVE |
 | [39. Clean the inputs](labs/apcyb/lab-39-clean-the-inputs.md) | 5 | 3 | Find SQL injection, XSS and traversal in web logs, then switch on input handling and attack again | LIVE |
-| 40. Secure by design sprint *(to write)* | 5 | 3 | Fix a small vulnerable web app the right way, then hand it to the red team | LIVE |
-| 41. Tripwires *(to write)* | 5 | 3 | Deploy a honeypot and file-integrity checks, then measure how fast each catches the red team | LIVE |
-| 42. Log hunt *(to write)* | 5 | 3 | Hunt a week of made-up web logs for injection, traversal and overflow attempts and write the detections | TEST |
+| [40. Secure by design sprint](labs/apcyb/lab-40-secure-by-design-sprint.md) | 5 | 3 | Fix a small vulnerable web app the right way, then hand it to the red team | LIVE |
+| [41. Tripwires](labs/apcyb/lab-41-tripwires.md) | 5 | 3 | Deploy a honeypot and file-integrity checks, then measure how fast each catches the red team | LIVE |
+| [42. Log hunt](labs/apcyb/lab-42-log-hunt.md) | 5 | 3 | Hunt a week of made-up web logs for injection, traversal and overflow attempts and write the detections | TEST |
 | [43. Red vs Blue: Defend Snapgram](labs/apcyb/lab-43-red-vs-blue.md) | 6 | 4 | Capstone: harden and defend a whole station against a time-boxed red team and score detection coverage | LIVE |

@@ -49,7 +49,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 |---|---|
 | Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Drop server | Range play **drop-server** on ep-10 serves http://10.44.0.70:8090/ where anyone on the lab network can upload and download files (plain HTTP on purpose) |
-| Accounts | Partner A signs in to ep-01 and partner B to ep-02 as **student**, each in a folder named for the pair (~/lab15-PAIR) |
+| Accounts | Partner A signs in to ep-01 and partner B to ep-02 as **student**, each in a folder named for the pair (~/lab36-PAIR) |
 | Paperwork | LIVE sign-off and lab agreements on file |
 
 ## What students learn
@@ -182,7 +182,7 @@ What you learned. Answer each mission question with evidence from this lab, then
 Each student deletes their lab folder, private key included:
 
 ```
-rm -r ~/lab15-PAIR
+rm -r ~/lab36-PAIR
 ```
 
 Run range play **drop-server --stop** on ep-10 (it deletes every upload).

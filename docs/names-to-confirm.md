@@ -430,11 +430,11 @@ All rows below are Claude's picks.
 | Name | What it is |
 |---|---|
 | `docs/labs/apcyb/`, ids `cyb-NN`, site slugs `apcyb-NN-name`, labs.json `"course": "apcyb"` | AP Cybersecurity student labs (agreed with the AP Networking labs layout) |
-| Lab titles: Phish in the queue, Who's guessing?, Twin networks, Machine speed, The drop box, Scan before they do, On the path, Three LANs, one hull, Two firewalls for the clinic, Shelter Wi-Fi, The connected tractor, Lock the door, Read the logs, Need to know, Sealed messages, Clean the inputs, Red vs Blue: Defend Snapgram | Labs 1 to 17 |
+| Lab titles: Rules of engagement, Phish in the queue, Who's guessing?, Twin networks, Threat brief, Machine speed, Anatomy of an attack, Risk register, Tailgate drill, The drop box, Guard the room, Badge trail, Scan before they do, On the path, Wrong answers, Flood tank, Write the policy, Shelter Wi-Fi, Remote door, Three LANs, one hull, Two firewalls for the clinic, Signature or anomaly, Device inventory, Malware zoo, The connected tractor, Patch day, Harden the host, Lock the door, Second factor, Endpoint watch, Read the logs, Lost laptop, Key length race, Need to know, Breach response, Sealed messages, Certificates, Store audit, Clean the inputs, Secure by design sprint, Tripwires, Log hunt, Red vs Blue: Defend Snapgram | AP Cybersecurity Labs 1 to 43 (full project path, renumbered 2026-12-15) |
 | "AP Cybersecurity range" | The device set the AP Cybersecurity labs draw from (docs/labs/apcyb/README.md) |
 | `fw-01` (.5) | A dedicated firewall appliance (a hEX S in our lab); first used as the clinic's edge firewall |
 | `ap-02` as "the twin" | A spare access point used as an evil twin in the Wi-Fi lab |
-| "Range plays", `vela-play <name>` on sen-RT1 (guess-ssh, auto-campaign, arp-path, noisy-guest, intrusion-lab13, snapgram-day ...) | Tool to build: named, scope-checked attack and setup sequences |
+| "Range plays", `vela-play <name>` on sen-RT1 (guess-ssh, auto-campaign, arp-path, noisy-guest, intrusion-lab31, snapgram-day ...) | Tool to build: named, scope-checked attack and setup sequences |
 | `/etc/vela/scope-labN.txt` | Per-lab scope file on sen-RT1 |
 | `vela-mail` (practice inbox), "lure page", "AI triage helper", "IoT controller simulator", "Animus file watch", "Scoreboard" | Tools to build for the labs |
 | Made-up settings: Harbor Point Clinic, Eastside emergency shelter, the submarine *Deep Lantern*, Prairie Line Equipment; Snapgram Labs, Snapgram's prototype workshop | College Board scenario settings that Snapgram and WorstBuy don't fit (name checks still to run) |
@@ -447,6 +447,13 @@ All rows below are Claude's picks.
 | Branch subnet 10.44.10.0/24; link subnets 10.44.254.0/30 and 10.44.254.4/30 | Lab 10 two-site routing (2026-12-15) |
 | SSIDs gameday-staff, gameday-guest, vela-guest | Lab 12 venue Wi-Fi and Lab 6 guest Wi-Fi (2026-12-15) |
 | Tools: vela-zone, vela-fault, rsw-fault, rsw-lab net-NN profiles, lab-read user, Game Day kit, lab tools add-on | Tools the AP Networking labs need, not built yet (2026-12-15) |
+| Project path for AP Cybersecurity: apsec-course-repo course-guide/project-path.md; roles "range lead" (rotating), "supervising adult", red cell, blue cell, scribe | Fully project-based course plan and team roles (2026-12-15) |
+| sw-02 (10.44.40.2, small MikroTik switch), ep-04 and ep-05 in the flood tank; tank zone 10.44.40.0/24 | AP Cybersecurity Lab 16 (2026-12-15) |
+| Zones 10.44.50.0/24 (cafe) and 10.44.60.0/24 (tunnel) | AP Cybersecurity Lab 19 VPN (2026-12-15) |
+| Lab DNS on vela-01; store.lab.example for the HTTPS store | AP Cybersecurity Labs 15 and 37; lab DNS is a design change for parallax to accept or veto (2026-12-15) |
+| Tools: vela-door, data plays (threat-brief, badge-week, web-week), https-door, package shelf (10.44.0.10:8041), Ticket Desk, Supply Notes, vela-race, malware zoo specimens, web log forwarding | Tools the AP Cybersecurity labs need, not built yet (2026-12-15) |
+| Range plays added: asset-sheet, stray, zoo, legacy-app, scan-versions, soft-host, mfa-backup, quiet-three, lost-laptop, store-breach, fake-cert, store-reset, supply-notes, file-server, rogue-dhcp, dhcp-client, flood, scan-variants, zones; renamed accounts-lab3, accounts-lab28, research-lab34, intrusion-lab31 | AP Cybersecurity labs (2026-12-15) |
+| Made-up names: Parallax Lab CA, Ticket Desk, Supply Notes, "the state rules card" | AP Cybersecurity Labs 26, 35, 37, 40 (2026-12-15) |
 
 | `sw-setup.rsc`, `sw-check.rsc`, `sw-01-provisioned`; `rtr-setup.rsc`, `rtr-check.rsc`, `rtr-02-provisioned` | RouterOS setup and READY check for sw-01 (hEX S, plain switch, 10.44.0.2) and rtr-02 (hEX S, branch router), and the exports they keep (2026-12-15) |
 | `provision-ops-01.md`, `provision-sw-01.md`, `provision-rtr-02.md` | Provisioning guides, site titles "Provision ops-01", "Provision sw-01", "Provision rtr-02" (2026-12-15) |

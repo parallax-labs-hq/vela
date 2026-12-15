@@ -50,7 +50,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| ap-01 | Baseline saved as **baseline-lab10**; WebFig reachable from ops-01 with the made-up group account |
+| ap-01 | Baseline saved as **baseline-lab18**; WebFig reachable from ops-01 with the made-up group account |
 | Satellite stand-in | rsw-01 limits the guest network to 5 Mbps total (a simple queue), standing in for the shelter's link |
 | Endpoints | ep-02 and ep-03 have Wi-Fi on for this lab (sudo nmcli radio wifi on) |
 | Red team | sen-RT1 has a lab USB Wi-Fi adapter for this lab and range play **noisy-guest** (a ping sweep and SSH guessing against the shelter network) |
@@ -164,7 +164,7 @@ What you learned. Answer each mission question with evidence from this lab, then
 
 ## Reset
 
-Run noisy-guest --stop, restore **baseline-lab10** on ap-01, remove the
+Run noisy-guest --stop, restore **baseline-lab18** on ap-01, remove the
 queue on rsw-01, and switch Wi-Fi off on ep-02 and ep-03:
 
 ```

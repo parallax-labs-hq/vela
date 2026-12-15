@@ -50,9 +50,9 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Station | Every listed device ends vela-check in **READY**; Vela in **LIVE** mode |
-| Scope file | /etc/vela/scope-lab6.txt on sen-RT1 lists 10.44.0.70 and 10.44.0.62 |
+| Scope file | /etc/vela/scope-lab13.txt on sen-RT1 lists 10.44.0.70 and 10.44.0.62 |
 | Records server stand-in | On ep-02, range play **clinic-server** starts a plain HTTP file listing on port 8000 and an FTP service with made-up "records" (no real data) |
-| Scanner seat | sen-RT1 signed in as **parallax**; a terminal open in /srv/redteam/lab6 |
+| Scanner seat | sen-RT1 signed in as **parallax**; a terminal open in /srv/redteam/lab13 |
 | Paperwork | LIVE sign-off and lab agreements on file |
 
 ## What students learn
@@ -75,7 +75,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 3.1, 3.1.B, 3.1.C,
 1. **Read the scope.** On sen-RT1:
 
    ```
-   cat /etc/vela/scope-lab6.txt
+   cat /etc/vela/scope-lab13.txt
    ```
 
    Write the two addresses and what each stands for at the clinic.
@@ -89,19 +89,19 @@ Official manual: [Nmap reference guide](https://nmap.org/book/man.html).
 3. **Which hosts are up?**
 
    ```
-   nmap -sn -iL /etc/vela/scope-lab6.txt
+   nmap -sn -iL /etc/vela/scope-lab13.txt
    ```
 
 4. **Which ports are open?**
 
    ```
-   sudo nmap -sS --top-ports 1000 -iL /etc/vela/scope-lab6.txt -oN ports.txt
+   sudo nmap -sS --top-ports 1000 -iL /etc/vela/scope-lab13.txt -oN ports.txt
    ```
 
 5. **What runs on them?**
 
    ```
-   sudo nmap -sV -p PORTS -iL /etc/vela/scope-lab6.txt -oN versions.txt
+   sudo nmap -sV -p PORTS -iL /etc/vela/scope-lab13.txt -oN versions.txt
    ```
 
    Replace PORTS with the open ports from step 4, separated by commas.
@@ -158,7 +158,7 @@ What you learned. Answer each mission question with evidence from this lab, then
 ## Reset
 
 Run range play **clinic-server --stop** on ep-02. Delete
-/srv/redteam/lab6 on sen-RT1 after grading.
+/srv/redteam/lab13 on sen-RT1 after grading.
 
 ## Notes for parallax (draft only)
 

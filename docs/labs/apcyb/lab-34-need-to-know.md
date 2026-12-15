@@ -50,7 +50,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| ep-02 | Range play **research-lab14** creates the made-up staff accounts and groups (table below) and the folders under /srv/research, all owned by root with permissions 777 (the mess students fix) |
+| ep-02 | Range play **research-lab34** creates the made-up staff accounts and groups (table below) and the folders under /srv/research, all owned by root with permissions 777 (the mess students fix) |
 | Admin access | Each pair signs in to ep-02 as **sysadmin** (sudo allowed) from ops-01, with its own copy of the tree (/srv/research-PAIR) |
 | auditd | Installed on ep-02 (sudo apt install -y auditd) and running |
 | Paperwork | Lab agreements on file |
@@ -191,7 +191,7 @@ What you learned. Answer each mission question with evidence from this lab, then
 ## Reset
 
 Remove the audit rule and the pair's tree, then run range play
-**research-lab14 --remove**:
+**research-lab34 --remove**:
 
 ```
 sudo auditctl -D
@@ -200,7 +200,7 @@ sudo rm -r /srv/research-PAIR
 
 ## Notes for parallax (draft only)
 
-- Range play research-lab14 *(to build)* creates the made-up accounts,
+- Range play research-lab34 *(to build)* creates the made-up accounts,
   groups and folders, one tree per pair.
 - Animus file watch *(to build)* would raise the honeypot alert in the
   This machine view instead of ausearch; auditd keeps the lab runnable

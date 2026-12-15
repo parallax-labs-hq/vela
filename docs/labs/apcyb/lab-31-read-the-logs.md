@@ -1,7 +1,7 @@
 # Lab 31: Read the logs
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
-> The intrusion is staged by range play intrusion-lab13 *(to build)*
+> The intrusion is staged by range play intrusion-lab31 *(to build)*
 > together with the existing practice script.
 
 A workstation in Snapgram's **prototype workshop** has been acting
@@ -50,8 +50,8 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | ep-01 | Animus running as in [Set up Animus on an endpoint](../../setup/animus-endpoint.md): the This machine view answers at http://10.44.0.61:8040/#machine, and its baseline was taken **before** the intrusion |
-| The intrusion | The day before, from sen-RT1, run range play **intrusion-lab13**: a slow password spray across ep-01's made-up workshop accounts until one weak account signs in, then, on ep-01, the practice script plants its changes (sudo vela-practice plant all: a new account, a scheduled job, a listening service) |
-| Log export | intrusion-lab13 saves ep-01's sign-in log for the last 24 hours to the class share as **ep-01-auth.txt** |
+| The intrusion | The day before, from sen-RT1, run range play **intrusion-lab31**: a slow password spray across ep-01's made-up workshop accounts until one weak account signs in, then, on ep-01, the practice script plants its changes (sudo vela-practice plant all: a new account, a scheduled job, a listening service) |
+| Log export | intrusion-lab31 saves ep-01's sign-in log for the last 24 hours to the class share as **ep-01-auth.txt** |
 | Analyst seats | Read-only access to the This machine view and the log export |
 
 ## What students learn
@@ -140,13 +140,13 @@ sudo vela-practice clean
 sudo vela-animus stop
 ```
 
-Run range play **intrusion-lab13 --clean** to remove the made-up
+Run range play **intrusion-lab31 --clean** to remove the made-up
 accounts and delete ep-01-auth.txt from the share.
 
 ## Notes for parallax (draft only)
 
 - Builds on the existing Animus practice script (locked account, cron
-  job, local HTTP service). Range play intrusion-lab13 *(to build)* adds
+  job, local HTTP service). Range play intrusion-lab31 *(to build)* adds
   the spray from sen-RT1 and the log export.
 - The spray needs the network to be LIVE the day before; the lab itself
   runs in ANIMUS mode.

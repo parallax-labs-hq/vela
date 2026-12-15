@@ -1515,6 +1515,57 @@
       ]
     },
     {
+      "id": "cyb-32",
+      "course": "apcyb",
+      "number": 32,
+      "title": "Lab 32: Lost laptop",
+      "slug": "apcyb-32-lost-laptop",
+      "path": "docs/labs/apcyb/lab-32-lost-laptop.md",
+      "status": "draft",
+      "minutes": 150,
+      "mode": "TEST",
+      "unit": 5,
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "ep-01",
+        "ops-01"
+      ],
+      "summary": "Read everything on an unencrypted drive, then encrypt files and a whole drive and try again",
+      "tags": [
+        "apcyb:5.2.A",
+        "apcyb:5.3.A",
+        "apcyb:5.3.B",
+        "secplus:1.4",
+        "secplus:3.3"
+      ]
+    },
+    {
+      "id": "cyb-33",
+      "course": "apcyb",
+      "number": 33,
+      "title": "Lab 33: Key length race",
+      "slug": "apcyb-33-key-length-race",
+      "path": "docs/labs/apcyb/lab-33-key-length-race.md",
+      "status": "draft",
+      "minutes": 100,
+      "mode": "TEST",
+      "unit": 5,
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "ops-01"
+      ],
+      "summary": "Brute-force tiny keys, time them, and work out why real keys are long",
+      "tags": [
+        "apcyb:5.3.A",
+        "apcyb:5.4.B",
+        "secplus:1.4"
+      ]
+    },
+    {
       "id": "cyb-34",
       "course": "apcyb",
       "number": 34,
@@ -1542,6 +1593,37 @@
         "apcyb:5.6.B",
         "secplus:4.6",
         "secplus:3.3"
+      ]
+    },
+    {
+      "id": "cyb-35",
+      "course": "apcyb",
+      "number": 35,
+      "title": "Lab 35: Breach response",
+      "slug": "apcyb-35-breach-response",
+      "path": "docs/labs/apcyb/lab-35-breach-response.md",
+      "status": "draft",
+      "minutes": 150,
+      "mode": "LIVE",
+      "unit": 5,
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "ep-10",
+        "sen-RT1",
+        "sen-N1",
+        "vela-01",
+        "ops-01"
+      ],
+      "summary": "Run the response to a made-up store breach: scope the regulated data, contain it and write the notifications",
+      "tags": [
+        "apcyb:5.1.C",
+        "apcyb:5.2.A",
+        "apcyb:5.2.B",
+        "secplus:3.3",
+        "secplus:4.8",
+        "secplus:5.4"
       ]
     },
     {
@@ -1578,6 +1660,65 @@
       ]
     },
     {
+      "id": "cyb-37",
+      "course": "apcyb",
+      "number": 37,
+      "title": "Lab 37: Certificates",
+      "slug": "apcyb-37-certificates",
+      "path": "docs/labs/apcyb/lab-37-certificates.md",
+      "status": "draft",
+      "minutes": 150,
+      "mode": "LIVE",
+      "unit": 5,
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "ops-01",
+        "ep-10",
+        "sen-RT1",
+        "sen-N1",
+        "vela-01"
+      ],
+      "summary": "Run a lab certificate authority, put the store on HTTPS and see what an on-path attacker's fake certificate looks like",
+      "tags": [
+        "apcyb:5.2.B",
+        "apcyb:5.4.A",
+        "apcyb:5.4.C",
+        "secplus:1.4"
+      ]
+    },
+    {
+      "id": "cyb-38",
+      "course": "apcyb",
+      "number": 38,
+      "title": "Lab 38: Store audit",
+      "slug": "apcyb-38-store-audit",
+      "path": "docs/labs/apcyb/lab-38-store-audit.md",
+      "status": "draft",
+      "minutes": 150,
+      "mode": "LIVE",
+      "unit": 5,
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "ep-10",
+        "sen-RT1",
+        "sen-N1",
+        "vela-01"
+      ],
+      "summary": "Audit Parallax Supply Co. for broken access control and exposed data, then write its security policies",
+      "tags": [
+        "apcyb:5.1.A",
+        "apcyb:5.1.C",
+        "apcyb:5.2.B",
+        "apcyb:5.2.C",
+        "secplus:2.3",
+        "secplus:4.6"
+      ]
+    },
+    {
       "id": "cyb-39",
       "course": "apcyb",
       "number": 39,
@@ -1608,6 +1749,93 @@
         "secplus:2.3",
         "secplus:2.4",
         "secplus:2.5"
+      ]
+    },
+    {
+      "id": "cyb-40",
+      "course": "apcyb",
+      "number": 40,
+      "title": "Lab 40: Secure by design sprint",
+      "slug": "apcyb-40-secure-by-design-sprint",
+      "path": "docs/labs/apcyb/lab-40-secure-by-design-sprint.md",
+      "status": "draft",
+      "minutes": 150,
+      "mode": "LIVE",
+      "unit": 5,
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "ep-02",
+        "sen-RT1",
+        "sen-N1",
+        "vela-01"
+      ],
+      "summary": "Fix a small vulnerable web app the right way, then hand it to the red team",
+      "tags": [
+        "apcyb:5.1.B",
+        "apcyb:5.5.A",
+        "apcyb:5.5.B",
+        "secplus:2.3",
+        "secplus:4.1"
+      ]
+    },
+    {
+      "id": "cyb-41",
+      "course": "apcyb",
+      "number": 41,
+      "title": "Lab 41: Tripwires",
+      "slug": "apcyb-41-tripwires",
+      "path": "docs/labs/apcyb/lab-41-tripwires.md",
+      "status": "draft",
+      "minutes": 150,
+      "mode": "LIVE",
+      "unit": 5,
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "sen-H1",
+        "ep-02",
+        "sen-RT1",
+        "sen-N1",
+        "vela-01"
+      ],
+      "summary": "Deploy a honeypot and file-integrity checks, then measure how fast each catches the red team",
+      "tags": [
+        "apcyb:5.6.A",
+        "apcyb:5.6.B",
+        "apcyb:5.6.C",
+        "apcyb:5.6.D",
+        "secplus:1.2",
+        "secplus:4.4"
+      ]
+    },
+    {
+      "id": "cyb-42",
+      "course": "apcyb",
+      "number": 42,
+      "title": "Lab 42: Log hunt",
+      "slug": "apcyb-42-log-hunt",
+      "path": "docs/labs/apcyb/lab-42-log-hunt.md",
+      "status": "draft",
+      "minutes": 150,
+      "mode": "TEST",
+      "unit": 5,
+      "stations": [
+        "reference-station"
+      ],
+      "devices": [
+        "vela-01",
+        "ops-01"
+      ],
+      "summary": "Hunt a week of made-up web logs for injection, traversal and overflow attempts and write the detections",
+      "tags": [
+        "apcyb:5.1.B",
+        "apcyb:5.6.E",
+        "apcyb:skill-3.D",
+        "secplus:2.4",
+        "secplus:4.9"
       ]
     },
     {

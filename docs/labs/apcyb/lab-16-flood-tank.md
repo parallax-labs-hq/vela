@@ -19,7 +19,7 @@ and DDoS) and 3.5 (detecting them).
 | Unit | 3 · Securing Networks |
 | Mode | LIVE, on the flood tank only |
 | Team | Builders, red operator (1), analysts |
-| Devices | The flood tank: rtr-02 (a spare hEX S acting as a switch), ep-04, ep-05, and sen-RT1 moved into the tank for this lab; sen-N1 on the tank's mirror port; vela-01 and analyst seats on the main network |
+| Devices | The flood tank: sw-02 (a small spare switch), ep-04, ep-05, and sen-RT1 moved into the tank for this lab; sen-N1 on the tank's mirror port; vela-01 and analyst seats on the main network |
 
 > **Authorization, isolation, consent.** Floods run **only** inside the
 > tank, which has no cable to the main lab network except sen-N1's
@@ -52,9 +52,9 @@ The team's **range lead** builds the tank with the builders. A
 
 | Item | Ready when |
 |---|---|
-| The tank *(to build)* | rtr-02 (a spare hEX S reset to factory, then set as a plain switch at 10.44.40.2) with ep-04 (10.44.40.64), ep-05 (10.44.40.65) and sen-RT1 (10.44.40.48 for this lab); its port 5 mirrors to sen-N1's capture port. **No other cable** to the main lab |
+| The tank *(to build)* | sw-02 (a small MikroTik switch kept only for this tank, set once as a plain switch at 10.44.40.2; a hEX S works) with ep-04 (10.44.40.64), ep-05 (10.44.40.65) and sen-RT1 (10.44.40.48 for this lab); its port 5 mirrors to sen-N1's capture port. **No other cable** to the main lab |
 | Red | Range play **flood** on sen-RT1: **mac** (random source MACs at a fixed, low rate for 20 seconds) and **smurf** (pings to the tank's broadcast address with ep-04's address as the source, 20 seconds) |
-| Baseline | rtr-02's configuration saved as **baseline-lab16** |
+| Baseline | sw-02's configuration saved as **baseline-lab16** |
 
 ## What you learn
 
@@ -77,7 +77,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 3.1.A, 3.1.B, 3.2.A, 3.5.E, 
 
 1. **Build the tank** from the setup table and check: ep-04 can ping
    ep-05, and nothing in the tank can reach 10.44.0.10.
-2. **Record normal.** On rtr-02 (WinBox or WebFig, Bridge → Hosts), count
+2. **Record normal.** On sw-02 (WinBox or WebFig, Bridge → Hosts), count
    the entries in the host table. In Vela at http://10.44.0.10:8040, note
    the event rate from sen-N1.
 
@@ -101,7 +101,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 3.1.A, 3.1.B, 3.2.A, 3.5.E, 
 
    Does ep-05 see ep-04's traffic it shouldn't? Write what you saw.
 6. **Set the limit.** Limit learning on each access port (port security:
-   a small maximum of learned addresses per port) on rtr-02. Write the
+   a small maximum of learned addresses per port) on sw-02. Write the
    setting, run the burst again, and record the result.
 
 ## Part C: Broadcast ping flood (40 minutes)
@@ -157,14 +157,14 @@ lab, then the last question.
 
 ## Reset
 
-Restore **baseline-lab16** on rtr-02, undo the sysctl on ep-05
+Restore **baseline-lab16** on sw-02, undo the sysctl on ep-05
 (sudo sysctl -w net.ipv4.icmp_echo_ignore_broadcasts=0 only if it was 0
 before), take the tank apart, and return sen-RT1 to its lab address with
 sudo vela-setup.
 
 ## Notes for parallax (draft only)
 
-- New role use: rtr-02 (the second hEX S) as the tank switch, and
+- New role use: sw-02 (a small MikroTik used only as the tank switch, not the branch router rtr-02), and
   ep-04/ep-05 (two Pis). Zone 10.44.40.0/24 for the tank. Logged for
   veto.
 - Range play flood *(to build)*: macof-style and hping3-style bursts with
