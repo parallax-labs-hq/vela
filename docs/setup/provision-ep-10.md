@@ -44,7 +44,7 @@ for the setup script.
 | DVWA | At **http://10.44.0.70/**, security level **low** to start |
 | Target guard | Service **vela-target-guard**, on at every start: ports 80, 3000 and 3306 answer **only** on the lab port |
 | Vela endpoint | osquery and Vela Animus installed, not started (the [Animus endpoint](animus-endpoint.md) guide starts it) |
-| Target drive | The second SSD holds the targets' containers and data, mounted at **/var/lib/docker** (step 2) |
+| Target drive (optional) | A second SSD, if ep-10 has one, holds the targets' containers and data at **/var/lib/docker** (step 2). With one drive they live on the system drive |
 | Update path | A USB Ethernet adapter (or a USB hub with an Ethernet port) on a network you control, plugged in only to update |
 | Commands | **sudo vela-setup** (run the setup again, also to update) and **sudo vela-check** (check) |
 
@@ -102,7 +102,7 @@ the name in step 4.
 > **Already installed?** If ep-10 already runs Debian 13 with no desktop
 > (only **SSH server** and **standard system utilities** ticked), skip
 > step 1: check that sudo whoami prints **root**, then go on with
-> [step 2](#step-2-add-the-target-drive). The setup script in step 4
+> [step 2](#step-2-optional-add-a-second-drive-for-the-targets). The setup script in step 4
 > renames it, so the hostname you typed during the install does not
 > matter.
 
@@ -127,9 +127,10 @@ desktop, because ep-10 is a server that nobody sits at.
 If sudo whoami says you are not in the sudoers file, follow the box at
 the end of Part 3 of the Debian guide.
 
-### Step 2. Add the target drive
+### Step 2. Optional: add a second drive for the targets
 
-Skip this step if ep-10 has only one internal drive. This step gives the
+Skip this step if ep-10 has only one internal drive: everything works the
+same, and vela-check shows one expected WARN about it. This step gives the
 second SSD to Docker, which keeps the targets' containers and data on it,
 by mounting it at **/var/lib/docker** before Docker is installed. The
 commands assume the second drive is **sda**; step 1 proves it.
@@ -361,7 +362,7 @@ sudo vela-check
 
 **You should see:** PASS lines, including **Parallax Supply Co. (Juice
 Shop) answers on port 3000**, **DVWA answers on port 80**, **Target guard
-on** and **Target data on its own drive**, and a last line starting with
+on** and **Target data on its own drive** (with one drive, a WARN instead), and a last line starting with
 **READY**. One WARN is expected until ep-10 joins the station: "Lab cable
 not connected". Juice Shop takes about a minute to start after a restart;
 if its line fails, wait and run the check again.
