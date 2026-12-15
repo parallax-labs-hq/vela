@@ -112,15 +112,24 @@ Follow [Offline Debian install USB](../offline-debian-usb.md), **Part 3**,
 with these values where it asks. They match that guide's defaults: no
 desktop, because ep-10 is a server that nobody sits at.
 
+Before you start the installer, plug the USB Ethernet adapter (or hub)
+into ep-10 and cable it to your network with internet. The installer then
+sets up that port and installs a DHCP client, which an install with no
+network leaves out, and step 3 shrinks to a ping.
+
 | Installer screen | Value |
 |---|---|
+| Installer menu | **Graphical install** (not Advanced options) |
+| Primary network interface | The USB adapter: the name that starts with **enx**. Not the built-in port |
 | Hostname | **ep-10** (or px-ep-10) |
 | Domain name | Your organization's lab domain (Parallax Labs uses **lab.parallax-labs.org**; without one, **home.arpa**) |
-| Root password | Empty (so the next account gets administrator rights) |
+| Root password | **Leave both boxes empty.** With a root password, Debian leaves sudo out and every later step fails |
 | Full name and username | **parallax** |
 | Password | A strong password. Record it |
 | Disk to partition | The **NVMe** drive. Leave the other SSD alone: step 2 uses it |
 | Software selection | Only **SSH server** and **standard system utilities**. No desktop and no **web server**: the targets bring their own web servers |
+| Use a network mirror? | **No** (the setup script updates everything in step 4) |
+| Force GRUB to EFI removable path? | **No** |
 
 **You should see:** ep-10 starts to a text login. Log in as parallax.
 
@@ -230,6 +239,10 @@ steps 7 and 8.
 
 The lab cable stays **unplugged** for this step. ep-10 has no desktop and
 no NetworkManager, so the update connection is a small settings file.
+
+> **Installed with the update cable in (step 1)?** The installer already
+> set up the enx port. Skip to part 4 and test the internet. If the ping
+> fails, run sudo ifup with the enx name (type enx and press **Tab**).
 
 1. Plug the USB Ethernet adapter (or the hub) into ep-10 and cable it to
    your network with internet. Then list the ports:
