@@ -42,7 +42,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [reference station](../../setup/reference-station.md) with [classroom Wi-Fi](../../setup/classroom-wifi.md) runs in LIVE mode; ep-04 joined to vela-lab; ep-10 on a free lab port |
+| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode; ep-04 joined to vela-lab |
 | Speed test | iperf3 server on ep-10 and the client on ep-01 and ep-04 **(to build: lab tools add-on)** |
 | Approved settings | School IT's approved channels and power for ap-01 are written on the board. Students change ap-01 only within that list |
 | Saved settings | ap-01 and rsw-01 each have a saved copy of their provisioned settings |

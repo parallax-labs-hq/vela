@@ -116,10 +116,10 @@ already provisioned with their guides and checked to **READY**.
 | Provisioned devices | rsw-01, ap-01, vela-01, sen-N1 (with its capture adapter), adm-01, ep-01 to ep-03, ep-10 and sen-RT1 each pass their check script; ep-04 (a fourth Pi 4GB kit, provisioned like ep-01) and ops-01 **(to build: Provision ops-01)** too |
 | sw-01 | Provisioned as a plain stage switch at 10.44.0.2 **(to build: Provision sw-01)**. Today we use the second MikroTik hEX S; see "Choosing the hardware" |
 | Saved settings | rsw-01, sw-01 and ap-01 each have a saved copy of their provisioned settings (the provisioning guides' last step), so they can be put back after the lab |
-| Station | The [reference station](../../setup/reference-station.md) works end to end in LIVE mode, and sen-N1 captures on ether7 as in [classroom Wi-Fi](../../setup/classroom-wifi.md), part C |
+| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) works end to end in LIVE mode: the reference station with classroom Wi-Fi, sw-01 on ether8, and the sensor copying ether6 and ether8 |
 | Game Day kit | Installed on ep-10, ep-01 to ep-04 **(to build)** |
 | Authorization | LIVE mode: the administrator sign-off and each student's acceptable-use agreement are on file ([classroom use](../../classroom-use.md)). sen-RT1 runs only from adm-01's instructions, inside the closed lab |
-| Instructor packet | The game day injects and the reference build are on the instructor site **(to write)** |
+| Instructor packet | The game day injects and the reference build are on the instructor site (sign-in only) |
 | Cables | 9 Ethernet cables (Cat 6, 1 to 2 m): the 8 in the port map plus one spare for the red cell |
 
 <details>
@@ -373,7 +373,7 @@ Answer on your own. Questions 1 to 3 answer the mission questions; use your evid
 | vela-zone | Moves an endpoint to 10.44.Z.<its number> with gateway 10.44.Z.1, and back to zone 0 with no gateway | **to build** |
 | Provision ops-01 | The team's engineering and NOC seat: Debian 13 with Xfce, WinBox, Brave and Wireshark, at 10.44.0.91 | **to build** |
 | Provision sw-01 | The stage switch: name, 10.44.0.2, ports labeled, settings saved | **to build** |
-| Instructor packet | The game day incidents and the reference build, on the instructor site | **to write** |
+| Instructor packet | The game day incidents and the reference build, on the instructor site | written |
 
 ## Open questions for parallax
 

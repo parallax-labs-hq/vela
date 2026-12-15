@@ -78,22 +78,50 @@ for one idea. Getting the station working is never a student's lab
 | 11. Store downtime, live | 4 · Scenario 4A | Investigate a live incident on the store server as the SOC | the full station, ep-10, sen-RT1 | [draft](labs/apnet/lab-11-store-downtime-live.md) |
 | **12. Game Day network** | 3 and 4 · Scenario 3A (capstone) | Plan, build and run an event network that uses every box | every box | [draft](labs/apnet/lab-12-game-day-network.md) |
 
+### The AP Networking bench
+
+Every AP Networking lab starts from the same cabling: the
+[reference station](setup/reference-station.md) with
+[classroom Wi-Fi](setup/classroom-wifi.md), plus sw-01 on rsw-01's spare
+port so the team seat, the server and the extra endpoints have ports.
+A lab says when it moves a cable for the day.
+
+| Port | Device |
+|---|---|
+| rsw-01 ether2 | adm-01, range control (never part of a lab) |
+| rsw-01 ether3 | sen-N1's own port |
+| rsw-01 ether4 | ep-01 |
+| rsw-01 ether5 | vela-01 |
+| rsw-01 ether6 | ap-01 (powered); its Wi-Fi carries ep-04 on vela-lab |
+| rsw-01 ether7 | sen-N1's capture port: a copy of ether6 and ether8 |
+| rsw-01 ether8 | sw-01 ether1 |
+| sw-01 ether2 | ops-01, the team seat |
+| sw-01 ether3 | ep-02 |
+| sw-01 ether4 | ep-03, or sen-RT1 when a lab uses it |
+| sw-01 ether5 | ep-10 |
+
+The sensor copying ether8 as well as ether6 is a small addition to
+rsw-01's provisioning (**to build**). Traffic between two devices on
+sw-01 never crosses ether8, so the sensor can't see it: several labs use
+that blind spot on purpose.
+
 ### What the AP Networking labs need that isn't built yet
 
 | Item | Used by labs | What it is |
 |---|---|---|
 | Provision ops-01 | all | The team's engineering and analyst seat: Debian 13 with Xfce, WinBox, Brave, Wireshark, at 10.44.0.91 |
-| Provision sw-01 | 7, 8, 12 | The access or stage switch at 10.44.0.2 (a MikroTik hEX S until a larger switch arrives) |
+| Provision sw-01 | all | The bench's second switch at 10.44.0.2 (a MikroTik hEX S until a larger switch arrives) |
+| Bench mirror | all | rsw-01 copies ether8 as well as ether6 to the sensor's capture port |
 | Provision rtr-02 | 10 | The branch router (the other hEX S) |
 | Lab tools add-on | 1, 5, 7, 12 | iperf3 on endpoints and an iperf3 server on ep-10 (TCP 5201); tcpdump on endpoints |
 | vela-zone | 6, 7, 8, 10, 12 | Moves an endpoint to zone Z (10.44.Z.<its number>, gateway 10.44.Z.1) and back to zone 0 |
 | vela-fault | 1, 2, 4 | Plants and clears named, harmless faults on an endpoint |
 | rsw-fault | 4 | Plants named faults on rsw-01 or ap-01 |
-| rsw-lab profiles | 6, 7, 8, 10, 11 | One RouterOS profile per lab that adds that lab's settings on top of provisioning, and a reset that removes them |
+| rsw-lab profiles | 6, 8, 10 | One RouterOS profile per lab that adds that lab's settings on top of provisioning, and a reset that removes them |
 | lab-read user | 3 | A read-only RouterOS user on rsw-01 and ap-01 |
 | Game Day kit | 12 | Match server, scoreboard and stream ingest on ep-10; player, stream and crowd clients on endpoints |
 | Incident script | 11 | The store incident, run from sen-RT1 on a timeline |
-| Instructor packets | all | Planted faults, injects, reference builds and answer keys, on the instructor site |
+| Instructor packets | all | Planted faults, injects, reference builds and answer notes: written, on the instructor site (sign-in only), instructor.parallax-labs.org/apnet/labs/ |
 
 ## AP Cybersecurity labs
 

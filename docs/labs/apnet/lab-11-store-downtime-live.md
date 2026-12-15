@@ -45,15 +45,14 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [reference station](../../setup/reference-station.md) runs in LIVE mode; ep-10 and sen-RT1 cabled as in their provisioning guides |
-| Mirror | The sensor's capture port copies ep-10's port for this lab **(to build: rsw-lab net-11)** |
+| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode, except: ap-01 is unplugged and ep-10 takes its port, rsw-01 ether6, which the sensor already watches. sen-RT1 on sw-01 ether4 |
 | Store | Reset just before class (sudo docker restart vela-juice-shop on ep-10) |
 | The incident | The instructor packet's incident script, run from sen-RT1, with its timeline **(to build: the incident script)**. It includes one unrelated event planted as a decoy |
 | Staff reports | The instructor packet's store-staff report cards, handed out at the times the script gives |
 | Authorization | sen-RT1 runs only from adm-01's instructions, only against ep-10, inside the closed lab ([classroom use](../../classroom-use.md)) |
 
-At the end, reset the store, run the profile's reset, and run every check
-script to READY.
+At the end, reset the store, put ep-10 and ap-01 back on their usual
+ports, and run every check script to READY.
 
 ## What students learn
 
@@ -171,7 +170,6 @@ Answer on your own. Questions 1 to 3 answer the mission questions; use your evid
 | Tool | What it does | Status |
 |---|---|---|
 | Incident script | Runs the incident from sen-RT1 against ep-10 on a timeline, plus the decoy event from ep-01 | **to build** (instructor packet) |
-| rsw-lab net-11 | Lab profile: mirror on ep-10's port, and the reset | **to build** |
 | Provision ops-01 | The team seat | **to build** |
 
 ## Open questions for parallax

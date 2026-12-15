@@ -35,7 +35,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | ep-01 | An office computer | office | 10.44.0.61 |
 | ep-10 | **The office server**: the web store guests are allowed to use (TCP 3000), and an internal site they are not (TCP 80) | office | 10.44.0.70 |
 | ep-04 | **A guest laptop** on guest Wi-Fi (SSID vela-guest) | guest | 10.44.4.64 |
-| sen-RT1 | **The "visitor"** on the lobby guest port, run by the administrator | guest | 10.44.4.48 |
+| sen-RT1 | **The "visitor"** on the lobby guest port (rsw-01 ether4), run by the administrator | guest | 10.44.4.48 |
 | ap-01 | Office and guest Wi-Fi | office | 10.44.0.3 |
 | sen-N1, vela-01 | Watch the guest port and the Wi-Fi | office | 10.44.0.21, 10.44.0.10 |
 | ops-01 | **Your seat**: WinBox, Vela | office | 10.44.0.91 |
@@ -44,8 +44,8 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [reference station](../../setup/reference-station.md) with [classroom Wi-Fi](../../setup/classroom-wifi.md) runs in LIVE mode; ep-10 and sen-RT1 cabled as in their provisioning guides |
-| Guest network | Added by the lab profile **(to build: rsw-lab net-06)**: guest subnet 10.44.4.0/24 on VLAN 40 with DHCP .200 to .254 and gateway 10.44.4.1; rsw-01 ether8 (sen-RT1's port) is the lobby guest port; ap-01 adds SSID vela-guest on VLAN 40; the sensor's mirror covers ether6 and ether8. No firewall rules yet |
+| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode, except: ep-01 moves to sw-01 ether3 and sen-RT1 plugs into rsw-01 ether4, the lobby guest port |
+| Guest network | Added by the lab profile **(to build: rsw-lab net-06)**: guest subnet 10.44.4.0/24 on VLAN 40 with DHCP .200 to .254 and gateway 10.44.4.1; rsw-01 ether4 is the lobby guest port; ap-01 adds SSID vela-guest on VLAN 40; the sensor's mirror also covers ether4. No firewall rules yet |
 | Moved devices | sen-RT1 (10.44.4.48) and ep-04 (10.44.4.64, joined to vela-guest) moved into the guest subnet with gateway 10.44.4.1 **(to build: vela-zone)** |
 | Visitor script | The instructor packet's "visitor" steps, run from sen-RT1 at the times the packet gives |
 | Saved settings | rsw-01 and ap-01 each have a saved copy of their provisioned settings |

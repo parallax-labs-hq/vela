@@ -32,6 +32,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | Device | Job in this lab | Address |
 |---|---|---|
 | rsw-01 | **The office router**: its tables are your main evidence | 10.44.0.1 |
+| sw-01 | **The back-room switch** on rsw-01 ether8 | 10.44.0.2 |
 | ap-01 | **The office Wi-Fi** (SSID vela-lab) | 10.44.0.3 |
 | ep-01 | An office computer (wired) | 10.44.0.61 |
 | ep-04 | An office laptop (Wi-Fi) | 10.44.0.64 |
@@ -44,10 +45,10 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [reference station](../../setup/reference-station.md) with [classroom Wi-Fi](../../setup/classroom-wifi.md) (ap-01 and the capture port) runs in LIVE mode |
+| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode |
 | ep-04 | Provisioned like ep-01 at 10.44.0.64 and joined to vela-lab |
-| Read-only access | A read-only RouterOS user on rsw-01 and ap-01 for the students **(to build: a "lab-read" user in the provisioning scripts)** |
-| The undocumented device | Any provisioned device from the instructor packet, cabled to rsw-01 ether8 without a label, powered on before students arrive |
+| Read-only access | A read-only RouterOS user on rsw-01, sw-01 and ap-01 for the students **(to build: a "lab-read" user in the provisioning scripts)** |
+| The undocumented device | Any provisioned device from the instructor packet, cabled to sw-01 ether4 without a label, powered on before students arrive |
 | Labels | Port labels on rsw-01 covered with tape (the students rebuild them) |
 
 At the end, unplug the undocumented device and peel off the tape.
@@ -92,13 +93,14 @@ At the end, unplug the undocumented device and peel off the tape.
 3. **Do the same on ap-01** (10.44.0.3): Wireless, Registration (or
    WiFi, Registration Table) lists the devices joined to vela-lab and
    their signal strength.
-4. **Join the tables.** For each MAC address, follow it from ARP (its
+4. **Behind the second switch.** Several MAC addresses sit on rsw-01's ether8. That port leads to sw-01, so those devices are somewhere behind it. Open sw-01 (10.44.0.2) in WinBox and read its Bridge, Hosts table to find their real ports.
+5. **Join the tables.** For each MAC address, follow it from ARP (its
    IP) to Bridge Hosts (its port). Build one row per device: name,
    role, IP, MAC, port or SSID, wired or Wi-Fi.
 
 ### Period 2. Find the stranger and document
 
-5. **The undocumented device.** One row has no name. Find out everything
+6. **The undocumented device.** One row has no name. Find out everything
    you can without touching it:
    - its port (Bridge, Hosts)
    - its maker, from the first half of its MAC address (Wireshark on
@@ -107,13 +109,13 @@ At the end, unplug the undocumented device and peel off the tape.
    - what it talks to, from Vela
    Write your best guess of what it is and whether it belongs. Then ask
    the administrator: were you right?
-6. **Draw two diagrams.** A **physical** diagram (devices and the ports
+7. **Draw two diagrams.** A **physical** diagram (devices and the ports
    they plug into, cables and Wi-Fi) and a **logical** diagram (the
    subnet, each address, the gateway). Use role names.
-7. **Write the documentation pack**: the device table, both diagrams,
+8. **Write the documentation pack**: the device table, both diagrams,
    the port map (rebuild the labels the tape is hiding), and three
    things you would add to keep it current.
-8. **Check it.** Swap packs with another team. Can they find ep-04's
+9. **Check it.** Swap packs with another team. Can they find ep-04's
    port and address from your pack alone in under a minute?
 
 ## Evidence of learning
@@ -148,7 +150,7 @@ Answer on your own. Questions 1 to 3 answer the mission questions; use your evid
 
 | Tool | What it does | Status |
 |---|---|---|
-| lab-read user | A read-only RouterOS user on rsw-01 and ap-01, added by their provisioning scripts | **to build** |
+| lab-read user | A read-only RouterOS user on rsw-01, sw-01 and ap-01, added by their provisioning scripts | **to build** |
 | Provision ops-01 | The team seat | **to build** |
 
 ## Open questions for parallax

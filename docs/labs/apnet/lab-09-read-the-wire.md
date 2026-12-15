@@ -40,7 +40,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [reference station](../../setup/reference-station.md) runs in LIVE mode; ep-10 on a free lab port |
+| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode |
 | ops-01 | Provisioned with Wireshark, and the team's account in the wireshark group so it can capture **(to build: Provision ops-01)** |
 | Web store | Reset before class (sudo docker restart vela-juice-shop on ep-10) |
 | Access | A read-only RouterOS user on rsw-01 for the team |
@@ -132,7 +132,7 @@ ping -c 1 10.44.0.70
    that uses plain HTTP, and which protocol fixes it.
 8. **The station's view.** In Vela at http://10.44.0.10:8040, find the
    same sign-in. Did the sensor see it? Why or why not? (Think about
-   which ports the sensor watches.)
+   which ports the sensor watches, and where ops-01 and ep-10 plug in.)
 9. **The layer poster.** Pick one HTTP packet and draw it as a stack:
    each layer's header, what's in it, and which layer of the OSI and
    TCP/IP models it belongs to.

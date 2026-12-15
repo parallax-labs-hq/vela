@@ -41,7 +41,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [reference station](../../setup/reference-station.md) runs in LIVE mode; sen-RT1 is cabled to rsw-01 ether8 as in [Provision sen-RT1](../../setup/provision-sen-rt1.md) |
+| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode, with sen-RT1 on sw-01 ether4 |
 | Extra services | Planted on ep-01 from the instructor packet **(to build: vela-fault, "exposed" set)**: labeled, harmless services that listen on the lab port |
 | Scan requests | A paper or shared-form request ticket per team (target, ports, time window, who asked) |
 | Authorization | sen-RT1 runs only from adm-01's instructions, only against ep-01, only inside the closed lab ([classroom use](../../classroom-use.md)) |

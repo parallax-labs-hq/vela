@@ -40,7 +40,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [reference station](../../setup/reference-station.md) is running in LIVE mode; ep-10 is cabled to a free lab port as in [Provision ep-10](../../setup/provision-ep-10.md) |
+| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode (ep-10 on sw-01 ether5) |
 | ops-01 | Provisioned, at 10.44.0.91 **(to build: Provision ops-01)** |
 | Speed test server | iperf3 answers on ep-10, TCP 5201, and the iperf3 client is on ep-01 **(to build: lab tools add-on)** |
 | The planted problems | Set on ep-01 from the instructor packet with the fault tool **(to build: vela-fault)**. Each team gets its own mix |

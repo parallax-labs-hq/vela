@@ -6,7 +6,7 @@
 The office is growing: more staff computers, a server that holds the
 store, and network gear that should be managed apart from everyone
 else. One flat network can't keep them apart. Your team plans the
-growth, adds a second switch, and splits the network into **zones**:
+growth, turns the back-room switch (sw-01) into a managed access switch, and splits the network into **zones**:
 separate VLANs with their own subnets, joined by the router.
 
 Teams of 3 or 4, three class periods.
@@ -31,7 +31,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | Device | Job in this lab | Zone after the lab | Address after the lab |
 |---|---|---|---|
 | rsw-01 | **The core router and switch**: the gateway for every zone | all | 10.44.Z.1 |
-| sw-01 | **The new access switch** for the staff area | 0 (its own address) | 10.44.0.2 |
+| sw-01 | **The access switch** for the staff area | 0 (its own address) | 10.44.0.2 |
 | ep-01 | Staff computer (on rsw-01) | 1 | 10.44.1.61 |
 | ep-02, ep-03 | Staff computers (on sw-01) | 1 | 10.44.1.62, 10.44.1.63 |
 | ep-10 | **The server** (on sw-01) | 2 | 10.44.2.70 |
@@ -56,13 +56,13 @@ The other rsw-01 ports stay as in the reference station (zone 0).
 |---|---|
 | Station | The [reference station](../../setup/reference-station.md) runs in LIVE mode; ep-02, ep-03 and ep-10 provisioned |
 | sw-01 | Provisioned at 10.44.0.2 as a plain switch **(to build: Provision sw-01)**; today a MikroTik hEX S |
-| Cabling | sw-01 on rsw-01 ether8 (sen-RT1's cable comes out for this lab), and the sw-01 ports above |
-| Mirror | The sensor's mirror covers ether8 (the trunk) for this lab **(to build: rsw-lab net-07)** |
+| Cabling | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), with ep-03 on sw-01 ether4 |
+
 | Saved settings | rsw-01 and sw-01 each have a saved copy of their provisioned settings |
 | Access | A full-access RouterOS user for the team on rsw-01 and sw-01 |
 
 At the end, restore rsw-01 and sw-01, move every endpoint back to zone 0
-**(to build: vela-zone 0)**, put sen-RT1's cable back on ether8, and run
+**(to build: vela-zone 0)**, and run
 every check script to READY.
 
 ## What students learn
@@ -191,7 +191,6 @@ Answer on your own. Questions 1 to 3 answer the mission questions; use your evid
 |---|---|---|
 | Provision sw-01 | The access switch: name, 10.44.0.2, labeled ports, saved settings | **to build** |
 | vela-zone | Moves an endpoint to zone Z (10.44.Z.<its number>, gateway 10.44.Z.1) and back | **to build** |
-| rsw-lab net-07 | Lab profile: points the sensor's mirror at the trunk; the reset puts it back | **to build** |
 | Lab tools add-on | tcpdump on endpoints | **to build** |
 | Provision ops-01 | The team seat | **to build** |
 
