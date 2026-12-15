@@ -444,12 +444,19 @@ PY
       echo "wireshark-common wireshark-common/install-setuid boolean true" | debconf-set-selections
       apt-get -y -q install "${RT_CORE[@]}" >/dev/null
       ok "Core tools: ${RT_CORE[*]}"
-      have=() skipped=()
-      for p in "${RT_MORE[@]}"; do
-        if apt-cache policy "$p" 2>/dev/null | grep -qE 'Candidate: [^(]'; then have+=("$p"); else skipped+=("$p"); fi
-      done
-      if [[ ${#have[@]} -gt 0 ]]; then apt-get -y -q install "${have[@]}" >/dev/null; ok "Attack tools: ${have[*]}"; fi
-      [[ ${#skipped[@]} -eq 0 ]] || note "Not in this system's package archive, skipped: ${skipped[*]}"
+      # All at once first; if apt refuses any one, each on its own, so one
+      # missing package never stops the rest. Every failure is listed.
+      if apt-get -y -q install "${RT_MORE[@]}" > "$TMP/rt-apt.log" 2>&1; then
+        ok "Attack tools: ${RT_MORE[*]}"
+      else
+        have=() failed=()
+        for p in "${RT_MORE[@]}"; do
+          if apt-get -y -q install "$p" > "$TMP/rt-apt.log" 2>&1; then have+=("$p")
+          else failed+=("$p"); printf '   WARN  %s did not install: %s\n' "$p" "$(grep -E '^(E|Error):' "$TMP/rt-apt.log" | tail -1)"; fi
+        done
+        [[ ${#have[@]} -eq 0 ]] || ok "Attack tools: ${have[*]}"
+        [[ ${#failed[@]} -eq 0 ]] || note "NOT installed (see the WARN lines above): ${failed[*]}"
+      fi
       if [[ "$MSF" == yes ]]; then
         if command -v msfconsole >/dev/null && [[ "$UPDATE" == no ]]; then
           ok "Metasploit Framework already installed (the system update keeps it current)"
