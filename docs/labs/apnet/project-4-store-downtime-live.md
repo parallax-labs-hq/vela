@@ -1,9 +1,9 @@
-# Lab 11: Store downtime, live
+# Project 4: Store downtime, live
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
 
-Based on the College Board's **Scenario 4A · Grocery Store Downtime**.
+Inspired by the College Board's AP Networking Scenario 4A ([course page](https://apcentral.collegeboard.org/courses/ap-networking/about)). The scenario itself stays with the College Board; this is our own hands-on version.
 In the course scenario, students read a made-up evidence packet. Here
 the incident **happens on the lab network while you watch**. The store's
 online shop (Parallax Supply Co., on ep-10) starts acting strangely:
@@ -12,7 +12,7 @@ security incident. Your team is the store's IT and security crew.
 Collect the evidence as it happens, work out what was hit (confidentiality,
 integrity, availability), and report the impact to management.
 
-Teams of 3 or 4, three class periods.
+**Team:** 5 to 8, working as two crews (A and B) of 2 to 4. **Days:** 5 (see the day plan). **Range control:** the instructor, or a crew the instructor names ([how crews work](README.md#crews-and-range-control)).
 
 ## Briefing
 
@@ -29,19 +29,29 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 2. Which parts of the CIA triad were hit, and how do you prove each one?
 3. Which events are not part of the attack, and how do you rule them out?
 
+## Day plan
+
+| Day | What happens |
+|---|---|
+| 1 | Part 0. Learn it: CIA evidence and incident roles |
+| 2 | Part 1. Normal, then not; Part 2. Investigate |
+| 3 | Part 2, continued; Part 3. Report |
+| 4 | Part 4. Red and blue, four on four |
+| 5 | Part 4, swapped; debrief |
+
 ## Devices
 
 | Device | Job in this lab | Address |
 |---|---|---|
 | ep-10 | **The store server**: Parallax Supply Co., the online shop and inventory | 10.44.0.70 |
 | ep-01 | **The back-office PC**: runs the store's nightly jobs | 10.44.0.61 |
-| sen-RT1 | **The attacker**, run only by the administrator from a script | 10.44.0.48 |
+| sen-RT1 | **The attacker**, run only by range control from a script | 10.44.0.48 |
 | sen-N1 | **The sensor**: watches ep-10's port through the mirror | 10.44.0.21 |
 | vela-01 | **The SOC**: the dashboard, alerts, timeline | 10.44.0.10 |
 | rsw-01 | The store's router and switch | 10.44.0.1 |
 | ops-01 | **Your SOC seat**: Vela, ssh | 10.44.0.91 |
 
-## Administrator: before class
+## Range control: before you start
 
 | Item | Ready when |
 |---|---|
@@ -88,20 +98,33 @@ ports, and run every check script to READY.
 
 ## Steps
 
-### Period 1. Normal, then not
+### Part 0. Learn it
+
+Open Unit 4 on the [AP Networking course site](https://ap-networking.parallax-labs.org/unit-4/) (topic 4.1 and 4.5). Then:
+
+- **Split the ideas.** Each crew member takes one idea, reads up on it, and teaches it to the team in three minutes with an example from the bench:
+  - Confidentiality, integrity and availability, and the evidence that each one was hit
+  - What downtime costs a store: timing, the systems hit, trust
+  - Indicators in the logs: failed logins, unusual access or transfers, scans
+  - Incident roles: lead, evidence, analysis, communication
+- **Practice together:**
+  - Sort the twelve evidence cards on the range pack (to build) into C, I or A, and say which log would show each.
+- **Briefing.** Answer the briefing questions on your own before Part 1.
+
+### Part 1. Normal, then not
 
 1. **Learn normal.** Before the incident starts, spend 10 minutes on a
    baseline: open the store at http://10.44.0.70:3000 in Brave, note
    the products, prices and reviews on the first page, and time how
    long the page takes to load. In Vela, note which devices talk to
    ep-10 and how much.
-2. **Watch.** The administrator starts the store's normal day. From now
+2. **Watch.** Range control starts the store's normal day. From now
    on, the scribe logs everything with the time: alerts, staff
    reports, anything that looks different.
 3. **Triage each event** as it arrives: what it is, how severe, which
    part of CIA it might touch, and whether it could be unrelated.
 
-### Period 2. Investigate
+### Part 2. Investigate
 
 4. **Build the timeline.** In Vela, line up every alert by time. Group
    them into stages: who looked around first, what they tried, what
@@ -114,10 +137,10 @@ ports, and run every check script to READY.
    proves it?
 7. **Find the source.** Which address did the attack come from? Which
    rsw-01 port is that device on (WinBox, Bridge, Hosts)? Write what
-   you would do to contain it in a real store, and ask the administrator
+   you would do to contain it in a real store, and ask range control
    to do it.
 
-### Period 3. Report
+### Part 3. Report
 
 8. Write the **incident evidence and impact report** for the store
    manager:
@@ -134,6 +157,22 @@ ports, and run every check script to READY.
    addresses, names or account details, then check every AI sentence
    against your evidence log. Include the redacted prompt.
 
+### Part 4. Red and blue, four on four
+
+The instructor must be present for this part: it uses sen-RT1.
+
+- **Red crew** (crew A, up to four): with the instructor, run the
+  store's incident script from sen-RT1, choosing the order and timing of
+  its steps from the range card. Only the script's steps, only against
+  ep-10.
+- **Blue crew** (crew B, up to four): defend and investigate exactly as
+  in Parts 1 and 2, and brief management at the end: what was hit (C, I
+  or A), when, and how you know.
+- **Score it together.** Red reads out its real timeline; blue compares
+  it with theirs. Every step blue missed goes in the after-action notes
+  with the evidence that would have shown it.
+- **Swap** on day 5.
+
 ## Evidence of learning
 
 - The evidence log and the timeline.
@@ -142,7 +181,7 @@ ports, and run every check script to READY.
 
 ## Safety
 
-- Only the administrator runs sen-RT1. Students investigate; they don't
+- Only range control runs sen-RT1. Students investigate; they don't
   attack back.
 - The store holds made-up data only. No real names or card numbers
   anywhere, even made-up ones, in anything you give an AI tool.
@@ -157,20 +196,21 @@ Answer on your own. Questions 1 to 3 answer the mission questions; use your evid
    have made it certain?
 3. How did you rule out the decoy? What would have happened to your
    report if you had blamed it on the attacker?
-4. In Lab 9 you read packets one at a time. Today the dashboard
+4. In Lab 4.2 you read packets one at a time. Today the dashboard
    summarized thousands. What did you gain, and what could the summary
    have hidden?
 5. Your recommendations included keeping the store server apart from
    everything else. If you had to design a whole network from scratch,
    with many kinds of users who should never mix, where would you start?
-6. Reread your briefing answers. What would you now correct or add, and what changed your mind?
+6. What did blue miss in Part 4, and which evidence would have shown it?
+7. Reread your briefing answers. What would you now correct or add, and what changed your mind?
 
 ## Tools this lab needs
 
 | Tool | What it does | Status |
 |---|---|---|
 | Incident script | Runs the incident from sen-RT1 against ep-10 on a timeline, plus the decoy event from ep-01 | **to build** (instructor packet) |
-| Provision ops-01 | The team seat | **to build** |
+| [Provision ops-01](../../setup/provision-ops-01.md) | The team seat | built 2026-12-15 (not yet run on gear) |
 
 ## Open questions for parallax
 

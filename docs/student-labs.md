@@ -56,27 +56,45 @@ for one idea. Getting the station working is never a student's lab
 
 ## AP Networking labs
 
-> **Status: DRAFT (2026-12-15).** Hands-on labs for the AP Networking
-> course, built on the College Board's four unit scenarios but done on
-> the lab gear instead of on paper. Numbered within the course. Lab 12,
-> the capstone, was written first so the full box list is visible while
-> devices are provisioned. Every lab starts from provisioned devices and
-> ends by putting them back.
+> **Status: DRAFT (2026-12-15).** Twenty-nine hands-on labs and projects
+> that cover the whole AP Networking course in order, sized to the
+> course's 175-day pacing, for a team of 5 to 8 students in two crews.
+> Each unit ends with a project inspired by that unit's College Board
+> scenario. The day budget, crews and range control, and the order to
+> build the bench are on the [AP Networking labs](labs/apnet/README.md)
+> page.
 
-| Lab | Unit and scenario | What students do | Boxes | Status |
+| Lab | Unit | Days | What students do | Mode |
 |---|---|---|---|---|
-| 1. The sluggish endpoint | 1 · Scenario 1A | Find and fix what makes ep-01 slow, with evidence | ep-01, rsw-01, vela-01, ops-01 | [draft](labs/apnet/lab-01-sluggish-endpoint.md) |
-| 2. Lock down the endpoint | 1 | Find what ep-01 exposes, close it, prove it with a requested scan | ep-01, rsw-01, sen-N1, vela-01, ops-01, sen-RT1 | [draft](labs/apnet/lab-02-lock-down-the-endpoint.md) |
-| 3. Map the shared network | 2 | Discover and document every device from the router's own tables | the reference station, ap-01, ep-04 | [draft](labs/apnet/lab-03-map-the-shared-network.md) |
-| 4. Computer lab disconnected | 2 · Scenario 2A | Restore a lab with planted faults and write the incident report | the reference station, ap-01, ep-02, ep-04 | [draft](labs/apnet/lab-04-computer-lab-disconnected.md) |
-| 5. Upgrade the Wi-Fi | 2 | Survey, tune and measure the lab Wi-Fi; limit a heavy user | ap-01, ep-04, ep-10 | [draft](labs/apnet/lab-05-upgrade-the-wifi.md) |
-| 6. Guard the network | 2 | Filter traffic and protect the router; watch attempts fail in Vela | rsw-01, ep-01, ep-10, sen-RT1, vela-01 | [draft](labs/apnet/lab-06-guard-the-network.md) |
-| 7. Plan and segment | 3 | Split the lab into VLANs and subnets with a router between them | rsw-01, sw-01, endpoints, vela-01 | [draft](labs/apnet/lab-07-plan-and-segment.md) |
-| 8. Filter between zones | 3 | Ordered rules between zones; find a rule-order bug | rsw-01, sw-01, endpoints, ep-10 | [draft](labs/apnet/lab-08-filter-between-zones.md) |
-| 9. Read the wire | 4 | Follow real protocols through the layers with capture and the CLI | sen-N1, vela-01, ep-01, ep-10, ops-01 | [draft](labs/apnet/lab-09-read-the-wire.md) |
-| 10. Paths and failures | 4 | Route between two sites, break a link, measure recovery | rsw-01, a second router, endpoints | [draft](labs/apnet/lab-10-paths-and-failures.md) |
-| 11. Store downtime, live | 4 · Scenario 4A | Investigate a live incident on the store server as the SOC | the full station, ep-10, sen-RT1 | [draft](labs/apnet/lab-11-store-downtime-live.md) |
-| **12. Game Day network** | 3 and 4 · Scenario 3A (capstone) | Plan, build and run an event network that uses every box | every box | [draft](labs/apnet/lab-12-game-day-network.md) |
+| [1.0 Team launch](labs/apnet/lab-1-0-team-launch.md) | 1 | 2 | Form the team, write the charter and data rule, tour the bench, sign in | TEST |
+| [1.1 The sluggish endpoint](labs/apnet/lab-1-1-sluggish-endpoint.md) | 1 · Scenario 1A | 5 | Find and fix what makes ep-01 slow, with evidence; again with and without AI | LIVE |
+| [1.2 Get the most from the connection](labs/apnet/lab-1-2-get-the-most-from-the-connection.md) | 1 | 4 | Join the real Wi-Fi beside a lookalike, measure bandwidth and signal, advise users | TEST |
+| [1.3 What could go wrong](labs/apnet/lab-1-3-what-could-go-wrong.md) | 1 | 4 | Try four classic weak spots on the practice store, choose controls with and without AI | TEST |
+| [1.4 Lock down the endpoint](labs/apnet/lab-1-4-lock-down-the-endpoint.md) | 1 | 6 | Close what ep-01 exposes, stop a password-guessing attack, secure an access point | LIVE |
+| [Project 1: Help desk shift](labs/apnet/project-1-help-desk-shift.md) | 1 · Scenario 1A | 7 | Run the help desk for a week, crews swapped, and write a tested recovery walkthrough | TEST |
+| [2.1 Missed connection](labs/apnet/lab-2-1-missed-connection.md) | 2 | 5 | Fix a small office network from lights, ping and address settings, APIPA included | TEST |
+| [2.2 Map the shared network](labs/apnet/lab-2-2-map-the-shared-network.md) | 2 | 8 | Read MAC and IPv4 addresses, map every device from the router tables, document with AI safely | LIVE |
+| [2.3a Upgrade the Wi-Fi](labs/apnet/lab-2-3a-upgrade-the-wifi.md) | 2 | 4 | Measure and tune the Wi-Fi, then choose endpoints and media for placement cards | LIVE |
+| [2.3b Addresses for everyone](labs/apnet/lab-2-3b-addresses-for-everyone.md) | 2 | 3 | Watch DHCP work, set a static address, cause and prevent a conflict, plan addresses | TEST |
+| [2.4 The media server](labs/apnet/lab-2-4-media-server.md) | 2 | 6 | Prompt for and critique an AI home design, then build and verify a media server | TEST |
+| [2.5 Find the weak spots](labs/apnet/lab-2-5-find-the-weak-spots.md) | 2 | 4 | Audit a home router like an attacker, show lateral movement, close the gaps | TEST |
+| [2.6 Guard the network](labs/apnet/lab-2-6-guard-the-network.md) | 2 | 5 | Add a guest network and firewall rules, group devices, test each other's guard | LIVE |
+| [Project 2: Computer lab disconnected](labs/apnet/project-2-computer-lab-disconnected.md) | 2 · Scenario 2A | 8 | Restore a lab with planted faults, design an incident for the other crew, report | LIVE |
+| [3.1 Plan the network](labs/apnet/lab-3-1-plan-the-network.md) | 3 | 5 | Interview the client, measure real gear, plan devices, ports, Wi-Fi and an AI service | TEST |
+| [3.2 Switches, loops and topologies](labs/apnet/lab-3-2-switches-loops-topologies.md) | 3 | 6 | Follow a packet, watch a switch learn, make and stop a loop, check an AI config | TEST |
+| [3.3 Cable and build a LAN](labs/apnet/lab-3-3-cable-and-build-a-lan.md) | 3 | 7 | Crimp and test cables, build a LAN with inside and guest Wi-Fi on practice gear | TEST |
+| [3.4 Segment and subnet](labs/apnet/lab-3-4-segment-and-subnet.md) | 3 | 8 | Plan, build and verify VLANs and subnets, then right-size one and close gaps | LIVE |
+| [3.5 Filter between zones](labs/apnet/lab-3-5-filter-between-zones.md) | 3 | 7 | Fix rule order, build a screened subnet, prove statefulness, stop MAC flooding | LIVE |
+| [3.6 Swap and fix](labs/apnet/lab-3-6-swap-and-fix.md) | 3 | 5 | Document the zoned network, then crews plant and fix pool, gateway, rule, Wi-Fi and power faults | TEST |
+| [**Project 3: Game Day network (capstone)**](labs/apnet/project-3-game-day-network.md) | 3 · Scenario 3A | 10 | Plan, build and run an event network that uses every box; two game days | LIVE |
+| [4.1 When networks fail](labs/apnet/lab-4-1-when-networks-fail.md) | 4 | 4 | Investigate three live events as C, I or A, and cost the same outage for three sectors | LIVE |
+| [4.2 Read the wire](labs/apnet/lab-4-2-read-the-wire.md) | 4 | 5 | Follow protocols through the layers, then pick a troubleshooting approach per fault | LIVE |
+| [4.3 Command line operator](labs/apnet/lab-4-3-command-line-operator.md) | 4 | 5 | Command line scavenger hunt, SFTP get and put, and why plain FTP leaks | TEST |
+| [4.4 Paths and failures](labs/apnet/lab-4-4-paths-and-failures.md) | 4 | 6 | Route between two sites, measure failover, add NAT, switch to OSPF | LIVE |
+| [4.5 Watch the network](labs/apnet/lab-4-5-watch-the-network.md) | 4 | 7 | Read IDS logs on a day of attacks and glitches, walk for physical gaps, write a VLAN procedure | LIVE |
+| [4.6 Built to last](labs/apnet/lab-4-6-built-to-last.md) | 4 | 4 | Add IPv6 beside IPv4, rebuild a router from backup on the clock, alert before the call | TEST |
+| [4.7 Network jobs and AI](labs/apnet/lab-4-7-network-jobs-and-ai.md) | 4 | 2 | Research one network job and how AI is changing it, against your year on the bench | TEST |
+| [Project 4: Store downtime, live](labs/apnet/project-4-store-downtime-live.md) | 4 · Scenario 4A | 5 | Investigate a live store incident, then red and blue, four on four | LIVE |
 
 ### The AP Networking bench
 
@@ -100,28 +118,31 @@ A lab says when it moves a cable for the day.
 | sw-01 ether4 | ep-03, or sen-RT1 when a lab uses it |
 | sw-01 ether5 | ep-10 |
 
-The sensor copying ether8 as well as ether6 is a small addition to
-rsw-01's provisioning (**to build**). Traffic between two devices on
+rsw-01's provisioning copies ether8 as well as ether6 to the sensor. Traffic between two devices on
 sw-01 never crosses ether8, so the sensor can't see it: several labs use
 that blind spot on purpose.
 
 ### What the AP Networking labs need that isn't built yet
 
+Built 2026-12-15 and not yet run on gear: [Provision ops-01](setup/provision-ops-01.md),
+[Provision sw-01](setup/provision-sw-01.md), [Provision rtr-02](setup/provision-rtr-02.md),
+the bench mirror of ether8, iperf3 and tcpdump on every endpoint (vela-setup), and
+the [range tools](range-tools.md) vela-zone, vela-fault and rsw-fault.
+
 | Item | Used by labs | What it is |
 |---|---|---|
-| Provision ops-01 | all | The team's engineering and analyst seat: Debian 13 with Xfce, WinBox, Brave, Wireshark, at 10.44.0.91 |
-| Provision sw-01 | all | The bench's second switch at 10.44.0.2 (a MikroTik hEX S until a larger switch arrives) |
-| Bench mirror | all | rsw-01 copies ether8 as well as ether6 to the sensor's capture port |
-| Provision rtr-02 | 10 | The branch router (the other hEX S) |
-| Lab tools add-on | 1, 5, 7, 12 | iperf3 on endpoints and an iperf3 server on ep-10 (TCP 5201); tcpdump on endpoints |
-| vela-zone | 6, 7, 8, 10, 12 | Moves an endpoint to zone Z (10.44.Z.<its number>, gateway 10.44.Z.1) and back to zone 0. **Built 2026-12-15 ([range tools](range-tools.md)), not yet run on gear** |
-| vela-fault | 1, 2, 4 | Plants and clears named, harmless faults on an endpoint. **Built 2026-12-15 ([range tools](range-tools.md)), not yet run on gear** |
-| rsw-fault | 4 | Plants named faults on rsw-01 or ap-01. **Built 2026-12-15 ([range tools](range-tools.md)), not yet run on gear** |
-| rsw-lab profiles | 6, 8, 10 | One RouterOS profile per lab that adds that lab's settings on top of provisioning, and a reset that removes them |
-| lab-read user | 3 | A read-only RouterOS user on rsw-01 and ap-01 |
-| Game Day kit | 12 | Match server, scoreboard and stream ingest on ep-10; player, stream and crowd clients on endpoints |
-| Incident script | 11 | The store incident, run from sen-RT1 on a timeline |
-| Instructor packets | all | Planted faults, injects, reference builds and answer notes: written, on the instructor site (sign-in only), instructor.parallax-labs.org/apnet/labs/ |
+| Range pack | all | Public cards per lab: setup, faults to plant, user cards, resets (answer keys stay on the instructor site) |
+| rsw-lab profiles | 2.6, 3.4 to 3.6, 4.4, 4.6, P3 | One RouterOS profile per lab on top of provisioning, with a reset |
+| More faults | 2.1, 3.6 | rsw-fault: shrunken pool, rule moved up, PoE cycling, ap-01 channel; vela-fault: wrong gateway, adapter off |
+| lab-read user | 2.1, 2.2, 2.3b, 3.1, 4.1 | A read-only RouterOS user on rsw-01, sw-01 and ap-01 |
+| ClamAV and media add-ons | 1.3, 2.4 | ClamAV on ep-02; Samba (off by default) and public-domain sample media on ep-02 |
+| Hunt script, synthetic FTP capture | 4.3 | Builds the command line hunt on ep-02; a made-up FTP session to read in Wireshark |
+| Event script | 4.5 | Timed attacks from sen-RT1 and harmless glitches on endpoints |
+| Game Day kit | P3 | Match server, scoreboard and stream ingest on ep-10; player, stream and crowd clients |
+| Incident script | P4 | The store incident, run from sen-RT1 on a timeline |
+| Practice kit | 1.2, 1.4, 2.5, 3.2, 3.3, 3.5 | A spare home Wi-Fi router, a spare switch, cable, plugs, crimper, tester |
+| ep-04 | 1.2 and on | A fifth Pi 4GB kit for the Wi-Fi endpoint |
+| Instructor packets | all | Answer notes and reference builds, sign-in only at instructor.parallax-labs.org/apnet/labs/ |
 
 ## AP Cybersecurity labs
 

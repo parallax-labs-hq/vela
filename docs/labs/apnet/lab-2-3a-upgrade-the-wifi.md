@@ -1,4 +1,4 @@
-# Lab 5: Upgrade the Wi-Fi
+# Lab 2.3a: Upgrade the Wi-Fi
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
@@ -9,7 +9,7 @@ pay for an upgrade, but only with numbers behind it. Your team measures
 the Wi-Fi, tunes what can be tuned, adds one advanced feature that fixes
 the "one user hogs it" problem, and writes an upgrade recommendation.
 
-Teams of 3 or 4, two class periods.
+**Team:** 5 to 8, working as two crews (A and B) of 2 to 4. **Days:** 4 (see the day plan). **Range control:** the instructor, or a crew the instructor names ([how crews work](README.md#crews-and-range-control)).
 
 ## Briefing
 
@@ -26,6 +26,15 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 2. Why don't signal strength and speed always move together?
 3. How can one heavy user be kept from slowing everyone else, and what does that cost?
 
+## Day plan
+
+| Day | What happens |
+|---|---|
+| 1 | Part 0. Learn it: bandwidth, signal, endpoints and media |
+| 2 | Part 1. Measure |
+| 3 | Part 2. Tune, add a feature, recommend |
+| 4 | Part 3. Choose the endpoints and the media; debrief |
+
 ## Devices
 
 | Device | Job in this lab | Address |
@@ -38,12 +47,12 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | sen-N1, vela-01 | Watch the Wi-Fi traffic through the mirror port | 10.44.0.21, 10.44.0.10 |
 | ops-01 | **Your seat**: WinBox, ssh, Vela | 10.44.0.91 |
 
-## Administrator: before class
+## Range control: before you start
 
 | Item | Ready when |
 |---|---|
 | Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode; ep-04 joined to vela-lab |
-| Speed test | iperf3 server on ep-10 and the client on ep-01 and ep-04 **(to build: lab tools add-on)** |
+| Speed test | iperf3 server on ep-10 and the client on ep-01 and ep-04 (built into vela-setup) |
 | Approved settings | School IT's approved channels and power for ap-01 are written on the board. Students change ap-01 only within that list |
 | Saved settings | ap-01 and rsw-01 each have a saved copy of their provisioned settings |
 | Room map | A floor plan of the room with 5 or 6 numbered test spots |
@@ -73,7 +82,22 @@ both check scripts to READY.
 
 ## Steps
 
-### Period 1. Measure
+### Part 0. Learn it
+
+Open Unit 2 on the [AP Networking course site](https://ap-networking.parallax-labs.org/unit-2/) (topic 2.3). Then:
+
+- **Split the ideas.** Each crew member takes one idea, reads up on it, and teaches it to the team in three minutes with an example from the bench:
+  - Bandwidth, throughput and latency: what each one measures
+  - Signal strength and interference: bands (2.4, 5 and 6 GHz), channels, walls and distance
+  - Endpoints for the job: computers, mobile devices, IoT, printers, VoIP phones, point-of-sale
+  - Twisted pair (UTP and STP), coaxial and fiber: distance, speed, interference, cost
+  - Wired or wireless: when each one is the better choice
+- **Practice together:**
+  - For each device on the bench, say whether it should be wired or Wi-Fi and why.
+  - Look at the cables in the practice kit: find the category printed on the jacket and what it supports.
+- **Briefing.** Answer the briefing questions on your own before Part 1.
+
+### Part 1. Measure
 
 1. **Survey the air.** In WinBox on ap-01, open WiFi and run a **scan**
    on wifi1 for 30 seconds (clients drop briefly while it scans: warn
@@ -101,7 +125,7 @@ iperf3 -c 10.44.0.70 -t 120
    While it runs, rerun ep-04's speed test and a ping to ep-10. Write
    down how much ep-04 lost. Find the heavy user in Vela's top talkers.
 
-### Period 2. Tune, add a feature, recommend
+### Part 2. Tune, add a feature, recommend
 
 5. **Tune one setting at a time** (only within the approved list):
    channel, then channel width. After each change, rerun the test at
@@ -119,6 +143,19 @@ iperf3 -c 10.44.0.70 -t 120
    before-and-after numbers, the settings you kept, the rate limit, and what
    you would buy or change next (a second access point, its spot on the
    map, the channel plan) with the reason.
+
+### Part 3. Choose the endpoints and the media
+
+- **Placement cards.** The range pack (to build) has six placement
+  cards, for example: a register at the front counter, a camera across
+  the parking lot, a printer by a motor-driven machine, a desk phone, a
+  thermostat, a laptop cart. For each card, choose the endpoint and the
+  connection (UTP, STP, coax, fiber or Wi-Fi) and give one reason from
+  distance, speed, interference, installation or cost.
+- **Defend one.** Crew A picks one of crew B's choices and argues for a
+  different answer; crew B defends it. Then switch.
+- **Tie it back** to your measurements: which bench device would you
+  move from Wi-Fi to a cable, and what number from Part 1 supports it?
 
 ## Evidence of learning
 
@@ -145,14 +182,15 @@ Answer on your own. Questions 1 to 3 answer the mission questions; use your evid
 4. You protected users from each other by limiting one device's speed.
    Some users need to be kept apart for safety, not speed. What would
    that take?
-5. Reread your briefing answers. What would you now correct or add, and what changed your mind?
+5. Which placement card in Part 3 was hardest to decide, and what would you measure to be sure?
+6. Reread your briefing answers. What would you now correct or add, and what changed your mind?
 
 ## Tools this lab needs
 
 | Tool | What it does | Status |
 |---|---|---|
-| Lab tools add-on | iperf3 client on endpoints, iperf3 server on ep-10 | **to build** |
-| Provision ops-01 | The team seat | **to build** |
+| Lab tools | iperf3 client on endpoints, iperf3 server on ep-10 | built into vela-setup 2026-12-15 |
+| [Provision ops-01](../../setup/provision-ops-01.md) | The team seat | built 2026-12-15 (not yet run on gear) |
 
 ## Open questions for parallax
 

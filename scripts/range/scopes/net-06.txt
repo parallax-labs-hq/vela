@@ -1,4 +1,4 @@
-# Scope net-06: AP Networking Lab 6 Guard the network: the visitor (zone 4) probes the office and the guest router
+# Scope net-06: AP Networking Lab 2.6 Guard the network: the visitor (zone 4) probes the office and the guest router
 # Loaded on sen-RT1 with: sudo vela-play scope net-06   (one address or network per line)
 10.44.0.0/24 # the office network (zone 0)
 10.44.4.1    # rsw-01, guest gateway

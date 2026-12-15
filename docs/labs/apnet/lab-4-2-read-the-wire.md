@@ -1,4 +1,4 @@
-# Lab 9: Read the wire
+# Lab 4.2: Read the wire
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
@@ -9,7 +9,7 @@ a sign-in), captures it, and takes it apart layer by layer, using only
 the command line and a packet capture. By the end you can point at any
 packet and say which layer each part belongs to and why it's there.
 
-Teams of 2 or 3, two class periods.
+**Team:** 5 to 8, working as two crews (A and B) of 2 to 4. **Days:** 5 (see the day plan). **Range control:** the instructor, or a crew the instructor names ([how crews work](README.md#crews-and-range-control)).
 
 ## Briefing
 
@@ -26,6 +26,16 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 2. Which protocols work without a gateway, and which need one?
 3. What can anyone on the path read in an unencrypted sign-in?
 
+## Day plan
+
+| Day | What happens |
+|---|---|
+| 1 | Part 0. Learn it: protocols, the OSI and TCP/IP models |
+| 2 | Part 1. The CLI tour |
+| 3 | Part 2. Take a packet apart |
+| 4 | Part 3. Pick the approach |
+| 5 | Debrief, then the unit's practice questions |
+
 ## Devices
 
 | Device | Job in this lab | Address |
@@ -36,12 +46,12 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | rsw-01 | The router: its own CLI is part of the lab | 10.44.0.1 |
 | sen-N1, vela-01 | The station's view of the same traffic | 10.44.0.21, 10.44.0.10 |
 
-## Administrator: before class
+## Range control: before you start
 
 | Item | Ready when |
 |---|---|
 | Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode |
-| ops-01 | Provisioned with Wireshark, and the team's account in the wireshark group so it can capture **(to build: Provision ops-01)** |
+| ops-01 | Provisioned with Wireshark, and the team's account in the wireshark group so it can capture ([Provision ops-01](../../setup/provision-ops-01.md)) |
 | Web store | Reset before class (sudo docker restart vela-juice-shop on ep-10) |
 | Access | A read-only RouterOS user on rsw-01 for the team |
 
@@ -68,7 +78,23 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 ## Steps
 
-### Period 1. The CLI tour
+### Part 0. Learn it
+
+Open Unit 4 on the [AP Networking course site](https://ap-networking.parallax-labs.org/unit-4/) (topic 4.2). Then:
+
+- **Split the ideas.** Each crew member takes one idea, reads up on it, and teaches it to the team in three minutes with an example from the bench:
+  - Protocols that identify devices and networks: MAC, ARP, IP
+  - Protocols that carry and check data: ICMP, TCP, UDP
+  - Service protocols: DNS, DHCP, HTTP and HTTPS, FTP and SFTP, and their ports
+  - The OSI model's seven layers, the TCP/IP model's four, and how they line up
+  - The data unit at each layer: bits, frames, packets, segments and datagrams, data
+  - Troubleshooting approaches: bottom up, top down, divide and conquer
+- **Practice together:**
+  - Put twelve protocol cards on the layer they belong to, in both models.
+  - For three symptoms, say which approach you'd start with and why.
+- **Briefing.** Answer the briefing questions on your own before Part 1.
+
+### Part 1. The CLI tour
 
 1. **Who am I on the network?** On ops-01, open a terminal and run each
    command. Write what each one tells you and which layer it's about.
@@ -104,7 +130,7 @@ curl -v http://10.44.0.70:3000/ -o /dev/null
    question. Write the framework's generic command next to each pair
    (ipconfig or ifconfig, arp, ping).
 
-### Period 2. Take a packet apart
+### Part 2. Take a packet apart
 
 4. **Start a capture** in Wireshark on ops-01's lab port. Then, with the
    capture running:
@@ -137,6 +163,21 @@ ping -c 1 10.44.0.70
    each layer's header, what's in it, and which layer of the OSI and
    TCP/IP models it belongs to.
 
+### Part 3. Pick the approach
+
+- **Three faults.** Range control plants three faults, one at a time, on
+  ep-02: for example a pulled cable, a wrong gateway, a stopped web
+  service. For each one, before touching anything:
+  - write the symptom the user reports
+  - choose bottom up, top down or divide and conquer, and say why
+  - name the layer you think it's at
+- **Work it** and log each test with the layer it checks. Time each
+  fault.
+- **Swap.** Crew A plants three faults from the range pack (to build)
+  for crew B, then the other way round.
+- Evidence: the fault table (symptom, approach, layer, tests, time,
+  cause).
+
 ## Evidence of learning
 
 - The CLI table and explanations.
@@ -158,19 +199,20 @@ Answer on your own. Questions 1 to 2 answer the mission questions; use your evid
    header was for. Which header could the packet not live without?
 2. ARP and ping both worked without a gateway. Why? What would need a
    gateway?
-3. In Lab 2 you closed ports on ep-01. Today you watched a port carry a
+3. In Lab 1.4 you closed ports on ep-01. Today you watched a port carry a
    real conversation. How does seeing the handshake change how you
    think about an open port?
 4. Your password crossed the wire in plain text. If the store's server
    were in another city, how many devices might it pass through, and
    who could read it along the way?
-5. Reread your briefing answers. What would you now correct or add, and what changed your mind?
+5. Which fault in Part 3 would a different approach have found faster, and why?
+6. Reread your briefing answers. What would you now correct or add, and what changed your mind?
 
 ## Tools this lab needs
 
 | Tool | What it does | Status |
 |---|---|---|
-| Provision ops-01 | Wireshark with capture rights for the team's account | **to build** |
+| [Provision ops-01](../../setup/provision-ops-01.md) | Wireshark with capture rights for the team's account | built 2026-12-15 (not yet run on gear) |
 
 ## Open questions for parallax
 

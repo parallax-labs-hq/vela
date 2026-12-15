@@ -1,3 +1,3 @@
-# Scope net-02: AP Networking Lab 2 Lock down the endpoint: the requested scan of ep-01
+# Scope net-02: AP Networking Lab 1.4 Lock down the endpoint: the requested scan of ep-01 and the password-guessing attempt (Part 3)
 # Loaded on sen-RT1 with: sudo vela-play scope net-02   (one address or network per line)
 10.44.0.61   # ep-01

@@ -1,4 +1,4 @@
-# Lab 12: Game Day network
+# Project 3: Game Day network (capstone)
 
 > **Status: DRAFT for review (2026-12-15).** AP Networking capstone.
 > Written first so the full box list is visible while devices are
@@ -6,14 +6,13 @@
 > not exist yet; they are listed under "Tools this lab needs". Open
 > questions are at the end.
 
-Based on the College Board's **Scenario 3A · Game Day Network Design**.
+Inspired by the College Board's AP Networking Scenario 3A ([course page](https://apcentral.collegeboard.org/courses/ap-networking/about)). The scenario itself stays with the College Board; this is our own hands-on version.
 In the course scenario, teams write a design document. In this lab they
 **build the event network for real**, on the lab gear, then run it as the
 event's network operations center (NOC) while a live tournament plays on
 it. Every box in the lab has a job on game day.
 
-Teams of 4 to 6, about six class periods. Allow one more period for
-the after-action review if the class needs it.
+**Team:** 5 to 8, working as two crews (A and B) of 2 to 4. **Days:** 10 (see the day plan). **Range control:** the instructor, or a crew the instructor names ([how crews work](README.md#crews-and-range-control)).
 
 ## The event
 
@@ -43,6 +42,21 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 2. Can every user group reach only what it needs, and how do you prove it?
 3. Does the match stay playable when the crowd is busy, and what keeps it that way?
 
+## Day plan
+
+| Day | What happens |
+|---|---|
+| 1 | Part 0. Learn it: the unit, retaught |
+| 2 | Part 1. Requirements and design |
+| 3 | Part 2. Build the zones on the wire |
+| 4 | Part 3. Move the devices and light the Wi-Fi |
+| 5 | Part 4. Rules, limits and the sensor |
+| 6 | Part 5. Game day |
+| 7 | Part 6. Game day 2: crews swap the NOC and the injects |
+| 8 | Part 7. The event network document and design review |
+| 9 | Part 8. After-action and reset |
+| 10 | Debrief, then the unit's practice questions |
+
 ## Every box and its job on game day
 
 | Device | Job at the event | Zone | Address | Plugs into |
@@ -58,8 +72,8 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | ep-03 | **Player station B** | 1 | 10.44.1.63 | sw-01 ether4 |
 | ep-04 | **Staff tablet** on Wi-Fi; also used to test the guest network | 3 (4 when testing guest) | 10.44.3.64 | ap-01, Wi-Fi |
 | ep-10 | **Event server**: match server, scoreboard, stream ingest and the merch store (Parallax Supply Co.) | 2 | 10.44.2.70 | sw-01 ether5 |
-| sen-RT1 | **Red cell**: run by the administrator only, on game day | 1, when it appears | (the administrator's choice) | (a player port) |
-| adm-01 | **Range control**: the administrator's console; never part of the exercise | 0 | 10.44.0.51 | rsw-01 ether2 |
+| sen-RT1 | **Red cell**: run by range control only, on game day | 1, when it appears | (range control's choice) | (a player port) |
+| adm-01 | **Range control's console**; never part of the exercise | 0 | 10.44.0.51 | rsw-01 ether2 |
 
 Spectators' devices are simulated: ep-04 joins the guest network and
 the Game Day kit makes crowd traffic from it **(to build)**.
@@ -79,8 +93,8 @@ ep-02 is .62 whether it sits in zone 0 or zone 1.
 | 4 | Guest Wi-Fi | 40 | 10.44.4.0/24 | 10.44.4.1 | spectators (SSID gameday-guest), addresses from DHCP .200 to .254 |
 
 The zone numbers, VLANs and subnets above are the **reference design**
-the administrator checks against. Teams may propose their own plan in
-the design review (day 1); the administrator approves it before anyone
+range control checks against. Teams may propose their own plan in
+the design review (Part 1); range control approves it before anyone
 builds.
 
 The gateways are inside the lab. rsw-01's internet port stays switched
@@ -106,19 +120,19 @@ simulated by ep-10's stream ingest.
          ether5  ep-10   event server (zone 2)
 ```
 
-## Administrator: before class
+## Range control: before you start
 
 Students never do these steps. Everything here starts from devices
 already provisioned with their guides and checked to **READY**.
 
 | Item | Ready when |
 |---|---|
-| Provisioned devices | rsw-01, ap-01, vela-01, sen-N1 (with its capture adapter), adm-01, ep-01 to ep-03, ep-10 and sen-RT1 each pass their check script; ep-04 (a fourth Pi 4GB kit, provisioned like ep-01) and ops-01 **(to build: Provision ops-01)** too |
-| sw-01 | Provisioned as a plain stage switch at 10.44.0.2 **(to build: Provision sw-01)**. Today we use the second MikroTik hEX S; see "Choosing the hardware" |
+| Provisioned devices | rsw-01, ap-01, vela-01, sen-N1 (with its capture adapter), adm-01, ep-01 to ep-03, ep-10 and sen-RT1 each pass their check script; ep-04 (a fourth Pi 4GB kit, provisioned like ep-01) and ops-01 ([Provision ops-01](../../setup/provision-ops-01.md)) too |
+| sw-01 | Provisioned as a plain stage switch at 10.44.0.2 ([Provision sw-01](../../setup/provision-sw-01.md)). Today we use the second MikroTik hEX S; see "Choosing the hardware" |
 | Saved settings | rsw-01, sw-01 and ap-01 each have a saved copy of their provisioned settings (the provisioning guides' last step), so they can be put back after the lab |
 | Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) works end to end in LIVE mode: the reference station with classroom Wi-Fi, sw-01 on ether8, and the sensor copying ether6 and ether8 |
 | Game Day kit | Installed on ep-10, ep-01 to ep-04 **(to build)** |
-| Authorization | LIVE mode: the administrator sign-off and each student's acceptable-use agreement are on file ([classroom use](../../classroom-use.md)). sen-RT1 runs only from adm-01's instructions, inside the closed lab |
+| Authorization | LIVE mode: the school administrator sign-off and each student's acceptable-use agreement are on file ([classroom use](../../classroom-use.md)). sen-RT1 runs only from adm-01's instructions, inside the closed lab |
 | Instructor packet | The game day injects and the reference build are on the instructor site (sign-in only) |
 | Cables | 9 Ethernet cables (Cat 6, 1 to 2 m): the 8 in the port map plus one spare for the red cell |
 
@@ -179,7 +193,7 @@ Draft tags, kept in [labs.json](../labs.json):
 
 ## Roles
 
-Assign them on day 1 and keep them all week. Everyone does a shift at
+Assign them in Part 1 and keep them to the end. Everyone does a shift at
 the NOC seat on game day.
 
 | Role | Owns |
@@ -192,7 +206,22 @@ the NOC seat on game day.
 
 ## Steps
 
-### Day 1. Requirements and design
+### Part 0. Learn it
+
+Open Unit 3 on the [AP Networking course site](https://ap-networking.parallax-labs.org/unit-3/) (topic Unit 3 review). Then:
+
+- **Split the ideas.** Each crew member takes one idea, reads up on it, and teaches it to the team in three minutes with an example from the bench:
+  - Planning: endpoints and connections for each user group
+  - Switching, topologies and segmentation methods
+  - Addressing, DHCP pools and the guest network
+  - Subnets and VLANs, with least privilege
+  - Firewall rules between zones
+  - Document, diagnose, fix
+- **Practice together:**
+  - Each crew member reteaches one lab from this unit to the team in five minutes, with one bench example.
+- **Briefing.** Answer the briefing questions on your own before Part 1.
+
+### Part 1. Requirements and design
 
 1. Read the event brief (the scenario 3A student version) and this lab's
    box list. List every **user group**, every **device**, and what each
@@ -220,11 +249,11 @@ the NOC seat on game day.
    change or reject, and why. No real addresses or passwords go into the
    prompt (or skip this and evaluate the printed AI design).
 6. **Design review.** Present the plan to the "event director" (the
-   administrator). Expect questions like "what happens if sw-01 fails?"
+   range control). Expect questions like "what happens if sw-01 fails?"
    and "can a spectator reach the scoreboard?". Build nothing until the
    plan is signed off.
 
-### Day 2. Build the zones on the wire
+### Part 2. Build the zones on the wire
 
 All configuration is done from **ops-01** in WinBox. Turn on **Safe
 Mode** in WinBox before every change: if you lock yourself out, the
@@ -244,7 +273,7 @@ the change log (time, device, what, why, who).
    (10.44.0.2), ap-01 (10.44.0.3) and vela-01 (10.44.0.10). All four
    must answer before you go on. Get the network lead's sign-off.
 
-### Day 3. Move the devices and light the Wi-Fi
+### Part 3. Move the devices and light the Wi-Fi
 
 10. Move each endpoint into its zone **(vela-zone)**. On one
     player station, do it by hand first so everyone sees what changes:
@@ -268,7 +297,7 @@ ip route
     **reached** or **blocked**. Before the firewall is on, almost
     everything is reached: that is the point. Keep this sheet.
 
-### Day 4. Rules, limits and the sensor
+### Part 4. Rules, limits and the sensor
 
 15. Write your firewall rules on rsw-01 in the order of your table:
     allow established and related connections first, then each allowed
@@ -293,11 +322,11 @@ ip route
     latency target with the crowd running. Export each device's
     settings for your as-built record (remove passwords first).
 
-### Day 5. Game day
+### Part 5. Game day
 
 21. The match runs for real. One team member is always at the NOC seat
     watching Vela and the scoreboard; the others stand by.
-22. The event director (the administrator) will cause **incidents**
+22. The event director (range control) will cause **incidents**
     during the match. You don't know what or when. For each one:
     - write the time and what you noticed first (Vela, the scoreboard,
       a person reporting it)
@@ -307,14 +336,32 @@ ip route
     - confirm the match and the stream recovered
 23. Keep the NOC log running the whole match.
 
-### Day 6. After-action and reset
+### Part 6. Game day 2: crews swap the NOC and the injects
 
-24. Finish the **event network document** (below), including the
-    as-built diagram that shows what you actually built.
-25. **After-action review:** for each incident, what happened, how long
+- **Crew A runs the NOC; crew B runs the injects.** Crew B picks four
+  incidents from the inject list on the range pack (to build) that don't
+  need sen-RT1: for example a pulled uplink, a spare home router plugged
+  into a player port as a rogue access point, a rule moved above another,
+  a guest flooding downloads. Range control approves and times them.
+- The NOC crew handles each one exactly as on game day and keeps the NOC
+  log. Then swap for a second match.
+
+### Part 7. The event network document and design review
+
+- Finish the event network document (below).
+- **Design review.** Present it to range control and the other crew as
+  the event director's team. Expect questions like "what fails if sw-01
+  dies?" and "how many more guests can you take?" Log each question and
+  your answer.
+
+### Part 8. After-action and reset
+
+24. Update the **event network document** with anything the design
+    review changed, and check the as-built diagram matches the gear.
+25. **After-action review:** for each incident (both game days), what happened, how long
     until you noticed, how long until it was fixed, and what you would
     change in the design.
-26. Help the administrator put the station back (see "Putting it back").
+26. Help range control put the station back (see "Putting it back").
 
 ## Evidence of learning
 
@@ -339,7 +386,7 @@ The **event network document**, one per team:
 
 - Everything stays on the closed lab network. No device in this lab
   joins the school network or the internet.
-- Only the administrator runs sen-RT1. Students never touch it.
+- Only range control runs sen-RT1. Students never touch it.
 - Exports and screenshots stay on the station: no passwords or Wi-Fi
   keys in documents (remove them before saving an export).
 
@@ -347,7 +394,7 @@ The **event network document**, one per team:
 
 Answer on your own. Questions 1 to 3 answer the mission questions; use your evidence. The rest look back at the briefing and beyond.
 
-1. Which design decision from day 1 did you change once you built it,
+1. Which design decision from Part 1 did you change once you built it,
    and what did the build show you that the plan didn't?
 2. A spectator could have reached the scoreboard if one rule were
    missing or out of order. Which rule was it, and where did it sit in
@@ -363,7 +410,8 @@ Answer on your own. Questions 1 to 3 answer the mission questions; use your evid
    job was to keep the event running. Imagine the attacker is the main
    event and your job is to find out exactly what they did and stop
    them. What would you need from Vela that you didn't use today?
-7. Reread your briefing answers. What would you now correct or add, and what changed your mind?
+7. In game day 2, which inject did the NOC catch fastest, and what in your design made it easy to see?
+8. Reread your briefing answers. What would you now correct or add, and what changed your mind?
 
 ## Tools this lab needs
 
@@ -371,8 +419,8 @@ Answer on your own. Questions 1 to 3 answer the mission questions; use your evid
 |---|---|---|
 | Game Day kit | On ep-10: a match server (UDP 7777), a scoreboard page (TCP 8088) and a stream ingest (TCP 5201). On ep-02 and ep-03: a player client that sends match traffic and reports latency, jitter and loss. On ep-01: a steady stream upload. On ep-04: crowd traffic. Needs ep-10's target guard to allow the three new ports | **to build** |
 | vela-zone | Moves an endpoint to 10.44.Z.<its number> with gateway 10.44.Z.1, and back to zone 0 with no gateway | built 2026-12-15 (not yet run on gear) |
-| Provision ops-01 | The team's engineering and NOC seat: Debian 13 with Xfce, WinBox, Brave and Wireshark, at 10.44.0.91 | **to build** |
-| Provision sw-01 | The stage switch: name, 10.44.0.2, ports labeled, settings saved | **to build** |
+| [Provision ops-01](../../setup/provision-ops-01.md) | The team's engineering and NOC seat: Debian 13 with Xfce, WinBox, Brave and Wireshark, at 10.44.0.91 | built 2026-12-15 (not yet run on gear) |
+| [Provision sw-01](../../setup/provision-sw-01.md) | The stage switch: name, 10.44.0.2, ports labeled, settings saved | built 2026-12-15 (not yet run on gear) |
 | Instructor packet | The game day incidents and the reference build, on the instructor site | written |
 
 ## Open questions for parallax
@@ -384,7 +432,7 @@ Answer on your own. Questions 1 to 3 answer the mission questions; use your evid
    workstation on Wi-Fi?
 3. **ops-01.** The spare HP G4 is the obvious box. OK to make it ops-01?
 4. **Red cell.** Should a student team ever run sen-RT1 here (under
-   supervision), or is it always the administrator in AP Networking?
+   supervision), or is it always range control in AP Networking?
 5. **Router logs in Vela.** Do you want rsw-01's firewall log sent to
    vela-01, so dropped traffic shows on the dashboard? That is a new
    Vela data source.

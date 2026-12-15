@@ -1,9 +1,9 @@
-# Lab 4: Computer lab disconnected
+# Project 2: Computer lab disconnected
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
 
-Based on the College Board's **Scenario 2A · Computer Lab Disconnected**.
+Inspired by the College Board's AP Networking Scenario 2A ([course page](https://apcentral.collegeboard.org/courses/ap-networking/about)). The scenario itself stays with the College Board; this is our own hands-on version.
 In the middle of a class, things go wrong: one computer can't reach
 anything, another reaches some things but not others, the Wi-Fi laptop
 dropped off, and the monitoring dashboard went quiet. You're the
@@ -13,7 +13,7 @@ write the incident report.
 The faults are real, on real gear. Some need more than one fix. One
 symptom looks like something it isn't.
 
-Teams of 4, three class periods.
+**Team:** 5 to 8, working as two crews (A and B) of 2 to 4. **Days:** 8 (see the day plan). **Range control:** the instructor, or a crew the instructor names ([how crews work](README.md#crews-and-range-control)).
 
 ## Briefing
 
@@ -30,6 +30,19 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 2. Which layer (cable and port, address, or service) was each fault in, and how did that narrow the search?
 3. How do you restore service quickly without making things worse?
 
+## Day plan
+
+| Day | What happens |
+|---|---|
+| 1 | Part 0. Learn it: incident reports and the unit's tools |
+| 2 | Part 1. Triage |
+| 3 | Part 2. Restore |
+| 4 | Part 3. The incident report |
+| 5 | Part 4. Crew swap: design an incident |
+| 6 | Part 4, continued: run it and restore |
+| 7 | Part 5. Second report, peer review, AI appendix |
+| 8 | Present to management; debrief |
+
 ## Devices
 
 | Device | Job in this lab | Address |
@@ -41,7 +54,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | sen-N1, vela-01 | The monitoring system | 10.44.0.21, 10.44.0.10 |
 | ops-01 | **Your support seat**: WinBox (full access), ssh, Vela | 10.44.0.91 |
 
-## Administrator: before class
+## Range control: before you start
 
 | Item | Ready when |
 |---|---|
@@ -85,7 +98,20 @@ script to READY.
 
 ## Steps
 
-### Period 1. Triage
+### Part 0. Learn it
+
+Open Unit 2 on the [AP Networking course site](https://ap-networking.parallax-labs.org/unit-2/) (topic Unit 2 review). Then:
+
+- **Split the ideas.** Each crew member takes one idea, reads up on it, and teaches it to the team in three minutes with an example from the bench:
+  - The parts of an incident report: timeline, symptoms, evidence, root causes, fixes, verification, recommendations
+  - SOHO quick fixes and what each one proves: lights, cables, ping times and loss, address settings
+  - The router's tables that tie users to devices and ports
+  - Working with AI on a report: redacted inputs only, and every sentence checked
+- **Practice together:**
+  - Each crew member reteaches one lab from this unit to the team in five minutes, with one bench example.
+- **Briefing.** Answer the briefing questions on your own before Part 1.
+
+### Part 1. Triage
 
 1. **Take the reports.** Read each user-report card. Write each symptom
    in the user's words, which device, and when.
@@ -104,7 +130,7 @@ script to READY.
 | Wi-Fi clients | ap-01 in WinBox: the Wi-Fi registration table |
 | What the monitoring sees | Vela at http://10.44.0.10:8040 |
 
-### Period 2. Restore
+### Part 2. Restore
 
 4. **One theory, one test, one change.** For the top problem, write your
    theory, the test that would prove it, and the change you'll make.
@@ -116,10 +142,10 @@ script to READY.
 7. **Watch for the decoy.** If a fix "should" work and doesn't, step
    back: is the symptom you're chasing really caused by what you think?
 
-### Period 3. The incident report
+### Part 3. The incident report
 
 8. Write the **incident report**:
-   - the user descriptions and which devices were affected
+   - what each user reported and which devices it hit
    - the diagnostic data you gathered, with what each piece meant (link
      lights, ping results, addresses, router tables, Vela)
    - each root cause and the fix, with times
@@ -130,6 +156,26 @@ script to READY.
    AI tool to organize notes or draft sections: redacted inputs only
    (placeholders for every address, MAC, device name and setting), the
    redaction check, what you kept, what you rejected and why.
+
+### Part 4. Crew swap: design an incident
+
+- **Design.** Each crew picks three faults from the fault list on the
+  range pack (to build), at least one that needs two fixes and one whose
+  symptom misleads. Write the user cards that describe each symptom the
+  way a user would. Range control approves the plan and plants it with
+  the fault tools.
+- **Run it.** The designing crew plays the users and hands out the user
+  cards. The other crew restores service using the same roles and steps
+  as Parts 1 and 2. Then swap.
+
+### Part 5. Second report, peer review, AI appendix
+
+- Write the second incident report.
+- **Peer review**: the crew that designed the incident checks the report
+  against what they planted, and marks anything the report got wrong or
+  missed.
+- **AI collaboration appendix**: if the crew used an approved AI tool,
+  include the redacted inputs, what it produced, and what you changed.
 
 ## Evidence of learning
 
@@ -161,7 +207,8 @@ Answer on your own. Questions 1 to 3 answer the mission questions; use your evid
    that alerts the moment a port drops or an address is claimed twice.
    What should the network watch for automatically, so the next outage
    is caught before a user calls?
-6. Reread your briefing answers. What would you now correct or add, and what changed your mind?
+6. When your crew designed an incident, which fault was hardest for the other crew, and what did that teach you about how users describe problems?
+7. Reread your briefing answers. What would you now correct or add, and what changed your mind?
 
 ## Tools this lab needs
 
@@ -169,7 +216,7 @@ Answer on your own. Questions 1 to 3 answer the mission questions; use your evid
 |---|---|---|
 | rsw-fault | RouterOS script that plants a named set of faults on rsw-01 or ap-01 and records what it changed | built 2026-12-15 (not yet run on gear) |
 | vela-fault | Plants and clears endpoint faults (wrong mask, an address that duplicates another device's, DHCP switched on with no answer) | built 2026-12-15 (not yet run on gear) |
-| Provision ops-01 | The team seat | **to build** |
+| [Provision ops-01](../../setup/provision-ops-01.md) | The team seat | built 2026-12-15 (not yet run on gear) |
 
 ## Open questions for parallax
 

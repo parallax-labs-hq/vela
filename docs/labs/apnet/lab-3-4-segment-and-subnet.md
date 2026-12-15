@@ -1,4 +1,4 @@
-# Lab 7: Plan and segment
+# Lab 3.4: Segment and subnet
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
@@ -9,7 +9,7 @@ else. One flat network can't keep them apart. Your team plans the
 growth, turns the back-room switch (sw-01) into a managed access switch, and splits the network into **zones**:
 separate VLANs with their own subnets, joined by the router.
 
-Teams of 3 or 4, three class periods.
+**Team:** 5 to 8, working as two crews (A and B) of 2 to 4. **Days:** 8 (see the day plan). **Range control:** the instructor, or a crew the instructor names ([how crews work](README.md#crews-and-range-control)).
 
 ## Briefing
 
@@ -25,6 +25,19 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 1. Why do devices in different VLANs stop hearing each other's broadcasts?
 2. Why does a device need a gateway once the network is split?
 3. How does one cable (a trunk) carry several VLANs, and how does the switch keep them apart?
+
+## Day plan
+
+| Day | What happens |
+|---|---|
+| 1 | Part 0. Learn it: threats in a flat network, least privilege controls |
+| 2 | Part 0, continued: subnetting drills |
+| 3 | Part 1. Plan |
+| 4 | Part 2. Build (day one) |
+| 5 | Part 2. Build (day two) |
+| 6 | Part 3. Verify |
+| 7 | Part 4. Right-size a subnet and close the gaps |
+| 8 | Debrief, then the unit's practice questions |
 
 ## Devices
 
@@ -50,12 +63,12 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 The other rsw-01 ports stay as in the reference station (zone 0).
 
-## Administrator: before class
+## Range control: before you start
 
 | Item | Ready when |
 |---|---|
 | Station | The [reference station](../../setup/reference-station.md) runs in LIVE mode; ep-02, ep-03 and ep-10 provisioned |
-| sw-01 | Provisioned at 10.44.0.2 as a plain switch **(to build: Provision sw-01)**; today a MikroTik hEX S |
+| sw-01 | Provisioned at 10.44.0.2 as a plain switch ([Provision sw-01](../../setup/provision-sw-01.md)); today a MikroTik hEX S |
 | Cabling | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), with ep-03 on sw-01 ether4 |
 
 | Saved settings | rsw-01 and sw-01 each have a saved copy of their provisioned settings |
@@ -88,7 +101,21 @@ every check script to READY.
 
 ## Steps
 
-### Period 1. Plan
+### Part 0. Learn it
+
+Open Unit 3 on the [AP Networking course site](https://ap-networking.parallax-labs.org/unit-3/) (topic 3.4). Then:
+
+- **Split the ideas.** Each crew member takes one idea, reads up on it, and teaches it to the team in three minutes with an example from the bench:
+  - Threats in a LAN: poor separation, weak wireless security, unknown devices, lateral movement
+  - Least privilege controls: guest isolation, separate ranges and DHCP pools, VLANs, unused ports off, DHCP reservations, deny by default
+  - Borrowing host bits: hosts = 2 to the n, minus 2
+  - Choosing the smallest subnet that fits, and keeping subnets from overlapping
+- **Practice together:**
+  - Subnet drills from the range pack (to build): ten host counts, find the mask and the usable range for each.
+  - Split 10.44.20.0/24 into four equal subnets and write each one's range and broadcast address.
+- **Briefing.** Answer the briefing questions on your own before Part 1.
+
+### Part 1. Plan
 
 1. **Requirements.** The office has 3 staff computers today and expects
    40 within two years, one server today and 6 later, and 4 pieces of
@@ -104,10 +131,10 @@ every check script to READY.
    choose smaller subnets.
 4. **Draw it.** The topology (core rsw-01, access sw-01), the zones,
    and the port table above with VLAN numbers your team picks (the
-   administrator signs off; zone 1 as VLAN 10 and zone 2 as VLAN 20
+   range control signs off; zone 1 as VLAN 10 and zone 2 as VLAN 20
    is the reference).
 
-### Period 2. Build
+### Part 2. Build
 
 Use WinBox from ops-01 with **Safe Mode** on. Log every change.
 
@@ -137,7 +164,7 @@ sudo tcpdump -n -i eth0 arp
    Then move ep-02, ep-03 and ep-10 with the zone tool
    **(vela-zone)**.
 
-### Period 3. Verify
+### Part 3. Verify
 
 9. **The ping matrix.** From one device in each zone, ping one device in
    every other zone and the router's address in each zone. Record each
@@ -157,6 +184,21 @@ tracepath -n 10.44.2.70
     traffic Vela can't see?
 13. **Document**: the plan, the as-built diagram, the port and VLAN
     table, the address table, and the ping matrix.
+
+### Part 4. Right-size a subnet and close the gaps
+
+- **Shrink one zone.** Range control approves one change: zone 2 from
+  /24 to the /27 your plan chose. Change the router's address on the
+  zone 2 VLAN interface and the zone 2 DHCP pool to match. Log both.
+- **Prove the boundary.** Give a test address just outside the /27 to
+  ep-10 (range card) and show it can no longer reach its gateway, then
+  put it back inside. Explain the result in binary.
+- **Close the gaps** with two least privilege controls and prove each:
+  - turn off every unused port on rsw-01 and sw-01, then show a cable in
+    one of them gets no link
+  - add DHCP reservations for the zone 1 endpoints so each always gets
+    its planned address
+- **Put zone 2 back to /24** when done (range card).
 
 ## Evidence of learning
 
@@ -178,21 +220,22 @@ Answer on your own. Questions 1 to 3 answer the mission questions; use your evid
 2. Why did ep-01 suddenly need a gateway when it never did before?
 3. What does a trunk port do that an access port doesn't, and how did
    sw-01 know which VLAN each frame belonged to?
-4. In Lab 3 you mapped one flat network. What would you now add to that
+4. In Lab 2.2 you mapped one flat network. What would you now add to that
    documentation pack for a network with zones?
 5. Right now every zone can still reach every other zone. Which zone
    pair worries you most, and what would you want the router to do
    about it?
-6. Reread your briefing answers. What would you now correct or add, and what changed your mind?
+6. In Part 4, a device just outside the /27 couldn't reach its gateway. Explain why, using the mask in binary.
+7. Reread your briefing answers. What would you now correct or add, and what changed your mind?
 
 ## Tools this lab needs
 
 | Tool | What it does | Status |
 |---|---|---|
-| Provision sw-01 | The access switch: name, 10.44.0.2, labeled ports, saved settings | **to build** |
+| [Provision sw-01](../../setup/provision-sw-01.md) | The access switch: name, 10.44.0.2, labeled ports, saved settings | built 2026-12-15 (not yet run on gear) |
 | vela-zone | Moves an endpoint to zone Z (10.44.Z.<its number>, gateway 10.44.Z.1) and back | built 2026-12-15 (not yet run on gear) |
-| Lab tools add-on | tcpdump on endpoints | **to build** |
-| Provision ops-01 | The team seat | **to build** |
+| Lab tools | tcpdump on endpoints | built into vela-setup 2026-12-15 |
+| [Provision ops-01](../../setup/provision-ops-01.md) | The team seat | built 2026-12-15 (not yet run on gear) |
 
 ## Open questions for parallax
 

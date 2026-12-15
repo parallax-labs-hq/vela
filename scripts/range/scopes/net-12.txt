@@ -1,4 +1,4 @@
-# Scope net-12: AP Networking Lab 12 Game Day: the red cell's targets in zones 1 and 2
+# Scope net-12: AP Networking Project 3 Game Day: the red cell's targets in zones 1 and 2
 # Loaded on sen-RT1 with: sudo vela-play scope net-12   (one address or network per line)
 10.44.1.62   # ep-02, player station A
 10.44.1.63   # ep-03, player station B

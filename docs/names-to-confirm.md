@@ -473,3 +473,9 @@ All rows below are Claude's picks.
 | Scope ids `cyb-03/06/13/14/15/16/17/18/20/21/22/24/25/26/27/28/29/30/31/35/37/38/39/40/41/43`, `net-02/06/11/12` (scopes/<id>.txt) | Per-lab target lists (supersedes the earlier `/etc/vela/scope-labN.txt` form) |
 | Setup plays `accounts`, `clinic-server`, `drop-server`, `office-traffic` | Non-attack plays shipped in the public repo; red-team plays stay in the instructor pack pending the public/instructor decision |
 | `.play` file format (header `# key: value`, `!`, then bash); keys `summary`, `runs-on`, `labs` | Range-play definition format |
+| AP Networking lab numbers by course topic: `Lab 1.0` to `Lab 4.7` (a and b for two labs on one topic), `Project 1` to `Project 4`; files `lab-U-N-slug.md`, `project-N-slug.md`; slugs `apnet-U-N-slug`, `apnet-pN-slug` | The full-year AP Networking set (2026-12-15); ids stay `net-01` to `net-12` for the original labs, new labs `net-13` to `net-29` |
+| Lab titles: Team launch, Get the most from the connection, What could go wrong, Help desk shift, Missed connection, Addresses for everyone, The media server, Find the weak spots, Plan the network, Switches, loops and topologies, Cable and build a LAN, Swap and fix, When networks fail, Command line operator, Watch the network, Built to last, Network jobs and AI; "Plan and segment" renamed "Segment and subnet" | New AP Networking labs |
+| Crews A and B; "Range control: before you start"; range card; practice kit; practice router; practice switch | Self-run team vocabulary in every AP Networking lab |
+| labs.json fields `unit` and `days` (minutes = days × 50) | Course-site grouping and day budget |
+| Practice LAN 10.44.30.0/24 and "Internet" 10.44.31.0/24 (Lab 3.3); practice switch endpoints 10.44.99.0/24 (Lab 3.5); lab IPv6 2001:db8:44::/64 (Lab 4.6); zone 5 not used | Lab address plans |
+| Scope ids `net-08`, `net-27` | MAC flood (Lab 3.5), the watch-the-network event day (Lab 4.5) |
