@@ -88,6 +88,15 @@ in step 1 and the name in step 4.
 
 ## Install Debian
 
+> **Already installed?** If sen-RT1 already runs Debian 13 with the Xfce
+> desktop (the same graphical install as a Minerva mini PC, from
+> [Offline Debian install USB](../offline-debian-usb.md#part-3-install-debian-on-the-new-computer),
+> Part 3), skip step 1: check that sudo whoami prints **root**, then go on
+> with [step 2](#step-2-add-the-wi-fi-firmware). The setup script in step 4
+> renames it, so the hostname you typed during the install does not matter.
+> Already have the Wi-Fi firmware too? Jump to
+> [step 3](#step-3-join-the-update-network).
+
 ### Step 1. Install Debian 13 with the Xfce desktop
 
 Follow [Offline Debian install USB](../offline-debian-usb.md), **Part 3**,
@@ -107,11 +116,8 @@ one.
 **You should see:** sen-RT1 starts to the Xfce login screen. Log in as
 parallax.
 
-Already installed Debian 13 with a desktop under another hostname? Keep
-it: the setup script in step 4 renames it. Check that sudo works (open
-**Terminal Emulator** and run sudo whoami; it prints **root**). If it
-says you are not in the sudoers file, follow the box at the end of Part 3
-of the Debian guide.
+If sudo whoami says you are not in the sudoers file, follow the box at
+the end of Part 3 of the Debian guide.
 
 ### Step 2. Add the Wi-Fi firmware
 

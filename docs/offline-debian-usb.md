@@ -189,6 +189,10 @@ you created.
 >
 > It prints **root**.
 
+> **Back to your guide.** Came here from a device guide? Return to it:
+> [Provision vela-01, step 2](setup/provision-vela-01.md#step-2-add-the-data-drive-and-the-wi-fi-tools)
+> or [Provision sen-RT1, step 2](setup/provision-sen-rt1.md#step-2-add-the-wi-fi-firmware).
+
 ## Part 3A. Optional: a second drive for Vela data
 
 Skip this part if the computer has only one internal drive. If it has a
@@ -519,6 +523,10 @@ sudo dmesg | grep -i firmware
 
 Joining a Wi-Fi network is configured per device; see
 [Getting software into a closed lab](closed-lab-updates.md).
+
+> **Back to your guide.** Came here from a device guide? Return to it:
+> [Provision vela-01, step 3](setup/provision-vela-01.md#step-3-join-the-update-network)
+> or [Provision sen-RT1, step 3](setup/provision-sen-rt1.md#step-3-join-the-update-network).
 
 ## Good practice
 
