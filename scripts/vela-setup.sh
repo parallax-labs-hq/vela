@@ -16,6 +16,9 @@
 #   sen-RT1, sen-RT2      red-team workstation: attack tools  .48, .49
 #                         behind the red-team guard (sends
 #                         traffic to the lab network only)
+#   ops-01 ... ops-09     ops workstation, the team seat:     .91 ... .99
+#                         a desktop with WinBox, a browser,
+#                         Wireshark and the network tools
 #   vela-01               the Vela server                     .10
 #                         --build arx (default): a dedicated
 #                         server fed by separate sensors
@@ -59,15 +62,19 @@
 #                      later runs keep it
 #   --targets          endpoint only: also run the practice targets in Docker,
 #                      reachable on the lab port only: OWASP Juice Shop branded
-#                      as Parallax Supply Co. (port 3000) and DVWA (port 80).
+#                      as Parallax Supply Co. (port 3000) and DVWA (port 80),
+#                      and the speed test server (iperf3, port 5201).
 #                      Later runs keep them and pull their newest images online
+#   --browser B        ops workstation only: brave (default, from Brave's
+#                      official package repository), firefox (Firefox ESR
+#                      from Debian) or none; later runs reuse the recorded one
 #   --no-upgrade       skip the system update in step 5
 #   --firstboot        run unattended (no prompts); for automated builds
 # Never turns on LIVE mode and never starts ANIMUS: each lab does that, with
 # its own sign-off.
 set -euo pipefail
 
-NAME="" ASSET="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="parallax" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no MSF="" TARGETS=""
+NAME="" ASSET="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="parallax" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no MSF="" TARGETS="" BROWSER=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --name) NAME="${2:-}"; shift 2 ;;
@@ -81,9 +88,10 @@ while [[ $# -gt 0 ]]; do
     --update) UPDATE=yes; shift ;;
     --metasploit) MSF=yes; shift ;;
     --targets) TARGETS=yes; shift ;;
+    --browser) BROWSER="${2,,}"; shift 2 ;;
     --no-upgrade) UPGRADE=no; shift ;;
     --firstboot) FIRSTBOOT=yes; shift ;;
-    -h|--help) sed -n 2,67p "$0"; exit 0 ;;
+    -h|--help) sed -n 2,74p "$0"; exit 0 ;;
     *) echo "vela-setup: unknown option $1 (see --help)" >&2; exit 1 ;;
   esac
 done
@@ -106,6 +114,7 @@ recorded() { [[ -f "$ROLEFILE" ]] && grep -E "^$1=" "$ROLEFILE" | tail -1 | cut 
 [[ -n "$ASSET" ]] || ASSET=$(recorded ASSET)
 [[ -n "$MSF" ]] || MSF=$(recorded METASPLOIT)
 [[ -n "$TARGETS" ]] || TARGETS=$(recorded TARGETS)
+[[ -n "$BROWSER" ]] || BROWSER=$(recorded BROWSER)
 
 # Role and address from the name (docs/station-builds.md section 2).
 PX=0 base="$NAME"
@@ -118,6 +127,8 @@ elif [[ "$base" =~ ^sen-N([1-9]|1[0-9])$ ]]; then
   ROLE=sensor; LAST=$((20 + BASH_REMATCH[1])); base="sen-N${BASH_REMATCH[1]}"
 elif [[ "$base" =~ ^sen-RT([12])$ ]]; then
   ROLE=redteam; LAST=$((47 + BASH_REMATCH[1])); base="sen-RT${BASH_REMATCH[1]}"
+elif [[ "$base" =~ ^ops-0([1-9])$ ]]; then
+  ROLE=ops; LAST=$((90 + BASH_REMATCH[1])); base="ops-0${BASH_REMATCH[1]}"
 elif [[ "$base" =~ ^arx$ ]]; then
   # Old name for the Arx build's server (parallax, 2026-12-14: the server is
   # vela-01 in every build). Still accepted, provisioned as vela-01.
@@ -130,9 +141,15 @@ if [[ "$base" =~ ^vela-01$ ]]; then
   case "$BUILD" in minerva) ROLE=minerva ;; arx) ROLE=server ;; *) die "--build must be minerva or arx (got '$BUILD')." ;; esac
 fi
 shopt -u nocasematch
-[[ -n "$ROLE" ]] || die "'$NAME' is not a role name this script provisions: ep-01 ... ep-29, sen-N1 ... sen-N19, sen-RT1, sen-RT2, or vela-01, each optionally with the px- prefix."
+[[ -n "$ROLE" ]] || die "'$NAME' is not a role name this script provisions: ep-01 ... ep-29, sen-N1 ... sen-N19, sen-RT1, sen-RT2, ops-01 ... ops-09, or vela-01, each optionally with the px- prefix."
 [[ "$MSF" != yes || "$ROLE" == redteam ]] || die "--metasploit is for the red-team workstation (sen-RT1, sen-RT2) only."
 [[ "$TARGETS" != yes || "$ROLE" == endpoint ]] || die "--targets is for an endpoint (ep-01 ... ep-29) only. Practice targets never go on the red-team workstation or a Vela device."
+if [[ "$ROLE" == ops ]]; then
+  [[ -n "$BROWSER" ]] || BROWSER=brave
+  [[ "$BROWSER" =~ ^(brave|firefox|none)$ ]] || die "--browser must be brave, firefox or none (got '$BROWSER')."
+else
+  [[ -z "$BROWSER" ]] || die "--browser is for an ops workstation (ops-01 ... ops-09) only."
+fi
 NAME=$([[ $PX -eq 100 ]] && echo "px-$base" || echo "$base")
 [[ -n "$ADDRESS" ]] || ADDRESS="$LAB_PREFIX.$((LAST + PX))"
 [[ "$ADDRESS" =~ ^10\.44\.0\.([0-9]{1,3})$ ]] && (( BASH_REMATCH[1] >= 1 && BASH_REMATCH[1] <= 254 )) \
@@ -346,8 +363,11 @@ fi
 # ---------- 5. System update and tools ----------
 step 5 "System update and lab tools"
 export DEBIAN_FRONTEND=noninteractive
-TOOLS=(curl ca-certificates python3 openssh-server iputils-ping bind9-dnsutils netcat-openbsd ethtool nano)
-[[ "$ROLE" != endpoint ]] && TOOLS+=(tcpdump)
+TOOLS=(curl ca-certificates python3 openssh-server iputils-ping bind9-dnsutils netcat-openbsd ethtool nano tcpdump)
+# Lab tools: the speed test (iperf3) on endpoints and the ops workstation;
+# the ops workstation also gets the network engineer's kit.
+[[ "$ROLE" == endpoint || "$ROLE" == ops ]] && TOOLS+=(iperf3 iputils-tracepath)
+[[ "$ROLE" == ops ]] && TOOLS+=(wireshark tshark mtr-tiny traceroute unzip openssh-client)
 [[ "$TARGETS" == yes ]] && TOOLS+=(docker.io nftables)
 if [[ "$ONLINE" == yes ]]; then
   # An offline install (Debian DVD or USB, no network mirror) leaves apt with
@@ -363,6 +383,11 @@ if [[ "$ONLINE" == yes ]]; then
     ok "Added Debian's online package archive (/etc/apt/sources.list.d/debian.sources)"
   fi
   [[ -f /etc/apt/sources.list ]] && sed -i 's/^deb cdrom:/# deb cdrom:/' /etc/apt/sources.list
+  # Answers to the two package questions the lab tools ask: iperf3 does not
+  # run as a server by itself (ep-10's speed test server is its own service),
+  # and members of the wireshark group may capture without sudo.
+  printf '%s\n' "iperf3 iperf3/start_daemon boolean false" \
+    "wireshark-common wireshark-common/install-setuid boolean true" | debconf-set-selections
   apt-get update -q >/dev/null
   if [[ "$UPGRADE" == yes ]]; then
     apt-get -y -q -o Dpkg::Options::=--force-confold full-upgrade >/dev/null
@@ -370,6 +395,11 @@ if [[ "$ONLINE" == yes ]]; then
   fi
   apt-get -y -q install "${TOOLS[@]}" >/dev/null
   ok "Tools: ${TOOLS[*]}"
+  # Debian's own iperf3 service stays off: only the practice target's
+  # vela-iperf3 service (--targets) answers speed tests.
+  if systemctl is-enabled --quiet iperf3 2>/dev/null || systemctl is-active --quiet iperf3 2>/dev/null; then
+    systemctl disable --now iperf3 >/dev/null 2>&1 && ok "Debian's iperf3 service off (vela-iperf3 is the speed test server)"
+  fi
   systemctl enable --now ssh >/dev/null 2>&1 || true
 else
   missing=(); for p in "${TOOLS[@]}"; do dpkg -s "$p" >/dev/null 2>&1 || missing+=("$p"); done
@@ -450,8 +480,9 @@ install_targets() {
   for img in "$JS_IMAGE" "$DVWA_IMAGE" "$DB_IMAGE"; do
     docker image inspect "$img" >/dev/null 2>&1 || die "no copy of $img yet. Run vela-setup again on the update network."
   done
-  # The target guard: ports 80 (DVWA), 3000 (Juice Shop) and 3306 (DVWA's
-  # database) answer only on the lab port. Written before the targets start.
+  # The target guard: ports 80 (DVWA), 3000 (Juice Shop), 3306 (DVWA's
+  # database) and 5201 (the speed test server) answer only on the lab port.
+  # Written before the targets start.
   cat > /etc/vela/target-guard.nft <<GUARD
 # Vela target guard (vela-setup.sh). The practice targets on this device
 # answer only on the lab port $IFACE: never on the update network or any
@@ -462,7 +493,8 @@ table inet vela_target_guard {
   chain input {
     type filter hook input priority 0; policy accept;
     iif "lo" accept
-    iifname != "$IFACE" tcp dport { 80, 3000, 3306 } drop
+    iifname != "$IFACE" tcp dport { 80, 3000, 3306, 5201 } drop
+    iifname != "$IFACE" udp dport 5201 drop
   }
 }
 GUARD
@@ -485,7 +517,7 @@ UNIT
   systemctl daemon-reload
   systemctl enable vela-target-guard >/dev/null 2>&1
   systemctl restart vela-target-guard
-  ok "Target guard on: ports 80, 3000 and 3306 answer on $IFACE only"
+  ok "Target guard on: ports 80, 3000, 3306 and 5201 answer on $IFACE only"
   # (Re)create the containers, so a new image or new branding takes effect.
   # Juice Shop starts fresh every time; DVWA keeps its database in a volume.
   docker rm -f vela-juice-shop vela-dvwa vela-dvwa-db >/dev/null 2>&1 || true
@@ -500,12 +532,116 @@ UNIT
     -v "$TARGET_DIR/parallax-favicon.png:/juice-shop/frontend/dist/frontend/assets/public/parallax-favicon.png:ro" \
     "$JS_IMAGE" >/dev/null
   ok "Targets started: Parallax Supply Co. (Juice Shop) on http://$ADDRESS:3000, DVWA on http://$ADDRESS/"
+  # The speed test server for the lab tools: iperf3 on TCP and UDP 5201, as a
+  # service with no rights of its own, restarted if it ever stops.
+  command -v iperf3 >/dev/null || die "iperf3 is not installed, so the speed test server cannot start. Run vela-setup again on the update network."
+  cat > /etc/systemd/system/vela-iperf3.service <<'UNIT'
+[Unit]
+Description=Vela speed test server (iperf3, port 5201) for the lab tools
+After=network.target vela-target-guard.service
+Requires=vela-target-guard.service
+
+[Service]
+ExecStart=/usr/bin/iperf3 --server --port 5201
+DynamicUser=yes
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+  systemctl daemon-reload
+  systemctl enable vela-iperf3 >/dev/null 2>&1
+  systemctl restart vela-iperf3
+  ok "Speed test server (iperf3) on port 5201, lab port only: iperf3 -c $ADDRESS from any lab device"
   local i
   for i in $(seq 1 30); do curl -fsS -m 3 -o /dev/null http://127.0.0.1:3000/ 2>/dev/null && break; sleep 3; done
   curl -fsS -m 3 http://127.0.0.1:3000/ 2>/dev/null | grep -q 'Parallax Supply Co.' \
     && ok "Parallax Supply Co. answers" || note "Juice Shop is still starting; sudo vela-check in a minute shows it"
 }
+# The ops workstation's desktop applications. WinBox comes from MikroTik's
+# own download page (a zip with one program); the browser from Brave's
+# official package repository or Debian.
+WINBOX_PAGE=https://mikrotik.com/download/winbox
+WINBOX_FALLBACK=https://download.mikrotik.com/routeros/winbox/4.5/WinBox_Linux.zip
+install_winbox() {
+  if [[ "$ARCH" != amd64 ]]; then
+    note "WinBox for Linux runs on 64-bit Intel or AMD only (this is $ARCH): use WinBox on adm-01 or ssh to the routers"
+    return
+  fi
+  if [[ -x /opt/winbox/WinBox && "$UPDATE" == no && "$ONLINE" == no ]]; then ok "WinBox already installed"; return; fi
+  if [[ "$ONLINE" == no ]]; then note "No internet: WinBox not installed yet. Run vela-setup again on the update network."; return; fi
+  local url
+  url=$(curl -fsSL -m 20 "$WINBOX_PAGE" 2>/dev/null | grep -oE 'https://download\.mikrotik\.com/routeros/winbox/[0-9][0-9.]*/WinBox_Linux\.zip' | head -1 || true)
+  [[ -n "$url" ]] || url=$WINBOX_FALLBACK
+  curl -fsSL -o "$TMP/winbox.zip" "$url" || { note "Could not download WinBox from $url; run vela-setup again later"; return; }
+  rm -rf "$TMP/winbox" && mkdir -p "$TMP/winbox"
+  unzip -q -o "$TMP/winbox.zip" -d "$TMP/winbox"
+  # The zip holds the program (WinBox) and an assets folder; keep them together.
+  local exe
+  exe=$(find "$TMP/winbox" -maxdepth 2 -type f -iname winbox | head -1)
+  [[ -n "$exe" ]] || { note "The WinBox download had no WinBox program in it; run vela-setup again later"; return; }
+  rm -rf /opt/winbox && mkdir -p /opt/winbox
+  cp -a "$(dirname "$exe")/." /opt/winbox/
+  [[ "$(basename "$exe")" == WinBox ]] || mv "/opt/winbox/$(basename "$exe")" /opt/winbox/WinBox
+  chmod 755 /opt/winbox/WinBox
+  ln -sf /opt/winbox/WinBox /usr/local/bin/winbox
+  # Libraries WinBox's window needs that a minimal desktop can lack; each is
+  # tried on its own so one missing name never stops the rest.
+  local lib
+  for lib in libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-xinerama0 libxcb-xkb1 libgl1 libfontconfig1; do
+    dpkg -s "$lib" >/dev/null 2>&1 || apt-get -y -q install "$lib" >/dev/null 2>&1 || true
+  done
+  local icon
+  icon=$(find /opt/winbox -type f -iname '*.png' -ipath '*winbox*' -printf '%s %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)
+  [[ -n "$icon" ]] || icon=$(find /opt/winbox -type f -iname '*.png' -printf '%s %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)
+  cat > /usr/share/applications/winbox.desktop <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=WinBox
+Comment=Configure MikroTik routers and switches
+Exec=/opt/winbox/WinBox
+Icon=${icon:-network-workgroup}
+Terminal=false
+Categories=Network;System;
+DESKTOP
+  local missing
+  missing=$(ldd /opt/winbox/WinBox 2>/dev/null | awk '/not found/ {print $1}' | xargs)
+  [[ -z "$missing" ]] && ok "WinBox $(sed -nE 's|.*/winbox/([0-9.]+)/.*|\1|p' <<<"$url") in /opt/winbox, in the Applications menu under Internet (or run: winbox)" \
+    || note "WinBox installed, but these libraries are missing: $missing (sudo apt install the package that has each)"
+}
+install_browser() {
+  case "$BROWSER" in
+    none) ok "No browser installed (--browser none)" ;;
+    firefox)
+      if [[ "$ONLINE" == yes ]]; then apt-get -y -q install firefox-esr >/dev/null && ok "Browser: Firefox ESR (Debian)"
+      else command -v firefox-esr >/dev/null && ok "Browser: Firefox ESR already installed" || note "No internet: Firefox not installed yet"; fi ;;
+    brave)
+      if [[ "$ARCH" != amd64 && "$ARCH" != arm64 ]]; then note "Brave has no $ARCH build: run again with --browser firefox"; return; fi
+      if [[ "$ONLINE" == yes ]]; then
+        curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
+        curl -fsSLo /etc/apt/sources.list.d/brave-browser-release.sources https://brave-browser-apt-release.s3.brave.com/brave-browser.sources
+        apt-get update -q >/dev/null
+        apt-get -y -q install brave-browser >/dev/null
+        ok "Browser: Brave, from Brave's official package repository (updates with the system)"
+      else
+        command -v brave-browser >/dev/null && ok "Browser: Brave already installed" || note "No internet: Brave not installed yet. Run vela-setup again on the update network."
+      fi ;;
+  esac
+}
 case "$ROLE" in
+  ops)
+    if ! dpkg -s xfce4-session >/dev/null 2>&1 && ! systemctl list-unit-files display-manager.service >/dev/null 2>&1; then
+      note "No desktop found. ops workstations need the Debian desktop with Xfce (guide step 1); WinBox and the browser need it"
+    fi
+    install_browser
+    install_winbox
+    if getent group wireshark >/dev/null; then
+      usermod -aG wireshark "$ACCOUNT"
+      ok "$ACCOUNT may capture with Wireshark without sudo (from the next log in)"
+    fi
+    ok "ops workstation ready: WinBox, ${BROWSER/none/no browser}, Wireshark, iperf3, tcpdump, mtr, ssh"
+    ;;
   endpoint)
     if ! command -v osqueryi >/dev/null && [[ -n "$BUNDLE" ]]; then
       deb=$(ls "$BUNDLE"/osquery/osquery_*_"$ARCH".deb "$BUNDLE"/osquery/*"$ARCH"*.deb 2>/dev/null | head -1 || true)
@@ -654,6 +790,7 @@ LAB_IFACE=$IFACE
 ACCOUNT=$ACCOUNT
 METASPLOIT=$MSF
 TARGETS=$TARGETS
+BROWSER=$BROWSER
 SET_UP=$(date -u +%Y-%m-%dT%H:%MZ)
 EOF
 self="$(readlink -f "$0" 2>/dev/null || true)"
@@ -668,7 +805,7 @@ command -v vela-check >/dev/null && ok "Commands: sudo vela-setup (run again any
 
 echo ""
 echo "Done. $NAME is provisioned. Check it:  sudo vela-check"
-[[ "$TARGETS" == yes ]] && echo "Practice targets: Parallax Supply Co. http://$ADDRESS:3000 and DVWA http://$ADDRESS/ (lab port only)."
+[[ "$TARGETS" == yes ]] && echo "Practice targets: Parallax Supply Co. http://$ADDRESS:3000 and DVWA http://$ADDRESS/, speed test server port 5201 (lab port only)."
 [[ "$ROLE" == redteam ]] && echo "Red-team guard on: $NAME reaches the lab network only. Update it later with sudo vela-setup on the update network."
 [[ "$(hostname)" != "$NAME" || -f /var/run/reboot-required ]] && echo "A restart finishes the update or rename:  sudo reboot"
 exit 0

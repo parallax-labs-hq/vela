@@ -29,7 +29,7 @@ for the setup script.
 
 | Script | What it does |
 |---|---|
-| [scripts/vela-setup.sh](../../scripts/vela-setup.sh) | Names the device, sets its fixed lab address, keeps it from routing between networks, updates it, installs the endpoint tools, starts both targets and switches on the target guard. Safe to run again |
+| [scripts/vela-setup.sh](../../scripts/vela-setup.sh) | Names the device, sets its fixed lab address, keeps it from routing between networks, updates it, installs the endpoint tools, starts both targets and the speed test server and switches on the target guard. Safe to run again |
 | [scripts/vela-check.sh](../../scripts/vela-check.sh) | Changes nothing. Prints PASS, WARN or FAIL for every item in this guide, including that both targets answer, and ends with READY or NOT READY |
 
 **What ep-10 ends up with**
@@ -42,7 +42,8 @@ for the setup script.
 | Lab port | The built-in wired port: IPv4 **10.44.0.70** (px-ep-10: 10.44.0.170), subnet mask 255.255.255.0, no gateway, no DNS, no automatic (DHCP) settings |
 | Parallax Supply Co. | OWASP Juice Shop with Parallax branding, at **http://10.44.0.70:3000** |
 | DVWA | At **http://10.44.0.70/**, security level **low** to start |
-| Target guard | Service **vela-target-guard**, on at every start: ports 80, 3000 and 3306 answer **only** on the lab port |
+| Speed test server | iperf3 at **10.44.0.70**, port 5201 (service vela-iperf3): every lab device with iperf3 measures its speed to ep-10 |
+| Target guard | Service **vela-target-guard**, on at every start: ports 80, 3000, 3306 and 5201 answer **only** on the lab port |
 | Vela endpoint | osquery and Vela Animus installed, not started (the [Animus endpoint](animus-endpoint.md) guide starts it) |
 | Target drive (optional) | A second SSD, if ep-10 has one, holds the targets' containers and data at **/var/lib/docker** (step 2). With one drive they live on the system drive |
 | Update path | A USB Ethernet adapter (or a USB hub with an Ethernet port) on a network you control, plugged in only to update |
@@ -403,8 +404,8 @@ then **Done. ep-10 is provisioned.** and the two target addresses.
 | 2. Account | parallax in the sudo group; ssh server on | groups parallax |
 | 3. Lab address | /etc/network/interfaces.d/vela-lab on the lab port: 10.44.0.70/24, no gateway, no DNS | cat /etc/network/interfaces.d/vela-lab |
 | 4. Safety | IP forwarding off | sysctl net.ipv4.ip_forward |
-| 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, nano, docker.io, nftables | apt list --installed |
-| 6. Endpoint and targets | osquery and Vela Animus (not started); Docker set never to forward; branding in /etc/vela/targets; the target guard in /etc/vela/target-guard.nft and the service vela-target-guard; containers **vela-juice-shop**, **vela-dvwa** and **vela-dvwa-db**, all on the host network and restarted at every start | sudo docker ps |
+| 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, nano, tcpdump, iperf3, iputils-tracepath, docker.io, nftables | apt list --installed |
+| 6. Endpoint and targets | osquery and Vela Animus (not started); Docker set never to forward; branding in /etc/vela/targets; the target guard in /etc/vela/target-guard.nft and the service vela-target-guard; containers **vela-juice-shop**, **vela-dvwa** and **vela-dvwa-db**, all on the host network and restarted at every start; the speed test server, service **vela-iperf3** (iperf3 on port 5201, no rights of its own) | sudo docker ps; systemctl status vela-iperf3 |
 | 7. Record | /etc/vela/lab-role (with TARGETS=yes); commands vela-setup and vela-check | cat /etc/vela/lab-role |
 
 </details>
@@ -427,16 +428,18 @@ sudo vela-check
 ```
 
 **You should see:** PASS lines, including **Parallax Supply Co. (Juice
-Shop) answers on port 3000**, **DVWA answers on port 80**, **Target guard
-on** and **Target data on its own drive** (with one drive, a WARN instead), and a last line starting with
+Shop) answers on port 3000**, **DVWA answers on port 80**, **Speed test
+server answers on port 5201**, **Target guard on** and **Target data on its own drive** (with one drive, a WARN instead), and a last line starting with
 **READY**. One WARN is expected until ep-10 joins the station: "Lab cable
 not connected". Juice Shop takes about a minute to start after a restart;
 if its line fails, wait and run the check again.
 
 ## Join the station
 
-ep-10 is ready. Cable its built-in port to a free lab port on rsw-01 (see
-the [rsw-01 port map](provision-rsw-01.md)). Once it is cabled, sudo
+ep-10 is ready. Cable its built-in port to **sw-01 ether5**, the practice
+target's port ([Provision sw-01](provision-sw-01.md)); in a station
+without sw-01, use a free lab port on rsw-01 (see the
+[rsw-01 port map](provision-rsw-01.md)). Once it is cabled, sudo
 vela-check on ep-10 should still say READY, and this should answer:
 
 ```
@@ -502,8 +505,8 @@ the official MariaDB image. The branding file is
 
 The guard is a firewall table (nftables) on ep-10 itself. Its rule, in
 /etc/vela/target-guard.nft, drops connections to ports 80 (DVWA), 3000
-(Juice Shop) and 3306 (DVWA's database) that arrive on any port other than
-the lab port. DVWA's database also listens only inside ep-10. Everything
+(Juice Shop), 3306 (DVWA's database) and 5201 (the speed test server)
+that arrive on any port other than the lab port. DVWA's database also listens only inside ep-10. Everything
 else, such as ssh, works as on any endpoint. The containers use ep-10's
 own network (host networking), so Docker never forwards traffic and IP
 forwarding stays off.

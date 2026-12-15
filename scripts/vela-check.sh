@@ -45,15 +45,16 @@ shopt -s nocasematch
 if [[ "$base" =~ ^ep-(0[1-9]|[12][0-9])$ ]]; then ROLE=endpoint; LAST=$((60 + 10#${BASH_REMATCH[1]}))
 elif [[ "$base" =~ ^sen-N([1-9]|1[0-9])$ ]]; then ROLE=sensor; LAST=$((20 + BASH_REMATCH[1]))
 elif [[ "$base" =~ ^sen-RT([12])$ ]]; then ROLE=redteam; LAST=$((47 + BASH_REMATCH[1]))
+elif [[ "$base" =~ ^ops-0([1-9])$ ]]; then ROLE=ops; LAST=$((90 + BASH_REMATCH[1]))
 elif [[ "$base" =~ ^vela-01$ ]]; then LAST=10; [[ "$(recorded BUILD)" == minerva ]] && ROLE=minerva || ROLE=server
 elif [[ "$base" =~ ^arx$ ]]; then ROLE=server; LAST=10   # old name for vela-01 (Arx build)
 fi
 shopt -u nocasematch
-[[ -n "$ROLE" ]] || { echo "vela-check: '$NAME' is not a role name (ep-01, sen-N1, sen-RT1, vela-01, optionally px-)." >&2; exit 1; }
+[[ -n "$ROLE" ]] || { echo "vela-check: '$NAME' is not a role name (ep-01, sen-N1, sen-RT1, ops-01, vela-01, optionally px-)." >&2; exit 1; }
 [[ -n "$ADDRESS" ]] || ADDRESS="10.44.0.$((LAST + PX))"
 [[ -n "$IFACE" ]] || { [[ -e /sys/class/net/eth0 ]] && IFACE=eth0; }
 SERVER="10.44.0.$((10 + PX))" GATEWAY="10.44.0.1"
-case "$ROLE" in endpoint) MINMEM=3500 ;; sensor|minerva) MINMEM=3500 ;; server|redteam) MINMEM=7500 ;; esac
+case "$ROLE" in endpoint|ops) MINMEM=3500 ;; sensor|minerva) MINMEM=3500 ;; server|redteam) MINMEM=7500 ;; esac
 
 printf '%sChecking %s (%s, lab address %s on %s)%s\n' "$C" "$NAME" "$ROLE" "$ADDRESS" "${IFACE:-?}" "$N"
 [[ "$ROOT" == yes ]] || warn "Not run with sudo: a few checks are skipped. Run: sudo vela-check"
@@ -199,6 +200,9 @@ case "$ROLE" in
     systemctl is-enabled --quiet osqueryd 2>/dev/null && warn "osqueryd is set to start; Vela uses osqueryi only" || pass "osqueryd service off (Vela asks osqueryi)"
     [[ -x /usr/local/bin/vela-animus ]] && pass "vela-animus command installed" || fail "vela-animus missing. Run: sudo vela-setup --update"
     [[ -x /usr/local/bin/vela-practice ]] && pass "vela-practice command installed" || fail "vela-practice missing. Run: sudo vela-setup --update"
+    for t in iperf3 tcpdump tracepath; do
+      command -v "$t" >/dev/null && pass "Lab tool: $t" || fail "Lab tool missing: $t. Run sudo vela-setup on the update network"
+    done
     if [[ "$ROOT" == yes && -f /etc/vela/animus.env ]]; then
       st=$(grep -E '^VELA_STATION=' /etc/vela/animus.env | cut -d= -f2-)
       [[ "$st" == "$NAME" ]] && pass "ANIMUS name: $NAME" || fail "ANIMUS name is '$st', expected $NAME. Run: sudo vela-setup"
@@ -210,6 +214,8 @@ case "$ROLE" in
       systemctl is-active --quiet docker && pass "Docker running" || fail "Docker not running (sudo systemctl restart docker)"
       if [[ "$ROOT" == yes ]]; then
         grep -qsE '"ip-forward":[[:space:]]*false' /etc/docker/daemon.json && pass "Docker never turns forwarding on" || fail "Docker may turn IP forwarding on. Run: sudo vela-setup"
+        rules=$(nft list chain inet vela_target_guard input 2>/dev/null || true)
+        [[ "$rules" == *5201* ]] && pass "Target guard covers the speed test port 5201" || fail "Target guard does not cover port 5201. Run: sudo vela-setup"
         for c in vela-juice-shop vela-dvwa vela-dvwa-db; do
           [[ "$(docker inspect -f '{{.State.Running}}' "$c" 2>/dev/null)" == true ]] && pass "Container $c running" || fail "Container $c not running. Run: sudo vela-setup"
         done
@@ -220,6 +226,10 @@ case "$ROLE" in
         || fail "Parallax Supply Co. does not answer on port 3000 (it takes about a minute after a start; then sudo vela-setup)"
       curl -fsS -m 5 http://127.0.0.1/login.php 2>/dev/null | grep -q 'DVWA' \
         && pass "DVWA answers on port 80" || fail "DVWA does not answer on port 80. Run: sudo vela-setup"
+      systemctl is-active --quiet vela-iperf3 2>/dev/null && pass "Speed test server (vela-iperf3) running" || fail "Speed test server not running. Run: sudo vela-setup (on the update network if iperf3 is missing)"
+      if command -v iperf3 >/dev/null && systemctl is-active --quiet vela-iperf3 2>/dev/null; then
+        iperf3 -c 127.0.0.1 -p 5201 -t 1 >/dev/null 2>&1 && pass "Speed test server answers on port 5201" || warn "Speed test server did not answer a 1-second test (busy with another test? try again)"
+      fi
       systemctl is-enabled --quiet vela-target-guard 2>/dev/null && pass "Target guard starts at boot" || fail "Target guard not installed or not enabled. Run: sudo vela-setup"
       if systemctl is-active --quiet vela-target-guard 2>/dev/null; then pass "Target guard on"
       else fail "Target guard is OFF: the targets could answer on other networks. Run: sudo systemctl start vela-target-guard"; fi
@@ -261,6 +271,30 @@ case "$ROLE" in
     if [[ "$ROLE" == server ]]; then
       mountpoint -q /srv/vela && pass "Data disk mounted at /srv/vela" || warn "/srv/vela is not a separate disk (fine if this server has one disk)"
     fi
+    ;;
+  ops)
+    if dpkg -s xfce4-session >/dev/null 2>&1; then pass "Xfce desktop installed"
+    else warn "No Xfce desktop: WinBox, Wireshark and the browser need a desktop (guide step 1)"; fi
+    for t in ssh iperf3 tcpdump tracepath mtr wireshark tshark; do
+      command -v "$t" >/dev/null && pass "Tool: $t" || fail "Tool missing: $t. Run sudo vela-setup on the update network"
+    done
+    id -nG "$ACCOUNT" 2>/dev/null | tr ' ' '\n' | grep -qx wireshark && pass "$ACCOUNT may capture with Wireshark" || fail "$ACCOUNT is not in the wireshark group (captures need sudo). Run: sudo vela-setup"
+    if [[ "$arch" == amd64 ]]; then
+      if [[ -x /opt/winbox/WinBox ]]; then
+        miss=$(ldd /opt/winbox/WinBox 2>/dev/null | awk '/not found/ {print $1}' | xargs)
+        [[ -z "$miss" ]] && pass "WinBox installed (/opt/winbox, Applications menu)" || fail "WinBox is missing libraries: $miss"
+      else fail "WinBox not installed. Run sudo vela-setup on the update network"; fi
+    else
+      warn "WinBox for Linux needs a 64-bit Intel or AMD computer ($arch): use WinBox on adm-01"
+    fi
+    case "$(recorded BROWSER)" in
+      brave) command -v brave-browser >/dev/null && pass "Browser: Brave" || fail "Brave not installed. Run sudo vela-setup on the update network" ;;
+      firefox) command -v firefox-esr >/dev/null && pass "Browser: Firefox ESR" || fail "Firefox not installed. Run sudo vela-setup on the update network" ;;
+      none) pass "No browser asked for (--browser none)" ;;
+      *) warn "No browser recorded. Run: sudo vela-setup" ;;
+    esac
+    systemctl is-active --quiet iperf3 2>/dev/null && warn "Debian's iperf3 server is running here; only ep-10 serves speed tests (sudo systemctl disable --now iperf3)"
+    systemctl is-active --quiet docker 2>/dev/null && warn "Docker is running; an ops workstation does not need it"
     ;;
   redteam)
     systemctl is-enabled --quiet vela-rt-guard 2>/dev/null && pass "Red-team guard starts at boot" || fail "Red-team guard not installed or not enabled. Run: sudo vela-setup"

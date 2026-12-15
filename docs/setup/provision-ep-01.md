@@ -24,7 +24,7 @@ Two scripts do the work:
 | Lab port | Ethernet (eth0), IPv4 **10.44.0.61** (px: 10.44.0.161), subnet mask 255.255.255.0, no gateway, no DNS, IPv6 off, no automatic (DHCP) settings |
 | Wi-Fi | Used only for the temporary update network; off while a lab runs |
 | Forwarding | Off: ep-01 never routes between networks |
-| Tools | curl, ping, dig, netcat, ethtool, nano, Python 3, ssh server |
+| Tools | curl, ping, tracepath, dig, netcat, ethtool, nano, Python 3, ssh server; tcpdump (capture in the terminal) and iperf3 (speed tests against the practice target ep-10) |
 | Animus | osquery and Vela ANIMUS installed and **stopped**; a lab starts it with its own confirmation |
 | Commands | **sudo vela-setup** (run the setup again) and **sudo vela-check** (check) |
 
@@ -213,7 +213,7 @@ not errors.
 | 2. Account | parallax in the sudo group; ssh server on | groups parallax |
 | 3. Lab address | NetworkManager profile **vela-lab** on eth0: manual 10.44.0.61/24, no gateway, no DNS, IPv6 disabled, starts by itself. No automatic wired profiles (/etc/NetworkManager/conf.d/90-vela-lab.conf); any other wired profile on eth0 removed or stopped | nmcli con show vela-lab |
 | 4. Safety | IP forwarding off (/etc/sysctl.d/90-vela-lab.conf) | sysctl net.ipv4.ip_forward |
-| 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, nano. Pi 5: RTC battery charging on (dtparam=rtc_bbat_vchg=3000000 in /boot/firmware/config.txt) | apt list --installed |
+| 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, nano, tcpdump, iperf3, iputils-tracepath (Debian's own iperf3 server stays off). Pi 5: RTC battery charging on (dtparam=rtc_bbat_vchg=3000000 in /boot/firmware/config.txt) | apt list --installed |
 | 6. Animus | osquery from its official GitHub releases, Vela in /opt/vela, services vela-animus-store and vela-animus-host installed and **off**, settings /etc/vela/animus.env (name ep-01, dashboard address 10.44.0.61) | sudo vela-animus status |
 | 7. Record | /etc/vela/lab-role; commands vela-setup and vela-check | cat /etc/vela/lab-role |
 
