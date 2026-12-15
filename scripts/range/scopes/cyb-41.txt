@@ -1,0 +1,4 @@
+# Scope cyb-41: Lab 41 Tripwires: the honeypot and the real file server
+# Loaded on sen-RT1 with: sudo vela-play scope cyb-41   (one address or network per line)
+10.44.0.45   # sen-H1, honeypot
+10.44.0.62   # ep-02, file server

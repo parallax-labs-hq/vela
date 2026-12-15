@@ -1,6 +1,6 @@
 # summary: a plain HTTP upload/download page on an endpoint (the "drop box"), wiped on stop
 # runs-on: endpoint
-# labs: cyb-15
+# labs: cyb-36
 # A setup play (no attack). It serves a tiny upload-and-download page on the
 # lab address, plain HTTP on purpose, so the encryption lab can show what an
 # eavesdropper sees. Everything uploaded is deleted on stop.

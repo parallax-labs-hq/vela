@@ -1,0 +1,3 @@
+# Scope cyb-35: Lab 35 Breach response: the practice store
+# Loaded on sen-RT1 with: sudo vela-play scope cyb-35   (one address or network per line)
+10.44.0.70   # ep-10, Parallax Supply Co.

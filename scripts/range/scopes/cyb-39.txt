@@ -1,0 +1,3 @@
+# Scope cyb-39: Lab 39 Clean the inputs: DVWA, the old web app
+# Loaded on sen-RT1 with: sudo vela-play scope cyb-39   (one address or network per line)
+10.44.0.70   # ep-10

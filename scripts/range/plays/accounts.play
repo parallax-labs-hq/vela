@@ -1,6 +1,6 @@
 # summary: make-up local accounts for a lab (sign-in practice), then remove them
 # runs-on: endpoint
-# labs: cyb-02 cyb-12 cyb-13
+# labs: cyb-03 cyb-28 cyb-31
 # A setup play: it creates made-up local accounts for a lab and removes them.
 # No attack, no network. Which accounts and which passwords a lab uses come
 # from the play pack's data file (data/accounts-<lab>.tsv: username, full name,

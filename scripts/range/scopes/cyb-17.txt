@@ -1,6 +1,5 @@
-# Scope cyb-17: Lab 17 Red vs blue: Snapgram's endpoints and the honeypot
+# Scope cyb-17: Lab 17 Write the policy: the lab's own network gear
 # Loaded on sen-RT1 with: sudo vela-play scope cyb-17   (one address or network per line)
-10.44.0.61   # ep-01
-10.44.0.62   # ep-02
-10.44.0.70   # ep-10
-10.44.0.45   # sen-H1, honeypot
+10.44.0.1    # rsw-01
+10.44.0.2    # sw-01
+10.44.0.3    # ap-01

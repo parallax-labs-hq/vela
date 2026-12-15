@@ -1,0 +1,4 @@
+# Scope cyb-22: Lab 22 Signature or anomaly: the scan and guessing targets
+# Loaded on sen-RT1 with: sudo vela-play scope cyb-22   (one address or network per line)
+10.44.0.61   # ep-01
+10.44.0.70   # ep-10

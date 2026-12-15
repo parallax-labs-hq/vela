@@ -137,7 +137,7 @@ class. There are two kinds:
   campaign steps a detection lab needs.
 
     vela-play list                    the plays installed on this device
-    sudo vela-play scope cyb-07       load a lab's scope (sen-RT only)
+    sudo vela-play scope cyb-14       load a lab's scope (sen-RT only)
     vela-play scope                   show the loaded scope
     sudo vela-play scope off          unload it
     sudo vela-play <name> --start     run a play (each play lists its actions)

@@ -1,0 +1,6 @@
+# Scope cyb-43: Lab 43 Red vs Blue: Defend Snapgram: Snapgram's endpoints and the honeypot
+# Loaded on sen-RT1 with: sudo vela-play scope cyb-43   (one address or network per line)
+10.44.0.61   # ep-01
+10.44.0.62   # ep-02
+10.44.0.70   # ep-10
+10.44.0.45   # sen-H1, honeypot

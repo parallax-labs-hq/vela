@@ -1,0 +1,4 @@
+# Scope cyb-26: Lab 26 Patch day: the version scan targets
+# Loaded on sen-RT1 with: sudo vela-play scope cyb-26   (one address or network per line)
+10.44.0.62   # ep-02, Ticket Desk
+10.44.0.70   # ep-10

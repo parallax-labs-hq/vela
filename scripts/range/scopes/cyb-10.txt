@@ -1,5 +1,0 @@
-# Scope cyb-10: Lab 10 Shelter Wi-Fi: the shelter devices the noisy guest probes
-# Loaded on sen-RT1 with: sudo vela-play scope cyb-10   (one address or network per line)
-10.44.0.61   # ep-01, shelter records computer
-10.44.0.62   # ep-02, a family's tablet
-10.44.0.63   # ep-03, a volunteer laptop

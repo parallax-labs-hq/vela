@@ -1,5 +1,0 @@
-# Scope cyb-09: Lab 9 Two firewalls: the clinic behind fw-01 (sen-RT1 sits outside, zone 30)
-# Loaded on sen-RT1 with: sudo vela-play scope cyb-09   (one address or network per line)
-10.44.20.70  # ep-10, portal in the DMZ
-10.44.21.61  # ep-01, staff (internal)
-10.44.21.62  # ep-02, records (internal)

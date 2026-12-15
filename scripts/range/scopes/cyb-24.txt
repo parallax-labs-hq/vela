@@ -1,0 +1,4 @@
+# Scope cyb-24: Lab 24 Malware zoo: the two endpoints the malware zoo specimens are released on
+# Loaded on sen-RT1 with: sudo vela-play scope cyb-24   (one address or network per line)
+10.44.0.61   # ep-01
+10.44.0.62   # ep-02

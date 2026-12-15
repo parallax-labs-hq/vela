@@ -50,7 +50,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Station | Every listed device ends vela-check in **READY**; Vela in **LIVE** mode |
-| Scope file | /etc/vela/scope-lab13.txt on sen-RT1 lists 10.44.0.70 and 10.44.0.62 |
+| Scope file | Loaded on sen-RT1 with sudo vela-play scope cyb-13 (it lists 10.44.0.70 and 10.44.0.62 and lands in /etc/vela/scope.txt) |
 | Records server stand-in | On ep-02, range play **clinic-server** starts a plain HTTP file listing on port 8000 and an FTP service with made-up "records" (no real data) |
 | Scanner seat | sen-RT1 signed in as **parallax**; a terminal open in /srv/redteam/lab13 |
 | Paperwork | LIVE sign-off and lab agreements on file |
@@ -75,7 +75,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 3.1, 3.1.B, 3.1.C,
 1. **Read the scope.** On sen-RT1:
 
    ```
-   cat /etc/vela/scope-lab13.txt
+   cat /etc/vela/scope.txt
    ```
 
    Write the two addresses and what each stands for at the clinic.
@@ -89,19 +89,19 @@ Official manual: [Nmap reference guide](https://nmap.org/book/man.html).
 3. **Which hosts are up?**
 
    ```
-   nmap -sn -iL /etc/vela/scope-lab13.txt
+   nmap -sn -iL /etc/vela/scope.txt
    ```
 
 4. **Which ports are open?**
 
    ```
-   sudo nmap -sS --top-ports 1000 -iL /etc/vela/scope-lab13.txt -oN ports.txt
+   sudo nmap -sS --top-ports 1000 -iL /etc/vela/scope.txt -oN ports.txt
    ```
 
 5. **What runs on them?**
 
    ```
-   sudo nmap -sV -p PORTS -iL /etc/vela/scope-lab13.txt -oN versions.txt
+   sudo nmap -sV -p PORTS -iL /etc/vela/scope.txt -oN versions.txt
    ```
 
    Replace PORTS with the open ports from step 4, separated by commas.
@@ -167,4 +167,4 @@ Run range play **clinic-server --stop** on ep-02. Delete
 - The Lookups panel needs its offline CVE, KEV and EPSS data loaded on
   vela-01; versions on ep-10 may not match real CVEs, so the play can
   run deliberately old, harmless service versions for richer lookups.
-- Scope files are a convention this lab introduces: /etc/vela/scope-labN.txt.
+- Scope files follow the range tools convention: scripts/range/scopes/cyb-NN.txt, loaded with sudo vela-play scope cyb-NN.
