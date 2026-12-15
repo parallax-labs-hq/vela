@@ -179,6 +179,11 @@ IMAGE_BUNDLE=/opt/vela-bundle
 [[ -z "$BUNDLE" && -d "$IMAGE_BUNDLE/images" && ( "$ONLINE" == no || "$UPDATE" == no ) ]] && BUNDLE=$IMAGE_BUNDLE
 [[ -z "$BUNDLE" || -d "$BUNDLE" ]] || die "no bundle folder at $BUNDLE."
 
+# Step 3 gives the lab port its fixed address with no gateway, which would cut
+# an internet connection that runs over that same port halfway through.
+if [[ "$ONLINE" == yes && "$UPGRADE$UPDATE" != "nono" ]] && ip route show default 2>/dev/null | grep -qw "dev $IFACE"; then
+  die "the internet reaches this device through $IFACE, the port that becomes the lab port. Step 3 would cut it before the update and installs. Unplug that cable, join the update network (USB Wi-Fi adapter) and run this line again."
+fi
 echo "Provisioning $NAME ($ROLE) with lab address $ADDRESS/24 on $IFACE."
 [[ "$ONLINE" == yes ]] && echo "Internet: yes (update network)." || echo "Internet: no${BUNDLE:+ (installing from $BUNDLE)}."
 
