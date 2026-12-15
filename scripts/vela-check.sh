@@ -249,7 +249,8 @@ case "$ROLE" in
         [[ "$rules" == *"oifname \"$IFACE\""* ]] && pass "Guard is tied to the lab port $IFACE" || fail "Guard is not tied to the lab port $IFACE. Run: sudo vela-setup"
       else fail "Guard rules missing or changed. Run: sudo vela-setup"; fi
     fi
-    if curl -fsS -m 5 -o /dev/null https://api.github.com/ 2>/dev/null; then fail "This device reached the internet. Turn the Wi-Fi off and start the guard: sudo nmcli radio wifi off; sudo systemctl start vela-rt-guard"
+    code=$(curl -sS -m 5 -o /dev/null -w '%{http_code}' https://deb.debian.org/ 2>/dev/null || true)
+    if [[ -n "$code" && "$code" != 000 ]]; then fail "This device reached the internet. Turn the Wi-Fi off and start the guard: sudo nmcli radio wifi off; sudo systemctl start vela-rt-guard"
     else pass "Internet not reachable (as it should be)"; fi
     for t in nmap ncat tshark wireshark tcpdump; do
       command -v "$t" >/dev/null && pass "Tool: $t" || fail "Tool missing: $t. Run sudo vela-setup on the update network"

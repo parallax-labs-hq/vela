@@ -174,7 +174,12 @@ if [[ "$ROLE" == redteam ]] && systemctl is-active --quiet vela-rt-guard 2>/dev/
 fi
 
 ONLINE=no
-curl -fsS -m 8 -o /dev/null https://api.github.com/ 2>/dev/null && ONLINE=yes
+# Any answer counts as online: GitHub's API refuses with 403 once an address
+# has made 60 requests in an hour, and that must not look like "no internet".
+for u in https://deb.debian.org/ https://api.github.com/; do
+  code=$(curl -sS -m 8 -o /dev/null -w '%{http_code}' "$u" 2>/dev/null || true)
+  [[ -n "$code" && "$code" != 000 ]] && { ONLINE=yes; break; }
+done
 IMAGE_BUNDLE=/opt/vela-bundle
 [[ -z "$BUNDLE" && -d "$IMAGE_BUNDLE/images" && ( "$ONLINE" == no || "$UPDATE" == no ) ]] && BUNDLE=$IMAGE_BUNDLE
 [[ -z "$BUNDLE" || -d "$BUNDLE" ]] || die "no bundle folder at $BUNDLE."
@@ -462,8 +467,10 @@ PY
           ok "Metasploit Framework already installed (the system update keeps it current)"
         else
           # Rapid7's official installer: adds apt.metasploit.com and installs metasploit-framework.
+          msf_path=config/templates/metasploit-framework-wrappers/msfupdate.erb
           curl -fsSL -H "Accept: application/vnd.github.raw" -o "$TMP/msfinstall" \
-            https://api.github.com/repos/rapid7/metasploit-omnibus/contents/config/templates/metasploit-framework-wrappers/msfupdate.erb
+            "https://api.github.com/repos/rapid7/metasploit-omnibus/contents/$msf_path" \
+            || curl -fsSL -o "$TMP/msfinstall" "https://raw.githubusercontent.com/rapid7/metasploit-omnibus/master/$msf_path"
           chmod 755 "$TMP/msfinstall"
           apt-get -y -q install gnupg >/dev/null
           rm -f /usr/share/keyrings/metasploit-framework.gpg   # the installer's gpg step asks before overwriting it
