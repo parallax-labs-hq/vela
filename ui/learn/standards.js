@@ -211,7 +211,8 @@
       "secplus:4.8": "Incident response activities",
       "secplus:5.6": "Implement security awareness practices",
       "secplus:1.1": "Compare and contrast various types of security controls",
-      "secplus:2.1": "Common threat actors and motivations"
+      "secplus:2.1": "Common threat actors and motivations",
+      "secplus:5.4": "Effective security compliance"
     }
   };
 })();
