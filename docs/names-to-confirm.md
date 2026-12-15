@@ -440,3 +440,11 @@ All rows below are Claude's picks.
 | Made-up settings: Harbor Point Clinic, Eastside emergency shelter, the submarine *Deep Lantern*, Prairie Line Equipment; Snapgram Labs, Snapgram's prototype workshop | College Board scenario settings that Snapgram and WorstBuy don't fit (name checks still to run) |
 | Made-up staff for Lab 14: Ana Ruiz, Ben Okafor, Cleo Park, Dev Shah, Eli Moss | Hardware lab staff accounts |
 | "Briefing", "Mission questions", "Debrief" | The opening and closing sections of every lab (KWL; parallax, 2026-12-15) |
+| AP Networking labs: ids net-NN, slugs apnet-NN-name, folder docs/labs/apnet/, labs.json "course" field (vela, apnet, apcyb) | Course lab numbering, agreed with the AP Cybersecurity labs (2026-12-15) |
+| ops-01 as the team seat in AP Networking labs (engineering and analyst workstation) | The proposed ops workstation role, used for students' WinBox, ssh, Wireshark and Vela (2026-12-15) |
+| sw-01 on a hEX S (interim), rtr-02 (branch router, hEX S) | Lab 7, 8, 12 switch and Lab 10 branch router (2026-12-15) |
+| Zone VLANs: zone 0 untagged, zone Z on VLAN Z*10 (10, 20, 30, 40) | Keeps provisioned devices working unchanged in segmented labs (2026-12-15) |
+| Branch subnet 10.44.10.0/24; link subnets 10.44.254.0/30 and 10.44.254.4/30 | Lab 10 two-site routing (2026-12-15) |
+| SSIDs gameday-staff, gameday-guest, vela-guest | Lab 12 venue Wi-Fi and Lab 6 guest Wi-Fi (2026-12-15) |
+| Tools: vela-zone, vela-fault, rsw-fault, rsw-lab net-NN profiles, lab-read user, Game Day kit, lab tools add-on | Tools the AP Networking labs need, not built yet (2026-12-15) |
+

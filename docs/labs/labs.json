@@ -34,6 +34,444 @@
       "course": "vela"
     },
     {
+      "id": "net-01",
+      "course": "apnet",
+      "number": 1,
+      "title": "Lab 1: The sluggish endpoint",
+      "slug": "apnet-01-sluggish-endpoint",
+      "path": "docs/labs/apnet/lab-01-sluggish-endpoint.md",
+      "status": "draft",
+      "minutes": 90,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "tools": [
+        "ssh",
+        "top, free, df, ethtool",
+        "iperf3 (to build)",
+        "Vela dashboard",
+        "vela-fault (to build)"
+      ],
+      "devices": [
+        "ep-01",
+        "ops-01",
+        "ep-10",
+        "rsw-01",
+        "vela-01"
+      ],
+      "scenario": "1A The Case of the Sluggish Device",
+      "tags": [
+        "apnet:1.1",
+        "apnet:1.1.B",
+        "apnet:1.2",
+        "netplus:5.1",
+        "netplus:5.2",
+        "netplus:5.4",
+        "netplus:5.5",
+        "ccna:1.4",
+        "ccna:1.10"
+      ]
+    },
+    {
+      "id": "net-02",
+      "course": "apnet",
+      "number": 2,
+      "title": "Lab 2: Lock down the endpoint",
+      "slug": "apnet-02-lock-down-the-endpoint",
+      "path": "docs/labs/apnet/lab-02-lock-down-the-endpoint.md",
+      "status": "draft",
+      "minutes": 90,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "tools": [
+        "ss",
+        "systemctl",
+        "nftables",
+        "nmap (administrator)",
+        "Vela dashboard"
+      ],
+      "devices": [
+        "ep-01",
+        "ops-01",
+        "sen-RT1",
+        "sen-N1",
+        "vela-01",
+        "rsw-01"
+      ],
+      "tags": [
+        "apnet:1.3",
+        "apnet:1.4",
+        "netplus:1.4",
+        "netplus:4.1",
+        "netplus:4.3",
+        "ccna:5.1",
+        "apcyb:4.1"
+      ]
+    },
+    {
+      "id": "net-03",
+      "course": "apnet",
+      "number": 3,
+      "title": "Lab 3: Map the shared network",
+      "slug": "apnet-03-map-the-shared-network",
+      "path": "docs/labs/apnet/lab-03-map-the-shared-network.md",
+      "status": "draft",
+      "minutes": 90,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "tools": [
+        "WinBox (read only)",
+        "Vela dashboard",
+        "Wireshark OUI list"
+      ],
+      "devices": [
+        "rsw-01",
+        "ap-01",
+        "ep-01",
+        "ep-04",
+        "sen-N1",
+        "vela-01",
+        "ops-01",
+        "adm-01"
+      ],
+      "tags": [
+        "apnet:2.2",
+        "netplus:1.6",
+        "netplus:1.7",
+        "netplus:3.1",
+        "ccna:1.13",
+        "ccna:2.3"
+      ]
+    },
+    {
+      "id": "net-04",
+      "course": "apnet",
+      "number": 4,
+      "title": "Lab 4: Computer lab disconnected",
+      "slug": "apnet-04-computer-lab-disconnected",
+      "path": "docs/labs/apnet/lab-04-computer-lab-disconnected.md",
+      "status": "draft",
+      "minutes": 135,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "tools": [
+        "WinBox",
+        "ping, ip",
+        "Vela dashboard",
+        "rsw-fault (to build)",
+        "vela-fault (to build)"
+      ],
+      "devices": [
+        "rsw-01",
+        "ap-01",
+        "ep-01",
+        "ep-02",
+        "ep-04",
+        "sen-N1",
+        "vela-01",
+        "ops-01"
+      ],
+      "scenario": "2A Computer Lab Disconnected",
+      "tags": [
+        "apnet:2.1",
+        "apnet:2.2",
+        "netplus:3.4",
+        "netplus:5.1",
+        "netplus:5.2",
+        "netplus:5.3",
+        "netplus:5.5",
+        "ccna:1.4",
+        "ccna:1.10",
+        "ccna:4.3"
+      ]
+    },
+    {
+      "id": "net-05",
+      "course": "apnet",
+      "number": 5,
+      "title": "Lab 5: Upgrade the Wi-Fi",
+      "slug": "apnet-05-upgrade-the-wifi",
+      "path": "docs/labs/apnet/lab-05-upgrade-the-wifi.md",
+      "status": "draft",
+      "minutes": 90,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "tools": [
+        "WinBox",
+        "iperf3 (to build)",
+        "Vela dashboard"
+      ],
+      "devices": [
+        "ap-01",
+        "ep-04",
+        "ep-10",
+        "ep-01",
+        "rsw-01",
+        "sen-N1",
+        "vela-01",
+        "ops-01"
+      ],
+      "tags": [
+        "apnet:1.2",
+        "apnet:2.3",
+        "apnet:2.4",
+        "netplus:2.1",
+        "netplus:2.3",
+        "netplus:5.4",
+        "ccna:1.11"
+      ]
+    },
+    {
+      "id": "net-06",
+      "course": "apnet",
+      "number": 6,
+      "title": "Lab 6: Guard the network",
+      "slug": "apnet-06-guard-the-network",
+      "path": "docs/labs/apnet/lab-06-guard-the-network.md",
+      "status": "draft",
+      "minutes": 90,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "tools": [
+        "WinBox firewall",
+        "curl, nc",
+        "Vela dashboard",
+        "rsw-lab profile (to build)"
+      ],
+      "devices": [
+        "rsw-01",
+        "ap-01",
+        "ep-01",
+        "ep-04",
+        "ep-10",
+        "sen-RT1",
+        "sen-N1",
+        "vela-01",
+        "ops-01"
+      ],
+      "tags": [
+        "apnet:2.5",
+        "apnet:2.6",
+        "netplus:4.1",
+        "netplus:4.2",
+        "netplus:4.3",
+        "ccna:5.1",
+        "ccna:5.6",
+        "apcyb:3.1.A"
+      ]
+    },
+    {
+      "id": "net-07",
+      "course": "apnet",
+      "number": 7,
+      "title": "Lab 7: Plan and segment",
+      "slug": "apnet-07-plan-and-segment",
+      "path": "docs/labs/apnet/lab-07-plan-and-segment.md",
+      "status": "draft",
+      "minutes": 135,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "tools": [
+        "WinBox VLANs",
+        "tcpdump",
+        "tracepath",
+        "Vela dashboard",
+        "vela-zone (to build)"
+      ],
+      "devices": [
+        "rsw-01",
+        "sw-01",
+        "ep-01",
+        "ep-02",
+        "ep-03",
+        "ep-10",
+        "ops-01",
+        "vela-01",
+        "sen-N1"
+      ],
+      "tags": [
+        "apnet:3.1",
+        "apnet:3.2",
+        "apnet:3.3",
+        "apnet:3.4",
+        "netplus:1.6",
+        "netplus:1.7",
+        "netplus:2.2",
+        "ccna:1.6",
+        "ccna:1.13",
+        "ccna:2.1",
+        "ccna:2.2"
+      ]
+    },
+    {
+      "id": "net-08",
+      "course": "apnet",
+      "number": 8,
+      "title": "Lab 8: Filter between zones",
+      "slug": "apnet-08-filter-between-zones",
+      "path": "docs/labs/apnet/lab-08-filter-between-zones.md",
+      "status": "draft",
+      "minutes": 90,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "tools": [
+        "WinBox firewall",
+        "nc",
+        "Vela dashboard"
+      ],
+      "devices": [
+        "rsw-01",
+        "sw-01",
+        "ep-01",
+        "ep-02",
+        "ep-03",
+        "ep-10",
+        "ops-01",
+        "vela-01",
+        "sen-N1"
+      ],
+      "tags": [
+        "apnet:3.5",
+        "apnet:3.6",
+        "netplus:4.3",
+        "netplus:5.1",
+        "netplus:5.3",
+        "ccna:5.6",
+        "apcyb:3.3"
+      ]
+    },
+    {
+      "id": "net-09",
+      "course": "apnet",
+      "number": 9,
+      "title": "Lab 9: Read the wire",
+      "slug": "apnet-09-read-the-wire",
+      "path": "docs/labs/apnet/lab-09-read-the-wire.md",
+      "status": "draft",
+      "minutes": 90,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "tools": [
+        "ip, ss, ping, tracepath, curl",
+        "RouterOS terminal",
+        "Wireshark",
+        "Vela dashboard"
+      ],
+      "devices": [
+        "ops-01",
+        "ep-10",
+        "ep-01",
+        "rsw-01",
+        "sen-N1",
+        "vela-01"
+      ],
+      "tags": [
+        "apnet:4.2",
+        "apnet:4.3",
+        "netplus:1.1",
+        "netplus:1.4",
+        "netplus:5.5",
+        "ccna:1.5",
+        "ccna:1.10"
+      ]
+    },
+    {
+      "id": "net-10",
+      "course": "apnet",
+      "number": 10,
+      "title": "Lab 10: Paths and failures",
+      "slug": "apnet-10-paths-and-failures",
+      "path": "docs/labs/apnet/lab-10-paths-and-failures.md",
+      "status": "draft",
+      "minutes": 90,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "tools": [
+        "WinBox routes",
+        "tracepath",
+        "ping -D",
+        "Vela dashboard"
+      ],
+      "devices": [
+        "rsw-01",
+        "rtr-02",
+        "ep-01",
+        "ep-03",
+        "sen-N1",
+        "vela-01",
+        "ops-01"
+      ],
+      "tags": [
+        "apnet:4.1",
+        "apnet:4.4",
+        "apnet:4.6",
+        "netplus:2.1",
+        "netplus:3.3",
+        "ccna:3.1",
+        "ccna:3.3",
+        "apcsp:4.2"
+      ]
+    },
+    {
+      "id": "net-11",
+      "course": "apnet",
+      "number": 11,
+      "title": "Lab 11: Store downtime, live",
+      "slug": "apnet-11-store-downtime-live",
+      "path": "docs/labs/apnet/lab-11-store-downtime-live.md",
+      "status": "draft",
+      "minutes": 135,
+      "mode": "LIVE",
+      "stations": [
+        "reference-station"
+      ],
+      "tools": [
+        "Vela dashboard",
+        "WinBox (bridge hosts)",
+        "Brave"
+      ],
+      "devices": [
+        "ep-10",
+        "ep-01",
+        "sen-RT1",
+        "sen-N1",
+        "vela-01",
+        "rsw-01",
+        "ops-01"
+      ],
+      "scenario": "4A Grocery Store Downtime",
+      "tags": [
+        "apnet:4.1",
+        "apnet:4.5",
+        "apcyb:3.1.A",
+        "apcyb:3.5",
+        "apcyb:skill-3.D",
+        "netplus:3.2",
+        "netplus:4.2",
+        "secplus:2.4",
+        "secplus:4.9"
+      ]
+    },
+    {
       "id": "net-12",
       "course": "apnet",
       "number": 12,

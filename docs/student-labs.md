@@ -40,6 +40,13 @@ for one idea. Getting the station working is never a student's lab
   ui/learn/standards.js, the same list the dashboard's learning panel
   uses, so a future page of all labs can filter by them (parallax,
   2026-12-14).
+- **Briefing, mission questions, debrief** (parallax, 2026-12-15). Every
+  lab opens with a **Briefing** (one or two questions on what students
+  already know) and **Mission questions** (the two or three things the
+  team must answer by the end), and closes with a **Debrief** that
+  answers the mission questions, looks back at the briefing, and may tie
+  to an earlier concept or hint at one coming up (without naming a
+  later lab).
 - **No student data in repositories:** notes, screenshots and reports stay
   on the station (hard rule 3).
 
@@ -58,18 +65,35 @@ for one idea. Getting the station working is never a student's lab
 
 | Lab | Unit and scenario | What students do | Boxes | Status |
 |---|---|---|---|---|
-| 1. The sluggish endpoint | 1 · Scenario 1A | Find and fix what makes ep-01 slow, with evidence | ep-01, rsw-01, vela-01, ops-01 | to write |
-| 2. Lock down the endpoint | 1 | Find what ep-01 exposes, close it, prove it with a requested scan | ep-01, rsw-01, sen-N1, vela-01, ops-01, sen-RT1 | to write |
-| 3. Map the shared network | 2 | Discover and document every device from the router's own tables | the reference station, ap-01, ep-04 | to write |
-| 4. Computer lab disconnected | 2 · Scenario 2A | Restore a lab with planted faults and write the incident report | the reference station, ap-01, ep-02, ep-04 | to write |
-| 5. Upgrade the Wi-Fi | 2 | Survey, tune and measure the lab Wi-Fi; add a guest network | ap-01, ep-04, ep-10 | to write |
-| 6. Guard the network | 2 | Filter traffic and protect the router; watch attempts fail in Vela | rsw-01, ep-01, ep-10, sen-RT1, vela-01 | to write |
-| 7. Plan and segment | 3 | Split the lab into VLANs and subnets with a router between them | rsw-01, sw-01, endpoints, vela-01 | to write |
-| 8. Filter between zones | 3 | Ordered rules between zones; find a rule-order bug | rsw-01, sw-01, endpoints, ep-10 | to write |
-| 9. Read the wire | 4 | Follow real protocols through the layers with capture and the CLI | sen-N1, vela-01, ep-01, ep-10, ops-01 | to write |
-| 10. Paths and failures | 4 | Route between two sites, break a link, measure recovery | rsw-01, a second router, endpoints | to write |
-| 11. Store downtime, live | 4 · Scenario 4A | Investigate a live incident on the store server as the SOC | the full station, ep-10, sen-RT1 | to write |
-| **12. Game Day network** | 3 · Scenario 3A (capstone) | Plan, build and run an event network that uses every box | every box | [draft](labs/apnet/lab-12-game-day-network.md) |
+| 1. The sluggish endpoint | 1 · Scenario 1A | Find and fix what makes ep-01 slow, with evidence | ep-01, rsw-01, vela-01, ops-01 | [draft](labs/apnet/lab-01-sluggish-endpoint.md) |
+| 2. Lock down the endpoint | 1 | Find what ep-01 exposes, close it, prove it with a requested scan | ep-01, rsw-01, sen-N1, vela-01, ops-01, sen-RT1 | [draft](labs/apnet/lab-02-lock-down-the-endpoint.md) |
+| 3. Map the shared network | 2 | Discover and document every device from the router's own tables | the reference station, ap-01, ep-04 | [draft](labs/apnet/lab-03-map-the-shared-network.md) |
+| 4. Computer lab disconnected | 2 · Scenario 2A | Restore a lab with planted faults and write the incident report | the reference station, ap-01, ep-02, ep-04 | [draft](labs/apnet/lab-04-computer-lab-disconnected.md) |
+| 5. Upgrade the Wi-Fi | 2 | Survey, tune and measure the lab Wi-Fi; limit a heavy user | ap-01, ep-04, ep-10 | [draft](labs/apnet/lab-05-upgrade-the-wifi.md) |
+| 6. Guard the network | 2 | Filter traffic and protect the router; watch attempts fail in Vela | rsw-01, ep-01, ep-10, sen-RT1, vela-01 | [draft](labs/apnet/lab-06-guard-the-network.md) |
+| 7. Plan and segment | 3 | Split the lab into VLANs and subnets with a router between them | rsw-01, sw-01, endpoints, vela-01 | [draft](labs/apnet/lab-07-plan-and-segment.md) |
+| 8. Filter between zones | 3 | Ordered rules between zones; find a rule-order bug | rsw-01, sw-01, endpoints, ep-10 | [draft](labs/apnet/lab-08-filter-between-zones.md) |
+| 9. Read the wire | 4 | Follow real protocols through the layers with capture and the CLI | sen-N1, vela-01, ep-01, ep-10, ops-01 | [draft](labs/apnet/lab-09-read-the-wire.md) |
+| 10. Paths and failures | 4 | Route between two sites, break a link, measure recovery | rsw-01, a second router, endpoints | [draft](labs/apnet/lab-10-paths-and-failures.md) |
+| 11. Store downtime, live | 4 · Scenario 4A | Investigate a live incident on the store server as the SOC | the full station, ep-10, sen-RT1 | [draft](labs/apnet/lab-11-store-downtime-live.md) |
+| **12. Game Day network** | 3 and 4 · Scenario 3A (capstone) | Plan, build and run an event network that uses every box | every box | [draft](labs/apnet/lab-12-game-day-network.md) |
+
+### What the AP Networking labs need that isn't built yet
+
+| Item | Used by labs | What it is |
+|---|---|---|
+| Provision ops-01 | all | The team's engineering and analyst seat: Debian 13 with Xfce, WinBox, Brave, Wireshark, at 10.44.0.91 |
+| Provision sw-01 | 7, 8, 12 | The access or stage switch at 10.44.0.2 (a MikroTik hEX S until a larger switch arrives) |
+| Provision rtr-02 | 10 | The branch router (the other hEX S) |
+| Lab tools add-on | 1, 5, 7, 12 | iperf3 on endpoints and an iperf3 server on ep-10 (TCP 5201); tcpdump on endpoints |
+| vela-zone | 6, 7, 8, 10, 12 | Moves an endpoint to zone Z (10.44.Z.<its number>, gateway 10.44.Z.1) and back to zone 0 |
+| vela-fault | 1, 2, 4 | Plants and clears named, harmless faults on an endpoint |
+| rsw-fault | 4 | Plants named faults on rsw-01 or ap-01 |
+| rsw-lab profiles | 6, 7, 8, 10, 11 | One RouterOS profile per lab that adds that lab's settings on top of provisioning, and a reset that removes them |
+| lab-read user | 3 | A read-only RouterOS user on rsw-01 and ap-01 |
+| Game Day kit | 12 | Match server, scoreboard and stream ingest on ep-10; player, stream and crowd clients on endpoints |
+| Incident script | 11 | The store incident, run from sen-RT1 on a timeline |
+| Instructor packets | all | Planted faults, injects, reference builds and answer keys, on the instructor site |
 
 ## AP Cybersecurity labs
 

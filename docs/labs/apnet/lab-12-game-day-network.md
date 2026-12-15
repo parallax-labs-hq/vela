@@ -28,6 +28,21 @@ the scoreboard, the results can't be trusted.
 Your team is the event's network crew. You plan the network, build it,
 prove it works, and then watch it from the NOC while the match runs.
 
+## Briefing
+
+Before you start, answer on your own (a sentence or two each). You'll come back to these in the debrief.
+
+1. What is a VLAN, and what does a firewall rule between two VLANs control?
+2. Why does lag ruin an online match even when the download speed is high?
+
+## Mission questions
+
+Your team must be able to answer these by the end. Keep them in front of you while you work.
+
+1. Does your built network match your plan, and what did building it teach you that planning didn't?
+2. Can every user group reach only what it needs, and how do you prove it?
+3. Does the match stay playable when the crowd is busy, and what keeps it that way?
+
 ## Every box and its job on game day
 
 | Device | Job at the event | Zone | Address | Plugs into |
@@ -327,6 +342,28 @@ The **event network document**, one per team:
 - Only the administrator runs sen-RT1. Students never touch it.
 - Exports and screenshots stay on the station: no passwords or Wi-Fi
   keys in documents (remove them before saving an export).
+
+## Debrief
+
+Answer on your own. Questions 1 to 3 answer the mission questions; use your evidence. The rest look back at the briefing and beyond.
+
+1. Which design decision from day 1 did you change once you built it,
+   and what did the build show you that the plan didn't?
+2. A spectator could have reached the scoreboard if one rule were
+   missing or out of order. Which rule was it, and where did it sit in
+   your list?
+3. The guest limit protected the match. In your own words, why does
+   lag hurt a live match more than it hurts a download?
+4. Name the sensor's blind spot in your design. Was it acceptable for
+   this event? What would you change at a bigger event?
+5. Look back at the sluggish endpoint and the disconnected lab: which
+   habit from those labs helped most on game day, and which one did
+   you skip under pressure?
+6. On game day the red cell was one surprise among several, and your
+   job was to keep the event running. Imagine the attacker is the main
+   event and your job is to find out exactly what they did and stop
+   them. What would you need from Vela that you didn't use today?
+7. Reread your briefing answers. What would you now correct or add, and what changed your mind?
 
 ## Tools this lab needs
 
