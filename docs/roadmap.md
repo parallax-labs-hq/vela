@@ -18,7 +18,7 @@ a phase, lab or decision changes state.
 | Area | State | Where |
 |---|---|---|
 | Phase 0A, 0B (foundations, hardware, ADR 0001) | Done | [SPEC](../SPEC.md), [ADR 0001](decisions/0001-hardware-topology.md) |
-| Phase 1 sensor stack (ADR 0002, proposed) | Built; runs on a mini PC (Minerva build); real Pi run pending | [phase-1 handoff](../handoffs/phase-1.md) |
+| Phase 1 sensor stack (ADR 0002, **accepted 2026-12-16**) | Built; runs on a mini PC (Minerva build); real Pi run pending | [phase-1 handoff](../handoffs/phase-1.md) |
 | Phases 2 to 6 prototypes | **Merged to `main` 2026-12-14** (off by default or additive) | [phase-2 handoff](../handoffs/phase-2.md) |
 | Learning layer (ADR 0003) | **Accepted and merged 2026-12-14**; all 15 panels have learning content | [ADR 0003](decisions/0003-teaching-panel.md) |
 | Device provisioning (build each device once per role) | **Published 2026-12-14:** ep-01, sen-N1, rsw-01 and adm-01 guides with setup and READY-check scripts (vela-setup, vela-check, rsw-setup.rsc, rsw-check.rsc); first run on a real Pi (px-ep-01) 2026-12-14; RouterOS scripts not yet run on gear. **Added 2026-12-15** for the AP Networking bench: ops-01 (team seat), sw-01 and rtr-02 (hEX S) guides and scripts, rsw-01 mirrors ether8 too, lab tools (iperf3, tcpdump; speed test server on ep-10); not yet run on gear | [range-builds.md section 3](range-builds.md#3-provision-each-device-once) |
@@ -53,8 +53,6 @@ a phase, lab or decision changes state.
 | Item | Needed for |
 |---|---|
 | School IT's written approvals (Q27) | Any student use of the lab Wi-Fi |
-| Accept ADR 0002 (Detego pipeline) | Closing Phase 1 |
-| One veto pass over [names-to-confirm.md](names-to-confirm.md) | Optional; names stay in use until vetoed |
 | Student acceptable-use agreement final text (Q10) | Any LIVE classroom use |
 
 ## Gear status

@@ -1,6 +1,6 @@
 # 0002. Detego pipeline: Suricata, Vector, a small SQLite store
 
-- **Status:** Proposed (built and tested in TEST mode 2026-12-11; parallax to accept)
+- **Status:** Accepted (parallax, 2026-12-16, on the review board; built and tested in TEST mode 2026-12-11)
 - **Date:** 2026-12-11
 - **Phase:** 1
 - **Decided by:** parallax

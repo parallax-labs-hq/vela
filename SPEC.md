@@ -315,7 +315,7 @@ Status, next steps and estimated dates are kept in one place:
 
 - **Phase 1:** one Pi in LIVE mode; Suricata → shipper → event store → minimal
   dashboard; schema v0.1; mode banner. *Status 2026-12-11:* sensor stack
-  built and tested end to end in TEST mode (ADR 0002, proposed); Revelo reads
+  built and tested end to end in TEST mode (ADR 0002, accepted 2026-12-16); Revelo reads
   live events; install, offline bundle, benchmark scripts and the
   [bring-up runbook](docs/runbooks/phase-1-bring-up.md) are ready. Next: run
   on a real Pi, benchmarks, then LIVE on the lab network. Zeek moves to
@@ -356,11 +356,11 @@ Two later directions, both proposals:
 | # | Question | Phase |
 |---|---|---|
 | 1 | ~~Topology~~ **Answered:** hybrid (ADR 0001) | 0B |
-| 2 | Can a Pi 5 run Suricata + Zeek together at lab load? Plan in ADR 0001; scripts and runbook ready ([phase-1-bring-up.md](docs/runbooks/phase-1-bring-up.md)); Zeek tests wait for Phase 2 (ADR 0002, proposed) | 0B → 1 |
+| 2 | Can a Pi 5 run Suricata + Zeek together at lab load? Plan in ADR 0001; scripts and runbook ready ([phase-1-bring-up.md](docs/runbooks/phase-1-bring-up.md)); Zeek tests wait for Phase 2 (ADR 0002, accepted) | 0B → 1 |
 | 3 | ~~Device naming scheme~~ **Answered:** industry role codes (section 5; replaced the Argo scheme 2026-12-12) | 0B |
 | 4 | ~~Role of MikroTik gear~~ **Answered:** class network backbone (ADR 0001) | 0B |
-| 5 | Log shipper: Vector or Fluent Bit? **Proposed:** Vector (ADR 0002) | 1 |
-| 6 | Event store and dashboard stack. **Proposed:** vela-store (SQLite) + Revelo plain HTML/JS (ADR 0002) | 1 |
+| 5 | ~~Log shipper~~ **Answered:** Vector (ADR 0002, accepted 2026-12-16) | 1 |
+| 6 | ~~Event store and dashboard stack~~ **Answered:** vela-store (SQLite) + Revelo plain HTML/JS (ADR 0002, accepted 2026-12-16) | 1 |
 | 7 | Confirm ECS as the schema base; finalize `vela.*` fields. **Proposed:** [docs/event-schema.md](docs/event-schema.md) v0.1.0 | 1 |
 | 8 | Exact severity hex values (contrast-checked) | 1 |
 | 9 | Scenario file format | 3 |
