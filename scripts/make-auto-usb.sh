@@ -24,10 +24,15 @@
 #   --timezone TZ    time zone (default America/Los_Angeles)
 #   --domain D       lab domain (default lab.parallax-labs.org)
 #   --ask-password   do not store a password hash: the installer asks for it
+#   --browser B      the ops workstation entry's browser: brave (default),
+#                    firefox or none (vela-setup --browser)
+#   --no-metasploit  the red-team entry leaves out Metasploit (about 1 GB)
+# Per-device settings (--asset, --lab-iface) are not on the USB: after the
+# first start, run sudo vela-setup with them (the guide's step 6).
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-OUT="$PWD" ISO="" ACCOUNT=parallax TZONE=America/Los_Angeles DOMAIN=lab.parallax-labs.org ASKPW=no
+OUT="$PWD" ISO="" ACCOUNT=parallax TZONE=America/Los_Angeles DOMAIN=lab.parallax-labs.org ASKPW=no BROWSER=brave MSF=yes
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --out) OUT="${2%/}"; shift 2 ;;
@@ -36,6 +41,8 @@ while [[ $# -gt 0 ]]; do
     --timezone) TZONE="$2"; shift 2 ;;
     --domain) DOMAIN="$2"; shift 2 ;;
     --ask-password) ASKPW=yes; shift ;;
+    --browser) BROWSER="${2,,}"; shift 2 ;;
+    --no-metasploit) MSF=no; shift ;;
     -h|--help) sed -n 2,30p "$0"; exit 0 ;;
     *) echo "make-auto-usb: unknown option $1 (see --help)" >&2; exit 1 ;;
   esac
@@ -45,6 +52,7 @@ die() { printf '\nmake-auto-usb: %s\n' "$*" >&2; exit 1; }
 [[ "$ACCOUNT" =~ ^[a-z][a-z0-9-]{0,31}$ ]] || die "--account must be a Linux username (lower case, for example parallax)."
 [[ "$DOMAIN" =~ ^[A-Za-z0-9.-]+$ ]] || die "--domain looks wrong: $DOMAIN"
 [[ "$TZONE" =~ ^[A-Za-z0-9_+/-]+$ ]] || die "--timezone looks wrong: $TZONE (for example America/Los_Angeles)"
+[[ "$BROWSER" =~ ^(brave|firefox|none)$ ]] || die "--browser must be brave, firefox or none (got '$BROWSER')."
 for f in vela-setup.sh vela-check.sh auto-usb/preseed-common.cfg auto-usb/pick-disk.sh auto-usb/late.sh \
          auto-usb/vela-firstboot.sh auto-usb/vela-firstboot.service auto-usb/roles.txt; do
   [[ -f "$HERE/$f" ]] || die "missing $HERE/$f. Run this from your copy of the vela repository (git pull first)."
@@ -113,7 +121,7 @@ cp "$HERE/vela-setup.sh" "$HERE/vela-check.sh" "$HERE/auto-usb/pick-disk.sh" "$H
    "$HERE/auto-usb/vela-firstboot.sh" "$HERE/auto-usb/vela-firstboot.service" "$V/"
 echo "$ACCOUNT" > "$V/account"
 commit=$(git -C "$HERE" rev-parse --short HEAD 2>/dev/null || echo unknown)
-echo "built $(date -u '+%Y-%m-%d %H:%MZ') from vela $commit, $name" > "$V/built"
+echo "built $(date -u '+%Y-%m-%d %H:%MZ') from vela $commit, $name; ops browser $BROWSER, Metasploit $MSF" > "$V/built"
 
 # Role files and menu entries, one per line of roles.txt.
 BOOT="auto=true priority=high locale=en_US.UTF-8 keymap=us"
@@ -131,6 +139,10 @@ grub_menu="$WORK/grub-vela.cfg" sys_menu="$WORK/vela.cfg"
 } > "$sys_menu"
 while IFS='|' read -r key host desktop opts label; do
   [[ -z "$key" || "$key" == \#* ]] && continue
+  case "$BROWSER" in brave) bl=Brave ;; firefox) bl="Firefox ESR" ;; none) bl="no browser" ;; esac
+  if [[ "$MSF" == yes ]]; then mo=--metasploit ml=", Metasploit"; else mo="" ml=""; fi
+  opts=${opts//@BROWSER@/$BROWSER}; opts=${opts//@MSF@/$mo}
+  label=${label//@BROWSER_LABEL@/$bl}; label=${label//@MSF_LABEL@/$ml}
   tasks="standard, ssh-server"; [[ "$desktop" == xfce ]] && tasks="standard, ssh-server, desktop, xfce-desktop"
   cat > "$V/role-$key.cfg" <<ROLE
 # role-$key.cfg: $label (made by make-auto-usb.sh from roles.txt)

@@ -32,8 +32,9 @@ with Raspberry Pi Imager, as their device guides show.
 | ep-NN Endpoint | Endpoint | None | [Provision ep-01](provision-ep-01.md) |
 | ep-10 Practice target | Endpoint with Juice Shop and DVWA (--targets) | None | [Provision ep-10](provision-ep-10.md) |
 | sen-NN Network sensor | Network sensor | None | [Provision sen-N1](provision-sen-n1.md) |
-| sen-RTn Red-team workstation | Red-team workstation with Metasploit | Xfce | [Provision sen-RT1](provision-sen-rt1.md) |
-| ops-NN Ops workstation | Ops workstation with Brave | Xfce | [Provision ops-01](provision-ops-01.md) |
+| sen-RTn Red-team workstation | Red-team workstation, with Metasploit unless the image was built with --no-metasploit | Xfce | [Provision sen-RT1](provision-sen-rt1.md) |
+| ops-NN Ops workstation | Ops workstation with Brave (or the browser chosen with --browser) | Xfce | [Provision ops-01](provision-ops-01.md) |
+| srv-NN Lab services server | Lab DNS for the lab network | None | [Provision srv-01](provision-srv-01.md) |
 
 The installer asks for the **hostname**, filled in with the role's default
 name (ep-01, sen-N1 and so on). Change the number for another device of the
@@ -135,6 +136,8 @@ git pull
 | **--account** | parallax | The administrator username on every device |
 | **--timezone** | America/Los_Angeles | The devices' time zone |
 | **--ask-password** | on or off | Do not store a password on the USB: the installer asks for it on each device instead |
+| **--browser** | brave | The ops workstation entry's browser: brave, firefox or none |
+| **--no-metasploit** | on or off | The red-team entry leaves out Metasploit (about 1 GB) |
 
 ```powershell
 wsl -d Debian -- bash scripts/make-auto-usb.sh --out /mnt/c/Users/<you>/Downloads
@@ -244,6 +247,22 @@ device's name. The full record is in /var/log/vela-firstboot.log.
 ## Step 6. Finish in the device's guide
 
 The device is now where its own guide is after its setup-script step.
+
+**Per-device options.** The boot menu sets each role's options (Minerva
+build, practice targets, Metasploit, browser). Options that differ from one
+device to the next are added afterward: log in (or connect with SSH) and run
+the setup script again with them. It keeps everything else as it is:
+
+| Option | Fill in | What it does |
+|---|---|---|
+| **--asset** | Juno | The name on the device's sticker. Stored as the pretty hostname; the hostname stays the role name |
+| **--lab-iface** | enp1s0 | The wired lab port, when the computer has more than one |
+
+```bash
+sudo vela-setup --asset Juno
+```
+
+Then finish in the device's guide.
 Open its guide from the table at the top and go to the step named
 **Close the update path, restart and check** (on a Minerva build or other
 Pi-first guides, **Restart and check**), and continue from there. Skip the
