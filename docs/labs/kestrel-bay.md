@@ -1,0 +1,166 @@
+# Kestrel Bay: the world of the labs (DRAFT)
+
+> **DRAFT, waiting on parallax's picks (2026-12-16).** This is a proposal. No lab has been rewritten yet, and every name below can be vetoed. Everything here is made up: the city, companies, schools, people and attackers.
+
+Every lab happens in one made-up harbor city, **Kestrel Bay**. AP Networking students are the junior crew at a local IT shop, and they follow one client, a gaming café, from a single cramped office to a second location and a city esports final. AP Cybersecurity students run the SOC at Snapgram, the city's big tech company. The same ISP, payment processor, news site, smart bulb brand, schools and attackers turn up in both courses, so a student who takes both sees the same city from two sides.
+
+## What the labs use today
+
+| Name | What it is now | Where |
+|---|---|---|
+| Snapgram | Photo and video app, the AP Cybersecurity default company (chosen 2026-12-08) | AP Cyber Projects 1 to 6, 10, 12, 13, 16 |
+| WorstBuy | Electronics store chain, the brick-and-mortar company (chosen 2026-12-08) | AP Cyber Project 1, ethics cases, scenario plans |
+| Parallax Supply Co. | Small online store | AP Networking Projects 3, 9, 10, 12; AP Cyber Projects 14, 15 |
+| Snapgram Labs | Research company Snapgram buys | AP Cyber Project 4 |
+| Harbor Point Clinic | Clinic with a patient portal | AP Cyber Projects 5, 7 |
+| Deep Lantern | Submarine with three networks | AP Cyber Project 7 |
+| Eastside emergency shelter | Shelter with slow satellite Wi-Fi | AP Cyber Project 6 |
+| Ticket Desk | Outdated web app with an advisory | AP Cyber Project 9 |
+| (unnamed) "a small office", "a community makerspace", "Game Day" venue | The AP Networking client all year | AP Networking Projects 2, 4 to 9, 11, 12 |
+
+Two problems: AP Networking has no named client at all, and Parallax Supply Co. borrows our real brand, so students can't tell the pretend company from the real one.
+
+## The city
+
+**Kestrel Bay** (pick one: Kestrel Bay, Port Ember or Lumen Harbor). A harbor city of about 400,000. The old shipyards became **the Foundry**, a tech district where Snapgram has its headquarters. Landmarks the labs can name: Pier 9 Arena, Gullwing Mall, the ferry terminal, the Naval Yard, the Eastside neighborhood.
+
+## Who the students are
+
+| Course | Students are | Why |
+|---|---|---|
+| AP Networking | The junior crew at **Tidewire Technical Services**, a managed IT shop that fixes and builds networks for clients | Every AP Net project is client work: help desk, rescue, upgrade, build-out |
+| AP Cybersecurity | The SOC team at **Snapgram** | Keeps the 2026-12-08 decision |
+
+## The main companies
+
+| Name | What it is | Domain | Course |
+|---|---|---|---|
+| **Snapgram** (keep) | Photo and video app, HQ in the Foundry | snapgram.example | AP Cyber default |
+| **WorstBuy** (keep) | Electronics store chain, flagship at Gullwing Mall, web store with order pickup | worstbuy.example | AP Cyber store cases |
+| **Glitch & Grind** (new) | Gaming café and coffee bar with a merch web store; tiny office upstairs, grows to a second location | glitchandgrind.example | AP Networking client all year |
+| **The Tinker Yard** (new) | Community makerspace moving into the old ferry terminal | tinkeryard.example | AP Net Project 7 |
+| **Tidewire Technical Services** (new) | The IT shop the AP Net students work for | tidewire.example | AP Networking |
+
+Other options for the AP Net client: **Bao Down** (dumpling food-truck fleet with online ordering) or **Sole Patrol** (sneaker resale shop). Glitch & Grind is the recommendation because guests on café Wi-Fi, smart lights, consoles and an esports night fit Projects 6 and 9 with no stretching.
+
+## The supporting cast
+
+| Name | What it is | Shows up in |
+|---|---|---|
+| **Kestrel Fiber** | The city's ISP; the "Internet" side of every lab | AP Net Projects 4, 11, 12; AP Cyber Project 6 |
+| **Clamshell Pay** | Card payment processor used by WorstBuy and Glitch & Grind | AP Cyber Projects 14, 15; AP Net Project 8 (payment terminals get their own zone) |
+| **Glowly** | Cheap smart bulbs and cameras with default passwords | AP Net Project 6; AP Cyber Project 8 |
+| **Patchwork Software** | Makes Ticket Desk, the outdated app | AP Cyber Project 9 |
+| **Nimbus Nest** | Cloud host Snapgram and the web stores run on | AP Cyber Projects 12, 13 |
+| **The Daily Gull** | Local news site: headlines, phishing lures, breach stories | Briefings and Debriefs in both courses; AP Cyber Projects 2, 15 |
+| **Harbor Point Clinic** (keep) | Clinic by the harbor with a patient portal | AP Cyber Projects 5, 7 |
+| **Eastside Community Shelter** (keep, tidied name) | Shelter with slow satellite Wi-Fi | AP Cyber Project 6 |
+| **Deep Lantern** (keep) | Submarine based at the Naval Yard | AP Cyber Project 7 |
+| **Snapgram Labs** (keep) | Research shop Snapgram bought; it used to be **Brightloom Research** | AP Cyber Project 4 |
+
+## The attackers (AP Cyber Project 1's three campaigns)
+
+| Name | Type | What they want | Target |
+|---|---|---|---|
+| **Velvet Raccoon** | Criminal group | Money: card skimming and stolen logins for sale | Clamshell Pay merchants (WorstBuy, Glitch & Grind) |
+| **Static Gulls** | Hacktivists | Attention: defacing and leaking after a Snapgram policy change | Snapgram |
+| **Copperhand** | Insider or competitor espionage | Snapgram's prototype devices and source code | Snapgram Labs |
+
+They come back later in the year: Project 2's phishing is Velvet Raccoon, Project 4's missing prototype is Copperhand, and Project 16's red cell plays one of them.
+
+## Schools and teachers (the whole pathway)
+
+Kestrel Bay Unified School District runs the city's schools, so every course from elementary to high school can visit the same people. Students meet a teacher in one grade and see them again later as a mentor, a client or a Game Day coach.
+
+| School | Grades | Teacher or staff | Role in the labs |
+|---|---|---|---|
+| **Tidepool Elementary** | TK to 5 | **Ms. June Abara**, 3rd grade, runs the robotics club | Younger-grade stories (edge level 0): the robot club, the class tablet that won't connect, a kind first look at passwords |
+| **Gullwing Middle School** | 6 to 8 | **Mr. Felix Arroyo**, computer science and esports club adviser | Middle-school stories (edge level 1); AP CSP projects; his esports club shows up at Game Day |
+| **Foundry Tech High** | 9 to 12, CTE magnet | **Dr. Imani Brooks**, networking; **Mr. Theo Lindgren**, cybersecurity and the capture-the-flag team; **Coach Dee Ramos**, esports | Places students on Tidewire and Snapgram internships; Dr. Brooks opens AP Net Project 1, Mr. Lindgren opens AP Cyber Project 1 |
+| **Eastside High** | 9 to 12 | **Coach Marcus Bell**, esports | Foundry Tech's friendly rival in the Game Day final |
+| **District office** | all | **Walt Fenner**, district network director | The in-story voice of the rule that nobody touches the district network without written permission; signs off on Game Day |
+
+### The odd couple of Foundry Tech High
+
+Two teachers who share a classroom wall, written as light satire that stays clean. One makes every mistake, the other overdoes every fix.
+
+| Teacher | The joke | What students learn from them |
+|---|---|---|
+| **Mr. Gary Pendergast**, history, scared of technology | Prints every email and files it. Password is on a sticky note under the keyboard ("it's hidden"). Thinks "the cloud" is a weather problem. Clicks every "You won a gift card!" link, then unplugs the monitor to stop the virus. Reports the Internet is down when his laptop is in airplane mode. | Help desk tickets, the phishing victim, the sticky-note ethics case, why user training matters. Students fix his problems kindly: the joke is his habits, never his age. |
+| **Ms. Zara Quill**, engineering, extremely into technology | Her smart coffee mug has its own VLAN. Labels cables with a label maker, then labels the label maker. Answers "how are you?" with her uptime. Once segmented the staff lounge microwave "for its own good". | The over-engineered answer students must right-size, the policy too strict for real people to follow, when security gets in the way of the job. |
+
+The two are friends. Pendergast asks Quill for help, Quill's fix is ten times bigger than needed, and the students find the version in between.
+
+### Lab openers: the joke is the lab's problem
+
+Each project's Briefing opens with a one-line in-world hook, and the gag is always the exact fault the students will find.
+
+| Project | Opener |
+|---|---|
+| AP Net 2 Help desk | "Oh no. Mr. Pendergast broke his computer again." (His Wi-Fi switch is off, and his printer is on the guest network.) |
+| AP Net 4 Small office rescue | Rosa at Glitch & Grind: "The Internet is down!" Mr. Pendergast, drinking coffee there: "Mine too, I think it's the weather." (A wrong gateway, not the Internet.) |
+| AP Net 5 Office upgrade | Ms. Quill sends a 40-page Wi-Fi plan for a 12-table café. Your job: the 1-page version that works. |
+| AP Net 6 Guard the office | Someone set the Glowly smart lights to "admin / admin". Mr. Pendergast swears it wasn't him. It was him. |
+| AP Net 8 Segment the office | Ms. Quill wants nine VLANs. The café needs four. Find the four. |
+| AP Net 9 Game Day | Foundry Tech vs. Eastside High at Pier 9 Arena, 2,000 phones on the Wi-Fi, and Coach Ramos just plugged a gaming PC into the staff switch. |
+| AP Cyber 2 Snapgram's bad week | Mr. Pendergast forwards "You won a Snapgram Gold badge!" to the whole faculty "to be safe". |
+| AP Cyber 6 Harden the network | Ms. Quill's password policy needs 32 characters, changed daily. Nobody can log in. Write one people will follow. |
+| AP Cyber 12 Data at rest | Gus from WorstBuy left his laptop on the bus. Mr. Pendergast found it and wants to return it, but first he reads the files "to find the owner". |
+
+## A few recurring people
+
+**Rosa Vance**, owner of Glitch & Grind (the AP Net client who calls the help desk); **Priya Hale**, Snapgram's security chief (signs the AP Cyber SOC charter); **Gus Moreno**, WorstBuy store manager. Project 12's five staff accounts stay as they are.
+
+## Who uses what, project by project
+
+### AP Networking (client: Glitch & Grind, through Tidewire)
+
+| Project | Setting |
+|---|---|
+| 1 Team launch | First week at Tidewire: sign the tech's code of conduct, meet the client list |
+| 2 Help desk | Rosa's tickets from the café's upstairs office |
+| 3 Lock it down | Glitch & Grind's merch web store (replaces Parallax Supply Co.) |
+| 4 Small office rescue | "The Internet is down" at Glitch & Grind (it isn't; Kestrel Fiber is fine) |
+| 5 Office upgrade | The café adds tables and staff: better Wi-Fi |
+| 6 Guard the office | Guest Wi-Fi for gamers, Glowly smart lights, a console on the staff network |
+| 7 Build the makerspace | The Tinker Yard moves into the ferry terminal |
+| 8 Segment the office | Staff, guests, game PCs and Clamshell Pay terminals each get a zone |
+| 9 Game Day (capstone) | Glitch & Grind runs the network for the esports final at Pier 9 Arena |
+| 10 Read the wire | Register a made-up customer on the merch store and read it on the wire |
+| 11 Branch office | The second Glitch & Grind opens in Eastside, linked over Kestrel Fiber |
+| 12 Store downtime SOC | The merch store goes down during a limited drop |
+| 13 Network jobs and AI | Jobs at Tidewire, Snapgram, Kestrel Fiber and WorstBuy |
+
+### AP Cybersecurity (Snapgram's SOC)
+
+| Project | Setting |
+|---|---|
+| 1 Open the SOC | Snapgram SOC; profile Velvet Raccoon, Static Gulls, Copperhand |
+| 2 Snapgram's bad week | Velvet Raccoon phishing Snapgram staff |
+| 3 Kill chain and risk | Snapgram |
+| 4 Secure the building | Snapgram Labs (formerly Brightloom Research); Copperhand |
+| 5 Attacks on the wire | Snapgram office; Harbor Point Clinic |
+| 6 Harden the network | Snapgram policies; Eastside Community Shelter Wi-Fi |
+| 7 Segment and detect | Deep Lantern; Harbor Point Clinic |
+| 8 Know your devices | Snapgram's device inventory, Glowly cameras included |
+| 9 Patch and harden | Patchwork Software's Ticket Desk |
+| 10 Prove who you are | Snapgram accounts |
+| 11 Watch the endpoints | WorstBuy's 20 checkout computers |
+| 12 Data at rest | Gus Moreno's lost WorstBuy laptop; Foundry Tech's grade share |
+| 13 Trust on the wire | Snapgram on Nimbus Nest; the practice store on HTTPS |
+| 14 Secure the store | WorstBuy's web store before the holiday rush (replaces Parallax Supply Co.) |
+| 15 Catch and respond | WorstBuy and Clamshell Pay; The Daily Gull runs the story |
+| 16 Red vs Blue | Defend Snapgram against one of the three groups |
+
+## Picks to make
+
+1. City name: Kestrel Bay, Port Ember or Lumen Harbor.
+2. AP Net client: Glitch & Grind, Bao Down or Sole Patrol.
+3. AP Net students work for Tidewire Technical Services: yes or no.
+4. AP Cyber Projects 14 and 15 move to WorstBuy (the course's store rule), or use the AP Net client's store as a cross-over.
+5. Veto any supporting name, attacker, school, teacher or running joke.
+6. Keep WorstBuy? It's a parody of a real chain's name, the one place this world leans on a real brand. Approved 2026-12-08, so it stays unless parallax wants it gone.
+
+## After the picks
+
+Run a full name check on every picked name, log them in names-to-confirm, update the AP Cybersecurity lab-company page, and rewrite the labs course by course. Real school, mascot and district names stay out of every repo.

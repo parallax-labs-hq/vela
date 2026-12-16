@@ -503,3 +503,9 @@ words of their day.
 | "Sensor health" panel, id `sensor-health` | Was "Station health" (`station-health`); saved layouts are moved over |
 | "sensor kit" | A Raspberry Pi 5 sensor with its parts, in the Phase 0B bill of materials (docs/reference-lab.md; was "station") |
 | `tests/test_sensor_rename.py` | Tests that old events, old stores and old settings still work |
+
+## Proposed 2026-12-16: the Kestrel Bay lab world (draft, waiting on picks)
+
+| Name | What it is |
+|---|---|
+| Kestrel Bay world: Kestrel Bay, the Foundry, Tidewire Technical Services, Glitch & Grind, The Tinker Yard, Kestrel Fiber, Clamshell Pay, Glowly, Patchwork Software, Nimbus Nest, The Daily Gull, Velvet Raccoon, Static Gulls, Copperhand, Brightloom Research, Tidepool Elementary, Gullwing Middle School, Foundry Tech High, Eastside High, and the people in docs/labs/kestrel-bay.md | DRAFT proposal for the shared lab world (2026-12-16), waiting on parallax's picks; name checks run after the picks |
