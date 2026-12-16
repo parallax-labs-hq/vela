@@ -168,7 +168,7 @@ READY.
 | Vela server, Minerva build | vela-01 (Pi 4GB kit or mini PC) | Built inside the [Minerva range](setup/minerva-range.md) guide, steps 1 to 9 (vela-setup --name vela-01 --build minerva) | vela-setup.sh, vela-check.sh |
 | Vela server, Arx build | vela-01 (mini PC, Debian 13) | [Provision vela-01 (Arx build)](setup/provision-vela-01.md) | vela-setup.sh, vela-check.sh |
 | Red-team workstation | sen-RT1 (mini PC, Debian 13 with Xfce) | [Provision sen-RT1](setup/provision-sen-rt1.md) | vela-setup.sh, vela-check.sh (red-team guard: traffic out to the lab network only) |
-| Practice target | ep-10 (mini PC, Debian 13, no desktop) | [Provision ep-10](setup/provision-ep-10.md) | vela-setup.sh --targets, vela-check.sh (Juice Shop as Parallax Supply Co. and DVWA, lab port only) |
+| Practice target | ep-10 (mini PC, Debian 13, no desktop) | [Provision ep-10](setup/provision-ep-10.md) | vela-setup.sh --targets --store gg|worstbuy, vela-check.sh (Juice Shop as the G&G Shop or WorstBuy, and DVWA, lab port only) |
 | Access point | ap-01 (MikroTik cAP ax) | [Provision ap-01](setup/provision-ap-01.md) | ap-setup.rsc, ap-check.rsc |
 | Second switch | sw-01 (MikroTik hEX S; on rsw-01 ether8) | [Provision sw-01](setup/provision-sw-01.md) | sw-setup.rsc, sw-check.rsc |
 | Branch router | rtr-02 (MikroTik hEX S; branch 10.44.10.0/24, links 10.44.254.0/30 and .4/30) | [Provision rtr-02](setup/provision-rtr-02.md) | rtr-setup.rsc, rtr-check.rsc |

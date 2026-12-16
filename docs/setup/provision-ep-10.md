@@ -2,8 +2,11 @@
 
 ep-10 is the range's **practice target**: an endpoint that runs two
 deliberately insecure web applications for the red team to attack.
-**Parallax Supply Co.** is OWASP Juice Shop, a web store full of planted
-security flaws, dressed in Parallax colors. **DVWA** (Damn Vulnerable Web
+The **store** is OWASP Juice Shop, a web store full of planted
+security flaws, dressed as one of two made-up
+[Kestrel Bay](../labs/kestrel-bay.md) stores: **the G&G Shop**
+(Glitch & Grind's merch store, for AP Networking) or **WorstBuy**'s web
+store (for AP Cybersecurity). **DVWA** (Damn Vulnerable Web
 Application) is a classic set of beginner web exercises. Because the target
 sits on its own device, every attack from the red-team workstation
 ([sen-RT1](provision-sen-rt1.md)) crosses the lab network, where Vela's
@@ -40,7 +43,7 @@ for the setup script.
 | System | Debian 13 with no desktop (a server install), fully updated |
 | Account | **parallax**, an administrator (sudo), ssh with password |
 | Lab port | The built-in wired port: IPv4 **10.44.0.70** (px-ep-10: 10.44.0.170), subnet mask 255.255.255.0, no gateway, no DNS, no automatic (DHCP) settings |
-| Parallax Supply Co. | OWASP Juice Shop with Parallax branding, at **http://10.44.0.70:3000** |
+| Store | OWASP Juice Shop as **the G&G Shop** (default) or **WorstBuy**, at **http://10.44.0.70:3000** |
 | DVWA | At **http://10.44.0.70/**, security level **low** to start |
 | Speed test server | iperf3 at **10.44.0.70**, port 5201 (service vela-iperf3): every lab device with iperf3 measures its speed to ep-10 |
 | Target guard | Service **vela-target-guard**, on at every start: ports 80, 3000, 3306 and 5201 answer **only** on the lab port |
@@ -370,7 +373,10 @@ for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.
 
 4. Run the setup script. Use **--name px-ep-10** for a demo device.
    **--targets** adds the practice targets and is what makes this endpoint
-   the target. The script picks the built-in port as the lab port by
+   the target. **--store** picks which made-up store Juice Shop plays:
+   gg (the G&G Shop) for AP Networking, worstbuy for AP Cybersecurity.
+   To switch later, run the setup again with the other one; the store
+   resets when it switches. The script picks the built-in port as the lab port by
    itself, because the USB adapter carries the update network; give
    **--lab-iface** only if it stops and asks for it. To store
    the name on the device's sticker, add **--asset** and that name. On the
@@ -380,19 +386,20 @@ for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.
 | Option | Fill in | What it does |
 |---|---|---|
 | **--name** | ep-10 (required) | The role name. px-ep-10 for a demo device |
-| **--targets** | on or off (required) | Runs Parallax Supply Co. (Juice Shop) and DVWA, reachable on the lab port only |
+| **--targets** | on or off (required) | Runs the store (Juice Shop) and DVWA, reachable on the lab port only |
+| **--store** | gg | Which store Juice Shop plays: gg (the G&G Shop, AP Networking) or worstbuy (WorstBuy's web store, AP Cybersecurity). Later runs keep the last one |
 | **--lab-iface** | eno1 | The built-in wired port, never the USB adapter. Only needed if the script stops and asks for it |
 | **--asset** | Mercurius | The name on the device's sticker. Stored as the pretty hostname; the hostname stays the role name |
 
 ```
-sudo bash vela-setup.sh --name ep-10 --targets
+sudo bash vela-setup.sh --name ep-10 --targets --store gg
 ```
 
 It takes 10 to 25 minutes: the system update, osquery and Animus, then
 Docker and the three target images (about 1 GB in all).
 
 **You should see:** seven sections, "== 1/7" to "== 7/7", each with OK
-lines, including **Target guard on** and **Parallax Supply Co. answers**,
+lines, including **Target guard on** and **the G&G Shop answers** (or **WorstBuy's web store answers**),
 then **Done. ep-10 is provisioned.** and the two target addresses.
 
 <details>
@@ -427,7 +434,7 @@ sudo reboot
 sudo vela-check
 ```
 
-**You should see:** PASS lines, including **Parallax Supply Co. (Juice
+**You should see:** PASS lines, including **The store (Juice
 Shop) answers on port 3000**, **DVWA answers on port 80**, **Speed test
 server answers on port 5201**, **Target guard on** and **Target data on its own drive** (with one drive, a WARN instead), and a last line starting with
 **READY**. One WARN is expected until ep-10 joins the range: "Lab cable
@@ -450,14 +457,14 @@ Then, from sen-RT1 or adm-01, open the targets in a browser:
 
 | Target | Address | First sign-in |
 |---|---|---|
-| Parallax Supply Co. | http://10.44.0.70:3000 | None needed: register a customer account, or find a way in. That is the exercise |
+| The store (G&G Shop or WorstBuy) | http://10.44.0.70:3000 | None needed: register a customer account, or find a way in. That is the exercise |
 | DVWA | http://10.44.0.70/ | Username **admin**, password **password** (DVWA's published default). On the first visit, click **Create / Reset Database** at the bottom of the setup page, then sign in |
 
 For px-ep-10, use 10.44.0.170 in both addresses.
 
 ### Resetting the targets between classes
 
-- **Parallax Supply Co.** starts fresh, with every challenge unsolved, each
+- **The store** starts fresh, with every challenge unsolved, each
   time its container restarts:
 
 ```
@@ -492,14 +499,15 @@ sudo docker restart vela-juice-shop
 
 | Target | What it is | Official page |
 |---|---|---|
-| OWASP Juice Shop (shown as **Parallax Supply Co.**) | A modern web store with over 100 planted flaws across the OWASP Top 10, a built-in score board and hints. The Parallax name, logo, dark magenta theme and welcome banner come from Juice Shop's own customization settings; the flaws and challenges are unchanged, so the official companion guide still applies | https://owasp.org/www-project-juice-shop/ |
+| OWASP Juice Shop (shown as **the G&G Shop** or **WorstBuy**) | A modern web store with over 100 planted flaws across the OWASP Top 10, a built-in score board and hints. The store's name, logo, theme and welcome banner come from Juice Shop's own customization settings; the flaws and challenges are unchanged, so the official companion guide still applies | https://owasp.org/www-project-juice-shop/ |
 | DVWA | Damn Vulnerable Web Application: short exercises (brute force, command injection, SQL injection, cross-site scripting and more), each at four security levels, low to impossible | https://github.com/digininja/DVWA |
 
 Both run from their projects' official container images: Juice Shop from
 Docker Hub (bkimminich/juice-shop), DVWA from the project's GitHub
 container registry (ghcr.io/digininja/dvwa), and DVWA's database from
-the official MariaDB image. The branding file is
-[deploy/targets/juice-shop-parallax.yml](../../deploy/targets/juice-shop-parallax.yml).
+the official MariaDB image. The branding files are
+[deploy/targets/juice-shop-gg.yml](../../deploy/targets/juice-shop-gg.yml) and
+[deploy/targets/juice-shop-worstbuy.yml](../../deploy/targets/juice-shop-worstbuy.yml).
 
 ### How the target guard works
 
@@ -521,7 +529,7 @@ sudo vela-setup
 ```
 
 It updates the system, downloads the newest Juice Shop, DVWA and MariaDB
-images and restarts the targets (which also resets Parallax Supply Co.).
+images and restarts the targets (which also resets the store).
 Then do step 5 again and plug the lab cable back in. See
 [Getting software into a closed lab](../closed-lab-updates.md).
 
@@ -529,7 +537,7 @@ Then do step 5 again and plug the lab cable back in. See
 
 ep-10 built with one drive can take a second SSD at any time. Moving the
 targets onto it takes about 15 minutes and one setup run on the update
-network, which downloads the targets again. Parallax Supply Co. and DVWA
+network, which downloads the targets again. The store and DVWA
 start fresh afterwards, as after any reset.
 
 1. Shut ep-10 down (sudo poweroff), fit the second SSD and start it again.
@@ -573,7 +581,7 @@ sudo vela-setup
 | Step 4: "more than one wired port" | The script could not tell which port is the lab port (usually because the update network is not up). Check step 3, or add --lab-iface and the built-in port's name (the en name without an x, from ip -br link) |
 | Step 4: "the internet reaches this device through" the lab port | The internet cable is in the built-in port. Move it to the USB adapter (step 3) and run the line again |
 | Step 4: "could not download" an image | Docker Hub or GitHub's registry did not answer. Wait a few minutes and run the same line again; it is safe to repeat |
-| vela-check: "Parallax Supply Co. does not answer" | Juice Shop takes about a minute to start. Wait, check again; if it still fails, sudo docker logs vela-juice-shop shows why |
+| vela-check: "The store (Juice Shop) does not answer" | Juice Shop takes about a minute to start. Wait, check again; if it still fails, sudo docker logs vela-juice-shop shows why |
 | vela-check: "Target guard is OFF" | sudo systemctl start vela-target-guard, then sudo vela-check |
 | vela-check: "/var/lib/docker is on the system drive" | Fine with one drive. With two, findmnt /var/lib/docker, then step 2 |
 | DVWA says "Could not connect to the database" | Its database is still starting: wait 30 seconds and reload. Then click **Create / Reset Database** |

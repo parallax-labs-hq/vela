@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- WorstBuy: a made-up Kestrel Bay electronics chain's mark (a crooked price tag). Our own design. -->
+  <path d="M4 8l11-4 13 13-11 11L4 15z" fill="#ff7043" stroke="#3949ab" stroke-width="2" stroke-linejoin="round" transform="rotate(-8 16 16)"/>
+  <circle cx="10" cy="10" r="2" fill="#3949ab"/>
+  <text x="17" y="21" font-family="sans-serif" font-size="8" font-weight="700" fill="#1a1a2e" text-anchor="middle" transform="rotate(37 17 19)">WB</text>
+</svg>

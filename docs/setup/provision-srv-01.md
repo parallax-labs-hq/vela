@@ -31,7 +31,7 @@ setup script.
 | System | Debian 13 with no desktop (a server install), fully updated |
 | Lab address | **10.44.0.11**, subnet mask 255.255.255.0, no gateway, no DNS (demo device: 10.44.0.111) |
 | Lab DNS | **dnsmasq** from Debian, on the lab port only, port 53. It never forwards a question to the internet (the lab is closed) and never hands out addresses (rsw-01 does that) |
-| Names it answers | Every role name in the [address plan](../range-builds.md), short and under the lab domain (**vela-01** and **vela-01.lab.parallax-labs.org** are 10.44.0.10; **px-** names are 100 higher), and **store.snapgram.example** and **store.lab.example** for the practice store on ep-10 (10.44.0.70) |
+| Names it answers | Every role name in the [address plan](../range-builds.md), short and under the lab domain (**vela-01** and **vela-01.lab.parallax-labs.org** are 10.44.0.10; **px-** names are 100 higher), and **store.snapgram.example**, **store.lab.example**, **store.worstbuy.example** and **shop.glitchandgrind.example** for the practice store on ep-10 (10.44.0.70) |
 | Your own names | **/etc/vela/lab-names**: one line per name, which the setup script never changes |
 | Other names | Refused or "no such name". srv-01 knows lab names only |
 

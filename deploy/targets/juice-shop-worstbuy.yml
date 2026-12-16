@@ -1,0 +1,28 @@
+# WorstBuy's web store: OWASP Juice Shop as the made-up Kestrel Bay electronics
+# chain the AP Cybersecurity projects defend (vela-setup --store worstbuy).
+# Juice Shop reads this file when NODE_ENV=parallax (vela-setup.sh --store picks this file and mounts it as
+# /juice-shop/config/parallax.yml) and merges it over its own default.yml, so
+# only the keys below change. Everything stays offline: the logo and favicon
+# are files, never URLs (a URL would make Juice Shop download it at start,
+# and the lab has no internet).
+# Customization reference: https://pwning.owasp-juice.shop/companion-guide/latest/part4/customization.html
+server:
+  port: 3000
+application:
+  name: 'WorstBuy'
+  logo: store-logo.svg
+  favicon: parallax-favicon.png
+  # Juice Shop offers only built-in themes. deeporange-indigo is the dark one
+  # in a store-flyer orange, our own look and nobody else's.
+  theme: deeporange-indigo
+  showVersionNumber: true
+  showGitHubLinks: false
+  welcomeBanner:
+    showOnFirstStart: true
+    title: 'Welcome to WorstBuy'
+    message: "<p><strong>WorstBuy</strong> is a made-up electronics chain in the made-up city of Kestrel Bay, and this web store is a practice target full of deliberately planted security flaws, for authorized training in a closed lab network only. WorstBuy Perks members: your loyalty points are probably safe.</p><p>It is <strong>OWASP Juice Shop</strong>, the open-source training app from the Open Worldwide Application Security Project, in made-up Kestrel Bay colors. Its challenges, hints and the official companion guide all still apply.</p><p>Every request you send crosses the lab network, and Vela's analysts are watching.</p>"
+  cookieConsent:
+    message: 'WorstBuy uses cookies, and some of them are worth a closer look.'
+    dismissText: 'Got it'
+    linkText: 'Learn more'
+    linkUrl: 'https://owasp.org/www-project-juice-shop/'

@@ -65,9 +65,13 @@
 #                      later runs keep it
 #   --targets          endpoint only: also run the practice targets in Docker,
 #                      reachable on the lab port only: OWASP Juice Shop branded
-#                      as Parallax Supply Co. (port 3000) and DVWA (port 80),
+#                      as a Kestrel Bay store (port 3000) and DVWA (port 80),
 #                      and the speed test server (iperf3, port 5201).
 #                      Later runs keep them and pull their newest images online
+#   --store S          with --targets: which made-up store Juice Shop plays:
+#                      gg (the G&G Shop, Glitch & Grind's merch store; AP
+#                      Networking, the default) or worstbuy (WorstBuy's web
+#                      store; AP Cybersecurity). Later runs reuse the recorded one
 #   --lab-dns          vela-01 only: also answer lab DNS on this device (the
 #                      same service as srv-01, for a small range without
 #                      srv-01); later runs keep it. --no-lab-dns turns it off
@@ -81,7 +85,7 @@
 # its own sign-off.
 set -euo pipefail
 
-NAME="" ASSET="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="parallax" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no MSF="" TARGETS="" BROWSER="" LABDNS=""
+STORE="" NAME="" ASSET="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="parallax" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no MSF="" TARGETS="" BROWSER="" LABDNS=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --name) NAME="${2:-}"; shift 2 ;;
@@ -95,12 +99,13 @@ while [[ $# -gt 0 ]]; do
     --update) UPDATE=yes; shift ;;
     --metasploit) MSF=yes; shift ;;
     --targets) TARGETS=yes; shift ;;
+    --store) STORE="${2,,}"; shift 2 ;;
     --browser) BROWSER="${2,,}"; shift 2 ;;
     --lab-dns) LABDNS=yes; shift ;;
     --no-lab-dns) LABDNS=no; shift ;;
     --no-upgrade) UPGRADE=no; shift ;;
     --firstboot) FIRSTBOOT=yes; shift ;;
-    -h|--help) sed -n 2,81p "$0"; exit 0 ;;
+    -h|--help) sed -n 2,85p "$0"; exit 0 ;;
     *) echo "vela-setup: unknown option $1 (see --help)" >&2; exit 1 ;;
   esac
 done
@@ -123,6 +128,10 @@ recorded() { [[ -f "$ROLEFILE" ]] && grep -E "^$1=" "$ROLEFILE" | tail -1 | cut 
 [[ -n "$ASSET" ]] || ASSET=$(recorded ASSET)
 [[ -n "$MSF" ]] || MSF=$(recorded METASPLOIT)
 [[ -n "$TARGETS" ]] || TARGETS=$(recorded TARGETS)
+[[ -n "$STORE" ]] || STORE=$(recorded STORE)
+[[ -n "$STORE" ]] || STORE=gg
+[[ "$STORE" == gg || "$STORE" == worstbuy ]] || die "--store is gg (the G&G Shop) or worstbuy (WorstBuy's web store)."
+[[ "$STORE" == gg ]] && STORE_NAME="the G&G Shop" || STORE_NAME="WorstBuy's web store"
 [[ -n "$BROWSER" ]] || BROWSER=$(recorded BROWSER)
 [[ -n "$LABDNS" ]] || LABDNS=$(recorded LAB_DNS)
 
@@ -397,7 +406,7 @@ write_lab_dns() {
       (( n < 100 )) && echo "$LAB_PREFIX.$((n + 100)) $(sed 's/[^ ]*/px-&/g' <<<"$names")"
     done
     echo "# Lab application names: the practice store on $( ((PX)) && echo px-ep-10 || echo ep-10)."
-    echo "$LAB_PREFIX.$((70 + PX)) store.snapgram.example store.lab.example"
+    echo "$LAB_PREFIX.$((70 + PX)) store.snapgram.example store.lab.example store.worstbuy.example shop.glitchandgrind.example"
   } > /etc/vela/lab-hosts
   [[ -f "$LAB_NAMES" ]] || cat > "$LAB_NAMES" <<'NAMES'
 # Your own lab names, one per line: address, then one or more names.
@@ -554,11 +563,12 @@ install_targets() {
   docker_no_forward
   mountpoint -q /var/lib/docker && ok "Target data on its own drive (/var/lib/docker)" \
     || note "/var/lib/docker is on the system drive (fine with one drive; see the guide's second-drive step)"
-  # The branding files (Parallax Supply Co.) come with the Vela repository.
-  if [[ ! -f "$TARGET_DIR/juice-shop-parallax.yml" || "$UPDATE" == yes || "$ONLINE" == yes ]]; then
+  # The store branding files (the G&G Shop and WorstBuy, made-up Kestrel Bay
+  # stores) come with the Vela repository.
+  if [[ ! -f "$TARGET_DIR/juice-shop-$STORE.yml" || "$UPDATE" == yes || "$ONLINE" == yes ]]; then
     [[ -n "$SRC" ]] || get_vela
     install -d -m 755 "$TARGET_DIR"
-    for f in juice-shop-parallax.yml parallax-logo.svg parallax-favicon.png; do
+    for f in juice-shop-gg.yml juice-shop-worstbuy.yml gg-logo.svg worstbuy-logo.svg parallax-favicon.png; do
       install -m 644 "$SRC/deploy/targets/$f" "$TARGET_DIR/$f"
     done
     ok "Store branding in $TARGET_DIR"
@@ -619,11 +629,11 @@ UNIT
   docker run -d --name vela-dvwa --restart unless-stopped --network host \
     -e DB_SERVER=127.0.0.1 -e DEFAULT_SECURITY_LEVEL=low "$DVWA_IMAGE" >/dev/null
   docker run -d --name vela-juice-shop --restart unless-stopped --network host -e NODE_ENV=parallax \
-    -v "$TARGET_DIR/juice-shop-parallax.yml:/juice-shop/config/parallax.yml:ro" \
-    -v "$TARGET_DIR/parallax-logo.svg:/juice-shop/frontend/dist/frontend/assets/public/images/parallax-logo.svg:ro" \
+    -v "$TARGET_DIR/juice-shop-$STORE.yml:/juice-shop/config/parallax.yml:ro" \
+    -v "$TARGET_DIR/$STORE-logo.svg:/juice-shop/frontend/dist/frontend/assets/public/images/store-logo.svg:ro" \
     -v "$TARGET_DIR/parallax-favicon.png:/juice-shop/frontend/dist/frontend/assets/public/parallax-favicon.png:ro" \
     "$JS_IMAGE" >/dev/null
-  ok "Targets started: Parallax Supply Co. (Juice Shop) on http://$ADDRESS:3000, DVWA on http://$ADDRESS/"
+  ok "Targets started: $STORE_NAME (Juice Shop) on http://$ADDRESS:3000, DVWA on http://$ADDRESS/"
   # The speed test server for the lab tools: iperf3 on TCP and UDP 5201, as a
   # service with no rights of its own, restarted if it ever stops.
   command -v iperf3 >/dev/null || die "iperf3 is not installed, so the speed test server cannot start. Run vela-setup again on the update network."
@@ -648,8 +658,8 @@ UNIT
   ok "Speed test server (iperf3) on port 5201, lab port only: iperf3 -c $ADDRESS from any lab device"
   local i
   for i in $(seq 1 30); do curl -fsS -m 3 -o /dev/null http://127.0.0.1:3000/ 2>/dev/null && break; sleep 3; done
-  curl -fsS -m 3 http://127.0.0.1:3000/ 2>/dev/null | grep -q 'Parallax Supply Co.' \
-    && ok "Parallax Supply Co. answers" || note "Juice Shop is still starting; sudo vela-check in a minute shows it"
+  curl -fsS -m 3 http://127.0.0.1:3000/ 2>/dev/null | grep -qE 'G&(amp;)?G Shop|WorstBuy' \
+    && ok "$STORE_NAME answers" || note "Juice Shop is still starting; sudo vela-check in a minute shows it"
 }
 # The ops workstation's desktop applications. WinBox comes from MikroTik's
 # own download page (a zip with one program); the browser from Brave's
@@ -888,6 +898,7 @@ LAB_IFACE=$IFACE
 ACCOUNT=$ACCOUNT
 METASPLOIT=$MSF
 TARGETS=$TARGETS
+STORE=$STORE
 BROWSER=$BROWSER
 LAB_DNS=$LABDNS
 SET_UP=$(date -u +%Y-%m-%dT%H:%MZ)
@@ -925,7 +936,7 @@ command -v vela-check >/dev/null && ok "Commands: sudo vela-setup (run again any
 
 echo ""
 echo "Done. $NAME is provisioned. Check it:  sudo vela-check"
-[[ "$TARGETS" == yes ]] && echo "Practice targets: Parallax Supply Co. http://$ADDRESS:3000 and DVWA http://$ADDRESS/, speed test server port 5201 (lab port only)."
+[[ "$TARGETS" == yes ]] && echo "Practice targets: $STORE_NAME http://$ADDRESS:3000 and DVWA http://$ADDRESS/, speed test server port 5201 (lab port only)."
 [[ "$LABDNS" == yes ]] && echo "Lab DNS: point the range's DHCP (rsw-01) at $ADDRESS as the DNS server. Names: role names, e.g. vela-01 or vela-01.$LAB_DOMAIN; add your own in $LAB_NAMES."
 [[ "$ROLE" == redteam ]] && echo "Red-team guard on: $NAME reaches the lab network only. Update it later with sudo vela-setup on the update network."
 [[ "$ROLE" == redteam ]] && echo "Range plays: install the instructor pack (sudo vela-play install FILE), then load a lab scope (sudo vela-play scope cyb-07)."

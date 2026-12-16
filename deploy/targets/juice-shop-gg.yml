@@ -1,0 +1,28 @@
+# The G&G Shop: OWASP Juice Shop as Glitch & Grind's merch store, the made-up
+# Kestrel Bay gaming café the AP Networking projects work for (vela-setup --store gg).
+# Juice Shop reads this file when NODE_ENV=parallax (vela-setup.sh --store picks this file and mounts it as
+# /juice-shop/config/parallax.yml) and merges it over its own default.yml, so
+# only the keys below change. Everything stays offline: the logo and favicon
+# are files, never URLs (a URL would make Juice Shop download it at start,
+# and the lab has no internet).
+# Customization reference: https://pwning.owasp-juice.shop/companion-guide/latest/part4/customization.html
+server:
+  port: 3000
+application:
+  name: 'G&G Shop'
+  logo: store-logo.svg
+  favicon: parallax-favicon.png
+  # Juice Shop offers only built-in themes. bluegrey-lightgreen is a dark one
+  # that reads as a gaming café, not as Parallax.
+  theme: bluegrey-lightgreen
+  showVersionNumber: true
+  showGitHubLinks: false
+  welcomeBanner:
+    showOnFirstStart: true
+    title: 'Welcome to the G&G Shop'
+    message: "<p><strong>The G&G Shop</strong> sells Glitch & Grind coffee, snacks and Harbor Cup jerseys. Glitch & Grind is a made-up gaming café in the made-up city of Kestrel Bay, and this store is a practice target full of deliberately planted security flaws, for authorized training in a closed lab network only.</p><p>It is <strong>OWASP Juice Shop</strong>, the open-source training app from the Open Worldwide Application Security Project, in made-up Kestrel Bay colors. Its challenges, hints and the official companion guide all still apply.</p><p>Every request you send crosses the lab network, and Vela's analysts are watching.</p>"
+  cookieConsent:
+    message: 'The G&G Shop uses cookies, and some of them are worth a closer look.'
+    dismissText: 'Got it'
+    linkText: 'Learn more'
+    linkUrl: 'https://owasp.org/www-project-juice-shop/'

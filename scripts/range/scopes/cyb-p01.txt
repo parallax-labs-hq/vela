@@ -3,4 +3,4 @@
 10.44.0.61   # ep-01
 10.44.0.62   # ep-02
 10.44.0.63   # ep-03
-10.44.0.70   # ep-10, Parallax Supply Co. and DVWA
+10.44.0.70   # ep-10, the store (Juice Shop) and DVWA

@@ -271,9 +271,9 @@ case "$ROLE" in
         done
         mountpoint -q /var/lib/docker && pass "Target data on its own drive (/var/lib/docker)" || warn "/var/lib/docker is on the system drive (fine if this device has one drive)"
       fi
-      curl -fsS -m 5 http://127.0.0.1:3000/ 2>/dev/null | grep -q 'Parallax Supply Co.' \
-        && pass "Parallax Supply Co. (Juice Shop) answers on port 3000" \
-        || fail "Parallax Supply Co. does not answer on port 3000 (it takes about a minute after a start; then sudo vela-setup)"
+      curl -fsS -m 5 http://127.0.0.1:3000/ 2>/dev/null | grep -qE 'G&(amp;)?G Shop|WorstBuy' \
+        && pass "The store (Juice Shop) answers on port 3000" \
+        || fail "The store (Juice Shop) does not answer on port 3000 (it takes about a minute after a start; then sudo vela-setup)"
       curl -fsS -m 5 http://127.0.0.1/login.php 2>/dev/null | grep -q 'DVWA' \
         && pass "DVWA answers on port 80" || fail "DVWA does not answer on port 80. Run: sudo vela-setup"
       systemctl is-active --quiet vela-iperf3 2>/dev/null && pass "Speed test server (vela-iperf3) running" || fail "Speed test server not running. Run: sudo vela-setup (on the update network if iperf3 is missing)"
