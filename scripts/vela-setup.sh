@@ -68,6 +68,9 @@
 #                      as Parallax Supply Co. (port 3000) and DVWA (port 80),
 #                      and the speed test server (iperf3, port 5201).
 #                      Later runs keep them and pull their newest images online
+#   --lab-dns          vela-01 only: also answer lab DNS on this device (the
+#                      same service as srv-01, for a small range without
+#                      srv-01); later runs keep it. --no-lab-dns turns it off
 #   --browser B        ops workstation only: brave (default, from Brave's
 #                      official package repository), firefox (Firefox ESR
 #                      from Debian) or none; later runs reuse the recorded one
@@ -78,7 +81,7 @@
 # its own sign-off.
 set -euo pipefail
 
-NAME="" ASSET="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="parallax" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no MSF="" TARGETS="" BROWSER=""
+NAME="" ASSET="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="parallax" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no MSF="" TARGETS="" BROWSER="" LABDNS=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --name) NAME="${2:-}"; shift 2 ;;
@@ -93,9 +96,11 @@ while [[ $# -gt 0 ]]; do
     --metasploit) MSF=yes; shift ;;
     --targets) TARGETS=yes; shift ;;
     --browser) BROWSER="${2,,}"; shift 2 ;;
+    --lab-dns) LABDNS=yes; shift ;;
+    --no-lab-dns) LABDNS=no; shift ;;
     --no-upgrade) UPGRADE=no; shift ;;
     --firstboot) FIRSTBOOT=yes; shift ;;
-    -h|--help) sed -n 2,75p "$0"; exit 0 ;;
+    -h|--help) sed -n 2,81p "$0"; exit 0 ;;
     *) echo "vela-setup: unknown option $1 (see --help)" >&2; exit 1 ;;
   esac
 done
@@ -119,6 +124,7 @@ recorded() { [[ -f "$ROLEFILE" ]] && grep -E "^$1=" "$ROLEFILE" | tail -1 | cut 
 [[ -n "$MSF" ]] || MSF=$(recorded METASPLOIT)
 [[ -n "$TARGETS" ]] || TARGETS=$(recorded TARGETS)
 [[ -n "$BROWSER" ]] || BROWSER=$(recorded BROWSER)
+[[ -n "$LABDNS" ]] || LABDNS=$(recorded LAB_DNS)
 
 # Role and address from the name (docs/range-builds.md section 2).
 PX=0 base="$NAME"
@@ -150,6 +156,8 @@ shopt -u nocasematch
 [[ -n "$ROLE" ]] || die "'$NAME' is not a role name this script provisions: ep-01 ... ep-29, sen-N1 ... sen-N19, sen-RT1, sen-RT2, ops-01 ... ops-09, srv-01 ... srv-09, or vela-01, each optionally with the px- prefix."
 [[ "$MSF" != yes || "$ROLE" == redteam ]] || die "--metasploit is for the red-team workstation (sen-RT1, sen-RT2) only."
 [[ "$TARGETS" != yes || "$ROLE" == endpoint ]] || die "--targets is for an endpoint (ep-01 ... ep-29) only. Practice targets never go on the red-team workstation or a Vela device."
+[[ "$LABDNS" != yes || "$ROLE" == server || "$ROLE" == minerva ]] || die "--lab-dns is for vela-01 only (a small range without srv-01). srv-01 always runs lab DNS."
+[[ "$ROLE" == services ]] && LABDNS=yes
 if [[ "$ROLE" == ops ]]; then
   [[ -n "$BROWSER" ]] || BROWSER=brave
   [[ "$BROWSER" =~ ^(brave|firefox|none)$ ]] || die "--browser must be brave, firefox or none (got '$BROWSER')."
@@ -417,6 +425,28 @@ bogus-priv
 no-dhcp-interface=$IFACE
 CONF
 }
+start_lab_dns() {
+  write_lab_dns
+  # Debian's dnsmasq would otherwise also become this device's own resolver.
+  [[ -f /etc/default/dnsmasq ]] && { grep -q '^DNSMASQ_EXCEPT=' /etc/default/dnsmasq \
+    && sed -i 's/^DNSMASQ_EXCEPT=.*/DNSMASQ_EXCEPT="lo"/' /etc/default/dnsmasq \
+    || echo 'DNSMASQ_EXCEPT="lo"' >> /etc/default/dnsmasq; }
+  if command -v dnsmasq >/dev/null; then
+    dnsmasq --test >/dev/null 2>&1 || die "the lab DNS settings do not pass dnsmasq --test. Check $LAB_NAMES."
+    systemctl enable dnsmasq >/dev/null 2>&1; systemctl restart dnsmasq \
+      && ok "Lab DNS on: $IFACE only, $(grep -vc '^#' /etc/vela/lab-hosts) lab names (domain $LAB_DOMAIN), your names in $LAB_NAMES" \
+      || note "dnsmasq did not start; vela-check shows why"
+  else
+    note "No internet: dnsmasq not installed yet. Run vela-setup again on the update network."
+  fi
+}
+stop_lab_dns() {
+  if [[ -f /etc/dnsmasq.d/vela-lab.conf ]]; then
+    systemctl disable --now dnsmasq >/dev/null 2>&1 || true
+    rm -f /etc/dnsmasq.d/vela-lab.conf
+    ok "Lab DNS off (--no-lab-dns); your names stay in $LAB_NAMES"
+  fi
+}
 
 # ---------- 5. System update and tools ----------
 step 5 "System update and lab tools"
@@ -427,7 +457,7 @@ TOOLS=(curl ca-certificates python3 openssh-server iputils-ping bind9-dnsutils n
 [[ "$ROLE" == endpoint || "$ROLE" == ops ]] && TOOLS+=(iperf3 iputils-tracepath)
 [[ "$ROLE" == ops ]] && TOOLS+=(wireshark tshark mtr-tiny traceroute unzip openssh-client)
 [[ "$TARGETS" == yes ]] && TOOLS+=(docker.io nftables)
-[[ "$ROLE" == services ]] && TOOLS+=(dnsmasq)
+[[ "$LABDNS" == yes ]] && TOOLS+=(dnsmasq)
 if [[ "$ONLINE" == yes ]]; then
   # An offline install (Debian DVD or USB, no network mirror) leaves apt with
   # no online archive, so updates and tools could not download. Add Debian's
@@ -449,7 +479,7 @@ if [[ "$ONLINE" == yes ]]; then
     "wireshark-common wireshark-common/install-setuid boolean true" | debconf-set-selections
   # The lab DNS settings go in before dnsmasq is installed, so it never
   # answers on the update network, not even for a moment.
-  [[ "$ROLE" == services ]] && write_lab_dns
+  [[ "$LABDNS" == yes ]] && write_lab_dns
   apt-get update -q >/dev/null
   if [[ "$UPGRADE" == yes ]]; then
     apt-get -y -q -o Dpkg::Options::=--force-confold full-upgrade >/dev/null
@@ -693,19 +723,7 @@ install_browser() {
 }
 case "$ROLE" in
   services)
-    write_lab_dns
-    # Debian's dnsmasq would otherwise also become this device's own resolver.
-    [[ -f /etc/default/dnsmasq ]] && { grep -q '^DNSMASQ_EXCEPT=' /etc/default/dnsmasq \
-      && sed -i 's/^DNSMASQ_EXCEPT=.*/DNSMASQ_EXCEPT="lo"/' /etc/default/dnsmasq \
-      || echo 'DNSMASQ_EXCEPT="lo"' >> /etc/default/dnsmasq; }
-    if command -v dnsmasq >/dev/null; then
-      dnsmasq --test >/dev/null 2>&1 || die "the lab DNS settings do not pass dnsmasq --test. Check $LAB_NAMES."
-      systemctl enable dnsmasq >/dev/null 2>&1; systemctl restart dnsmasq \
-        && ok "Lab DNS on: $IFACE only, $(grep -vc '^#' /etc/vela/lab-hosts) lab names (domain $LAB_DOMAIN), your names in $LAB_NAMES" \
-        || note "dnsmasq did not start; vela-check shows why"
-    else
-      note "No internet: dnsmasq not installed yet. Run vela-setup again on the update network."
-    fi
+    start_lab_dns
     ;;
   ops)
     if ! dpkg -s xfce4-session >/dev/null 2>&1 && ! systemctl list-unit-files display-manager.service >/dev/null 2>&1; then
@@ -758,6 +776,7 @@ case "$ROLE" in
     fi
     systemctl restart vela >/dev/null 2>&1 || note "Vela did not restart; vela-check shows why"
     ok "Vela installed as $NAME ($( [[ $ROLE == minerva ]] && echo 'Minerva build' || echo "$vrole" ), TEST mode)"
+    if [[ "$LABDNS" == yes ]]; then start_lab_dns; elif [[ "$LABDNS" == no ]]; then stop_lab_dns; fi
     ;;
   redteam)
     # Attack tools from Debian's own archive. The core group must install;
@@ -870,6 +889,7 @@ ACCOUNT=$ACCOUNT
 METASPLOIT=$MSF
 TARGETS=$TARGETS
 BROWSER=$BROWSER
+LAB_DNS=$LABDNS
 SET_UP=$(date -u +%Y-%m-%dT%H:%MZ)
 EOF
 self="$(readlink -f "$0" 2>/dev/null || true)"
@@ -906,7 +926,7 @@ command -v vela-check >/dev/null && ok "Commands: sudo vela-setup (run again any
 echo ""
 echo "Done. $NAME is provisioned. Check it:  sudo vela-check"
 [[ "$TARGETS" == yes ]] && echo "Practice targets: Parallax Supply Co. http://$ADDRESS:3000 and DVWA http://$ADDRESS/, speed test server port 5201 (lab port only)."
-[[ "$ROLE" == services ]] && echo "Lab DNS: point the range's DHCP (rsw-01) at $ADDRESS as the DNS server. Names: role names, e.g. vela-01 or vela-01.$LAB_DOMAIN; add your own in $LAB_NAMES."
+[[ "$LABDNS" == yes ]] && echo "Lab DNS: point the range's DHCP (rsw-01) at $ADDRESS as the DNS server. Names: role names, e.g. vela-01 or vela-01.$LAB_DOMAIN; add your own in $LAB_NAMES."
 [[ "$ROLE" == redteam ]] && echo "Red-team guard on: $NAME reaches the lab network only. Update it later with sudo vela-setup on the update network."
 [[ "$ROLE" == redteam ]] && echo "Range plays: install the instructor pack (sudo vela-play install FILE), then load a lab scope (sudo vela-play scope cyb-07)."
 [[ "$(hostname)" != "$NAME" || -f /var/run/reboot-required ]] && echo "A restart finishes the update or rename:  sudo reboot"

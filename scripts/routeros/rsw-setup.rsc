@@ -10,14 +10,15 @@
 # Safe to run again: every step sets the same values.
 #
 #   1. Name: rsw-01 (or px-rsw-01).
-#   2. Ports: ether2-ether6 and ether8 in the lab bridge, ether7 out of it,
-#      each port labelled with the role it serves.
+#   2. Ports: ether2-ether6, ether8 and sfp-sfpplus1 in the lab bridge,
+#      ether7 out of it, each port labelled with the role it serves.
 #   3. Lab address 10.44.0.1/24 on the bridge, off the 192.168.88.x factory range.
 #   4. DHCP 10.44.0.200-10.44.0.254 with no gateway and no DNS server.
 #   5. DNS: the router answers no lookups; router.lan points at its address.
 #   6. Internet port ether1 switched off (the lab is closed).
-#   7. ether6 (access point) and ether8 (sw-01, the second switch) mirrored to
-#      ether7 (sensor capture port); PoE on ether6 for an access point.
+#   7. ether6 (access point), ether8 (sw-01, the second switch) and
+#      sfp-sfpplus1 (srv-01, lab DNS) mirrored to ether7 (sensor capture
+#      port); PoE on ether6 for an access point.
 #   8. Management: WinBox and ssh only; time zone.
 
 :global velaName
@@ -38,7 +39,7 @@
 :put ("   OK    Named " . $name)
 
 :put "== 2/8 Ports"
-:foreach p in={"ether2";"ether3";"ether4";"ether5";"ether6";"ether8"} do={
+:foreach p in={"ether2";"ether3";"ether4";"ether5";"ether6";"ether8";"sfp-sfpplus1"} do={
   :if ([:len [/interface bridge port find interface=$p]] = 0) do={ /interface bridge port add bridge=bridge interface=$p }
 }
 /interface bridge port remove [find interface=ether7]
@@ -50,7 +51,8 @@
 /interface ethernet set [find default-name=ether6] comment="ap-01 access point (PoE)"
 /interface ethernet set [find default-name=ether7] comment="sen-N1 capture port: mirror of ether6 and ether8, not in the bridge"
 /interface ethernet set [find default-name=ether8] comment="sw-01 switch uplink (spare lab port without sw-01); mirrored"
-:put "   OK    ether2-ether6 and ether8 in the lab bridge; ether7 out of it; ports labelled"
+/interface ethernet set [find default-name=sfp-sfpplus1] comment="srv-01 lab services (lab DNS) through an S-RJ01 module; mirrored"
+:put "   OK    ether2-ether6, ether8 and sfp-sfpplus1 in the lab bridge; ether7 out of it; ports labelled"
 
 :put "== 3/8 Lab address"
 /ip address remove [find interface=bridge address!=$cidr]
@@ -107,6 +109,14 @@
 :if ($mirrored = "both") do={ :put "   OK    Every frame in and out of ether6 and ether8 is copied to ether7" }
 :if ($mirrored = "ether6") do={ :put "   NOTE  This switch chip mirrors one port only: ether6 is copied to ether7, ether8 is not (guide, Reference)" }
 :if ($mirrored = "none") do={ :put "   NOTE  This switch chip did not take the mirror settings: set port mirroring by hand (guide, Reference)" }
+# srv-01's port: every lab DNS question and answer reaches the sensor too.
+:if ($mirrored = "both") do={
+  :do {
+    :local h [:parse "/interface ethernet switch port set [find name=sfp-sfpplus1] mirror-ingress=yes mirror-egress=yes mirror-ingress-target=ether7"]
+    $h
+    :put "   OK    Every frame in and out of sfp-sfpplus1 (srv-01) is copied to ether7"
+  } on-error={ :put "   NOTE  sfp-sfpplus1 (srv-01) could not be mirrored: lab DNS traffic between devices on rsw-01 is not seen by the sensor" }
+}
 :do { :local f [:parse "/interface ethernet poe set [find name=ether6] poe-out=auto-on"]; $f; :put "   OK    ether6 gives PoE power to a device that asks for it" } on-error={ :put "   NOTE  No PoE on this model: power the access point with its own supply" }
 
 :put "== 8/8 Management and clock"

@@ -50,7 +50,12 @@
   :if ($gw = "" || $gw = "0.0.0.0") do={ :put "PASS  DHCP hands out no gateway" } else={ :set fails ($fails + 1); :put ("FAIL  DHCP hands out the gateway " . $gw . ": it must be empty") }
   :local dns [:tostr [/ip dhcp-server network get ($nets->0) dns-server]]
   :local dnsNone [/ip dhcp-server network get ($nets->0) dns-none]
-  :if ($dns = "" && $dnsNone = true) do={ :put "PASS  DHCP hands out no DNS server" } else={ :set fails ($fails + 1); :put "FAIL  DHCP may hand out a DNS server (run rsw-setup.rsc)" }
+  # Lab DNS on for a lab: DHCP may name srv-01 (or vela-01 with --lab-dns) and nothing else.
+  :local srvDns ("10.44.0." . ($last + 10))
+  :local velaDns ("10.44.0." . ($last + 9))
+  :if ($dns = "" && $dnsNone = true) do={ :put "PASS  DHCP hands out no DNS server (lab DNS off)" } else={
+    :if ($dnsNone = false && ($dns = $srvDns || $dns = $velaDns)) do={ :put ("PASS  DHCP hands out lab DNS " . $dns . " (lab DNS on; the guide's off line turns it off after the lab)") } else={ :set fails ($fails + 1); :put ("FAIL  DHCP hands out the DNS server '" . $dns . "': only srv-01 or vela-01 may be named (run rsw-setup.rsc to turn it off)") }
+  }
 } else={ :set fails ($fails + 1); :put "FAIL  DHCP networks are not exactly 10.44.0.0/24 (run rsw-setup.rsc)" }
 
 # Closed lab
@@ -61,8 +66,8 @@
 
 # Ports, mirror and PoE
 :local inBridge 0
-:foreach p in={"ether2";"ether3";"ether4";"ether5";"ether6";"ether8"} do={ :if ([:len [/interface bridge port find interface=$p disabled=no]] = 1) do={ :set inBridge ($inBridge + 1) } }
-:if ($inBridge = 6) do={ :put "PASS  ether2-ether6 and ether8 in the lab bridge" } else={ :set fails ($fails + 1); :put "FAIL  Some of ether2-ether6 and ether8 are not in the lab bridge" }
+:foreach p in={"ether2";"ether3";"ether4";"ether5";"ether6";"ether8";"sfp-sfpplus1"} do={ :if ([:len [/interface bridge port find interface=$p disabled=no]] = 1) do={ :set inBridge ($inBridge + 1) } }
+:if ($inBridge = 7) do={ :put "PASS  ether2-ether6, ether8 and sfp-sfpplus1 in the lab bridge" } else={ :set fails ($fails + 1); :put "FAIL  Some of ether2-ether6, ether8 and sfp-sfpplus1 are not in the lab bridge (run rsw-setup.rsc)" }
 :if ([:len [/interface bridge port find interface=ether7]] = 0) do={ :put "PASS  ether7 (capture port) is not in the bridge" } else={ :set fails ($fails + 1); :put "FAIL  ether7 is in the bridge: it must carry only the mirror copy" }
 :local mir "none"
 :local mir8 "none"
@@ -71,6 +76,9 @@
 :if ($mir != "ether7") do={ :do { :local g [:parse ":return [/interface ethernet switch get [find] mirror-target]"]; :set mir [:tostr [$g]] } on-error={} }
 :if ($mir = "ether7") do={ :put "PASS  ether6 is mirrored to ether7" } else={ :set fails ($fails + 1); :put "FAIL  ether6 is not mirrored to ether7 (run rsw-setup.rsc)" }
 :if ($mir8 = "ether7") do={ :put "PASS  ether8 (sw-01 uplink) is mirrored to ether7" } else={ :set warns ($warns + 1); :put "WARN  ether8 is not mirrored to ether7: the sensor cannot see traffic to and from sw-01 (run rsw-setup.rsc)" }
+:local mirS "none"
+:do { :local f [:parse ":if ([/interface ethernet switch port get [find name=sfp-sfpplus1] mirror-ingress] = true) do={ :return [/interface ethernet switch port get [find name=sfp-sfpplus1] mirror-ingress-target] }; :return \"none\""]; :set mirS [:tostr [$f]] } on-error={}
+:if ($mirS = "ether7") do={ :put "PASS  sfp-sfpplus1 (srv-01, lab DNS) is mirrored to ether7" } else={ :set warns ($warns + 1); :put "WARN  sfp-sfpplus1 is not mirrored to ether7: the sensor cannot see lab DNS traffic to srv-01 (run rsw-setup.rsc)" }
 :do {
   :local f [:parse ":return [/interface ethernet poe get [find name=ether6] poe-out]"]
   :local po [:tostr [$f]]

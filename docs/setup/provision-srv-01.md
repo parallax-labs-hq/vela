@@ -35,6 +35,9 @@ setup script.
 | Your own names | **/etc/vela/lab-names**: one line per name, which the setup script never changes |
 | Other names | Refused or "no such name". srv-01 knows lab names only |
 
+**Parts.** A MikroTik **S-RJ01** module for rsw-01's SFP+ cage (about
+$20), and one Ethernet cable.
+
 **Hardware.** We use an HP ProDesk mini PC. Any 64-bit computer with a
 wired network port works; lab DNS needs almost nothing (dnsmasq uses about
 10 MB of memory and no measurable processor time), so a **Raspberry Pi 5
@@ -140,10 +143,27 @@ tested**, can appear too while the lab address waits for the cable.
 
 ## Join the range
 
-Plug srv-01's lab port into the range when a lab uses it; that lab names
-the switch port. Once it is cabled, sudo vela-check on srv-01 tests the
-DNS answers too, and any lab device can ask it directly. From adm-01 (in
-PowerShell) or any Linux device on the range:
+srv-01 has its own port on rsw-01: **sfp-sfpplus1**, the router's SFP+
+cage, through a **MikroTik S-RJ01** module (it turns the cage into a normal
+1 Gbit/s RJ45 port). rsw-01 copies that port to the sensor's capture port,
+so every lab DNS question and answer shows up in Vela.
+
+1. If rsw-01 was set up before srv-01 existed, run its setup script once
+   more ([Provision rsw-01](provision-rsw-01.md), the step that imports
+   rsw-setup.rsc). It labels sfp-sfpplus1 for srv-01 and adds the mirror;
+   it changes nothing else.
+2. Push the S-RJ01 module into rsw-01's **sfp-sfpplus1** cage until it
+   clicks.
+3. Cable srv-01's lab port to the module.
+4. On srv-01, check again:
+
+```
+sudo vela-check
+```
+
+**You should see:** **Lab cable connected**, **Lab DNS answers: vela-01
+is 10.44.0.10**, and **READY**. From adm-01 (in PowerShell) or any Linux
+device on the range, ask srv-01 directly:
 
 ```
 nslookup vela-01 10.44.0.11
@@ -151,11 +171,57 @@ nslookup vela-01 10.44.0.11
 
 **You should see:** **Address: 10.44.0.10**.
 
-> **Lab devices do not use srv-01 by themselves.** rsw-01 hands out
-> addresses with no DNS server on purpose, so a device only asks srv-01
-> when you name it, as above. A lab that needs every device to use lab DNS
-> tells you how to switch it on in rsw-01 for that lab, and how to switch
-> it off again afterward.
+## Hand out lab DNS for a lab
+
+rsw-01 normally hands out addresses with **no DNS server**, so a device
+only asks srv-01 when you name it, as above. A lab about names (for example
+spotting a fake DNS server) needs the devices that get their address from
+rsw-01 to use srv-01 by themselves. Switch it on for that lab, and off
+again afterward. Devices with a fixed lab address (every provisioned role)
+keep no DNS server either way; only DHCP devices (addresses .200 and up)
+change.
+
+In WinBox on adm-01, connect to rsw-01, open **New Terminal**, and paste
+one line:
+
+**On** (DHCP names srv-01 as the DNS server; use 10.44.0.111 for px-srv-01):
+
+```
+/ip dhcp-server network set [find address="10.44.0.0/24"] dns-none=no dns-server=10.44.0.11
+```
+
+**Off** (back to no DNS server, as rsw-setup leaves it):
+
+```
+/ip dhcp-server network set [find address="10.44.0.0/24"] dns-server="" dns-none=yes
+```
+
+A device picks up the change when it next asks for an address (within an
+hour, or at once when its cable is unplugged and plugged back in).
+rsw-check passes either way: it reports **lab DNS on** or **lab DNS off**,
+and fails only if DHCP names any other DNS server.
+
+## Lab DNS on vela-01 (small ranges)
+
+A small range without srv-01 can run the same lab DNS on vela-01: same
+names, lab port only, never forwarding. On vela-01, on the update network:
+
+```
+sudo vela-setup --lab-dns
+```
+
+**You should see:** a line **Lab DNS on: ... lab names**, and sudo
+vela-check on vela-01 shows a **Lab DNS (--lab-dns)** section. To hand it
+out for a lab, use the **On** line above with **10.44.0.10** (10.44.0.110
+for px-vela-01) instead of 10.44.0.11. To turn lab DNS off on vela-01
+again:
+
+```
+sudo vela-setup --no-lab-dns
+```
+
+On a Raspberry Pi 5 running the Minerva build, lab DNS adds about 10 MB of
+memory and no measurable processor load or heat.
 
 ## Add your own lab names
 
@@ -178,4 +244,6 @@ the lab domain, so a lab name can never shadow a real website.
 - dnsmasq: https://thekelleys.org.uk/dnsmasq/doc.html
 - dnsmasq in Debian 13: https://packages.debian.org/trixie/dnsmasq
 - Debian 13 installation guide (amd64): https://www.debian.org/releases/trixie/amd64/
+- MikroTik S-RJ01 module: https://mikrotik.com/product/S-RJ01
+- RouterOS DHCP server (DHCP networks): https://help.mikrotik.com/docs/spaces/ROS/pages/24805500/DHCP
 - Reserved example domains (RFC 2606): https://www.rfc-editor.org/rfc/rfc2606

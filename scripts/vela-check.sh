@@ -217,6 +217,31 @@ elif [[ -n "$wifi_up" ]]; then pass "Wi-Fi connected and lab cable out (update n
 else pass "Wi-Fi not connected"; fi
 
 # ---------- Role ----------
+# Lab DNS: always on srv-NN; on vela-01 with --lab-dns (a small range).
+check_lab_dns() {
+  local conf other a q
+  command -v dnsmasq >/dev/null && pass "dnsmasq installed" || fail "dnsmasq missing. Run sudo vela-setup on the update network"
+  systemctl is-enabled --quiet dnsmasq 2>/dev/null && pass "Lab DNS starts at boot" || fail "dnsmasq is not set to start at boot. Run: sudo vela-setup"
+  systemctl is-active --quiet dnsmasq 2>/dev/null && pass "Lab DNS running" || fail "Lab DNS (dnsmasq) is not running: sudo journalctl -u dnsmasq -n 20"
+  conf=/etc/dnsmasq.d/vela-lab.conf
+  if [[ -r "$conf" ]] && grep -qx "interface=$IFACE" "$conf" && grep -qx no-resolv "$conf"; then
+    pass "Lab DNS settings: lab port $IFACE only, never forwards questions"
+  else fail "Lab DNS settings missing or changed ($conf). Run: sudo vela-setup"; fi
+  if [[ "$ROOT" == yes ]] && command -v ss >/dev/null; then
+    other=$(ss -Hlnu 'sport = :53' 2>/dev/null | awk '{print $4}' | sed -E 's/%[^:]*//; s/:53$//' | grep -vxF "$ADDRESS" | xargs)
+    [[ -z "$other" ]] && pass "DNS answers on the lab address only" || warn "Port 53 is also open on: $other (expected only $ADDRESS)"
+  fi
+  if command -v dig >/dev/null && ip -4 -o addr show dev "$IFACE" 2>/dev/null | grep -qw "$ADDRESS"; then
+    q=vela-01; ((PX)) && q=px-vela-01
+    a=$(dig +short +time=2 +tries=1 "@$ADDRESS" "$q" 2>/dev/null | head -1)
+    [[ "$a" == "10.44.0.$((10 + PX))" ]] && pass "Lab DNS answers: $q is $a" || fail "Lab DNS did not answer $q (got '${a:-nothing}'): sudo journalctl -u dnsmasq -n 20"
+    a=$(dig +short +time=2 +tries=1 "@$ADDRESS" store.snapgram.example 2>/dev/null | head -1)
+    [[ -n "$a" ]] && pass "Lab DNS answers: store.snapgram.example is $a" || fail "Lab DNS did not answer store.snapgram.example"
+  else
+    warn "Lab DNS not tested: the lab address $ADDRESS is not up yet (lab cable) or dig is missing"
+  fi
+  [[ -r /etc/vela/lab-names ]] && pass "Your own lab names: /etc/vela/lab-names ($(grep -cvE '^[[:space:]]*(#|$)' /etc/vela/lab-names) line(s))"
+}
 section "Role: $ROLE"
 health() { curl -fsS -m 5 "http://127.0.0.1:${1:-8040}/api/health" 2>/dev/null; }
 case "$ROLE" in
@@ -322,26 +347,7 @@ case "$ROLE" in
     systemctl is-active --quiet docker 2>/dev/null && warn "Docker is running; an ops workstation does not need it"
     ;;
   services)
-    command -v dnsmasq >/dev/null && pass "dnsmasq installed" || fail "dnsmasq missing. Run sudo vela-setup on the update network"
-    systemctl is-enabled --quiet dnsmasq 2>/dev/null && pass "Lab DNS starts at boot" || fail "dnsmasq is not set to start at boot. Run: sudo vela-setup"
-    systemctl is-active --quiet dnsmasq 2>/dev/null && pass "Lab DNS running" || fail "Lab DNS (dnsmasq) is not running: sudo journalctl -u dnsmasq -n 20"
-    conf=/etc/dnsmasq.d/vela-lab.conf
-    if [[ -r "$conf" ]] && grep -qx "interface=$IFACE" "$conf" && grep -qx no-resolv "$conf"; then
-      pass "Lab DNS settings: lab port $IFACE only, never forwards questions"
-    else fail "Lab DNS settings missing or changed ($conf). Run: sudo vela-setup"; fi
-    if [[ "$ROOT" == yes ]] && command -v ss >/dev/null; then
-      other=$(ss -Hlnu 'sport = :53' 2>/dev/null | awk '{print $4}' | sed -E 's/%[^:]*//; s/:53$//' | grep -vxF "$ADDRESS" | xargs)
-      [[ -z "$other" ]] && pass "DNS answers on the lab address only" || warn "Port 53 is also open on: $other (expected only $ADDRESS)"
-    fi
-    if command -v dig >/dev/null && ip -4 -o addr show dev "$IFACE" 2>/dev/null | grep -qw "$ADDRESS"; then
-      a=$(dig +short +time=2 +tries=1 "@$ADDRESS" "vela-01" 2>/dev/null | head -1)
-      [[ "$a" == "10.44.0.$((10 + PX))" ]] && pass "Lab DNS answers: vela-01 is $a" || fail "Lab DNS did not answer vela-01 (got '${a:-nothing}'): sudo journalctl -u dnsmasq -n 20"
-      a=$(dig +short +time=2 +tries=1 "@$ADDRESS" store.snapgram.example 2>/dev/null | head -1)
-      [[ -n "$a" ]] && pass "Lab DNS answers: store.snapgram.example is $a" || fail "Lab DNS did not answer store.snapgram.example"
-    else
-      warn "Lab DNS not tested: the lab address $ADDRESS is not up yet (lab cable) or dig is missing"
-    fi
-    [[ -r /etc/vela/lab-names ]] && pass "Your own lab names: /etc/vela/lab-names ($(grep -cvE '^[[:space:]]*(#|$)' /etc/vela/lab-names) line(s))"
+    check_lab_dns
     ;;
   redteam)
     systemctl is-enabled --quiet vela-rt-guard 2>/dev/null && pass "Red-team guard starts at boot" || fail "Red-team guard not installed or not enabled. Run: sudo vela-setup"
@@ -373,6 +379,11 @@ case "$ROLE" in
     systemctl is-active --quiet docker 2>/dev/null && warn "Docker is running. Targets belong on their own devices, not on the red-team workstation"
     ;;
 esac
+
+if [[ "$ROLE" == server || "$ROLE" == minerva ]] && [[ "$(recorded LAB_DNS)" == yes ]]; then
+  section "Lab DNS (--lab-dns)"
+  check_lab_dns
+fi
 
 echo ""
 if (( FAILS == 0 )); then printf '%sREADY: %s passed with %d warning(s).%s\n' "$G" "$NAME" "$WARNS" "$N"

@@ -186,6 +186,7 @@ ip -br link
 | **--lab-iface** | enp1s0 | The lab port you found in step 1. Untick it if vela-01 has only one wired port |
 | **--data** | /srv/vela | Where Vela keeps its data. Untick it if vela-01 has no second drive (data then goes in /var/lib/vela) |
 | **--asset** | Juno | The name on the server's sticker (see the asset-name tip below). Stored as the pretty hostname; the hostname stays vela-01 |
+| **--lab-dns** | on or off | Small range without srv-01 only: vela-01 also answers lab DNS ([Provision srv-01](provision-srv-01.md#lab-dns-on-vela-01-small-ranges)) |
 
 ```
 sudo bash vela-setup.sh --name vela-01 --lab-iface LAB-PORT --data /srv/vela

@@ -25,7 +25,7 @@ them to rsw-01 and run them there.
 | DNS | Answers no lookups; router.lan points at its own address |
 | Internet port (ether1) | **Switched off**, DHCP client off, no default route |
 | Ports | See the port map below |
-| Mirror | Every frame in and out of ether6 and ether8 copied to ether7 |
+| Mirror | Every frame in and out of ether6, ether8 and sfp-sfpplus1 copied to ether7 |
 | PoE | ether6 powers a device that asks for it (an access point) |
 | Management | WinBox and ssh only; telnet, FTP, web and API off |
 | RouterOS | Current stable release, firmware to match |
@@ -41,9 +41,9 @@ on the ports)
 | ether4 | ep-01, endpoint | |
 | ether5 | Vela server (vela-01) | |
 | ether6 | ap-01, access point | PoE power out; mirrored to ether7 |
-| ether7 | sen-N1 capture port | Not in the bridge: carries only the mirror copy of ether6 and ether8 |
+| ether7 | sen-N1 capture port | Not in the bridge: carries only the mirror copy of ether6, ether8 and sfp-sfpplus1 |
 | ether8 | sw-01, the second switch (its ether1) | Mirrored to ether7. A spare lab port in a range without sw-01 ([Provision sw-01](provision-sw-01.md)) |
-| sfp-sfpplus1 | Spare | |
+| sfp-sfpplus1 | srv-01, lab services (lab DNS) | Through a MikroTik **S-RJ01** module (SFP to RJ45, 1 Gbit/s). Mirrored to ether7, so the sensor sees every lab DNS question and answer ([Provision srv-01](provision-srv-01.md)) |
 
 <details>
 <summary><b>Choosing the hardware.</b> We use a MikroTik RB5009UPr+S+IN; any router with a switch chip that mirrors ports, at least 7 ports and PoE out works.</summary>
@@ -216,12 +216,12 @@ prompt changes to [admin@rsw-01] >.
 | Script step | Where in WinBox | Value |
 |---|---|---|
 | 1. Name | System → Identity | rsw-01 |
-| 2. Ports | Bridge → Ports; Interfaces → Ethernet → Comment | ether2 to ether6, ether8 and sfp-sfpplus1 in **bridge**; ether7 not in it; each port labelled as in the port map |
+| 2. Ports | Bridge → Ports; Interfaces → Ethernet → Comment | ether2 to ether6, ether8 and sfp-sfpplus1 in **bridge** (the script adds sfp-sfpplus1 if it is missing); ether7 not in it; each port labelled as in the port map |
 | 3. Lab address | IP → Addresses | 10.44.0.1/24 on bridge, network 10.44.0.0; nothing else |
 | 4. DHCP | IP → Pool; IP → DHCP Server → DHCP / Networks / Leases | Pool default-dhcp 10.44.0.200-10.44.0.254; server defconf on bridge; one network 10.44.0.0/24 with Gateway empty, DNS Servers empty, **DNS None** on; old leases removed |
 | 5. DNS | IP → DNS; IP → DNS → Static | **Allow Remote Requests** off, no servers; router.lan = 10.44.0.1 |
 | 6. Internet port | Interfaces → ether1; IP → DHCP Client | ether1 **disabled**; its DHCP client disabled |
-| 7. Mirror | Switch → Port → ether6 and ether8; Switch → switch1 | ether6 and ether8: **Mirror Ingress** and **Mirror Egress** on, **Mirror Ingress Target** ether7; switch1: **Mirror Egress Target** ether7 |
+| 7. Mirror | Switch → Port → ether6, ether8 and sfp-sfpplus1; Switch → switch1 | ether6, ether8 and sfp-sfpplus1: **Mirror Ingress** and **Mirror Egress** on, **Mirror Ingress Target** ether7; switch1: **Mirror Egress Target** ether7 |
 | 7. PoE | Interfaces → ether6 → PoE | **PoE Out:** auto on |
 | 8. Services | IP → Services | telnet, ftp, www, www-ssl, api, api-ssl disabled; ssh and winbox enabled |
 | 8. Clock | System → Clock | Time zone autodetect off; time zone America/Los_Angeles |
@@ -281,10 +281,10 @@ Run the check script whenever it joins a range.
 | Check: "DHCP hands out the gateway" | Run step 6 again. Devices that already took a lease: unplug and replug their cables |
 | After setup, WinBox by IP fails | Use 10.44.0.1, not 192.168.88.1, and check adm-01 shows 10.44.0.51 |
 
-### Two ports into one capture port
+### Several ports into one capture port
 
-ether6 and ether8 are each gigabit ports, and so is ether7. When both are
-busy at once (two speed tests at full rate, for example) their copies add
+ether6, ether8 and sfp-sfpplus1 (with srv-01's 1 Gbit/s module) are each
+gigabit ports, and so is ether7. When two are busy at once (two speed tests at full rate, for example) their copies add
 up to more than ether7 can carry, and the switch drops the extra copies.
 The traffic itself is never slowed; only the sensor misses part of it,
 and Vela's capture counters show the gap. Everyday lab traffic is far

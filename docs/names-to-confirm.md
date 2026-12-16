@@ -532,3 +532,6 @@ words of their day.
 | `/etc/dnsmasq.d/vela-lab.conf`, `/etc/vela/lab-hosts` (generated), `/etc/vela/lab-names` (yours) | The lab DNS settings and name lists on srv-01 |
 | Lab domain `lab.parallax-labs.org` for lab names (vela-01.lab.parallax-labs.org) | Same domain the Debian installs already use |
 | "Janus" | Example asset name in the srv-01 guide (Roman god of doorways; the server that answers "where is it?") |
+| `vela-setup --lab-dns` / `--no-lab-dns`, role record `LAB_DNS` | Lab DNS on vela-01 for a small range without srv-01 |
+| rsw-01 **sfp-sfpplus1** = srv-01's port (MikroTik S-RJ01 module), mirrored to ether7 | srv-01's place in the rsw-01 port map |
+| "Hand out lab DNS for a lab" (On and Off lines), rsw-check "lab DNS on / off" | Switching rsw-01's DHCP to name srv-01 (or vela-01) as the DNS server for one lab |

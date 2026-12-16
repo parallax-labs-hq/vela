@@ -233,6 +233,7 @@ to match:
 |---|---|---|
 | **--name** | vela-01 (required) | The role name. px-vela-01 for a demo device |
 | **--asset** | Minerva | The name on the device's sticker. Stored as the pretty hostname; the hostname stays vela-01 |
+| **--lab-dns** | on or off | vela-01 also answers lab DNS for the range, so a lab about names needs no extra box ([Provision srv-01](provision-srv-01.md#lab-dns-on-vela-01-small-ranges)) |
 
 ```
 sudo bash vela-setup.sh --name vela-01 --build minerva
