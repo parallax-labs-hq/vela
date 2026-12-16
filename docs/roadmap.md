@@ -166,6 +166,7 @@ not yet bought.
 | Expansions (proposed: discovery, deception, RED vs. BLUE, two sites, classroom scale, two-team range) | approval, gear | spring 2027 onward | Low |
 | **Two-team range** (design only, parallax 2026-12-14): Team A and Team B zones on 10.44.1.x and 10.44.2.x, ep-01 to 05 vs ep-06 to 10, ops workstations per team, one vela-01 with team views and a scoreboard, adm-01 as range control on the management zone | Decouple and segment (CRS326 VLANs), RED sandbox ADR, student roles | spring 2027 onward | Low |
 | Automated response, threat intel, Proto integration | later phases | after classroom use begins | Low |
+| **School branding** (approved later-phase item, parallax 2026-12-16): a school can apply its own theme to Vela (name, logo, colors); the Parallax look stays the default and the gradient, severity scale and TEST/LIVE cues keep working under any theme | brand.md theme tokens, admin settings | after classroom use begins | Low |
 
 ## 3. Milestones in one line each
 
