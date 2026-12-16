@@ -61,11 +61,13 @@ a phase, lab or decision changes state.
 |---|---|---|
 | vela-01 (mini PC server), adm-01, Pi 5 kits, MikroTik RB5009 (rsw-01) | Owned | Reference range |
 | MikroTik cAP ax (ap-01) | Owned (bought 2026-12-13) | Classroom Wi-Fi lab |
-| USB 3 gigabit Ethernet adapter for sen-N1 | **To buy** (about $15 to $25) | Classroom Wi-Fi lab |
+| USB 3 gigabit Ethernet adapter for sen-N1 (TP-Link UE300 or UE306; RTL8153 or AX88179 chip) | **To buy** (about $15 to $25) | Classroom Wi-Fi lab |
 | MikroTik hEX S, two | Owned (second bought 2026-12-13) | sw-01 on the AP Networking bench ([Provision sw-01](setup/provision-sw-01.md)) and rtr-02, the branch router ([Provision rtr-02](setup/provision-rtr-02.md)) |
 | MikroTik CRS326-24G-2S+RM switch (sw-01) | **School to buy** | Decoupled lab, classroom scale |
 | Firewall appliance (OPNsense on a Protectli Vault, or Netgate/pfSense) | **School to buy** | Segmented and multi-site labs |
 | USB to RJ45 console cable | Owned (2026-12-16) | Recovering a locked-out MikroTik |
+| MikroTik CSS106-5G-1S (RB260GS) switch, sw-02 | **parallax buying** (about $40, 2026-12-16). Runs SwOS, so its guide is web-page setup steps, not an .rsc script | The flood tank in AP Cybersecurity Project 5 |
+| MikroTik hEX S (RB760iGS), spare | **parallax buying** (2026-12-16) | General purpose, for later use |
 | MikroTik S-RJ01 module (SFP to RJ45, 1 Gbit/s) for srv-01 on rsw-01's SFP+ cage | **To buy** (about $20) | Lab DNS on srv-01 ([Provision srv-01](setup/provision-srv-01.md), draft) |
 | Red-team workstation sen-RT1 (mini PC, 16 GB) | Owned (built 2026-12-15); [Provision sen-RT1](setup/provision-sen-rt1.md) first run in progress | RED vs BLUE (proposed) |
 | Practice target ep-10 (HP G4 mini PC, 16 GB, two SSDs) | Owned; [Provision ep-10](setup/provision-ep-10.md) first run in progress (2026-12-15) | RED vs BLUE (proposed) |
