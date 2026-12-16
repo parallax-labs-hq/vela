@@ -4,10 +4,10 @@
 > Scoring uses the detection-coverage panel; a per-team scoreboard is
 > *(to build)*.
 
-The whole year in one exercise. Snapgram's network runs on the full
+The whole year in one exercise, set in [Kestrel Bay](../kestrel-bay.md). Snapgram's network runs on the full
 range: staff computers, a file server, the web store, a Wi-Fi network
 and Vela watching it all. The **blue team** has one period to harden and
-watch it. Then a **red team** of classmates gets a **time-boxed,
+watch it. Then a **red team** of classmates, playing one of the year's attacker groups (Velvet Raccoon, the Static Gulls or Copperhand), gets a **time-boxed,
 written scope** and tries to reach a goal. Both sides score: red for
 every objective reached, blue for every step detected and every
 objective stopped. Allow four class periods (about 200 minutes).

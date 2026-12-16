@@ -35,6 +35,8 @@ reteach) and one unit check.
 
 Thirteen projects cover the course in order. Each project is a longer storyline built on one lab setup, and covers several course topics in phases. A unit's last project is inspired by that unit's College Board scenario.
 
+Every project happens in [Kestrel Bay](../kestrel-bay.md), a made-up harbor city. Students are the junior crew at **Tidewire Technical Services**, an IT shop, and their client all year is **Glitch & Grind**, a gaming café with an online merch store (the G&G Shop) that grows to a second café and runs the network for the Harbor Cup esports final. The practice store on ep-10 runs as the G&G Shop (vela-setup --store gg).
+
 | # | Project | Unit | Days | Phases (course topics) |
 |---|---|---|---|---|
 | 1 | [Team launch](project-01-team-launch.md) | 1 | 2 | Team launch (launch) |
@@ -111,7 +113,7 @@ this order. Each device is built once and works in every project.
 | 5 | [Provision ep-01](../../setup/provision-ep-01.md) | Endpoints ep-01 to ep-04 (same guide) |
 | 6 | [Provision ap-01](../../setup/provision-ap-01.md), then [classroom Wi-Fi](../../setup/classroom-wifi.md) | The access point |
 | 7 | [Reference range](../../setup/reference-range.md) | Ties it together and checks it |
-| 8 | [Provision ep-10](../../setup/provision-ep-10.md) | The practice target (Parallax Supply Co.) |
+| 8 | [Provision ep-10](../../setup/provision-ep-10.md) | The practice target: the store (Juice Shop) with --store gg, the G&G Shop |
 | 9 | [Provision sen-RT1](../../setup/provision-sen-rt1.md) | The red-team box (instructor only) |
 | 10 | [Provision sw-01](../../setup/provision-sw-01.md), [ops-01](../../setup/provision-ops-01.md) and [rtr-02](../../setup/provision-rtr-02.md) | The second switch, the team seat, the branch router |
 

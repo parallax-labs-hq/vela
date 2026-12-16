@@ -535,3 +535,13 @@ words of their day.
 | `vela-setup --lab-dns` / `--no-lab-dns`, role record `LAB_DNS` | Lab DNS on vela-01 for a small range without srv-01 |
 | rsw-01 **sfp-sfpplus1** = srv-01's port (MikroTik S-RJ01 module), mirrored to ether7 | srv-01's place in the rsw-01 port map |
 | "Hand out lab DNS for a lab" (On and Off lines), rsw-check "lab DNS on / off" | Switching rsw-01's DHCP to name srv-01 (or vela-01) as the DNS server for one lab |
+
+## Picked 2026-12-16: Kestrel Bay in the labs (veto any)
+
+| Name | What it is |
+|---|---|
+| vela-setup **--store gg\|worstbuy** (recorded as STORE) | Which made-up store Juice Shop plays on ep-10: the G&G Shop (AP Networking, default) or WorstBuy's web store (AP Cybersecurity); replaces the Parallax Supply Co. branding |
+| deploy/targets/juice-shop-gg.yml, juice-shop-worstbuy.yml, gg-logo.svg, worstbuy-logo.svg | The two store brandings (themes bluegrey-lightgreen and deeporange-indigo, our own logos) |
+| store.worstbuy.example, shop.glitchandgrind.example | Extra lab DNS names for the practice store (store.snapgram.example and store.lab.example still work) |
+| Campaigns A, B, C = Velvet Raccoon, Static Gulls, Copperhand | AP Cyber Project 1's threat brief |
+| Prairie Line Equipment added to the Kestrel Bay page | Already used in AP Cyber Projects 8 and 11 |

@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Not every device can watch itself. Your team picks a detection method for a workstation, a web server and a tractor controller, times how fast each one notices the red cell's quiet actions, and counts the blind spots. Then a workshop computer is compromised for real (in the lab), and the team investigates it from the inside with Animus and reports every indicator.
+Not every device in [Kestrel Bay](../kestrel-bay.md) can watch itself: a Snapgram workstation can, WorstBuy's web server can only keep logs, and a Prairie Line Equipment tractor controller can do neither. Your team picks a detection method for a workstation, a web server and a tractor controller, times how fast each one notices the red cell's quiet actions, and counts the blind spots. Then a workshop computer is compromised for real (in the lab), and the team investigates it from the inside with Animus and reports every indicator.
 
 | | |
 |---|---|
@@ -158,7 +158,7 @@ Review material: the archived lab [Endpoint watch](archive/lab-30-endpoint-watch
 
 ## Mission B: Read the logs (2 days)
 
-A workstation in Snapgram's **prototype workshop** has been acting
+A workstation in Snapgram's **prototype workshop** at Snapgram Labs has been acting
 strangely since last night. Students are the forensic analysts: they
 investigate the machine **from the inside** with Vela's ANIMUS mode and
 its sign-in logs, rebuild what happened in order, and report the

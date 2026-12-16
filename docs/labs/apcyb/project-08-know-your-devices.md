@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-You can't protect a device you don't know you have. Your team builds the range's device inventory from scratch and finds the device nobody listed, then learns what threatens each kind of device: harmless malware stand-ins that behave like the real thing, and a connected tractor controller that shipped with every weakness IoT is known for.
+Snapgram, the photo and video app in [Kestrel Bay](../kestrel-bay.md), just found a **Glowly** smart camera on its network that nobody bought. You can't protect a device you don't know you have. Your team builds the range's device inventory from scratch and finds the device nobody listed, then learns what threatens each kind of device: harmless malware stand-ins that behave like the real thing, and a connected tractor controller from **Prairie Line Equipment**, a made-up farm-equipment maker that ships through the Port of Kestrel Bay, that shipped with every weakness IoT is known for.
 
 | | |
 |---|---|

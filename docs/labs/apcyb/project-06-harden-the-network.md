@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Fixing settings once isn't enough; the organization needs rules that keep them fixed. Your team writes Snapgram's network device policies and audits the lab gear against them, then applies the policy to the hardest parts of the network: a guest Wi-Fi network that has to welcome strangers safely, and a VPN for an employee who works from a café.
+Ms. Zara Quill, a Foundry Tech High engineering teacher and Snapgram's most opinionated user, has sent in a password policy that needs 32 characters, changed daily. Nobody can log in. Fixing settings once isn't enough; Snapgram, the photo and video app in [Kestrel Bay](../kestrel-bay.md), needs rules people will actually follow. Your team writes Snapgram's network device policies and audits the lab gear against them, then applies the policy to the hardest parts of the network: a guest Wi-Fi network that has to welcome strangers safely, and a VPN for an employee who works from Glitch & Grind, the gaming café.
 
 | | |
 |---|---|
@@ -186,7 +186,7 @@ Review material: the archived lab [Write the policy](archive/lab-17-write-the-po
 
 ## Mission B: Shelter Wi-Fi (3 days)
 
-After a storm, a school gym becomes the **Eastside emergency shelter**
+After a storm, the Eastside High gym becomes the **Eastside Community Shelter**
 (made up). Families need Wi-Fi over one small, slow satellite link, and
 volunteers need a separate network for the shelter's records. Students
 configure the access point securely, keep its signal inside the gym, and
@@ -288,7 +288,7 @@ Review material: the archived lab [Shelter Wi-Fi](archive/lab-18-shelter-wifi.md
 
 ## Mission C: Remote door (2 days)
 
-A Snapgram engineer works from a café and needs the office file server.
+A Snapgram engineer works from Glitch & Grind, the gaming café, and needs the office file server.
 The team builds a **VPN** (a WireGuard tunnel) from the engineer's laptop
 to the office router, proves on the wire that an eavesdropper on the
 café network sees only encrypted packets, and then tests what the VPN

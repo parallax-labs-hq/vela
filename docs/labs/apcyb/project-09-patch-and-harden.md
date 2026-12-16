@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-ep-02 is out of date and built to be easy, not safe. The red cell finds its outdated software first, from the outside. Your team matches each version to its known flaws, decides what to patch first and patches through the lab's own package shelf. Then you audit the host, close the doors it doesn't need, add a host firewall and prove the machine still does its job.
+Snapgram, the photo and video app in [Kestrel Bay](../kestrel-bay.md), still runs **Ticket Desk** version 1.0 from **Patchwork Software** on ep-02. ep-02 is out of date and built to be easy, not safe. The red cell finds its outdated software first, from the outside. Your team matches each version to its known flaws, decides what to patch first and patches through the lab's own package shelf. Then you audit the host, close the doors it doesn't need, add a host firewall and prove the machine still does its job.
 
 | | |
 |---|---|
@@ -130,7 +130,7 @@ vulnerabilities) and 4.3 (why updates and patches improve security).
 
 4. **Look each one up** in Vela's **Lookups** panel by package and
    version: its CVEs, CVSS score, KEV yes or no, and EPSS. Read the
-   made-up Ticket Desk advisory on the team share too.
+   made-up Patchwork Software advisory for Ticket Desk on the team share too.
 5. **Fill the triage table** and sort it:
 
    | Software | Version now | Fixed in | CVE or advisory | CVSS | KEV? | EPSS | Reachable from the network? | Priority |

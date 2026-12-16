@@ -3,10 +3,13 @@
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
 
-A small online store, Parallax Supply Co., asks your team: "What
-could actually happen to us, and what do we do about it?" First you try
-the classic weak spots yourselves, on the lab's practice store and
-computers. Then you lock down one of the store's computers and a Wi-Fi
+Rosa Vance, owner of **Glitch & Grind**, the gaming café in [Kestrel Bay](../kestrel-bay.md),
+just opened **the G&G Shop**, the café's online merch store. She asks
+your Tidewire crew: "What could actually happen to us, and what do we do
+about it?" Behind her, Mr. Gary Pendergast, a Foundry Tech High teacher and Glitch & Grind regular, admits his password is on a sticky
+note, "but it's hidden." First you try the classic weak spots yourselves,
+on the lab's practice store and computers. Then you lock down one of the
+store's computers and a Wi-Fi
 router, and prove each lock works, including against a real
 password-guessing attempt.
 
@@ -59,8 +62,8 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 ## Phase 1: What could go wrong
 
-A small online store, Parallax Supply Co., runs on one server and a few
-office computers. The owner asks your team: "What could actually happen
+The G&G Shop, Glitch & Grind's online merch store, runs on one server
+and a few office computers. The owner, Rosa Vance, asks your team: "What could actually happen
 to us?" You'll try the four classic weak spots yourselves, on the lab's
 practice store and computers: a default password, a convincing email, a
 watched keyboard, and a malware test file. Then you choose the controls
@@ -71,7 +74,7 @@ and compare.
 
 | Device | Job in this phase | Address |
 |---|---|---|
-| ep-10 | **The store's server**: the practice web apps (Parallax Supply Co. on port 3000, the admin practice site on port 80) | 10.44.0.70 |
+| ep-10 | **The store's server**: the practice web apps (the G&G Shop on port 3000, the admin practice site on port 80) | 10.44.0.70 |
 | ep-02 | **An office computer** with antimalware (sw-01 ether3) | 10.44.0.62 |
 | ops-01 | **Your seat**: Brave, ssh and Vela | 10.44.0.91 |
 | vela-01 | Watches the store's traffic | 10.44.0.10 |
@@ -387,7 +390,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 |---|---|---|
 | ClamAV | Antimalware with definitions on ep-02, added by vela-setup | **to build** |
 | Range pack | Practice emails, EICAR card, passphrase card | **to build** |
-| ep-10 practice apps | Parallax Supply Co. and the admin practice site | built ([provision ep-10](../../setup/provision-ep-10.md)) |
+| ep-10 practice apps | The G&G Shop and the admin practice site | built ([provision ep-10](../../setup/provision-ep-10.md)) |
 | vela-fault, "exposed" set | Adds and removes labeled, harmless services that listen on the lab port, and resets the students' host firewall | built 2026-12-15 (not yet run on gear) |
 | [Provision ops-01](../../setup/provision-ops-01.md) | The team seat | built 2026-12-15 (not yet run on gear) |
 

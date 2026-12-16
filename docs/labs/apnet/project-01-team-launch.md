@@ -3,10 +3,13 @@
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
 
-You've just been hired onto a network support team. Before anyone
-touches a router, the team agrees how it works, how it treats the data it
-will see, and how it uses AI. Then you tour the network you'll run all
-year and prove you can sign in to it.
+**Day one at Tidewire.** Nadia Ferro, founder of **Tidewire Technical
+Services**, a small IT shop in [Kestrel Bay](../kestrel-bay.md), hands you a badge and a coffee from
+across the street: "Our biggest client is **Glitch & Grind**, the gaming
+café. They will call. A lot." You've just been hired onto Tidewire's
+junior crew. Before anyone touches a router, the team agrees how it
+works, how it treats the data it will see, and how it uses AI. Then you
+tour the network you'll run all year and prove you can sign in to it.
 
 **Team:** 5 to 8, working as two crews (A and B) of 2 to 4. **Days:** 2 (see the day plan). **Range control:** the instructor, or a crew the instructor names ([how crews work](README.md#crews-and-range-control)).
 

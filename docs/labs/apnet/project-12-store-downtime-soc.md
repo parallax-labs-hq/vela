@@ -5,8 +5,10 @@
 
 Inspired by the College Board's AP Networking Scenario 4A ([course page](https://apcentral.collegeboard.org/courses/ap-networking/about)). The scenario itself stays with the College Board; this is our own hands-on version.
 
-Your team becomes the security operations center for a growing
-organization and its online store. You start by classifying failures as
+The **G&G Shop**, Glitch & Grind's online merch store, goes down in the
+middle of the limited Harbor Cup jersey drop. Your Tidewire crew becomes
+the security operations center for **Glitch & Grind**, the growing gaming
+café in [Kestrel Bay](../kestrel-bay.md), and its online store. You start by classifying failures as
 they happen, then read the intrusion detection logs through a day of
 real attacks and ordinary glitches, walk the building for physical gaps,
 and finally investigate a live attack on the store, report its impact to
@@ -69,9 +71,9 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 ## Phase 1: When networks fail
 
-Three things happen on the office network in one morning. A file ends
+Three things happen on Glitch & Grind's network in one morning. A file ends
 up somewhere it shouldn't. A setting on the router changes and nobody
-admits to it. The online store stops answering. Your team investigates
+admits to it. The G&G Shop stops answering. Your team investigates
 each one as it happens, decides what was harmed (the data's secrecy, its
 correctness, or the ability to use it at all), and then works out what
 the same failure would cost three very different organizations.
@@ -83,7 +85,7 @@ the same failure would cost three very different organizations.
 | rsw-01 | **The office router**: its log and its settings | 10.44.0.1 |
 | ep-02 | **A staff computer with a file** that matters (sw-01 ether3) | 10.44.0.62 |
 | ep-03 | **Another computer** (sw-01 ether4) | 10.44.0.63 |
-| ep-10 | **The online store** (Parallax Supply Co.) | 10.44.0.70 |
+| ep-10 | **The online store** (the G&G Shop) | 10.44.0.70 |
 | sen-N1, vela-01 | The monitoring: your main evidence | 10.44.0.21, 10.44.0.10 |
 | ops-01 | **Your seat**: Vela, WinBox (read only), ssh | 10.44.0.91 |
 
@@ -306,10 +308,11 @@ Review version of this phase: [Watch the network](archive/lab-4-5-watch-the-netw
 ## Phase 3: Store downtime, live
 
 In the course scenario, students read a made-up evidence packet. Here
-the incident **happens on the lab network while you watch**. The store's
-online shop (Parallax Supply Co., on ep-10) starts acting strangely:
-some things are slow, some things look wrong, and the manager fears a
-security incident. Your team is the store's IT and security crew.
+the incident **happens on the lab network while you watch**. Glitch & Grind's
+online shop (the G&G Shop, on ep-10) starts acting strangely in the
+middle of the jersey drop: some things are slow, some things look wrong,
+and Rosa Vance fears a
+security incident. Your Tidewire crew is the store's IT and security crew.
 Collect the evidence as it happens, work out what was hit (confidentiality,
 integrity, availability), and report the impact to management.
 
@@ -317,7 +320,7 @@ integrity, availability), and report the impact to management.
 
 | Device | Job in this phase | Address |
 |---|---|---|
-| ep-10 | **The store server**: Parallax Supply Co., the online shop and inventory | 10.44.0.70 |
+| ep-10 | **The store server**: the G&G Shop, the online shop and inventory | 10.44.0.70 |
 | ep-01 | **The back-office PC**: runs the store's nightly jobs | 10.44.0.61 |
 | sen-RT1 | **The attacker**, run only by range control from a script | 10.44.0.48 |
 | sen-N1 | **The sensor**: watches ep-10's port through the mirror | 10.44.0.21 |

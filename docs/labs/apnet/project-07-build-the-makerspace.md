@@ -3,8 +3,8 @@
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
 
-A community makerspace is moving into a bigger building, and your
-team is its network crew from the first interview to the last cable.
+**The Tinker Yard**, a community makerspace in [Kestrel Bay](../kestrel-bay.md), is moving into the
+Old Ferry Terminal, and Tidewire has made your crew its network crew from the first interview to the last cable.
 You plan the network with the client, learn the parts on spare gear
 (how switches learn, what a loop does, why topologies differ), then
 make your own cables and build the first room's network, guest Wi-Fi
@@ -67,7 +67,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 ## Phase 1: Plan the network
 
-A community makerspace is moving into a bigger building: staff offices,
+The Tinker Yard, a community makerspace, is moving into the Old Ferry Terminal: staff offices,
 a workshop full of machines, a classroom, a lounge for members and
 visitors, and a plan to add an AI assistant that helps members with
 their projects. Before anyone buys a cable, they want a plan: which
@@ -119,7 +119,7 @@ Open Unit 3 on the [AP Networking course site](https://ap-networking.parallax-la
   - access point capacity rules of thumb, and why they're only rules of thumb
   - counting switch ports, uplinks and room to grow
   - cloud AI and local AI: what each one needs from the network
-- **Practice together:** for a small café (owner, two staff, thirty
+- **Practice together:** for a small bakery (owner, two staff, thirty
   customers), list the endpoints and connections in five minutes.
 
 #### Part 1. Interview the client
@@ -182,7 +182,7 @@ Review version of this phase: [Plan the network](archive/lab-3-1-plan-the-networ
 
 ## Phase 2: Switches, loops and topologies
 
-The makerspace's plan is approved. Before the build, the lead engineer
+The Tinker Yard's plan is approved. Before the build, the lead engineer
 wants the team to really understand the parts: how a switch learns where
 devices are, what happens when someone plugs a cable into two ports of
 the same switch, how a packet decides whether it needs the router, and
@@ -337,7 +337,7 @@ Review version of this phase: [Switches, loops and topologies](archive/lab-3-2-s
 
 ## Phase 3: Cable and build a LAN
 
-The makerspace's first room is ready for its network, and you're the
+The Tinker Yard's first room is ready for its network, and you're the
 installers. You make and test the cables yourselves, set up the switch,
 the router and the Wi-Fi, address every device, and open a guest
 Wi-Fi that reaches the Internet but nothing inside. Then you prove each

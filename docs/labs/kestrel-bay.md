@@ -43,6 +43,10 @@ Two problems: AP Networking has no named client at all, and Parallax Supply Co. 
 
 Other options for the AP Net client: **Bao Down** (dumpling food-truck fleet with online ordering) or **Sole Patrol** (sneaker resale shop). Glitch & Grind is the recommendation because guests on café Wi-Fi, smart lights, consoles and the Harbor Cup fit Projects 6 and 9 with no stretching.
 
+## The practice store on the range
+
+The practice store on ep-10 is OWASP Juice Shop dressed as one of two Kestrel Bay stores, picked when ep-10 is set up: **the G&G Shop** for AP Networking (vela-setup --store gg) or **WorstBuy's web store** for AP Cybersecurity (vela-setup --store worstbuy). Lab DNS answers shop.glitchandgrind.example and store.worstbuy.example for it.
+
 ## The people at the companies
 
 **Nadia Ferro**, founder of Tidewire (hands the AP Net crew its tickets); **Rosa Vance**, owner of Glitch & Grind (the AP Net client who calls the help desk); **Priya Hale**, Snapgram's security chief (signs the AP Cyber SOC charter); **Gus Moreno**, manager of WorstBuy's Gullwing Mall store (the laptop left on the bus in AP Cyber Project 12). Project 12's five made-up staff accounts stay as they are: Ana Ruiz, Ben Okafor, Cleo Park, Dev Shah and Eli Moss.
@@ -60,6 +64,7 @@ Other options for the AP Net client: **Bao Down** (dumpling food-truck fleet wit
 | **Harbor Point Clinic** (keep) | Clinic by the harbor with a patient portal, **HarborCare** | AP Cyber Projects 5, 7 |
 | **Eastside Community Shelter** (keep, tidied name) | Shelter with slow satellite Wi-Fi | AP Cyber Project 6 |
 | **Deep Lantern** (keep) | Submarine based at the Kestrel Bay Naval Yard | AP Cyber Project 7 |
+| **Prairie Line Equipment** (keep) | Farm-equipment maker inland that ships through the Port of Kestrel Bay; its connected tractor controller is the IoT case | AP Cyber Projects 8, 11 |
 | **Snapgram Labs** (keep) | Research shop Snapgram bought; it used to be **Brightloom Research** | AP Cyber Project 4 |
 
 ## The attackers (AP Cyber Project 1's three campaigns)

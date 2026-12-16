@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-The best firewall doesn't help if someone can walk in and plug in a device. Your team owns the physical security of the lab room for two weeks: run a consented tailgating drill, find the rogue device someone planted, build and place detective controls (a door sensor and motion sensor that report to Vela), train the class to spot physical attacks, and finally investigate a week of badge, door and camera logs to find who got in who shouldn't have.
+Snapgram, the photo and video app in [Kestrel Bay](../kestrel-bay.md), has bought **Brightloom Research** and renamed it **Snapgram Labs**, home of the secret **Snapgram Lens** camera glasses. The best firewall doesn't help if someone can walk in and plug in a device. Your team owns the physical security of the lab room for two weeks: run a consented tailgating drill, find the rogue device someone planted, build and place detective controls (a door sensor and motion sensor that report to Vela), train the class to spot physical attacks, and finally investigate a week of badge, door and camera logs to find who got in who shouldn't have.
 
 | | |
 |---|---|
@@ -201,7 +201,7 @@ Review material: the archived lab [Tailgate drill](archive/lab-09-tailgate-drill
 
 ## Mission B: The drop box (2 days)
 
-Snapgram is buying a small research company and moving its team into
+Snapgram is buying a small research company, Brightloom Research, and moving its team into
 **Snapgram Labs**. Students are the physical security team. First they
 walk a real space, the lab itself, the way an assessor walks a building.
 Then they find out that while they were looking, **someone plugged a
@@ -372,7 +372,7 @@ Review material: the archived lab [Guard the room](archive/lab-11-guard-the-room
 
 ## Mission D: Badge trail (3 days)
 
-Snapgram Labs discovered that a prototype went missing last week. The
+Snapgram Labs discovered that a Snapgram Lens prototype went missing last week, and the trail leads toward **Copperhand**. The
 team gets a week of **made-up badge reader, door sensor and camera
 logs** and has to find what happened: a tailgater, a cloned badge used in
 two places at once, and an after-hours visit, hidden among hundreds of

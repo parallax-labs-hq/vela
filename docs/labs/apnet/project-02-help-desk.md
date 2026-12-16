@@ -5,8 +5,11 @@
 
 Inspired by the College Board's AP Networking Scenario 1A ([course page](https://apcentral.collegeboard.org/courses/ap-networking/about)). The scenario itself stays with the College Board; this is our own hands-on version.
 
-Your team runs the help desk for a small office. The tickets start
-simple: one computer is painfully slow. Then a new laptop has to join the
+**Tidewire ticket from Mr. Gary Pendergast:** "Oh no. My computer broke
+again." Mr. Pendergast teaches history at Foundry Tech High and grades
+papers every afternoon at **Glitch & Grind**, the gaming café in [Kestrel Bay](../kestrel-bay.md)
+whose help desk your Tidewire crew runs. He is its most loyal regular.
+The tickets start simple: one computer is painfully slow. Then a new laptop has to join the
 Wi-Fi, and someone has set up a network with a name that looks almost
 right. By the end of the project you run a full shift of tickets, with
 the other crew playing the users, and you write the recovery walkthrough
@@ -212,7 +215,7 @@ Review version of this phase: [The sluggish endpoint](archive/lab-1-1-sluggish-e
 
 ## Phase 2: Get the most from the connection
 
-A new laptop (ep-04) needs to join the office Wi-Fi. Someone has set up
+Rosa Vance, Glitch & Grind's owner, has a new laptop (ep-04) that needs to join the café's staff Wi-Fi. Someone has set up
 a network with a name that looks almost right. Join the real one, prove
 it's the real one, then find out how good the connection actually is:
 how fast, how steady, and how that changes with distance and walls.

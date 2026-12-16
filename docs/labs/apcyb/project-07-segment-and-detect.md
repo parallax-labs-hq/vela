@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-A flat network lets one infected laptop reach everything. Your team splits the network into zones that can't see each other, puts firewalls between them from a clinic's written requirements, and then accepts that some attacks will still get through: so you write detections for them, one by signature and one by anomaly, and let the red cell try to slip past both.
+Two made-up places in [Kestrel Bay](../kestrel-bay.md) need the same lesson: **Harbor Point Clinic** and the submarine ***Deep Lantern***, based at the Kestrel Bay Naval Yard. A flat network lets one infected laptop reach everything. Your team splits the network into zones that can't see each other, puts firewalls between them from Harbor Point Clinic's written requirements, and then accepts that some attacks will still get through: so you write detections for them, one by signature and one by anomaly, and let the red cell try to slip past both.
 
 | | |
 |---|---|

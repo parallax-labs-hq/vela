@@ -39,7 +39,7 @@ between, is the course's [project path](https://github.com/parallax-labs-hq/apse
 | [11. Watch the endpoints](project-11-watch-the-endpoints.md) | 4 | 5 | Choose and measure detection for three different devices, then investigate a compromised machine from the inside | [30. Endpoint watch](archive/lab-30-endpoint-watch.md), [31. Read the logs](archive/lab-31-read-the-logs.md) | LIVE + ANIMUS |
 | [12. Data at rest](project-12-data-at-rest.md) | 5 | 8 | Read a lost drive, encrypt files and a whole drive, race tiny keys to see why real keys are long, then set least-privilege file permissions with a honeypot file | [32. Lost laptop](archive/lab-32-lost-laptop.md), [33. Key length race](archive/lab-33-key-length-race.md), [34. Need to know](archive/lab-34-need-to-know.md) | TEST + LIVE |
 | [13. Trust on the wire](project-13-trust-on-the-wire.md) | 5 | 6 | Exchange keys and encrypted files and catch a tampered file by its hash, then run a lab certificate authority and spot an on-path attacker's fake certificate | [36. Sealed messages](archive/lab-36-sealed-messages.md), [37. Certificates](archive/lab-37-certificates.md) | LIVE |
-| [14. Secure the store](project-14-secure-the-store.md) | 5 | 9 | Audit Parallax Supply Co. for broken access control, attack and fix injection flaws, then fix a small app the right way and hand it to the red cell | [38. Store audit](archive/lab-38-store-audit.md), [39. Clean the inputs](archive/lab-39-clean-the-inputs.md), [40. Secure by design sprint](archive/lab-40-secure-by-design-sprint.md) | LIVE |
+| [14. Secure the store](project-14-secure-the-store.md) | 5 | 9 | Audit WorstBuy's web store for broken access control, attack and fix injection flaws, then fix a small app the right way and hand it to the red cell | [38. Store audit](archive/lab-38-store-audit.md), [39. Clean the inputs](archive/lab-39-clean-the-inputs.md), [40. Secure by design sprint](archive/lab-40-secure-by-design-sprint.md) | LIVE |
 | [15. Catch and respond](project-15-catch-and-respond.md) | 5 | 9 | Set honeypots and hash checks and time them against the red cell, hunt a week of web logs, then run the response to a store breach end to end | [41. Tripwires](archive/lab-41-tripwires.md), [42. Log hunt](archive/lab-42-log-hunt.md), [35. Breach response](archive/lab-35-breach-response.md) | LIVE + TEST |
 | [16. Red vs Blue: Defend Snapgram](project-16-red-vs-blue.md) | 6 | 4 | Capstone: harden and defend a whole range against a time-boxed red team and score detection coverage | [43. Red vs Blue: Defend Snapgram](archive/lab-43-red-vs-blue.md) | LIVE |
 
@@ -86,10 +86,14 @@ plus:
   doesn't open the answer file; the range lead joins the red side or
   checks the team's work at the end.
 - **Made-up everything.** Accounts, passwords, messages, staff, files and
-  companies are invented. The course's lab companies are
+  companies are invented. Every project happens in
+  [Kestrel Bay](../kestrel-bay.md), a made-up harbor city. The course's
+  lab companies are
   [Snapgram and WorstBuy](https://github.com/parallax-labs-hq/apsec-course-repo/blob/main/course-guide/lab-company.md);
   College Board settings that fit neither keep their setting with a
-  made-up name.
+  made-up Kestrel Bay name (Harbor Point Clinic, the Eastside Community
+  Shelter, the submarine Deep Lantern). The practice store on ep-10 runs
+  as WorstBuy's web store (vela-setup --store worstbuy).
 - **Evidence or it didn't happen.** Every finding cites what proves it: an
   alert, a log line, a packet, a table entry, a hash.
 - **Reset after every mission.** The range lead restores each device the
@@ -128,7 +132,7 @@ Labs that split the network into zones (Projects 5, 6 and 7) use
 | sen-RT1 | 10.44.0.48 | Red-team workstation, the only device that attacks | [Provision sen-RT1](../../setup/provision-sen-rt1.md) |
 | adm-01 | 10.44.0.51 | Admin console and range control; never part of an exercise | [Provision adm-01](../../setup/provision-adm-01.md) |
 | ep-01 to ep-05 | 10.44.0.61 to .65 | Endpoints: staff machines, servers and devices in each scenario (ep-04 and ep-05 only in the flood tank) | [Provision ep-01](../../setup/provision-ep-01.md) |
-| ep-10 | 10.44.0.70 | Practice target: Parallax Supply Co. (Juice Shop) and DVWA | [Provision ep-10](../../setup/provision-ep-10.md) |
+| ep-10 | 10.44.0.70 | Practice target: WorstBuy's web store (Juice Shop, vela-setup --store worstbuy) and DVWA | [Provision ep-10](../../setup/provision-ep-10.md) |
 | ops-01 | 10.44.0.91 | Blue-team workstation for system administration tasks | [Provision ops-01](../../setup/provision-ops-01.md) |
 | Analyst seats | 10.44.0.200 and up | Students open Vela at http://10.44.0.10:8040 in Brave | Lab seats, or [classroom Wi-Fi](../../setup/classroom-wifi.md) |
 

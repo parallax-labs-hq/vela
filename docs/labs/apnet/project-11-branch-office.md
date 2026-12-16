@@ -3,8 +3,9 @@
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
 
-The organization has opened a branch office connected over two
-links. Your team makes the sites reach each other, proves which path
+**Glitch & Grind**, the gaming café in [Kestrel Bay](../kestrel-bay.md), has opened a second café,
+**Glitch & Grind Eastside**, connected to the first over two
+**Kestrel Fiber** links. Your team makes the sites reach each other, proves which path
 traffic takes, breaks the main link on purpose and measures the outage,
 then makes it better: NAT, dynamic routing, IPv6 beside IPv4, a restore
 drill against the clock and an alert that fires before users call.
@@ -58,8 +59,8 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 ## Phase 1: Paths and failures
 
-The organization has opened a **branch office**. Its router connects to
-headquarters over two links: a main link and a backup. Your team makes
+Glitch & Grind has opened a **branch**, Glitch & Grind Eastside. Its router connects to
+the first café over two links: a main link and a backup. Your team makes
 the two sites reach each other, proves which path traffic takes, then
 **breaks the main link on purpose** and measures how long the branch is
 cut off before the backup takes over. Then you recommend how to make it
@@ -184,7 +185,7 @@ ping -D -i 0.2 10.44.10.63
 12. **Try one improvement**: change the check-gateway interval, or the
     route settings your team researches, and measure again. Log each
     change and its result.
-13. **Write the reliability memo** for the organization: the design, the
+13. **Write the reliability memo** for Rosa Vance, Glitch & Grind's owner: the design, the
     measured outage before and after your change, what failed and how
     it was detected, and your recommendations for reliability and
     growth (for example a dynamic routing protocol, a third site, more
@@ -229,7 +230,7 @@ Review version of this phase: [Paths and failures](archive/lab-4-4-paths-and-fai
 
 ## Phase 2: Built to last
 
-The organization's leaders ask two questions about the network's
+Rosa Vance and her managers ask two questions about the network's
 future: "Will we run out of addresses?" and "What happens when
 something breaks at the worst moment?" Your team turns on the next
 version of addressing alongside the current one, rehearses rebuilding a
@@ -330,7 +331,7 @@ ping -6 -c 4 <ep-02's 2001:db8:44 address>
 
 #### Part 4. The reliability and growth plan
 
-11. **Write the plan** for the organization:
+11. **Write the plan** for Glitch & Grind:
     - addressing: when and how to add IPv6 alongside IPv4
     - redundancy: which single failures your bench can't survive today,
       and the fix for each (a UPS, a second link, a spare router)

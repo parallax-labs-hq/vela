@@ -3,7 +3,7 @@
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
 
-The analysts on the night shift work without a mouse. Your team
+Tidewire's night shift, in [Kestrel Bay](../kestrel-bay.md), works without a mouse. Your team
 learns their tools: the command line on remote machines, packet
 captures taken apart layer by layer, and the choice of where to start
 when something breaks. You finish by moving evidence safely between
@@ -67,7 +67,7 @@ packet and say which layer each part belongs to and why it's there.
 | Device | Job in this phase | Address |
 |---|---|---|
 | ops-01 | **Your analyst seat**: the CLI and Wireshark | 10.44.0.91 |
-| ep-10 | **The web store** (Parallax Supply Co., TCP 3000) | 10.44.0.70 |
+| ep-10 | **The web store** (the G&G Shop, TCP 3000) | 10.44.0.70 |
 | ep-01 | A second host to talk to | 10.44.0.61 |
 | rsw-01 | The router: its own CLI is part of the lab | 10.44.0.1 |
 | sen-N1, vela-01 | The range's view of the same traffic | 10.44.0.21, 10.44.0.10 |
@@ -160,7 +160,7 @@ ping -c 1 10.44.0.70
 ```
 
    - open http://10.44.0.70:3000 in Brave
-   - on the store, **register a made-up customer** (an email ending in
+   - on the G&G Shop, **register a made-up customer** (an email ending in
      .example and a password you never use anywhere else), then sign in
 
    Stop the capture.

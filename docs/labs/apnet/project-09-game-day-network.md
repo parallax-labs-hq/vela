@@ -5,8 +5,10 @@
 
 Inspired by the College Board's AP Networking Scenario 3A ([course page](https://apcentral.collegeboard.org/courses/ap-networking/about)). The scenario itself stays with the College Board; this is our own hands-on version.
 
-Your segmented office network starts to misbehave in ways a flat
-network never did, and the crews take turns breaking and fixing it.
+**Glitch & Grind**, the gaming café in [Kestrel Bay](../kestrel-bay.md), is running the network for
+the **Harbor Cup** esports final at Pier 9 Arena, and its Tidewire crew
+is you. First the café's segmented network starts to misbehave in ways a
+flat network never did, and the crews take turns breaking and fixing it.
 Then comes the capstone: plan, build and run the event network for a
 live tournament that uses every box in the lab, run it as the event's
 network operations center on two game days, and hand over the design
@@ -66,7 +68,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 ## Phase 1: Swap and fix
 
-The office network now has zones and firewall rules, and it has started
+Glitch & Grind's network now has zones and firewall rules, and it has started
 to misbehave in ways a flat network never did. Your team documents the
 network as it really is, then the two crews take turns breaking it for
 each other with the problems a segmented network really has: an empty
@@ -210,7 +212,7 @@ it. Every box in the lab has a job on game day.
 | ep-02 | **Player station A** | 1 | 10.44.1.62 | sw-01 ether3 |
 | ep-03 | **Player station B** | 1 | 10.44.1.63 | sw-01 ether4 |
 | ep-04 | **Staff tablet** on Wi-Fi; also used to test the guest network | 3 (4 when testing guest) | 10.44.3.64 | ap-01, Wi-Fi |
-| ep-10 | **Event server**: match server, scoreboard, stream ingest and the merch store (Parallax Supply Co.) | 2 | 10.44.2.70 | sw-01 ether5 |
+| ep-10 | **Event server**: match server, scoreboard, stream ingest and the merch store (the G&G Shop) | 2 | 10.44.2.70 | sw-01 ether5 |
 | sen-RT1 | **Red cell**: run by range control only, on game day | 1, when it appears | (range control's choice) | (a player port) |
 | adm-01 | **Range control's console**; never part of the exercise | 0 | 10.44.0.51 | rsw-01 ether2 |
 
@@ -261,11 +263,13 @@ simulated by ep-10's stream ingest.
 
 ### The event
 
-Your school is hosting a regional esports tournament. Two player
+The Harbor Cup final: the **Foundry Forge** from Foundry Tech High against
+the **Eastside Riptide** from Eastside High, at Pier 9 Arena, with
+Glitch & Grind running the event. Two player
 stations compete on stage, the judges' desk keeps the official score and
 pushes the livestream, the event staff run the floor on tablets,
-spectators use guest Wi-Fi, and the merch table sells shirts from a web
-store. If the players' connection stutters, a match can be lost on lag.
+spectators use guest Wi-Fi, and the merch table sells Harbor Cup jerseys from
+the G&G Shop. If the players' connection stutters, a match can be lost on lag.
 If the stream drops, the online audience leaves. If a spectator can reach
 the scoreboard, the results can't be trusted.
 
@@ -381,7 +385,7 @@ Open Unit 3 on the [AP Networking course site](https://ap-networking.parallax-la
    | Match server | ep-10 | UDP 7777 |
    | Scoreboard (web) | ep-10 | TCP 8088 |
    | Stream ingest | ep-10 | TCP 5201 |
-   | Merch store, Parallax Supply Co. | ep-10 | TCP 3000 |
+   | Merch store, the G&G Shop | ep-10 | TCP 3000 |
    | Vela dashboard | vela-01 | TCP 8040 |
    | Router management (WinBox, ssh) | rsw-01, sw-01, ap-01 | TCP 8291, TCP 22 |
 

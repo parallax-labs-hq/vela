@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Snapgram's office network trusts everything that talks on it, and the red cell knows it. Over two weeks the red cell scans the network the way an attacker would, steps into the path with ARP poisoning, hands out wrong answers with a rogue DHCP and DNS server, and floods a switch in an isolated tank. The blue cell catches each attack in Vela and turns on the network control that stops it.
+Snapgram's office network at its Foundry headquarters in [Kestrel Bay](../kestrel-bay.md) trusts everything that talks on it, and the red cell knows it. Over two weeks the red cell scans the network the way an attacker would, steps into the path with ARP poisoning, hands out wrong answers with a rogue DHCP and DNS server, and floods a switch in an isolated tank. The blue cell catches each attack in Vela and turns on the network control that stops it.
 
 | | |
 |---|---|
@@ -370,7 +370,7 @@ Leans on College Board topics 3.1 (network attacks, DNS poisoning) and
    ```
 
 3. **Renew ep-02 again** with the same three lines. What changed?
-4. **Open the store** from ep-02's browser at http://store.snapgram.example:3000.
+4. **Open the store** from ep-02's browser at http://store.worstbuy.example:3000 (WorstBuy's web store).
    Where did it go? The red cell shows the request arriving on sen-RT1.
 5. **Find the evidence in Vela** at http://10.44.0.10:8040: in the Event
    stream, filter for DHCP and DNS.

@@ -5,11 +5,13 @@
 
 Inspired by the College Board's AP Networking Scenario 2A ([course page](https://apcentral.collegeboard.org/courses/ap-networking/about)). The scenario itself stays with the College Board; this is our own hands-on version.
 
-A small office calls: "The Internet is down." It isn't, not for
-everyone. Your team gets it working, then discovers nobody ever
+Rosa Vance, owner of **Glitch & Grind**, the gaming café in
+[Kestrel Bay](../kestrel-bay.md), calls Tidewire: "The Internet is down!" Mr. Gary Pendergast, a Foundry Tech High teacher and Glitch & Grind regular, drinking coffee at the
+counter, adds: "Mine too. I think it's the weather." It isn't down, not
+for everyone, and **Kestrel Fiber**, the city's ISP, is fine. Your team gets it working, then discovers nobody ever
 documented the network, so you build the documentation from the router's
 own tables, including a device that was never on anyone's list. Finally
-the whole computer lab goes down mid-class, with several faults at once,
+the café's whole game room goes down on a tournament night, with several faults at once,
 and you restore it, write the incident report, and then design an
 incident for the other crew to solve.
 
@@ -73,7 +75,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 ## Phase 1: Missed connection
 
-A small office calls: "The Internet is down." It isn't, not for
+Glitch & Grind's upstairs office calls: "The Internet is down." It isn't, not for
 everyone. One desk has no link light, one computer has a strange
 address, one is painfully slow, and the laptop drops off now and then.
 Your team finds each cause from the evidence a small office network
@@ -198,7 +200,7 @@ Review version of this phase: [Missed connection](archive/lab-2-1-missed-connect
 
 ## Phase 2: Map the shared network
 
-You've just joined the IT team of a small office (the lab), and the
+Tidewire has taken over Glitch & Grind's network (the lab), and the
 network documentation is missing. Before anyone can fix or upgrade
 anything, you need to know **what is on the network, where it plugs in,
 and what address it has**. You'll build that documentation from the

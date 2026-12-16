@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Monday a phishing message lands in staff inboxes. Wednesday someone starts guessing passwords on a staff computer. Friday a second Wi-Fi network with Snapgram's name appears in the café downstairs. Your team runs the SOC for the whole week on the same range: find each attack in Vela, prove what it reached, and put the control in place that stops it next time.
+**Snapgram** is the photo and video app headquartered in [Kestrel Bay](../kestrel-bay.md), and its week goes badly. Monday **Velvet Raccoon**'s phishing message, "You won a Snapgram Gold badge!", lands in Snapgram staff inboxes, and Mr. Gary Pendergast, a Foundry Tech High teacher and loyal Snapgram user, forwards it to the whole faculty "to be safe". Wednesday someone starts guessing passwords on a staff computer. Friday a second Wi-Fi network with Snapgram's name appears in Glitch & Grind, the gaming café downstairs. Your team runs the SOC for the whole week on the same range: find each attack in Vela, prove what it reached, and put the control in place that stops it next time.
 
 | | |
 |---|---|
@@ -74,7 +74,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Real guest network | ap-01 adds a second SSID **Snapgram-Guest**, WPA2/WPA3 with the passphrase on the "guest card", transmit power at its lowest |
 | The twin | ap-02 (any spare access point, reset to factory first) broadcasts **Snapgram-Guest** with **no password**, lowest power, on a different channel; its LAN port goes to a mirrored port on sw-01. It hands out no gateway and no DNS |
 | ep-02 | Wi-Fi switched on for this mission only (sudo nmcli radio wifi on); keyboard and screen attached as the survey range |
-| HTTPS site *(to build)* | The Parallax Supply Co. store also answers on https://10.44.0.70:3443 with a lab certificate that ep-02 trusts |
+| HTTPS site *(to build)* | WorstBuy's web store also answers on https://10.44.0.70:3443 with a lab certificate that ep-02 trusts |
 | Paperwork | LIVE sign-off and lab agreements on file |
 
 ## What you learn

@@ -3,7 +3,10 @@
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
 
-The office is growing and wants an upgrade: better Wi-Fi, new
+Glitch & Grind, the gaming café in [Kestrel Bay](../kestrel-bay.md), is adding tables and staff, and
+Ms. Zara Quill, a Foundry Tech High engineering teacher and the café's
+other regular, has emailed Rosa a 40-page Wi-Fi plan for a 12-table café.
+Your Tidewire crew's job is the plan that fits. The café wants an upgrade: better Wi-Fi, new
 devices with addresses that never collide, and a media server so
 everyone can share files from any room. Your team measures before it
 spends, decides which devices get fixed addresses, asks an AI for a
@@ -192,7 +195,7 @@ Review version of this phase: [Upgrade the Wi-Fi](archive/lab-2-3a-upgrade-the-w
 
 ## Phase 2: Addresses for everyone
 
-The office is adding a printer, two laptops and a new server. Someone
+Glitch & Grind is adding a printer, two laptops and a new server. Someone
 has to decide which devices get a fixed address and which get one
 handed out automatically, then set both up and make sure no two
 devices ever end up with the same address. That's your team.

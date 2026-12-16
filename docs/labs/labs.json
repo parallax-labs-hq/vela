@@ -2543,7 +2543,7 @@
         "vela-01",
         "ep-02"
       ],
-      "summary": "Audit Parallax Supply Co. for broken access control, attack and fix injection flaws, then fix a small app the right way and hand it to the red cell",
+      "summary": "Audit WorstBuy's web store for broken access control, attack and fix injection flaws, then fix a small app the right way and hand it to the red cell",
       "tags": [
         "apcyb:5.1.A",
         "apcyb:5.1.C",
@@ -3884,7 +3884,7 @@
         "sen-N1",
         "vela-01"
       ],
-      "summary": "Audit Parallax Supply Co. for broken access control and exposed data, then write its security policies",
+      "summary": "Audit WorstBuy's web store for broken access control and exposed data, then write its security policies",
       "tags": [
         "apcyb:5.1.A",
         "apcyb:5.1.C",

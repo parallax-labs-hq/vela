@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-A store manager's laptop was left on a bus, and the finder doesn't need the password. Your team plays the finder, then encrypts files and a whole drive and tries again. A key race shows why real keys are long. Finally the team controls who can read what on a shared server, using least privilege and a honeypot file that tells you when someone looks where they shouldn't.
+Gus Moreno, manager of WorstBuy's Gullwing Mall store in [Kestrel Bay](../kestrel-bay.md), left his laptop on the bus. Mr. Gary Pendergast found it and wants to return it, but first he reads the files "to find the owner", and he doesn't need the password. Your team plays the finder, then encrypts files and a whole drive and tries again. A key race shows why real keys are long. Finally the team controls who can read what on Snapgram Labs' shared server, using least privilege and a honeypot file that tells you when someone looks where they shouldn't.
 
 | | |
 |---|---|
@@ -68,7 +68,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | auditd | Installed on ep-02 (sudo apt install -y auditd) and running |
 | Paperwork | Lab agreements on file |
 
-### The made-up staff and folders
+### The made-up Snapgram Labs staff and folders
 
 | Person (account) | Job | Group |
 |---|---|---|

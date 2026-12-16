@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-An attack doesn't happen in one click; it happens in phases, and every phase is a chance to stop it. Your team replays a full attack in Vela, maps every step to the phases of a cyberattack, and then asks the question leadership cares about: what do we own, what could happen to it, and what do we do about each risk? The project ends with a risk register and a defense-in-depth plan for the range.
+Snapgram, the photo and video app in [Kestrel Bay](../kestrel-bay.md), wants its leaders to understand last month's break-in. An attack doesn't happen in one click; it happens in phases, and every phase is a chance to stop it. Your team replays a full attack in Vela, maps every step to the phases of a cyberattack, and then asks the question leadership cares about: what do we own, what could happen to it, and what do we do about each risk? The project ends with a risk register and a defense-in-depth plan for the range.
 
 | | |
 |---|---|

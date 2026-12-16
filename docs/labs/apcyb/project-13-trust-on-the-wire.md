@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Encryption on a disk is one thing; encryption between two people who have never met is harder. Your team exchanges public keys, seals files for each other and catches a swapped file by its hash. Then you run your own certificate authority, put the practice store on HTTPS and learn to read the browser warning when the red cell steps into the path with a fake certificate.
+Snapgram, the photo and video app in [Kestrel Bay](../kestrel-bay.md), runs on **Nimbus Nest**, a cloud host, and WorstBuy's web store is moving to HTTPS. Encryption on a disk is one thing; encryption between two people who have never met is harder. Your team exchanges public keys, seals files for each other and catches a swapped file by its hash. Then you run your own certificate authority, put WorstBuy's web store on HTTPS and learn to read the browser warning when the red cell steps into the path with a fake certificate.
 
 | | |
 |---|---|

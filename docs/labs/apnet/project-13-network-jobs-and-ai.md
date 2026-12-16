@@ -3,7 +3,10 @@
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
 
-You've spent the year doing the work of real network jobs. Now find
+You've spent the year as Tidewire's junior crew in [Kestrel Bay](../kestrel-bay.md), doing the
+work of real network jobs: at an IT shop like Tidewire, an ISP like
+Kestrel Fiber, a tech company like Snapgram or a store chain like
+WorstBuy. Now find
 out what those jobs look like today and how AI is changing them, with
 current, dated sources, checked against what you did on the bench.
 

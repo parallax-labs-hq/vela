@@ -3,7 +3,9 @@
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
 
-The office has outgrown one flat network. Your team plans the
+Ms. Zara Quill, Glitch & Grind's most technical regular, wants nine
+VLANs. The café needs four. Find the four. **Glitch & Grind**, the gaming
+café in [Kestrel Bay](../kestrel-bay.md), has outgrown one flat network. Your Tidewire crew plans the
 growth, sizes the subnets, splits the network into VLAN zones joined by
 the router, and then takes over a firewall the previous administrator
 left full of mistakes: fix the rules, build a screened subnet for the
@@ -63,8 +65,8 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 ## Phase 1: Segment and subnet
 
-The office is growing: more staff computers, a server that holds the
-store, and network gear that should be managed apart from everyone
+Glitch & Grind is growing: more staff computers, a server that holds the
+G&G Shop, **Clamshell Pay** card terminals, and network gear that should be managed apart from everyone
 else. One flat network can't keep them apart. Your team plans the
 growth, turns the back-room switch (sw-01) into a managed access switch, and splits the network into **zones**:
 separate VLANs with their own subnets, joined by the router.
@@ -235,7 +237,7 @@ Review version of this phase: [Segment and subnet](archive/lab-3-4-segment-and-s
 
 The office is split into zones (Phase 1, Segment and subnet), but the previous network administrator
 left a firewall that "mostly works". Staff complain they can't reach the
-store server, yet an audit says staff can reach things they shouldn't.
+G&G Shop server, yet an audit says staff can reach things they shouldn't.
 Your team documents what the rules really do, diagnoses why, and
 rebuilds the policy so every zone reaches only what it needs.
 

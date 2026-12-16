@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Parallax Supply Co. hired your team before the holiday rush. The red cell audits the store for broken access control and exposed data while the blue cell writes the store's security policies. Then the team attacks an old web app with injection, reads the attacks in its logs and switches on input handling. Finally the developers fix a small app's flaws in the code itself, by design, and the red cell gets one round to break it.
+**WorstBuy**, the electronics chain in [Kestrel Bay](../kestrel-bay.md), hired your team to secure its web store before the holiday rush. The red cell audits the store for broken access control and exposed data while the blue cell writes the store's security policies. Then the team attacks an old web app with injection, reads the attacks in its logs and switches on input handling. Finally the developers fix a small app's flaws in the code itself, by design, and the red cell gets one round to break it.
 
 | | |
 |---|---|
@@ -118,7 +118,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 5.1.A, 5.1.B, 5.1.C, 5.2.B, 
 
 ## Mission A: Store audit (3 days)
 
-Parallax Supply Co.'s owner hired the team to audit the online store
+WorstBuy hired the team to audit its web store
 before the holiday rush. The red cell probes it from sen-RT1 for broken
 access control and exposed data: pages that should need a sign-in, other
 customers' baskets, files left where anyone can download them. The blue
@@ -391,7 +391,7 @@ source for the next team. Save your fixed app.py on the team share first.
 
 - The practice card (one standard DVWA input per attack) and expected
   outcomes go on the instructor site, not in this repository.
-- Juice Shop (Parallax Supply Co.) fits a follow-up challenge for fast
+- Juice Shop (WorstBuy's web store) fits a follow-up challenge for fast
   groups: its built-in score board tracks solved challenges.
 - Check that docker logs shows DVWA's Apache access log on the real
   image; if not, the log lives inside the container.

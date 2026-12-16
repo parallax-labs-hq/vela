@@ -3,8 +3,9 @@
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
 
-Visitors, smart devices and staff all share the office network,
-and the router has never been touched since the day it was installed.
+Someone set the café's **Glowly** smart lights to "admin / admin". Mr. Gary Pendergast, a Foundry Tech High teacher and Glitch & Grind regular, swears it wasn't him. It was him. At **Glitch & Grind**, the
+gaming café in [Kestrel Bay](../kestrel-bay.md), gamers, smart devices and staff all share one
+network, and the router has never been touched since the day it was installed.
 Your team audits a home-style router the way an attacker would, shows
 how one weak device can reach another, closes the gaps, and then builds a
 guarded guest network on the real office router and tests the other
@@ -185,9 +186,9 @@ Review version of this phase: [Find the weak spots](archive/lab-2-5-find-the-wea
 
 ## Phase 2: Guard the network
 
-The office (the lab) has added a **guest network** for visitors: guest
-Wi-Fi, and a guest port in the lobby. Right now a guest can reach
-everything: the office computers, the store server, even the router's
+Glitch & Grind (the lab) has added a **guest network** for gamers and visitors: guest
+Wi-Fi, and a guest port by the counter. Right now a guest can reach
+everything: the office computers, the G&G Shop server, even the router's
 settings. Today a "visitor" will try. Your team writes the firewall
 rules that keep guests on their side, protects the router itself, and
 watches the attempts fail in Vela.

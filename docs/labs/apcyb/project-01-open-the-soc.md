@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Your team is opening a security operations center (SOC) for Snapgram. Before anyone touches an attack, the team sets its rules: who does what, what the law allows and what every member signs. Then the team learns who it is up against by profiling three made-up campaigns from evidence, and finishes by triaging an automated attack, first by hand and then with an AI triage helper that has to show its evidence for every call.
+Priya Hale, security chief at **Snapgram**, the photo and video app headquartered in the Foundry district of [Kestrel Bay](../kestrel-bay.md), is opening the company's security operations center (SOC), and Mr. Theo Lindgren of Foundry Tech High has placed your team there as interns. Before anyone touches an attack, the team sets its rules: who does what, what the law allows and what every member signs. Then the team learns who it is up against by profiling three made-up attacker groups (**Velvet Raccoon**, **Static Gulls** and **Copperhand**) from evidence, and finishes by triaging an automated attack, first by hand and then with an AI triage helper that has to show its evidence for every call.
 
 | | |
 |---|---|
@@ -176,7 +176,11 @@ Review material: the archived lab [Rules of engagement](archive/lab-01-rules-of-
 ## Mission B: Threat brief (2 days)
 
 Snapgram's leaders want to know **who** is coming after them, not just
-what happened. Three made-up attack campaigns replay in Vela, each with a
+what happened. Three made-up attack campaigns replay in Vela: A is
+**Velvet Raccoon**, a criminal crew after money; B is the **Static
+Gulls**, hacktivists angry that Snapgram moved photo filters behind the
+Snapgram Gold paywall; C is **Copperhand**, a quiet insider after
+Snapgram's source code. Each comes with a
 case file of extra clues (forum posts, a ransom note, a leaked chat). The
 team profiles each adversary by **skill level and motive**, ties the
 profile to evidence, and briefs leadership on which one worries them
@@ -344,8 +348,9 @@ settings) and switch the AI triage helper off.
 ### From Mission B
 
 - Range play threat-brief *(to build)*: three synthetic campaigns with
-  the scenario engine (noisy kiddie with a scanner, hacktivist defacing
-  the store, quiet insider exporting data at night), plus made-up case
+  the scenario engine (Velvet Raccoon's newest member with a noisy
+  scanner, the Static Gulls defacing the store, Copperhand exporting
+  data at night), plus made-up case
   files. Profiles and expected rankings go on the instructor site.
 
 ### From Mission C
