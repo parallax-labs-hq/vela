@@ -13,7 +13,7 @@ Snapgram's office network trusts everything that talks on it, and the red cell k
 | Days | 9 (about 450 minutes) |
 | Mode | LIVE |
 | Team | Red cell (2, runs every attack from sen-RT1), blue cell (3 to 4, Vela and the network gear), scribe; swap halfway |
-| Devices | vela-01, sen-N1, sen-RT1, ep-10, ep-02, rsw-01, sw-01, ep-01, sw-02, ep-04, ep-05, analyst seats |
+| Devices | vela-01, sen-N1, sen-RT1, ep-10, ep-02, rsw-01, sw-01, ep-01, sw-02, ep-04, ep-05, srv-01, analyst seats |
 | Missions | A. Scan before they do (2 days); B. On the path (2 days); C. Wrong answers (2 days); D. Flood tank (3 days) |
 
 > **Authorization, isolation, consent.** Every mission below states its
@@ -71,7 +71,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| Lab DNS *(to build)* | vela-01 answers lab names (store.snapgram.example → 10.44.0.70) on port 53 for the lab network only |
+| Lab DNS *(to build)* | srv-01 (10.44.0.11, the lab services server) answers lab names (store.snapgram.example → 10.44.0.70) on port 53 for the lab network only, and rsw-01's DHCP hands it out as the DNS server. A small station can run the same service on vela-01 instead |
 | ep-02 | Set to DHCP for this mission (range play **dhcp-client ep-02**), so it asks for its settings |
 | Red cell | Range play **rogue-dhcp** ready on sen-RT1: answers ep-02's DHCP requests faster than rsw-01, naming sen-RT1 as the DNS server, and answers store.snapgram.example with sen-RT1's own address |
 | Baseline | sw-01's configuration saved as **baseline-lab15** |
@@ -358,8 +358,8 @@ Leans on College Board topics 3.1 (network attacks, DNS poisoning) and
    getent hosts store.snapgram.example
    ```
 
-   **You should see:** an address from rsw-01's pool, vela-01
-   (10.44.0.10) as DNS, and store.snapgram.example at 10.44.0.70.
+   **You should see:** an address from rsw-01's pool, srv-01
+   (10.44.0.11) as DNS, and store.snapgram.example at 10.44.0.70.
 
 ### Part B: The lie (30 minutes)
 
@@ -569,10 +569,10 @@ sudo vela-setup.
 
 ### From Mission C
 
-- Lab DNS on vela-01 *(to build)*: dnsmasq or unbound serving only lab
-  names on the lab port. Note: the station design has "no DNS anywhere";
-  this mission adds a lab-only resolver for the lesson, then removes it.
-  That is a design change for you to accept or veto.
+- Lab DNS on srv-01 *(to build)*: dnsmasq or unbound serving only lab
+  names on the lab port. parallax 2026-12-16: big labs give DNS its own
+  box (srv-01, every box has one purpose); small labs may run it on
+  vela-01. Pi cost: a few MB of RAM, idle CPU.
 - Range plays dhcp-client and rogue-dhcp *(to build)*.
 - RouterOS bridge DHCP snooping exists on CRS3xx; confirm field names on
   the real sw-01.

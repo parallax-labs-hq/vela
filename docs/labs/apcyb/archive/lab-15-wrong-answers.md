@@ -3,7 +3,7 @@
 > **Archived 2026-12-15: review material.** Now part of [Project 5: Attacks on the wire](../project-05-attacks-on-the-wire.md). Use this page to review one topic on its own; teams run the project.
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
-> Needs a lab DNS service on vela-01 and range play rogue-dhcp *(to
+> Needs a lab DNS service on srv-01 and range play rogue-dhcp *(to
 > build)*.
 
 Every device that joins a network asks two questions it rarely checks:
@@ -57,7 +57,7 @@ off LIVE mode and is in the room while sen-RT1 runs.
 | Item | Ready when |
 |---|---|
 | Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| Lab DNS *(to build)* | vela-01 answers lab names (store.snapgram.example → 10.44.0.70) on port 53 for the lab network only |
+| Lab DNS *(to build)* | srv-01 (10.44.0.11, the lab services server) answers lab names (store.snapgram.example → 10.44.0.70) on port 53 for the lab network only, and rsw-01's DHCP hands it out as the DNS server. A small station can run the same service on vela-01 instead |
 | ep-02 | Set to DHCP for this lab (range play **dhcp-client ep-02**), so it asks for its settings |
 | Red cell | Range play **rogue-dhcp** ready on sen-RT1: answers ep-02's DHCP requests faster than rsw-01, naming sen-RT1 as the DNS server, and answers store.snapgram.example with sen-RT1's own address |
 | Baseline | sw-01's configuration saved as **baseline-lab15** |
@@ -86,8 +86,8 @@ Kept in [labs.json](../../labs.json): AP Cybersecurity 3.1.A, 3.1.B, 3.2.A, 3.5.
    getent hosts store.snapgram.example
    ```
 
-   **You should see:** an address from rsw-01's pool, vela-01
-   (10.44.0.10) as DNS, and store.snapgram.example at 10.44.0.70.
+   **You should see:** an address from rsw-01's pool, srv-01
+   (10.44.0.11) as DNS, and store.snapgram.example at 10.44.0.70.
 
 ## Part B: The lie (30 minutes)
 

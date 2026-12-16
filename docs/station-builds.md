@@ -122,7 +122,7 @@ provisioning script does this first.
 | .3, .4 | Access points | ap-01, ap-02 |
 | .5 to .9 | Spare for network gear (for example a firewall) | |
 | .10 | **The Vela server**, whichever build | vela-01, in a Minerva build or an Arx build |
-| .11 to .19 | Spare for more servers | |
+| .11 to .19 | More servers, one job each | srv-01 = .11, lab services (lab DNS; parallax 2026-12-16: its own box in big labs, may share vela-01 in small ones) |
 | .21 to .39 | Network sensors: .20 + the sensor number | sen-N1 = .21, sen-N2 = .22 ... sen-N12 = .32 |
 | .41, .42 | Scanners | sen-S1, sen-S2 |
 | .45, .46 | Honeypots | sen-H1, sen-H2 |

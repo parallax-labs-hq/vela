@@ -451,7 +451,7 @@ All rows below are Claude's picks.
 | Project path for AP Cybersecurity: apsec-course-repo course-guide/project-path.md; roles "range lead" (rotating), "supervising adult", red cell, blue cell, scribe | Fully project-based course plan and team roles (2026-12-15) |
 | sw-02 (10.44.40.2, small MikroTik switch), ep-04 and ep-05 in the flood tank; tank zone 10.44.40.0/24 | AP Cybersecurity Lab 16 (2026-12-15) |
 | Zones 10.44.50.0/24 (cafe) and 10.44.60.0/24 (tunnel) | AP Cybersecurity Lab 19 VPN (2026-12-15) |
-| Lab DNS on vela-01; store.lab.example for the HTTPS store | AP Cybersecurity Labs 15 and 37; lab DNS is a design change for parallax to accept or veto (2026-12-15) |
+| `srv-01` (10.44.0.11), "lab services server": lab DNS; store.lab.example for the HTTPS store | AP Cybersecurity Projects 5 and 13. parallax 2026-12-16: lab DNS gets its own server in big labs (may share vela-01 in small labs); sw-02 approved |
 | Tools: vela-door, data plays (threat-brief, badge-week, web-week), https-door, package shelf (10.44.0.10:8041), Ticket Desk, Supply Notes, vela-race, malware zoo specimens, web log forwarding | Tools the AP Cybersecurity labs need, not built yet (2026-12-15) |
 | Range plays added: asset-sheet, stray, zoo, legacy-app, scan-versions, soft-host, mfa-backup, quiet-three, lost-laptop, store-breach, fake-cert, store-reset, supply-notes, file-server, rogue-dhcp, dhcp-client, flood, scan-variants, zones; renamed accounts-lab3, accounts-lab28, research-lab34, intrusion-lab31 | AP Cybersecurity labs (2026-12-15) |
 | Made-up names: Parallax Lab CA, Ticket Desk, Supply Notes, "the state rules card" | AP Cybersecurity Labs 26, 35, 37, 40 (2026-12-15) |

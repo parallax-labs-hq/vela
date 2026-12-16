@@ -2122,7 +2122,8 @@
         "sw-01",
         "ep-01",
         "ep-04",
-        "ep-05"
+        "ep-05",
+        "srv-01"
       ],
       "summary": "Scan the network, poison its address tables, answer with a rogue DHCP and DNS server and flood a switch, catching and stopping each one",
       "tags": [
@@ -3130,7 +3131,8 @@
         "sen-N1",
         "sen-RT1",
         "ep-02",
-        "ep-10"
+        "ep-10",
+        "srv-01"
       ],
       "summary": "Catch a rogue DHCP server and forged DNS answers, then switch on DHCP snooping",
       "tags": [

@@ -120,8 +120,9 @@ Labs that split the network into zones (Projects 5, 6 and 7) use
 | ap-01 | 10.44.0.3 | Lab access point | [Provision ap-01](../../setup/provision-ap-01.md) |
 | ap-02 | 10.44.0.4 | The "twin" access point (any spare access point) | *(lab 4 setup table)* |
 | fw-01 | 10.44.0.5 | Edge firewall for the two-firewall design (a hEX S in our lab) | *(lab 21 setup table)* |
-| sw-02 | 10.44.40.2 | Small switch used only inside the flood tank | *(lab 16 setup table)* |
+| sw-02 | 10.44.40.2 | Small switch used only inside the flood tank (approved for the gear plan 2026-12-16) | *(lab 16 setup table)* |
 | vela-01 | 10.44.0.10 | Vela server: stores events, serves the dashboard | [Provision vela-01](../../setup/provision-vela-01.md) |
+| srv-01 | 10.44.0.11 | Lab services server: lab DNS (big labs; a small station runs it on vela-01) | *(guide to come)* |
 | sen-N1 | 10.44.0.21 | Network sensor on the mirror port | [Provision sen-N1](../../setup/provision-sen-n1.md) |
 | sen-H1 | 10.44.0.45 | Honeypot *(to build)* | |
 | sen-RT1 | 10.44.0.48 | Red-team workstation, the only device that attacks | [Provision sen-RT1](../../setup/provision-sen-rt1.md) |
@@ -151,7 +152,7 @@ rules and the closed lab network.
 | **HTTPS front door** (https-door on ep-10) | A TLS proxy in front of one practice site using a certificate the team issues | 2, 13 |
 | **AI triage helper** | Scores and summarizes alerts with a local model on the lab server, always showing its evidence and confidence; the analyst accepts or rejects every call | 1 |
 | **Door and motion sensor** (vela-door on a Pi) | A magnetic door contact and a motion sensor on GPIO that send events to Vela | 4 |
-| **Lab DNS** (on vela-01) | A small DNS server for lab names, so rogue-answer attacks have something to fake *(design change: parallax to accept or veto)* | 5 |
+| **Lab DNS** (on srv-01; vela-01 on a small station) | A small DNS server for lab names, so rogue-answer attacks have something to fake (parallax, 2026-12-16: its own box in big labs) | 5 |
 | **Honeypot** (sen-H1, OpenCanary or Cowrie) | Fake services that alert the moment anyone touches them | 4, 15, 16 |
 | **IoT controller simulator** (on ep-03) | A made-up tractor controller with a web panel, Telnet and plain-text telemetry, default credentials on, resettable | 8, 11 |
 | **Package shelf** (on vela-01) | A local apt mirror filled over the update network before class, so patching happens on the closed lab network | 9 |
