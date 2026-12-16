@@ -504,11 +504,11 @@ words of their day.
 | "sensor kit" | A Raspberry Pi 5 sensor with its parts, in the Phase 0B bill of materials (docs/reference-lab.md; was "station") |
 | `tests/test_sensor_rename.py` | Tests that old events, old stores and old settings still work |
 
-## Proposed 2026-12-16: the Kestrel Bay lab world (draft, waiting on picks)
+## Approved 2026-12-16: the Kestrel Bay lab world ✅ parallax
 
 | Name | What it is |
 |---|---|
-| Kestrel Bay world: Kestrel Bay, the Foundry, Tidewire Technical Services, Glitch & Grind, The Tinker Yard, Kestrel Fiber, Clamshell Pay, Glowly, Patchwork Software, Nimbus Nest, The Daily Gull, Velvet Raccoon, Static Gulls, Copperhand, Brightloom Research, Snapgram Gold, Snapgram Lens, Glitch & Grind Eastside, the G&G Shop, the Harbor Cup, WorstBuy Perks, HarborCare, Nadia Ferro, Tidepool Tinkerbots, Gullwing Gulls, Foundry Forge, Flag Foundry, Eastside Riptide, Old Ferry Terminal, Tidepool Elementary, Gullwing Middle School, Foundry Tech High, Eastside High, and the people in docs/labs/kestrel-bay.md | DRAFT proposal for the shared lab world (2026-12-16), waiting on parallax's picks; name checks run after the picks |
+| Kestrel Bay world: Kestrel Bay, the Foundry, Tidewire Technical Services, Glitch & Grind, The Tinker Yard, Kestrel Fiber, Clamshell Pay, Glowly, Patchwork Software, Nimbus Nest, The Daily Gull, Velvet Raccoon, Static Gulls, Copperhand, Brightloom Research, Snapgram Gold, Snapgram Lens, Glitch & Grind Eastside, the G&G Shop, the Harbor Cup, WorstBuy Perks, HarborCare, Nadia Ferro, Tidepool Tinkerbots, Gullwing Gulls, Foundry Forge, Flag Foundry, Eastside Riptide, Old Ferry Terminal, Tidepool Elementary, Gullwing Middle School, Foundry Tech High, Eastside High, and the people in docs/labs/kestrel-bay.md | The shared lab world, approved by parallax 2026-12-16 (picks on cards; regulars = recurring customers); name checks still to run |
 
 ## Picked 2026-12-16: auto-install USB (veto any)
 

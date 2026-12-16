@@ -1,6 +1,6 @@
-# Kestrel Bay: the world of the labs (DRAFT)
+# Kestrel Bay: the world of the labs
 
-> **DRAFT (2026-12-16).** Five of six picks are in (see Picks). No lab has been rewritten yet. Everything here is made up: the city, companies, schools, people and attackers.
+> **Approved by parallax 2026-12-16.** The labs move to these names next. Everything here is made up: the city, companies, schools, people and attackers.
 
 Every lab happens in one made-up harbor city, **Kestrel Bay**. AP Networking students are the junior crew at **Tidewire Technical Services**, a local IT shop, and they follow one client, the **Glitch & Grind** gaming café, from a single cramped office to a second café and the city's **Harbor Cup** esports final. AP Cybersecurity students run the SOC at **Snapgram**, the city's big tech company. The same ISP (**Kestrel Fiber**), payment processor (**Clamshell Pay**), news site (**The Daily Gull**), smart bulb brand (**Glowly**), schools and attackers turn up in both courses, so a student who takes both sees the same city from two sides.
 
@@ -84,20 +84,20 @@ Kestrel Bay Unified School District runs the city's schools, so every course fro
 | **Eastside High** | 9 to 12 | **Coach Marcus Bell**, the **Eastside Riptide** esports team | Foundry Tech's friendly rival in the Harbor Cup final |
 | **District office** | all | **Walt Fenner**, district network director | The in-story voice of the rule that nobody touches the district network without written permission; signs off on the Harbor Cup network |
 
-### The odd couple of Foundry Tech High
+### The regulars: customers who keep coming back
 
-Two teachers who share a classroom wall, written as light satire that stays clean. One makes every mistake, the other overdoes every fix.
+Two Foundry Tech High teachers are also Kestrel Bay's most loyal customers: regulars at Glitch & Grind, Tidewire's most frequent callers, WorstBuy Perks members and Snapgram users. In lab after lab one of them walks in with a new problem. Light satire that stays clean: one makes every mistake, the other overdoes every fix.
 
-| Teacher | The joke | What students learn from them |
+| Regular | What they keep bringing in | What students learn from them |
 |---|---|---|
 | **Mr. Gary Pendergast**, history, scared of technology | Prints every email and files it. Password is on a sticky note under the keyboard ("it's hidden"). Thinks "the cloud" is a weather problem. Clicks every "You won a gift card!" link, then unplugs the monitor to stop the virus. Reports the Internet is down when his laptop is in airplane mode. | Help desk tickets, the phishing victim, the sticky-note ethics case, why user training matters. Students fix his problems kindly: the joke is his habits, never his age. |
 | **Ms. Zara Quill**, engineering, extremely into technology | Her smart coffee mug has its own VLAN. Labels cables with a label maker, then labels the label maker. Answers "how are you?" with her uptime. Once segmented the staff lounge microwave "for its own good". | The over-engineered answer students must right-size, the policy too strict for real people to follow, when security gets in the way of the job. |
 
 The two are friends. Pendergast asks Quill for help, Quill's fix is ten times bigger than needed, and the students find the version in between.
 
-### Lab openers: the joke is the lab's problem
+### Lab openers: the regular's problem is the lab's problem
 
-Each project's Briefing opens with a one-line in-world hook, and the gag is always the exact fault the students will find.
+Each project's Briefing opens with a one-line in-world hook, usually a regular calling or walking in, and the problem they bring is always the exact fault the students will find.
 
 | Project | Opener |
 |---|---|
@@ -158,9 +158,9 @@ Each project's Briefing opens with a one-line in-world hook, and the gag is alwa
 2. AP Net client: **Glitch & Grind** (decided).
 3. AP Net students work for **Tidewire Technical Services** (decided).
 4. AP Cyber Projects 14 and 15 use **WorstBuy's web store** (decided).
-5. Vetoes or renames of supporting names, attackers, schools, teachers or jokes: waiting on parallax.
+5. Keep every name and the humor; Mr. Pendergast and Ms. Quill become **recurring customers** rather than running jokes (decided).
 6. **Keep WorstBuy** (decided).
 
-## After the picks
+## Next
 
-Run a full name check on every picked name, log them in names-to-confirm, update the AP Cybersecurity lab-company page, and rewrite the labs course by course. Real school, mascot and district names stay out of every repo.
+Run a full name check on every name, mark them approved in names-to-confirm, update the AP Cybersecurity lab-company page, and rewrite the labs course by course. Real school, mascot and district names stay out of every repo.
