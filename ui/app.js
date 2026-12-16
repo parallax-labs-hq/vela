@@ -5,9 +5,9 @@
 
   // Every module, in library order. Each is mounted once and keeps collecting events even when not shown.
   var MODULES = ["threat-map", "scenario-steps", "alert-queue", "event-rate", "network-map",
-    "station-health", "top-talkers", "attack-techniques", "event-stream", "toolkit-panel", "case-board", "discovered-hosts", "lookup-panel", "packet-viewer", "detection-coverage"];
+    "sensor-health", "top-talkers", "attack-techniques", "event-stream", "toolkit-panel", "case-board", "discovered-hosts", "lookup-panel", "packet-viewer", "detection-coverage"];
   var ICONS = { "threat-map": "◍", "scenario-steps": "▶", "alert-queue": "!", "event-rate": "▮", "network-map": "◇",
-    "station-health": "♥", "top-talkers": "≡", "attack-techniques": "⌗", "event-stream": "›", "toolkit-panel": "⚙", "case-board": "▤", "discovered-hosts": "⌖", "lookup-panel": "?", "packet-viewer": "≋", "detection-coverage": "◑", "this-machine": "◉" };
+    "sensor-health": "♥", "top-talkers": "≡", "attack-techniques": "⌗", "event-stream": "›", "toolkit-panel": "⚙", "case-board": "▤", "discovered-hosts": "⌖", "lookup-panel": "?", "packet-viewer": "≋", "detection-coverage": "◑", "this-machine": "◉" };
   // ANIMUS (SPEC section 3) watches one computer, so it gets only the panels that make sense for one
   // computer, and no network panels at all. TEST and LIVE never show the This machine panel.
   var ANIMUS = feed.mode === "ANIMUS";
@@ -21,10 +21,10 @@
   var BUILT_IN = [
     { slug: "tour", name: "Tour", tour: true },
     { slug: "wall", name: "Wall", preset: R(0.62, C(0.7, L("threat-map"), L("event-rate")), C(0.4, L("scenario-steps"), C(0.48, L("detection-coverage"), L("alert-queue")))) },
-    { slug: "network", name: "Network", preset: R(0.6, C(0.55, L("network-map"), L("discovered-hosts")), C(0.5, L("event-stream"), C(0.5, L("station-health"), L("top-talkers")))) },
+    { slug: "network", name: "Network", preset: R(0.6, C(0.55, L("network-map"), L("discovered-hosts")), C(0.5, L("event-stream"), C(0.5, L("sensor-health"), L("top-talkers")))) },
     { slug: "analyst", name: "Analyst", preset: R(0.5, L("alert-queue"), C(0.58, L("case-board"), R(0.45, L("attack-techniques"), L("lookup-panel")))) },
     { slug: "tools", name: "Tools", preset: R(0.64, L("packet-viewer"), L("lookup-panel")) },
-    { slug: "admin", name: "Admin", preset: R(0.62, L("toolkit-panel"), L("station-health")) }
+    { slug: "admin", name: "Admin", preset: R(0.62, L("toolkit-panel"), L("sensor-health")) }
   ];
   if (ANIMUS) BUILT_IN = [
     { slug: "machine", name: "This machine", preset: R(0.5, L("this-machine"), C(0.62, L("alert-queue"), L("attack-techniques"))) },
@@ -54,7 +54,7 @@
   if (feed.mode === "LIVE") banner.innerHTML = '<span class="live-dot" aria-hidden="true"></span>LIVE';
   if (ANIMUS) banner.innerHTML = '<span class="animus-ring" aria-hidden="true"></span>ANIMUS · THIS MACHINE';
   document.getElementById("where").textContent = live
-    ? (ANIMUS ? Vela.label(feed.station) + " · WATCHED MACHINE" : feed.role === "server" ? Vela.label(feed.station) + " · CLASS WALL" : Vela.label(feed.station) + " · STATION")
+    ? (ANIMUS ? Vela.label(feed.sensor) + " · WATCHED MACHINE" : feed.role === "server" ? Vela.label(feed.sensor) + " · CLASS WALL" : Vela.label(feed.sensor) + " · SENSOR")
     : "DEMO · SIMULATED DATA";
   document.querySelector(".footnote").textContent = live
     ? (ANIMUS ? "ANIMUS: this one computer, watched with its owner's permission. No network traffic is captured."
@@ -171,7 +171,7 @@
     return '<label class="nm-row"><span class="nm-def">' + esc(def) + '</span><input type="text" maxlength="28" data-kind="' + kind + '" data-id="' + id + '" placeholder="' + esc(def) + '" value="' + esc(cur) + '"></label>';
   }
   function openNames() {
-    var devs = feed.topology.devices.concat(feed.topology.stations);
+    var devs = feed.topology.devices.concat(feed.topology.sensors);
     namesDlg.querySelector(".nm-body").innerHTML =
       '<section><h3>Fixed names</h3><p class="dim">Set by Parallax Labs. These are the same in every lab.</p>' +
       '<div class="nm-row fixed"><span class="nm-def">Product</span><span>🔒 Vela</span></div>' +
@@ -203,7 +203,7 @@
     story.innerHTML = '<span class="step">STEP ' + st.step + "/" + st.steps + "</span><strong></strong><span class=\"text\"></span>";
     story.querySelector("strong").textContent = st.label;
     story.querySelector(".text").textContent = st.text;
-    story.classList.toggle("attack", !!st.station);
+    story.classList.toggle("attack", !!st.sensor);
   });
 
   var clock = document.getElementById("clock");

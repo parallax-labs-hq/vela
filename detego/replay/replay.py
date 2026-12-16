@@ -35,7 +35,7 @@ MODE = os.environ.get("VELA_MODE", "TEST").upper()
 SOURCE = os.environ.get("VELA_TEST_SOURCE", "files")
 INBOX = os.environ.get("VELA_PCAP_INBOX", "/var/lib/vela/pcap-inbox")
 STORE = os.environ.get("VELA_STORE_URL", "http://127.0.0.1:8040/api/ingest")
-STATION = os.environ.get("VELA_STATION", "sen-N1")
+SENSOR = os.environ.get("VELA_SENSOR") or os.environ.get("VELA_STATION") or "sen-N1"   # VELA_STATION: name before 2026-12-16
 TX_IFACE = os.environ.get("VELA_REPLAY_TX_IFACE", "vela-test0-tx")
 STEP_SECS = float(os.environ.get("VELA_STEP_SECONDS", "40"))
 PAUSE_SECS = float(os.environ.get("VELA_LOOP_PAUSE_SECONDS", "20"))
@@ -119,12 +119,12 @@ def post_story(i, started=None):
     steps, sid = RUN["steps"], RUN["id"]
     label, text, hint, _, expect = steps[i]
     if i == 0:
-        RUN["run"] = "%s-%d" % (STATION, int(time.time()))
+        RUN["run"] = "%s-%d" % (SENSOR, int(time.time()))
     ev = {"event": {"kind": "event", "dataset": "vela.scenario"},
-          "vela": {"schema_version": "0.1.0", "mode": "TEST", "station": STATION, "source": "scenario",
+          "vela": {"schema_version": "0.1.0", "mode": "TEST", "sensor": SENSOR, "source": "scenario",
                    "scenario_id": sid,
-                   "story": {"step": i + 1, "steps": len(steps), "label": label, "text": text.replace("{ST}", STATION.upper()),
-                         "hint": hint, "station": STATION if i else None, "scenario_id": sid, "run": RUN["run"],
+                   "story": {"step": i + 1, "steps": len(steps), "label": label, "text": text.replace("{ST}", SENSOR.upper()),
+                         "hint": hint, "sensor": SENSOR if i else None, "scenario_id": sid, "run": RUN["run"],
                          "expect": expect, "started": started or time.time(),
                          "all": [{"label": s[0], "hint": s[2], "expect": s[4]} for s in steps]}}}
     try:
@@ -207,7 +207,7 @@ def follow_sandbox(poll=2.0):
 
 def main():
     check_safe()
-    print("vela-replay: TEST mode, source=%s, station=%s" % (SOURCE, STATION), flush=True)
+    print("vela-replay: TEST mode, source=%s, sensor=%s" % (SOURCE, SENSOR), flush=True)
     threading.Thread(target=bench_load, daemon=True).start()
     RUN["id"], RUN["steps"] = load_scenario()
     print("vela-replay: scenario %s, %d steps" % (RUN["id"], len(RUN["steps"])), flush=True)

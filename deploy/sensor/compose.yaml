@@ -1,13 +1,13 @@
-# Station stack (sen-NN): Detego + Revelo on one Raspberry Pi 5.
-#   docker compose --env-file /etc/vela/vela.env -f deploy/station/compose.yaml --profile test up -d   (TEST)
-#   docker compose --env-file /etc/vela/vela.env -f deploy/station/compose.yaml up -d                  (LIVE)
-# Every service uses the host network so the UI is reachable at http://<station>:8040
+# Sensor stack (sen-NN): Detego + Revelo on one Raspberry Pi 5.
+#   docker compose --env-file /etc/vela/vela.env -f deploy/sensor/compose.yaml --profile test up -d   (TEST)
+#   docker compose --env-file /etc/vela/vela.env -f deploy/sensor/compose.yaml up -d                  (LIVE)
+# Every service uses the host network so the UI is reachable at http://<sensor>:8040
 # and the sensor can see the capture interface. Nothing here routes or bridges traffic.
 name: vela
 
 x-env: &vela-env
   VELA_MODE: ${VELA_MODE:-TEST}
-  VELA_STATION: ${VELA_STATION:-sen-N1}
+  VELA_SENSOR: ${VELA_SENSOR:-sen-N1}
   VELA_STORE_URL: http://127.0.0.1:${VELA_STORE_PORT:-8040}/api/ingest
 
 services:
@@ -18,7 +18,7 @@ services:
     network_mode: host
     environment:
       <<: *vela-env
-      VELA_ROLE: station
+      VELA_ROLE: sensor
       VELA_STORE_PORT: ${VELA_STORE_PORT:-8040}
       VELA_FORWARD_URL: ${VELA_FORWARD_URL:-}
       VELA_RETENTION_HOURS: ${VELA_RETENTION_HOURS:-72}

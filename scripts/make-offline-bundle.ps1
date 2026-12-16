@@ -33,14 +33,14 @@ Run docker pull jasonish/suricata:8.0
 Run docker run --rm -v "$(Join-Path $Out 'rules'):/out" --entrypoint suricata-update jasonish/suricata:8.0 --no-test --no-reload -o /out
 Get-ChildItem (Join-Path $Out "rules")
 
-Say "3/5 Station images for the Pi (linux/arm64). The first build takes a while."
+Say "3/5 Sensor images for the Pi (linux/arm64). The first build takes a while."
 Push-Location $Repo
 try {
   Run docker buildx build --platform linux/arm64 -t vela-store:0.1 -f detego/store/Dockerfile --load .
   Run docker buildx build --platform linux/arm64 -t vela-replay:0.1 --load detego/replay
   Run docker pull --platform linux/arm64 jasonish/suricata:8.0
   Run docker pull --platform linux/arm64 timberio/vector:0.54.0-debian
-  $st = Join-Path $Out "images\vela-station-arm64.tar"
+  $st = Join-Path $Out "images\vela-sensor-arm64.tar"
   & docker save --platform linux/arm64 -o $st vela-store:0.1 vela-replay:0.1 jasonish/suricata:8.0 timberio/vector:0.54.0-debian
   if ($LASTEXITCODE -ne 0) { Run docker save -o $st vela-store:0.1 vela-replay:0.1 jasonish/suricata:8.0 timberio/vector:0.54.0-debian }
 
@@ -58,4 +58,4 @@ $sums = Get-ChildItem -Recurse -File (Join-Path $Out "docker"), (Join-Path $Out 
 # Unix line endings so sha256sum -c works on the Pi
 [IO.File]::WriteAllText((Join-Path $Out "SHA256SUMS"), (($sums -join "`n") + "`n"))
 Write-Host "`nBundle ready in $Out"
-Write-Host "On the Pi:  sudo bash /media/<you>/<usb>/vela-bundle/vela/scripts/vela-install.sh --role station --name sen-N1 --bundle /media/<you>/<usb>/vela-bundle"
+Write-Host "On the Pi:  sudo bash /media/<you>/<usb>/vela-bundle/vela/scripts/vela-install.sh --role sensor --name sen-N1 --bundle /media/<you>/<usb>/vela-bundle"

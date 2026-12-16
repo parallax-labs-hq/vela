@@ -1,5 +1,5 @@
 #!/bin/bash
-# vela-bench.sh: measure a station during one ADR 0001 benchmark.
+# vela-bench.sh: measure a sensor during one ADR 0001 benchmark.
 #
 #   sudo scripts/bench/vela-bench.sh <test 1-7> [minutes]
 #
@@ -9,8 +9,8 @@
 # Writes a CSV to /var/lib/vela/bench/ and prints one Markdown row to paste
 # into the ADR 0001 results table.
 #
-# This script only measures. Set the station up for each test first; the
-# runbook (docs/runbooks/bring-up-station.md, section "Benchmarks") lists the
+# This script only measures. Set the sensor up for each test first; the
+# runbook (docs/runbooks/bring-up-sensor.md, section "Benchmarks") lists the
 # exact commands. Synthetic traffic only (data rule): results are numbers,
 # never captures.
 set -uo pipefail
@@ -20,7 +20,7 @@ MIN_DEFAULT=(0 10 15 15 30 15 50 50)
 [[ "$TEST" =~ ^[1-7]$ ]] || { echo "usage: $0 <test 1-7> [minutes]" >&2; exit 1; }
 MINUTES="${2:-${MIN_DEFAULT[$TEST]}}"
 PORT="${VELA_STORE_PORT:-8040}"
-STATION="${VELA_STATION:-$(hostname -s)}"
+SENSOR="${VELA_SENSOR:-${VELA_SENSOR:-$(hostname -s)}}"
 ENV_FILE="${VELA_ENV_FILE:-/etc/vela/vela.env}"
 envget() { [[ -r "$ENV_FILE" ]] && grep -E "^$1=" "$ENV_FILE" | tail -1 | cut -d= -f2-; }
 DATA_ROOT="$(envget VELA_DATA_ROOT)"; DATA_ROOT="${DATA_ROOT:-/var/lib/vela}"
@@ -45,13 +45,13 @@ drops() {
   curl -s --max-time 2 "http://127.0.0.1:$PORT/api/health" | python3 -c '
 import json,sys
 try:
-    d=json.load(sys.stdin); s=d.get("stations",{}).get(sys.argv[1]) or next(iter(d.get("stations",{}).values()),{})
+    d=json.load(sys.stdin); s=d.get("sensors",{}).get(sys.argv[1]) or next(iter(d.get("sensors",{}).values()),{})
     print(s.get("kernel_packets",""), s.get("kernel_drops",""))
-except Exception: print("", "")' "$STATION" 2>/dev/null || echo " "
+except Exception: print("", "")' "$SENSOR" 2>/dev/null || echo " "
 }
 logmb() { du -sm "$LOG_ROOT" "$DATA_ROOT/store" 2>/dev/null | awk '{s+=$1}END{print s+0}'; }
 
-echo "Benchmark $TEST on $STATION for $MINUTES min. Writing $CSV"
+echo "Benchmark $TEST on $SENSOR for $MINUTES min. Writing $CSV"
 echo "Press Ctrl+C to stop early (the summary still prints)."
 LOG_START=$(logmb)
 read -r pi pt < <(cpu_snap)
@@ -101,5 +101,5 @@ if avail and min(avail) < 1536: bad.append("less than 1.5 GB RAM free")
 if drop is not None and drop >= 1: bad.append("kernel drops 1% or more")
 if any(t not in ("0x0", "n/a") for t in thr): bad.append("throttling flags set")
 print("\nPass bar: " + ("PASS" if not bad else "CHECK: " + ", ".join(bad)))
-print("CSV kept at %s (numbers only; it stays on the station, not in the repo)." % path)
+print("CSV kept at %s (numbers only; it stays on the sensor, not in the repo)." % path)
 PY

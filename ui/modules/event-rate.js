@@ -1,11 +1,11 @@
-/* Module: event rate. Events per second across all stations, last 90 seconds. */
+/* Module: event rate. Events per second across all sensors, last 90 seconds. */
 (function () {
   "use strict";
   var Vela = window.Vela;
 
   Vela.modules["event-rate"] = {
     title: "Event rate",
-    caption: "How many network events all stations see each second. Spikes usually mean an attack step.",
+    caption: "How many network events all sensors see each second. Spikes usually mean an attack step.",
     mount: function (body, feed, head) {
       body.classList.add("rate");
       body.innerHTML = '<div class="plot"><canvas aria-label="Events per second, last 90 seconds"></canvas><div class="tip"></div></div>' +

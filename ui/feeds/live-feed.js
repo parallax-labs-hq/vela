@@ -26,6 +26,6 @@
     es.onopen = function () { deliver("connection", { ok: true }); };
   }
 
-  Vela.feed = { name: "live", mode: cfg.mode, role: cfg.role, station: cfg.station, topology: cfg.topology,
+  Vela.feed = { name: "live", mode: cfg.mode, role: cfg.role, sensor: cfg.sensor, topology: cfg.topology,
     on: on, emit: deliver, start: start, pad: pad };
 })();

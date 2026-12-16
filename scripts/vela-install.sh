@@ -1,11 +1,11 @@
 #!/bin/bash
-# vela-install.sh: install Vela on a station Pi (sen-NN) or the Vela server (vela-01, Arx build).
+# vela-install.sh: install Vela on a sensor Pi (sen-NN) or the Vela server (vela-01, Arx build).
 #
 # Run it from inside a copy of the vela repo (a git clone, or the copy inside
 # the offline bundle):
 #
-#   Online (phone hotspot):  sudo scripts/vela-install.sh --role station --name sen-N1
-#   Offline (USB bundle):    sudo scripts/vela-install.sh --role station --name sen-N1 --bundle /media/usb/vela-bundle
+#   Online (phone hotspot):  sudo scripts/vela-install.sh --role sensor --name sen-N1
+#   Offline (USB bundle):    sudo scripts/vela-install.sh --role sensor --name sen-N1 --bundle /media/usb/vela-bundle
 #   Class server:            sudo scripts/vela-install.sh --role server  --name vela-01 [--bundle ...]
 #   Animus (one computer):   sudo scripts/vela-install.sh --role animus  --name ep-01   (runs scripts/vela-animus.sh)
 #   Data on another disk:    add --data /srv/vela   (default /var/lib/vela, logs /var/log/vela)
@@ -38,8 +38,9 @@ done
 if [[ "$ROLE" == animus ]]; then
   exec bash "$(cd "$(dirname "$0")" && pwd)/vela-animus.sh" install ${NAME:+--name "$NAME"}
 fi
-[[ "$ROLE" == station || "$ROLE" == server ]] || { echo "--role station, server or animus" >&2; exit 1; }
-[[ -n "$NAME" ]] || NAME=$([[ "$ROLE" == station ]] && echo sen-N1 || echo vela-01)
+[[ "$ROLE" == station ]] && ROLE=sensor   # --role station: the name before 2026-12-16, still accepted
+[[ "$ROLE" == sensor || "$ROLE" == server ]] || { echo "--role sensor, server or animus" >&2; exit 1; }
+[[ -n "$NAME" ]] || NAME=$([[ "$ROLE" == sensor ]] && echo sen-N1 || echo vela-01)
 # Letters (any case, e.g. sen-N1), digits and dashes. Hostnames ignore case.
 [[ "$NAME" =~ ^[A-Za-z0-9][A-Za-z0-9-]{0,30}$ ]] || { echo "--name: letters, digits and dashes only (no underscores)" >&2; exit 1; }
 if [[ -n "$DATA" ]]; then
@@ -70,7 +71,7 @@ else
   getent group docker >/dev/null || groupadd --system docker
   mkdir -p /etc/docker
   if ! command -v iptables >/dev/null && [[ ! -f /etc/docker/daemon.json ]]; then
-    # Minimal Debian has no iptables. Vela stations use host networking, so Docker
+    # Minimal Debian has no iptables. Vela sensors use host networking, so Docker
     # does not need to write firewall rules.
     echo '{ "iptables": false, "ip6tables": false }' > /etc/docker/daemon.json
   fi
@@ -115,10 +116,12 @@ chmod +x "$DEST"/scripts/*.sh "$DEST"/scripts/bench/*.sh "$DEST"/detego/sensor/v
 say "3/6 Settings in /etc/vela/vela.env"
 mkdir -p /etc/vela
 if [[ -f /etc/vela/vela.env ]]; then
+  # Settings written before 2026-12-16 say VELA_STATION; the name is now VELA_SENSOR.
+  sed -i 's/^VELA_STATION=/VELA_SENSOR=/; s/^VELA_STATIONS=/VELA_SENSORS=/' /etc/vela/vela.env
   echo "Keeping your existing /etc/vela/vela.env"
 else
   cp "$DEST/deploy/$ROLE/vela.env.example" /etc/vela/vela.env
-  sed -i "s/^VELA_STATION=.*/VELA_STATION=$NAME/" /etc/vela/vela.env
+  sed -i "s/^VELA_SENSOR=.*/VELA_SENSOR=$NAME/" /etc/vela/vela.env
   [[ -n "$BUNDLE" ]] && sed -i "s/^VELA_RULES_ONLINE=.*/VELA_RULES_ONLINE=no/" /etc/vela/vela.env
   printf '\n# Where Vela keeps its data and logs on this machine.\nVELA_DATA_ROOT=%s\nVELA_LOG_ROOT=%s\n' "$DATA_ROOT" "$LOG_ROOT" >> /etc/vela/vela.env
   echo "Wrote /etc/vela/vela.env (TEST mode, name $NAME)"
@@ -152,10 +155,11 @@ ROT
 say "5/6 Container images"
 cd "$DEST"
 COMPOSE=(vela-compose --env-file /etc/vela/vela.env -f "deploy/$ROLE/compose.yaml")
-PROFILE=(); [[ "$ROLE" == station ]] && PROFILE=(--profile test)
+PROFILE=(); [[ "$ROLE" == sensor ]] && PROFILE=(--profile test)
 if [[ -n "$BUNDLE" ]]; then
   tag=$([[ "$ARCH" == aarch64 ]] && echo arm64 || echo amd64)
   img="$BUNDLE/images/vela-$ROLE-$tag.tar"
+  [[ -f "$img" || "$ROLE" != sensor ]] || img="$BUNDLE/images/vela-station-$tag.tar"   # bundles made before 2026-12-16
   [[ -f "$img" ]] || { echo "Missing $img in the bundle" >&2; exit 1; }
   docker load -i "$img"
 else

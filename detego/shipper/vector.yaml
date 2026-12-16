@@ -44,9 +44,9 @@ transforms:
       .event.module = "zeek"
       .vela.schema_version = "0.1.0"
       .vela.mode = get_env_var("VELA_MODE") ?? "TEST"
-      .vela.station = get_env_var("VELA_STATION") ?? "sen-N1"
+      .vela.sensor = get_env_var("VELA_SENSOR") ?? get_env_var("VELA_STATION") ?? "sen-N1"
       .vela.source = "zeek"
-      .observer.hostname = .vela.station
+      .observer.hostname = .vela.sensor
       .observer.type = "nsm"
       .zeek.uid = e.uid
       if t == "notice" {
@@ -137,9 +137,9 @@ transforms:
       .event.module = "suricata"
       .vela.schema_version = "0.1.0"
       .vela.mode = get_env_var("VELA_MODE") ?? "TEST"
-      .vela.station = get_env_var("VELA_STATION") ?? "sen-N1"
+      .vela.sensor = get_env_var("VELA_SENSOR") ?? get_env_var("VELA_STATION") ?? "sen-N1"
       .vela.source = "suricata"
-      .observer.hostname = .vela.station
+      .observer.hostname = .vela.sensor
       .observer.type = "ids"
 
       if t == "stats" {

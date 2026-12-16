@@ -228,7 +228,7 @@ case "$ROLE" in
       command -v "$t" >/dev/null && pass "Lab tool: $t" || fail "Lab tool missing: $t. Run sudo vela-setup on the update network"
     done
     if [[ "$ROOT" == yes && -f /etc/vela/animus.env ]]; then
-      st=$(grep -E '^VELA_STATION=' /etc/vela/animus.env | cut -d= -f2-)
+      st=$(grep -E '^VELA_(SENSOR|STATION)=' /etc/vela/animus.env | tail -1 | cut -d= -f2-)
       [[ "$st" == "$NAME" ]] && pass "ANIMUS name: $NAME" || fail "ANIMUS name is '$st', expected $NAME. Run: sudo vela-setup"
       ack=$(grep -E '^VELA_ANIMUS_ACK=' /etc/vela/animus.env | cut -d= -f2-)
       [[ -z "$ack" ]] && pass "ANIMUS not started (the Animus endpoint guide starts it)" || pass "ANIMUS started ($(systemctl is-active vela-animus-host 2>/dev/null))"
@@ -277,7 +277,7 @@ case "$ROLE" in
       fail "Vela does not answer on port 8040 (sudo systemctl restart vela, wait 2 minutes, check again)"
     fi
     if [[ "$ROOT" == yes && -f /etc/vela/vela.env ]]; then
-      st=$(grep -E '^VELA_STATION=' /etc/vela/vela.env | cut -d= -f2-)
+      st=$(grep -E '^VELA_(SENSOR|STATION)=' /etc/vela/vela.env | tail -1 | cut -d= -f2-)
       [[ "$st" == "$NAME" ]] && pass "Vela name: $NAME" || fail "Vela name is '$st', expected $NAME. Run: sudo vela-setup"
     fi
     if [[ "$ROLE" != server && "$ROOT" == yes && -f /etc/docker/daemon.json ]]; then

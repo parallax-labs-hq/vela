@@ -24,35 +24,35 @@
     { eyebrow: "Safe by design", html:
       "<h2>Two modes, and hard walls</h2>" +
       '<div class="cards two">' +
-      '<div class="card test"><span class="chip chip-test">TEST · SANDBOX</span><h3>Break things safely</h3><p>A practice network on each station with recorded traffic and scenarios. It has no route out, by design of the network, not a setting.</p></div>' +
+      '<div class="card test"><span class="chip chip-test">TEST · SANDBOX</span><h3>Break things safely</h3><p>A sealed practice network in every range, with recorded traffic and scenarios. It has no route out, by design of the network, not a setting.</p></div>' +
       '<div class="card live"><span class="chip chip-live">● LIVE</span><h3>A real network</h3><p>The lab network Parallax Labs controls, or a network whose owner said yes in writing. Never a school or district network without district IT\'s written permission.</p></div></div>' +
       '<div class="callout"><b>Authorized educational use only.</b> No student data and no real network data ever go in the code. Classroom use needs admin sign-off for LIVE monitoring and a student acceptable-use agreement.</div>' },
     { eyebrow: "How it's built", html:
       "<h2>Three layers</h2>" +
       '<div class="cards three">' +
       '<div class="card"><div class="num">01</div><h3>Revelo</h3><p class="latin">Latin for "I unveil", the root of "reveal".</p><p>The dashboard you are looking at. Views hold panels you can dock, resize, add and remove. One view per monitor.</p></div>' +
-      '<div class="card"><div class="num">02</div><h3>Detego</h3><p class="latin">Latin for "I uncover", the root of "detect".</p><p>Proven open-source sensors (Suricata, later Zeek) on each station turn network traffic into events and alerts.</p></div>' +
+      '<div class="card"><div class="num">02</div><h3>Detego</h3><p class="latin">Latin for "I uncover", the root of "detect".</p><p>Proven open-source tools (Suricata, later Zeek) on each sensor turn network traffic into events and alerts.</p></div>' +
       '<div class="card"><div class="num">03</div><h3>Instruo</h3><p class="latin">Latin for "I equip", the root of "instrument".</p><p>Practice targets, attack tools, lookups and a scoreboard. An admin switches each one on or off.</p></div></div>' +
       '<p class="dim small">Revelo shows, Detego watches, Instruo acts. These three names and Vela are fixed; every other name is a default a lab can rename.</p>' },
     { eyebrow: "The lab", html:
       "<h2>Small, cheap, and rebuildable</h2>" +
       '<div class="cards two">' +
       '<div class="card"><h3>Sensors: SEN-N1, N2, …</h3><p>A Raspberry Pi 5 per lab team, each a complete small SOC. About <b>$290 to $315</b> per sensor with storage and cooling.</p></div>' +
-      '<div class="card"><h3>Class server: ARX</h3><p>A spare desktop PC that gathers every station\'s events and runs the heavier tools.</p></div>' +
+      '<div class="card"><h3>Class server: ARX</h3><p>A spare desktop PC that gathers every sensor\'s events and runs the heavier tools.</p></div>' +
       '<div class="card"><h3>Network: RTR-01 + SW-01</h3><p>MikroTik router and switch for a separate lab network. <b>AP-01</b> is the Wi-Fi access point.</p></div>' +
       '<div class="card"><h3>Open source</h3><p>Everything is documented so other teachers can rebuild the same lab.</p></div></div>' },
     { eyebrow: "Try it", html:
       "<h2>What you'll see next</h2>" +
       '<div class="cards two jump">' +
       '<a class="card" href="#wall"><h3>Wall →</h3><p>A world threat map, the practice attack step by step, and the alert queue.</p></a>' +
-      '<a class="card" href="#network"><h3>Network →</h3><p>The class network, station health, top talkers and the raw event stream.</p></a>' +
+      '<a class="card" href="#network"><h3>Network →</h3><p>The class network, sensor health, top talkers and the raw event stream.</p></a>' +
       '<a class="card" href="#analyst"><h3>Analyst →</h3><p>Alerts explained in plain words, grouped by attacker technique.</p></a>' +
       '<a class="card" href="#admin"><h3>Admin →</h3><p>Switch tools on and off for the class.</p></a></div>' +
       '<p class="dim small">Drag a panel by its title to move it. ⤢ expands it. "+ Add panel" adds more, ✕ removes one, "+ New view" builds your own screen, and "✎ Rename things" renames views, panels and devices for your lab. All data is simulated.</p>' },
     { eyebrow: "Roadmap", html:
       "<h2>What's next</h2>" +
       '<ol class="road"><li class="now"><b>Foundations</b><span>Repo, rules, hardware and network design.</span><em>DONE</em></li>' +
-      "<li><b>First station</b><span>One Pi in LIVE mode on the lab network, alerts flowing to this dashboard.</span><em>NEXT</em></li>" +
+      "<li><b>First sensor</b><span>One Pi in LIVE mode on the lab network, alerts flowing to this dashboard.</span><em>NEXT</em></li>" +
       "<li><b>BLUE core</b><span>Alert queue, triage, cases and plain-language explanations.</span><em>QUEUED</em></li>" +
       "<li><b>TEST sandbox</b><span>Isolated network, traffic replay and the first scenarios.</span><em>QUEUED</em></li>" +
       "<li><b>RED, PURPLE, classroom</b><span>Attack scenarios, joint exercises and a teacher console.</span><em>QUEUED</em></li></ol>" +

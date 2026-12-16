@@ -4,7 +4,7 @@
 #
 #   sudo bash vela-setup.sh --name ep-01
 #
-# The name decides the role and the fixed lab address (docs/station-builds.md
+# The name decides the role and the fixed lab address (docs/range-builds.md
 # section 2). A demo device adds the px prefix and 100 to its address.
 #
 #   Name                  Role                               Lab address
@@ -12,7 +12,7 @@
 #                         installed, not started); with
 #                         --targets also a practice target
 #                         (Juice Shop, DVWA), e.g. ep-10 .70
-#   sen-N1 ... sen-N19    network sensor (Vela station)       .21 ... .39
+#   sen-N1 ... sen-N19    network sensor (Detego)             .21 ... .39
 #   sen-RT1, sen-RT2      red-team workstation: attack tools  .48, .49
 #                         behind the red-team guard (sends
 #                         traffic to the lab network only)
@@ -23,7 +23,7 @@
 #                         --build arx (default): a dedicated
 #                         server fed by separate sensors
 #                         --build minerva: the whole Vela stack
-#                         on this one box (Minerva station guide)
+#                         on this one box (Minerva range guide)
 #   (arx                  old name, still accepted: same as
 #                         --name vela-01 --build arx)
 #   px-<any of these>     demo device                         100 + the above
@@ -116,7 +116,7 @@ recorded() { [[ -f "$ROLEFILE" ]] && grep -E "^$1=" "$ROLEFILE" | tail -1 | cut 
 [[ -n "$TARGETS" ]] || TARGETS=$(recorded TARGETS)
 [[ -n "$BROWSER" ]] || BROWSER=$(recorded BROWSER)
 
-# Role and address from the name (docs/station-builds.md section 2).
+# Role and address from the name (docs/range-builds.md section 2).
 PX=0 base="$NAME"
 if [[ "${NAME,,}" == px-* ]]; then PX=100; base="${NAME:3}"; fi
 ROLE="" LAST=0
@@ -653,14 +653,15 @@ case "$ROLE" in
       get_vela
       bash "$SRC/scripts/vela-animus.sh" install --name "$NAME"
     fi
-    set_env /etc/vela/animus.env VELA_STATION "$NAME"
+    sed -i 's/^VELA_STATION=/VELA_SENSOR=/; s/^VELA_ROLE=station$/VELA_ROLE=sensor/' /etc/vela/animus.env   # names before 2026-12-16
+    set_env /etc/vela/animus.env VELA_SENSOR "$NAME"
     # Lab 0C's start line can then leave out --bind; ANIMUS still waits for a lab to start it.
     set_env /etc/vela/animus.env VELA_STORE_BIND "$ADDRESS"
     ok "ANIMUS installed as $NAME, not started (a lab starts it with its own confirmation)"
     [[ "$TARGETS" == yes ]] && install_targets
     ;;
   sensor|minerva|server)
-    vrole=station; [[ "$ROLE" == server ]] && vrole=server
+    vrole=sensor; [[ "$ROLE" == server ]] && vrole=server
     if [[ "$ROLE" == server && -z "$DATA" ]]; then
       DATA=$(grep -E '^VELA_DATA_ROOT=' /etc/vela/vela.env 2>/dev/null | cut -d= -f2- || true)
       [[ -z "$DATA" ]] && mountpoint -q /srv/vela && DATA=/srv/vela
@@ -672,9 +673,10 @@ case "$ROLE" in
       args=(--role "$vrole" --name "$NAME"); [[ -n "$BUNDLE" ]] && args+=(--bundle "$BUNDLE"); [[ -n "$DATA" ]] && args+=(--data "$DATA")
       bash "$SRC/scripts/vela-install.sh" "${args[@]}"
     fi
-    set_env /etc/vela/vela.env VELA_STATION "$NAME"
-    if [[ "$vrole" == station ]]; then
-      # Stations use the host network only, so Docker never needs to forward.
+    sed -i 's/^VELA_STATION=/VELA_SENSOR=/; s/^VELA_STATIONS=/VELA_SENSORS=/' /etc/vela/vela.env   # names before 2026-12-16
+    set_env /etc/vela/vela.env VELA_SENSOR "$NAME"
+    if [[ "$vrole" == sensor ]]; then
+      # Sensors use the host network only, so Docker never needs to forward.
       docker_no_forward
     fi
     systemctl restart vela >/dev/null 2>&1 || note "Vela did not restart; vela-check shows why"

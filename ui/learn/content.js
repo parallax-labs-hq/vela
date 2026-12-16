@@ -76,7 +76,7 @@
         ["Spike", "A short, sharp jump in the rate."], ["Event", "Anything a sensor logged: a connection, a DNS lookup, an alert."]],
       questions: ["What is the normal rate on this network?", "What could cause a spike that is not an attack?",
         "Did the alert rate rise at the same time as the event rate?"],
-      deep: { title: "Reading the chart", rows: [["Flat and low", "A quiet network, or a sensor that stopped sending. Check station health."],
+      deep: { title: "Reading the chart", rows: [["Flat and low", "A quiet network, or a sensor that stopped sending. Check sensor health."],
         ["Regular waves", "Scheduled jobs, class periods, backups."], ["Sudden spike", "A scan, a flood, or a big download. Check top talkers."],
         ["Events up, alerts flat", "Busy but not suspicious."]] },
       notes: "Have students sketch a baseline before the scenario starts, then compare during the scenario."
@@ -122,7 +122,7 @@
     "scenario-steps": {
       docs: [["NIST SP 800-61 Rev. 3: incident response", "https://csrc.nist.gov/pubs/sp/800/61/r3/final", "standard"], ["MITRE ATT&CK: Enterprise techniques", "https://attack.mitre.org/techniques/enterprise/", "standard"]],
       targets: ["apcyb:3.5", "apcyb:skill-3.D", "netplus:3.1", "netplus:5.1", "ccna:5.2"],
-      what: "The steps of the current practice scenario. In TEST mode Vela replays a scripted attack so every station sees the same thing.",
+      what: "The steps of the current practice scenario. In TEST mode Vela replays a scripted attack so every sensor sees the same thing.",
       terms: [["Scenario", "A scripted exercise with a story, steps and objectives."], ["TEST mode", "Sandbox traffic only. Nothing reaches a real network."],
         ["Incident response", "The organization's plan for handling an attack."], ["Objective", "What the team must find or do to complete a step."]],
       questions: ["Which step are we on, and what should the sensors show right now?", "Did your team detect this step, or only see it afterwards?",
@@ -144,7 +144,7 @@
         ["Services", "Background programs that start at boot, often with full privileges"], ["Scheduled tasks", "Commands that run on a timer or at logon"], ["Accounts", "An extra local account is a quiet way back in"]] },
       notes: "Animus never captures network traffic: the listening-ports question reads the machine's own socket table. A safe classroom demonstration: add a harmless startup item or scheduled task, wait one minute for the alert, then remove it and watch the GONE line appear."
     },
-    "station-health": {
+    "sensor-health": {
       docs: [["Vela runbook: Phase 1 bring-up", "https://github.com/parallax-labs-hq/vela/blob/main/docs/runbooks/phase-1-bring-up.md", "vela"], ["Raspberry Pi documentation", "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html", "vendor"]],
       targets: ["apnet:1.1.B", "apnet:4.5", "netplus:3.2", "netplus:5.4", "ccna:4.4"],
       what: "Whether each sensor is up, and how hard it is working. A sensor that is down cannot raise alerts, so silence is not the same as safety.",
@@ -207,7 +207,7 @@
       docs: [["Wireshark user guide", "https://www.wireshark.org/docs/wsug_html_chunked/", "vendor"], ["RFC 791: Internet Protocol (IPv4)", "https://www.rfc-editor.org/rfc/rfc791", "standard"],
         ["RFC 9293: Transmission Control Protocol", "https://www.rfc-editor.org/rfc/rfc9293", "standard"], ["IANA service name and port number registry", "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml", "standard"]],
       targets: ["netplus:1.1", "netplus:1.4", "netplus:5.5", "apnet:4.2", "ccna:1.5", "apcyb:3.5"],
-      what: "A capture read packet by packet: what each layer says, down to the bytes. The same idea as Wireshark, built into the station.",
+      what: "A capture read packet by packet: what each layer says, down to the bytes. The same idea as Wireshark, built into the sensor.",
       terms: [["Packet", "One unit of data on the network, wrapped in a header for each layer."], ["Header", "The fields a layer adds: addresses, ports, flags."],
         ["Handshake", "TCP's SYN, SYN-ACK, ACK that opens a connection."], ["Payload", "The data the packet carries for the application."]],
       questions: ["Which layer does each part of the packet belong to?", "Can you find the TCP handshake?", "Is the payload readable, or encrypted?"],

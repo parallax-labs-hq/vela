@@ -39,7 +39,7 @@
         ul.innerHTML = shown.map(function (a) {
           return '<li role="option" data-id="' + a.event.id + '" aria-selected="' + (a.event.id === selected) + '">' +
             '<span class="sev sev-' + a.event.severity + '">' + SEV[a.event.severity] + "</span>" +
-            "<span><div>" + esc(a.rule.name) + '</div><div class="meta">' + Vela.label(a.vela.station) + " · " + where(a) + "</div></span>" +
+            "<span><div>" + esc(a.rule.name) + '</div><div class="meta">' + Vela.label(a.vela.sensor) + " · " + where(a) + "</div></span>" +
             '<span class="when">' + (compact ? "" : '<span class="tri tri-' + tri(a).state + '">' + esc((blue ? blue.STATES[tri(a).state] : "") || "") + "</span> ") + hhmmss(a["@timestamp"], feed.pad) + "</span></li>";
         }).join("");
         var open = alerts.filter(function (a) { return tri(a).state !== "resolved"; }).length;
@@ -52,7 +52,7 @@
         var tech = a.threat ? '<button type="button" class="tech" data-lookup="' + esc(a.threat.technique.id) + '" title="Look up in Lookups">' + esc(a.threat.technique.id) + "</button> · " + esc(a.threat.technique.name) : "none";
         detail.innerHTML = '<span class="sev sev-' + a.event.severity + '">' + SEV[a.event.severity] + "</span>" +
           "<h3>" + esc(a.rule.name) + "</h3>" + explainHtml(a) + triageHtml(a) +
-          "<dl><dt>STATION</dt><dd>" + Vela.label(a.vela.station) + "</dd>" +
+          "<dl><dt>SENSOR</dt><dd>" + Vela.label(a.vela.sensor) + "</dd>" +
           (a.source ? '<dt>FROM</dt><dd class="ip">' + a.source.ip + (a.source.port != null ? ":" + a.source.port : "") + "</dd>" +
             '<dt>TO</dt><dd class="ip">' + a.destination.ip + (a.destination.port != null ? ":" + a.destination.port : "") + (a.destination.domain ? " (" + a.destination.domain + ")" : "") + "</dd>"
             : "<dt>CHANGE</dt><dd>" + esc(a.message || "") + "</dd>") +

@@ -71,8 +71,11 @@ credentials*
 wpa_supplicant*.conf
 hostapd*.conf
 
-# --- Local station config (contains real network details) ---
+# --- Local sensor and range config (contains real network details) ---
+# (stations/ is the folder name used before 2026-12-16)
 stations/*.local.*
+sensors/*.local.*
+ranges/*.local.*
 *.local.yaml
 *.local.yml
 *.local.toml

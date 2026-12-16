@@ -7,7 +7,7 @@
 #   sudo vela-zone 0                    back home: 10.44.0.<its number>/24, no gateway
 #   vela-zone                           show the zone it is in now
 #
-# The device keeps its last number in every zone (docs/station-builds.md
+# The device keeps its last number in every zone (docs/range-builds.md
 # section 2): ep-01 is .61 in zone 0, 10.44.4.61 in zone 4. Zone Z is the
 # subnet 10.44.Z.0/24; the router side (VLAN Z*10 on rsw-01 or sw-01) is
 # the lab's own job, not this tool's.

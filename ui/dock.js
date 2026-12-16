@@ -34,7 +34,8 @@
     var ws = opts.workspace, rail = opts.rail, panels = opts.panels, key = opts.storageKey;
     var tree = null, maxed = null, locked = false;
     try { locked = localStorage.getItem("vela.layout.locked") === "1"; } catch (e) {}
-    try { tree = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { tree = null; }
+    // Layouts saved before 2026-12-16 call the sensor health panel "station-health".
+    try { tree = JSON.parse((localStorage.getItem(key) || "null").replace(/"station-health"/g, '"sensor-health"')); } catch (e) { tree = null; }
     var stored = null;
     try { stored = localStorage.getItem(key); } catch (e) {}
     if (stored === null || (tree && leaves(tree).some(function (id) { return !panels[id]; }))) tree = clone(opts.preset);

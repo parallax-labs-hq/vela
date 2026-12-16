@@ -40,6 +40,8 @@ DEST=/opt/vela ENVF=/etc/vela/animus.env DATA=/var/lib/vela
 SRC="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 
 setting() { grep -E "^$1=" "$ENVF" 2>/dev/null | tail -1 | cut -d= -f2-; }
+# Settings files written before 2026-12-16 say "station" (now "sensor").
+[[ -w "$ENVF" ]] && sed -i 's/^VELA_STATION=/VELA_SENSOR=/; s/^VELA_ROLE=station$/VELA_ROLE=sensor/' "$ENVF" 2>/dev/null || true
 put() {  # put KEY VALUE into the settings file
   if grep -qE "^$1=" "$ENVF"; then sed -i "s|^$1=.*|$1=$2|" "$ENVF"; else echo "$1=$2" >> "$ENVF"; fi
 }
@@ -78,8 +80,8 @@ case "$ACTION" in
     [[ -f "$ENVF" ]] || cat > "$ENVF" <<EOF
 # Vela ANIMUS settings (scripts/vela-animus.sh). Start with: sudo vela-animus start --ack owner-or-consent
 VELA_MODE=ANIMUS
-VELA_ROLE=station
-VELA_STATION=${NAME:-ep-01}
+VELA_ROLE=sensor
+VELA_SENSOR=${NAME:-ep-01}
 VELA_STORE_PORT=8040
 VELA_STORE_BIND=127.0.0.1
 VELA_STORE_URL=http://127.0.0.1:8040/api/ingest
@@ -89,7 +91,7 @@ VELA_HOST_INTERVAL=60
 VELA_ANIMUS_ACK=
 EOF
     chmod 640 "$ENVF"
-    [[ -n "$NAME" ]] && put VELA_STATION "$NAME"
+    [[ -n "$NAME" ]] && put VELA_SENSOR "$NAME"
     cat > /etc/systemd/system/vela-animus-store.service <<UNIT
 [Unit]
 Description=Vela ANIMUS event store and dashboard
@@ -122,19 +124,19 @@ UNIT
     [[ -f "$ENVF" ]] || die "not installed. Run the install step first."
     [[ "$ACK" == owner-or-consent ]] || die "start needs --ack owner-or-consent. Give it only on a computer you own, or whose owner gave written consent."
     put VELA_ANIMUS_ACK "$ACK"
-    [[ -n "$NAME" ]] && put VELA_STATION "$NAME"
+    [[ -n "$NAME" ]] && put VELA_SENSOR "$NAME"
     if [[ -n "$BIND" ]]; then put VELA_STORE_BIND "$BIND"; fi
     set -a; . "$ENVF"; set +a
     python3 "$DEST/detego/host/vela_host.py" --check || die "the host sensor check failed (see the line above)."
     systemctl enable --now vela-animus-store.service vela-animus-host.service >/dev/null
     systemctl restart vela-animus-store.service vela-animus-host.service
-    say "Vela ANIMUS is running as $(setting VELA_STATION)."
+    say "Vela ANIMUS is running as $(setting VELA_SENSOR)."
     say "Dashboard: http://$(setting VELA_STORE_BIND):$(setting VELA_STORE_PORT)/#machine"
     ;;
   status)
     for s in vela-animus-store vela-animus-host; do printf '%-20s %s\n' "$s" "$(systemctl is-active $s 2>/dev/null || true)"; done
     if [[ -f "$ENVF" ]]; then
-      say "Name $(setting VELA_STATION), dashboard http://$(setting VELA_STORE_BIND):$(setting VELA_STORE_PORT)/#machine"
+      say "Name $(setting VELA_SENSOR), dashboard http://$(setting VELA_STORE_BIND):$(setting VELA_STORE_PORT)/#machine"
     else say "Not installed."; fi
     say "osquery: $(command -v osqueryi >/dev/null && osqueryi --version || echo 'not installed')"
     ;;

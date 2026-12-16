@@ -155,7 +155,7 @@ def decide(env):
             raise Refuse("interface %s not found" % iface)
         if iface in default_route_ifaces() and env.get("VELA_LAB_GATEWAY", "no") != "yes":
             raise Refuse("%s carries the default route, so it looks like an uplink. LIVE captures only the lab network "
-                         "(hard rule 1). If this station is wired to the lab router you control, set VELA_LAB_GATEWAY=yes." % iface)
+                         "(hard rule 1). If this sensor is wired to the lab router you control, set VELA_LAB_GATEWAY=yes." % iface)
         return "iface " + iface
     raise Refuse("VELA_MODE must be TEST or LIVE")
 

@@ -184,7 +184,7 @@ body.locked .panel-head .grip { visibility: hidden; }
   font-family: var(--font-mono); font-size: 11px; padding: 4px 6px; border-radius: 4px; display: none; white-space: nowrap; }
 .rate .plot { position: relative; flex: 1; min-height: 80px; }
 
-/* Station health */
+/* Sensor health */
 .health table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 13.5px; }
 .health th { text-align: left; color: var(--ink-dim); font-weight: 400; padding: 4px 6px; }
 .health td { padding: 6px; border-top: 1px solid var(--panel-edge); }

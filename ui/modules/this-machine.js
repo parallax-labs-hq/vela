@@ -73,7 +73,7 @@
       });
       feed.on("host", function (m) { if (m && m.host) drawFacts(m.host); });
       feed.on("health", function (list) {   // vela-store's own CPU, memory and temperature (Linux; not on Windows)
-        var mine = (list || []).filter(function (x) { return x.station === feed.station; })[0];
+        var mine = (list || []).filter(function (x) { return x.sensor === feed.sensor; })[0];
         if (mine) { health = mine; drawFacts(null); }
       });
       feed.on("alert", addChange);

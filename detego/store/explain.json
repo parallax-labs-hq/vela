@@ -9,7 +9,7 @@
     "1100002": {
       "what": "One host knocked on many ports of another host within seconds. That is a port scan: it finds which services are listening.",
       "why": "Scanning usually comes right before an attack on whatever service answered. It is the Reconnaissance step of most intrusions.",
-      "next": ["Which ports answered (look for SYN-ACK replies in the event stream)?", "Is the scanner an authorized tool on the station?", "Did the scan hit one host or many?"]
+      "next": ["Which ports answered (look for SYN-ACK replies in the event stream)?", "Is the scanner an authorized tool on the range?", "Did the scan hit one host or many?"]
     },
     "1100003": {
       "what": "Many SSH connections arrived from one address in a short time. Someone, or a script, is guessing usernames and passwords.",
@@ -34,7 +34,7 @@
     "1100007": {
       "what": "A machine looked up one of the lab's test domains (names under .example).",
       "why": "Usually harmless. It shows which machines are taking part in the exercise and is a good way to practise reading DNS events.",
-      "next": ["Which station made the lookup?", "Did a connection to that name follow?"]
+      "next": ["Which sensor made the lookup?", "Did a connection to that name follow?"]
     },
     "1100008": {
       "what": "The scenario's attacker reached its objective: data left the target.",

@@ -1,5 +1,5 @@
 /*
- * Names: Vela's names for devices, stations, modules and views are defaults.
+ * Names: Vela's names for devices, sensors, modules and views are defaults.
  * Each class can rename them; renames live in this browser (later: on arx).
  * Fixed names that never change: Vela and its three layers.
  */
@@ -21,7 +21,7 @@
     reset: function () { map = {}; try { localStorage.removeItem(KEY); } catch (e) {} },
     key: KEY
   };
-  // Display name for a device or station id, e.g. "sen-N1" -> "SEN-N1" unless renamed.
+  // Display name for a device or sensor id, e.g. "sen-N1" -> "SEN-N1" unless renamed.
   Vela.label = function (id) { return Vela.names.get("device", id, String(id).toUpperCase()); };
   window.addEventListener("storage", function (e) { if (e.key === KEY) location.reload(); });
 })();

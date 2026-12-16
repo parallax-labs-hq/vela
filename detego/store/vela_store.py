@@ -6,7 +6,7 @@ vela-store: Detego's light event store and API. Python standard library only.
 - Keeps them in SQLite with a retention window
 - Streams them to Revelo (the UI) as Server-Sent Events:  GET  /api/stream
 - Serves the UI itself, and tells it which mode it's in:  GET  /api/config.js
-- On a station, forwards everything to vela-01 (Arx build) when VELA_FORWARD_URL is set.
+- On a sensor, forwards everything to vela-01 (Arx build) when VELA_FORWARD_URL is set.
   On the Arx build server (VELA_ROLE=server) the same program is the class aggregator.
 
 Pi 5 cost (estimate, confirm with benchmarks): ~30-60 MB RAM, well under
@@ -48,10 +48,13 @@ def env(name, default=""):
     return os.environ.get(name, default).strip()
 
 
+# "station" was the per-device word until 2026-12-16 (now "sensor"). Old
+# settings (VELA_ROLE=station, VELA_STATION, VELA_STATIONS) and old events
+# (vela.station) are still accepted so existing installs keep working.
 CFG = {
-    "role": env("VELA_ROLE", "station"),               # station | server
+    "role": {"station": "sensor"}.get(env("VELA_ROLE", "sensor"), env("VELA_ROLE", "sensor")),   # sensor | server
     "mode": env("VELA_MODE", "TEST").upper(),          # TEST | LIVE | ANIMUS
-    "station": env("VELA_STATION", "sen-N1"),
+    "sensor": env("VELA_SENSOR") or env("VELA_STATION") or "sen-N1",
     "port": int(env("VELA_STORE_PORT", "8040")),
     # ANIMUS serves only the watched computer itself unless the owner opens it up on purpose.
     "bind": env("VELA_STORE_BIND") or ("127.0.0.1" if env("VELA_MODE", "TEST").upper() == "ANIMUS" else "0.0.0.0"),
@@ -59,7 +62,7 @@ CFG = {
     "ui_dir": env("VELA_UI_DIR", str(Path(__file__).resolve().parent.parent.parent / "ui")),
     "retention_hours": float(env("VELA_RETENTION_HOURS", "72")),
     "forward_url": env("VELA_FORWARD_URL"),
-    "stations": [s for s in env("VELA_STATIONS").split(",") if s] or None,
+    "sensors": [s for s in (env("VELA_SENSORS") or env("VELA_STATIONS")).split(",") if s] or None,
     "thermal_path": env("VELA_THERMAL_PATH", "/sys/class/thermal/thermal_zone0/temp"),
     "proc_path": env("VELA_PROC_PATH", "/proc"),
     "flow_rate_limit": int(env("VELA_STREAM_FLOWS_PER_SEC", "25")),
@@ -143,15 +146,15 @@ ANSWERED = {"SF", "S1", "S2", "S3", "RSTO", "RSTR", "OTH"}   # Zeek conn_state: 
 WELL_KNOWN = {22: "ssh", 53: "dns", 80: "http", 443: "tls", 445: "smb", 3389: "rdp", 21: "ftp", 25: "smtp", 123: "ntp", 3306: "mysql", 8080: "http"}
 
 
-def _asset(ip, now, station):
+def _asset(ip, now, sensor):
     a = ASSETS.get(ip)
     if a is None:
         a = ASSETS[ip] = {"ip": ip, "first_seen": now, "last_seen": now, "events": 0, "talked_to": 0,
-                          "services": {}, "names": [], "stations": [], "alerts": 0, "worst": 0}
+                          "services": {}, "names": [], "sensors": [], "alerts": 0, "worst": 0}
     a["last_seen"] = now
     a["events"] += 1
-    if station and station not in a["stations"]:
-        a["stations"] = (a["stations"] + [station])[-6:]
+    if sensor and sensor not in a["sensors"]:
+        a["sensors"] = (a["sensors"] + [sensor])[-6:]
     return a
 
 
@@ -162,7 +165,7 @@ def learn(e, now=None):
     if not sip and not dip:
         return
     now = now or time.time()
-    st = e.get("vela", {}).get("station", "")
+    st = e.get("vela", {}).get("sensor", "")
     ds = e["event"].get("dataset", "")
     with ASSETS_LOCK:
         a_src = _asset(sip, now, st) if sip else None
@@ -226,12 +229,20 @@ def assets_loop(store):
 
 def topology():
     devices = json.loads(env("VELA_DEVICES_JSON") or "null") or DEFAULT_DEVICES
-    names = CFG["stations"] or ([CFG["station"]] if CFG["role"] == "station" else sorted(HEALTH.keys()) or ["sen-N1"])
-    stations = [{"id": s, "role": "station", "ip": "", "sandbox": ""} for s in names]
-    return {"devices": devices, "stations": stations}
+    names = CFG["sensors"] or ([CFG["sensor"]] if CFG["role"] == "sensor" else sorted(HEALTH.keys()) or ["sen-N1"])
+    sensors = [{"id": s, "role": "sensor", "ip": "", "sandbox": ""} for s in names]
+    return {"devices": devices, "sensors": sensors}
 
 
 # ---------------------------------------------------------------- storage
+def _run_doc(text):
+    """A stored scenario run; runs saved before 2026-12-16 name the sensor "station"."""
+    doc = json.loads(text)
+    if "station" in doc:
+        doc.setdefault("sensor", doc.pop("station"))
+    return doc
+
+
 class Store:
     def __init__(self, path):
         Path(path).parent.mkdir(parents=True, exist_ok=True)
@@ -240,9 +251,14 @@ class Store:
         with self.lock:
             self.db.execute("PRAGMA journal_mode=WAL")
             self.db.execute("PRAGMA synchronous=NORMAL")
+            # Stores made before 2026-12-16 call the sensor column "station".
+            for table in ("events", "scenario_runs"):
+                cols = [r[1] for r in self.db.execute("PRAGMA table_info(%s)" % table)]
+                if "station" in cols and "sensor" not in cols:
+                    self.db.execute("ALTER TABLE %s RENAME COLUMN station TO sensor" % table)
             self.db.execute("""CREATE TABLE IF NOT EXISTS events(
                 id INTEGER PRIMARY KEY, ts TEXT, received REAL, kind TEXT, dataset TEXT,
-                severity INTEGER, station TEXT, mode TEXT, doc TEXT)""")
+                severity INTEGER, sensor TEXT, mode TEXT, doc TEXT)""")
             self.db.execute("CREATE INDEX IF NOT EXISTS ev_kind_id ON events(kind, id)")
             self.db.execute("CREATE INDEX IF NOT EXISTS ev_received ON events(received)")
             # Phase 2 (BLUE core): triage state per alert, and cases that group alerts.
@@ -258,7 +274,7 @@ class Store:
                 id INTEGER PRIMARY KEY, case_id INTEGER, ts REAL, analyst TEXT, text TEXT)""")
             # Phase 3/5: scenario runs, for the detection-coverage (gap) report.
             self.db.execute("""CREATE TABLE IF NOT EXISTS scenario_runs(
-                run TEXT PRIMARY KEY, station TEXT, scenario_id TEXT, started REAL, doc TEXT)""")
+                run TEXT PRIMARY KEY, sensor TEXT, scenario_id TEXT, started REAL, doc TEXT)""")
             # Passive discovery: every address seen in traffic, and what it serves.
             self.db.execute("""CREATE TABLE IF NOT EXISTS assets(
                 ip TEXT PRIMARY KEY, doc TEXT, last_seen REAL)""")
@@ -267,11 +283,11 @@ class Store:
     def add(self, events):
         now = time.time()
         rows = [(e.get("@timestamp", ""), now, e["event"].get("kind", "event"), e["event"].get("dataset", ""),
-                 e["event"].get("severity"), e["vela"].get("station", ""), e["vela"].get("mode", ""),
+                 e["event"].get("severity"), e["vela"].get("sensor", ""), e["vela"].get("mode", ""),
                  json.dumps(e, separators=(",", ":"))) for e in events]
         with self.lock:
             self.db.execute("BEGIN")
-            self.db.executemany("INSERT INTO events(ts,received,kind,dataset,severity,station,mode,doc) VALUES(?,?,?,?,?,?,?,?)", rows)
+            self.db.executemany("INSERT INTO events(ts,received,kind,dataset,severity,sensor,mode,doc) VALUES(?,?,?,?,?,?,?,?)", rows)
             self.db.execute("COMMIT")
 
     def recent(self, kind=None, limit=200):
@@ -287,28 +303,28 @@ class Store:
             cur = self.db.execute("DELETE FROM events WHERE received < ?", (time.time() - hours * 3600,))
             return cur.rowcount
 
-    def record_step(self, story, station, now):
+    def record_step(self, story, sensor, now):
         run = story.get("run")
         if not run:
             return
         with self.lock:
             r = self.db.execute("SELECT doc FROM scenario_runs WHERE run=?", (run,)).fetchone()
-            doc = json.loads(r[0]) if r else {"run": run, "station": station, "scenario_id": story.get("scenario_id"),
+            doc = _run_doc(r[0]) if r else {"run": run, "sensor": sensor, "scenario_id": story.get("scenario_id"),
                                               "plan": story.get("all", []), "steps": {}}
             doc["steps"][str(story.get("step"))] = {"started": story.get("started") or now, "received": now,
                                                      "label": story.get("label"), "expect": story.get("expect") or {}}
-            self.db.execute("INSERT OR REPLACE INTO scenario_runs(run,station,scenario_id,started,doc) VALUES(?,?,?,?,?)",
-                            (run, station, doc["scenario_id"], min(s["received"] for s in doc["steps"].values()), json.dumps(doc)))
+            self.db.execute("INSERT OR REPLACE INTO scenario_runs(run,sensor,scenario_id,started,doc) VALUES(?,?,?,?,?)",
+                            (run, sensor, doc["scenario_id"], min(s["received"] for s in doc["steps"].values()), json.dumps(doc)))
 
     def runs(self, limit=20):
         with self.lock:
             rows = self.db.execute("SELECT doc FROM scenario_runs ORDER BY started DESC LIMIT ?", (limit,)).fetchall()
-        return [json.loads(r[0]) for r in rows]
+        return [_run_doc(r[0]) for r in rows]
 
-    def alerts_between(self, station, t0, t1):
+    def alerts_between(self, sensor, t0, t1):
         with self.lock:
-            rows = self.db.execute("SELECT doc, received FROM events WHERE kind='alert' AND station=? AND received>=? AND received<? ORDER BY id",
-                                   (station, t0, t1)).fetchall()
+            rows = self.db.execute("SELECT doc, received FROM events WHERE kind='alert' AND sensor=? AND received>=? AND received<? ORDER BY id",
+                                   (sensor, t0, t1)).fetchall()
         return [(json.loads(d), r) for d, r in rows]
 
     def save_assets(self, assets):
@@ -439,7 +455,7 @@ class Store:
 
 
 # ---------------------------------------------------------------- live state
-HEALTH = {}          # station -> latest health dict
+HEALTH = {}          # sensor -> latest health dict
 HEALTH_LOCK = threading.Lock()
 SUBSCRIBERS = set()  # queues of connected UIs
 SUB_LOCK = threading.Lock()
@@ -479,7 +495,7 @@ def flow_summary(e):
     else:
         what = (net.get("protocol") or e["event"].get("dataset", "").replace("suricata.", "")).upper()
     return {
-        "t": int(time.time() * 1000), "station": e["vela"].get("station", ""), "proto": net.get("transport", "") or "",
+        "t": int(time.time() * 1000), "sensor": e["vela"].get("sensor", ""), "proto": net.get("transport", "") or "",
         "src": _hostport(src), "dst": _hostport(dst),
         "what": what.strip(),
     }
@@ -490,9 +506,14 @@ def normalize(e):
     if not isinstance(e, dict) or not isinstance(e.get("event"), dict):
         return None
     v = e.setdefault("vela", {})
+    if "station" in v:                     # events from a sensor not yet updated (pre 2026-12-16)
+        old = v.pop("station")
+        v.setdefault("sensor", old)
+    if isinstance(v.get("story"), dict) and "station" in v["story"]:
+        v["story"].setdefault("sensor", v["story"].pop("station"))
     v.setdefault("schema_version", SCHEMA_VERSION)
     v.setdefault("mode", CFG["mode"])
-    v.setdefault("station", CFG["station"])
+    v.setdefault("sensor", CFG["sensor"])
     v.setdefault("source", "unknown")
     if v["mode"] not in MODES:
         return None
@@ -504,7 +525,7 @@ def normalize(e):
 
 
 FLOW_BUDGET = {"sec": 0, "used": 0}
-HOST_FACTS = {}   # ANIMUS: station -> latest vela.host_facts from detego/host/vela_host.py
+HOST_FACTS = {}   # ANIMUS: sensor -> latest vela.host_facts from detego/host/vela_host.py
 HOST_CHECK = {"requested": 0.0}   # ANIMUS "Check now": vela-host asks osquery at once when this is newer than its last round
 
 
@@ -516,21 +537,21 @@ def ingest(events, store, forward=True):
             STATS["rejected"] += 1
             continue
         ds = e["event"].get("dataset", "")
-        if ds == "vela.health":           # a station's health, forwarded to the Arx build server
+        if ds == "vela.health":           # a sensor's health, forwarded to the Arx build server
             with HEALTH_LOCK:
-                HEALTH[e["vela"]["station"]] = e["vela"].get("health", {})
+                HEALTH[e["vela"]["sensor"]] = e["vela"].get("health", {})
             continue
         if ds == "vela.host_facts":       # ANIMUS: the watched machine at a glance (latest only, not stored)
             with HEALTH_LOCK:
-                HOST_FACTS[e["vela"]["station"]] = dict(e["vela"].get("host") or {}, updated=e["@timestamp"])
-            publish("host", {"station": e["vela"]["station"], "host": HOST_FACTS[e["vela"]["station"]]})
+                HOST_FACTS[e["vela"]["sensor"]] = dict(e["vela"].get("host") or {}, updated=e["@timestamp"])
+            publish("host", {"sensor": e["vela"]["sensor"], "host": HOST_FACTS[e["vela"]["sensor"]]})
             if forward and CFG["forward_url"]:
                 _forward(e)
             continue
         if ds == "vela.scenario":         # TEST scenario step from vela-replay
             STORY["now"] = e["vela"].get("story")
             if isinstance(STORY["now"], dict):
-                store.record_step(STORY["now"], e["vela"]["station"], time.time())
+                store.record_step(STORY["now"], e["vela"]["sensor"], time.time())
             publish("story", STORY["now"])
             if forward and CFG["forward_url"]:
                 _forward(e)
@@ -538,7 +559,7 @@ def ingest(events, store, forward=True):
         if ds == "suricata.stats":        # sensor counters: keep drops for health, don't store
             cap = e.get("suricata", {}).get("stats", {}).get("capture", {})
             with HEALTH_LOCK:
-                h = HEALTH.setdefault(e["vela"]["station"], {})
+                h = HEALTH.setdefault(e["vela"]["sensor"], {})
                 h["kernel_packets"] = cap.get("kernel_packets", 0)
                 h["kernel_drops"] = cap.get("kernel_drops", 0)
             if forward and CFG["forward_url"]:
@@ -598,7 +619,7 @@ def read_cpu(proc):
 
 def sample_health(prev):
     proc = CFG["proc_path"]
-    h = {"station": CFG["station"], "online": True}
+    h = {"sensor": CFG["sensor"], "online": True}
     try:
         idle, total = read_cpu(proc)
         if prev:
@@ -630,12 +651,12 @@ def health_loop():
     while True:
         h, prev = sample_health(prev)
         with HEALTH_LOCK:
-            cur = HEALTH.setdefault(CFG["station"], {})
+            cur = HEALTH.setdefault(CFG["sensor"], {})
             cur.update(h)
             snapshot = dict(cur)
         if CFG["forward_url"]:
             _forward({"event": {"kind": "metric", "dataset": "vela.health"},
-                      "vela": {"schema_version": SCHEMA_VERSION, "mode": CFG["mode"], "station": CFG["station"],
+                      "vela": {"schema_version": SCHEMA_VERSION, "mode": CFG["mode"], "sensor": CFG["sensor"],
                                "source": "vela-store", "health": snapshot}})
         time.sleep(2)
 
@@ -647,7 +668,7 @@ def ticker_loop():
         publish("rate", {"t": int(time.time() * 1000), "count": n})
         if int(time.time()) % 2 == 0:
             with HEALTH_LOCK:
-                lst = [dict(v, station=k) for k, v in sorted(HEALTH.items()) if k and v.get("cpu") is not None]
+                lst = [dict(v, sensor=k) for k, v in sorted(HEALTH.items()) if k and v.get("cpu") is not None]
             for h in lst:
                 h.setdefault("ram_total_gb", 8)
                 pk, dr = h.get("kernel_packets", 0), h.get("kernel_drops", 0)
@@ -718,7 +739,7 @@ def coverage(store, run_doc, now=None):
             t1 = steps[idx + 1][1].get("started") or steps[idx + 1][1]["received"]
         else:   # last step so far: assume it lasts as long as the longest earlier step
             t1 = t0 + max(durations or [60])
-        alerts = [(a, r) for a, r in store.alerts_between(run_doc["station"], t0 - 5, t1 + PIPELINE_LAG)
+        alerts = [(a, r) for a, r in store.alerts_between(run_doc["sensor"], t0 - 5, t1 + PIPELINE_LAG)
                   if t0 <= _epoch(a.get("@timestamp"), r) < t1]
         want_t = set(st["expect"].get("techniques") or [])
         want_r = {str(x) for x in st["expect"].get("rules") or []}
@@ -740,15 +761,15 @@ def coverage(store, run_doc, now=None):
                     "time_to_detect_s": round(max(0.0, matched[0][1] - t0), 1) if matched else None,
                     "alerts": len(alerts), "triaged": sum(1 for v in tri.values() if v["state"] != "new"),
                     "techniques_seen": sorted(seen_t), "running": idx + 1 == len(steps) and len(steps) < len(run_doc.get("plan") or steps)})
-    return {"run": run_doc["run"], "station": run_doc["station"], "scenario_id": run_doc["scenario_id"],
+    return {"run": run_doc["run"], "sensor": run_doc["sensor"], "scenario_id": run_doc["scenario_id"],
             "steps": out, "detected": hit, "expected": total,
             "score_pct": round(100 * hit / total) if total else None}
 
 
 def coverage_report(cov):
     lines = ["# Detection coverage: %s" % cov["scenario_id"], "",
-             "Station %s, run %s. Detected %d of %d steps that should raise an alert%s." % (
-                 cov["station"], cov["run"], cov["detected"], cov["expected"],
+             "Sensor %s, run %s. Detected %d of %d steps that should raise an alert%s." % (
+                 cov["sensor"], cov["run"], cov["detected"], cov["expected"],
                  " (%d%%)" % cov["score_pct"] if cov["score_pct"] is not None else ""), "",
              "| Step | Expected | Detected | Time to detect | Alerts | Triaged | Gap |", "|---|---|---|---|---|---|---|"]
     for s in cov["steps"]:
@@ -801,7 +822,7 @@ def host_report(store, limit=2000):
         health = dict(HEALTH)
     out = ["# Host report", "", "_Generated by Vela at %s. Mode %s. Records come from the watched machine only; "
            "no network traffic was captured._" % (time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), CFG["mode"]), ""]
-    for name, f in sorted(machines.items()) or [(CFG["station"], {})]:
+    for name, f in sorted(machines.items()) or [(CFG["sensor"], {})]:
         os_, sys_, h = f.get("os") or {}, f.get("system") or {}, health.get(name) or {}
         out += ["## %s" % name, "", "| Field | Value |", "|---|---|",
                 "| System | %s %s |" % (os_.get("name", "n/a"), os_.get("version", "")),
@@ -839,7 +860,7 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
 
 
 def public_config():
-    return {"role": CFG["role"], "mode": CFG["mode"], "station": CFG["station"], "schema_version": SCHEMA_VERSION,
+    return {"role": CFG["role"], "mode": CFG["mode"], "sensor": CFG["sensor"], "schema_version": SCHEMA_VERSION,
             "topology": topology()}
 
 
@@ -978,7 +999,7 @@ class Handler(BaseHTTPRequestHandler):
             with HEALTH_LOCK:
                 h = dict(HEALTH)
             return self._send(200, {"ok": True, "role": CFG["role"], "mode": CFG["mode"], "events_stored": self.store.count(),
-                                    "stats": STATS, "stations": h})
+                                    "stats": STATS, "sensors": h})
         if path == "/api/host/check":
             return self._send(200, {"requested": HOST_CHECK["requested"]})
         if path == "/api/host/report":
@@ -997,20 +1018,20 @@ class Handler(BaseHTTPRequestHandler):
             return self.pcaps(path, args)
         if path == "/api/lookup":
             return self.lookup(args)
-        if path == "/api/coverage/stations":
-            # Class view (Arx build server): each station's current run and its last finished run.
+        if path in ("/api/coverage/sensors", "/api/coverage/stations"):   # old path kept for older pages
+            # Class view (Arx build server): each sensor's current run and its last finished run.
             by = {}
             for r in self.store.runs(400):
-                by.setdefault(r["station"], []).append(r)
+                by.setdefault(r["sensor"], []).append(r)
             out = []
             for st, rs in sorted(by.items()):
                 cur = coverage(self.store, rs[0])
                 done = next((coverage(self.store, r) for r in rs[1:]), None)
-                out.append({"station": st, "scenario_id": cur["scenario_id"], "current": {k: cur[k] for k in ("run", "detected", "expected", "score_pct")},
+                out.append({"sensor": st, "scenario_id": cur["scenario_id"], "current": {k: cur[k] for k in ("run", "detected", "expected", "score_pct")},
                             "current_steps": [{k: x[k] for k in ("step", "label", "detected", "pending")} for x in cur["steps"]],
                             "last_full": {k: done[k] for k in ("run", "detected", "expected", "score_pct")} if done else None,
                             "runs": len(rs)})
-            return self._send(200, {"stations": out})
+            return self._send(200, {"sensors": out})
         if path in ("/api/coverage", "/api/coverage/report"):
             runs = self.store.runs(50)
             if args.get("run"):
@@ -1024,7 +1045,7 @@ class Handler(BaseHTTPRequestHandler):
             if not args.get("run") and len(runs) > 1:
                 p = coverage(self.store, runs[1])
                 prev = {k: p[k] for k in ("run", "detected", "expected", "score_pct")}
-            return self._send(200, {"runs": [{"run": r["run"], "station": r["station"], "scenario_id": r["scenario_id"]} for r in runs],
+            return self._send(200, {"runs": [{"run": r["run"], "sensor": r["sensor"], "scenario_id": r["scenario_id"]} for r in runs],
                                     "coverage": cov, "previous": prev})
         if path == "/api/assets":
             return self._send(200, {"mode": CFG["mode"], "assets": assets_view()})
@@ -1131,15 +1152,15 @@ def main():
     Handler.store = store
     ASSETS.update(store.load_assets())
     threading.Thread(target=assets_loop, args=(store,), daemon=True).start()
-    for fn, a in ((health_loop, ()) if CFG["role"] == "station" else (None, ()), (ticker_loop, ()), (prune_loop, (store,))):
+    for fn, a in ((health_loop, ()) if CFG["role"] == "sensor" else (None, ()), (ticker_loop, ()), (prune_loop, (store,))):
         if fn:
             threading.Thread(target=fn, args=a, daemon=True).start()
     if CFG["forward_url"]:
         threading.Thread(target=forward_loop, daemon=True).start()
     srv = ThreadingHTTPServer((CFG["bind"], CFG["port"]), Handler)
     srv.daemon_threads = True
-    print("vela-store %s role=%s mode=%s station=%s listen=%s:%d ui=%s forward=%s" % (
-        SCHEMA_VERSION, CFG["role"], CFG["mode"], CFG["station"], CFG["bind"], CFG["port"], CFG["ui_dir"], CFG["forward_url"] or "-"), flush=True)
+    print("vela-store %s role=%s mode=%s sensor=%s listen=%s:%d ui=%s forward=%s" % (
+        SCHEMA_VERSION, CFG["role"], CFG["mode"], CFG["sensor"], CFG["bind"], CFG["port"], CFG["ui_dir"], CFG["forward_url"] or "-"), flush=True)
     srv.serve_forever()
 
 

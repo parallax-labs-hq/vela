@@ -14,7 +14,7 @@
       feed.on("flow", function (f) {
         n += 1; if (paused) return;
         var t = new Date(f.t), li = document.createElement("li");
-        li.textContent = [t.getHours(), t.getMinutes(), t.getSeconds()].map(feed.pad).join(":") + "  " + Vela.label(f.station) + "  " + f.proto.toUpperCase() + "  " + f.src + " → " + f.dst + "  " + f.what;
+        li.textContent = [t.getHours(), t.getMinutes(), t.getSeconds()].map(feed.pad).join(":") + "  " + Vela.label(f.sensor) + "  " + f.proto.toUpperCase() + "  " + f.src + " → " + f.dst + "  " + f.what;
         ul.insertBefore(li, ul.firstChild);
         while (ul.children.length > 120) ul.removeChild(ul.lastChild);
         head.querySelector(".count").textContent = n + " events";

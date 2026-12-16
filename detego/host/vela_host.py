@@ -19,7 +19,7 @@ Settings (environment):
   VELA_MODE=ANIMUS                         required; refuses any other mode
   VELA_ANIMUS_ACK=owner-or-consent         required; set it only on a machine you
                                            own, or whose owner gave written consent
-  VELA_STATION                             name shown in Vela (default: ep-01)
+  VELA_SENSOR                             name shown in Vela (default: ep-01)
   VELA_STORE_URL                           default http://127.0.0.1:8040/api/ingest
   VELA_DATA_DIR                            baseline folder (default: ProgramData\\Vela
                                            on Windows, /var/lib/vela elsewhere)
@@ -188,17 +188,17 @@ def now_iso():
     return time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()) + "Z"
 
 
-def base_event(station, dataset, kind):
+def base_event(sensor, dataset, kind):
     return {"@timestamp": now_iso(),
             "event": {"kind": kind, "dataset": dataset, "module": "osquery", "category": ["host"]},
-            "host": {"name": station},
-            "observer": {"hostname": station, "type": "host"},
-            "vela": {"schema_version": SCHEMA_VERSION, "mode": "ANIMUS", "station": station, "source": "vela-host"}}
+            "host": {"name": sensor},
+            "observer": {"hostname": sensor, "type": "host"},
+            "vela": {"schema_version": SCHEMA_VERSION, "mode": "ANIMUS", "sensor": sensor, "source": "vela-host"}}
 
 
-def change_record(q, row, action, station):
+def change_record(q, row, action, sensor):
     """A new row is an alert; a removed row is an event. ECS-shaped (event.action, host.*)."""
-    e = base_event(station, "osquery." + q["id"], "alert" if action == "added" else "event")
+    e = base_event(sensor, "osquery." + q["id"], "alert" if action == "added" else "event")
     e["event"]["action"] = action
     e["event"]["type"] = ["creation"] if action == "added" else ["deletion"]
     e["osquery"] = {"question": q["id"], "row": row}
@@ -217,9 +217,9 @@ def change_record(q, row, action, station):
 class Collector:
     """Keeps the baseline and turns each round of answers into records."""
 
-    def __init__(self, data_dir, station, ask, plat=None):
+    def __init__(self, data_dir, sensor, ask, plat=None):
         self.path = Path(data_dir) / "host" / "baseline.json"
-        self.station = station
+        self.sensor = sensor
         self.ask = ask                    # function(sql) -> rows; injected so tests never call osquery
         self.plat = plat or platform_key()
         try:
@@ -242,22 +242,22 @@ class Collector:
             try:
                 rows = self.ask(sql)
             except Exception as err:      # one failed question never stops the others
-                e = base_event(self.station, "vela.host_error", "event")
+                e = base_event(self.sensor, "vela.host_error", "event")
                 e["message"] = "osquery question %s failed: %s" % (q["id"], err)
                 records.append(e)
                 continue
             now = {row_key(q, r): r for r in rows}
             before = self.baseline.get(q["id"])
             if before is None:            # first answer: this is the baseline, no alerts
-                e = base_event(self.station, "vela.host_baseline", "event")
+                e = base_event(self.sensor, "vela.host_baseline", "event")
                 e["message"] = "Baseline taken: %d %s rows" % (len(now), q["label"])
                 e["vela"]["baseline"] = {"question": q["id"], "rows": len(now)}
                 records.append(e)
             else:
                 for k in sorted(set(now) - set(before)):
-                    records.append(change_record(q, now[k], "added", self.station))
+                    records.append(change_record(q, now[k], "added", self.sensor))
                 for k in sorted(set(before) - set(now)):
-                    records.append(change_record(q, before[k], "removed", self.station))
+                    records.append(change_record(q, before[k], "removed", self.sensor))
             self.baseline[q["id"]] = now
         self.save()
         return records
@@ -271,7 +271,7 @@ class Collector:
                 f[name] = rows[0] if rows else {}
             except Exception:
                 f[name] = {}
-        e = base_event(self.station, "vela.host_facts", "metric")
+        e = base_event(self.sensor, "vela.host_facts", "metric")
         try:
             du = shutil.disk_usage(os.path.abspath(os.sep))
             f["disk"] = {"total_gb": round(du.total / 1e9, 1), "free_gb": round(du.free / 1e9, 1)}
@@ -311,22 +311,22 @@ def main(argv):
         print("vela-host: osqueryi not found. Install osquery from https://osquery.io/downloads "
               "or set VELA_OSQUERYI to its path.", file=sys.stderr)
         return 2
-    station = env("VELA_STATION", "ep-01")
+    sensor = env("VELA_SENSOR", "") or env("VELA_STATION", "ep-01")   # VELA_STATION: name before 2026-12-16
     url = env("VELA_STORE_URL", "http://127.0.0.1:8040/api/ingest")
     data_dir = env("VELA_DATA_DIR", default_data_dir())
     interval = max(15, int(env("VELA_HOST_INTERVAL", "60") or 60))
-    col = Collector(data_dir, station, lambda sql: run_osquery(sql, osqueryi))
+    col = Collector(data_dir, sensor, lambda sql: run_osquery(sql, osqueryi))
     if "--check" in argv:
         rows = run_osquery("SELECT version FROM osquery_info", osqueryi)
-        print("vela-host: ok. osquery %s at %s, station %s, data %s, store %s" % (
-            rows[0].get("version", "?") if rows else "?", osqueryi, station, data_dir, url))
+        print("vela-host: ok. osquery %s at %s, sensor %s, data %s, store %s" % (
+            rows[0].get("version", "?") if rows else "?", osqueryi, sensor, data_dir, url))
         return 0
     if "--once" in argv:
         for r in [col.facts()] + col.round():
             print(json.dumps(r))
         return 0
-    print("vela-host %s mode=ANIMUS station=%s every %ds, osquery=%s, store=%s" % (
-        SCHEMA_VERSION, station, interval, osqueryi, url), flush=True)
+    print("vela-host %s mode=ANIMUS sensor=%s every %ds, osquery=%s, store=%s" % (
+        SCHEMA_VERSION, sensor, interval, osqueryi, url), flush=True)
     while True:
         started = time.time()
         try:

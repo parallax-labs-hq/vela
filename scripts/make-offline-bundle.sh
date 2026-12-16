@@ -4,9 +4,9 @@
 #
 #   scripts/make-offline-bundle.sh /path/to/usb/vela-bundle
 #
-# The bundle holds everything a station or vela-01 (Arx build) needs with no internet:
+# The bundle holds everything a sensor or vela-01 (Arx build) needs with no internet:
 #   docker/   Docker static binaries + Compose plugin (aarch64 for the Pi, x86_64 for an Arx build server)
-#   images/   vela-station-arm64.tar and vela-server-amd64.tar (docker save)
+#   images/   vela-sensor-arm64.tar and vela-server-amd64.tar (docker save)
 #   rules/    suricata.rules: ET Open, downloaded today
 #   vela/     a copy of this repo (run the installer from here)
 #   SHA256SUMS
@@ -34,15 +34,15 @@ docker run --rm -v "$OUT/rules:/out" --entrypoint suricata-update jasonish/suric
   --no-test --no-reload -o /out
 ls -l "$OUT/rules"
 
-say "3/5 Station images for the Pi (linux/arm64)"
+say "3/5 Sensor images for the Pi (linux/arm64)"
 cd "$REPO"
 docker buildx build --platform linux/arm64 -t vela-store:0.1 -f detego/store/Dockerfile --load .
 docker buildx build --platform linux/arm64 -t vela-replay:0.1 --load detego/replay
 docker pull --platform linux/arm64 jasonish/suricata:8.0
 docker pull --platform linux/arm64 timberio/vector:0.54.0-debian
-docker save --platform linux/arm64 -o "$OUT/images/vela-station-arm64.tar" \
+docker save --platform linux/arm64 -o "$OUT/images/vela-sensor-arm64.tar" \
   vela-store:0.1 vela-replay:0.1 jasonish/suricata:8.0 timberio/vector:0.54.0-debian \
-  || docker save -o "$OUT/images/vela-station-arm64.tar" \
+  || docker save -o "$OUT/images/vela-sensor-arm64.tar" \
   vela-store:0.1 vela-replay:0.1 jasonish/suricata:8.0 timberio/vector:0.54.0-debian
 
 say "4/5 Server image for vela-01 (Arx build) (linux/amd64)"
@@ -53,4 +53,4 @@ say "5/5 Repo copy and checksums"
 tar -C "$REPO" --exclude=.git -cf - . | tar -C "$OUT/vela" -xf -
 (cd "$OUT" && find docker images rules -type f -exec sha256sum {} + > SHA256SUMS)
 du -sh "$OUT"
-echo "Bundle ready. On the Pi: sudo $OUT/vela/scripts/vela-install.sh --role station --name sen-N1 --bundle $OUT"
+echo "Bundle ready. On the Pi: sudo $OUT/vela/scripts/vela-install.sh --role sensor --name sen-N1 --bundle $OUT"

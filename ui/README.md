@@ -4,10 +4,10 @@ The Revelo layer: Vela's screens. Two ways to run it:
 
 - **Demo:** double-click `index.html`. It runs on **simulated data**
   (`feeds/simulated-feed.js`), so it works before any Raspberry Pi is plugged in.
-- **Connected:** `vela-store` serves this folder at `http://<station or vela-01>:8040`.
+- **Connected:** `vela-store` serves this folder at `http://<sensor or vela-01>:8040`.
   The page then loads `api/config.js`, and `feeds/live-feed.js` swaps the
   simulated feed for real events (Server-Sent Events from `api/stream`). The
-  top bar shows `SEN-N1 · STATION` or `ARX · CLASS WALL` and the TEST or LIVE
+  top bar shows `SEN-N1 · SENSOR` or `ARX · CLASS WALL` and the TEST or LIVE
   banner of the events it receives.
 
 The demo has no LIVE data, only documentation addresses (RFC 5737) and fictional companies (`snapgram.example`, `worstbuy.example`).
@@ -23,9 +23,9 @@ Connected mode: see [docs/runbooks/phase-1-bring-up.md](../docs/runbooks/phase-1
 |---|---|
 | Tour | Slides that explain Vela to an admin |
 | Wall | Threat map, scenario steps, event rate, alert queue |
-| Network | Class network map, station health, top talkers, event stream |
+| Network | Class network map, sensor health, top talkers, event stream |
 | Analyst | Alert queue, ATT&CK techniques, top talkers |
-| Admin | Instruo toolkit switches, station health |
+| Admin | Instruo toolkit switches, sensor health |
 
 - Panels dock like a design tool: drag a header to move, drag gaps to resize,
   ⤢ to expand, ✕ to remove, "+ Add panel" to add, "+ New view" for your own.

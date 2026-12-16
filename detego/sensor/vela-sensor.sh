@@ -78,11 +78,11 @@ case "$MODE" in
     iface_info "$IF" >/dev/null || refuse "interface $IF not found"
     # Second guard: the interface that carries the default route is the way out
     # to the internet (hotspot or school), so it is the uplink whatever its name.
-    # Exception: a wired station whose default gateway IS the lab router (rtr-01)
+    # Exception: a wired sensor whose default gateway IS the lab router (rtr-01)
     # sets VELA_LAB_GATEWAY=yes. Only true when that router is on a network
     # Parallax Labs controls; the router's own uplink is never captured.
     if ip route show default 2>/dev/null | grep -qw "dev $IF" && [[ "${VELA_LAB_GATEWAY:-no}" != "yes" ]]; then
-      refuse "$IF carries the default route, so it looks like an uplink. LIVE captures only the lab network (hard rule 1). If this station is wired to the lab router you control, set VELA_LAB_GATEWAY=yes."
+      refuse "$IF carries the default route, so it looks like an uplink. LIVE captures only the lab network (hard rule 1). If this sensor is wired to the lab router you control, set VELA_LAB_GATEWAY=yes."
     fi
     echo "vela-sensor: LIVE mode on lab interface $IF"
     exec /docker-entrypoint.sh "${COMMON[@]}" -i "$IF"

@@ -9,7 +9,7 @@
   function demoTracker(feed) {
     var cov = null;
     feed.on("story", function (st) {
-      if (!cov || st.step === 1) cov = { scenario_id: st.scenario_id, station: st.station || "", steps: [] };
+      if (!cov || st.step === 1) cov = { scenario_id: st.scenario_id, sensor: st.sensor || "", steps: [] };
       var exp = { 1: [], 2: ["T1046"], 3: ["T1110"], 4: ["T1190"], 5: ["T1005"] }[st.step] || [];
       cov.steps.push({ step: st.step, label: st.label, expected: exp, detected: exp.length ? false : null, missing: exp.slice(), alerts: 0, triaged: 0, t0: Date.now(), time_to_detect_s: null });
     });
@@ -37,7 +37,7 @@
         head.querySelector(".count").textContent = cov.score_pct == null ? "" : cov.detected + " / " + cov.expected + " detected";
         var big = cov.score_pct != null ? cov.score_pct + "%" : prev && prev.score_pct != null ? prev.score_pct + '%<span class="cov-sub">last run</span>' : "–";
         body.innerHTML = '<div class="cov-head"><div class="cov-score">' + big + '</div><div>' +
-          "<div>Scenario <span class=\"mono\">" + esc(cov.scenario_id) + "</span>" + (cov.station ? " on " + esc(Vela.label(cov.station)) : "") + "</div>" +
+          "<div>Scenario <span class=\"mono\">" + esc(cov.scenario_id) + "</span>" + (cov.sensor ? " on " + esc(Vela.label(cov.sensor)) : "") + "</div>" +
           '<div class="dim">Steps that should raise an alert and did, this run so far. Alerts can take up to a minute to arrive.' +
           (prev && prev.score_pct != null ? " Previous run: " + prev.detected + " of " + prev.expected + " (" + prev.score_pct + "%)." : "") + "</div></div>" +
           (window.VELA_CONFIG ? '<a class="cov-dl" href="api/coverage/report" target="_blank" rel="noopener">Gap report</a>' : "") + "</div>" +
@@ -51,11 +51,11 @@
           }).join("") + "</tbody></table>";
       }
       function renderClass(list) {
-        head.querySelector(".count").textContent = list.length + " stations";
-        body.innerHTML = '<div class="dim" style="margin-bottom:6px">Class view: each station\'s scenario run. ✓ detected, ✕ gap, … waiting for alerts, · no alert expected.</div>' +
-          '<table><thead><tr><th>Station</th><th>This run</th><th>Steps</th><th>Last full run</th></tr></thead><tbody>' +
+        head.querySelector(".count").textContent = list.length + " sensors";
+        body.innerHTML = '<div class="dim" style="margin-bottom:6px">Class view: each sensor\'s scenario run. ✓ detected, ✕ gap, … waiting for alerts, · no alert expected.</div>' +
+          '<table><thead><tr><th>Sensor</th><th>This run</th><th>Steps</th><th>Last full run</th></tr></thead><tbody>' +
           list.map(function (s) {
-            return "<tr><td>" + esc(Vela.label(s.station)) + "</td><td>" + (s.current.score_pct == null ? "–" : s.current.detected + " / " + s.current.expected) + "</td><td>" +
+            return "<tr><td>" + esc(Vela.label(s.sensor)) + "</td><td>" + (s.current.score_pct == null ? "–" : s.current.detected + " / " + s.current.expected) + "</td><td>" +
               s.current_steps.map(function (x) { return '<span title="' + esc(x.step + " " + x.label) + '" class="' + (x.detected ? "cov-ok" : x.detected === false ? "cov-gap" : "dim") + '">' +
                 (x.detected ? "✓" : x.detected === false ? "✕" : x.pending ? "…" : "·") + "</span>"; }).join(" ") + "</td><td>" +
               (s.last_full && s.last_full.score_pct != null ? '<b>' + s.last_full.score_pct + "%</b> (" + s.last_full.detected + " / " + s.last_full.expected + ")" : "–") + "</td></tr>";
@@ -64,7 +64,7 @@
       function load() {
         if (demo) { render(demo()); return; }
         if (feed.role === "server") {
-          fetch("api/coverage/stations").then(function (r) { return r.json(); }).then(function (j) { renderClass(j.stations || []); }).catch(function () {});
+          fetch("api/coverage/sensors").then(function (r) { return r.json(); }).then(function (j) { renderClass(j.sensors || []); }).catch(function () {});
           return;
         }
         fetch("api/coverage").then(function (r) { return r.json(); }).then(function (j) { render(j.coverage, j.previous); }).catch(function () {});

@@ -1,7 +1,7 @@
 /*
  * Vela BLUE client (Phase 2): triage and cases.
  * Served by vela-store: talks to /api/triage and /api/cases, so every window and
- * every analyst on the station sees the same state.
+ * every analyst on the range sees the same state.
  * Opened as a file (demo): keeps the same data in this browser (localStorage),
  * so the demo works offline with the same buttons.
  */

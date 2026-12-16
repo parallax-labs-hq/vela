@@ -15,7 +15,7 @@
     function a(ip, role, svcs, names, talked, alerts, worst) {
       var s = {}; (svcs || []).forEach(function (x) { s[x[0]] = { name: x[1], seen: 10 }; });
       return { ip: ip, role: role, services: s, names: names || [], talked_to: talked || 0, alerts: alerts || 0, worst: worst || 0,
-        first_seen: now - 900, last_seen: now - Math.random() * 30, stations: ["sen-N1"], events: 50 };
+        first_seen: now - 900, last_seen: now - Math.random() * 30, sensors: ["sen-N1"], events: 50 };
     }
     return [a("203.0.113.2", "endpoint", [], [], 120, 14, 3), a("203.0.113.3", "endpoint", [], [], 30), a("203.0.113.4", "endpoint", [], [], 25),
       a("203.0.113.5", "server", [["tcp/80", "http"], ["tcp/443", "tls"]], ["snapgram.example"], 0, 9, 4),

@@ -1,4 +1,4 @@
-/* Module: packet viewer (Instruo). Open a capture on the station, read it packet by
+/* Module: packet viewer (Instruo). Open a capture on the sensor, read it packet by
    packet: summary list, decoded layers, and the raw bytes. TEST captures are the
    synthetic scenario pcaps; keep one to use it in class after replay clears it. */
 (function () {
@@ -9,13 +9,13 @@
 
   Vela.modules["packet-viewer"] = {
     title: "Packet viewer",
-    caption: "Open a capture and read it packet by packet: what each layer says, down to the bytes. The same idea as Wireshark, built into the station.",
+    caption: "Open a capture and read it packet by packet: what each layer says, down to the bytes. The same idea as Wireshark, built into the sensor.",
     mount: function (body, feed, head) {
       body.classList.add("pcapv");
       if (!window.VELA_CONFIG) {
-        body.innerHTML = '<p class="dim">The packet viewer reads captures on a station. Open this page from a station (http://sen-N1:8040) to use it. ' +
+        body.innerHTML = '<p class="dim">The packet viewer reads captures on a sensor. Open this page from a sensor (http://sen-N1:8040) to use it. ' +
           'For files on your own computer, use <a href="https://www.wireshark.org/" target="_blank" rel="noopener">Wireshark</a>.</p>';
-        head.querySelector(".count").textContent = "needs a station";
+        head.querySelector(".count").textContent = "needs a sensor";
         return;
       }
       body.innerHTML = '<div class="pv-tools"><select aria-label="Capture"></select><button type="button" data-act="refresh">↻</button>' +

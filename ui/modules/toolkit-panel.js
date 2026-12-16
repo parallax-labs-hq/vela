@@ -15,17 +15,17 @@
     RED: '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="6" cy="6" r="2" fill="currentColor"/></svg>'
   };
 
-  // From docs/tools-inventory.md. ram = GB on the station (0 when it runs elsewhere).
+  // From docs/tools-inventory.md. ram = GB on the sensor (0 when it runs elsewhere).
   var GROUPS = [
     { name: "Sensors (Detego)", tools: [
-      { id: "suricata", name: "Suricata 8", purpose: "Signature IDS alerts", team: "BLUE", host: "station", ram: 1.25, on: true, core: true },
-      { id: "zeek", name: "Zeek", purpose: "Connection and protocol logs", team: "BLUE", host: "station", ram: 0.75, on: false },
-      { id: "tcpdump", name: "tcpdump / tshark", purpose: "Short captures for teaching", team: "BLUE", host: "station", ram: 0.05, on: false },
-      { id: "opencanary", name: "OpenCanary", purpose: "Light honeypot", team: "BLUE", host: "station", ram: 0.1, on: false }
+      { id: "suricata", name: "Suricata 8", purpose: "Signature IDS alerts", team: "BLUE", host: "sensor", ram: 1.25, on: true, core: true },
+      { id: "zeek", name: "Zeek", purpose: "Connection and protocol logs", team: "BLUE", host: "sensor", ram: 0.75, on: false },
+      { id: "tcpdump", name: "tcpdump / tshark", purpose: "Short captures for teaching", team: "BLUE", host: "sensor", ram: 0.05, on: false },
+      { id: "opencanary", name: "OpenCanary", purpose: "Light honeypot", team: "BLUE", host: "sensor", ram: 0.1, on: false }
     ]},
     { name: "Enrichment", tools: [
-      { id: "attack", name: "MITRE ATT&CK data", purpose: "Technique lookups, offline", team: "BLUE", host: "station", ram: 0.1, on: true },
-      { id: "kev", name: "CISA KEV + EPSS", purpose: "Is this CVE exploited? How likely?", team: "BLUE", host: "station", ram: 0.02, on: false },
+      { id: "attack", name: "MITRE ATT&CK data", purpose: "Technique lookups, offline", team: "BLUE", host: "sensor", ram: 0.1, on: true },
+      { id: "kev", name: "CISA KEV + EPSS", purpose: "Is this CVE exploited? How likely?", team: "BLUE", host: "sensor", ram: 0.02, on: false },
       { id: "cve", name: "CVE mirror", purpose: "CVE lookups offline", team: "BLUE", host: "vela-01", ram: 0, on: false }
     ]},
     { name: "Sandbox exercises", tools: [
@@ -36,9 +36,9 @@
       { id: "caldera", name: "MITRE Caldera", purpose: "Adversary emulation", team: "PURPLE", host: "vela-01", ram: 0, on: false, red: true }
     ]},
     { name: "Class tools", tools: [
-      { id: "cyberchef", name: "CyberChef", purpose: "Decoding and data wrangling", team: "BLUE", host: "station", ram: 0, on: false },
+      { id: "cyberchef", name: "CyberChef", purpose: "Decoding and data wrangling", team: "BLUE", host: "sensor", ram: 0, on: false },
       { id: "ctfd", name: "CTFd", purpose: "Scoreboard and challenges", team: "PURPLE", host: "vela-01", ram: 0, on: false },
-      { id: "aggregation", name: "Class aggregation", purpose: "Collects events from every station", team: "PURPLE", host: "vela-01", ram: 0, on: true }
+      { id: "aggregation", name: "Class aggregation", purpose: "Collects events from every sensor", team: "PURPLE", host: "vela-01", ram: 0, on: true }
     ]},
     { name: "Classroom settings", tools: [
       { id: "learn-icons", name: "Learning icons", purpose: "Parallax mark shortcuts to the Vela docs on every panel. Turn off for assessments.", team: "BLUE", host: "vela-01", ram: 0, on: true }
@@ -48,7 +48,7 @@
 
   Vela.modules["toolkit-panel"] = {
     title: "Action toolkit",
-    caption: "Turn tools on or off for the class. RED tools only ever run inside a station's sandbox.",
+    caption: "Turn tools on or off for the class. RED tools only ever run inside the range's sandbox.",
     mount: function (body, feed, head) {
       body.classList.add("toolkit");
       var state = {};
@@ -63,7 +63,7 @@
 
       function render() {
         var ram = ramUsed();
-        body.innerHTML = '<div class="note">Demo: switches change this page only. RED tools run only inside each station\'s sandbox, ' +
+        body.innerHTML = '<div class="note">Demo: switches change this page only. RED tools run only inside the range\'s sandbox, ' +
           "which has no route out. That is enforced by the network, not by these switches. In LIVE mode RED switches are locked off.</div>" +
           GROUPS.map(function (g) {
             return '<div class="group"><h3>' + g.name + "</h3>" + g.tools.map(function (t) {
@@ -75,7 +75,7 @@
             }).join("") + "</div>";
           }).join("") +
           '<div class="audit">' + (audit.length ? audit.slice(0, 5).join("<br>") : "No changes yet.") + "</div>";
-        head.querySelector(".count").textContent = "station RAM ≈ " + ram.toFixed(1) + " / 8 GB";
+        head.querySelector(".count").textContent = "sensor RAM ≈ " + ram.toFixed(1) + " / 8 GB";
       }
 
       body.addEventListener("click", function (e) {

@@ -6,7 +6,7 @@
  *
  * Every address here is a documentation range (RFC 5737); domains use .example.
  *   192.0.2.0/24     class lab segment (rtr-01, sw-01, vela-01, ap-01, sen-N1 ...)
- *   203.0.113.0/24   station sandboxes (attacker and targets)
+ *   203.0.113.0/24   sensor sandboxes (attacker and targets)
  *
  * Multi-monitor: windows of the same browser share one simulator through a
  * BroadcastChannel, so every view shows the same events.
@@ -25,8 +25,8 @@
       { id: "vela-01", role: "Vela server (Arx build)", ip: "192.0.2.10" },
       { id: "ap-01", role: "wi-fi ap", ip: "192.0.2.20" }
     ],
-    stations: ["sen-N1", "sen-N2", "sen-N3", "sen-N4", "sen-N5", "sen-N6"].map(function (id, i) {
-      return { id: id, role: "station", ip: "192.0.2." + (101 + i), sandbox: "203.0.113." + (i * 16) + "/28" };
+    sensors: ["sen-N1", "sen-N2", "sen-N3", "sen-N4", "sen-N5", "sen-N6"].map(function (id, i) {
+      return { id: id, role: "sensor", ip: "192.0.2." + (101 + i), sandbox: "203.0.113." + (i * 16) + "/28" };
     })
   };
 
@@ -85,9 +85,9 @@
   var history = [];
   var gotHistory = false;
 
-  function makeAlert(key, station) {
+  function makeAlert(key, sensor) {
     var t = ALERTS[key];
-    var idx = TOPOLOGY.stations.indexOf(station);
+    var idx = TOPOLOGY.sensors.indexOf(sensor);
     var base = idx * 16;
     var attacker = "203.0.113." + (base + 2);
     var target = "203.0.113." + (base + pick([5, 6, 7]));
@@ -100,22 +100,22 @@
       source: { ip: attacker, port: Math.floor(rnd(32768, 60999)) },
       destination: { ip: target, port: dport, domain: key === "sqli" ? "snapgram.example" : undefined },
       network: { transport: t.proto },
-      observer: { hostname: station.id, type: "ids" },
+      observer: { hostname: sensor.id, type: "ids" },
       threat: t.tech ? { framework: "MITRE ATT&CK", technique: { id: t.tech[0], name: t.tech[1] } } : undefined,
       message: t.explain,
-      vela: { schema_version: SCHEMA, mode: MODE, source: key === "objective" ? "scenario" : "suricata", station: station.id, scenario_id: "001-snapgram-port-scan" }
+      vela: { schema_version: SCHEMA, mode: MODE, source: key === "objective" ? "scenario" : "suricata", sensor: sensor.id, scenario_id: "001-snapgram-port-scan" }
     };
     return JSON.parse(JSON.stringify(ev)); // drop undefined fields
   }
 
-  var stage = 0, stageLeft = STORY[0].secs, health = {}, target = TOPOLOGY.stations[2];
+  var stage = 0, stageLeft = STORY[0].secs, health = {}, target = TOPOLOGY.sensors[2];
   function storyNow() {
     var st = STORY[stage], name = Vela.label ? Vela.label(target.id) : target.id.toUpperCase();
     return { step: stage + 1, steps: STORY.length, label: st.label, text: st.text.replace("{ST}", name), hint: st.hint,
       all: STORY.map(function (x) { return { label: x.label, hint: x.hint }; }),
-      station: stage === 0 ? null : target.id, scenario_id: "001-snapgram-port-scan" };
+      sensor: stage === 0 ? null : target.id, scenario_id: "001-snapgram-port-scan" };
   }
-  TOPOLOGY.stations.forEach(function (s) { health[s.id] = { cpu: rnd(10, 25), ram: rnd(2.6, 3.4), temp: rnd(48, 55) }; });
+  TOPOLOGY.sensors.forEach(function (s) { health[s.id] = { cpu: rnd(10, 25), ram: rnd(2.6, 3.4), temp: rnd(48, 55) }; });
 
   // Threat map: a pretend internet attack feed. Places are real cities for the map only;
   // every address is a documentation address and every target is a fictional company.
@@ -143,12 +143,12 @@
   }
   var VERBS = ["GET /", "GET /login", "POST /login", "GET /search?q=shoes", "GET /api/feed", "GET /static/app.js"];
   function makeFlow() {
-    var i = Math.floor(Math.random() * TOPOLOGY.stations.length), base = i * 16, proto = pick(["tcp", "tcp", "tcp", "udp"]);
+    var i = Math.floor(Math.random() * TOPOLOGY.sensors.length), base = i * 16, proto = pick(["tcp", "tcp", "tcp", "udp"]);
     var dport = proto === "udp" ? pick([53, 123, 67]) : pick([80, 80, 443, 22, 8080]);
     var what = dport === 53 ? "DNS A " + pick(["snapgram.example", "cdn.snapgram.example", "worstbuy.example", "updates.example"])
       : dport === 80 || dport === 8080 ? "HTTP " + pick(VERBS) + " " + pick([200, 200, 200, 302, 404, 500])
       : dport === 22 ? "SSH handshake" : dport === 443 ? "TLS hello snapgram.example" : proto.toUpperCase() + " " + dport;
-    return { t: Date.now(), station: TOPOLOGY.stations[i].id, proto: proto,
+    return { t: Date.now(), sensor: TOPOLOGY.sensors[i].id, proto: proto,
       src: "203.0.113." + (base + pick([2, 3, 4])) + ":" + Math.floor(rnd(32768, 60999)), dst: "203.0.113." + (base + pick([5, 6, 7])) + ":" + dport, what: what };
   }
 
@@ -169,32 +169,32 @@
     var chance = stage === 0 ? 0.25 : stage === 4 ? 0.2 : 0.5;
     if (stage === 4 && stageLeft === STORY[4].secs) chance = 1;
     if (Math.random() < chance) {
-      // In attack steps most alerts come from the target station; the rest is background noise.
-      var a = stage > 0 && Math.random() < 0.85 ? makeAlert(pick(st.picks), target) : makeAlert(pick(["dnsNew", "newDevice"]), pick(TOPOLOGY.stations));
+      // In attack steps most alerts come from the target sensor; the rest is background noise.
+      var a = stage > 0 && Math.random() < 0.85 ? makeAlert(pick(st.picks), target) : makeAlert(pick(["dnsNew", "newDevice"]), pick(TOPOLOGY.sensors));
       history.push(a); if (history.length > 200) history.shift();
       emit("alert", a);
     }
 
-    // Station health every 2 seconds. Busier stages warm the stations.
+    // Sensor health every 2 seconds. Busier stages warm the sensors.
     if (tickCount % 2 === 1) {
       var load = [0.2, 0.55, 0.5, 0.65, 0.45][stage];
-      TOPOLOGY.stations.forEach(function (s) {
+      TOPOLOGY.sensors.forEach(function (s) {
         var h = health[s.id];
         h.cpu += (load * 100 - h.cpu) * 0.25 + rnd(-8, 8);
         h.cpu = Math.max(4, Math.min(97, h.cpu));
         h.ram = Math.max(2.4, Math.min(6.2, h.ram + rnd(-0.08, 0.1) + (load - 0.4) * 0.05));
         h.temp += ((45 + h.cpu * 0.32) - h.temp) * 0.15 + rnd(-0.4, 0.4);
       });
-      emit("health", TOPOLOGY.stations.map(function (s) {
+      emit("health", TOPOLOGY.sensors.map(function (s) {
         var h = health[s.id];
-        return { station: s.id, cpu: Math.round(h.cpu), ram_gb: +h.ram.toFixed(1), ram_total_gb: 8, temp_c: +h.temp.toFixed(1), online: true };
+        return { sensor: s.id, cpu: Math.round(h.cpu), ram_gb: +h.ram.toFixed(1), ram_total_gb: 8, temp_c: +h.temp.toFixed(1), online: true };
       }));
     }
 
     stageLeft -= 1;
     if (stageLeft <= 0) {
       stage = (stage + 1) % STORY.length; stageLeft = STORY[stage].secs;
-      if (stage === 0) target = pick(TOPOLOGY.stations);
+      if (stage === 0) target = pick(TOPOLOGY.sensors);
       emit("story", storyNow());
     }
   }
@@ -206,7 +206,7 @@
     if (channel) { channel.postMessage({ kind: "beat", from: myId }); beatTimer = setInterval(function () { channel.postMessage({ kind: "beat", from: myId }); }, 1000); }
     // Seed a few alerts so the queue is not empty on load.
     if (!gotHistory) ["newDevice", "dnsNew", "scanner"].forEach(function (k) {
-      var a = makeAlert(k, pick(TOPOLOGY.stations)); history.push(a); emit("alert", a);
+      var a = makeAlert(k, pick(TOPOLOGY.sensors)); history.push(a); emit("alert", a);
     });
     emit("story", storyNow());
     tick();

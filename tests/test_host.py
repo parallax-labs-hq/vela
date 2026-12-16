@@ -124,7 +124,7 @@ class Changes(unittest.TestCase):
 class StoreInAnimus(unittest.TestCase):
     def setUp(self):
         self.saved = dict(vs.CFG)
-        vs.CFG.update(mode="ANIMUS", role="station")
+        vs.CFG.update(mode="ANIMUS", role="sensor")
 
     def tearDown(self):
         vs.CFG.clear(); vs.CFG.update(self.saved)

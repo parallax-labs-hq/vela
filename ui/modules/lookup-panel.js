@@ -1,5 +1,5 @@
 /* Module: lookups (Instruo). Search CVEs, the CISA known-exploited list and MITRE ATT&CK
-   offline, from the database on the station. Click a technique anywhere to look it up. */
+   offline, from the database on the sensor. Click a technique anywhere to look it up. */
 (function () {
   "use strict";
   var Vela = window.Vela;
@@ -41,7 +41,7 @@
 
   Vela.modules["lookup-panel"] = {
     title: "Lookups",
-    caption: "Look up a CVE, a product, or an ATT&CK technique. Works offline from the database on the station. KEV = on CISA's list of vulnerabilities attackers are using.",
+    caption: "Look up a CVE, a product, or an ATT&CK technique. Works offline from the database on the sensor. KEV = on CISA's list of vulnerabilities attackers are using.",
     mount: function (body, feed, head) {
       body.classList.add("lookup");
       body.innerHTML = '<form class="lk-form"><input type="search" placeholder="CVE-2021-44228, T1046, or a product name such as log4j" aria-label="Lookup"><button type="submit">Look up</button></form><div class="lk-out"></div>';
@@ -54,11 +54,11 @@
         inp.value = q;
         if (!window.VELA_CONFIG) {
           var hit = DEMO[q.toUpperCase()];
-          show(hit ? [hit] : [], "Demo: a few built-in entries (T1046, T1110, T1190, CVE-2021-44228). On a station the full database answers.");
+          show(hit ? [hit] : [], "Demo: a few built-in entries (T1046, T1110, T1190, CVE-2021-44228). On a sensor the full database answers.");
           return;
         }
         fetch("api/lookup?q=" + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (j) {
-          if (!j.ready) { out.innerHTML = '<p class="dim">The lookup database is not on this station yet. ' + esc(j.how) + "</p>"; return; }
+          if (!j.ready) { out.innerHTML = '<p class="dim">The lookup database is not on this sensor yet. ' + esc(j.how) + "</p>"; return; }
           show(j.results);
         }).catch(function () { out.innerHTML = '<p class="dim">Lookup failed.</p>'; });
       }

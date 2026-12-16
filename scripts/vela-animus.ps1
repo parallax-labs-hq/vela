@@ -89,8 +89,8 @@ switch ($Action) {
     # Settings for both programs. Set in this process only; nothing is written to the registry.
     $env:VELA_MODE = "ANIMUS"
     $env:VELA_ANIMUS_ACK = $Ack
-    $env:VELA_ROLE = "station"
-    $env:VELA_STATION = $Name
+    $env:VELA_ROLE = "sensor"
+    $env:VELA_SENSOR = $Name
     $env:VELA_STORE_PORT = "$Port"
     $env:VELA_STORE_BIND = "127.0.0.1"
     $env:VELA_STORE_URL = "http://127.0.0.1:$Port/api/ingest"

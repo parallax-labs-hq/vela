@@ -14,7 +14,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TMP = tempfile.mkdtemp(prefix="vela-store-test-")
-os.environ.update(VELA_DATA_DIR=TMP, VELA_ROLE="station", VELA_MODE="TEST", VELA_STATION="sen-N1",
+os.environ.update(VELA_DATA_DIR=TMP, VELA_ROLE="sensor", VELA_MODE="TEST", VELA_SENSOR="sen-N1",
                   VELA_UI_DIR=os.path.join(ROOT, "ui"))
 sys.path.insert(0, os.path.join(ROOT, "detego", "store"))
 import vela_store as vs  # noqa: E402
@@ -29,7 +29,7 @@ def alert(eid, sid="1100002", tech="T1046", sev=3, src="203.0.113.2", ts="2026-1
             "rule": {"id": sid, "name": "VELA test rule " + sid, "category": "Attempted Information Leak"},
             "threat": {"framework": "MITRE ATT&CK", "technique": {"id": tech, "name": "Test"}},
             "source": {"ip": src, "port": 40000}, "destination": {"ip": "203.0.113.5", "port": 22},
-            "vela": {"schema_version": "0.1.0", "mode": "TEST", "station": "sen-N1", "source": "suricata"}}
+            "vela": {"schema_version": "0.1.0", "mode": "TEST", "sensor": "sen-N1", "source": "suricata"}}
 
 
 class StoreAPI(unittest.TestCase):
@@ -142,7 +142,7 @@ class StoreAPI(unittest.TestCase):
         ev = lambda ds, src, dst, port, extra=None: dict({"@timestamp": "2026-12-12T08:00:00Z",
             "event": {"kind": "event", "dataset": ds}, "source": {"ip": src, "port": 50000},
             "destination": {"ip": dst, "port": port}, "network": {"transport": "tcp"},
-            "vela": {"mode": "TEST", "station": "sen-N1", "source": "t"}}, **(extra or {}))
+            "vela": {"mode": "TEST", "sensor": "sen-N1", "source": "t"}}, **(extra or {}))
         self.ingest(
             ev("suricata.http", "198.51.100.10", "198.51.100.20", 80, {"network": {"transport": "tcp", "protocol": "http"}, "url": {"domain": "snapgram.example"}}),
             ev("zeek.conn", "198.51.100.10", "198.51.100.20", 22, {"zeek": {"conn_state": "SF"}}),
@@ -163,7 +163,7 @@ class StoreAPI(unittest.TestCase):
     def test_detection_coverage_gap_report(self):
         def step(n, label, expect, started):
             return {"event": {"kind": "event", "dataset": "vela.scenario"},
-                    "vela": {"mode": "TEST", "station": "sen-N9", "source": "scenario", "scenario_id": "001-test",
+                    "vela": {"mode": "TEST", "sensor": "sen-N9", "source": "scenario", "scenario_id": "001-test",
                              "story": {"step": n, "steps": 3, "label": label, "run": "sen-N9-1", "scenario_id": "001-test",
                                        "expect": expect, "started": started, "all": [{}, {}, {}]}}}
         import datetime
@@ -171,7 +171,7 @@ class StoreAPI(unittest.TestCase):
         vs.PIPELINE_LAG = 10 ** 6   # this test ingests a "past" run all at once
         iso = lambda t: datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f+0000")
         def a(eid, tech, t):
-            e = alert(eid, tech=tech, ts=iso(t)); e["vela"]["station"] = "sen-N9"; return e
+            e = alert(eid, tech=tech, ts=iso(t)); e["vela"]["sensor"] = "sen-N9"; return e
         self.ingest(step(1, "Quiet", {}, base))
         self.ingest(step(2, "Recon", {"techniques": ["T1046", "T1018"]}, base + 40))
         self.ingest(step(3, "Password guessing", {"techniques": ["T1110"]}, base + 80))
@@ -195,7 +195,7 @@ class StoreAPI(unittest.TestCase):
         live = self.call("GET", "/api/coverage?run=sen-N9-2")[1]["coverage"]
         self.assertTrue(live["steps"][1]["pending"])
         self.assertEqual(live["expected"], 0)
-        cls = {x["station"]: x for x in self.call("GET", "/api/coverage/stations")[1]["stations"]}
+        cls = {x["sensor"]: x for x in self.call("GET", "/api/coverage/sensors")[1]["sensors"]}
         self.assertEqual(cls["sen-N9"]["last_full"]["score_pct"], 50)
         self.assertEqual([x["pending"] for x in cls["sen-N9"]["current_steps"]], [False, True])
         code, md = self.call("GET", "/api/coverage/report?run=sen-N9-1", raw=True)
