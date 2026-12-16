@@ -46,11 +46,12 @@ if [[ "$base" =~ ^ep-(0[1-9]|[12][0-9])$ ]]; then ROLE=endpoint; LAST=$((60 + 10
 elif [[ "$base" =~ ^sen-N([1-9]|1[0-9])$ ]]; then ROLE=sensor; LAST=$((20 + BASH_REMATCH[1]))
 elif [[ "$base" =~ ^sen-RT([12])$ ]]; then ROLE=redteam; LAST=$((47 + BASH_REMATCH[1]))
 elif [[ "$base" =~ ^ops-0([1-9])$ ]]; then ROLE=ops; LAST=$((90 + BASH_REMATCH[1]))
+elif [[ "$base" =~ ^srv-0([1-9])$ ]]; then ROLE=services; LAST=$((10 + BASH_REMATCH[1]))
 elif [[ "$base" =~ ^vela-01$ ]]; then LAST=10; [[ "$(recorded BUILD)" == minerva ]] && ROLE=minerva || ROLE=server
 elif [[ "$base" =~ ^arx$ ]]; then ROLE=server; LAST=10   # old name for vela-01 (Arx build)
 fi
 shopt -u nocasematch
-[[ -n "$ROLE" ]] || { echo "vela-check: '$NAME' is not a role name (ep-01, sen-N1, sen-RT1, ops-01, vela-01, optionally px-)." >&2; exit 1; }
+[[ -n "$ROLE" ]] || { echo "vela-check: '$NAME' is not a role name (ep-01, sen-N1, sen-RT1, ops-01, srv-01, vela-01, optionally px-)." >&2; exit 1; }
 [[ -n "$ADDRESS" ]] || ADDRESS="10.44.0.$((LAST + PX))"
 [[ -n "$IFACE" ]] || { [[ -e /sys/class/net/eth0 ]] && IFACE=eth0; }
 SERVER="10.44.0.$((10 + PX))" GATEWAY="10.44.0.1"
@@ -68,7 +69,7 @@ if [[ -r /etc/vela/zone ]]; then
     ZONE_GW=$(grep -E '^GATEWAY=' /etc/vela/zone | cut -d= -f2); GATEWAY="$ZONE_GW"
   fi
 fi
-case "$ROLE" in endpoint|ops) MINMEM=3500 ;; sensor|minerva) MINMEM=3500 ;; server|redteam) MINMEM=7500 ;; esac
+case "$ROLE" in services) MINMEM=1500 ;; endpoint|ops) MINMEM=3500 ;; sensor|minerva) MINMEM=3500 ;; server|redteam) MINMEM=7500 ;; esac
 
 printf '%sChecking %s (%s, lab address %s on %s)%s\n' "$C" "$NAME" "$ROLE" "$ADDRESS" "${IFACE:-?}" "$N"
 [[ -z "$ZONE_NOTE" ]] || warn "Wi-Fi $ZONE_NOTE. Home again after the lab: sudo vela-zone 0"
@@ -319,6 +320,28 @@ case "$ROLE" in
     esac
     systemctl is-active --quiet iperf3 2>/dev/null && warn "Debian's iperf3 server is running here; only ep-10 serves speed tests (sudo systemctl disable --now iperf3)"
     systemctl is-active --quiet docker 2>/dev/null && warn "Docker is running; an ops workstation does not need it"
+    ;;
+  services)
+    command -v dnsmasq >/dev/null && pass "dnsmasq installed" || fail "dnsmasq missing. Run sudo vela-setup on the update network"
+    systemctl is-enabled --quiet dnsmasq 2>/dev/null && pass "Lab DNS starts at boot" || fail "dnsmasq is not set to start at boot. Run: sudo vela-setup"
+    systemctl is-active --quiet dnsmasq 2>/dev/null && pass "Lab DNS running" || fail "Lab DNS (dnsmasq) is not running: sudo journalctl -u dnsmasq -n 20"
+    conf=/etc/dnsmasq.d/vela-lab.conf
+    if [[ -r "$conf" ]] && grep -qx "interface=$IFACE" "$conf" && grep -qx no-resolv "$conf"; then
+      pass "Lab DNS settings: lab port $IFACE only, never forwards questions"
+    else fail "Lab DNS settings missing or changed ($conf). Run: sudo vela-setup"; fi
+    if [[ "$ROOT" == yes ]] && command -v ss >/dev/null; then
+      other=$(ss -Hlnu 'sport = :53' 2>/dev/null | awk '{print $4}' | sed -E 's/%[^:]*//; s/:53$//' | grep -vxF "$ADDRESS" | xargs)
+      [[ -z "$other" ]] && pass "DNS answers on the lab address only" || warn "Port 53 is also open on: $other (expected only $ADDRESS)"
+    fi
+    if command -v dig >/dev/null && ip -4 -o addr show dev "$IFACE" 2>/dev/null | grep -qw "$ADDRESS"; then
+      a=$(dig +short +time=2 +tries=1 "@$ADDRESS" "vela-01" 2>/dev/null | head -1)
+      [[ "$a" == "10.44.0.$((10 + PX))" ]] && pass "Lab DNS answers: vela-01 is $a" || fail "Lab DNS did not answer vela-01 (got '${a:-nothing}'): sudo journalctl -u dnsmasq -n 20"
+      a=$(dig +short +time=2 +tries=1 "@$ADDRESS" store.snapgram.example 2>/dev/null | head -1)
+      [[ -n "$a" ]] && pass "Lab DNS answers: store.snapgram.example is $a" || fail "Lab DNS did not answer store.snapgram.example"
+    else
+      warn "Lab DNS not tested: the lab address $ADDRESS is not up yet (lab cable) or dig is missing"
+    fi
+    [[ -r /etc/vela/lab-names ]] && pass "Your own lab names: /etc/vela/lab-names ($(grep -cvE '^[[:space:]]*(#|$)' /etc/vela/lab-names) line(s))"
     ;;
   redteam)
     systemctl is-enabled --quiet vela-rt-guard 2>/dev/null && pass "Red-team guard starts at boot" || fail "Red-team guard not installed or not enabled. Run: sudo vela-setup"

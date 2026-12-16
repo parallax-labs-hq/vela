@@ -71,7 +71,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| Lab DNS *(to build)* | srv-01 (10.44.0.11, the lab services server) answers lab names (store.snapgram.example → 10.44.0.70) on port 53 for the lab network only, and rsw-01's DHCP hands it out as the DNS server. A small range can run the same service on vela-01 instead |
+| Lab DNS ([srv-01](../../setup/provision-srv-01.md); rsw-01's DHCP step *to build*) | srv-01 (10.44.0.11, the lab services server) answers lab names (store.snapgram.example → 10.44.0.70) on port 53 for the lab network only, and rsw-01's DHCP hands it out as the DNS server. A small range can run the same service on vela-01 instead |
 | ep-02 | Set to DHCP for this mission (range play **dhcp-client ep-02**), so it asks for its settings |
 | Red cell | Range play **rogue-dhcp** ready on sen-RT1: answers ep-02's DHCP requests faster than rsw-01, naming sen-RT1 as the DNS server, and answers store.snapgram.example with sen-RT1's own address |
 | Baseline | sw-01's configuration saved as **baseline-lab15** |
@@ -569,10 +569,11 @@ sudo vela-setup.
 
 ### From Mission C
 
-- Lab DNS on srv-01 *(to build)*: dnsmasq or unbound serving only lab
-  names on the lab port. parallax 2026-12-16: big labs give DNS its own
-  box (srv-01, every box has one purpose); small labs may run it on
-  vela-01. Pi cost: a few MB of RAM, idle CPU.
+- Lab DNS on srv-01: **built (draft, 2026-12-16)**, dnsmasq serving only
+  lab names on the lab port ([Provision srv-01](../../setup/provision-srv-01.md)).
+  *(to build)*: switching rsw-01's DHCP to hand out srv-01 as the DNS
+  server for this lab and back, and lab DNS on vela-01 for small ranges.
+  Pi cost: about 10 MB of RAM, idle CPU.
 - Range plays dhcp-client and rogue-dhcp *(to build)*.
 - RouterOS bridge DHCP snooping exists on CRS3xx; confirm field names on
   the real sw-01.

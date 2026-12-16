@@ -122,7 +122,7 @@ Labs that split the network into zones (Projects 5, 6 and 7) use
 | fw-01 | 10.44.0.5 | Edge firewall for the two-firewall design (a hEX S in our lab) | *(lab 21 setup table)* |
 | sw-02 | 10.44.40.2 | Small switch used only inside the flood tank (approved for the gear plan 2026-12-16) | *(lab 16 setup table)* |
 | vela-01 | 10.44.0.10 | Vela server: stores events, serves the dashboard | [Provision vela-01](../../setup/provision-vela-01.md) |
-| srv-01 | 10.44.0.11 | Lab services server: lab DNS (big labs; a small range runs it on vela-01) | *(guide to come)* |
+| srv-01 | 10.44.0.11 | Lab services server: lab DNS (big labs; a small range runs it on vela-01) | [Provision srv-01](../../setup/provision-srv-01.md) (draft) |
 | sen-N1 | 10.44.0.21 | Network sensor on the mirror port | [Provision sen-N1](../../setup/provision-sen-n1.md) |
 | sen-H1 | 10.44.0.45 | Honeypot *(to build)* | |
 | sen-RT1 | 10.44.0.48 | Red-team workstation, the only device that attacks | [Provision sen-RT1](../../setup/provision-sen-rt1.md) |

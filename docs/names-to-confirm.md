@@ -521,3 +521,14 @@ words of their day.
 | Boot menu "Vela auto-install: pick a role (erases the internal disk)" | The drive's added boot menu |
 | `vela-firstboot` (command and systemd service), `/etc/vela/firstboot.conf`, `/var/log/vela-firstboot.log`, `/usr/local/lib/vela/` | Runs vela-setup at the first start and turns itself off when it succeeds |
 | "Lab administrator" | The administrator account's full name on auto-installed devices |
+| Boot menu entry "srv-NN Lab services server (lab DNS)"; make-auto-usb.sh options `--browser`, `--no-metasploit` | Added 2026-12-16 with the srv-01 role |
+
+## Picked 2026-12-16: srv-01 lab services server (veto any)
+
+| Name | What it is |
+|---|---|
+| Role `services` (`vela-setup --name srv-01` ... `srv-09`, .11 to .19) | The lab services server; its one job today is lab DNS |
+| Guide `docs/setup/provision-srv-01.md` "Provision srv-01 (lab DNS)" (site slug `#provision-srv-01`, DRAFT) | How to build it |
+| `/etc/dnsmasq.d/vela-lab.conf`, `/etc/vela/lab-hosts` (generated), `/etc/vela/lab-names` (yours) | The lab DNS settings and name lists on srv-01 |
+| Lab domain `lab.parallax-labs.org` for lab names (vela-01.lab.parallax-labs.org) | Same domain the Debian installs already use |
+| "Janus" | Example asset name in the srv-01 guide (Roman god of doorways; the server that answers "where is it?") |
