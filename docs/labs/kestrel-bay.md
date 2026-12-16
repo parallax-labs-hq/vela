@@ -38,7 +38,7 @@ Two problems: AP Networking has no named client at all, and Parallax Supply Co. 
 | **Snapgram** (keep) | Photo and video app with a paid tier, **Snapgram Gold**; HQ in the Foundry | snapgram.example | AP Cyber default |
 | **WorstBuy** (keep) | Electronics store chain, flagship at Gullwing Mall, web store with order pickup and a loyalty program, **WorstBuy Perks** | worstbuy.example | AP Cyber store cases |
 | **Glitch & Grind** (new) | Gaming café and coffee bar with a merch web store, **the G&G Shop**; tiny office upstairs; opens a second café, **Glitch & Grind Eastside** | glitchandgrind.example | AP Networking client all year |
-| **The Tinker Yard** (new) | Community makerspace moving into the old ferry terminal | tinkeryard.example | AP Net Project 7 |
+| **The Tinker Yard** (new) | Community makerspace moving into the Old Ferry Terminal | tinkeryard.example | AP Net Project 7 |
 | **Tidewire Technical Services** (new) | The IT shop the AP Net students work for, run by founder **Nadia Ferro** | tidewire.example | AP Networking |
 
 Other options for the AP Net client: **Bao Down** (dumpling food-truck fleet with online ordering) or **Sole Patrol** (sneaker resale shop). Glitch & Grind is the recommendation because guests on café Wi-Fi, smart lights, consoles and the Harbor Cup fit Projects 6 and 9 with no stretching.
@@ -123,7 +123,7 @@ Each project's Briefing opens with a one-line in-world hook, and the gag is alwa
 | 4 Small office rescue | "The Internet is down" at Glitch & Grind (it isn't; Kestrel Fiber is fine) |
 | 5 Office upgrade | The café adds tables and staff: better Wi-Fi |
 | 6 Guard the office | Guest Wi-Fi for gamers, Glowly smart lights, a console on the staff network |
-| 7 Build the makerspace | The Tinker Yard moves into the ferry terminal |
+| 7 Build the makerspace | The Tinker Yard moves into the Old Ferry Terminal |
 | 8 Segment the office | Staff, guests, game PCs and Clamshell Pay terminals each get a zone |
 | 9 Game Day (capstone) | Glitch & Grind runs the network for the Harbor Cup esports final at Pier 9 Arena |
 | 10 Read the wire | Register a made-up customer on the G&G Shop and read it on the wire |
