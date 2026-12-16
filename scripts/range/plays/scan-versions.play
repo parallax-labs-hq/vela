@@ -1,0 +1,34 @@
+# summary: version-scan scoped hosts and list software versions for the patch lesson
+# runs-on: redteam
+# labs: cyb-p09
+# A red-team play: a service and version scan of the scope, written out so the
+# analyst can look each version up (the patch-day lesson). It wraps nmap's
+# version detection and only touches scope hosts; nothing is changed.
+#   sudo vela-play scan-versions --start
+#   sudo vela-play scan-versions --start --target 10.44.0.70
+#   vela-play scan-versions --status
+# Options:
+#   --target A   just this host (must be in the scope)
+#   --top N      top N ports (default 1000)
+!
+play_start() {
+  need_tool nmap
+  local only="" top=1000
+  while [[ $# -gt 0 ]]; do case "$1" in
+    --target) only="$2"; shift 2 ;; --top) top="$2"; shift 2 ;;
+    *) die "scan-versions: unknown option $1" ;; esac; done
+  [[ "$top" =~ ^[0-9]+$ ]] || die "--top takes a number."
+  local hosts=()
+  if [[ -n "$only" ]]; then target "$only"; hosts=("$only"); else mapfile -t hosts < <(scope_hosts); fi
+  [[ ${#hosts[@]} -gt 0 ]] || die "the scope has no single-host targets to version-scan."
+  local out="$STATE_DIR/versions-$(date -u +%H%M%S).txt"
+  for h in "${hosts[@]}"; do
+    say "  version scan of $h"
+    nmap -sV --version-all --top-ports "$top" -oN "$STATE_DIR/.one.txt" "$h" >/dev/null 2>&1 || note "scan of $h did not finish"
+    cat "$STATE_DIR/.one.txt" >> "$out" 2>/dev/null || true
+  done
+  rm -f "$STATE_DIR/.one.txt"
+  ok "Versions in $out (look each one up in Vela's Lookups panel)"
+}
+
+play_status() { ls -1 "$STATE_DIR"/versions-* 2>/dev/null | sed 's/^/  /' || say "  no scans run yet"; }

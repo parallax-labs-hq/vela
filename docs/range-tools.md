@@ -166,11 +166,13 @@ the red-team steps are the same, logged, and bounded every class.
 
 ### Installing the plays
 
-The setup plays and the scope files ship with Vela. The **red-team plays**
-ship in a **play pack** too. parallax decided (2026-12-15) the range pack is
-**public; only keys stay private** — made-up passwords, answer notes and
-scoring keys live in the private instructor data and are never committed here.
-The pack is installed with:
+The setup plays, the **red-team plays** (`guess-ssh`, `port-scan`,
+`scan-versions`, `arp-path`, `rogue-dhcp`, `noisy-guest`, `auto-campaign`) and
+the scope files all ship with Vela. parallax decided (2026-12-15) the range
+pack is **public; only keys stay private** — made-up passwords, answer notes
+and scoring keys live in the private instructor `data/` and are never committed
+here. An instructor **pack** adds that `data/` (and any project-specific
+plays); install it with:
 
     sudo vela-play install vela-plays-apcyb.tar.gz
 

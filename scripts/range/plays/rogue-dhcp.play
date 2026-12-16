@@ -1,0 +1,45 @@
+# summary: run a rogue DHCP/DNS server on the lab segment (the "wrong answers" lesson)
+# runs-on: redteam
+# labs: cyb-p05
+# A red-team play: it starts a rogue DHCP server (and a DNS answer) on the lab
+# segment, handing out a lease that points the gateway and DNS at sen-RT1, so
+# the analyst sees two DHCP servers and clients taking the wrong one. It wraps
+# dnsmasq, bound to the lab port, with a small pool well clear of the real
+# one. It never routes traffic anywhere (the red-team guard blocks that); it
+# only hands out wrong answers for the lesson. --stop removes it.
+#   sudo vela-play rogue-dhcp --start                pool 10.44.0.210-219, lies "I am the gateway and DNS"
+#   sudo vela-play rogue-dhcp --start --pool 10.44.0.210,10.44.0.219
+#   sudo vela-play rogue-dhcp --stop
+#   vela-play rogue-dhcp --status
+# Options:
+#   --pool A,B   the lease range to hand out (default 10.44.0.210,10.44.0.219;
+#                must be inside the scope and clear of the real DHCP pool)
+!
+CONF="$STATE_DIR/dnsmasq.conf"
+
+play_start() {
+  need_tool dnsmasq
+  local pool="10.44.0.210,10.44.0.219"
+  while [[ $# -gt 0 ]]; do case "$1" in --pool) pool="$2"; shift 2 ;; *) die "rogue-dhcp: unknown option $1" ;; esac; done
+  local lo="${pool%%,*}" hi="${pool##*,}"
+  target "$lo"; target "$hi"   # the pool it hands out must be in the scope and the lab range
+  # Hand out sen-RT1 (this host) as the gateway and DNS: that is the "wrong answer".
+  cat > "$CONF" <<EOF
+# Vela range play rogue-dhcp (made up, for the lesson). Bound to the lab port.
+interface=$IFACE
+bind-interfaces
+no-resolv
+dhcp-authoritative
+dhcp-range=$lo,$hi,255.255.255.0,2m
+dhcp-option=3,$LAB_ADDR
+dhcp-option=6,$LAB_ADDR
+# Answer any name with this host, so the lesson shows a poisoned lookup.
+address=/#/$LAB_ADDR
+EOF
+  bg_start rogue-dhcp dnsmasq --keep-in-foreground --conf-file="$CONF"
+  ok "Rogue DHCP/DNS on $IFACE, pool $lo-$hi, pointing clients at $LAB_ADDR (the wrong answer)"
+  say "  watch Vela for a second DHCP server and clients taking the wrong lease"
+}
+
+play_stop() { bg_stop rogue-dhcp; rm -f "$CONF"; ok "Rogue DHCP/DNS stopped"; }
+play_status() { bg_status rogue-dhcp; }

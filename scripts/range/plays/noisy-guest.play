@@ -1,0 +1,34 @@
+# summary: a "misbehaving guest" makes scan and SSH-guess noise on the scope (the detective-controls lesson)
+# runs-on: redteam
+# labs: cyb-p06
+# A red-team play for the shelter Wi-Fi lab: sen-RT1 joins as a guest and
+# behaves badly, so the analyst can catch it. It does a ping sweep of the
+# scope and a burst of SSH connection attempts at one host, at a low fixed
+# rate, to raise the guessing alert. The attempts use a short on-the-spot
+# nonsense word list, so nothing is actually cracked and no password key is
+# needed here; the point is the detectable pattern.
+#   sudo vela-play noisy-guest --start                sweep + SSH noise at the first scope host
+#   sudo vela-play noisy-guest --start --target 10.44.0.61
+#   sudo vela-play noisy-guest --stop
+#   vela-play noisy-guest --status
+# Options:
+#   --target A   the host to make SSH noise at (must be in the scope)
+!
+play_start() {
+  need_tool nmap hydra
+  local tgt=""
+  while [[ $# -gt 0 ]]; do case "$1" in --target) tgt="$2"; shift 2 ;; *) die "noisy-guest: unknown option $1" ;; esac; done
+  if [[ -z "$tgt" ]]; then mapfile -t h < <(scope_hosts); [[ ${#h[@]} -ge 1 ]] || die "the scope has no host; give --target."; tgt="${h[0]}"; fi
+  target "$tgt"
+  mapfile -t nets < <(scope_nets); mapfile -t hosts < <(scope_hosts)
+  say "  ping sweep (the guest looking around)"
+  nmap -sn -oN "$STATE_DIR/sweep.txt" "${hosts[@]}" "${nets[@]:-}" >/dev/null 2>&1 || true
+  # Nonsense word list: makes the pattern, cracks nothing.
+  local words="$STATE_DIR/noise.txt"; : > "$words"
+  for i in $(seq 1 20); do tr -dc a-z </dev/urandom | head -c 8; echo; done > "$words"
+  bg_start noisy hydra -t 4 -W 1 -l guest -P "$words" "ssh://$tgt"
+  ok "Noisy guest running: sweep done, SSH noise at $tgt; watch Vela's alerts and Top talkers"
+}
+
+play_stop() { bg_stop noisy; }
+play_status() { bg_status noisy; }

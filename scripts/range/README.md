@@ -7,29 +7,39 @@ class, driven by the command `vela-play` (installed by `vela-setup`; source in
 
 ## What is in this folder (public)
 
-- `plays/*.play` — **setup plays** only: they create made-up accounts and
-  practice services on an endpoint. No attack, and nothing here sends traffic
-  at another device except the benign `office-traffic` generator, which checks
-  its own destination against the lab range first.
+- `plays/*.play` — **setup plays** (made-up accounts and practice services on
+  an endpoint) and **red-team plays** (the scoped attack steps, see below).
 - `scopes/*.txt` — the per-project target lists (`cyb-p05`, `net-p06`, …). Every
   address is in the lab range `10.44.0.0/16`. `vela-play scope <lab>` loads one
   on sen-RT1; red-team plays refuse to run without one.
 
-## What is **not** here (instructor side)
+## Public, keys private
 
-parallax decided (2026-12-15): the range pack is **public, keys private**. The
-red-team plays (scan, guess, on-path, and so on) may be public; only the
-**keys** — made-up passwords, answer notes, scoring keys — stay in the private
-instructor `data/`. The attack plays are not in this folder **yet**: pending
-confirmation from the AP Networking labs thread on exactly what counts as a
-key. For now the pack is installed with:
+parallax decided (2026-12-15): the range pack is **public, keys private** —
+made-up passwords, answer notes and scoring keys are the only things kept back,
+in the private instructor `data/`. The red-team plays live here with the setup
+plays:
+
+- `guess-ssh` — SSH password guessing at one scoped host (hydra; word list
+  built with cewl or given)
+- `port-scan`, `scan-versions` — nmap discovery / port / version scans of the
+  scope
+- `arp-path` — on-path between two scoped hosts (bettercap/arpspoof)
+- `rogue-dhcp` — a rogue DHCP/DNS server on the lab segment (dnsmasq)
+- `noisy-guest`, `auto-campaign` — scripted noise for the detection lessons
+
+An instructor **pack** still adds the per-project `data/` (made-up accounts,
+passwords, answer notes) and may add project-specific plays. Install it with:
 
     sudo vela-play install vela-plays-<course>.tar.gz
 
 A pack is a `.tar.gz` with the same layout as this folder (`plays/`, `scopes/`,
 `data/`); installing it fills `/var/lib/vela/plays`, which `vela-play` checks
-before the copies here. Once the "key" boundary is confirmed, the attack plays
-move into `plays/` here and only `data/` stays private.
+before the copies here. Only `data/` (the keys) stays private.
+
+Not built here: `flood` (a Layer-2/`smurf` flood in the isolated tank for
+cyb-p05) is the one DoS-class play; it is left out pending a decision, and the
+instructor packet carries its by-hand steps meanwhile.
 
 ## Guardrails (enforced in `vela-play`, every run)
 

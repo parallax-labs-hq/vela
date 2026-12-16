@@ -1,0 +1,43 @@
+# summary: discover hosts and scan ports across the loaded scope (the recon lesson)
+# runs-on: redteam
+# labs: cyb-p09 net-p03
+# A red-team play: a ping sweep of the scope, then a port and service scan of
+# whatever answered. It wraps nmap and only ever touches addresses in the
+# loaded scope. Results are saved for the analyst to compare; nothing on a
+# target is changed.
+#   sudo vela-play port-scan --start            sweep + scan every scope host
+#   sudo vela-play port-scan --start --target 10.44.0.62   just one host
+#   vela-play port-scan --status                show where the results are
+# Options:
+#   --target A   scan only this host (must be in the scope)
+#   --top N      scan the top N ports (default 1000)
+#   --full       scan all 65535 ports (slower)
+!
+play_start() {
+  need_tool nmap
+  local only="" top=1000 full=no
+  while [[ $# -gt 0 ]]; do case "$1" in
+    --target) only="$2"; shift 2 ;; --top) top="$2"; shift 2 ;; --full) full=yes; shift ;;
+    *) die "port-scan: unknown option $1" ;; esac; done
+  [[ "$top" =~ ^[0-9]+$ ]] || die "--top takes a number."
+  local hosts=()
+  if [[ -n "$only" ]]; then target "$only"; hosts=("$only")
+  else
+    mapfile -t hosts < <(scope_hosts)
+    mapfile -t nets < <(scope_nets)
+    [[ ${#hosts[@]} -gt 0 || ${#nets[@]} -gt 0 ]] || die "the scope has no targets."
+  fi
+  local out="$STATE_DIR/scan-$(date -u +%H%M%S)"
+  # Ping sweep (hosts and any scoped networks).
+  say "  ping sweep of the scope"
+  nmap -sn -oN "$out-sweep.txt" "${hosts[@]}" "${nets[@]:-}" >/dev/null 2>&1 || true
+  # Port/service scan of each listed host.
+  local portarg; [[ "$full" == yes ]] && portarg=(-p-) || portarg=(--top-ports "$top")
+  for h in "${hosts[@]}"; do
+    say "  scanning $h"
+    nmap -sS -sV "${portarg[@]}" -oN "$out-$h.txt" "$h" >/dev/null 2>&1 || note "scan of $h did not finish"
+  done
+  ok "Results in $out-*.txt (open ports and services for the analyst to compare)"
+}
+
+play_status() { ls -1 "$STATE_DIR"/scan-* 2>/dev/null | sed 's/^/  /' || say "  no scans run yet"; }
