@@ -1,6 +1,6 @@
 # Provision rtr-02: the branch router
 
-This guide builds **rtr-02**, the station's **branch router**. Labs that
+This guide builds **rtr-02**, the range's **branch router**. Labs that
 join two sites use it as the second site: rsw-01 is headquarters, rtr-02
 is the branch, and two cables between them are the main link and the
 backup link. It is built **once** with its branch network, both link
@@ -63,13 +63,13 @@ values in "What rtr-02 ends up with" in its admin page.
 <details>
 <summary><b>Choosing names.</b> rtr-02 is the branch router at 10.44.10.1; rtr-01 stays reserved.</summary>
 
-The name **rtr-01** is reserved for the main router of a station that
+The name **rtr-01** is reserved for the main router of a range that
 splits rsw-01 into a separate router and switch, where it takes the
 gateway address 10.44.0.1. The branch router is **rtr-02**. Its own
 network is the branch, **10.44.10.0/24**, where it keeps the gateway
 number .1; the two links use **10.44.254.0/30** and **10.44.254.4/30**
-([Station builds, section 2](../station-builds.md#2-lab-addresses)).
-A station has one branch router, used as it is for demonstrations too,
+([Range builds, section 2](../range-builds.md#2-lab-addresses)).
+A range has one branch router, used as it is for demonstrations too,
 so there is no px-rtr-02.
 
 </details>
@@ -245,7 +245,7 @@ In **New Terminal**, run:
 
 It saves the settings (without passwords) as rtr-02-provisioned.rsc in
 **Files**. Drag it from the Files window to adm-01's Downloads and keep it
-with the station's records. Labs that add routes to rtr-02 end by putting
+with the range's records. Labs that add routes to rtr-02 end by putting
 these settings back (Reference, below).
 
 rtr-02 is ready. Unplug its power to put it away; it keeps every

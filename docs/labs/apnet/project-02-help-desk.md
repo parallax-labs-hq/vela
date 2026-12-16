@@ -86,7 +86,7 @@ teaches the next technician your process.
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode (ep-10 on sw-01 ether5) |
+| Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode (ep-10 on sw-01 ether5) |
 | ops-01 | Provisioned, at 10.44.0.91 ([Provision ops-01](../../setup/provision-ops-01.md)) |
 | Speed test server | iperf3 answers on ep-10, TCP 5201, and the iperf3 client is on ep-01 (built into vela-setup) |
 | The planted problems | Set on ep-01 from the instructor packet with the fault tool **(vela-fault)**. Each team gets its own mix |
@@ -233,7 +233,7 @@ Finish with advice a coworker can use for working, streaming and gaming.
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
+| Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
 | ep-04 | Forgotten from vela-lab (no saved network), reachable by its own screen and keyboard, or by ssh over a cable to ops-01 |
 | Lookalike | The practice router broadcasting a name that looks like vela-lab (range card), with a password, and no cable to anything |
 | Speed test | iperf3 on ep-01, ep-02 and ep-04 (built into vela-setup); an iperf3 server running on ep-02 (iperf3 -s) |
@@ -363,7 +363,7 @@ guide that lets the next technician fix the same problem without you.
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
+| Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
 | Fault deck | The project's fault cards (range pack, to build), each with how to plant it, the user card, and the reset |
 | Fault tool | **(vela-fault)** plants and removes faults on endpoints |
 | Practice router | Ready for any Wi-Fi security tickets (never connected to the bench) |

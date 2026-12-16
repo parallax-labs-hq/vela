@@ -1,9 +1,9 @@
 # Provision ep-01: a Raspberry Pi endpoint
 
 This guide builds **ep-01**, the endpoint: the ordinary computer that
-analysts watch. It is built **once** and then serves every Vela station
+analysts watch. It is built **once** and then serves every Vela range
 and every lab without reflashing: as the watched machine on the
-[reference station](reference-station.md), and as the suspect machine in
+[reference range](reference-range.md), and as the suspect machine in
 [Animus](animus-endpoint.md). Allow about an hour, most of it waiting for
 updates.
 
@@ -44,7 +44,7 @@ are Raspberry Pi specific, and from step 5 on everything is the same.
 <summary><b>Choosing names.</b> ep-01 to ep-29 take .61 to .89; a demo device adds px and 100 to its address.</summary>
 
 Endpoints take .61 to .89: ep-01 is 10.44.0.61, ep-02 is 10.44.0.62, and
-so on ([Station builds, section 2](../station-builds.md#2-lab-addresses)).
+so on ([Range builds, section 2](../range-builds.md#2-lab-addresses)).
 A demo or model device that shares a network with participant devices
 adds the prefix px and 100 to its address, so px-ep-01 is 10.44.0.161.
 Use that name in Raspberry Pi Imager (step 2) and in the setup line
@@ -274,7 +274,7 @@ sudo vela-check
 ping".
 
 ep-01 is ready. To put it away, run sudo poweroff. Run sudo vela-check
-whenever ep-01 joins a station, to confirm nothing has changed.
+whenever ep-01 joins a range, to confirm nothing has changed.
 
 > **px Hack: Label the Pi and its card.** Put the role name (ep-01) on
 > the case lid and on a small sticker on the microSD card's edge. Pi kits

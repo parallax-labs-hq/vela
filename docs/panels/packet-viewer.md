@@ -4,7 +4,7 @@
 
 ## What this tool is
 
-A capture read packet by packet: what each layer says, down to the bytes. The same idea as Wireshark, built into the station.
+A capture read packet by packet: what each layer says, down to the bytes. The same idea as Wireshark, built into Vela.
 
 ## Manuals and references
 

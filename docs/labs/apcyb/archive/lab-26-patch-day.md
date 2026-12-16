@@ -50,12 +50,12 @@ in view while you work.
 ## Range setup: before you start
 
 The team's **range lead** gets the range ready with the
-[setup guides](../../../station-builds.md). A **supervising adult** signs
+[setup guides](../../../range-builds.md). A **supervising adult** signs
 off LIVE mode and is in the room while sen-RT1 runs.
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Package shelf *(to build)* | On vela-01, the shelf holds the current Debian updates for ep-02, downloaded over the update network before class; the update path is then closed. ep-02 points apt at http://10.44.0.10:8041/debian |
 | Outdated app *(to build)* | Range play **legacy-app** installs the made-up "Ticket Desk" version 1.0 on ep-02 (a web page on port 8080 that shows its version and accepts a default sign-in). Version 1.1 is on the shelf with a made-up advisory |
 | Lookups | Vela's Lookups panel loaded with a recent CVE, KEV and EPSS snapshot before class |

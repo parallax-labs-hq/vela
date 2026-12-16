@@ -91,13 +91,13 @@ separate VLANs with their own subnets, joined by the router.
 | sw-01 ether3, ether4 | ep-02, ep-03 | zone 1 (access) |
 | sw-01 ether5 | ep-10 | zone 2 (access) |
 
-The other rsw-01 ports stay as in the reference station (zone 0).
+The other rsw-01 ports stay as in the reference range (zone 0).
 
 ### Range control: before you start
 
 | Item | Ready when |
 |---|---|
-| Station | The [reference station](../../setup/reference-station.md) runs in LIVE mode; ep-02, ep-03 and ep-10 provisioned |
+| Range | The [reference range](../../setup/reference-range.md) runs in LIVE mode; ep-02, ep-03 and ep-10 provisioned |
 | sw-01 | Provisioned at 10.44.0.2 as a plain switch ([Provision sw-01](../../setup/provision-sw-01.md)); today a MikroTik hEX S |
 | Cabling | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), with ep-03 on sw-01 ether4 |
 

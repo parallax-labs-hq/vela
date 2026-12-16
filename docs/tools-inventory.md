@@ -26,7 +26,7 @@ section 4 lists the tools known today.
 
 | Tier | What it is | Examples |
 |---|---|---|
-| **Station** | The Raspberry Pi 5 at each lab station | sensors, shipper, sandbox |
+| **Sensor** | The Raspberry Pi 5 sensor in each lab | sensors, shipper, sandbox |
 | **Class server** | One stronger machine per classroom (topology *open*, ADR 0001) | heavy search, CVE mirror, scoreboard |
 | **Client** | The student's or teacher's own device, nothing installed on Vela | Wireshark, browser tools |
 
@@ -50,7 +50,7 @@ changes when a tool is added (SPEC section 5, principle 2).
 1. Open-source license compatible with publishing Vela under MIT. (Running a
    tool as a separate container is fine for copyleft tools such as AGPL; we
    do not copy their code into Vela.)
-2. Runs on **ARM64** if it lives on the station; otherwise marked server.
+2. Runs on **ARM64** if it lives on the sensor; otherwise marked server.
 3. **Works offline** once installed (SPEC principle 5), or degrades cleanly.
 4. Obeys the hard rules. RED tools live **only** in the sandbox.
 5. States its Pi 5 cost: CPU, RAM, storage, thermals.
@@ -59,17 +59,17 @@ changes when a tool is added (SPEC section 5, principle 2).
 ## 4. Inventory
 
 Cost columns are estimates for a Pi 5 at lab traffic levels (a handful of
-devices on the station's own AP). "—" means negligible.
+devices on the sensor's own AP). "—" means negligible.
 
 ### 4.1 Capture and detection (sensors)
 
 | Tool | Purpose | CPU | RAM | Storage | Runs on | Phase |
 |---|---|---|---|---|---|---|
-| Suricata 8 + ET Open rules | Signature IDS alerts | 1–2 cores | 1–1.5 GB | rules ~50 MB; alerts small | station | 1 |
-| Zeek | Connection and protocol logs | ~1 core | 0.5–1 GB | largest log source; needs rotation | station | 2 (*open*: 1 or 2) |
-| nftables | Lab firewall and sandbox isolation | — | — | — | station | 1 (LIVE), 3 (sandbox) |
-| tcpdump / tshark | Short captures for teaching | — | — | pcaps, sandbox only kept | station | 1 |
-| OpenCanary | Light honeypot (fake services) | — | ~100 MB | small | station | 4 |
+| Suricata 8 + ET Open rules | Signature IDS alerts | 1–2 cores | 1–1.5 GB | rules ~50 MB; alerts small | sensor | 1 |
+| Zeek | Connection and protocol logs | ~1 core | 0.5–1 GB | largest log source; needs rotation | sensor | 2 (*open*: 1 or 2) |
+| nftables | Lab firewall and sandbox isolation | — | — | — | sensor | 1 (LIVE), 3 (sandbox) |
+| tcpdump / tshark | Short captures for teaching | — | — | pcaps, sandbox only kept | sensor | 1 |
+| OpenCanary | Light honeypot (fake services) | — | ~100 MB | small | sensor | 4 |
 | Cowrie | SSH/Telnet honeypot, records attacker sessions | — | ~150 MB | small | sandbox | 4 |
 | Wazuh agent / osquery | Host monitoring on sandbox victims | — | ~100 MB each | small | sandbox | Later |
 | Arkime | Full packet capture with search | 1–2 cores | needs OpenSearch | very large | server | Later (*optional*) |
@@ -78,8 +78,8 @@ devices on the station's own AP). "—" means negligible.
 
 | Tool | Purpose | CPU | RAM | Storage | Runs on | Phase |
 |---|---|---|---|---|---|---|
-| Vector **or** Fluent Bit | Log shipping (SPEC Q5) | low | 20–150 MB | buffer only | station | 1 |
-| Event store (SPEC Q6) | Stores and searches events | 0.5–2 cores | 0.2 GB (SQLite/DuckDB) to 2–4 GB (OpenSearch) | per class period: measure in 0B | station or server | 1 |
+| Vector **or** Fluent Bit | Log shipping (SPEC Q5) | low | 20–150 MB | buffer only | sensor | 1 |
+| Event store (SPEC Q6) | Stores and searches events | 0.5–2 cores | 0.2 GB (SQLite/DuckDB) to 2–4 GB (OpenSearch) | per class period: measure in 0B | sensor or server | 1 |
 | Wazuh indexer + manager | Full SIEM search (OpenSearch-based) | 2+ cores | 4 GB min, 16 GB recommended | ~1.5–3.7 GB per host per 90 days | server | Later |
 
 The event store choice decides most of the topology: a light store fits the
@@ -89,27 +89,27 @@ Pi; an OpenSearch-class store does not fit next to the sensors.
 
 | Component | Purpose | CPU | RAM | Runs on | Phase |
 |---|---|---|---|---|---|
-| Dashboard (SOC wall UI) | Alerts, events, mode banner | low | ~200 MB | station or server | 1 |
+| Dashboard (SOC wall UI) | Alerts, events, mode banner | low | ~200 MB | sensor or server | 1 |
 | Alert explanations | Plain-language "what happened" | — | small | with dashboard | 2 |
 | Alert queue, triage, cases | SOC workflow | low | small | with dashboard | 2 |
 | ATT&CK mapping | Technique for each alert (offline STIX data ~50 MB) | — | ~100 MB | with dashboard | 2 |
-| Scenario engine | Runs `scenarios/NNN-*.yaml` | low | small | station | 3 |
+| Scenario engine | Runs `scenarios/NNN-*.yaml` | low | small | sensor | 3 |
 | Detection-gap reports, rule tuning | PURPLE work | low | small | with dashboard | 5 |
-| Teacher console | Stations, assignments, class view | low | ~200 MB | server (or lead station) | 6 |
-| Grading | Scores cases and objectives | low | small | server (or lead station) | 6 |
+| Teacher console | Ranges, assignments, class view | low | ~200 MB | server (or lead sensor) | 6 |
+| Grading | Scores cases and objectives | low | small | server (or lead sensor) | 6 |
 | Proto detection helpers | AI-assisted detection (SPEC Q11) | *open* | *open* | *open* | Later |
 
 ### 4.4 Sandbox: RED tools and targets (sandbox network only, hard rule 2)
 
 | Tool | Purpose | CPU | RAM | Runs on | Phase |
 |---|---|---|---|---|---|
-| tcpreplay | Replays synthetic pcaps into the sandbox | 1 core while replaying | — | station | 3 |
-| Scapy | Builds synthetic traffic for scenarios | low | ~100 MB | station | 3 |
-| Attacker container (Kali ARM64 base): nmap, hydra, sqlmap, curl, netcat | RED objectives | bursty | 0.3–0.5 GB | station | 4 |
-| Metasploit Framework | Exploitation exercises | 1 core | ~1 GB | station (heavy) or server | 4 |
-| OWASP Juice Shop | Vulnerable web target (ARM64 image) | low | ~300 MB | station | 4 |
-| DVWA | Vulnerable web target | low | ~200 MB | station | 4 |
-| Atomic Red Team | Small, ATT&CK-tagged attack tests | low | small | station | 5 |
+| tcpreplay | Replays synthetic pcaps into the sandbox | 1 core while replaying | — | sensor | 3 |
+| Scapy | Builds synthetic traffic for scenarios | low | ~100 MB | sensor | 3 |
+| Attacker container (Kali ARM64 base): nmap, hydra, sqlmap, curl, netcat | RED objectives | bursty | 0.3–0.5 GB | sensor | 4 |
+| Metasploit Framework | Exploitation exercises | 1 core | ~1 GB | sensor (heavy) or server | 4 |
+| OWASP Juice Shop | Vulnerable web target (ARM64 image) | low | ~300 MB | sensor | 4 |
+| DVWA | Vulnerable web target | low | ~200 MB | sensor | 4 |
+| Atomic Red Team | Small, ATT&CK-tagged attack tests | low | small | sensor | 5 |
 | MITRE Caldera | Automated adversary emulation | 1 core | ~0.5–1 GB | server | 5 |
 
 Not usable on the Pi: Metasploitable 2/3 (x86 VMs). Use ARM64 container
@@ -119,12 +119,12 @@ targets instead.
 
 | Tool | Purpose | CPU | RAM | Storage | Runs on | Phase |
 |---|---|---|---|---|---|---|
-| MITRE ATT&CK data | Technique lookups (offline) | — | — | ~50 MB | station | 2 |
-| CISA KEV catalog | "Is this CVE exploited in the wild?" | — | — | ~1 MB | station | 2 |
-| FIRST EPSS scores | Exploit likelihood per CVE | — | — | ~10 MB | station | 2 |
-| CVE records (CVE List V5 or NVD feeds, synced locally) | CVE lookups offline | low | small | several GB | server (station if trimmed) | 2 |
+| MITRE ATT&CK data | Technique lookups (offline) | — | — | ~50 MB | sensor | 2 |
+| CISA KEV catalog | "Is this CVE exploited in the wild?" | — | — | ~1 MB | sensor | 2 |
+| FIRST EPSS scores | Exploit likelihood per CVE | — | — | ~10 MB | sensor | 2 |
+| CVE records (CVE List V5 or NVD feeds, synced locally) | CVE lookups offline | low | small | several GB | server (sensor if trimmed) | 2 |
 | Vulnerability-Lookup (CIRCL, AGPL) | Full CVE search and correlation UI | 1 core | 1–2 GB (Kvrocks) | tens of GB | server | Later (*optional*) |
-| abuse.ch feeds (URLhaus, Feodo) | Known-bad IPs and URLs as rules | — | — | small | station | 2 |
+| abuse.ch feeds (URLhaus, Feodo) | Known-bad IPs and URLs as rules | — | — | small | sensor | 2 |
 | MISP | Threat-intel sharing platform | 2 cores | 4 GB+ | large | server | Later (*optional*) |
 
 ### 4.6 Investigation tools students use
@@ -133,22 +133,22 @@ targets instead.
 |---|---|---|---|
 | Wireshark | Packet analysis of **synthetic** sandbox pcaps | client | 3 |
 | Zui (Brim) | Zeek logs and pcaps with search | client | 3 |
-| CyberChef | Decoding and data wrangling, served locally | station (static files, —) | 2 |
-| Sigma + pySigma | Write portable detection rules | station or client | 5 |
-| YARA | File pattern rules | station | Later |
+| CyberChef | Decoding and data wrangling, served locally | sensor (static files, —) | 2 |
+| Sigma + pySigma | Write portable detection rules | sensor or client | 5 |
+| YARA | File pattern rules | sensor | Later |
 
-LIVE pcaps never leave the station and never enter a repo (hard rule 3).
+LIVE pcaps never leave the sensor and never enter a repo (hard rule 3).
 
 ### 4.7 Classroom
 
 | Tool | Purpose | CPU | RAM | Runs on | Phase |
 |---|---|---|---|---|---|
 | CTFd | Scoreboard and challenges | low | ~0.5–1 GB with DB | server | 6 |
-| Class aggregation | Collects events from every station | 1 core | 1–4 GB | server | 6 |
+| Class aggregation | Collects events from every sensor | 1 core | 1–4 GB | server | 6 |
 
 ## 5. What this means for the topology
 
-Rough station budget if **everything station-side** runs on one Pi
+Rough sensor budget if **everything sensor-side** runs on one Pi
 (Option A, Phase 4 end state, before benchmarks):
 
 | Item | RAM |
@@ -164,7 +164,7 @@ together can fill all four cores, and the Pi 5 throttles at 80–85 °C without
 active cooling.
 
 Tools marked **server** (Wazuh, Arkime, Caldera, full CVE mirror, MISP, CTFd,
-class aggregation) do not fit on a station. So the end state needs a class
+class aggregation) do not fit on a sensor. So the end state needs a class
 server for those tools, whichever option ADR 0001 picks for the core.
 
 ## Sources

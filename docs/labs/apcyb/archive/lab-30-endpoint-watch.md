@@ -50,12 +50,12 @@ in view while you work.
 ## Range setup: before you start
 
 The team's **range lead** gets the range ready with the
-[setup guides](../../../station-builds.md). A **supervising adult** signs
+[setup guides](../../../range-builds.md). A **supervising adult** signs
 off LIVE mode and is in the room while sen-RT1 runs.
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode for the network, ANIMUS running on ep-01 ([Animus endpoint guide](../../../setup/animus-endpoint.md)) |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode for the network, ANIMUS running on ep-01 ([Animus endpoint guide](../../../setup/animus-endpoint.md)) |
 | ep-10 | Web server logs forwarded to vela-01 *(to build)* |
 | ep-03 | Range play **tractor --reset** starts the controller simulator |
 | Red | Range play **quiet-three** *(to build)* on sen-RT1, which runs three actions on a chosen device: a new account (or new sign-in on ep-03's panel), a new listening service (or changed setting on ep-03), and a connection out to sen-RT1 |

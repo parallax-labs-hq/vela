@@ -6,7 +6,7 @@
 > Uses Vela's Discovered hosts panel and a scoped discovery scan.
 
 You can't protect a device you don't know you have. The team builds the
-station's asset inventory from scratch: what Vela sees passively, what a
+range's asset inventory from scratch: what Vela sees passively, what a
 scoped discovery scan finds, and what the range's own records say. Then
 the team classifies every device by type, rates each one's risk by how
 critical it is and what data it holds, and hunts for the device that is
@@ -44,19 +44,19 @@ in view while you work.
 
 1. What kinds of computing devices does an organization have, and how do
    you find all of them, including ones nobody listed?
-2. How do you rate a device's risk, and which device on this station
+2. How do you rate a device's risk, and which device on this range
    carries the most?
 
 ## Range setup: before you start
 
 The team's **range lead** gets the range ready with the
-[setup guides](../../../station-builds.md). A **supervising adult** signs
+[setup guides](../../../range-builds.md). A **supervising adult** signs
 off LIVE mode.
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| Records | Range play **asset-sheet** puts the station's official asset list on the team share *(to build)*. It is out of date on purpose: one device is missing and one is listed that is gone |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Records | Range play **asset-sheet** puts the range's official asset list on the team share *(to build)*. It is out of date on purpose: one device is missing and one is listed that is gone |
 | Stray device | Range play **stray --start** *(to build)* brings up one unlisted device on the lab network (a made-up camera on ep-03). The range lead does not say which one |
 | Normal traffic | Range play **office-traffic** running on ep-01 |
 
@@ -130,7 +130,7 @@ lab, then the last question.
    organization have, and how do you find all of them, including ones
    nobody listed? Cite which method found the stray.
 2. **Mission question 2.** How do you rate a device's risk, and which
-   device on this station carries the most? Cite your risk table.
+   device on this range carries the most? Cite your risk table.
 3. Look back: in Lab 8 you built a risk register for a whole
    organization. How is rating one device the same, and what did you
    need here that you didn't need there?

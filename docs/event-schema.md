@@ -16,7 +16,7 @@ Example values use documentation addresses only (RFC 5737), never real ones.
 | `event.dataset` | string | Where it came from: `suricata.alert`, `suricata.dns`, `vela.health`, ... |
 | `vela.schema_version` | `0.1.0` | This document's version |
 | `vela.mode` | `TEST`, `LIVE` or `ANIMUS` | Never mixed in one view without the banner saying so |
-| `vela.station` | string | Station name (a default such as `sen-N1`; renamable) |
+| `vela.sensor` | string | Sensor name (a default such as `sen-N1`; renamable) |
 | `vela.source` | string | Producer: `suricata`, `scenario`, `vela-store` |
 
 ## Network events (from Suricata, mapped by vela-shipper)
@@ -52,7 +52,7 @@ metadata so every alert can link to ATT&CK.
 
 | `event.dataset` | Extra fields | Made by |
 |---|---|---|
-| `vela.health` | `vela.health.{cpu, ram_gb, ram_total_gb, temp_c, kernel_packets, kernel_drops}` | vela-store on each station, every 2 s, forwarded to vela-01 |
+| `vela.health` | `vela.health.{cpu, ram_gb, ram_total_gb, temp_c, kernel_packets, kernel_drops}` | vela-store on each sensor, every 2 s, forwarded to vela-01 |
 | `vela.scenario` | `vela.scenario_id`, `vela.story.{step, steps, label, text, hint, all[]}` | vela-replay (TEST only) |
 | `suricata.stats` | `suricata.stats.capture.{kernel_packets, kernel_drops}` | Suricata, every 8 s; feeds the drop % |
 

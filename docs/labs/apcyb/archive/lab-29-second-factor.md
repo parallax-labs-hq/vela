@@ -51,12 +51,12 @@ in view while you work.
 ## Range setup: before you start
 
 The team's **range lead** gets the range ready with the
-[setup guides](../../../station-builds.md). A **supervising adult** signs
+[setup guides](../../../range-builds.md). A **supervising adult** signs
 off LIVE mode and is in the room while sen-RT1 runs.
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | ep-02 | Made-up accounts in place (range play **accounts-lab28**); libpam-google-authenticator installed before class over the update network; PAM and SSH files backed up (range play **mfa-backup** *(to build)*) |
 | Analyst seats | oathtool installed (sudo apt install oathtool) so each test user can make codes on their own seat |
 | Clocks | ep-02 and the analyst seats agree on the time within 30 seconds (time-based codes depend on it) |

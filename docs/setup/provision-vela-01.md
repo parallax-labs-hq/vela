@@ -1,11 +1,11 @@
 # Provision vela-01
 
-vela-01 is the station's **Vela server**: it receives every sensor's
+vela-01 is the range's **Vela server**: it receives every sensor's
 events, keeps them and serves the class dashboard. This is the **Arx
 build**: a dedicated server fed by separate sensors. (The Minerva build,
 the whole stack on one box, has its own guide:
-[Build a Minerva station](minerva-station.md).) This guide builds it once, from a
-blank PC to a checked server with its fixed lab address. Every station
+[Build a Minerva range](minerva-range.md).) This guide builds it once, from a
+blank PC to a checked server with its fixed lab address. Every range
 build and every lab then uses it as it is.
 
 > **First run.** The setup script has run on Raspberry Pi OS; its first run
@@ -46,7 +46,7 @@ unplug afterwards, so it can never sit on two networks by accident.
 <details>
 <summary><b>Choosing names.</b> The server is always vela-01; a demo server is px-vela-01 and adds 100 to its address.</summary>
 
-The server keeps the name vela-01 in every station. If you keep demo devices
+The server keeps the name vela-01 in every range. If you keep demo devices
 on the same network as student lab devices, name the demo server px-vela-01:
 use px-vela-01 wherever this guide shows vela-01, including the hostname in step
 1 and the name in step 5. Its lab address is then 10.44.0.110.
@@ -234,12 +234,12 @@ sudo vela-check
 
 **You should see:** PASS lines and a last line starting with **READY**,
 including **Vela health ok** and **Data disk mounted at /srv/vela** (if
-you added one). One WARN is expected until vela-01 joins the station: "Lab
+you added one). One WARN is expected until vela-01 joins the range: "Lab
 cable not connected".
 
-## Join the station
+## Join the range
 
-vela-01 is ready. The [Reference station](reference-station.md) guide cables
+vela-01 is ready. The [Reference range](reference-range.md) guide cables
 it to rsw-01 port 5. Once it is cabled, sudo vela-check on vela-01 should
 still say READY, and ping 10.44.0.1 (rsw-01) should answer.
 
@@ -294,7 +294,7 @@ vela-01 answers on its fixed address only, and every guide uses that address.
 
 ### Authorization
 
-vela-01 stores what the station's sensors see. In LIVE mode that is real lab
+vela-01 stores what the range's sensors see. In LIVE mode that is real lab
 traffic, which never leaves vela-01 and never goes into a repository (hard
 rule 3). Never connect vela-01 to a school or district network
 ([classroom-use.md](../classroom-use.md)).

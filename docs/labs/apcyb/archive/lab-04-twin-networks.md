@@ -45,16 +45,16 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../../station-builds.md), before the lab starts. A
+[setup guides](../../../range-builds.md), before the lab starts. A
 **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | vela-01, sen-N1, ep-02 and ep-10 each end vela-check in **READY**; Vela in **LIVE** mode |
+| Range | vela-01, sen-N1, ep-02 and ep-10 each end vela-check in **READY**; Vela in **LIVE** mode |
 | Real guest network | ap-01 adds a second SSID **Snapgram-Guest**, WPA2/WPA3 with the passphrase on the "guest card", transmit power at its lowest |
 | The twin | ap-02 (any spare access point, reset to factory first) broadcasts **Snapgram-Guest** with **no password**, lowest power, on a different channel; its LAN port goes to a mirrored port on sw-01. It hands out no gateway and no DNS |
-| ep-02 | Wi-Fi switched on for this lab only (sudo nmcli radio wifi on); keyboard and screen attached as the survey station |
+| ep-02 | Wi-Fi switched on for this lab only (sudo nmcli radio wifi on); keyboard and screen attached as the survey range |
 | HTTPS site *(to build)* | The Parallax Supply Co. store also answers on https://10.44.0.70:3443 with a lab certificate that ep-02 trusts |
 | Paperwork | LIVE sign-off and lab agreements on file |
 

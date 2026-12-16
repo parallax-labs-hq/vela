@@ -82,7 +82,7 @@ stops pulsing but stays visible.
 | Code, logs, packets | JetBrains Mono |
 
 All three are open-licensed (SIL Open Font License). Self-host them on Pi
-stations, since classrooms may be offline.
+ranges, since classrooms may be offline.
 
 ## Fold (expandable note)
 

@@ -1,13 +1,13 @@
-# Station builds
+# Range builds
 
-How an organization builds and grows a Vela station, in order. These are
-**setup guides for administrators**: building the station is never a
-student's job. **Labs** are reserved for students, who start on a station
+How an organization builds and grows a Vela range, in order. These are
+**setup guides for administrators**: building the range is never a
+student's job. **Labs** are reserved for students, who start on a range
 that is already running ([Student labs](student-labs.md)).
 
 Every build starts by **provisioning** each device once for its role
-(section 3), then assembling the devices into a station. Each expansion
-adds **one new capability** to the station before it, reuses everything
+(section 3), then assembling the devices into a range. Each expansion
+adds **one new capability** to the range before it, reuses everything
 already bought, and keeps every box to **one job**. The first three builds
 and the first three expansions are set by parallax (2026-12-12, renamed
 2026-12-14); the rest are proposals.
@@ -22,23 +22,23 @@ and the first three expansions are set by parallax (2026-12-12, renamed
   endpoint, adm-01 the admin console, rsw-01 the router-and-switch.
   Routing, switching and wireless are **roles** one box can combine (most
   routers switch; Layer 3 switches route). Builds split them into rtr-01,
-  sw-01 and ap-01 only when the station needs it.
-- **Terms.** A **station** is Vela's three layers working together on one network: **Detego** (the sensors that watch), **Revelo** (the views vela-01 serves) and **Instruo** (the tools vela-01 provides). The Vela server, vela-01, sits at its center (in an Arx build, the citadel). A **sensor** sees only traffic that reaches its own switch
+  sw-01 and ap-01 only when the range needs it.
+- **Terms.** A **range** is Vela's three layers working together on one network: **Detego** (the sensors that watch), **Revelo** (the views vela-01 serves) and **Instruo** (the tools vela-01 provides). The Vela server, vela-01, sits at its center (in an Arx build, the citadel). A **sensor** sees only traffic that reaches its own switch
   port, so sensors go on **mirror (SPAN) ports**, one per monitoring point,
   never one per endpoint. The **admin console** is never watched.
 - **Two kinds of admin machine** (parallax, 2026-12-14; names proposed).
-  **adm-01** is the **station admin console**: the administrator's
-  control console that builds, checks and runs the station (range
+  **adm-01** is the **range admin console**: the administrator's
+  control console that builds, checks and runs the range (range
   control, or the "white team" in a competition). It sits on the
   management zone, is never watched and is never part of an exercise.
   An **ops workstation** (ops-01, ops-02 ...) is a computer that does
   admin work *inside* a lab or a team: a team's console for managing its
   own endpoints, or a machine students use as a system administrator. It
   is a lab device like an endpoint, so it can be watched, attacked and
-  scored. In a one-network station only adm-01 is needed.
-- **Data flow in every station:** endpoint does something → sensor sees it →
+  scored. In a one-network range only adm-01 is needed.
+- **Data flow in every range:** endpoint does something → sensor sees it →
   vela-01 stores and analyzes it → admin console views it.
-- **Hard rules hold in every station.** Every station is a closed network the
+- **Hard rules hold in every range.** Every range is a closed network the
   organization controls (hard rule 1); RED tooling stays in the sandbox
   (hard rule 2).
 - **Parts lists are tables.** Each setup guide opens with a **Devices** table
@@ -75,7 +75,7 @@ and the first three expansions are set by parallax (2026-12-12, renamed
   (parallax, 2026-12-13). The table is in section 2. The router that is
   the gateway is always .1. When a later lab splits the network into
   zones (VLANs), each zone gets its own range but a device keeps the same
-  last number. Stations use 10.44.0.0/16, never a router's default range
+  last number. Ranges use 10.44.0.0/16, never a router's default range
   (section 2).
 - **Build once, reuse all year** (parallax, 2026-12-14). Each device is
   built once for its role (flash, name, address, software) and then works
@@ -94,9 +94,9 @@ and the first three expansions are set by parallax (2026-12-12, renamed
   progression lives here and in [Student labs](student-labs.md), not in
   the guides.
 - **Labs are for students** (parallax, 2026-12-14). Everything an
-  administrator does to build, provision or set up the station is a
+  administrator does to build, provision or set up the range is a
   guide with a task title and no lab number. A student's first lab is
-  never getting the station working.
+  never getting the range working.
 
 ## 2. Lab addresses
 
@@ -165,7 +165,7 @@ READY.
 | Endpoint | ep-01 (Pi 4GB kit) | [Provision ep-01](setup/provision-ep-01.md) | vela-setup.sh, vela-check.sh |
 | Network sensor | sen-N1 (Pi 4GB kit) | [Provision sen-N1](setup/provision-sen-n1.md) | vela-setup.sh, vela-check.sh |
 | Router and switch | rsw-01 (MikroTik RB5009) | [Provision rsw-01](setup/provision-rsw-01.md) | rsw-setup.rsc, rsw-check.rsc |
-| Vela server, Minerva build | vela-01 (Pi 4GB kit or mini PC) | Built inside the [Minerva station](setup/minerva-station.md) guide, steps 1 to 9 (vela-setup --name vela-01 --build minerva) | vela-setup.sh, vela-check.sh |
+| Vela server, Minerva build | vela-01 (Pi 4GB kit or mini PC) | Built inside the [Minerva range](setup/minerva-range.md) guide, steps 1 to 9 (vela-setup --name vela-01 --build minerva) | vela-setup.sh, vela-check.sh |
 | Vela server, Arx build | vela-01 (mini PC, Debian 13) | [Provision vela-01 (Arx build)](setup/provision-vela-01.md) | vela-setup.sh, vela-check.sh |
 | Red-team workstation | sen-RT1 (mini PC, Debian 13 with Xfce) | [Provision sen-RT1](setup/provision-sen-rt1.md) | vela-setup.sh, vela-check.sh (red-team guard: traffic out to the lab network only) |
 | Practice target | ep-10 (mini PC, Debian 13, no desktop) | [Provision ep-10](setup/provision-ep-10.md) | vela-setup.sh --targets, vela-check.sh (Juice Shop as Parallax Supply Co. and DVWA, lab port only) |
@@ -177,16 +177,16 @@ READY.
 
 ## 4. Builds and expansions
 
-### Station builds
+### Range builds
 
 | Build | What it is | Devices | Guide |
 |---|---|---|---|
-| **Minerva station** | Fastest start: one box runs the whole stack (a Minerva build) in TEST mode | vela-01, adm-01 | [Build a Minerva station](setup/minerva-station.md) |
-| **Reference station** | One job per box, LIVE on a closed lab network | ep-01, rsw-01, sen-N1, vela-01, adm-01 | [Build the reference station](setup/reference-station.md) |
+| **Minerva range** | Fastest start: one box runs the whole stack (a Minerva build) in TEST mode | vela-01, adm-01 | [Build a Minerva range](setup/minerva-range.md) |
+| **Reference range** | One job per box, LIVE on a closed lab network | ep-01, rsw-01, sen-N1, vela-01, adm-01 | [Build the reference range](setup/reference-range.md) |
 | **Animus endpoint** | One computer watching itself, no network capture | ep-01, adm-01 | [Set up Animus on an endpoint](setup/animus-endpoint.md) |
-| **Classroom Wi-Fi** *(draft)* | Student workstations join a lab Wi-Fi that reaches only Vela | + ap-01, sensor capture adapter | [Add classroom Wi-Fi to a station](setup/classroom-wifi.md) |
+| **Classroom Wi-Fi** *(draft)* | Student workstations join a lab Wi-Fi that reaches only Vela | + ap-01, sensor capture adapter | [Add classroom Wi-Fi to a range](setup/classroom-wifi.md) |
 
-Expansions build on the reference station's gear.
+Expansions build on the reference range's gear.
 
 ### Expansions
 
@@ -204,7 +204,7 @@ Expansions build on the reference station's gear.
 
 ## 5. Builds in detail
 
-### Minerva station
+### Minerva range
 
 A **Minerva build** is the whole Vela stack on one box (a Pi or a mini
 PC; name approved by parallax 2026-12-12). One Pi 5 (vela-01) runs sensor,
@@ -212,7 +212,7 @@ event store and dashboard together, in TEST mode, viewed from adm-01's
 browser over a single lab cable. No network gear. Honest about being Vela
 squeezed into one box.
 
-### Reference station
+### Reference range
 
 ```
 ep-01 --+

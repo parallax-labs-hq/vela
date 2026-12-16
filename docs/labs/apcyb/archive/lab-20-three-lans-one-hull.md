@@ -44,13 +44,13 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../../station-builds.md), before the lab starts. A
+[setup guides](../../../range-builds.md), before the lab starts. A
 **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Baseline | sw-01 and rsw-01 each have a saved configuration named **baseline-lab20** (System → Backup) |
 | Zone addresses | Range play **zones lab20** moves each endpoint into its zone address, keeping its last number (table below). It undoes itself with **zones --flat** |
 | Switch access | Each group signs in to sw-01's web page (WebFig) from ops-01 with the made-up group account; the management port stays on VLAN 1 |

@@ -51,12 +51,12 @@ in view while you work.
 ## Range setup: before you start
 
 The team's **range lead** gets the range ready with the
-[setup guides](../../../station-builds.md). A **supervising adult** signs
+[setup guides](../../../range-builds.md). A **supervising adult** signs
 off LIVE mode and is in the room while sen-RT1 runs.
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Names | Every analyst seat resolves store.lab.example to 10.44.0.70 (a line in /etc/hosts, or the lab DNS if your range runs it) |
 | HTTPS front door *(to build)* | Range play **https-door** on ep-10 can put a web proxy on port 443 in front of the store, using a certificate file the team provides |
 | Red | Range play **fake-cert** *(to build)* ready on sen-RT1: places sen-RT1 on the path between one analyst seat and ep-10 and serves the store with a self-made certificate |

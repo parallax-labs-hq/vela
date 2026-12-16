@@ -1,6 +1,6 @@
-# Build the reference station
+# Build the reference range
 
-The smallest complete Vela station built the way a real SOC is built:
+The smallest complete Vela range built the way a real SOC is built:
 every box has **one job**. An endpoint, a sensor, a router-and-switch, the
 Vela server and the admin console, on a closed lab network. Every device
 is provisioned first, once; this guide cables them together, switches the
@@ -41,7 +41,7 @@ A **Pi kit** or **PC** means a complete working computer, with everything it nee
 | Anything else | rsw-01 hands out 10.44.0.200 to .254 | | none | Its provisioning |
 
 The router is always .1, the Vela server .10, the first sensor .21, the
-first admin console .51 and the first endpoint .61, in every station.
+first admin console .51 and the first endpoint .61, in every range.
 Fixed addresses stay below .100 and rsw-01's automatic addresses (DHCP)
 start at .200, so the two never clash.
 
@@ -100,8 +100,8 @@ network; this guide never does. vela-01 is needed only for Part B.
 </details>
 
 > **px Hack: Keep Minerva and vela-01 on separate machines.** If you built a
-> [Minerva station](minerva-station.md), leave it as it is and build vela-01 on
-> a different computer. You keep a working demo station while you build
+> [Minerva range](minerva-range.md), leave it as it is and build vela-01 on
+> a different computer. You keep a working demo range while you build
 > this one, and either can be rebuilt without touching the other. Retired
 > office PCs are the easy source for both, and for spare endpoints:
 > the business mini and small-form-factor PCs that organizations replace
@@ -121,8 +121,8 @@ note: All five sit on the closed lab network that rsw-01 provides.
 ```
 
 **Two sittings.** Part A (steps 1 to 5) needs no vela-01: you cable the
-station and prove the sensor works. Part B (steps 6 to 12) connects vela-01
-and proves the whole flow. A **station** is Vela's three layers working
+range and prove the sensor works. Part B (steps 6 to 12) connects vela-01
+and proves the whole flow. A **range** is Vela's three layers working
 together on one network: **Detego** (the sensors that watch), **Revelo**
 (the views vela-01 serves) and **Instruo** (the tools vela-01 provides). The Vela
 server, vela-01, sits at its center: in this guide an Arx build, a
@@ -130,7 +130,7 @@ dedicated server fed by a separate sensor.
 
 ---
 
-## Part A: cable the station and prove the sensor (no vela-01)
+## Part A: cable the range and prove the sensor (no vela-01)
 
 ### Step 1. Check the provisioned devices
 
@@ -139,7 +139,7 @@ If any has been changed or updated since, run its check again first
 (sudo vela-check on the Pis, the rsw-check.rsc import on rsw-01,
 adm-check.ps1 on adm-01).
 
-### Step 2. Cable the station
+### Step 2. Cable the range
 
 1. Plug rsw-01 into power.
 2. Plug Ethernet cables from adm-01 into **port 2** (ether2), from sen-N1
@@ -149,7 +149,7 @@ adm-check.ps1 on adm-01).
 
 **You should see:** the lights on ports 2, 3 and 4 on.
 
-### Step 3. Check every device on the station
+### Step 3. Check every device on the range
 
 1. On adm-01, open **PowerShell** and log in to sen-N1:
 
@@ -268,7 +268,7 @@ sen-N1 and ep-01, then unplug everything. Part B picks up from here.
 
 ## Part B: connect vela-01 and prove the whole flow
 
-Bring the whole station (rsw-01, sen-N1, ep-01, cables) to vela-01. **Plug
+Bring the whole range (rsw-01, sen-N1, ep-01, cables) to vela-01. **Plug
 nothing into the school or district network.** vela-01's lab port connects
 only to rsw-01.
 
@@ -286,7 +286,7 @@ sudo vela-check
 until step 7: "Lab cable not connected". If it says vela-check is not
 found, provision vela-01 first.
 
-### Step 7. Power up the station and plug in vela-01
+### Step 7. Power up the range and plug in vela-01
 
 1. Power on rsw-01, sen-N1 and ep-01, cabled as in step 2.
 2. Plug an Ethernet cable from vela-01's **lab port** (the one labeled LAB)
@@ -307,7 +307,7 @@ sudo nano /etc/vela/vela.env
 Make sure this line reads:
 
 ```
-VELA_STATIONS=sen-N1
+VELA_SENSORS=sen-N1
 ```
 
 Save (Ctrl+O, Enter, Ctrl+X) and restart:
@@ -346,7 +346,7 @@ http://10.44.0.10:8040
 ```
 
 **You should see:** the top bar says **ARX**, and sen-N1 appears in
-station health within a few seconds.
+sensor health within a few seconds.
 
 ### Step 11. The whole flow
 
@@ -376,7 +376,7 @@ its own switch port.
 
 ## Done
 
-The reference station is built: every device provisioned, the sensor in
+The reference range is built: every device provisioned, the sensor in
 LIVE mode on the closed lab network, and vela-01 collecting its events. Run
 each device's check script at the start of every session.
 
@@ -422,10 +422,10 @@ analysts investigate, as in a real SOC. ep-01 is the machine under watch.
 
 The lab network here is one you own and control (hard rule 1). In a program
 with participants, record the administrator sign-off first
-([classroom-use.md](../classroom-use.md)). Never connect this station to a
+([classroom-use.md](../classroom-use.md)). Never connect this range to a
 school or district wall jack, switch or Wi-Fi.
 
-### Other ways to build the reference station
+### Other ways to build the reference range
 
 - **Portable variant (no vela-01):** stop after Part A. One Pi is sensor,
   storage and dashboard together; handy for demos, but it mixes jobs.

@@ -42,7 +42,7 @@ them in view while you work: each mission adds evidence.
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../station-builds.md) before each mission.
+[setup guides](../../range-builds.md) before each mission.
 A **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
@@ -50,7 +50,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode for the network, ANIMUS running on ep-01 ([Animus endpoint guide](../../setup/animus-endpoint.md)) |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode for the network, ANIMUS running on ep-01 ([Animus endpoint guide](../../setup/animus-endpoint.md)) |
 | ep-10 | Web server logs forwarded to vela-01 *(to build)* |
 | ep-03 | Range play **tractor --reset** starts the controller simulator |
 | Red | Range play **quiet-three** *(to build)* on sen-RT1, which runs three actions on a chosen device: a new account (or new sign-in on ep-03's panel), a new listening service (or changed setting on ep-03), and a connection out to sen-RT1 |
@@ -244,7 +244,7 @@ project (name the mission it came from), then the last question.
 1. **Mission question 1.** Which detection method fits each kind of device, and how do you measure speed, false alarms and blind spots? Cite the evidence that proves your answer.
 2. **Mission question 2.** What indicators of compromise does an attacker leave on a machine, and how do you find them? Cite the evidence that proves your answer.
 3. **Mission question 3.** How do you report a compromise so someone else can act on it? Cite the evidence that proves your answer.
-4. Think ahead: the attackers in this project wanted the machines. Usually the machines are only the way to what attackers really want: the data. Where does the data on this station live?
+4. Think ahead: the attackers in this project wanted the machines. Usually the machines are only the way to what attackers really want: the data. Where does the data on this range live?
 
 ## Reset
 

@@ -46,13 +46,13 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../../station-builds.md), before the lab starts. A
+[setup guides](../../../range-builds.md), before the lab starts. A
 **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | rsw-01, sw-01, vela-01, sen-N1, ep-01 and ep-02 end their checks in **READY**; Vela in **LIVE** mode |
+| Range | rsw-01, sw-01, vela-01, sen-N1, ep-01 and ep-02 end their checks in **READY**; Vela in **LIVE** mode |
 | The drop box | ep-03, renamed for this lab to **printer-2f** (sudo hostnamectl set-hostname printer-2f) and set to take a DHCP address, is hidden near the rack, unplugged |
 | Free port | One unused, **enabled** port on sw-01 (the weakness students will find), mirrored to sen-N1 |
 | Floor plan | The made-up Snapgram Labs floor plan with the lab area marked, one per team, and the made-up badge log and camera notes for today |
@@ -165,7 +165,7 @@ lab's DHCP lease on rsw-01.
 
 ## Notes for parallax (draft only)
 
-- Works on a station without sw-01 if rsw-01 has one free port: plug the
+- Works on a range without sw-01 if rsw-01 has one free port: plug the
   drop box into the mirrored port instead.
 - The made-up floor plan, badge log and camera notes can reuse the
   Scenario 2A student pack (Snapgram Labs).

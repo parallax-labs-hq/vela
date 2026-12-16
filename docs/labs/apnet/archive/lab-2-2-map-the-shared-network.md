@@ -60,7 +60,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench) runs in LIVE mode |
+| Range | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench) runs in LIVE mode |
 | ep-04 | Provisioned like ep-01 at 10.44.0.64 and joined to vela-lab |
 | Read-only access | A read-only RouterOS user on rsw-01, sw-01 and ap-01 for the students **(to build: a "lab-read" user in the provisioning scripts)** |
 | The undocumented device | Any provisioned device from the instructor packet, cabled to sw-01 ether4 without a label, powered on before students arrive |

@@ -80,7 +80,7 @@ and compare.
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
+| Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
 | ep-10 | Practice apps running, reset to fresh ([provision ep-10](../../setup/provision-ep-10.md)) |
 | ep-02 | Antimalware (ClamAV) installed with current definitions **(to build: add ClamAV to vela-setup)** |
 | Emails | The three practice emails from the range pack (to build), printed |
@@ -195,7 +195,7 @@ people who test it.
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode, with sen-RT1 on sw-01 ether4 |
+| Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode, with sen-RT1 on sw-01 ether4 |
 | Extra services | Planted on ep-01 from the instructor packet **(vela-fault, "exposed" set)**: labeled, harmless services that listen on the lab port |
 | Scan requests | A paper or shared-form request ticket per team (target, ports, time window, who asked) |
 | Authorization | sen-RT1 runs only from adm-01's instructions, only against ep-01, only inside the closed lab ([classroom use](../../classroom-use.md)) |

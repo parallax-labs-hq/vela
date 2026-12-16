@@ -64,7 +64,7 @@ mode.**
 | | TEST | LIVE |
 |---|---|---|
 | Purpose | Practice in a safe sandbox | Watch the real lab network |
-| Event sources | Scenario engine, pcap replay, attacker/victim containers on an isolated network | Real sensors on the lab network the station is attached to |
+| Event sources | Scenario engine, pcap replay, attacker/victim containers on an isolated network | Real sensors on the lab network the range is attached to |
 | RED team | Allowed | **Never**, except on an external network with the Volenti mark (hard rule 2) |
 | Look | `TEST · SANDBOX` banner + dashed rule under the top bar | `LIVE` + pulsing dot + solid rule |
 | Config | `VELA_MODE=TEST` | `VELA_MODE=LIVE` |
@@ -90,7 +90,7 @@ out at a network. Like TEST and LIVE, the mode name is fixed.
 Rule (parallax, 2026-12-11): **monitor only machines you own or are
 authorized to monitor; a student's machine needs that student's consent**
 (and a parent's where school policy requires it). Host data follows hard rule
-3: it never enters a repo. Pi cost: none on the stations; it runs on the
+3: it never enters a repo. Pi cost: none on the sensors; it runs on the
 machine being watched (osquery is roughly 50–150 MB RAM).
 
 ## 4. Roles
@@ -102,7 +102,7 @@ Roles are **permissions within one app**, not separate apps.
 | BLUE | Detect, triage, open and work cases, respond | TEST, LIVE |
 | RED | Run attacks against sandbox targets, pursue objectives | TEST; LIVE only on a Volenti-marked network (hard rule 2) |
 | PURPLE | Joint exercises, detection-gap analysis, rule tuning | TEST, LIVE |
-| Teacher | Manage stations, scenarios, assignments, grading; switch modes | TEST, LIVE |
+| Teacher | Manage ranges, scenarios, assignments, grading; switch modes | TEST, LIVE |
 
 ## 5. Architecture principles
 
@@ -121,12 +121,12 @@ Roles are **permissions within one app**, not separate apps.
      Adding a sensor never changes the dashboard.
    - **Roles as permissions** (section 4).
    - **Scenarios as data files** (`scenarios/NNN-kebab-name.yaml`), not code.
-3. **Respect the Pi.** Raspberry Pi 5 stations have limited CPU, RAM, storage
+3. **Respect the Pi.** Raspberry Pi 5 sensors have limited CPU, RAM, storage
    and thermal headroom. Every technical decision states its resource cost.
 4. **Isolation by architecture.** The sandbox is a separate network
    namespace/bridge with no route out. Safety never depends on a UI toggle.
 5. **Offline-friendly.** Classrooms can lose internet. Fonts, rules and assets
-   are local to the station.
+   are local to the range.
 
 ### The three layers (named 2026-12-11)
 
@@ -135,10 +135,10 @@ Vela has three layers. These names, and "Vela", are **fixed**:
 | Layer | Name | Latin | What it is |
 |---|---|---|---|
 | Presentation | **Revelo** | "I unveil" | The screens: views made of dockable modules, one view per monitor (`ui/`) |
-| Monitoring | **Detego** | "I uncover" (root of *detect*) | Sensors, shipper and event store on each station; vela-01 aggregates |
+| Monitoring | **Detego** | "I uncover" (root of *detect*) | Sensors, shipper and event store on each sensor; vela-01 aggregates |
 | Toolkit | **Instruo** | "I equip" (root of *instrument*) | Tools an admin switches on or off (targets, RED tools, lookups, scoreboard) |
 
-**Configuration names (approved by parallax 2026-12-12):** a station is
+**Configuration names (approved by parallax 2026-12-12):** a range is
 built one of two ways.
 
 - A **Minerva build** is the whole Vela stack (sensor, event store and
@@ -159,14 +159,14 @@ Decision record: [docs/decisions/0001-hardware-topology.md](docs/decisions/0001-
 End-state tools: [docs/tools-inventory.md](docs/tools-inventory.md).
 Equipment list for rebuilding the lab: [docs/reference-lab.md](docs/reference-lab.md).
 
-- **Hybrid topology.** Each station is a complete small SOC; a class server,
+- **Hybrid topology.** Each sensor kit is a complete small SOC; a class server,
   when present, aggregates events and runs the heavy tools.
-- **Stations:** Raspberry Pi 5 **8 GB**, Raspberry Pi OS (Trixie) with
+- **Sensor kits:** Raspberry Pi 5 **8 GB**, Raspberry Pi OS (Trixie) with
   Docker, Active Cooler, NVMe via M.2 HAT+.
 - The onboard radio hosts the lab access point (LIVE capture here only). A USB
-  radio is the uplink when a station runs standalone.
+  radio is the uplink when a sensor kit runs standalone.
 - **Sandbox:** separate network namespace, no route and no bridge off the
-  station; nftables on the station as a second layer.
+  sensor; nftables on the sensor as a second layer.
 - **Class server:** a spare desktop. Minimum 4 cores/16 GB/500 GB SSD;
   recommended 8 cores/32 GB/1 TB NVMe + HDD, two NICs.
 - **MikroTik** is the class network backbone (lab segment, VLANs, firewall,
@@ -204,16 +204,18 @@ Equipment list for rebuilding the lab: [docs/reference-lab.md](docs/reference-la
 
   Retired defaults (2026-12-12): castor, pollux, janus, specula, vigil-NN,
   athena, aeolus, argus-NN.
-- **Station:** A station is Vela's three layers working together on one network: Detego (the sensors that watch), Revelo (the views vela-01 serves) and Instruo (the tools vela-01 provides). The Vela server, vela-01, sits at its center (in an Arx build, the citadel). (Defined by parallax 2026-12-12.) The installer's `--role station`
-  and the `VELA_STATION` setting still mean "this sensor"; renaming them is
-  open (Q24).
-- Benchmarks in ADR 0001 confirm the station budget (*open*).
+- **Range:** A range is Vela's three layers working together on one network: Detego (the sensors that watch), Revelo (the views vela-01 serves) and Instruo (the tools vela-01 provides). The Vela server, vela-01, sits at its center (in an Arx build, the citadel). (Defined by parallax 2026-12-12 under the name "station"; renamed "range" 2026-12-16, when parallax retired "station" everywhere, Q24.)
+- **Sensor:** one Detego device (sen-N1 ...). The code's per-device names
+  are `--role sensor`, `VELA_SENSOR`, `VELA_SENSORS`, `vela.sensor` and
+  `deploy/sensor/` (renamed from "station" 2026-12-16; the old names are
+  still accepted so existing installs keep working).
+- Benchmarks in ADR 0001 confirm the sensor budget (*open*).
 
 ### Containers (naming)
 
 Containers follow `vela-<component>`. Phase 1 built `vela-sensor`
 (Suricata), `vela-shipper` (Vector), `vela-store` (event store + Revelo web
-server, on stations and vela-01) and `vela-replay` (TEST traffic); proposed in
+server, on sensors and vela-01) and `vela-replay` (TEST traffic); proposed in
 [ADR 0002](docs/decisions/0002-detego-pipeline.md) and listed in
 [docs/names-to-confirm.md](docs/names-to-confirm.md).
 
@@ -231,7 +233,7 @@ server, on stations and vela-01) and `vela-replay` (TEST traffic); proposed in
 | `vela.schema_version` | `0.1.0` | Vela event schema version |
 | `vela.mode` | `TEST` / `LIVE` | Which mode produced the event |
 | `vela.source` | `suricata`, `zeek`, `scenario`, `pcap-replay` | Which sensor/adapter produced it |
-| `vela.station` | `sen-N1` | Sensor that produced it (a renamable default; field name open, Q24) |
+| `vela.sensor` | `sen-N1` | Sensor that produced it (a renamable default; field name open, Q24) |
 | `vela.scenario_id` | `001-snapgram-port-scan` | TEST only |
 
 Standard ECS fields (`@timestamp`, `event.*`, `source.*`, `destination.*`,
@@ -264,21 +266,21 @@ Status, next steps and estimated dates are kept in one place:
 |---|---|---|
 | 0A | Repo foundations and startup files | Done 2026-12-10 |
 | 0B | Hardware and topology decision → ADR 0001 | Done 2026-12-11 (benchmarks still to run) |
-| 1 | Foundation: one Pi in LIVE mode, Suricata alerts → pipeline → simple dashboard | Built; Minerva station run on a mini PC; Pi and LIVE runs pending |
+| 1 | Foundation: one Pi in LIVE mode, Suricata alerts → pipeline → simple dashboard | Built; Minerva build run on a mini PC; Pi and LIVE runs pending |
 | 2 | BLUE core: alert queue, triage, cases, ATT&CK mapping, plain-language explanations | Built and merged; acceptance on real gear pending |
 | 3 | TEST sandbox: isolated network, pcap replay, first scenario files | Scenario 001 as a file; format (Q9) open |
 | 4 | RED team: attacker containers, objectives | Prototype merged (off by default); ADR for the real sandbox open |
 | 5 | PURPLE: joint exercises, detection-gap reports, rule tuning | Coverage report built; tuning workflow not started |
-| 6 | Classroom: multiple stations, teacher console, assignments, grading | Class coverage started; learning layer (ADR 0003) merged |
+| 6 | Classroom: multiple ranges, teacher console, assignments, grading | Class coverage started; learning layer (ADR 0003) merged |
 | After 1 | Animus, the personal machine mode (section 3): host sensor, "this machine" view, host actions | First slice built: ANIMUS mode and osquery host sensor (ADR 0005; osquery only, approved 2026-12-14) |
-| Guides and labs | Setup guides (provision each device once, then build a Minerva station, Reference station or Animus endpoint; [docs/station-builds.md](docs/station-builds.md)) and student labs starting with Lab 1, Hello, Vela! ([docs/student-labs.md](docs/student-labs.md)). "Lab" means student labs only (parallax 2026-12-14; the setup guides were Lab 0A, 0B, 0C) | Minerva station done; Reference station next on real gear; Lab 1 outline |
+| Guides and labs | Setup guides (provision each device once, then build a Minerva range, Reference range or Animus endpoint; [docs/range-builds.md](docs/range-builds.md)) and student labs starting with Lab 1, Hello, Vela! ([docs/student-labs.md](docs/student-labs.md)). "Lab" means student labs only (parallax 2026-12-14; the setup guides were Lab 0A, 0B, 0C) | Minerva range done; Reference range next on real gear; Lab 1 outline |
 | Classroom Wi-Fi lab | Student workstations reach Vela over a lab-only Wi-Fi network while their wired link stays on the school network (ADR 0004, proposed) | Draft design and guide |
 | Later (proposed) | External networks: discover, map and monitor a network Vela did not build, with the owner's written permission ([docs/external-networks.md](docs/external-networks.md)) | Proposed |
 | Later | Automated response, threat intel, Proto integration | Not started |
 
 ### Phase 0B in detail: hardware and topology
 
-**Goal:** choose the station topology and record it as
+**Goal:** choose the range topology and record it as
 `docs/decisions/0001-hardware-topology.md`.
 
 **Options to compare:**
@@ -298,8 +300,8 @@ Status, next steps and estimated dates are kept in one place:
 - Network layout: lab AP, uplink, sandbox bridge; where nftables rules live;
   how hard rule 2 is enforced.
 - Where does the MikroTik gear fit (mirror/SPAN port, uplink, separate lab)?
-- Station naming scheme.
-- Bill of materials per station and per class.
+- Device naming scheme.
+- Bill of materials per sensor kit and per class.
 
 **Benchmarks to run (plan only in Phase 0B; record results in the ADR):**
 
@@ -312,7 +314,7 @@ Status, next steps and estimated dates are kept in one place:
 ### Later phases (outline)
 
 - **Phase 1:** one Pi in LIVE mode; Suricata → shipper → event store → minimal
-  dashboard; schema v0.1; mode banner. *Status 2026-12-11:* station stack
+  dashboard; schema v0.1; mode banner. *Status 2026-12-11:* sensor stack
   built and tested end to end in TEST mode (ADR 0002, proposed); Revelo reads
   live events; install, offline bundle, benchmark scripts and the
   [bring-up runbook](docs/runbooks/phase-1-bring-up.md) are ready. Next: run
@@ -325,17 +327,17 @@ Status, next steps and estimated dates are kept in one place:
   first Snapgram/WorstBuy scenarios.
 - **Phase 4:** attacker/victim containers, RED objectives, isolation tests.
 - **Phase 5:** PURPLE exercises, detection-gap reports, rule tuning.
-- **Phase 6:** multiple stations, teacher console, assignments, grading.
+- **Phase 6:** multiple ranges, teacher console, assignments, grading.
 
 ### Building for the future (proposed 2026-12-12)
 
 parallax: "this first lab is small but we need to build for the future."
 Two later directions, both proposals:
 
-- **Lab kits** ([docs/station-builds.md](docs/station-builds.md)): a few pre-made
-  network layouts other teachers can follow, from one solo station up to a
+- **Lab kits** ([docs/range-builds.md](docs/range-builds.md)): a few pre-made
+  network layouts other teachers can follow, from one solo range up to a
   segmented network, an HQ + branch pair and a wireless campus, plus a
-  "mystery network" kit for practising discovery. Same station in every kit.
+  "mystery network" kit for practising discovery. Same range in every kit.
 - **External networks** ([docs/external-networks.md](docs/external-networks.md)):
   Vela analyzes a network it did not build, with many APs and switches.
   Order: authorize and scope, discover and map (SNMP/LLDP/CDP neighbor
@@ -355,7 +357,7 @@ Two later directions, both proposals:
 |---|---|---|
 | 1 | ~~Topology~~ **Answered:** hybrid (ADR 0001) | 0B |
 | 2 | Can a Pi 5 run Suricata + Zeek together at lab load? Plan in ADR 0001; scripts and runbook ready ([phase-1-bring-up.md](docs/runbooks/phase-1-bring-up.md)); Zeek tests wait for Phase 2 (ADR 0002, proposed) | 0B → 1 |
-| 3 | ~~Station naming scheme~~ **Answered:** industry role codes (section 5; replaced the Argo scheme 2026-12-12) | 0B |
+| 3 | ~~Device naming scheme~~ **Answered:** industry role codes (section 5; replaced the Argo scheme 2026-12-12) | 0B |
 | 4 | ~~Role of MikroTik gear~~ **Answered:** class network backbone (ADR 0001) | 0B |
 | 5 | Log shipper: Vector or Fluent Bit? **Proposed:** Vector (ADR 0002) | 1 |
 | 6 | Event store and dashboard stack. **Proposed:** vela-store (SQLite) + Revelo plain HTML/JS (ADR 0002) | 1 |
@@ -367,16 +369,16 @@ Two later directions, both proposals:
 | 12 | ~~Full end-state tools inventory for Vela~~ **Answered in Phase 0B:** [docs/tools-inventory.md](docs/tools-inventory.md) | 0B |
 | 13 | RouterOS provisioning/troubleshooting scripts: folder and file names (deferred by parallax) | Later |
 | 14 | ~~Class server name~~ **Answered:** `vela-01` (section 5) | 0B |
-| 15 | Light station event store that forwards to the server (part of Q6). **Proposed:** vela-store forwards to vela-01 (ADR 0002) | 1 |
+| 15 | Light sensor event store that forwards to the server (part of Q6). **Proposed:** vela-store forwards to vela-01 (ADR 0002) | 1 |
 | 16 | Animus (personal machine mode): host sensor choice (osquery, Wazuh agent, Sysmon) with RAM/CPU cost; consent form wording for student machines. **Sensor answered 2026-12-14: osquery only** (ADR 0005); consent wording still open | After 1 |
 | 17 | ~~Amend hard rule 1 for external networks?~~ **Answered 2026-12-12:** yes. Allowed with the owner's written permission and a scope file, read-only, no RED; district network only with district IT's written permission (section 2). RED changed the same day: allowed only with the Volenti mark (Q22) | Later |
 | 18 | External networks: run under LIVE (plus an authorization record and scope file), or a fourth fixed mode with its own banner and rules? If a new mode, proposed name **Foris** (Latin "outside, out of doors", the opposite of Animus) | Later |
 | 19 | Inventory and site model: devices as data (any number of APs/switches), and a proposed event field `vela.site` for which network an event came from | 2 or later |
 | 20 | Lab kits: confirm or rename the proposed kit names (Statio, Turma, Castra, Domus, Insula, Via, Campus, Incognita), which kits come first, and where kit files live (proposed `kits/<name>/`) | Later |
-| 21 | Station memory: can a Pi 5 4 GB be a kit station (lighter tool set) or a sensor-only node? 2 GB role? Decided by the sen-N1 4 GB benchmark | 1 |
+| 21 | Sensor memory: can a Pi 5 4 GB be a kit sensor (lighter tool set) or a sensor-only node? 2 GB role? Decided by the sen-N1 4 GB benchmark | 1 |
 | 22 | ~~Latin name for the pen-test mark~~ **Answered 2026-12-12:** **Volenti** (Latin "of the willing", from *volenti non fit iniuria*, "no injury is done to one who consents"; said voh-LEN-tee) | Later |
 | 23 | Volenti details: who may run RED on a marked network (teacher only, or students under supervision), the authorization template, and how the per-target allowlist is loaded | Later |
-| 24 | "Station" now means the whole site setup, so the code's per-device uses (installer `--role station`, `VELA_STATION`, `vela.station`, `deploy/station/`) need new names, e.g. `sensor`. **parallax decides** names | 1 |
-| 25 | Mirror port expansion (between endpoints; was Lab 1): rsw-01 is an RB5009 (hardware port mirroring, Marvell 88E6393X). Open: does sen-N1 take the mirror on a second port (USB Ethernet) so its main port keeps sending to vela-01? ([station-builds.md](docs/station-builds.md)). **Proposed 2026-12-14:** yes, a second port with no address (ADR 0004, classroom Wi-Fi lab) | Later |
+| 24 | ~~Per-device "station" names in code~~ **Answered 2026-12-16:** parallax retired "station" everywhere. Per device it is now **sensor** (`--role sensor`, `VELA_SENSOR`, `VELA_SENSORS`, `vela.sensor`, `deploy/sensor/`; the old names are still accepted). The three layers together are a **range** (Claude's pick, veto-able; section 5) | 1 |
+| 25 | Mirror port expansion (between endpoints; was Lab 1): rsw-01 is an RB5009 (hardware port mirroring, Marvell 88E6393X). Open: does sen-N1 take the mirror on a second port (USB Ethernet) so its main port keeps sending to vela-01? ([range-builds.md](docs/range-builds.md)). **Proposed 2026-12-14:** yes, a second port with no address (ADR 0004, classroom Wi-Fi lab) | Later |
 | 26 | Sensor-only build: a sensor that forwards to vela-01 without its own local dashboard (one job per box) | 2 |
-| 27 | Classroom Wi-Fi lab (ADR 0004): accept the dual-homed design; school IT's written approval for the lab access point and for workstations joining the lab SSID | Before classroom LIVE use |
+| 27 | Classroom Wi-Fi lab (ADR 0004): ~~accept the dual-homed design~~ (**accepted by parallax 2026-12-16**); still open: school IT's written approval for the lab access point and for workstations joining the lab SSID | Before classroom LIVE use |

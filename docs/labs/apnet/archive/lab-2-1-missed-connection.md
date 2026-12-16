@@ -56,7 +56,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench), TEST mode |
+| Range | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench), TEST mode |
 | ep-03 | Switched to DHCP with a link-local fallback, the way most laptops behave (vela-fault dhcp-no-answer, with the router's DHCP server on) |
 | Faults | The round cards from the range pack (to build); the fault tools **(vela-fault, rsw-fault)** |
 | Speed test | iperf3 on the endpoints (built into vela-setup) |

@@ -53,7 +53,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench), TEST mode |
+| Range | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench), TEST mode |
 | ep-02 | A practice account (analyst) with the hunt's folders and files from the range pack **(to build: a hunt script that builds and removes them)** |
 | Capture | The synthetic FTP capture from Vela's [synthetic captures](../../../../scenarios/) **(to build)** on ops-01 |
 

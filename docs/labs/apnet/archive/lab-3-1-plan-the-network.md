@@ -56,7 +56,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench), TEST mode |
+| Range | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench), TEST mode |
 | Client cards | The makerspace role cards from the range pack (to build): director, workshop lead, teacher, front desk, a member |
 | Speed test | iperf3 on the endpoints (built into vela-setup) |
 

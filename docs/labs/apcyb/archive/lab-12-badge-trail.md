@@ -49,13 +49,13 @@ in view while you work.
 ## Range setup: before you start
 
 The team's **range lead** gets the range ready with the
-[setup guides](../../../station-builds.md). No supervising adult is needed
+[setup guides](../../../range-builds.md). No supervising adult is needed
 for TEST mode. The range lead runs the play but does not open the answer
 file it writes.
 
 | Item | Ready when |
 |---|---|
-| Station | vela-01 ends vela-check in **READY**; Vela in **TEST** mode |
+| Range | vela-01 ends vela-check in **READY**; Vela in **TEST** mode |
 | The week *(to build)* | Range play **badge-week** creates a random week (badge.csv, door.csv, camera-notes.csv) on the team share and loads the same events into Vela. Each run hides a different set of incidents |
 | Staff list | The made-up Snapgram Labs staff list with badge numbers, teams and normal hours |
 

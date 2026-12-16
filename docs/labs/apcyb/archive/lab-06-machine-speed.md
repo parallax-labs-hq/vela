@@ -45,13 +45,13 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../../station-builds.md), before the lab starts. A
+[setup guides](../../../range-builds.md), before the lab starts. A
 **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends vela-check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends vela-check in **READY**; Vela in **LIVE** mode |
 | Red team | Range play **auto-campaign** ready on sen-RT1: a ping sweep, a port scan, a web scanner and SQL injection against ep-10, then SSH guessing on whichever endpoint answered, all in about 4 minutes. Run it twice: once for Round 1, once for Round 2 |
 | AI triage helper *(to build)* | Switched **off** for Round 1 and **on** for Round 2 in the Action toolkit |
 | Timer | A 10-minute timer on the projector for each round |

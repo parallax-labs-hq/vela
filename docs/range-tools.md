@@ -1,6 +1,6 @@
 # Range tools: vela-zone, vela-fault, rsw-fault and range plays
 
-The range tools set up a lab the same way every class and put the station
+The range tools set up a lab the same way every class and put the range
 back afterwards. An administrator runs them; students run the commands a
 student lab tells them to and nothing else. Every tool stays inside the hard
 rules: nothing leaves the closed lab network, and the red-team guard on
@@ -24,7 +24,7 @@ The commands are installed by `vela-setup` for the roles that use them:
 ## vela-zone: move a device into a lab zone
 
 A device keeps its **last number** in every zone
-([station builds](station-builds.md) section 2): ep-01 is `10.44.0.61` at home
+([range builds](range-builds.md) section 2): ep-01 is `10.44.0.61` at home
 (zone 0) and `10.44.4.61` in zone 4. Zone *Z* is the subnet `10.44.Z.0/24`,
 gateway `10.44.Z.1` by default. `vela-zone` sets this device's address and
 gateway; building the matching VLAN on rsw-01 or sw-01 is the lab's own job.

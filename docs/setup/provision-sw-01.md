@@ -1,8 +1,8 @@
 # Provision sw-01: the second switch
 
-This guide builds **sw-01**, the station's second switch. It plugs into
+This guide builds **sw-01**, the range's second switch. It plugs into
 rsw-01's **ether8** and gives the team seat, the extra endpoints and the
-practice target their own ports, so a station has room to grow. It is
+practice target their own ports, so a range has room to grow. It is
 built **once** as a plain switch: every port in one network, the lab
 address 10.44.0.2, and nothing that routes, hands out addresses or
 leads out of the lab. Labs that split the network into zones add their
@@ -63,7 +63,7 @@ brand, set the values in "What sw-01 ends up with" in its admin page.
 <summary><b>Choosing names.</b> sw-01 is always 10.44.0.2; a demo device is px-sw-01 at 10.44.0.102.</summary>
 
 The first switch is always .2
-([Station builds, section 2](../station-builds.md#2-lab-addresses)). A
+([Range builds, section 2](../range-builds.md#2-lab-addresses)). A
 demo switch that shares a network with participant devices is px-sw-01
 at 10.44.0.102. Tell both scripts the name before you run them (steps 6
 and 7).
@@ -251,10 +251,10 @@ In **New Terminal**, run:
 
 It saves the settings (without passwords) as sw-01-provisioned.rsc in
 **Files**. Drag it from the Files window to adm-01's Downloads and keep it
-with the station's records. Labs that change sw-01 end by putting these
+with the range's records. Labs that change sw-01 end by putting these
 settings back (Reference, below).
 
-## Join the station
+## Join the range
 
 1. Cable sw-01 **ether1** to rsw-01 **ether8**.
 2. Move adm-01's cable back to rsw-01 **ether2**.
@@ -271,7 +271,7 @@ settings back (Reference, below).
 through the uplink**.
 
 rsw-01 copies everything that crosses ether8 to the sensor's capture
-port, so Vela sees sw-01's devices talking to the rest of the station
+port, so Vela sees sw-01's devices talking to the rest of the range
 ([Provision rsw-01](provision-rsw-01.md), step 6, mirror). Run
 rsw-check on rsw-01 once: its line **ether8 (sw-01 uplink) is mirrored to
 ether7** should read PASS.
@@ -316,7 +316,7 @@ step 3 and run steps 6 and 7 again: the result is the same.
 
 ### Why sw-01 has no DHCP server and no routing
 
-rsw-01 is the station's router: the gateway address, the DHCP server and
+rsw-01 is the range's router: the gateway address, the DHCP server and
 the firewall all live there. A switch passes frames along; a second DHCP
 server on the same network would answer devices first half the time and
 hand out the wrong addresses. Keeping sw-01 a plain switch also keeps

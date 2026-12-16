@@ -95,7 +95,7 @@ simplest safe change, and proves it's fixed.
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
+| Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
 | ep-03 | Switched to DHCP with a link-local fallback, the way most laptops behave (vela-fault dhcp-no-answer, with the router's DHCP server on) |
 | Faults | The round cards from the range pack (to build); the fault tools **(vela-fault, rsw-fault)** |
 | Speed test | iperf3 on the endpoints (built into vela-setup) |
@@ -223,7 +223,7 @@ the network was not on anyone's list: find it.
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode |
+| Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode |
 | ep-04 | Provisioned like ep-01 at 10.44.0.64 and joined to vela-lab |
 | Read-only access | A read-only RouterOS user on rsw-01, sw-01 and ap-01 for the students **(to build: a "lab-read" user in the provisioning scripts)** |
 | The undocumented device | Any provisioned device from the instructor packet, cabled to sw-01 ether4 without a label, powered on before students arrive |
@@ -389,7 +389,7 @@ symptom looks like something it isn't.
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode, with ep-02 on sw-01 ether3 and ep-04 on vela-lab |
+| Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode, with ep-02 on sw-01 ether3 and ep-04 on vela-lab |
 | Saved settings | rsw-01 and ap-01 each have a saved copy of their provisioned settings |
 | Faults | Planted from the instructor packet: router faults with the lab fault script **(rsw-fault)**, endpoint faults with **(vela-fault)**, and any cable faults by hand. Each team's mix differs |
 | User reports | The instructor packet's user-report cards, one per symptom |

@@ -48,12 +48,12 @@ in view while you work.
 ## Range setup: before you start
 
 The team's **range lead** gets the range ready with the
-[setup guides](../../../station-builds.md). No supervising adult is needed
+[setup guides](../../../range-builds.md). No supervising adult is needed
 for TEST mode.
 
 | Item | Ready when |
 |---|---|
-| Station | vela-01 ends vela-check in **READY**; Vela in **TEST** mode with Scenario 001 (Snapgram: scan, guess, inject, export) loaded |
+| Range | vela-01 ends vela-check in **READY**; Vela in **TEST** mode with Scenario 001 (Snapgram: scan, guess, inject, export) loaded |
 | Pretext script *(to build)* | The made-up "help desk call" script and four tactic cards are on the team share |
 
 ## What you learn

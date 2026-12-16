@@ -54,7 +54,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench) |
+| Range | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench) |
 | Mode | LIVE, with every agreement on file, the instructor present |
 | Saved settings | A saved export of rsw-01, so the team can compare before and after |
 | Event cards | The three event cards from the range pack (to build), each with what to do and the reset |

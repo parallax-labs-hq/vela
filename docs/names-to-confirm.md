@@ -20,13 +20,13 @@ pollux, janus, specula, vigil-NN.
 |---|---|
 | `detego/` | Monitoring layer code (sensor, shipper, store, replay) |
 | `detego/sensor/`, `detego/shipper/`, `detego/store/`, `detego/replay/` | One folder per container |
-| `deploy/station/`, `deploy/server/` | Compose files and settings templates per role |
+| `deploy/sensor/`, `deploy/server/` | Compose files and settings templates per role |
 | `scripts/` | Install, bundle and test-link scripts |
 | `scripts/bench/` | Benchmark script |
 | `docs/runbooks/` | Step-by-step guides (first: `phase-1-bring-up.md`) |
 | `docs/event-schema.md` | Event field reference |
 | `detego/sensor/rules/vela-local.rules` | Vela teaching rules |
-| `scripts/vela-install.sh` | Installer (one script, `--role station` or `--role server`) |
+| `scripts/vela-install.sh` | Installer (one script, `--role sensor` or `--role server`) |
 | `scripts/get-vela.sh` | One-line installer from GitHub (downloads, then runs vela-install.sh) |
 | `--data` (installer option) | Folder for Vela's data and logs, e.g. `/srv/vela` |
 | `scripts/make-offline-bundle.ps1` / `.sh` | USB bundle makers (Windows / Linux) |
@@ -40,9 +40,9 @@ pollux, janus, specula, vigil-NN.
 |---|---|
 | `vela-sensor` | Suricata with Vela's safety checks |
 | `vela-shipper` | Vector: eve.json to Vela events |
-| `vela-store` | Event store, live stream and web server for Revelo (station and arx) |
+| `vela-store` | Event store, live stream and web server for Revelo (sensors and vela-01) |
 | `vela-replay` | TEST scenario traffic (synthetic pcaps) |
-| Compose projects `vela` (station) and `vela-server` (arx) | Group names Docker shows |
+| Compose projects `vela` (sensor) and `vela-server` (vela-01) | Group names Docker shows |
 | `vela-juice-shop`, `vela-dvwa`, `vela-dvwa-db`; volume `vela-dvwa-db` | Practice target containers on ep-10 (2026-12-15) |
 
 ## On the devices
@@ -61,7 +61,7 @@ pollux, janus, specula, vigil-NN.
 
 ## Environment variables (`VELA_UPPER_SNAKE`)
 
-`VELA_ROLE`, `VELA_MODE`, `VELA_STATION`, `VELA_STATIONS`, `VELA_TEST_SOURCE`
+`VELA_ROLE`, `VELA_MODE`, `VELA_SENSOR`, `VELA_SENSORS`, `VELA_TEST_SOURCE`
 (`files` / `veth`), `VELA_CAPTURE_IFACE`, `VELA_UPLINK_IFACE`,
 `VELA_LIVE_ACK` (value `lab-network-only`), `VELA_LAB_GATEWAY`,
 `VELA_HOME_NET`, `VELA_FORWARD_URL`, `VELA_STORE_PORT`, `VELA_STORE_URL`,
@@ -73,8 +73,8 @@ pollux, janus, specula, vigil-NN.
 
 | Name | What it is |
 |---|---|
-| `vela.schema_version`, `vela.mode`, `vela.station`, `vela.source`, `vela.scenario_id` | Vela fields on every event |
-| `vela.health.*`, `vela.story.*` | Station health and scenario step |
+| `vela.schema_version`, `vela.mode`, `vela.sensor`, `vela.source`, `vela.scenario_id` | Vela fields on every event |
+| `vela.health.*`, `vela.story.*` | Sensor health and scenario step |
 | Datasets `vela.health`, `vela.scenario` | Vela's own record types |
 | Severity labels LOW, MED, HIGH, CRIT (1–4) | From SPEC; mapping in ADR 0002 |
 | SIDs 1100001–1100008 | Vela teaching rules (local SID range starts at 1100001) |
@@ -88,7 +88,7 @@ Quiet, Recon, Password guessing, Web attack, Objective reached.
 
 | Name | Where |
 |---|---|
-| `<STATION> · STATION`, `ARX · CLASS WALL`, `DEMO · SIMULATED DATA` | Top bar, by mode |
+| `<SENSOR> · SENSOR`, `ARX · CLASS WALL`, `DEMO · SIMULATED DATA` | Top bar, by mode |
 | "No internet threat feed here" note | Threat map in live mode |
 
 
@@ -135,8 +135,8 @@ Not in use anywhere yet; nothing to rename. Mark ✅ keep or ✏️ with a new n
 | `docs/lab-kits.md` | Pre-made lab layouts for other teachers | |
 | `docs/external-networks.md` | Plan for monitoring a network Vela did not build | |
 | `kits/<name>/` | Future folder per kit (guide, diagram, scripts, inventory) | |
-| Statio | Kit: solo station | post, outpost |
-| Turma | Kit: team bench, 2–4 stations | a small cavalry squadron |
+| Statio | Kit: solo range | post, outpost |
+| Turma | Kit: team bench, 2–4 ranges | a small cavalry squadron |
 | Castra | Kit: classroom (the reference lab) | army camp |
 | Domus | Kit: home network | house, home |
 | Insula | Kit: segmented network (VLAN zones) | city block |
@@ -252,7 +252,7 @@ them. Mark ✏️ with a new name to rename.
 
 `/api/alerts`, `/api/triage`, `/api/cases`, `/api/cases/<id>` (`/notes`,
 `/alerts`, `/report`), `/api/explain`, `/api/assets`, `/api/lookup`,
-`/api/pcaps` (`/keep`), `/api/coverage` (`/report`, `/stations`).
+`/api/pcaps` (`/keep`), `/api/coverage` (`/report`, `/sensors`).
 
 ### Words analysts see
 
@@ -319,7 +319,7 @@ devices add 100 (parallax's idea). Range (parallax, 2026-12-13): labs
 reserve 10.44.0.0/16; flat labs use 10.44.0.0/24, zones (VLANs) use
 10.44.Z.0/24 with the same last numbers. Routers move off their factory
 range (MikroTik 192.168.88.x) on day one. Full table:
-[lab-kits.md section 2](station-builds.md#2-lab-addresses).
+[lab-kits.md section 2](range-builds.md#2-lab-addresses).
 
 | Name or number | What it is |
 |---|---|
@@ -399,20 +399,20 @@ All rows below are Claude's picks.
 | `rsw-01-provisioned` | Name of the export rsw-01 keeps after provisioning |
 | `docs/setup/` | Folder for setup guides (admin builds) |
 | `provision-ep-01.md`, `provision-sen-n1.md`, `provision-rsw-01.md`, `provision-adm-01.md` | Provisioning guides, site titles "Provision ep-01" etc. |
-| `minerva-station.md` "Build a Minerva station" | Was Lab 0A |
-| `reference-station.md` "Build the Reference station" | Was Lab 0B |
+| `minerva-range.md` "Build a Minerva range" | Was Lab 0A |
+| `reference-range.md` "Build the Reference range" | Was Lab 0B |
 | `animus-endpoint.md` "Set up Animus on an endpoint" | Was Lab 0C |
-| `classroom-wifi.md` "Add classroom Wi-Fi to a station" | Was classroom-wifi-lab.md |
-| `docs/station-builds.md` "Station builds" | Was lab-kits.md; builds and expansions |
+| `classroom-wifi.md` "Add classroom Wi-Fi to a range" | Was classroom-wifi-lab.md |
+| `docs/range-builds.md` "Range builds" | Was lab-kits.md; builds and expansions |
 | Mirror port, Wireless, Decouple and segment (expansions) | Were Labs 1, 2, 3 |
 | `docs/student-labs.md` "Student labs" | Student lab progression and rules |
 | `docs/labs/`, `lab-NN-kebab-name.md` | Student lab guides; first: `lab-01-hello-vela.md` "Lab 1: Hello, Vela!" |
 | `docs/labs/labs.json` | Machine-readable list of student labs and their objective tags |
 | Framework ids `apcsp`, `secplus` | AP Computer Science Principles; CompTIA Security+ SY0-701 (added to ui/learn/standards.js) |
-| Site groups "Provision devices", "Build a station", "Student labs", "Admin guides" | Guides menu sections on parallax-labs.org |
+| Site groups "Provision devices", "Build a range", "Student labs", "Admin guides" | Guides menu sections on parallax-labs.org |
 | "Objectives this lab meets", "Filter labs by course or certification" | Tag block and filter headings on the guides site |
-| ops workstation, `ops-NN` (ops-01 = .91, .91 to .99) | A computer that does admin work inside a lab or a team; distinct from adm-01, the station admin console (range control) |
-| "station admin console", "range control" | adm-01's role in the two-team range: management zone, never in an exercise |
+| ops workstation, `ops-NN` (ops-01 = .91, .91 to .99) | A computer that does admin work inside a lab or a team; distinct from adm-01, the range admin console (range control) ✅ **Confirmed by parallax 2026-12-16.** |
+| "range admin console", "range control" | adm-01's role in the two-team range: management zone, never in an exercise |
 | Two-team range; Team A, Team B; zones 0 management, 1 Team A, 2 Team B | Proposed expansion (design only) |
 | `vela-setup --build arx` (default) / `--build minerva`; lab-role `BUILD=` | Which build vela-01 is; `--name arx` still accepted and becomes vela-01 (Arx build) |
 | `provision-sen-rt1.md` "Provision sen-RT1"; vela-setup role `redteam` (`--name sen-RT1`/`sen-RT2`, .48/.49) | Red-team workstation provisioning guide and role (2026-12-15) |
@@ -441,7 +441,7 @@ All rows below are Claude's picks.
 | Made-up staff for Lab 14: Ana Ruiz, Ben Okafor, Cleo Park, Dev Shah, Eli Moss | Hardware lab staff accounts |
 | "Briefing", "Mission questions", "Debrief" | The opening and closing sections of every lab (KWL; parallax, 2026-12-15) |
 | AP Networking labs: ids net-NN, slugs apnet-NN-name, folder docs/labs/apnet/, labs.json "course" field (vela, apnet, apcyb) | Course lab numbering, agreed with the AP Cybersecurity labs (2026-12-15) |
-| ops-01 as the team seat in AP Networking labs (engineering and analyst workstation) | The proposed ops workstation role, used for students' WinBox, ssh, Wireshark and Vela (2026-12-15) |
+| ops-01 as the team seat in AP Networking labs (engineering and analyst workstation) | The proposed ops workstation role, used for students' WinBox, ssh, Wireshark and Vela (2026-12-15) ✅ **Confirmed by parallax 2026-12-16.** |
 | sw-01 on a hEX S (interim), rtr-02 (branch router, hEX S) | Lab 7, 8, 12 switch and Lab 10 branch router (2026-12-15) |
 | Zone VLANs: zone 0 untagged, zone Z on VLAN Z*10 (10, 20, 30, 40) | Keeps provisioned devices working unchanged in segmented labs (2026-12-15) |
 | Branch subnet 10.44.10.0/24; link subnets 10.44.254.0/30 and 10.44.254.4/30 | Lab 10 two-site routing (2026-12-15) |
@@ -451,14 +451,14 @@ All rows below are Claude's picks.
 | Project path for AP Cybersecurity: apsec-course-repo course-guide/project-path.md; roles "range lead" (rotating), "supervising adult", red cell, blue cell, scribe | Fully project-based course plan and team roles (2026-12-15) |
 | sw-02 (10.44.40.2, small MikroTik switch), ep-04 and ep-05 in the flood tank; tank zone 10.44.40.0/24 | AP Cybersecurity Lab 16 (2026-12-15) |
 | Zones 10.44.50.0/24 (cafe) and 10.44.60.0/24 (tunnel) | AP Cybersecurity Lab 19 VPN (2026-12-15) |
-| `srv-01` (10.44.0.11), "lab services server": lab DNS; store.lab.example for the HTTPS store | AP Cybersecurity Projects 5 and 13. parallax 2026-12-16: lab DNS gets its own server in big labs (may share vela-01 in small labs); sw-02 approved |
+| `srv-01` (10.44.0.11), "lab services server": lab DNS; store.lab.example for the HTTPS store | AP Cybersecurity Projects 5 and 13. parallax 2026-12-16: lab DNS gets its own server in big labs (may share vela-01 in small labs); sw-02 approved ✅ **Confirmed by parallax 2026-12-16.** |
 | Tools: vela-door, data plays (threat-brief, badge-week, web-week), https-door, package shelf (10.44.0.10:8041), Ticket Desk, Supply Notes, vela-race, malware zoo specimens, web log forwarding | Tools the AP Cybersecurity labs need, not built yet (2026-12-15) |
 | Range plays added: asset-sheet, stray, zoo, legacy-app, scan-versions, soft-host, mfa-backup, quiet-three, lost-laptop, store-breach, fake-cert, store-reset, supply-notes, file-server, rogue-dhcp, dhcp-client, flood, scan-variants, zones; renamed accounts-lab3, accounts-lab28, research-lab34, intrusion-lab31 | AP Cybersecurity labs (2026-12-15) |
 | Made-up names: Parallax Lab CA, Ticket Desk, Supply Notes, "the state rules card" | AP Cybersecurity Labs 26, 35, 37, 40 (2026-12-15) |
 
 | `sw-setup.rsc`, `sw-check.rsc`, `sw-01-provisioned`; `rtr-setup.rsc`, `rtr-check.rsc`, `rtr-02-provisioned` | RouterOS setup and READY check for sw-01 (hEX S, plain switch, 10.44.0.2) and rtr-02 (hEX S, branch router), and the exports they keep (2026-12-15) |
 | `provision-ops-01.md`, `provision-sw-01.md`, `provision-rtr-02.md` | Provisioning guides, site titles "Provision ops-01", "Provision sw-01", "Provision rtr-02" (2026-12-15) |
-| vela-setup ops role: `--name ops-01` ... `ops-09` (.91 to .99), `--browser brave|firefox|none`, `BROWSER=` in /etc/vela/lab-role, WinBox in `/opt/winbox` (command `winbox`) | The ops workstation build (2026-12-15) |
+| vela-setup ops role: `--name ops-01` ... `ops-09` (.91 to .99), `--browser brave|firefox|none`, `BROWSER=` in /etc/vela/lab-role, WinBox in `/opt/winbox` (command `winbox`) | The ops workstation build (2026-12-15) ✅ **Confirmed by parallax 2026-12-16.** |
 | `vela-iperf3` (service), "speed test server" | iperf3 server on port 5201 on the practice target (vela-setup --targets), inside the target guard (2026-12-15) |
 | rsw-01 ether8 label "sw-01 switch uplink"; "bench mirror" (ether6 and ether8 copied to ether7) | rsw-01 port map for the AP Networking bench (2026-12-15) |
 | rtr-02 port labels: ether1 "Link A (main)", ether2 "Link B (backup)", ether3 "Branch: ep-03" | Branch router port map (2026-12-15) |
@@ -483,3 +483,23 @@ All rows below are Claude's picks.
 | AP Networking projects: Team launch, Help desk, Lock it down, Small office rescue, Office upgrade, Guard the office, Build the makerspace, Segment the office, Game Day network, Read the wire, Branch office, Store downtime SOC, Network jobs and AI; files `project-NN-slug.md`, slugs `apnet-pNN-slug`, ids `net-p01` to `net-p13` | The 13-project AP Networking year (parallax chose 13 projects with phases, 2026-12-15); same layout as AP Cybersecurity |
 | `docs/labs/apnet/archive/`, "review labs (archived)", labs.json `kind: project`, `replaces`, `status: archived`, `archived_into` | Where the 29 single-topic labs live now, and how labs.json links them to their project |
 | Scope ids `net-p03`, `net-p06`, `net-p08`, `net-p09`, `net-p12` (were net-02, 06, 08, 12, 11 and 27) | Range scopes follow the project ids |
+
+## Decided 2026-12-16: "station" retired
+
+parallax: nothing is called "station" any more (the one possible exception
+is a student's machine signing in to Vela, which the docs already call a
+**student workstation**). Applied everywhere except the accepted ADRs 0001,
+0002, 0003 and 0005 and the handoffs, which are dated records and keep the
+words of their day.
+
+| Name | What it is |
+|---|---|
+| **sensor** (per device) ✅ parallax 2026-12-16 | What the code called a "station": `--role sensor`, `VELA_SENSOR`, `VELA_SENSORS`, event field `vela.sensor`, `deploy/sensor/`, `VELA_ROLE=sensor`, API `/api/coverage/sensors`, offline image `vela-sensor-arm64.tar`, top bar `SEN-N1 · SENSOR`. The old names (`--role station`, `VELA_STATION`, `VELA_STATIONS`, `vela.station`, `/api/coverage/stations`, `vela-station-arm64.tar`) are still accepted, and installers rename old settings in place, so existing installs keep working |
+| **range** (Claude's pick, veto any) | Vela's three layers working together on one network: Detego sensors, Revelo views, Instruo tools, with vela-01 at the center (was "station", defined 2026-12-12). Industry term for an isolated practice network with monitoring, and already the word for range control, range plays and range tools. Other candidates: deployment, site, SOC cell |
+| `docs/range-builds.md` "Range builds" | Was `station-builds.md` "Station builds" |
+| `setup/minerva-range.md` "Build a Minerva range"; `setup/reference-range.md` "Build the reference range" | Were `minerva-station.md` and `reference-station.md`; guide slugs `#minerva-range`, `#reference-range` (old links redirect) |
+| "Add classroom Wi-Fi to a range"; site group "Build a range" | Were "... to a station" and "Build a station" |
+| "range admin console" | adm-01's role (was "station admin console") |
+| "Sensor health" panel, id `sensor-health` | Was "Station health" (`station-health`); saved layouts are moved over |
+| "sensor kit" | A Raspberry Pi 5 sensor with its parts, in the Phase 0B bill of materials (docs/reference-lab.md; was "station") |
+| `tests/test_sensor_rename.py` | Tests that old events, old stores and old settings still work |

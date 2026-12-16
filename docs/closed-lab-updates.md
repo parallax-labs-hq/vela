@@ -28,7 +28,7 @@ current.
 | C. Vendor packages through adm-01 | Network gear firmware | rsw-01 and other MikroTik devices | Wrong package for the hardware |
 | D. Local mirror on vela-01 (planned) | Many devices, one download | All Linux devices | vela-01 itself still needs option A or B |
 
-Endpoints that exist only to be watched (ep-01 in the Reference station) do not need
+Endpoints that exist only to be watched (ep-01 in the Reference range) do not need
 updates during a lab. They stay on the lab network only.
 
 ## 2. Option A: temporary update network
@@ -98,7 +98,7 @@ powershell -ExecutionPolicy Bypass -File scripts\make-offline-bundle.ps1 -Out E:
 ```bash
 lsblk
 sudo mkdir -p /mnt/usb && sudo mount /dev/sda1 /mnt/usb
-sudo bash /mnt/usb/vela-bundle/vela/scripts/vela-install.sh --role station --name sen-N1 --bundle /mnt/usb/vela-bundle
+sudo bash /mnt/usb/vela-bundle/vela/scripts/vela-install.sh --role sensor --name sen-N1 --bundle /mnt/usb/vela-bundle
 ```
 
 - lsblk lists drives; use the name it shows for the USB drive (often sda1).

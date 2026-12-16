@@ -46,13 +46,13 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | ep-10 | **The web store** (Parallax Supply Co., TCP 3000) | 10.44.0.70 |
 | ep-01 | A second host to talk to | 10.44.0.61 |
 | rsw-01 | The router: its own CLI is part of the lab | 10.44.0.1 |
-| sen-N1, vela-01 | The station's view of the same traffic | 10.44.0.21, 10.44.0.10 |
+| sen-N1, vela-01 | The range's view of the same traffic | 10.44.0.21, 10.44.0.10 |
 
 ## Range control: before you start
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench) runs in LIVE mode |
+| Range | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench) runs in LIVE mode |
 | ops-01 | Provisioned with Wireshark, and the team's account in the wireshark group so it can capture ([Provision ops-01](../../../setup/provision-ops-01.md)) |
 | Web store | Reset before class (sudo docker restart vela-juice-shop on ep-10) |
 | Access | A read-only RouterOS user on rsw-01 for the team |
@@ -158,7 +158,7 @@ ping -c 1 10.44.0.70
 7. **The sign-in.** Find your sign-in request (Follow, TCP Stream). Can
    you read your made-up password? Write what that means for any site
    that uses plain HTTP, and which protocol fixes it.
-8. **The station's view.** In Vela at http://10.44.0.10:8040, find the
+8. **The range's view.** In Vela at http://10.44.0.10:8040, find the
    same sign-in. Did the sensor see it? Why or why not? (Think about
    which ports the sensor watches, and where ops-01 and ep-10 plug in.)
 9. **The layer poster.** Pick one HTTP packet and draw it as a stack:
@@ -191,7 +191,7 @@ ping -c 1 10.44.0.70
 - Capture only on the lab port of ops-01. Never capture any other
   network.
 - Use made-up sign-in details only. Captures stay on ops-01 and are
-  deleted at the end (no captures leave the station).
+  deleted at the end (no captures leave the range).
 
 ## Debrief
 
@@ -220,4 +220,4 @@ Answer on your own. Questions 1 to 2 answer the mission questions; use your evid
 
 1. **Capture rights.** Putting the student account in the wireshark
    group lets it capture on ops-01's port only. OK, or should captures
-   come from the station (Vela's packet viewer) instead?
+   come from the range (Vela's packet viewer) instead?

@@ -42,7 +42,7 @@ them in view while you work: each mission adds evidence.
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../station-builds.md) before each mission.
+[setup guides](../../range-builds.md) before each mission.
 A **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
@@ -50,7 +50,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends vela-check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends vela-check in **READY**; Vela in **LIVE** mode |
 | Scope file | Loaded on sen-RT1 with sudo vela-play scope cyb-13 (it lists 10.44.0.70 and 10.44.0.62 and lands in /etc/vela/scope.txt) |
 | Records server stand-in | On ep-02, range play **clinic-server** starts a plain HTTP file listing on port 8000 and an FTP service with made-up "records" (no real data) |
 | Scanner seat | sen-RT1 signed in as **parallax**; a terminal open in /srv/redteam/lab13 |
@@ -60,7 +60,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Background traffic | Range play **office-traffic** on ep-01 fetches a made-up file from ep-02 over plain HTTP (port 8000) every 30 seconds, and signs in to it once a minute |
 | Red team | Range play **arp-path** ready on sen-RT1, aimed at 10.44.0.61 and 10.44.0.62 only |
 | Students on ep-01 | A **student** account on ep-01 that can read its ARP table (ip neigh needs no sudo) |
@@ -70,8 +70,8 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| Lab DNS *(to build)* | srv-01 (10.44.0.11, the lab services server) answers lab names (store.snapgram.example → 10.44.0.70) on port 53 for the lab network only, and rsw-01's DHCP hands it out as the DNS server. A small station can run the same service on vela-01 instead |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Lab DNS *(to build)* | srv-01 (10.44.0.11, the lab services server) answers lab names (store.snapgram.example → 10.44.0.70) on port 53 for the lab network only, and rsw-01's DHCP hands it out as the DNS server. A small range can run the same service on vela-01 instead |
 | ep-02 | Set to DHCP for this mission (range play **dhcp-client ep-02**), so it asks for its settings |
 | Red cell | Range play **rogue-dhcp** ready on sen-RT1: answers ep-02's DHCP requests faster than rsw-01, naming sen-RT1 as the DNS server, and answers store.snapgram.example with sen-RT1's own address |
 | Baseline | sw-01's configuration saved as **baseline-lab15** |

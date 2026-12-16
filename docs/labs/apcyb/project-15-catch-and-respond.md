@@ -42,7 +42,7 @@ them in view while you work: each mission adds evidence.
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../station-builds.md) before each mission.
+[setup guides](../../range-builds.md) before each mission.
 A **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
@@ -50,7 +50,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Honeypot *(to build)* | sen-H1 at 10.44.0.45 runs a fake file server (SSH and a file share that accept the made-up "guest" sign-in) and reports every touch to Vela |
 | File server | Range play **file-server** *(to build)* on ep-02 creates /srv/share with made-up folders (contracts, payroll, menus) and the made-up staff accounts |
 | Red | The practice card (instructor site) gives the red cell its mission and one leaked staff password |
@@ -66,7 +66,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | The breach *(to build)* | The day before, range play **store-breach** on sen-RT1 signs in to the store with a reused staff password, downloads the made-up customer export and plants a copy on a fake "paste site" page on sen-RT1. It picks a random set of fields each run (names, emails, addresses, partial or full made-up card numbers, order history) |
 | The email | The customer's email is in the team share's inbox folder |
 | Notice rules | The team share has the made-up "state rules card" (what this made-up state requires and when) *(to build)* |

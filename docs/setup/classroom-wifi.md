@@ -1,22 +1,23 @@
-# Add classroom Wi-Fi to a station
+# Add classroom Wi-Fi to a range
 
 Student workstations stay on the school network over Ethernet, for
 internet and everything else students already use, and join a separate
 **lab Wi-Fi** that reaches only Vela. Vela watches only the lab side.
 
 > **Status: DRAFT, not yet run on hardware (2026-12-14).** Design record:
-> [ADR 0004](../decisions/0004-classroom-wifi-lab.md) (proposed). Commands
+> [ADR 0004](../decisions/0004-classroom-wifi-lab.md) (design accepted
+> 2026-12-16; school IT's written approvals still needed). Commands
 > marked *(verify)* have not been tested on this exact gear. Do not use
 > this guide with students until it has been run once end to end and this
 > notice is removed.
 
-This guide starts from a finished [Reference station](reference-station.md) reference
-station: rsw-01, sen-N1, vela-01 and adm-01 built and working in LIVE mode.
+This guide starts from a finished [Reference range](reference-range.md) reference
+range: rsw-01, sen-N1, vela-01 and adm-01 built and working in LIVE mode.
 
 ## Before you start: approvals
 
 Get these **in writing** before any hardware goes into the classroom.
-Keep the signed copies with the station's records.
+Keep the signed copies with the range's records.
 
 | Approval | From | What it must say |
 |---|---|---|
@@ -34,12 +35,12 @@ Ethernet unplugged for the length of the lab.
 
 | Device | Role | Hardware | Qty | Notes |
 |---|---|---|---|---|
-| rsw-01 | **Router and switch**: the closed lab network | MikroTik RB5009UPr+S+IN | 1 | From the Reference station. Powers ap-01 over the cable (PoE) |
+| rsw-01 | **Router and switch**: the closed lab network | MikroTik RB5009UPr+S+IN | 1 | From the Reference range. Powers ap-01 over the cable (PoE) |
 | ap-01 | **Access point**: the lab Wi-Fi | MikroTik [cAP ax](https://mikrotik.com/product/cap_ax) | 1 | Powered by rsw-01; no power supply needed |
-| sen-N1 | **Sensor** | [Pi 4GB kit](../pi-kit.md) | 1 | From the Reference station guide, plus a USB Ethernet adapter |
+| sen-N1 | **Sensor** | [Pi 4GB kit](../pi-kit.md) | 1 | From the Reference range guide, plus a USB Ethernet adapter |
 | USB Ethernet adapter | sen-N1's capture port | USB 3, gigabit, Realtek RTL8153 or ASIX AX88179 chip | 1 | Both chips work in Raspberry Pi OS with no driver install |
-| vela-01 | **Server** | [PC](../pi-kit.md#pc) | 1 | From the Reference station |
-| adm-01 | **Admin console** | [PC](../pi-kit.md#pc) (Windows) | 1 | From the Reference station. Never joins the lab Wi-Fi |
+| vela-01 | **Server** | [PC](../pi-kit.md#pc) | 1 | From the Reference range |
+| adm-01 | **Admin console** | [PC](../pi-kit.md#pc) (Windows) | 1 | From the Reference range. Never joins the lab Wi-Fi |
 | Student workstations | **Workstations**: where students use Vela; their lab Wi-Fi traffic is watched | School-managed Windows PCs with Ethernet and Wi-Fi | one per seat | Keep their school names and their school Ethernet |
 
 > **Choosing the hardware.** Any access point that can bridge one SSID to
@@ -54,7 +55,7 @@ Ethernet cables added in this guide: 2, Cat 6, 1 to 3 m.
 
 | Link | From | Type | To | Connected at |
 |---|---|---|---|---|
-| 1 to 4 | Reference station's cables | Ethernet | rsw-01 ports 2 to 5 | Already connected |
+| 1 to 4 | Reference range's cables | Ethernet | rsw-01 ports 2 to 5 | Already connected |
 | 5 | ap-01, Ethernet port (PoE in) | Ethernet | rsw-01 port 6 (ether6) | Step 2 |
 | 6 | sen-N1, USB Ethernet adapter | Ethernet | rsw-01 port 7 (ether7) | Step 5 |
 | 7 | Each student workstation | Wi-Fi | SSID **vela-lab** on ap-01 | Step 9 |
@@ -65,12 +66,12 @@ Ethernet cables added in this guide: 2, Cat 6, 1 to 3 m.
 
 | Device | Lab address | Subnet mask | Gateway | Set in |
 |---|---|---|---|---|
-| rsw-01 | 10.44.0.1 | 255.255.255.0 (/24) | (it is the router) | Reference station |
+| rsw-01 | 10.44.0.1 | 255.255.255.0 (/24) | (it is the router) | Reference range |
 | ap-01 | 10.44.0.3 | 255.255.255.0 (/24) | none | [Provision ap-01](provision-ap-01.md) |
-| vela-01 | 10.44.0.10 | 255.255.255.0 (/24) | none | Reference station |
-| sen-N1 | 10.44.0.21 | 255.255.255.0 (/24) | none | Reference station |
+| vela-01 | 10.44.0.10 | 255.255.255.0 (/24) | none | Reference range |
+| sen-N1 | 10.44.0.21 | 255.255.255.0 (/24) | none | Reference range |
 | sen-N1 capture port | **no address** | | | Step 6 |
-| adm-01 | 10.44.0.51 | 255.255.255.0 (/24) | none | Reference station |
+| adm-01 | 10.44.0.51 | 255.255.255.0 (/24) | none | Reference range |
 | Student workstations | rsw-01 hands out 10.44.0.200 to .254 on the lab Wi-Fi | 255.255.255.0 (/24) | **none** | Steps 1 and 9 |
 
 55 automatic addresses cover a class of up to 55 workstations.
@@ -86,7 +87,7 @@ stay on its school Ethernet), port 7 is out of the lab bridge, every frame
 in and out of port 6 (ap-01) is copied to port 7 (sen-N1's capture
 port), and port 6 powers ap-01 (PoE).
 
-1. Connect adm-01 to rsw-01 port 2, as in the Reference station.
+1. Connect adm-01 to rsw-01 port 2, as in the Reference range.
 2. Open **WinBox** on adm-01. In the **Connect To** box type
    10.44.0.1. **Login:** admin. **Password:** the admin password you
    set when you provisioned rsw-01. Click **Connect**.
@@ -177,7 +178,7 @@ Change this line so it reads exactly (ADAPTER as above):
 VELA_CAPTURE_IFACE=ADAPTER
 ```
 
-Leave the other LIVE lines from the Reference station as they are written there:
+Leave the other LIVE lines from the Reference range as they are written there:
 VELA_MODE=LIVE, VELA_LIVE_ACK=lab-network-only, VELA_LAB_GATEWAY=no.
 Save: **Ctrl+O**, **Enter**, **Ctrl+X**. Then:
 

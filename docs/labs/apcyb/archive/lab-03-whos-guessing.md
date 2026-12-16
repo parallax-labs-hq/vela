@@ -44,13 +44,13 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../../station-builds.md), before the lab starts. A
+[setup guides](../../../range-builds.md), before the lab starts. A
 **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | vela-01, sen-N1, sen-RT1 and ep-01 each end vela-check in **READY**; Vela in **LIVE** mode |
+| Range | vela-01, sen-N1, sen-RT1 and ep-01 each end vela-check in **READY**; Vela in **LIVE** mode |
 | Lab accounts on ep-01 | The made-up accounts for this lab exist (the range play **accounts-lab3** creates them; each pair gets one account name) |
 | Profile page | The made-up "Meet the team" page for those accounts (names, pets, birthdays, teams) is open on the analyst seats |
 | Red team | You sit at sen-RT1. Range play **guess-ssh** is ready, aimed at ep-01 only |

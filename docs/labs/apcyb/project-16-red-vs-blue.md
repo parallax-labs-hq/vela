@@ -5,7 +5,7 @@
 > *(to build)*.
 
 The whole year in one exercise. Snapgram's network runs on the full
-station: staff computers, a file server, the web store, a Wi-Fi network
+range: staff computers, a file server, the web store, a Wi-Fi network
 and Vela watching it all. The **blue team** has one period to harden and
 watch it. Then a **red team** of classmates gets a **time-boxed,
 written scope** and tries to reach a goal. Both sides score: red for
@@ -46,13 +46,13 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../station-builds.md), before the lab starts. A
+[setup guides](../../range-builds.md), before the lab starts. A
 **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Baselines | rsw-01, sw-01 and ap-01 configurations saved as **baseline-lab43**; range play **snapgram-day** restores every endpoint to its starting state |
 | Starting weaknesses | snapgram-day leaves known weaknesses for the blue team to find: weak made-up passwords on ep-01, an open file listing on ep-02, DVWA at **low** on ep-10, no firewall rules between staff and servers, an unused switch port enabled |
 | Honeypot | sen-H1 *(to build)* running fake services on the lab network |
@@ -165,5 +165,5 @@ signed rules of engagement.
 - Range play snapgram-day *(to build)*: restores endpoints and plants the
   starting weaknesses; the list and a scoring key go on the instructor
   site.
-- For a class with several blue teams on one station, teams take turns
-  defending; a second station makes it parallel.
+- For a class with several blue teams on one range, teams take turns
+  defending; a second range makes it parallel.

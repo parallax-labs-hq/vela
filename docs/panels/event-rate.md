@@ -32,7 +32,7 @@ AP codes are at topic or learning objective level. Check exact Essential Knowled
 
 | | |
 |---|---|
-| Flat and low | A quiet network, or a sensor that stopped sending. Check station health. |
+| Flat and low | A quiet network, or a sensor that stopped sending. Check sensor health. |
 | Regular waves | Scheduled jobs, class periods, backups. |
 | Sudden spike | A scan, a flood, or a big download. Check top talkers. |
 | Events up, alerts flat | Busy but not suspicious. |

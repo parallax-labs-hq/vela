@@ -49,12 +49,12 @@ in view while you work.
 ## Range setup: before you start
 
 The team's **range lead** gets the range ready with the
-[setup guides](../../../station-builds.md). No supervising adult is needed
+[setup guides](../../../range-builds.md). No supervising adult is needed
 for TEST mode.
 
 | Item | Ready when |
 |---|---|
-| Station | vela-01 ends vela-check in **READY**; Vela in **TEST** mode |
+| Range | vela-01 ends vela-check in **READY**; Vela in **TEST** mode |
 | Replays *(to build)* | Range play **threat-brief** loads three campaign replays (A, B, C) into Vela's scenario list and puts the three case files on the team share |
 
 ## What you learn

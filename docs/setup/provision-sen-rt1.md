@@ -1,12 +1,12 @@
 # Provision sen-RT1: the red-team workstation
 
-sen-RT1 is the station's **red-team workstation**: the box an operator
-attacks from, so that analysts on the other side of the station can
+sen-RT1 is the range's **red-team workstation**: the box an operator
+attacks from, so that analysts on the other side of the range can
 detect, investigate and respond. It carries the attack tools and nothing
 else, and a **red-team guard** on the box itself lets it send traffic only
 to the lab network. This guide builds it once, from a Debian 13 desktop
 install to a checked workstation with its fixed lab address, and every
-station then uses it as it is. Allow about an hour, most of it waiting for
+range then uses it as it is. Allow about an hour, most of it waiting for
 the setup script.
 
 > **Authorized use only.** Attack tools are legal to own and illegal to
@@ -65,7 +65,7 @@ unplug afterwards, so it can never sit on two networks by accident.
 <summary><b>Choosing names.</b> sen-RT1 and sen-RT2 take .48 and .49; a demo device adds px and 100 to its address.</summary>
 
 Red-team workstations take .48 and .49: sen-RT1 is 10.44.0.48 and sen-RT2
-is 10.44.0.49 ([Station builds, section 2](../station-builds.md#2-lab-addresses)).
+is 10.44.0.49 ([Range builds, section 2](../range-builds.md#2-lab-addresses)).
 A demo device that shares a network with participant devices adds the
 prefix px and 100 to its address: px-sen-RT1 is 10.44.0.148. Use the
 prefixed name everywhere this guide shows sen-RT1, including the hostname
@@ -402,13 +402,13 @@ sudo vela-check
 
 **You should see:** PASS lines, including **Red-team guard on** and
 **Internet not reachable (as it should be)**, and a last line starting
-with **READY**. One WARN is expected until sen-RT1 joins the station:
+with **READY**. One WARN is expected until sen-RT1 joins the range:
 "Lab cable not connected".
 
-## Join the station
+## Join the range
 
 sen-RT1 is ready. Cable its lab port to **sw-01 ether4** when a lab uses
-it ([Provision sw-01](provision-sw-01.md)); in a station without sw-01,
+it ([Provision sw-01](provision-sw-01.md)); in a range without sw-01,
 use rsw-01's spare **ether8** (the
 [rsw-01 port map](provision-rsw-01.md)). Once it is
 cabled, sudo vela-check on sen-RT1 should still say READY, and this
@@ -479,7 +479,7 @@ The guard is a firewall table (nftables) on sen-RT1 itself. Its rules, in
 - local name announcements on the lab port (mDNS), and DHCP requests so
   the update network can hand the USB Wi-Fi adapter an address.
 
-Nothing is forwarded between networks. The station's design keeps the lab
+Nothing is forwarded between networks. The range's design keeps the lab
 closed already (no gateway, no DNS, rsw-01's internet port off); the guard
 is a second lock on the one device built to attack. sudo vela-setup pauses
 it while it runs, so updates can download, and switches it back on when

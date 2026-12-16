@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-An attack doesn't happen in one click; it happens in phases, and every phase is a chance to stop it. Your team replays a full attack in Vela, maps every step to the phases of a cyberattack, and then asks the question leadership cares about: what do we own, what could happen to it, and what do we do about each risk? The project ends with a risk register and a defense-in-depth plan for the station.
+An attack doesn't happen in one click; it happens in phases, and every phase is a chance to stop it. Your team replays a full attack in Vela, maps every step to the phases of a cyberattack, and then asks the question leadership cares about: what do we own, what could happen to it, and what do we do about each risk? The project ends with a risk register and a defense-in-depth plan for the range.
 
 | | |
 |---|---|
@@ -36,12 +36,12 @@ them in view while you work: each mission adds evidence.
 
 1. What are the phases of a cyberattack, and where in those phases could a defender have stopped this one?
 2. How do you rate a risk, and how do you choose to accept, avoid, transfer or reduce it?
-3. What does defense in depth look like on this station, layer by layer?
+3. What does defense in depth look like on this range, layer by layer?
 
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../station-builds.md) before each mission.
+[setup guides](../../range-builds.md) before each mission.
 A **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
@@ -49,14 +49,14 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | vela-01 ends vela-check in **READY**; Vela in **TEST** mode with Scenario 001 (Snapgram: scan, guess, inject, export) loaded |
+| Range | vela-01 ends vela-check in **READY**; Vela in **TEST** mode with Scenario 001 (Snapgram: scan, guess, inject, export) loaded |
 | Pretext script *(to build)* | The made-up "help desk call" script and four tactic cards are on the team share |
 
 ### For Mission B: Risk register
 
 | Item | Ready when |
 |---|---|
-| Station | Every device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every device ends its check in **READY**; Vela in **LIVE** mode |
 | Template | The course's [risk report template](https://github.com/parallax-labs-hq/apsec-course-repo/blob/main/handouts/risk-report-template.md) on the team share |
 
 ## What you learn
@@ -154,7 +154,7 @@ Review material: the archived lab [Anatomy of an attack](archive/lab-07-anatomy-
 
 Every security program starts with a **risk register**: what we have,
 what could go wrong, how likely, how bad, and what we will do about it.
-The team builds one for the thing it knows best: **its own station**.
+The team builds one for the thing it knows best: **its own range**.
 It finds every asset on the network and in the room, rates each risk,
 chooses a strategy for each, and designs layers of controls, then tests
 one layer live. Allow four class periods (about 200 minutes).
@@ -206,11 +206,11 @@ Leans on College Board topic 2.1 (risk, controls and defense in depth).
 
 ### Part D: Test one layer (45 minutes)
 
-11. **Choose one detective control** the station already has (for
+11. **Choose one detective control** the range already has (for
     example, Vela alerting on a new device or on a port scan). Predict
     exactly what it will show.
 12. **Test it.** The range lead plugs a spare, provisioned endpoint into
-    a free port for one minute (or the team watches the station's own
+    a free port for one minute (or the team watches the range's own
     practice alert). Record what Vela showed and how long it took.
 13. **Update the register** with what the test proved.
 
@@ -228,7 +228,7 @@ Review material: the archived lab [Risk register](archive/lab-08-risk-register.m
 Everything listed under each mission's evidence, plus the project's
 deliverable:
 
-- The annotated attack timeline and the station's risk register with a strategy and at least two layered controls for each top risk.
+- The annotated attack timeline and the range's risk register with a strategy and at least two layered controls for each top risk.
 
 ## Debrief
 
@@ -237,7 +237,7 @@ project (name the mission it came from), then the last question.
 
 1. **Mission question 1.** What are the phases of a cyberattack, and where in those phases could a defender have stopped this one? Cite the evidence that proves your answer.
 2. **Mission question 2.** How do you rate a risk, and how do you choose to accept, avoid, transfer or reduce it? Cite the evidence that proves your answer.
-3. **Mission question 3.** What does defense in depth look like on this station, layer by layer? Cite the evidence that proves your answer.
+3. **Mission question 3.** What does defense in depth look like on this range, layer by layer? Cite the evidence that proves your answer.
 4. Think ahead: every layer so far was digital. Which risk in your register could someone exploit just by walking into the room?
 
 ## Reset

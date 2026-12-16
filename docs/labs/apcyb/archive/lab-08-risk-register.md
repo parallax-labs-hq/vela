@@ -6,7 +6,7 @@
 
 Every security program starts with a **risk register**: what we have,
 what could go wrong, how likely, how bad, and what we will do about it.
-The team builds one for the thing it knows best: **its own station**.
+The team builds one for the thing it knows best: **its own range**.
 It finds every asset on the network and in the room, rates each risk,
 chooses a strategy for each, and designs layers of controls, then tests
 one layer live. Allow four class periods (about 200 minutes).
@@ -18,7 +18,7 @@ Leans on College Board topic 2.1 (risk, controls and defense in depth).
 | Unit | 2 · Securing Spaces |
 | Mode | LIVE on the closed lab network (watching only) |
 | Team | Pairs for the inventory, whole team for the register |
-| Devices | Every device on the station; vela-01 and sen-N1 for the inventory, analyst seats |
+| Devices | Every device on the range; vela-01 and sen-N1 for the inventory, analyst seats |
 
 > **Authorization, isolation, consent.** You look, list and rate. Nothing
 > is attacked or changed except in Part D, where the change is agreed by
@@ -45,12 +45,12 @@ in view while you work.
 ## Range setup: before you start
 
 The team's **range lead** gets the range ready with the
-[setup guides](../../../station-builds.md). A **supervising adult** signs
+[setup guides](../../../range-builds.md). A **supervising adult** signs
 off LIVE mode.
 
 | Item | Ready when |
 |---|---|
-| Station | Every device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every device ends its check in **READY**; Vela in **LIVE** mode |
 | Template | The course's [risk report template](https://github.com/parallax-labs-hq/apsec-course-repo/blob/main/handouts/risk-report-template.md) on the team share |
 
 ## What you learn
@@ -107,11 +107,11 @@ Kept in [labs.json](../../labs.json): AP Cybersecurity 2.1.D, 2.1.E, 2.1.F, 2.1.
 
 ## Part D: Test one layer (45 minutes)
 
-11. **Choose one detective control** the station already has (for
+11. **Choose one detective control** the range already has (for
     example, Vela alerting on a new device or on a port scan). Predict
     exactly what it will show.
 12. **Test it.** The range lead plugs a spare, provisioned endpoint into
-    a free port for one minute (or the team watches the station's own
+    a free port for one minute (or the team watches the range's own
     practice alert). Record what Vela showed and how long it took.
 13. **Update the register** with what the test proved.
 

@@ -89,7 +89,7 @@ A /30 holds exactly two usable addresses: one for each router.
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode |
+| Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode |
 | rtr-02 | Provisioned as the branch router: name, 10.44.10.1 on its LAN ports, link addresses on ether1 and ether2, no routes ([Provision rtr-02](../../setup/provision-rtr-02.md)) |
 | Cabling | ap-01 unplugged from rsw-01 ether6 and ep-01 moved to sw-01 ether3 for this lab; links A and B and ep-03 cabled as above |
 | rsw-01 | The lab profile takes ether6 and ether4 out of the bridge and gives them the link addresses; the mirror stays on ether6 (link A) **(to build: rsw-lab net-4-4)** |
@@ -250,7 +250,7 @@ service the school wants to add.
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
+| Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
 | IPv6 | The lab profile adds a documentation IPv6 network (2001:db8:44::/64) to rsw-01 with router advertisements on **(to build: rsw-lab net-4-6)** |
 | rtr-02 | Its provisioned export saved on ops-01; unplugged from the bench |
 | Access | The crew may reset and restore rtr-02, and add one Netwatch entry on rsw-01 |

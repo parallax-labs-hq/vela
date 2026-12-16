@@ -46,13 +46,13 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../../station-builds.md), before the lab starts. A
+[setup guides](../../../range-builds.md), before the lab starts. A
 **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Controller simulator *(to build)* | Range play **tractor --reset** on ep-03 starts the controller as shipped: a web panel on port 80 with a default sign-in, Telnet on 23 with the same default, plain-text telemetry to ep-01 every 5 seconds on UDP 5005, and a "remote stop" command with no sign-in |
 | Engineer access | Each group's engineer signs in to ep-03 as **engineer** (sudo allowed for this lab) from ops-01 |
 | Paperwork | LIVE sign-off and lab agreements on file |

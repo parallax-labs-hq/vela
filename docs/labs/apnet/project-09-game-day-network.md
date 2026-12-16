@@ -282,7 +282,7 @@ already provisioned with their guides and checked to **READY**.
 | Provisioned devices | rsw-01, ap-01, vela-01, sen-N1 (with its capture adapter), adm-01, ep-01 to ep-03, ep-10 and sen-RT1 each pass their check script; ep-04 (a fourth Pi 4GB kit, provisioned like ep-01) and ops-01 ([Provision ops-01](../../setup/provision-ops-01.md)) too |
 | sw-01 | Provisioned as a plain stage switch at 10.44.0.2 ([Provision sw-01](../../setup/provision-sw-01.md)). Today we use the second MikroTik hEX S; see "Choosing the hardware" |
 | Saved settings | rsw-01, sw-01 and ap-01 each have a saved copy of their provisioned settings (the provisioning guides' last step), so they can be put back after the lab |
-| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) works end to end in LIVE mode: the reference station with classroom Wi-Fi, sw-01 on ether8, and the sensor copying ether6 and ether8 |
+| Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) works end to end in LIVE mode: the reference range with classroom Wi-Fi, sw-01 on ether8, and the sensor copying ether6 and ether8 |
 | Game Day kit | Installed on ep-10, ep-01 to ep-04 **(to build)** |
 | Authorization | LIVE mode: the school administrator sign-off and each student's acceptable-use agreement are on file ([classroom use](../../classroom-use.md)). sen-RT1 runs only from adm-01's instructions, inside the closed lab |
 | Instructor packet | The game day injects and the reference build are on the instructor site (sign-in only) |
@@ -311,7 +311,7 @@ cable.
 At the end of the lab, restore rsw-01, sw-01 and ap-01 from their saved
 settings, and run the zone reset on each endpoint **(to build:
 vela-zone 0)**, which puts its lab address back to zone 0 with no
-gateway. Then run each device's check script to READY. The station is
+gateway. Then run each device's check script to READY. The range is
 then ready for any other lab.
 
 </details>
@@ -502,7 +502,7 @@ ip route
 25. **After-action review:** for each incident (both game days), what happened, how long
     until you noticed, how long until it was fixed, and what you would
     change in the design.
-26. Help range control put the station back (see "Putting it back").
+26. Help range control put the range back (see "Putting it back").
 
 ### Evidence of learning
 
@@ -533,7 +533,7 @@ Review version of this phase: [Game Day network](archive/project-3-game-day-netw
 - Everything stays on the closed lab network. No device in this project
   joins the school network or the internet.
 - Only range control runs sen-RT1. Students never touch it.
-- Exports and screenshots stay on the station: no passwords or Wi-Fi
+- Exports and screenshots stay on the range: no passwords or Wi-Fi
   keys in documents (remove them before saving an export).
 
 ## Debrief

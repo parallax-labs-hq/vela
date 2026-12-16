@@ -1,6 +1,6 @@
-# Station health
+# Sensor health
 
-> Panel id: station-health. The name is a default a lab can rename in Vela.
+> Panel id: sensor-health. The name is a default a lab can rename in Vela.
 
 ## What this tool is
 

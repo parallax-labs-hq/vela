@@ -12,16 +12,16 @@ and the end-state [tools inventory](tools-inventory.md).
 
 | Tier | What you get | Approx. cost |
 |---|---|---|
-| **Starter** | One station, works alone. A teacher demo, a club, or a single lab team | ~$300 |
-| **Classroom (reference)** | Six stations, a class server, a MikroTik class network | ~$2,250 + a spare PC |
+| **Starter** | One sensor kit, works alone. A teacher demo, a club, or a single lab team | ~$300 |
+| **Classroom (reference)** | Six sensor kits, a class server, a MikroTik class network | ~$2,250 + a spare PC |
 | **Classroom (budget)** | Same layout, cheaper MikroTik gear, fewer ports to grow into | ~$2,000 + a spare PC |
 
-Start with the Starter tier. Every later tier reuses the same station.
+Start with the Starter tier. Every later tier reuses the same sensor kit.
 
 Other network layouts (home network, segmented, HQ + branch, wireless
-campus, mystery network) are proposed in [station-builds.md](station-builds.md).
+campus, mystery network) are proposed in [range-builds.md](range-builds.md).
 
-## 2. Station (all tiers)
+## 2. Sensor kit (all tiers)
 
 | Part | Spec | Approx. |
 |---|---|---|
@@ -32,7 +32,7 @@ campus, mystery network) are proposed in [station-builds.md](station-builds.md).
 | microSD 32 GB | recovery only | $10 |
 | USB Wi-Fi adapter | in-kernel Linux driver (MediaTek mt7921au or mt7612u) | $25–35 |
 | Case | fits the HAT+ and the cooler | $15 |
-| **Station total** | | **≈ $290–315** |
+| **Sensor kit total** | | **≈ $290–315** |
 
 ## 3. Class network (MikroTik)
 
@@ -42,12 +42,12 @@ RouterOS, and AP Networking students can learn on it. Roles:
 | Role | Reference model | List | Budget model | List | Why |
 |---|---|---|---|---|---|
 | Router and firewall | **RB5009UG+S+IN** | $219 | **hEX S** | $69–79 | Routes lab VLANs, firewall, NAT to the one uplink, DHCP |
-| Switch | **CRS326-24G-2S+IN** (RouterOS) | $199 | **CSS610-8G-2S+IN** (SwOS) | $119 | VLANs and a hardware mirror port; 24 ports leave room for 12+ stations |
+| Switch | **CRS326-24G-2S+IN** (RouterOS) | $199 | **CSS610-8G-2S+IN** (SwOS) | $119 | VLANs and a hardware mirror port; 24 ports leave room for 12+ sensor kits |
 | Lab Wi-Fi (optional) | **cAP ax** | ~$120 (check) | none: each Pi hosts its own AP | $0 | For more devices than a Pi's ~6 clients; then LIVE capture uses the mirror port |
 | **Network total** | | **≈ $420–540** | | **≈ $190–200** | |
 
 The budget switch runs SwOS, which is simpler than RouterOS and has 8 ports
-(fills up at about six stations plus the server).
+(fills up at about six sensor kits plus the server).
 
 ### Example port plan (reference switch)
 
@@ -76,11 +76,11 @@ A spare desktop or a used business PC.
 If you have no spare PC, a used business tower that meets "recommended"
 typically costs a few hundred dollars (check local prices).
 
-## 5. Classroom totals (six stations)
+## 5. Classroom totals (six sensor kits)
 
 | Item | Reference | Budget |
 |---|---|---|
-| 6 stations | ~$1,750–1,900 | ~$1,750–1,900 |
+| 6 sensor kits | ~$1,750–1,900 | ~$1,750–1,900 |
 | MikroTik network | ~$420–540 | ~$190–200 |
 | Class server | spare PC | spare PC |
 | Cables, power strip | ~$50 | ~$50 |
@@ -90,13 +90,13 @@ typically costs a few hundred dollars (check local prices).
 
 | Portable (follow as written) | Swap allowed (same job, different brand) | Not portable (check locally) |
 |---|---|---|
-| Station build and software | Any managed switch with **VLANs and port mirroring** | **School IT approval** for a lab Wi-Fi network and an uplink. Many districts ban unapproved access points |
+| Sensor kit build and software | Any managed switch with **VLANs and port mirroring** | **School IT approval** for a lab Wi-Fi network and an uplink. Many districts ban unapproved access points |
 | Class server spec (any x86-64 PC that meets it) | Any router that does VLANs, firewall and NAT | **Admin sign-off** for LIVE monitoring (docs/classroom-use.md) |
-| Sandbox isolation (lives on the station, no network gear involved) | Any Wi-Fi 6 AP that supports VLAN-tagged SSIDs | The uplink itself: some schools give a separate line, some don't |
+| Sandbox isolation (lives on the sensor kit, no network gear involved) | Any Wi-Fi 6 AP that supports VLAN-tagged SSIDs | The uplink itself: some schools give a separate line, some don't |
 | | | MikroTik provisioning scripts (RouterOS only; other brands configure by hand) |
 
 **Safety does not depend on the network gear.** The sandbox (RED tools) never
-leaves the station, so a swapped switch or router can't weaken hard rule 2.
+leaves the sensor kit, so a swapped switch or router can't weaken hard rule 2.
 
 ## Sources
 

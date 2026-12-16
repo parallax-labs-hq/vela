@@ -60,7 +60,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench) runs in LIVE mode, with ep-02 on sw-01 ether3 and ep-04 on vela-lab |
+| Range | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench) runs in LIVE mode, with ep-02 on sw-01 ether3 and ep-04 on vela-lab |
 | Saved settings | rsw-01 and ap-01 each have a saved copy of their provisioned settings |
 | Faults | Planted from the instructor packet: router faults with the lab fault script **(rsw-fault)**, endpoint faults with **(vela-fault)**, and any cable faults by hand. Each team's mix differs |
 | User reports | The instructor packet's user-report cards, one per symptom |

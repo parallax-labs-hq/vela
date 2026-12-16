@@ -45,13 +45,13 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../../station-builds.md), before the lab starts. A
+[setup guides](../../../range-builds.md), before the lab starts. A
 **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends vela-check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends vela-check in **READY**; Vela in **LIVE** mode |
 | Scope file | Loaded on sen-RT1 with sudo vela-play scope cyb-13 (it lists 10.44.0.70 and 10.44.0.62 and lands in /etc/vela/scope.txt) |
 | Records server stand-in | On ep-02, range play **clinic-server** starts a plain HTTP file listing on port 8000 and an FTP service with made-up "records" (no real data) |
 | Scanner seat | sen-RT1 signed in as **parallax**; a terminal open in /srv/redteam/lab13 |

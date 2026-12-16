@@ -89,7 +89,7 @@ and what the AI assistant will cost the network. You interview the
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
+| Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
 | Client cards | The makerspace role cards from the range pack (to build): director, workshop lead, teacher, front desk, a member |
 | Speed test | iperf3 on the endpoints (built into vela-setup) |
 

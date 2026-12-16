@@ -43,13 +43,13 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../../station-builds.md), before the lab starts. A
+[setup guides](../../../range-builds.md), before the lab starts. A
 **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Drop server | Range play **drop-server** on ep-10 serves http://10.44.0.70:8090/ where anyone on the lab network can upload and download files (plain HTTP on purpose) |
 | Accounts | Partner A signs in to ep-01 and partner B to ep-02 as **student**, each in a folder named for the pair (~/lab36-PAIR) |
 | Paperwork | LIVE sign-off and lab agreements on file |

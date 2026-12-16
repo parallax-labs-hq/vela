@@ -53,7 +53,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench) is built, cabled and checked, in TEST mode |
+| Range | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench) is built, cabled and checked, in TEST mode |
 | Accounts | Each student has a sign-in on ops-01 and a read-only Vela account |
 | Forms | The [classroom use](../../../classroom-use.md) acceptable-use agreement for each student |
 | Labels | Every device labeled with its role name |

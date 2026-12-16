@@ -53,12 +53,12 @@ in view while you work.
 ## Range setup: before you start
 
 The team's **range lead** gets the range ready with the
-[setup guides](../../../station-builds.md). A **supervising adult** signs
+[setup guides](../../../range-builds.md). A **supervising adult** signs
 off LIVE mode and is in the room while sen-RT1 runs.
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | The store | Reset to a clean start (range play **store-reset** *(to build)* restarts the vela-juice-shop container) |
 | Practice card | The red cell has the Lab 38 practice card (instructor site): the audit scope and four starting hints, no answers |
 

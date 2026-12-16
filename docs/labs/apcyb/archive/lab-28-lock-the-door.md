@@ -45,13 +45,13 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../../station-builds.md), before the lab starts. A
+[setup guides](../../../range-builds.md), before the lab starts. A
 **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | ep-02 | Range play **accounts-lab28** creates the made-up accounts (visitor1 to visitor8, two of them with the same made-up password) and saves ep-02's PAM files as a baseline |
 | Admin access | Each pair signs in to ep-02 as **sysadmin** (sudo allowed) from ops-01 |
 | Policy | Snapgram's made-up "Workstation sign-in policy" handed out (below) |

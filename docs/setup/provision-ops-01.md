@@ -1,6 +1,6 @@
 # Provision ops-01: the team seat
 
-ops-01 is the station's **ops workstation**: the seat a team works from
+ops-01 is the range's **ops workstation**: the seat a team works from
 inside a lab. From it the team configures the network gear in WinBox,
 signs in to endpoints over ssh, captures traffic with Wireshark, runs
 speed tests, and watches Vela in the browser. It is a full desktop with
@@ -58,7 +58,7 @@ never on two networks by accident.
 <summary><b>Choosing names.</b> ops-01 to ops-09 take .91 to .99; a demo device adds px and 100 to its address.</summary>
 
 Ops workstations take .91 to .99: ops-01 is 10.44.0.91, ops-02 is
-10.44.0.92 ([Station builds, section 2](../station-builds.md#2-lab-addresses)).
+10.44.0.92 ([Range builds, section 2](../range-builds.md#2-lab-addresses)).
 A demo device that shares a network with participant devices adds the
 prefix px and 100 to its address: px-ops-01 is 10.44.0.191. Use your
 device's name everywhere this guide shows ops-01, including the hostname
@@ -319,9 +319,9 @@ sudo vela-check
 **You should see:** PASS lines, including **WinBox installed**,
 **Browser: Brave** and **parallax may capture with Wireshark**, and a last
 line starting with **READY**. One WARN is expected until ops-01 joins the
-station: "Lab cable not connected".
+range: "Lab cable not connected".
 
-## Join the station
+## Join the range
 
 ops-01 is ready. Cable its lab port to **sw-01 ether2**, the team seat's
 port ([Provision sw-01](provision-sw-01.md)). Once it is cabled, sudo

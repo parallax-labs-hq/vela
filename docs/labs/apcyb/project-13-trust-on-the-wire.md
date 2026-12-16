@@ -42,7 +42,7 @@ them in view while you work: each mission adds evidence.
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../station-builds.md) before each mission.
+[setup guides](../../range-builds.md) before each mission.
 A **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
@@ -50,7 +50,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Drop server | Range play **drop-server** on ep-10 serves http://10.44.0.70:8090/ where anyone on the lab network can upload and download files (plain HTTP on purpose) |
 | Accounts | Partner A signs in to ep-01 and partner B to ep-02 as **student**, each in a folder named for the pair (~/lab36-PAIR) |
 | Paperwork | LIVE sign-off and lab agreements on file |
@@ -59,7 +59,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Names | Every analyst seat resolves store.lab.example to 10.44.0.70 (a line in /etc/hosts, or the lab DNS if your range runs it) |
 | HTTPS front door *(to build)* | Range play **https-door** on ep-10 can put a web proxy on port 443 in front of the store, using a certificate file the team provides |
 | Red | Range play **fake-cert** *(to build)* ready on sen-RT1: places sen-RT1 on the path between one analyst seat and ep-10 and serves the store with a self-made certificate |

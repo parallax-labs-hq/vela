@@ -42,7 +42,7 @@ them in view while you work: each mission adds evidence.
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../station-builds.md) before each mission.
+[setup guides](../../range-builds.md) before each mission.
 A **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
@@ -50,7 +50,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | The store | Reset to a clean start (range play **store-reset** *(to build)* restarts the vela-juice-shop container) |
 | Practice card | The red cell has the Mission A practice card (instructor site): the audit scope and four starting hints, no answers |
 
@@ -58,7 +58,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | ep-10, sen-RT1, vela-01 and sen-N1 end vela-check in **READY**; Vela in **LIVE** mode |
+| Range | ep-10, sen-RT1, vela-01 and sen-N1 end vela-check in **READY**; Vela in **LIVE** mode |
 | DVWA | Reset (DVWA → Setup → Create / Reset Database) and its security level set to **low** |
 | Practice card | Each group has the Mission B practice card (instructor site): one input per attack type for DVWA |
 | Log access | The log analyst signs in to ep-10 as **parallax** from ops-01 (or reads the projected logs) |
@@ -68,7 +68,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | The app *(to build)* | Range play **supply-notes --install** on ep-02 copies the app's source to /srv/supply-notes and runs it on port 5000. Its flaws: SQL built by joining strings, notes shown without escaping, a download link that takes any file path, debug mode on, a default admin password |
 | Editor | Each developer pair edits on ep-02 over SSH from an analyst seat (nano, or any editor the team knows) |
 | Practice card | The red cell has the Mission C practice card (instructor site) |

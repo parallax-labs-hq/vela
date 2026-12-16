@@ -64,7 +64,7 @@ A /30 holds exactly two usable addresses: one for each router.
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench) runs in LIVE mode |
+| Range | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench) runs in LIVE mode |
 | rtr-02 | Provisioned as the branch router: name, 10.44.10.1 on its LAN ports, link addresses on ether1 and ether2, no routes ([Provision rtr-02](../../../setup/provision-rtr-02.md)) |
 | Cabling | ap-01 unplugged from rsw-01 ether6 and ep-01 moved to sw-01 ether3 for this lab; links A and B and ep-03 cabled as above |
 | rsw-01 | The lab profile takes ether6 and ether4 out of the bridge and gives them the link addresses; the mirror stays on ether6 (link A) **(to build: rsw-lab net-4-4)** |

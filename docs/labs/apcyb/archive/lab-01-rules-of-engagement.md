@@ -8,7 +8,7 @@ Before any security team touches a network, it agrees on **who does
 what, what is allowed, and what the law says**. In this lab the team
 forms itself, works through three real-world style cases about the law
 and ethics of security work, writes its own rules of engagement, signs
-the lab agreement and then takes its first look at the station it will
+the lab agreement and then takes its first look at the range it will
 defend all year. Allow two class periods (about 100 minutes).
 
 Course launch for Unit 1 (the course's Lesson 1.0 as a project).
@@ -47,12 +47,12 @@ in view while you work.
 
 The team's **range lead** (a rotating role; pick the first one in Part
 A, so a volunteer does this table) gets the range ready with the
-[setup guides](../../../station-builds.md). A **supervising adult** is
+[setup guides](../../../range-builds.md). A **supervising adult** is
 present and keeps the signed agreements.
 
 | Item | Ready when |
 |---|---|
-| Station | vela-01 ends vela-check in **READY** and Vela is in **TEST** mode (practice traffic, no network watched) |
+| Range | vela-01 ends vela-check in **READY** and Vela is in **TEST** mode (practice traffic, no network watched) |
 | Readings | The course's [attack-lab safety rules](https://github.com/parallax-labs-hq/apsec-course-repo/blob/main/course-guide/attack-lab-safety.md) and [lab companies](https://github.com/parallax-labs-hq/apsec-course-repo/blob/main/course-guide/lab-company.md) are open on every seat |
 | Agreements | One printed lab agreement per student, with the family signature line |
 
@@ -102,12 +102,12 @@ Read each made-up case, decide as a team, and write your reasoning.
 6. **Sign the lab agreement.** Each student signs; the supervising adult
    collects them with the family signatures.
 
-## Part D: First look at the station (20 minutes)
+## Part D: First look at the range (20 minutes)
 
 7. **Open Vela** at http://10.44.0.10:8040. Find the TEST banner and the
    dashed line. Name the panels you already know from
    [Lab 1: Hello, Vela!](../../lab-01-hello-vela.md).
-8. **Draw the station**: every device on the
+8. **Draw the range**: every device on the
    [range table](../README.md#the-ap-cybersecurity-range), its address and
    its job. Mark the one device that is allowed to attack.
 
@@ -116,7 +116,7 @@ Read each made-up case, decide as a team, and write your reasoning.
 - The team charter and the three case write-ups.
 - The team's rules of engagement and the signed agreements (kept by the
   supervising adult, never in a repository).
-- The station drawing.
+- The range drawing.
 
 ## Debrief
 

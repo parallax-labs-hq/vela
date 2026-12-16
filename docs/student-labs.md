@@ -1,9 +1,9 @@
 # Student labs
 
-**Labs are for students.** Each one starts on a Vela station an
+**Labs are for students.** Each one starts on a Vela range an
 administrator has already built and checked
-([Station builds](station-builds.md)), and asks students to use one tool
-for one idea. Getting the station working is never a student's lab
+([Range builds](range-builds.md)), and asks students to use one tool
+for one idea. Getting the range working is never a student's lab
 (parallax, 2026-12-14).
 
 > **Status: DRAFT (2026-12-14).** Lab 1 is an outline for review. The
@@ -11,10 +11,10 @@ for one idea. Getting the station working is never a student's lab
 
 ## The progression
 
-| Lab | Idea | Tool students use | Station it needs |
+| Lab | Idea | Tool students use | Range it needs |
 |---|---|---|---|
-| **1. Hello, Vela!** *(outline)* | A SOC dashboard tells a story: alerts, severity, a timeline | The Vela dashboard, read only | Any station in TEST mode |
-| 2. What one sensor sees *(proposed)* | A sensor sees only traffic that reaches its own port | Dashboard + one harmless test request from ep-01 | Reference station, LIVE |
+| **1. Hello, Vela!** *(outline)* | A SOC dashboard tells a story: alerts, severity, a timeline | The Vela dashboard, read only | Any range in TEST mode |
+| 2. What one sensor sees *(proposed)* | A sensor sees only traffic that reaches its own port | Dashboard + one harmless test request from ep-01 | Reference range, LIVE |
 | 3. Investigate a suspect machine *(proposed)* | Looking inside one computer: accounts, services, scheduled jobs, listening ports | "This machine" view, alert triage, the host report | Animus endpoint |
 | 4. Between endpoints *(proposed)* | Mirror ports: seeing traffic that does not touch the sensor | Dashboard, event stream | Mirror port expansion |
 | 5. Wireless *(proposed)* | What a wired sensor sees of Wi-Fi clients | Dashboard, network map | Wireless expansion |
@@ -22,7 +22,7 @@ for one idea. Getting the station working is never a student's lab
 
 ## Rules every lab follows
 
-- **The station is already running.** The administrator provisions every
+- **The range is already running.** The administrator provisions every
   device and runs each check script to READY before students arrive.
   The lab guide lists what must be READY in an "Administrator: before
   class" box, never as student steps.
@@ -48,7 +48,7 @@ for one idea. Getting the station working is never a student's lab
   to an earlier concept or hint at one coming up (without naming a
   later lab).
 - **No student data in repositories:** notes, screenshots and reports stay
-  on the station (hard rule 3).
+  on the range (hard rule 3).
 
 ## Lab guides
 
@@ -84,7 +84,7 @@ for one idea. Getting the station working is never a student's lab
 ### The AP Networking bench
 
 Every AP Networking lab starts from the same cabling: the
-[reference station](setup/reference-station.md) with
+[reference range](setup/reference-range.md) with
 [classroom Wi-Fi](setup/classroom-wifi.md), plus sw-01 on rsw-01's spare
 port so the team seat, the server and the extra endpoints have ports.
 A lab says when it moves a cable for the day.
@@ -156,4 +156,4 @@ the [range tools](range-tools.md) vela-zone, vela-fault and rsw-fault.
 | [13. Trust on the wire](labs/apcyb/project-13-trust-on-the-wire.md) | 5 | 6 | Exchange keys and encrypted files and catch a tampered file by its hash, then run a lab certificate authority and spot an on-path attacker's fake certificate | [36. Sealed messages](labs/apcyb/archive/lab-36-sealed-messages.md), [37. Certificates](labs/apcyb/archive/lab-37-certificates.md) | LIVE |
 | [14. Secure the store](labs/apcyb/project-14-secure-the-store.md) | 5 | 9 | Audit Parallax Supply Co. for broken access control, attack and fix injection flaws, then fix a small app the right way and hand it to the red cell | [38. Store audit](labs/apcyb/archive/lab-38-store-audit.md), [39. Clean the inputs](labs/apcyb/archive/lab-39-clean-the-inputs.md), [40. Secure by design sprint](labs/apcyb/archive/lab-40-secure-by-design-sprint.md) | LIVE |
 | [15. Catch and respond](labs/apcyb/project-15-catch-and-respond.md) | 5 | 9 | Set honeypots and hash checks and time them against the red cell, hunt a week of web logs, then run the response to a store breach end to end | [41. Tripwires](labs/apcyb/archive/lab-41-tripwires.md), [42. Log hunt](labs/apcyb/archive/lab-42-log-hunt.md), [35. Breach response](labs/apcyb/archive/lab-35-breach-response.md) | LIVE + TEST |
-| [16. Red vs Blue: Defend Snapgram](labs/apcyb/project-16-red-vs-blue.md) | 6 | 4 | Capstone: harden and defend a whole station against a time-boxed red team and score detection coverage | [43. Red vs Blue: Defend Snapgram](labs/apcyb/archive/lab-43-red-vs-blue.md) | LIVE |
+| [16. Red vs Blue: Defend Snapgram](labs/apcyb/project-16-red-vs-blue.md) | 6 | 4 | Capstone: harden and defend a whole range against a time-boxed red team and score detection coverage | [43. Red vs Blue: Defend Snapgram](labs/apcyb/archive/lab-43-red-vs-blue.md) | LIVE |

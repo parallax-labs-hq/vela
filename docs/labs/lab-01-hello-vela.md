@@ -3,18 +3,18 @@
 > **Status: OUTLINE for review (2026-12-14).** Not ready for students.
 > Open questions are at the end.
 
-Students open a working Vela station, watch a practice attack play out
+Students open a working Vela range, watch a practice attack play out
 and read the first alerts like an analyst. Nothing to install, nothing
 to configure. Allow one class period (about 45 minutes).
 
 ## Administrator: before class
 
-Students never do these steps. The station is ready when:
+Students never do these steps. The range is ready when:
 
 | Item | Ready when |
 |---|---|
-| The station | A [Minerva station](../setup/minerva-station.md) or the [reference station](../setup/reference-station.md) is running in **TEST** mode |
-| Every device | Its check script ends in **READY** ([provisioning guides](../station-builds.md#3-provision-each-device-once)) |
+| The range | A [Minerva range](../setup/minerva-range.md) or the [reference range](../setup/reference-range.md) is running in **TEST** mode |
+| Every device | Its check script ends in **READY** ([provisioning guides](../range-builds.md#3-provision-each-device-once)) |
 | Student seats | Each seat opens http://10.44.0.10:8040 in Brave (lab seats, or student workstations on [classroom Wi-Fi](../setup/classroom-wifi.md)) |
 | Authorization | Not needed for TEST mode, which watches no network; the class still follows [classroom use](../classroom-use.md) |
 
@@ -67,8 +67,8 @@ as chips):
 
 ## Open questions for parallax
 
-1. **Which station?** The Minerva station is enough for TEST mode. The
-   reference station works too and lets the same seats continue into
+1. **Which range?** The Minerva range is enough for TEST mode. The
+   reference range works too and lets the same seats continue into
    later labs.
 2. **Student access.** Lab seats on the lab network, or student
    workstations on classroom Wi-Fi (ADR 0004, still proposed)?

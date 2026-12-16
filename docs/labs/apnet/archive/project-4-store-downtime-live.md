@@ -57,7 +57,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench) runs in LIVE mode, except: ap-01 is unplugged and ep-10 takes its port, rsw-01 ether6, which the sensor already watches. sen-RT1 on sw-01 ether4 |
+| Range | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench) runs in LIVE mode, except: ap-01 is unplugged and ep-10 takes its port, rsw-01 ether6, which the sensor already watches. sen-RT1 on sw-01 ether4 |
 | Store | Reset just before class (sudo docker restart vela-juice-shop on ep-10) |
 | The incident | The instructor packet's incident script, run from sen-RT1, with its timeline **(to build: the incident script)**. It includes one unrelated event planted as a decoy |
 | Staff reports | The instructor packet's store-staff report cards, handed out at the times the script gives |

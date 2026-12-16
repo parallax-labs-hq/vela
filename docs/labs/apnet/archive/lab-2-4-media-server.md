@@ -55,7 +55,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench), TEST mode |
+| Range | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench), TEST mode |
 | ep-02 | File-sharing software installed but switched off, plus a folder of free sample media **(to build: a media add-on for vela-setup: Samba and a few public-domain sample files)** |
 | AI | An approved AI tool for the team, or the printed AI design from the range pack (to build) for the no-AI path |
 

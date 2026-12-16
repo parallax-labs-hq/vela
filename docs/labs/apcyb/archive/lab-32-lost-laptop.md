@@ -50,7 +50,7 @@ in view while you work.
 ## Range setup: before you start
 
 The team's **range lead** gets the range ready with the
-[setup guides](../../../station-builds.md).
+[setup guides](../../../range-builds.md).
 
 | Item | Ready when |
 |---|---|

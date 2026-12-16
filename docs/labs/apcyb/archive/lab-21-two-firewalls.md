@@ -45,13 +45,13 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../../station-builds.md), before the lab starts. A
+[setup guides](../../../range-builds.md), before the lab starts. A
 **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | fw-01 | A MikroTik hEX S (any RouterOS router with three or more ports works) between the outside zone and the DMZ, with the lab's management rule first and **no other filter rules**; baseline saved as **baseline-lab21** |
 | rsw-01 | Routes between the DMZ and the internal zone with **no filter rules** except the management rule; baseline saved as **baseline-lab21** |
 | Zones | Range play **zones lab21** moves each device to its address in the zones table |

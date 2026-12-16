@@ -45,12 +45,12 @@ in view while you work.
 ## Range setup: before you start
 
 The team's **range lead** gets the range ready with the
-[setup guides](../../../station-builds.md). A **supervising adult** signs
+[setup guides](../../../range-builds.md). A **supervising adult** signs
 off LIVE mode.
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Café zone | Range play **zones lab19** puts ep-03 in a "café" zone (10.44.50.63) that reaches only rsw-01's café address (10.44.50.1) and nothing in the office |
 | File server | Range play **clinic-server** on ep-02 serves a made-up file listing on port 8000 |
 | Baseline | rsw-01's configuration saved as **baseline-lab19** |

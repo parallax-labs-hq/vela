@@ -12,7 +12,7 @@ classroom:
    monitoring of the specific lab network.
 2. **Scope is the lab network, or a network whose owner said yes in
    writing.** The lab network is the one the teacher physically controls
-   (the Vela station's own access point). An external network needs its
+   (the Vela range's own access point). An external network needs its
    owner's written permission naming the scope, dates and a contact (see
    [external-networks.md](external-networks.md)); Vela stays read-only there.
    RED runs on it only if the owner also signed a written pen-test
@@ -34,7 +34,7 @@ minimum it covers:
   the sandbox, including the school network, the lab access point and the
   internet. The only exception is the target list my teacher gives me for an
   approved pen test.
-- I will not copy LIVE data (captures, logs, addresses, names) off the station.
+- I will not copy LIVE data (captures, logs, addresses, names) off the range.
 - I understand activity in Vela is logged and reviewed by my teacher.
 - I will report anything that seems to escape the sandbox, right away.
 

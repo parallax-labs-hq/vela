@@ -3,10 +3,10 @@
 This guide builds **sen-N1**, the network sensor: the box that sees lab
 traffic, checks it with an intrusion detection engine and sends the
 events to the Vela server. It is built **once** and then serves every Vela
-station without reflashing: on its own lab port in the
-[reference station](reference-station.md), and on a USB capture adapter
+range without reflashing: on its own lab port in the
+[reference range](reference-range.md), and on a USB capture adapter
 wherever a switch mirrors a port to it. It always starts in **TEST** mode;
-a station guide switches it to LIVE with its own sign-off. Allow about an
+a range guide switches it to LIVE with its own sign-off. Allow about an
 hour and a half, most of it waiting for the install.
 
 Two scripts do the work:
@@ -28,7 +28,7 @@ Two scripts do the work:
 | Capture adapter | Any USB Ethernet adapter comes up with **no address** (profile vela-mirror), ready to capture a mirror port |
 | Forwarding | Off: sen-N1 never routes between networks, and Docker never turns forwarding on |
 | Tools | curl, ping, dig, netcat, ethtool, tcpdump, nano, Python 3, ssh server |
-| Vela | Docker and the Vela station (sensor, event store, dashboard on port 8040) in **TEST** mode, starting at boot |
+| Vela | Docker and the Vela sensor stack (sensor, event store, dashboard on port 8040) in **TEST** mode, starting at boot |
 | Commands | **sudo vela-setup** (run the setup again) and **sudo vela-check** (check) |
 
 <details>
@@ -38,7 +38,7 @@ We use a Raspberry Pi 5 (4 GB) in a [Pi 4GB kit](../pi-kit.md), plus a
 USB 3 gigabit Ethernet adapter with a Realtek RTL8153 or ASIX AX88179
 chip (both work in Raspberry Pi OS with no driver install). The adapter
 is the capture port for a mirrored switch port; buying it now means the
-sensor never needs rebuilding when a station adds mirroring. A Pi 5 with
+sensor never needs rebuilding when a range adds mirroring. A Pi 5 with
 8 GB is the reference sensor (ADR 0001) and 4 GB is being benchmarked
 (SPEC Q21). Any 64-bit computer that runs Debian 13 (or Raspberry Pi OS
 based on it) with at least 4 GB of memory and a wired Ethernet port
@@ -56,7 +56,7 @@ file). Keep the Active Cooler fitted: the sensor keeps the CPU busy.
 <summary><b>Choosing names.</b> sen-N1 to sen-N19 take .21 to .39; a demo device adds px and 100 to its address.</summary>
 
 Network sensors take .21 to .39: sen-N1 is 10.44.0.21, sen-N2 is
-10.44.0.22, and so on ([Station builds, section 2](../station-builds.md#2-lab-addresses)).
+10.44.0.22, and so on ([Range builds, section 2](../range-builds.md#2-lab-addresses)).
 A demo or model device that shares a network with participant devices
 adds the prefix px and 100 to its address, so px-sen-N1 is 10.44.0.121.
 Use that name in Raspberry Pi Imager (step 2) and in the setup line
@@ -290,7 +290,7 @@ sudo vela-check
 ping".
 
 sen-N1 is ready. To put it away, run sudo poweroff. Run sudo vela-check
-whenever sen-N1 joins a station, to confirm nothing has changed.
+whenever sen-N1 joins a range, to confirm nothing has changed.
 
 > **px Hack: Add the RTC battery.** A closed lab has no time server, and
 > a Pi 5 forgets the time when it loses power, so alerts can show the
@@ -333,7 +333,7 @@ whenever sen-N1 joins a station, to confirm nothing has changed.
 
 ### The capture adapter
 
-When a station mirrors a switch port to the sensor, plug the USB Ethernet
+When a range mirrors a switch port to the sensor, plug the USB Ethernet
 adapter into one of sen-N1's **blue** USB 3 ports and its cable into the
 mirror port. The vela-mirror profile brings it up with no address, so it
 only listens. Find its name with:
@@ -342,7 +342,7 @@ only listens. Find its name with:
 ip -br link
 ```
 
-It starts with **enx** or is **eth1**. The station guide then sets that
+It starts with **enx** or is **eth1**. The range guide then sets that
 name as Vela's capture port; nothing is reinstalled.
 
 ### Renaming, or a second sensor
@@ -374,7 +374,7 @@ sudo nmcli radio wifi off
 ```
 
 The second line updates the system and rebuilds the newest Vela; the
-settings in /etc/vela/vela.env (including LIVE mode, if a station set it)
+settings in /etc/vela/vela.env (including LIVE mode, if a range set it)
 stay as they are. Plug the lab cable back in and run sudo vela-check.
 
 ### Why sen-N1 has no gateway and no DNS

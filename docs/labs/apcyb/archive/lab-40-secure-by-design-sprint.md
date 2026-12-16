@@ -50,12 +50,12 @@ in view while you work.
 ## Range setup: before you start
 
 The team's **range lead** gets the range ready with the
-[setup guides](../../../station-builds.md). A **supervising adult** signs
+[setup guides](../../../range-builds.md). A **supervising adult** signs
 off LIVE mode and is in the room while sen-RT1 runs.
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | The app *(to build)* | Range play **supply-notes --install** on ep-02 copies the app's source to /srv/supply-notes and runs it on port 5000. Its flaws: SQL built by joining strings, notes shown without escaping, a download link that takes any file path, debug mode on, a default admin password |
 | Editor | Each developer pair edits on ep-02 over SSH from an analyst seat (nano, or any editor the team knows) |
 | Practice card | The red cell has the Lab 40 practice card (instructor site) |

@@ -42,7 +42,7 @@ them in view while you work: each mission adds evidence.
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../station-builds.md) before each mission.
+[setup guides](../../range-builds.md) before each mission.
 A **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
@@ -50,7 +50,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Baseline | sw-01 and rsw-01 each have a saved configuration named **baseline-lab20** (System → Backup) |
 | Zone addresses | Range play **zones lab20** moves each endpoint into its zone address, keeping its last number (table below). It undoes itself with **zones --flat** |
 | Switch access | Each group signs in to sw-01's web page (WebFig) from ops-01 with the made-up group account; the management port stays on VLAN 1 |
@@ -69,7 +69,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | fw-01 | A MikroTik hEX S (any RouterOS router with three or more ports works) between the outside zone and the DMZ, with the lab's management rule first and **no other filter rules**; baseline saved as **baseline-lab21** |
 | rsw-01 | Routes between the DMZ and the internal zone with **no filter rules** except the management rule; baseline saved as **baseline-lab21** |
 | Zones | Range play **zones lab21** moves each device to its address in the zones table |
@@ -100,7 +100,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Rule file | A copy of sen-N1's local rules saved (sudo cp /etc/vela/rules/vela-local.rules ~/vela-local.rules.bak) |
 | Normal traffic | Range play **office-traffic** running on ep-01 for the whole lab, so there is a "normal" |
 | Red | Range plays **scan-variants** (fast, slow and randomized-order port scans) and **guess-variants** (fast and slow SSH guessing) ready on sen-RT1 |

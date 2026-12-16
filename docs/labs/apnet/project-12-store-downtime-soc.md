@@ -91,7 +91,7 @@ the same failure would cost three very different organizations.
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) |
+| Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) |
 | Mode | LIVE, with every agreement on file, the instructor present |
 | Saved settings | A saved export of rsw-01, so the team can compare before and after |
 | Event cards | The three event cards from the range pack (to build), each with what to do and the reset |
@@ -199,7 +199,7 @@ by hand.
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) |
+| Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) |
 | Mode | LIVE, with every agreement on file, the instructor present |
 | The day's events | The event script from the range pack **(to build: a timed script for sen-RT1 and the endpoints)**: a port scan, a burst of failed SSH logins, an unusual transfer, plus three glitches that look alarming but aren't (a backup copy, a misconfigured device asking for the wrong gateway, a slow link) |
 | rtr-02 | Reset to a blank switch for Part 5 (restored from its export afterward) |
@@ -329,7 +329,7 @@ integrity, availability), and report the impact to management.
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode, except: ap-01 is unplugged and ep-10 takes its port, rsw-01 ether6, which the sensor already watches. sen-RT1 on sw-01 ether4 |
+| Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode, except: ap-01 is unplugged and ep-10 takes its port, rsw-01 ether6, which the sensor already watches. sen-RT1 on sw-01 ether4 |
 | Store | Reset just before class (sudo docker restart vela-juice-shop on ep-10) |
 | The incident | The instructor packet's incident script, run from sen-RT1, with its timeline **(to build: the incident script)**. It includes one unrelated event planted as a decoy |
 | Staff reports | The instructor packet's store-staff report cards, handed out at the times the script gives |

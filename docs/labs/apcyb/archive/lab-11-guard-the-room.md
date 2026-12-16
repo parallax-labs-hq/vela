@@ -50,12 +50,12 @@ in view while you work.
 ## Range setup: before you start
 
 The team's **range lead** gets the range ready with the
-[setup guides](../../../station-builds.md). A **supervising adult** signs
+[setup guides](../../../range-builds.md). A **supervising adult** signs
 off LIVE mode and approves where the sensor points.
 
 | Item | Ready when |
 |---|---|
-| Station | vela-01 and ep-03 end vela-check in **READY**; Vela in **LIVE** mode |
+| Range | vela-01 and ep-03 end vela-check in **READY**; Vela in **LIVE** mode |
 | Sensor kit *(to build)* | A magnetic door contact and a PIR motion sensor wired to ep-03's GPIO pins, and **vela-door** installed on ep-03 (sends "door open", "door closed" and "motion" events to vela-01) |
 | Floor plan | A drawing of the lab room with doors, windows and the rack, one per planner |
 | Sign | "This area is monitored for a class lab" printed |

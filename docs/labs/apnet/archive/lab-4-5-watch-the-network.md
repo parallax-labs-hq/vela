@@ -60,7 +60,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench) |
+| Range | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench) |
 | Mode | LIVE, with every agreement on file, the instructor present |
 | The day's events | The event script from the range pack **(to build: a timed script for sen-RT1 and the endpoints)**: a port scan, a burst of failed SSH logins, an unusual transfer, plus three glitches that look alarming but aren't (a backup copy, a misconfigured device asking for the wrong gateway, a slow link) |
 | rtr-02 | Reset to a blank switch for Part 5 (restored from its export afterward) |

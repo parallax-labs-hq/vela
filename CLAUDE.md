@@ -107,7 +107,7 @@ On screen, one dashboard box is a **panel** (approved 2026-12-13; replaces
   **Exception (parallax, 2026-12-12; range changed 2026-12-13):** a lab
   guide's own addressing plan for a closed lab may use the private block
   `10.44.0.0/16` (RFC 1918) that Parallax Labs reserves for its labs (see
-  docs/station-builds.md section 2), and may name router factory ranges such as
+  docs/range-builds.md section 2), and may name router factory ranges such as
   `192.168.88.0/24` when explaining why labs avoid them, so guides teach
   real practice. Addresses seen on any
   real network still never go in a repo.

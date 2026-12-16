@@ -1,8 +1,8 @@
 # Provision rsw-01: a MikroTik router-and-switch
 
 This guide builds **rsw-01**, the router-and-switch that makes a Vela
-station's closed lab network. It is built **once**, with every port set
-for every station that uses it: the admin console, sensor, endpoint and
+range's closed lab network. It is built **once**, with every port set
+for every range that uses it: the admin console, sensor, endpoint and
 server ports, a powered port for an access point, an uplink port for the
 second switch (sw-01), and a mirror port that copies the access point's
 and the second switch's traffic to the sensor. Allow about 45 minutes.
@@ -30,7 +30,7 @@ them to rsw-01 and run them there.
 | Management | WinBox and ssh only; telnet, FTP, web and API off |
 | RouterOS | Current stable release, firmware to match |
 
-**Port map** (the same in every station; the script writes these labels
+**Port map** (the same in every range; the script writes these labels
 on the ports)
 
 | Port | Role | Notes |
@@ -42,7 +42,7 @@ on the ports)
 | ether5 | Vela server (vela-01) | |
 | ether6 | ap-01, access point | PoE power out; mirrored to ether7 |
 | ether7 | sen-N1 capture port | Not in the bridge: carries only the mirror copy of ether6 and ether8 |
-| ether8 | sw-01, the second switch (its ether1) | Mirrored to ether7. A spare lab port in a station without sw-01 ([Provision sw-01](provision-sw-01.md)) |
+| ether8 | sw-01, the second switch (its ether1) | Mirrored to ether7. A spare lab port in a range without sw-01 ([Provision sw-01](provision-sw-01.md)) |
 | sfp-sfpplus1 | Spare | |
 
 <details>
@@ -66,7 +66,7 @@ MikroTik RouterOS 7; on another brand, set the values in
 <summary><b>Choosing names.</b> rsw-01 is always 10.44.0.1; a demo device is px-rsw-01 at 10.44.0.101.</summary>
 
 The router that is the lab's gateway is always .1
-([Station builds, section 2](../station-builds.md#2-lab-addresses)). A
+([Range builds, section 2](../range-builds.md#2-lab-addresses)). A
 demo router that shares a network with participant devices is px-rsw-01
 at 10.44.0.101. Tell both scripts the name before you run them (steps 6
 and 7).
@@ -250,10 +250,10 @@ In **New Terminal**, run:
 
 It saves the settings (without passwords) as rsw-01-provisioned.rsc in
 **Files**. Drag it from the Files window to adm-01's Downloads and keep it
-with the station's records.
+with the range's records.
 
 rsw-01 is ready. Unplug its power to put it away; it keeps every setting.
-Run the check script whenever it joins a station.
+Run the check script whenever it joins a range.
 
 > **px Hack: Label the ports.** Print the port map and stick a label
 > under each port: adm-01, sen-N1, ep-01, vela-01, ap-01, CAPTURE, sw-01, and
@@ -292,7 +292,7 @@ below that.
 
 ### Why the internet port is off
 
-A Vela station is a closed network (hard rule 1). Leaving ether1 empty is
+A Vela range is a closed network (hard rule 1). Leaving ether1 empty is
 the rule; switching it off makes the rule hold even if someone plugs a
 cable into it. RouterOS updates come through adm-01 as in step 4, never
 through ether1.

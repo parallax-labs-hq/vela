@@ -49,12 +49,12 @@ in view while you work.
 ## Range setup: before you start
 
 The team's **range lead** gets the range ready with the
-[setup guides](../../../station-builds.md). A **supervising adult** signs
+[setup guides](../../../range-builds.md). A **supervising adult** signs
 off LIVE mode and is in the room while sen-RT1 runs.
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | ep-02 | Range play **soft-host** *(to build)* turns on the "easy" settings: extra services (a print service, a file share, an old FTP server), root sign-in over SSH allowed, no host firewall. It saves the starting config first |
 | Lynis | Installed on ep-02 before class over the update network (sudo apt install lynis) |
 | The job | The service owner card on the team share says what ep-02 must keep doing: serve SSH to ops-01 and the web page on port 8080 to the lab |

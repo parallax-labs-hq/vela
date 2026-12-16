@@ -45,13 +45,13 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../../station-builds.md), before the lab starts. A
+[setup guides](../../../range-builds.md), before the lab starts. A
 **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Background traffic | Range play **office-traffic** on ep-01 fetches a made-up file from ep-02 over plain HTTP (port 8000) every 30 seconds, and signs in to it once a minute |
 | Red team | Range play **arp-path** ready on sen-RT1, aimed at 10.44.0.61 and 10.44.0.62 only |
 | Students on ep-01 | A **student** account on ep-01 that can read its ARP table (ip neigh needs no sudo) |

@@ -1,4 +1,4 @@
-# Build a Minerva station
+# Build a Minerva range
 
 The fastest way to see Vela working: **one Raspberry Pi runs the whole
 stack**, and you watch it from your own PC's web browser. Vela on one box
@@ -241,7 +241,7 @@ sudo bash vela-setup.sh --name vela-01 --build minerva
 For a demo device, use **--name px-vela-01** instead. It takes 30 to 45
 minutes: the system update, then Docker and the Vela containers.
 **--build minerva** tells the script to install the whole stack on this
-one device, which is what makes it a Minerva station. (Without it,
+one device, which is what makes it a Minerva range. (Without it,
 vela-01 is set up as a dedicated server, as in
 [Provision vela-01](provision-vela-01.md).)
 
@@ -356,7 +356,7 @@ the attacker starts working.
 
 ## Done
 
-The Minerva station is built. To shut the Pi down safely, in PowerShell on vela-01
+The Minerva range is built. To shut the Pi down safely, in PowerShell on vela-01
 run:
 
 ```
@@ -396,7 +396,7 @@ sudo vela-check.
 
 ### Authorization
 
-Vela is for authorized educational networks only. This station watches no
+Vela is for authorized educational networks only. This range watches no
 network at all. Classroom use still follows
 [classroom-use.md](../classroom-use.md).
 

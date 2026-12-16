@@ -110,7 +110,7 @@ this order. Each device is built once and works in every project.
 | 4 | [Provision sen-N1](../../setup/provision-sen-n1.md) | The network sensor |
 | 5 | [Provision ep-01](../../setup/provision-ep-01.md) | Endpoints ep-01 to ep-04 (same guide) |
 | 6 | [Provision ap-01](../../setup/provision-ap-01.md), then [classroom Wi-Fi](../../setup/classroom-wifi.md) | The access point |
-| 7 | [Reference station](../../setup/reference-station.md) | Ties it together and checks it |
+| 7 | [Reference range](../../setup/reference-range.md) | Ties it together and checks it |
 | 8 | [Provision ep-10](../../setup/provision-ep-10.md) | The practice target (Parallax Supply Co.) |
 | 9 | [Provision sen-RT1](../../setup/provision-sen-rt1.md) | The red-team box (instructor only) |
 | 10 | [Provision sw-01](../../setup/provision-sw-01.md), [ops-01](../../setup/provision-ops-01.md) and [rtr-02](../../setup/provision-rtr-02.md) | The second switch, the team seat, the branch router |

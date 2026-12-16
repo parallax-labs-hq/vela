@@ -45,13 +45,13 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../../station-builds.md), before the lab starts. A
+[setup guides](../../../range-builds.md), before the lab starts. A
 **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | ap-01 | Baseline saved as **baseline-lab18**; WebFig reachable from ops-01 with the made-up group account |
 | Satellite stand-in | rsw-01 limits the guest network to 5 Mbps total (a simple queue), standing in for the shelter's link |
 | Endpoints | ep-02 and ep-03 have Wi-Fi on for this lab (sudo nmcli radio wifi on) |

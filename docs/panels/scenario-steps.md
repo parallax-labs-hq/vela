@@ -4,7 +4,7 @@
 
 ## What this tool is
 
-The steps of the current practice scenario. In TEST mode Vela replays a scripted attack so every station sees the same thing.
+The steps of the current practice scenario. In TEST mode Vela replays a scripted attack so every sensor sees the same thing.
 
 ## Manuals and references
 

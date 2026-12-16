@@ -12,9 +12,9 @@
       "status": "outline",
       "minutes": 45,
       "mode": "TEST",
-      "stations": [
-        "minerva-station",
-        "reference-station"
+      "ranges": [
+        "minerva-range",
+        "reference-range"
       ],
       "tools": [
         "Vela dashboard"
@@ -46,8 +46,8 @@
       "days": 2,
       "minutes": 100,
       "mode": "TEST",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "Vela dashboard",
@@ -75,8 +75,8 @@
       "days": 16,
       "minutes": 800,
       "mode": "LIVE",
-      "stations": [
-        "reference-station",
+      "ranges": [
+        "reference-range",
         "classroom-wifi"
       ],
       "tools": [
@@ -132,8 +132,8 @@
       "days": 10,
       "minutes": 500,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "Brave",
@@ -186,8 +186,8 @@
       "days": 21,
       "minutes": 1050,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "ip, ping",
@@ -252,8 +252,8 @@
       "days": 13,
       "minutes": 650,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "WinBox",
@@ -311,9 +311,9 @@
       "days": 9,
       "minutes": 450,
       "mode": "LIVE",
-      "stations": [
+      "ranges": [
         "practice-kit",
-        "reference-station"
+        "reference-range"
       ],
       "tools": [
         "practice router",
@@ -365,8 +365,8 @@
       "days": 18,
       "minutes": 900,
       "mode": "TEST",
-      "stations": [
-        "reference-station",
+      "ranges": [
+        "reference-range",
         "practice-kit"
       ],
       "tools": [
@@ -428,8 +428,8 @@
       "days": 15,
       "minutes": 750,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "WinBox VLANs",
@@ -490,8 +490,8 @@
       "days": 15,
       "minutes": 750,
       "mode": "LIVE",
-      "stations": [
-        "reference-station",
+      "ranges": [
+        "reference-range",
         "classroom-wifi"
       ],
       "tools": [
@@ -560,8 +560,8 @@
       "days": 10,
       "minutes": 500,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "ip, ss, ping, tracepath, curl",
@@ -608,8 +608,8 @@
       "days": 10,
       "minutes": 500,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "WinBox routes",
@@ -668,8 +668,8 @@
       "days": 16,
       "minutes": 800,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "Vela dashboard",
@@ -730,8 +730,8 @@
       "days": 2,
       "minutes": 100,
       "mode": "TEST",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "approved AI tool",
@@ -755,8 +755,8 @@
       "days": 2,
       "minutes": 100,
       "mode": "TEST",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "Vela dashboard",
@@ -781,8 +781,8 @@
       "days": 5,
       "minutes": 250,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "ssh",
@@ -824,8 +824,8 @@
       "days": 4,
       "minutes": 200,
       "mode": "TEST",
-      "stations": [
-        "reference-station",
+      "ranges": [
+        "reference-range",
         "classroom-wifi"
       ],
       "tools": [
@@ -860,8 +860,8 @@
       "days": 4,
       "minutes": 200,
       "mode": "TEST",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "Brave",
@@ -895,8 +895,8 @@
       "days": 6,
       "minutes": 300,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "ss",
@@ -939,8 +939,8 @@
       "days": 7,
       "minutes": 350,
       "mode": "TEST",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "vela-fault",
@@ -979,8 +979,8 @@
       "days": 5,
       "minutes": 250,
       "mode": "TEST",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "ip, ping",
@@ -1018,8 +1018,8 @@
       "days": 8,
       "minutes": 400,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "WinBox (read only)",
@@ -1063,8 +1063,8 @@
       "days": 4,
       "minutes": 200,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "WinBox",
@@ -1104,8 +1104,8 @@
       "days": 3,
       "minutes": 150,
       "mode": "TEST",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "tcpdump",
@@ -1139,8 +1139,8 @@
       "days": 6,
       "minutes": 300,
       "mode": "TEST",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "approved AI tool",
@@ -1174,7 +1174,7 @@
       "days": 4,
       "minutes": 200,
       "mode": "TEST",
-      "stations": [
+      "ranges": [
         "practice-kit"
       ],
       "tools": [
@@ -1207,8 +1207,8 @@
       "days": 5,
       "minutes": 250,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "WinBox firewall",
@@ -1251,8 +1251,8 @@
       "days": 8,
       "minutes": 400,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "WinBox",
@@ -1301,8 +1301,8 @@
       "days": 5,
       "minutes": 250,
       "mode": "TEST",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "iperf3",
@@ -1339,7 +1339,7 @@
       "days": 6,
       "minutes": 300,
       "mode": "TEST",
-      "stations": [
+      "ranges": [
         "practice-kit"
       ],
       "tools": [
@@ -1377,7 +1377,7 @@
       "days": 7,
       "minutes": 350,
       "mode": "TEST",
-      "stations": [
+      "ranges": [
         "practice-kit"
       ],
       "tools": [
@@ -1416,8 +1416,8 @@
       "days": 8,
       "minutes": 400,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "WinBox VLANs",
@@ -1463,8 +1463,8 @@
       "days": 7,
       "minutes": 350,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "WinBox firewall",
@@ -1507,8 +1507,8 @@
       "days": 5,
       "minutes": 250,
       "mode": "TEST",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "WinBox",
@@ -1549,8 +1549,8 @@
       "days": 10,
       "minutes": 500,
       "mode": "LIVE",
-      "stations": [
-        "reference-station",
+      "ranges": [
+        "reference-range",
         "classroom-wifi"
       ],
       "tools": [
@@ -1609,8 +1609,8 @@
       "days": 4,
       "minutes": 200,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "Vela dashboard",
@@ -1647,8 +1647,8 @@
       "days": 5,
       "minutes": 250,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "ip, ss, ping, tracepath, curl",
@@ -1687,8 +1687,8 @@
       "days": 5,
       "minutes": 250,
       "mode": "TEST",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "ssh, sftp",
@@ -1720,8 +1720,8 @@
       "days": 6,
       "minutes": 300,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "WinBox routes",
@@ -1766,8 +1766,8 @@
       "days": 7,
       "minutes": 350,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "Vela dashboard",
@@ -1808,8 +1808,8 @@
       "days": 4,
       "minutes": 200,
       "mode": "TEST",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "WinBox",
@@ -1847,8 +1847,8 @@
       "days": 2,
       "minutes": 100,
       "mode": "TEST",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "approved AI tool",
@@ -1870,8 +1870,8 @@
       "days": 5,
       "minutes": 250,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "tools": [
         "Vela dashboard",
@@ -1914,8 +1914,8 @@
       "days": 6,
       "minutes": 300,
       "mode": "TEST + LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "vela-01",
@@ -1962,8 +1962,8 @@
       "days": 6,
       "minutes": 300,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "vela-01",
@@ -2014,8 +2014,8 @@
       "days": 7,
       "minutes": 350,
       "mode": "TEST + LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "vela-01"
@@ -2055,8 +2055,8 @@
       "days": 11,
       "minutes": 550,
       "mode": "TEST + LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "rsw-01",
@@ -2109,8 +2109,8 @@
       "days": 9,
       "minutes": 450,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "vela-01",
@@ -2164,8 +2164,8 @@
       "days": 7,
       "minutes": 350,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "rsw-01",
@@ -2218,8 +2218,8 @@
       "days": 9,
       "minutes": 450,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "rsw-01",
@@ -2278,8 +2278,8 @@
       "days": 8,
       "minutes": 400,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "vela-01",
@@ -2328,8 +2328,8 @@
       "days": 6,
       "minutes": 300,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-02",
@@ -2368,8 +2368,8 @@
       "days": 6,
       "minutes": 300,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-02",
@@ -2406,8 +2406,8 @@
       "days": 5,
       "minutes": 250,
       "mode": "LIVE + ANIMUS",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-01",
@@ -2450,8 +2450,8 @@
       "days": 8,
       "minutes": 400,
       "mode": "TEST + LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-01",
@@ -2492,8 +2492,8 @@
       "days": 6,
       "minutes": 300,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-01",
@@ -2533,8 +2533,8 @@
       "days": 9,
       "minutes": 450,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-10",
@@ -2579,8 +2579,8 @@
       "days": 9,
       "minutes": 450,
       "mode": "LIVE + TEST",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "sen-H1",
@@ -2630,8 +2630,8 @@
       "days": 4,
       "minutes": 200,
       "mode": "LIVE",
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "rsw-01",
@@ -2648,7 +2648,7 @@
         "ep-10",
         "ops-01"
       ],
-      "summary": "Capstone: harden and defend a whole station against a time-boxed red team and score detection coverage",
+      "summary": "Capstone: harden and defend a whole range against a time-boxed red team and score detection coverage",
       "tags": [
         "apcyb:2.1.C",
         "apcyb:2.1.G",
@@ -2677,13 +2677,13 @@
       "minutes": 100,
       "mode": "TEST",
       "unit": 1,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "vela-01"
       ],
-      "summary": "Course launch as a project: form the team, assign roles, learn the law and ethics of security work, sign the lab agreement and tour a running station",
+      "summary": "Course launch as a project: form the team, assign roles, learn the law and ethics of security work, sign the lab agreement and tour a running range",
       "tags": [
         "apcyb:2.1.B",
         "apcyb:2.1.F",
@@ -2703,8 +2703,8 @@
       "minutes": 100,
       "mode": "LIVE",
       "unit": 1,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "vela-01",
@@ -2737,8 +2737,8 @@
       "minutes": 100,
       "mode": "LIVE",
       "unit": 1,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "vela-01",
@@ -2770,8 +2770,8 @@
       "minutes": 100,
       "mode": "LIVE",
       "unit": 1,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ap-01",
@@ -2803,8 +2803,8 @@
       "minutes": 100,
       "mode": "TEST",
       "unit": 1,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "vela-01"
@@ -2830,8 +2830,8 @@
       "minutes": 100,
       "mode": "LIVE",
       "unit": 1,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "vela-01",
@@ -2866,8 +2866,8 @@
       "minutes": 150,
       "mode": "TEST",
       "unit": 2,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "vela-01"
@@ -2895,11 +2895,11 @@
       "minutes": 200,
       "mode": "LIVE",
       "unit": 2,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [],
-      "summary": "Inventory the station's assets, rate risks, choose strategies and layer controls in defense in depth",
+      "summary": "Inventory the range's assets, rate risks, choose strategies and layer controls in defense in depth",
       "tags": [
         "apcyb:2.1.D",
         "apcyb:2.1.E",
@@ -2923,8 +2923,8 @@
       "minutes": 150,
       "mode": "TEST",
       "unit": 2,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [],
       "summary": "Run a consented physical-security drill in the lab room and score which controls caught each attempt",
@@ -2951,8 +2951,8 @@
       "minutes": 100,
       "mode": "LIVE",
       "unit": 2,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "rsw-01",
@@ -2991,8 +2991,8 @@
       "minutes": 150,
       "mode": "LIVE",
       "unit": 2,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-03",
@@ -3022,8 +3022,8 @@
       "minutes": 150,
       "mode": "TEST",
       "unit": 2,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "vela-01"
@@ -3050,8 +3050,8 @@
       "minutes": 100,
       "mode": "LIVE",
       "unit": 3,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "vela-01",
@@ -3085,8 +3085,8 @@
       "minutes": 100,
       "mode": "LIVE",
       "unit": 3,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "rsw-01",
@@ -3121,8 +3121,8 @@
       "minutes": 100,
       "mode": "LIVE",
       "unit": 3,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "rsw-01",
@@ -3158,8 +3158,8 @@
       "minutes": 150,
       "mode": "LIVE",
       "unit": 3,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-04",
@@ -3189,8 +3189,8 @@
       "minutes": 100,
       "mode": "LIVE",
       "unit": 3,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "rsw-01",
@@ -3223,8 +3223,8 @@
       "minutes": 150,
       "mode": "LIVE",
       "unit": 3,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ap-01",
@@ -3261,8 +3261,8 @@
       "minutes": 100,
       "mode": "LIVE",
       "unit": 3,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "rsw-01",
@@ -3292,8 +3292,8 @@
       "minutes": 150,
       "mode": "LIVE",
       "unit": 3,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "rsw-01",
@@ -3330,8 +3330,8 @@
       "minutes": 150,
       "mode": "LIVE",
       "unit": 3,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "fw-01",
@@ -3369,8 +3369,8 @@
       "minutes": 150,
       "mode": "LIVE",
       "unit": 3,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "sen-N1",
@@ -3403,8 +3403,8 @@
       "minutes": 100,
       "mode": "LIVE",
       "unit": 4,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "vela-01",
@@ -3416,7 +3416,7 @@
         "ep-10",
         "ap-01"
       ],
-      "summary": "Find and classify every device on the station and rate each one's risk by criticality and data",
+      "summary": "Find and classify every device on the range and rate each one's risk by criticality and data",
       "tags": [
         "apcyb:4.1.A",
         "apcyb:4.1.C",
@@ -3437,8 +3437,8 @@
       "minutes": 150,
       "mode": "LIVE",
       "unit": 4,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-01",
@@ -3469,8 +3469,8 @@
       "minutes": 150,
       "mode": "LIVE",
       "unit": 4,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-03",
@@ -3505,8 +3505,8 @@
       "minutes": 150,
       "mode": "LIVE",
       "unit": 4,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-02",
@@ -3536,8 +3536,8 @@
       "minutes": 150,
       "mode": "LIVE",
       "unit": 4,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-02",
@@ -3567,8 +3567,8 @@
       "minutes": 150,
       "mode": "LIVE",
       "unit": 4,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-02",
@@ -3599,8 +3599,8 @@
       "minutes": 150,
       "mode": "LIVE",
       "unit": 4,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-02",
@@ -3630,8 +3630,8 @@
       "minutes": 150,
       "mode": "ANIMUS",
       "unit": 4,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-01",
@@ -3663,8 +3663,8 @@
       "minutes": 100,
       "mode": "ANIMUS",
       "unit": 4,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-01"
@@ -3695,8 +3695,8 @@
       "minutes": 150,
       "mode": "TEST",
       "unit": 5,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-01",
@@ -3723,8 +3723,8 @@
       "minutes": 100,
       "mode": "TEST",
       "unit": 5,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ops-01"
@@ -3748,8 +3748,8 @@
       "minutes": 150,
       "mode": "LIVE",
       "unit": 5,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-02",
@@ -3779,8 +3779,8 @@
       "minutes": 150,
       "mode": "LIVE",
       "unit": 5,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-10",
@@ -3811,8 +3811,8 @@
       "minutes": 150,
       "mode": "LIVE",
       "unit": 5,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-01",
@@ -3845,8 +3845,8 @@
       "minutes": 150,
       "mode": "LIVE",
       "unit": 5,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ops-01",
@@ -3875,8 +3875,8 @@
       "minutes": 150,
       "mode": "LIVE",
       "unit": 5,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-10",
@@ -3906,8 +3906,8 @@
       "minutes": 150,
       "mode": "LIVE",
       "unit": 5,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-10",
@@ -3940,8 +3940,8 @@
       "minutes": 150,
       "mode": "LIVE",
       "unit": 5,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "ep-02",
@@ -3970,8 +3970,8 @@
       "minutes": 150,
       "mode": "LIVE",
       "unit": 5,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "sen-H1",
@@ -4002,8 +4002,8 @@
       "minutes": 150,
       "mode": "TEST",
       "unit": 5,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "vela-01",
@@ -4030,8 +4030,8 @@
       "minutes": 200,
       "mode": "LIVE",
       "unit": 6,
-      "stations": [
-        "reference-station"
+      "ranges": [
+        "reference-range"
       ],
       "devices": [
         "rsw-01",
@@ -4048,7 +4048,7 @@
         "ep-10",
         "ops-01"
       ],
-      "summary": "Capstone: harden and defend a whole station against a time-boxed red team and score detection coverage",
+      "summary": "Capstone: harden and defend a whole range against a time-boxed red team and score detection coverage",
       "tags": [
         "apcyb:2.1.C",
         "apcyb:2.1.G",

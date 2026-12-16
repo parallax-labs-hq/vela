@@ -95,7 +95,7 @@ sudo date -s "2026-12-13 09:00"              # set it (your local time)
 lsblk                                        # find the USB drive, e.g. sda1
 sudo mkdir -p /mnt/usb && sudo mount /dev/sda1 /mnt/usb
 sudo bash /mnt/usb/vela-bundle/vela/scripts/vela-install.sh \
-     --role station --name sen-N1 --bundle /mnt/usb/vela-bundle
+     --role sensor --name sen-N1 --bundle /mnt/usb/vela-bundle
 ```
 
 ### 3B. Online (update network)
@@ -105,7 +105,7 @@ router, the wired route wins and the install finds no internet. Plug the cable
 back in after the install finishes.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/get-vela.sh | sudo bash -s -- --role station --name sen-N1
+curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/get-vela.sh | sudo bash -s -- --role sensor --name sen-N1
 ```
 
 The Pi builds the Vela images itself, so expect 20 to 30 minutes.
@@ -119,7 +119,7 @@ rotation and starts the `vela` service. Rerunning it is safe; it keeps your
 
 ```bash
 sudo systemctl status vela                       # should say active (exited)
-sudo vela-compose -f /opt/vela/deploy/station/compose.yaml ps   # 4 containers Up
+sudo vela-compose -f /opt/vela/deploy/sensor/compose.yaml ps   # 4 containers Up
 curl -s localhost:8040/api/health; echo          # "ok": true, events_stored climbing
 sudo docker logs vela-vela-sensor-1 | head       # "rules loaded", "TEST mode"
 ```
@@ -163,7 +163,7 @@ to the lab range 10.44.0.0/24, stop handing out a gateway or DNS (so lab
 devices keep their own internet (the update network) instead of routing
 into a router with no uplink), and move the DHCP pool to .200 to .254 so it
 never clashes with the fixed lab addresses (vela-01 .10, sen-N1 .21, adm-01 .51,
-ep-01 .61; full plan in [station-builds.md section 2](../station-builds.md#2-lab-addresses)).
+ep-01 .61; full plan in [range-builds.md section 2](../range-builds.md#2-lab-addresses)).
 
 **Hardware mirror port: yes.** The RB5009's switch chip (Marvell 88E6393X)
 supports port mirroring
@@ -196,9 +196,9 @@ curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/
 sudo bash /mnt/usb/vela-bundle/vela/scripts/vela-install.sh --role server --name vela-01 --bundle /mnt/usb/vela-bundle --data /srv/vela
 ```
 
-   The station Pi can use the same one line with `--role station --name sen-N1`.
+   The sensor Pi can use the same one line with `--role sensor --name sen-N1`.
 
-3. Find its address: `hostname -I`. On **sen-N1**, point the station at it:
+3. Find its address: `hostname -I`. On **sen-N1**, point the sensor at it:
 
 ```bash
 sudo nano /etc/vela/vela.env
@@ -208,7 +208,7 @@ sudo systemctl restart vela
 
 4. Open `http://<vela-01 address>:8040` on the class wall display. The top bar
    says `ARX · CLASS WALL`; sen-N1's alerts and health appear within seconds.
-   Add more stations to `VELA_STATIONS` in vela-01's `/etc/vela/vela.env`
+   Add more sensors to `VELA_SENSORS` in vela-01's `/etc/vela/vela.env`
    (comma separated) and restart.
 
 Addresses stay on the devices. Never copy them into the repo (data rule).
@@ -297,7 +297,7 @@ Everything stays TEST. Suggested order:
 3. If not: install from the USB bundle (section 3A), about 15 minutes.
 4. If `vela-01` is ready: section 4.
 5. Show the Tour tab, then the Wall and Analyst views. Try renaming a module
-   or a station from the "Rename things" dialog.
+   or a sensor from the "Rename things" dialog.
 6. Benchmarks 1, 2 and 6 fit in the 5 hours if the Pi is in place early.
    The test link never leaves the Pi, so it is fine on the SOHO box in the CS
    lab; just keep the box off the district network.
@@ -321,6 +321,6 @@ Useful commands:
 
 ```bash
 sudo systemctl restart vela                                      # apply vela.env changes
-sudo vela-compose -f /opt/vela/deploy/station/compose.yaml logs -f --tail 20   # all logs live
-sudo vela-compose -f /opt/vela/deploy/station/compose.yaml down                # stop everything
+sudo vela-compose -f /opt/vela/deploy/sensor/compose.yaml logs -f --tail 20   # all logs live
+sudo vela-compose -f /opt/vela/deploy/sensor/compose.yaml down                # stop everything
 ```

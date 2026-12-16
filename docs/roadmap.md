@@ -1,6 +1,6 @@
 # Vela roadmap and status
 
-*As of Monday 2026-12-14, early morning (Pacific time). Dates are estimates, not
+*As of Wednesday 2026-12-16 (Pacific time; status table and next-up list updated that day). Dates are estimates, not
 promises: they are re-forecast at the end of every phase.* Drafted by
 Claude (Anthropic) for parallax; parallax decides scope and dates.
 
@@ -18,45 +18,40 @@ a phase, lab or decision changes state.
 | Area | State | Where |
 |---|---|---|
 | Phase 0A, 0B (foundations, hardware, ADR 0001) | Done | [SPEC](../SPEC.md), [ADR 0001](decisions/0001-hardware-topology.md) |
-| Phase 1 station stack (ADR 0002, proposed) | Built; runs on a mini PC (Minerva station); real Pi run pending | [phase-1 handoff](../handoffs/phase-1.md) |
+| Phase 1 sensor stack (ADR 0002, proposed) | Built; runs on a mini PC (Minerva build); real Pi run pending | [phase-1 handoff](../handoffs/phase-1.md) |
 | Phases 2 to 6 prototypes | **Merged to `main` 2026-12-14** (off by default or additive) | [phase-2 handoff](../handoffs/phase-2.md) |
 | Learning layer (ADR 0003) | **Accepted and merged 2026-12-14**; all 15 panels have learning content | [ADR 0003](decisions/0003-teaching-panel.md) |
-| Device provisioning (build each device once per role) | **Published 2026-12-14:** ep-01, sen-N1, rsw-01 and adm-01 guides with setup and READY-check scripts (vela-setup, vela-check, rsw-setup.rsc, rsw-check.rsc); first run on a real Pi (px-ep-01) 2026-12-14; RouterOS scripts not yet run on gear. **Added 2026-12-15** for the AP Networking bench: ops-01 (team seat), sw-01 and rtr-02 (hEX S) guides and scripts, rsw-01 mirrors ether8 too, lab tools (iperf3, tcpdump; speed test server on ep-10); not yet run on gear | [station-builds.md section 3](station-builds.md#3-provision-each-device-once) |
+| Device provisioning (build each device once per role) | **Published 2026-12-14:** ep-01, sen-N1, rsw-01 and adm-01 guides with setup and READY-check scripts (vela-setup, vela-check, rsw-setup.rsc, rsw-check.rsc); first run on a real Pi (px-ep-01) 2026-12-14; RouterOS scripts not yet run on gear. **Added 2026-12-15** for the AP Networking bench: ops-01 (team seat), sw-01 and rtr-02 (hEX S) guides and scripts, rsw-01 mirrors ether8 too, lab tools (iperf3, tcpdump; speed test server on ep-10); not yet run on gear | [range-builds.md section 3](range-builds.md#3-provision-each-device-once) |
 | Student labs | "Lab" means student labs only (2026-12-14). Lab 1, Hello, Vela! is an outline, tagged with course and cert objectives | [student-labs.md](student-labs.md), [labs.json](labs/labs.json) |
-| Minerva station guide | **Done** on a mini PC (2026-12-13); Pi run pending | [minerva-station.md](setup/minerva-station.md) |
-| Reference station guide | Guide published; real-gear run next | [reference-station.md](setup/reference-station.md) |
+| Minerva range guide | **Done** on a mini PC (2026-12-13); Pi run pending | [minerva-range.md](setup/minerva-range.md) |
+| Reference range guide | Guide published; real-gear run next | [reference-range.md](setup/reference-range.md) |
 | Animus endpoint guide | Guide published 2026-12-14 (suspect Pi ep-01 + adm-01); first real run next | [animus-endpoint.md](setup/animus-endpoint.md) |
-| Lab addressing plan | **Live in every guide** (2026-12-14) | [station-builds.md section 2](station-builds.md#2-lab-addresses) |
+| Lab addressing plan | **Live in every guide** (2026-12-14) | [range-builds.md section 2](range-builds.md#2-lab-addresses) |
 | Animus (ADR 0005) | **Built** 2026-12-14 (osquery only): host sensor, This machine view, Linux and Windows runners, practice script, Animus endpoint guide; first real run next | [ADR 0005](decisions/0005-animus-host-sensor.md) |
-| Classroom Wi-Fi lab (ADR 0004) | **Draft** design and guide (2026-12-14) | [classroom-wifi.md](setup/classroom-wifi.md) |
+| Classroom Wi-Fi lab (ADR 0004) | Design **accepted 2026-12-16**; guide still a draft (not run on gear); waiting on school IT's written approvals (Q27) | [classroom-wifi.md](setup/classroom-wifi.md) |
 | ADR 0001 Pi benchmarks (tests 1, 2, 6) | **On hold** until the classroom Wi-Fi lab exists (parallax, 2026-12-13) | `scripts/bench/vela-bench-run.sh` |
 | Website parallax-labs.org | Live, public, HTTPS; search indexing off on purpose | parallax-labs.org repo |
-| Naming | Claude picks, parallax can veto (2026-12-13) | [names-to-confirm.md](names-to-confirm.md) |
+| Naming | Claude picks, parallax can veto (2026-12-13). **2026-12-16:** "station" retired; per device it is **sensor** (code renamed, old names still accepted), the whole setup is a **range**; srv-01 and ops-NN confirmed | [names-to-confirm.md](names-to-confirm.md) |
 
 ## Next up (in order)
 
-1. **Reference station on real gear:** ep-01, rsw-01, sen-N1, vela-01, adm-01; first LIVE
+1. **Reference range on real gear:** ep-01, rsw-01, sen-N1, vela-01, adm-01; first LIVE
    on the closed lab network.
-2. **Classroom Wi-Fi lab:** parallax reviews ADR 0004, then asks school IT
-   for the written approvals listed in the guide (SPEC Q27). First bench
+2. **Classroom Wi-Fi lab:** ADR 0004 accepted (2026-12-16); parallax asks
+   school IT for the written approvals listed in the guide (SPEC Q27). First bench
    run with one test laptop, then a class.
 3. **ADR 0001 benchmarks** on a Pi 5 under real classroom Wi-Fi traffic;
    answers Q21 (can a 4 GB Pi be a sensor?).
-4. **Phase 2 acceptance:** triage, cases and reports used on the Reference station data.
+4. **Phase 2 acceptance:** triage, cases and reports used on the Reference range data.
 5. **ADR for the real RED sandbox** (prototype vs. network namespace plus
    nftables; which real tools).
-6. **Code renames waiting on the station wording (Q24):** the installer's
-   `--role station`, `VELA_STATION`, `vela.station`, `deploy/station/`.
-   Claude's pick is `sensor` for all four; applied only after a Pi test,
-   because the Minerva and Reference station guides' install commands use the current names.
-7. **"module" → "panel"** in the remaining code and docs (approved
+6. **"module" → "panel"** in the remaining code and docs (approved
    2026-12-13; the learning layer already says panel).
 
 ## Waiting on parallax
 
 | Item | Needed for |
 |---|---|
-| Accept or change ADR 0004 (classroom Wi-Fi lab) | Asking school IT |
 | School IT's written approvals (Q27) | Any student use of the lab Wi-Fi |
 | Accept ADR 0002 (Detego pipeline) | Closing Phase 1 |
 | One veto pass over [names-to-confirm.md](names-to-confirm.md) | Optional; names stay in use until vetoed |
@@ -66,7 +61,7 @@ a phase, lab or decision changes state.
 
 | Gear | Status | First needed |
 |---|---|---|
-| vela-01 (mini PC server), adm-01, Pi 5 kits, MikroTik RB5009 (rsw-01) | Owned | Reference station |
+| vela-01 (mini PC server), adm-01, Pi 5 kits, MikroTik RB5009 (rsw-01) | Owned | Reference range |
 | MikroTik cAP ax (ap-01) | Owned (bought 2026-12-13) | Classroom Wi-Fi lab |
 | USB 3 gigabit Ethernet adapter for sen-N1 | **To buy** (about $15 to $25) | Classroom Wi-Fi lab |
 | MikroTik hEX S, two | Owned (second bought 2026-12-13) | sw-01 on the AP Networking bench ([Provision sw-01](setup/provision-sw-01.md)) and rtr-02, the branch router ([Provision rtr-02](setup/provision-rtr-02.md)) |
@@ -86,11 +81,11 @@ two and a half days:
 |---|---|---|
 | Phase 0A: repos, rules, SPEC, brand | 2026-12-10 | one evening |
 | Phase 0B: hardware and topology (ADR 0001) | 2026-12-11 | one session |
-| Phase 1 software: station stack, installer, Revelo demo, runbook (ADR 0002) | 2026-12-11 | one overnight build |
+| Phase 1 software: sensor stack, installer, Revelo demo, runbook (ADR 0002) | 2026-12-11 | one overnight build |
 | Website live on parallax-labs.org, guides reader | 2026-12-11 to 12 | two sessions |
 | First setup guides (then called Lab 0A, 0B, 0C), lab progression, offline USB guide | 2026-12-12 | one day |
 | Phases 2 to 6 prototyped on the `phase-2` branch (25 unit tests, sandbox only) | 2026-12-12 overnight | one overnight build |
-| Minerva station build run end to end on a mini PC | 2026-12-13 | one evening |
+| Minerva build run end to end on a mini PC | 2026-12-13 | one evening |
 
 About 85 commits to Vela and 30 to the website in that time.
 
@@ -125,19 +120,19 @@ not yet bought.
 | Item | Depends on | Window | Confidence |
 |---|---|---|---|
 | ADR 0001 benchmarks on a Pi 5 (runner on `phase-2` does it hands-free, about 80 minutes) | one bench evening | 12-14 to 12-20 | High |
-| Minerva station built on a Raspberry Pi (already done on a mini PC) | one bench evening | 12-14 to 12-20 | High |
-| Minerva station guide steps for a mini PC as well as a Pi (lab-cable steps assume a Pi today) | parallax OK to edit the guide | 12-14 to 12-17 | High |
-| Naming review: [names-to-confirm.md](names-to-confirm.md), SPEC Q24 (per-device "station" names in code), Q20 (lab names) | one review sitting | 12-14 to 12-20 | Medium |
-| Answer Q21 (can a 4 GB Pi be a station?) from the benchmark numbers | benchmarks | 12-16 to 12-20 | High |
+| Minerva build on a Raspberry Pi (already done on a mini PC) | one bench evening | 12-14 to 12-20 | High |
+| Minerva range guide steps for a mini PC as well as a Pi (lab-cable steps assume a Pi today) | parallax OK to edit the guide | 12-14 to 12-17 | High |
+| Naming review: [names-to-confirm.md](names-to-confirm.md), Q20 (lab names); Q24 answered 2026-12-16 | one review sitting | 12-14 to 12-20 | Medium |
+| Answer Q21 (can a 4 GB Pi be a sensor?) from the benchmark numbers | benchmarks | 12-16 to 12-20 | High |
 
 ### 2026-12-21 to 2027-01-03 (assumed winter break)
 
 | Item | Depends on | Window | Confidence |
 |---|---|---|---|
 | Merge `phase-2` into `main`, after a test on a spare Pi | spare Pi run, parallax's merge OK | 12-15 to 12-23 | Medium |
-| **Reference station** on real gear (ep-01, rsw-01, sen-N1, vela-01, adm-01), first LIVE on the closed lab network | two bench sessions | 12-19 to 12-30 | Medium |
-| **Phase 1 closed:** ADR 0002 accepted, handoff to Phase 2 written | Reference station | by 12-31 | Medium |
-| **Phase 2 BLUE core** accepted (triage, cases, explanations, reports are built; acceptance is running them on the Reference station) | merge, Reference station | 12-22 to 01-03 | Medium |
+| **Reference range** on real gear (ep-01, rsw-01, sen-N1, vela-01, adm-01), first LIVE on the closed lab network | two bench sessions | 12-19 to 12-30 | Medium |
+| **Phase 1 closed:** ADR 0002 accepted, handoff to Phase 2 written | Reference range | by 12-31 | Medium |
+| **Phase 2 BLUE core** accepted (triage, cases, explanations, reports are built; acceptance is running them on the Reference range) | merge, Reference range | 12-22 to 01-03 | Medium |
 
 ### 2027-01-04 to 2027-01-31
 
@@ -153,7 +148,7 @@ not yet bought.
 
 | Item | Depends on | Window | Confidence |
 |---|---|---|---|
-| **Phase 6 Classroom:** many stations on one vela-01 class wall (started), assignments, grading | Phases 2 to 5 | 02-01 to 02-28 | Low |
+| **Phase 6 Classroom:** many ranges on one vela-01 class wall (started), assignments, grading | Phases 2 to 5 | 02-01 to 02-28 | Low |
 | Student acceptable-use agreement final text (Q10), needed before LIVE classroom use | parallax, school admin | by 02-15 | Medium |
 | **Wireless expansion** (ap-01) | cAP ax | 01-23 to 02-14 | Medium |
 | **Decouple and segment expansion** (rtr-01 hEX S, sw-01 CRS326, VLANs) | buy hEX S and CRS326 | 02-06 to 02-28 | Low |
@@ -173,7 +168,7 @@ not yet bought.
 | Milestone | Estimate |
 |---|---|
 | Vela on real Pi hardware with benchmarks recorded | week of 2026-12-14 |
-| Reference station running LIVE on the closed lab network | late December 2026 |
+| Reference range running LIVE on the closed lab network | late December 2026 |
 | BLUE core usable by students on real hardware | early January 2027 |
 | Full TEST + RED + PURPLE loop on real hardware | late January 2027 |
 | Classroom-ready Vela (Phase 6) | end of February 2027 (optimistic: mid-February) |
@@ -181,7 +176,7 @@ not yet bought.
 ## 4. What would speed this up
 
 - **One naming review sitting this week.** Many later items wait on names
-  (Q20, Q24, the overnight-build names).
+  (Q20, the overnight-build names).
 - **Decide ADR 0003 early.** RED is the only phase with an open design
   question; the rest are built and waiting for hardware.
 - **A spare Pi dedicated to the `phase-2` branch,** so tests never touch the

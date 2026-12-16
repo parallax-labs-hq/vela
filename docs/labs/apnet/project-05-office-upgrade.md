@@ -84,7 +84,7 @@ the "one user hogs it" problem, and writes an upgrade recommendation.
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode; ep-04 joined to vela-lab |
+| Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode; ep-04 joined to vela-lab |
 | Speed test | iperf3 server on ep-10 and the client on ep-01 and ep-04 (built into vela-setup) |
 | Approved settings | School IT's approved channels and power for ap-01 are written on the board. Students change ap-01 only within that list |
 | Saved settings | ap-01 and rsw-01 each have a saved copy of their provisioned settings |
@@ -210,7 +210,7 @@ devices ever end up with the same address. That's your team.
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
+| Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
 | ep-03 | In DHCP mode, as in the Missed connection phase of Project 4 **(vela-fault dhcp-no-answer)** |
 | Access | The crew may change ep-03's address settings for this lab only |
 
@@ -327,7 +327,7 @@ real on a lab computer and prove it works from the other rooms.
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
+| Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
 | ep-02 | File-sharing software installed but switched off, plus a folder of free sample media **(to build: a media add-on for vela-setup: Samba and a few public-domain sample files)** |
 | AI | An approved AI tool for the team, or the printed AI design from the range pack (to build) for the no-AI path |
 

@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-You can't protect a device you don't know you have. Your team builds the station's device inventory from scratch and finds the device nobody listed, then learns what threatens each kind of device: harmless malware stand-ins that behave like the real thing, and a connected tractor controller that shipped with every weakness IoT is known for.
+You can't protect a device you don't know you have. Your team builds the range's device inventory from scratch and finds the device nobody listed, then learns what threatens each kind of device: harmless malware stand-ins that behave like the real thing, and a connected tractor controller that shipped with every weakness IoT is known for.
 
 | | |
 |---|---|
@@ -42,7 +42,7 @@ them in view while you work: each mission adds evidence.
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../station-builds.md) before each mission.
+[setup guides](../../range-builds.md) before each mission.
 A **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
@@ -50,8 +50,8 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| Records | Range play **asset-sheet** puts the station's official asset list on the team share *(to build)*. It is out of date on purpose: one device is missing and one is listed that is gone |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Records | Range play **asset-sheet** puts the range's official asset list on the team share *(to build)*. It is out of date on purpose: one device is missing and one is listed that is gone |
 | Stray device | Range play **stray --start** *(to build)* brings up one unlisted device on the lab network (a made-up camera on ep-03). The range lead does not say which one |
 | Normal traffic | Range play **office-traffic** running on ep-01 |
 
@@ -59,7 +59,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | ClamAV | Installed on ep-01 and ep-02 with signatures updated over the update network before class (sudo apt install clamav clamav-daemon, then sudo freshclam), then the update path closed |
 | Specimens *(to build)* | Range play **zoo** on sen-RT1 ready with six specimens: worm, trojan, ransomware (rename only), spyware (copies a made-up file list), logic bomb (waits for a set minute) and the antivirus test file |
 
@@ -67,7 +67,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Controller simulator *(to build)* | Range play **tractor --reset** on ep-03 starts the controller as shipped: a web panel on port 80 with a default sign-in, Telnet on 23 with the same default, plain-text telemetry to ep-01 every 5 seconds on UDP 5005, and a "remote stop" command with no sign-in |
 | Engineer access | Each group's engineer signs in to ep-03 as **engineer** (sudo allowed for this mission) from ops-01 |
 | Paperwork | LIVE sign-off and lab agreements on file |
@@ -115,7 +115,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 4.1, 4.1.A, 4.1.B, 4.1.C, 4.
 ## Mission A: Device inventory (2 days)
 
 You can't protect a device you don't know you have. The team builds the
-station's asset inventory from scratch: what Vela sees passively, what a
+range's asset inventory from scratch: what Vela sees passively, what a
 scoped discovery scan finds, and what the range's own records say. Then
 the team classifies every device by type, rates each one's risk by how
 critical it is and what data it holds, and hunts for the device that is
@@ -377,7 +377,7 @@ project (name the mission it came from), then the last question.
 1. **Mission question 1.** What kinds of devices does an organization have, how do you find them all, and how do you rate each one's risk? Cite the evidence that proves your answer.
 2. **Mission question 2.** How do the main kinds of malware spread, hide and cause harm, and what does anti-malware catch? Cite the evidence that proves your answer.
 3. **Mission question 3.** Why are IoT devices so often the weakest point, and how do you harden one? Cite the evidence that proves your answer.
-4. Look back: in Project 3 you built a risk register for the whole station. Which device-level risk from this project belongs in it, and where does it rank?
+4. Look back: in Project 3 you built a risk register for the whole range. Which device-level risk from this project belongs in it, and where does it rank?
 
 ## Reset
 

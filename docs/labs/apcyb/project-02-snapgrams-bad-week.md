@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Monday a phishing message lands in staff inboxes. Wednesday someone starts guessing passwords on a staff computer. Friday a second Wi-Fi network with Snapgram's name appears in the café downstairs. Your team runs the SOC for the whole week on the same station: find each attack in Vela, prove what it reached, and put the control in place that stops it next time.
+Monday a phishing message lands in staff inboxes. Wednesday someone starts guessing passwords on a staff computer. Friday a second Wi-Fi network with Snapgram's name appears in the café downstairs. Your team runs the SOC for the whole week on the same range: find each attack in Vela, prove what it reached, and put the control in place that stops it next time.
 
 | | |
 |---|---|
@@ -42,7 +42,7 @@ them in view while you work: each mission adds evidence.
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../station-builds.md) before each mission.
+[setup guides](../../range-builds.md) before each mission.
 A **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
@@ -50,7 +50,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | vela-01, sen-N1, ep-01, ep-02 and ep-10 each end vela-check in **READY**; Vela is in **LIVE** mode on the lab network |
+| Range | vela-01, sen-N1, ep-01, ep-02 and ep-10 each end vela-check in **READY**; Vela is in **LIVE** mode on the lab network |
 | Practice inbox *(to build)* | vela-mail on vela-01 shows the Mission A message set (12 made-up messages to staff at snapgram.example) at http://10.44.0.10:8025 |
 | Lure page *(to build)* | The made-up Snapgram sign-in page answers at http://10.44.0.70:8081 and is listed as a lure in the message set |
 | The click | During Part B, from ep-02, open the lure link once (the "staff member who clicked"); ep-01 opens only the real staff page. Students must not know which endpoint clicked |
@@ -60,7 +60,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | vela-01, sen-N1, sen-RT1 and ep-01 each end vela-check in **READY**; Vela in **LIVE** mode |
+| Range | vela-01, sen-N1, sen-RT1 and ep-01 each end vela-check in **READY**; Vela in **LIVE** mode |
 | Lab accounts on ep-01 | The made-up accounts for this mission exist (the range play **accounts-lab3** creates them; each pair gets one account name) |
 | Profile page | The made-up "Meet the team" page for those accounts (names, pets, birthdays, teams) is open on the analyst seats |
 | Red team | You sit at sen-RT1. Range play **guess-ssh** is ready, aimed at ep-01 only |
@@ -70,10 +70,10 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | vela-01, sen-N1, ep-02 and ep-10 each end vela-check in **READY**; Vela in **LIVE** mode |
+| Range | vela-01, sen-N1, ep-02 and ep-10 each end vela-check in **READY**; Vela in **LIVE** mode |
 | Real guest network | ap-01 adds a second SSID **Snapgram-Guest**, WPA2/WPA3 with the passphrase on the "guest card", transmit power at its lowest |
 | The twin | ap-02 (any spare access point, reset to factory first) broadcasts **Snapgram-Guest** with **no password**, lowest power, on a different channel; its LAN port goes to a mirrored port on sw-01. It hands out no gateway and no DNS |
-| ep-02 | Wi-Fi switched on for this mission only (sudo nmcli radio wifi on); keyboard and screen attached as the survey station |
+| ep-02 | Wi-Fi switched on for this mission only (sudo nmcli radio wifi on); keyboard and screen attached as the survey range |
 | HTTPS site *(to build)* | The Parallax Supply Co. store also answers on https://10.44.0.70:3443 with a lab certificate that ep-02 trusts |
 | Paperwork | LIVE sign-off and lab agreements on file |
 

@@ -54,7 +54,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench), TEST mode |
+| Range | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench), TEST mode |
 | ep-04 | Forgotten from vela-lab (no saved network), reachable by its own screen and keyboard, or by ssh over a cable to ops-01 |
 | Lookalike | The practice router broadcasting a name that looks like vela-lab (range card), with a password, and no cable to anything |
 | Speed test | iperf3 on ep-01, ep-02 and ep-04 (built into vela-setup); an iperf3 server running on ep-02 (iperf3 -s) |

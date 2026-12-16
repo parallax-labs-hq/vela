@@ -1,6 +1,6 @@
 # Provision ep-10: the practice target
 
-ep-10 is the station's **practice target**: an endpoint that runs two
+ep-10 is the range's **practice target**: an endpoint that runs two
 deliberately insecure web applications for the red team to attack.
 **Parallax Supply Co.** is OWASP Juice Shop, a web store full of planted
 security flaws, dressed in Parallax colors. **DVWA** (Damn Vulnerable Web
@@ -10,7 +10,7 @@ sits on its own device, every attack from the red-team workstation
 sensors and analysts can see it, and ep-10 is also a normal Vela endpoint
 (osquery and Animus installed). This guide builds it once, from a Debian 13
 server install to a checked target with its fixed lab address, and every
-station then uses it as it is. Allow about 45 minutes, most of it waiting
+range then uses it as it is. Allow about 45 minutes, most of it waiting
 for the setup script.
 
 > **Authorized use only.** ep-10 is vulnerable on purpose. It belongs on
@@ -73,9 +73,9 @@ to update.
 
 The target is an endpoint, so it takes an endpoint name and address:
 ep-01 to ep-29 are 10.44.0.61 to .89
-([Station builds, section 2](../station-builds.md#2-lab-addresses)).
+([Range builds, section 2](../range-builds.md#2-lab-addresses)).
 We use **ep-10** (10.44.0.70) so the target keeps the same address in
-every station, clear of the everyday endpoints that start at ep-01. A demo
+every range, clear of the everyday endpoints that start at ep-01. A demo
 device that shares a network with participant devices adds the prefix px
 and 100 to its address: px-ep-10 is 10.44.0.170. Use the prefixed name
 everywhere this guide shows ep-10, including the hostname in step 1 and
@@ -430,14 +430,14 @@ sudo vela-check
 **You should see:** PASS lines, including **Parallax Supply Co. (Juice
 Shop) answers on port 3000**, **DVWA answers on port 80**, **Speed test
 server answers on port 5201**, **Target guard on** and **Target data on its own drive** (with one drive, a WARN instead), and a last line starting with
-**READY**. One WARN is expected until ep-10 joins the station: "Lab cable
+**READY**. One WARN is expected until ep-10 joins the range: "Lab cable
 not connected". Juice Shop takes about a minute to start after a restart;
 if its line fails, wait and run the check again.
 
-## Join the station
+## Join the range
 
 ep-10 is ready. Cable its built-in port to **sw-01 ether5**, the practice
-target's port ([Provision sw-01](provision-sw-01.md)); in a station
+target's port ([Provision sw-01](provision-sw-01.md)); in a range
 without sw-01, use a free lab port on rsw-01 (see the
 [rsw-01 port map](provision-rsw-01.md)). Once it is cabled, sudo
 vela-check on ep-10 should still say READY, and this should answer:

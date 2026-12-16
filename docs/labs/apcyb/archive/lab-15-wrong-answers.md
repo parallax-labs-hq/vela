@@ -51,13 +51,13 @@ in view while you work.
 ## Range setup: before you start
 
 The team's **range lead** gets the range ready with the
-[setup guides](../../../station-builds.md). A **supervising adult** signs
+[setup guides](../../../range-builds.md). A **supervising adult** signs
 off LIVE mode and is in the room while sen-RT1 runs.
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| Lab DNS *(to build)* | srv-01 (10.44.0.11, the lab services server) answers lab names (store.snapgram.example → 10.44.0.70) on port 53 for the lab network only, and rsw-01's DHCP hands it out as the DNS server. A small station can run the same service on vela-01 instead |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Lab DNS *(to build)* | srv-01 (10.44.0.11, the lab services server) answers lab names (store.snapgram.example → 10.44.0.70) on port 53 for the lab network only, and rsw-01's DHCP hands it out as the DNS server. A small range can run the same service on vela-01 instead |
 | ep-02 | Set to DHCP for this lab (range play **dhcp-client ep-02**), so it asks for its settings |
 | Red cell | Range play **rogue-dhcp** ready on sen-RT1: answers ep-02's DHCP requests faster than rsw-01, naming sen-RT1 as the DNS server, and answers store.snapgram.example with sen-RT1's own address |
 | Baseline | sw-01's configuration saved as **baseline-lab15** |
@@ -160,7 +160,7 @@ ep-02.
 ## Notes for parallax (draft only)
 
 - Lab DNS on vela-01 *(to build)*: dnsmasq or unbound serving only lab
-  names on the lab port. Note: the station design has "no DNS anywhere";
+  names on the lab port. Note: the range design has "no DNS anywhere";
   this lab adds a lab-only resolver for the lesson, then removes it.
   That is a design change for you to accept or veto.
 - Range plays dhcp-client and rogue-dhcp *(to build)*.

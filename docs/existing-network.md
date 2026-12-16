@@ -123,12 +123,12 @@ Sysmon on Windows. This is the same model as Vela's planned Animus mode.
   managed lab systems. Personal devices require the user's consent.
 - Footprint: approximately 50–150 MB RAM per endpoint.
 
-## 7. Raspberry Pi sensors and stations (optional)
+## 7. Raspberry Pi sensors (optional)
 
 | Role | Rationale |
 |---|---|
 | Distributed sensors on IDF SPAN ports | Low cost, small footprint; appropriate for links up to a few hundred Mbps |
-| Analyst workstations | Each Pi is a self-contained SOC station with an isolated TEST sandbox ([reference-lab.md](reference-lab.md)) |
+| Analyst workstations | Each Pi is a self-contained SOC range with an isolated TEST sandbox ([reference-lab.md](reference-lab.md)) |
 | Not required | For initial deployment; the Vela server alone covers discovery, telemetry and the core SPAN |
 
 ## 8. Request checklist for the network owner

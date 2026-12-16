@@ -41,7 +41,7 @@ them in view while you work: each mission adds evidence.
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../station-builds.md) before each mission.
+[setup guides](../../range-builds.md) before each mission.
 A **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
@@ -59,7 +59,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | rsw-01, sw-01, vela-01, sen-N1, ep-01 and ep-02 end their checks in **READY**; Vela in **LIVE** mode |
+| Range | rsw-01, sw-01, vela-01, sen-N1, ep-01 and ep-02 end their checks in **READY**; Vela in **LIVE** mode |
 | The drop box | ep-03, renamed for this mission to **printer-2f** (sudo hostnamectl set-hostname printer-2f) and set to take a DHCP address, is hidden near the rack, unplugged |
 | Free port | One unused, **enabled** port on sw-01 (the weakness students will find), mirrored to sen-N1 |
 | Floor plan | The made-up Snapgram Labs floor plan with the lab area marked, one per team, and the made-up badge log and camera notes for today |
@@ -70,7 +70,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | vela-01 and ep-03 end vela-check in **READY**; Vela in **LIVE** mode |
+| Range | vela-01 and ep-03 end vela-check in **READY**; Vela in **LIVE** mode |
 | Sensor kit *(to build)* | A magnetic door contact and a PIR motion sensor wired to ep-03's GPIO pins, and **vela-door** installed on ep-03 (sends "door open", "door closed" and "motion" events to vela-01) |
 | Floor plan | A drawing of the lab room with doors, windows and the rack, one per planner |
 | Sign | "This area is monitored for a class lab" printed |
@@ -79,7 +79,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | vela-01 ends vela-check in **READY**; Vela in **TEST** mode |
+| Range | vela-01 ends vela-check in **READY**; Vela in **TEST** mode |
 | The week *(to build)* | Range play **badge-week** creates a random week (badge.csv, door.csv, camera-notes.csv) on the team share and loads the same events into Vela. Each run hides a different set of incidents |
 | Staff list | The made-up Snapgram Labs staff list with badge numbers, teams and normal hours |
 
@@ -491,7 +491,7 @@ events in Vela.
 
 ### From Mission B
 
-- Works on a station without sw-01 if rsw-01 has one free port: plug the
+- Works on a range without sw-01 if rsw-01 has one free port: plug the
   drop box into the mirrored port instead.
 - The made-up floor plan, badge log and camera notes can reuse the
   Scenario 2A student pack (Snapgram Labs).

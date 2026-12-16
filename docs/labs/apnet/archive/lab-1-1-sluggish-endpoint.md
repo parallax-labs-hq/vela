@@ -51,7 +51,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench) runs in LIVE mode (ep-10 on sw-01 ether5) |
+| Range | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench) runs in LIVE mode (ep-10 on sw-01 ether5) |
 | ops-01 | Provisioned, at 10.44.0.91 ([Provision ops-01](../../../setup/provision-ops-01.md)) |
 | Speed test server | iperf3 answers on ep-10, TCP 5201, and the iperf3 client is on ep-01 (built into vela-setup) |
 | The planted problems | Set on ep-01 from the instructor packet with the fault tool **(vela-fault)**. Each team gets its own mix |

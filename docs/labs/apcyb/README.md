@@ -41,7 +41,7 @@ between, is the course's [project path](https://github.com/parallax-labs-hq/apse
 | [13. Trust on the wire](project-13-trust-on-the-wire.md) | 5 | 6 | Exchange keys and encrypted files and catch a tampered file by its hash, then run a lab certificate authority and spot an on-path attacker's fake certificate | [36. Sealed messages](archive/lab-36-sealed-messages.md), [37. Certificates](archive/lab-37-certificates.md) | LIVE |
 | [14. Secure the store](project-14-secure-the-store.md) | 5 | 9 | Audit Parallax Supply Co. for broken access control, attack and fix injection flaws, then fix a small app the right way and hand it to the red cell | [38. Store audit](archive/lab-38-store-audit.md), [39. Clean the inputs](archive/lab-39-clean-the-inputs.md), [40. Secure by design sprint](archive/lab-40-secure-by-design-sprint.md) | LIVE |
 | [15. Catch and respond](project-15-catch-and-respond.md) | 5 | 9 | Set honeypots and hash checks and time them against the red cell, hunt a week of web logs, then run the response to a store breach end to end | [41. Tripwires](archive/lab-41-tripwires.md), [42. Log hunt](archive/lab-42-log-hunt.md), [35. Breach response](archive/lab-35-breach-response.md) | LIVE + TEST |
-| [16. Red vs Blue: Defend Snapgram](project-16-red-vs-blue.md) | 6 | 4 | Capstone: harden and defend a whole station against a time-boxed red team and score detection coverage | [43. Red vs Blue: Defend Snapgram](archive/lab-43-red-vs-blue.md) | LIVE |
+| [16. Red vs Blue: Defend Snapgram](project-16-red-vs-blue.md) | 6 | 4 | Capstone: harden and defend a whole range against a time-boxed red team and score detection coverage | [43. Red vs Blue: Defend Snapgram](archive/lab-43-red-vs-blue.md) | LIVE |
 
 **Review labs.** The 43 single-topic labs the projects were built from
 are kept in [archive/](archive/) as review material: each still has its
@@ -73,7 +73,7 @@ plus:
   [attack-lab safety rules](https://github.com/parallax-labs-hq/apsec-course-repo/blob/main/course-guide/attack-lab-safety.md)).
   Every mission opens with them. Attacks run **only** from sen-RT1, **only**
   against the lab devices the mission names, on the closed lab network
-  (hard rule 2). Every student has a signed lab agreement and the station
+  (hard rule 2). Every student has a signed lab agreement and the range
   has the administrator sign-off for LIVE mode
   ([classroom use](../../classroom-use.md)).
 - **The red team is a role, not a person.** Early projects give the red side
@@ -109,7 +109,7 @@ plus:
 
 Every project uses some of these devices. Each is built once for its role and
 keeps its fixed lab address all year
-([station builds, section 2](../../station-builds.md#2-lab-addresses)).
+([range builds, section 2](../../range-builds.md#2-lab-addresses)).
 Labs that split the network into zones (Projects 5, 6 and 7) use
 10.44.Z.0/24 and keep each device's last number.
 
@@ -122,7 +122,7 @@ Labs that split the network into zones (Projects 5, 6 and 7) use
 | fw-01 | 10.44.0.5 | Edge firewall for the two-firewall design (a hEX S in our lab) | *(lab 21 setup table)* |
 | sw-02 | 10.44.40.2 | Small switch used only inside the flood tank (approved for the gear plan 2026-12-16) | *(lab 16 setup table)* |
 | vela-01 | 10.44.0.10 | Vela server: stores events, serves the dashboard | [Provision vela-01](../../setup/provision-vela-01.md) |
-| srv-01 | 10.44.0.11 | Lab services server: lab DNS (big labs; a small station runs it on vela-01) | *(guide to come)* |
+| srv-01 | 10.44.0.11 | Lab services server: lab DNS (big labs; a small range runs it on vela-01) | *(guide to come)* |
 | sen-N1 | 10.44.0.21 | Network sensor on the mirror port | [Provision sen-N1](../../setup/provision-sen-n1.md) |
 | sen-H1 | 10.44.0.45 | Honeypot *(to build)* | |
 | sen-RT1 | 10.44.0.48 | Red-team workstation, the only device that attacks | [Provision sen-RT1](../../setup/provision-sen-rt1.md) |
@@ -152,7 +152,7 @@ rules and the closed lab network.
 | **HTTPS front door** (https-door on ep-10) | A TLS proxy in front of one practice site using a certificate the team issues | 2, 13 |
 | **AI triage helper** | Scores and summarizes alerts with a local model on the lab server, always showing its evidence and confidence; the analyst accepts or rejects every call | 1 |
 | **Door and motion sensor** (vela-door on a Pi) | A magnetic door contact and a motion sensor on GPIO that send events to Vela | 4 |
-| **Lab DNS** (on srv-01; vela-01 on a small station) | A small DNS server for lab names, so rogue-answer attacks have something to fake (parallax, 2026-12-16: its own box in big labs) | 5 |
+| **Lab DNS** (on srv-01; vela-01 on a small range) | A small DNS server for lab names, so rogue-answer attacks have something to fake (parallax, 2026-12-16: its own box in big labs) | 5 |
 | **Honeypot** (sen-H1, OpenCanary or Cowrie) | Fake services that alert the moment anyone touches them | 4, 15, 16 |
 | **IoT controller simulator** (on ep-03) | A made-up tractor controller with a web panel, Telnet and plain-text telemetry, default credentials on, resettable | 8, 11 |
 | **Package shelf** (on vela-01) | A local apt mirror filled over the update network before class, so patching happens on the closed lab network | 9 |

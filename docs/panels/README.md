@@ -12,7 +12,7 @@ Every panel in Vela, what it shows, and how it ties to course and certification 
 | [Event stream](event-stream.md) | Every event as it arrives, one line each. |
 | [ATT&CK techniques](attack-techniques.md) | Alerts grouped by MITRE ATT&CK technique: what the attacker was trying to do, not just what traffic was seen. |
 | [Scenario steps](scenario-steps.md) | The steps of the current practice scenario. |
-| [Station health](station-health.md) | Whether each sensor is up, and how hard it is working. |
+| [Sensor health](sensor-health.md) | Whether each sensor is up, and how hard it is working. |
 | [Action toolkit](toolkit-panel.md) | The Instruo toolkit: tools the class can switch on, each with its purpose and the network it is allowed to touch. |
 | [Cases](case-board.md) | Cases group related alerts into one incident, with a timeline, ATT&CK techniques and the analyst's notes. |
 | [Discovered hosts](discovered-hosts.md) | Every address the sensors have seen, learned only from traffic (nothing is scanned). |

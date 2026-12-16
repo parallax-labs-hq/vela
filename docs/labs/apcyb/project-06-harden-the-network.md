@@ -42,7 +42,7 @@ them in view while you work: each mission adds evidence.
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../station-builds.md) before each mission.
+[setup guides](../../range-builds.md) before each mission.
 A **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
@@ -50,7 +50,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Baselines | rsw-01, sw-01 and ap-01 configurations saved as **baseline-lab17** |
 | Access | A made-up read-only account on each device for the auditors, and the team's admin account for fixes |
 
@@ -58,7 +58,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | ap-01 | Baseline saved as **baseline-lab18**; WebFig reachable from ops-01 with the made-up group account |
 | Satellite stand-in | rsw-01 limits the guest network to 5 Mbps total (a simple queue), standing in for the shelter's link |
 | Endpoints | ep-02 and ep-03 have Wi-Fi on for this mission (sudo nmcli radio wifi on) |
@@ -69,7 +69,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
+| Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Café zone | Range play **zones lab19** puts ep-03 in a "café" zone (10.44.50.63) that reaches only rsw-01's café address (10.44.50.1) and nothing in the office |
 | File server | Range play **clinic-server** on ep-02 serves a made-up file listing on port 8000 |
 | Baseline | rsw-01's configuration saved as **baseline-lab19** |

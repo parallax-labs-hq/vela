@@ -54,7 +54,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench), TEST mode |
+| Range | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench), TEST mode |
 | ep-10 | Practice apps running, reset to fresh ([provision ep-10](../../../setup/provision-ep-10.md)) |
 | ep-02 | Antimalware (ClamAV) installed with current definitions **(to build: add ClamAV to vela-setup)** |
 | Emails | The three practice emails from the range pack (to build), printed |

@@ -1,6 +1,6 @@
 # Provision ap-01: a MikroTik access point
 
-This guide builds **ap-01**, the access point that gives a Vela station
+This guide builds **ap-01**, the access point that gives a Vela range
 its lab Wi-Fi. It is built **once** as a plain access point: one lab
 network name (SSID) **vela-lab**, no internet, no DHCP server of its own,
 and Wi-Fi clients kept apart from each other. Allow about 30 minutes.
@@ -11,7 +11,7 @@ and Wi-Fi clients kept apart from each other. Allow about 30 minutes.
 > **Approvals first.** A lab Wi-Fi network in a school needs school IT's
 > written approval for the network name, channel and power before it is
 > switched on in a classroom. See
-> [Add classroom Wi-Fi to a station](classroom-wifi.md), "Before you
+> [Add classroom Wi-Fi to a range](classroom-wifi.md), "Before you
 > start: approvals". You can provision ap-01 before then; keep it on the
 > bench until the approval arrives.
 
@@ -50,7 +50,7 @@ values in "What ap-01 ends up with" in its admin page.
 <details>
 <summary><b>Choosing names.</b> ap-01 is always 10.44.0.3; a demo device is px-ap-01 at 10.44.0.103.</summary>
 
-Access points use .3 ([Station builds, section 2](../station-builds.md#2-lab-addresses)).
+Access points use .3 ([Range builds, section 2](../range-builds.md#2-lab-addresses)).
 A demo access point that shares a network with participant devices is
 px-ap-01 at 10.44.0.103. Tell both scripts the name before you run them
 (steps 6 and 7). The SSID stays vela-lab on both.
@@ -69,7 +69,7 @@ px-ap-01 at 10.44.0.103. Tell both scripts the name before you run them
 - **Two Ethernet cables** (Cat 6): adm-01 to rsw-01, and ap-01 to rsw-01.
 - **The password sticker** on ap-01.
 - **A class Wi-Fi key** of 16 or more characters. Record it with the
-  station's records. Never put it in a file, a repository or a screenshot.
+  range's records. Never put it in a file, a repository or a screenshot.
 
 </details>
 
@@ -227,10 +227,10 @@ lines, then **Done. ap-01 is provisioned.** The prompt changes to
 
 It saves the settings as ap-01-provisioned.rsc in **Files** (MikroTik
 hides the Wi-Fi key in exports). Drag it to adm-01's Downloads and keep it
-with the station's records.
+with the range's records.
 
 ap-01 is ready. Unplug it from rsw-01 to put it away; it keeps every
-setting. Run the check script whenever it joins a station.
+setting. Run the check script whenever it joins a range.
 
 > **px Hack: Switch the radio off between classes.** An access point
 > that is only needed during a lab doesn't need to broadcast all week.

@@ -1,6 +1,6 @@
 # 0004. Classroom Wi-Fi lab: student workstations on two networks
 
-- **Status:** Proposed (draft 2026-12-14; nothing built yet; parallax to accept)
+- **Status:** Accepted by parallax 2026-12-16 (drafted 2026-12-14). Nothing built yet; school IT's written approvals are still needed before any student uses it (SPEC Q27)
 - **Date:** 2026-12-14
 - **Phase:** 6 (Classroom), and the hardware runs ADR 0001's benchmarks need
 - **Decided by:** parallax
@@ -74,7 +74,8 @@ Constraints:
 
 ## Decision
 
-Option A, pending parallax's acceptance and school IT's written approval.
+Option A, accepted by parallax 2026-12-16. School IT's written approval
+is still required before students use it (SPEC Q27).
 The guide is [docs/setup/classroom-wifi.md](../setup/classroom-wifi.md)
 (draft).
 

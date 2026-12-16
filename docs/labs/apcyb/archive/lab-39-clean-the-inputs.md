@@ -45,13 +45,13 @@ Your team must be able to answer these by the end of the lab. Keep them in view 
 ## Range setup: before you start
 
 The team's **range lead** (a rotating role) gets the range ready with the
-[setup guides](../../../station-builds.md), before the lab starts. A
+[setup guides](../../../range-builds.md), before the lab starts. A
 **supervising adult** signs off LIVE mode and is in the room whenever
 sen-RT1 runs ([classroom use](../../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Station | ep-10, sen-RT1, vela-01 and sen-N1 end vela-check in **READY**; Vela in **LIVE** mode |
+| Range | ep-10, sen-RT1, vela-01 and sen-N1 end vela-check in **READY**; Vela in **LIVE** mode |
 | DVWA | Reset (DVWA → Setup → Create / Reset Database) and its security level set to **low** |
 | Practice card | Each group has the Lab 39 practice card (instructor site): one input per attack type for DVWA |
 | Log access | The log analyst signs in to ep-10 as **parallax** from ops-01 (or reads the projected logs) |

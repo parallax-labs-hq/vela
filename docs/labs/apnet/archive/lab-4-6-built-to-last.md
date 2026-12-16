@@ -54,7 +54,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Item | Ready when |
 |---|---|
-| Station | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench), TEST mode |
+| Range | The [AP Networking bench](../../../student-labs.md#the-ap-networking-bench), TEST mode |
 | IPv6 | The lab profile adds a documentation IPv6 network (2001:db8:44::/64) to rsw-01 with router advertisements on **(to build: rsw-lab net-4-6)** |
 | rtr-02 | Its provisioned export saved on ops-01; unplugged from the bench |
 | Access | The crew may reset and restore rtr-02, and add one Netwatch entry on rsw-01 |
