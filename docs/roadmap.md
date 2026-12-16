@@ -65,7 +65,7 @@ a phase, lab or decision changes state.
 | MikroTik hEX S, two | Owned (second bought 2026-12-13) | sw-01 on the AP Networking bench ([Provision sw-01](setup/provision-sw-01.md)) and rtr-02, the branch router ([Provision rtr-02](setup/provision-rtr-02.md)) |
 | MikroTik CRS326-24G-2S+RM switch (sw-01) | **School to buy** | Decoupled lab, classroom scale |
 | Firewall appliance (OPNsense on a Protectli Vault, or Netgate/pfSense) | **School to buy** | Segmented and multi-site labs |
-| USB to RJ45 console cable | Suggested | Recovering a locked-out MikroTik |
+| USB to RJ45 console cable | Owned (2026-12-16) | Recovering a locked-out MikroTik |
 | MikroTik S-RJ01 module (SFP to RJ45, 1 Gbit/s) for srv-01 on rsw-01's SFP+ cage | **To buy** (about $20) | Lab DNS on srv-01 ([Provision srv-01](setup/provision-srv-01.md), draft) |
 | Red-team workstation sen-RT1 (mini PC, 16 GB) | Owned (built 2026-12-15); [Provision sen-RT1](setup/provision-sen-rt1.md) first run in progress | RED vs BLUE (proposed) |
 | Practice target ep-10 (HP G4 mini PC, 16 GB, two SSDs) | Owned; [Provision ep-10](setup/provision-ep-10.md) first run in progress (2026-12-15) | RED vs BLUE (proposed) |
