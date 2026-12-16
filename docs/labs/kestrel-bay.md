@@ -74,7 +74,7 @@ They come back later in the year: Project 2's phishing is Velvet Raccoon, Projec
 
 ## Schools and teachers (the whole pathway)
 
-Kestrel Bay Unified School District runs the city's schools, so every course from elementary to high school can visit the same people. Students meet a teacher in one grade and see them again later as a mentor, a client or a Game Day coach.
+Kestrel Bay Unified School District runs the city's schools, so every course from elementary to high school can visit the same people. Students meet a teacher in one grade and see them again later as a mentor, a client or a Harbor Cup coach.
 
 | School | Grades | Teacher or staff | Role in the labs |
 |---|---|---|---|
