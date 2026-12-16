@@ -69,7 +69,8 @@
 #                      official package repository), firefox (Firefox ESR
 #                      from Debian) or none; later runs reuse the recorded one
 #   --no-upgrade       skip the system update in step 5
-#   --firstboot        run unattended (no prompts); for automated builds
+#   --firstboot        run unattended (no prompts); for automated builds such
+#                      as the auto-install USB (scripts/make-auto-usb.sh)
 # Never turns on LIVE mode and never starts ANIMUS: each lab does that, with
 # its own sign-off.
 set -euo pipefail
@@ -91,7 +92,7 @@ while [[ $# -gt 0 ]]; do
     --browser) BROWSER="${2,,}"; shift 2 ;;
     --no-upgrade) UPGRADE=no; shift ;;
     --firstboot) FIRSTBOOT=yes; shift ;;
-    -h|--help) sed -n 2,74p "$0"; exit 0 ;;
+    -h|--help) sed -n 2,75p "$0"; exit 0 ;;
     *) echo "vela-setup: unknown option $1 (see --help)" >&2; exit 1 ;;
   esac
 done
@@ -249,7 +250,7 @@ fi
 # ---------- 2. Account ----------
 step 2 "Administrator account"
 if id "$ACCOUNT" >/dev/null 2>&1; then ok "Account $ACCOUNT exists"
-elif [[ "$FIRSTBOOT" == yes ]]; then die "no account $ACCOUNT. Set the username $ACCOUNT in Raspberry Pi Imager and flash again."
+elif [[ "$FIRSTBOOT" == yes ]]; then die "no account $ACCOUNT. Set the username $ACCOUNT in Raspberry Pi Imager (or build the auto-install USB with --account $ACCOUNT) and install again."
 else
   adduser --gecos "$ACCOUNT" "$ACCOUNT"
   ok "Created account $ACCOUNT"

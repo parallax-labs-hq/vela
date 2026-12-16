@@ -1,0 +1,11 @@
+# roles.txt: the roles in the Vela auto-install boot menu (make-auto-usb.sh).
+# key | default hostname | desktop (xfce or none) | vela-setup options | menu label
+# The hostname question shows the default; type another number (ep-03) or a
+# px- name (px-ep-01) there. vela-setup reads the role from that name.
+vela-arx|vela-01|none||vela-01   Vela server, Arx build (dedicated server)
+vela-minerva|vela-01|xfce|--build minerva|vela-01   Vela server, Minerva build (all in one, Xfce)
+ep|ep-01|none||ep-NN     Endpoint
+ep-targets|ep-10|none|--targets|ep-10     Practice target (Juice Shop, DVWA)
+sen-n|sen-N1|none||sen-NN    Network sensor
+sen-rt|sen-RT1|xfce|--metasploit|sen-RTn   Red-team workstation with Metasploit (Xfce)
+ops|ops-01|xfce||ops-NN    Ops workstation (Xfce, Brave)

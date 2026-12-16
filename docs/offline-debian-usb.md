@@ -8,6 +8,10 @@ office network you control, by cable or Wi-Fi) before you start, so the
 installer sets up that connection; and a USB Wi-Fi adapter plugged in
 later just works.
 
+> **Provisioning a PC lab device?** The [Auto-install USB](setup/auto-install-usb.md)
+> (draft) builds a drive that installs Debian and runs the device's setup by
+> itself. This guide stays the manual path.
+
 **What you need**
 
 - A Windows PC with internet (the PC you use for downloads and administration).
@@ -119,6 +123,10 @@ https://www.debian.org/CD/verify
 Windows may now say it needs to **format** the drive, or that it cannot read
 it. **Click Cancel every time.** Windows cannot read Debian's disc format;
 the drive is fine.
+
+> **Back to your guide.** Came here from the
+> [Auto-install USB](setup/auto-install-usb.md#step-3-write-the-image-to-the-usb-drive-windows)
+> guide? Return to it now.
 
 **The drive can install Debian now.** Parts 4 to 7 add the firmware, the
 EXTRAS partition and Docker. You can stop after Part 3 and come back to them
