@@ -1,6 +1,6 @@
 # Kestrel Bay: the world of the labs (DRAFT)
 
-> **DRAFT, waiting on parallax's picks (2026-12-16).** This is a proposal. No lab has been rewritten yet, and every name below can be vetoed. Everything here is made up: the city, companies, schools, people and attackers.
+> **DRAFT (2026-12-16).** Five of six picks are in (see Picks). No lab has been rewritten yet. Everything here is made up: the city, companies, schools, people and attackers.
 
 Every lab happens in one made-up harbor city, **Kestrel Bay**. AP Networking students are the junior crew at **Tidewire Technical Services**, a local IT shop, and they follow one client, the **Glitch & Grind** gaming café, from a single cramped office to a second café and the city's **Harbor Cup** esports final. AP Cybersecurity students run the SOC at **Snapgram**, the city's big tech company. The same ISP (**Kestrel Fiber**), payment processor (**Clamshell Pay**), news site (**The Daily Gull**), smart bulb brand (**Glowly**), schools and attackers turn up in both courses, so a student who takes both sees the same city from two sides.
 
@@ -152,14 +152,14 @@ Each project's Briefing opens with a one-line in-world hook, and the gag is alwa
 | 15 Catch and respond | WorstBuy and Clamshell Pay; The Daily Gull runs the story |
 | 16 Red vs Blue | Defend Snapgram against one of the three groups |
 
-## Picks to make
+## Picks (parallax, 2026-12-16)
 
-1. City name: Kestrel Bay, Port Ember or Lumen Harbor.
-2. AP Net client: Glitch & Grind, Bao Down or Sole Patrol.
-3. AP Net students work for Tidewire Technical Services: yes or no.
-4. AP Cyber Projects 14 and 15 move to WorstBuy (the course's store rule), or use the AP Net client's store as a cross-over.
-5. Veto any supporting name, attacker, school, teacher or running joke.
-6. Keep WorstBuy? It's a parody of a real chain's name, the one place this world leans on a real brand. Approved 2026-12-08, so it stays unless parallax wants it gone.
+1. City: **Kestrel Bay** (decided).
+2. AP Net client: **Glitch & Grind** (decided).
+3. AP Net students work for **Tidewire Technical Services** (decided).
+4. AP Cyber Projects 14 and 15 use **WorstBuy's web store** (decided).
+5. Vetoes or renames of supporting names, attackers, schools, teachers or jokes: waiting on parallax.
+6. **Keep WorstBuy** (decided).
 
 ## After the picks
 
