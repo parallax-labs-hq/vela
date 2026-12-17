@@ -1,6 +1,6 @@
 # Lab 3.1: Plan the network
 
-> **Archived 2026-12-15: review material.** Now part of [Project 7: Build the makerspace](../project-07-build-the-makerspace.md).
+> **Archived 2026-12-15: review material.** Now part of [Campaign 7: Build the makerspace](../project-07-build-the-makerspace.md).
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.

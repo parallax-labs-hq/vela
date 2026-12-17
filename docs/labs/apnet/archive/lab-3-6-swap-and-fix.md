@@ -1,6 +1,6 @@
 # Lab 3.6: Swap and fix
 
-> **Archived 2026-12-15: review material.** Now part of [Project 9: Game Day network (capstone)](../project-09-game-day-network.md).
+> **Archived 2026-12-15: review material.** Now part of [Campaign 9: Game Day network (capstone)](../project-09-game-day-network.md).
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.

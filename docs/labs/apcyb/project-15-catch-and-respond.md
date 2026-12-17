@@ -32,7 +32,7 @@ start; there are no wrong answers.
 
 ## Mission questions
 
-Your team must be able to answer these by the end of the project. Keep
+Your team must be able to answer these by the end of the campaign. Keep
 them in view while you work: each mission adds evidence.
 
 1. How do honeypots, hashes and log searches each detect an attack on data, and how do you measure them?
@@ -107,7 +107,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
   state; see the FTC's
   [Data Breach Response guide](https://www.ftc.gov/business-guidance/resources/data-breach-response-guide-business).
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 Kept in [labs.json](../labs.json): AP Cybersecurity 5.1.B, 5.1.C, 5.2.A, 5.2.B, 5.6.A, 5.6.B, 5.6.C, 5.6.D, 5.6.E, skill 3.D; Security+ 1.2, 2.4, 3.3, 4.4, 4.8, 4.9, 5.4.
 
@@ -337,7 +337,7 @@ Review material: the archived lab [Breach response](archive/lab-35-breach-respon
 
 ## Evidence of learning
 
-Everything listed under each mission's evidence, plus the project's
+Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 
 - The tripwire scorecard, the scored log detections, and the breach case: timeline, scoped data table, containment log and three notices.
@@ -345,7 +345,7 @@ deliverable:
 ## Debrief
 
 What you learned. Answer each mission question with evidence from this
-project (name the mission it came from), then the last question.
+campaign (name the mission it came from), then the last question.
 
 1. **Mission question 1.** How do honeypots, hashes and log searches each detect an attack on data, and how do you measure them? Cite the evidence that proves your answer.
 2. **Mission question 2.** How does a team confirm, scope and contain a breach? Cite the evidence that proves your answer.
@@ -377,7 +377,7 @@ planted sign-ins, restores the staff accounts) and close the case.
 
 ## Notes for parallax (draft only)
 
-- Merged 2026-12-15 from Labs 41, 42, 35 (now in [archive](archive/)) into one project (parallax chose 16 projects).
+- Merged 2026-12-15 from Labs 41, 42, 35 (now in [archive](archive/)) into one campaign (parallax chose 16 campaigns).
 
 ### From Mission A
 
@@ -402,4 +402,4 @@ planted sign-ins, restores the staff accounts) and close the case.
   run, so answers differ between teams.
 - State rules card *(to build)*: a made-up state's rules modeled on
   typical U.S. breach laws, so no real legal advice is implied.
-- Good lead-in to the Unit 5 scenario project.
+- Good lead-in to the Unit 5 scenario campaign.

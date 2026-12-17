@@ -1,30 +1,30 @@
-# AP Cybersecurity projects
+# AP Cybersecurity campaigns
 
-Hands-on projects for the AP Cybersecurity course, built on the College
+Hands-on campaigns for the AP Cybersecurity course, built on the College
 Board's unit scenarios (Course and Exam Description, effective fall 2026)
 but turned into work students **do**: they watch real attacks cross a
 closed lab network, configure the defenses themselves and prove them with
 evidence from Vela. Each mission names the scenario or topic it leans
 on; nothing copies College Board text.
 
-The course runs as **16 projects** (parallax, 2026-12-15). Each project
+The course runs as **16 campaigns** (parallax, 2026-12-15). Each campaign
 lasts one to two weeks, runs on one range setup and one storyline, and
 covers several standards through two to four **missions**. With the
 course's own projects and AI labs they fill every unit's days, so a team
 of 5 to 8 students can learn AP Cybersecurity from these pages in order,
 with no lecture needed.
 
-> **Status: DRAFT for review (2026-12-15).** Every project below is a
+> **Status: DRAFT for review (2026-12-15).** Every campaign below is a
 > full draft for parallax to review one at a time. None has been run on
 > real gear yet, so every "You should see" line needs a dry run. Tools
 > marked *(to build)* do not exist yet; see [Tools to build](#tools-to-build).
 
-## The projects
+## The campaigns
 
 The full day-by-day path, with the course's own projects and AI labs in
 between, is the course's [project path](https://github.com/parallax-labs-hq/apsec-course-repo/blob/main/course-guide/project-path.md).
 
-| Project | Unit | Days | What the team does | Missions (archived review labs) | Mode |
+| Campaign | Unit | Days | What the team does | Missions (archived review labs) | Mode |
 |---|---|---|---|---|---|
 | [1. Open the SOC](project-01-open-the-soc.md) | 1 | 6 | Launch the team's security operations center: rules and roles, who attacks and why, and triage at machine speed with an AI helper | [1. Rules of engagement](archive/lab-01-rules-of-engagement.md), [5. Threat brief](archive/lab-05-threat-brief.md), [6. Machine speed](archive/lab-06-machine-speed.md) | TEST + LIVE |
 | [2. Snapgram's bad week](project-02-snapgrams-bad-week.md) | 1 | 6 | One week of attacks on Snapgram staff: a phishing lure, password guessing and an evil-twin Wi-Fi network, each found in Vela and stopped | [2. Phish in the queue](archive/lab-02-phish-in-the-queue.md), [3. Who's guessing?](archive/lab-03-whos-guessing.md), [4. Twin networks](archive/lab-04-twin-networks.md) | LIVE |
@@ -43,20 +43,20 @@ between, is the course's [project path](https://github.com/parallax-labs-hq/apse
 | [15. Catch and respond](project-15-catch-and-respond.md) | 5 | 9 | Set honeypots and hash checks and time them against the red cell, hunt a week of web logs, then run the response to a store breach end to end | [41. Tripwires](archive/lab-41-tripwires.md), [42. Log hunt](archive/lab-42-log-hunt.md), [35. Breach response](archive/lab-35-breach-response.md) | LIVE + TEST |
 | [16. Red vs Blue: Defend Snapgram](project-16-red-vs-blue.md) | 6 | 4 | Capstone: harden and defend a whole range against a time-boxed red team and score detection coverage | [43. Red vs Blue: Defend Snapgram](archive/lab-43-red-vs-blue.md) | LIVE |
 
-**Review labs.** The 43 single-topic labs the projects were built from
+**Review labs.** The 43 single-topic labs the campaigns were built from
 are kept in [archive/](archive/) as review material: each still has its
 own Briefing, Mission questions and Debrief, so a student can revisit one
-topic on its own. Teams run the projects.
+topic on its own. Teams run the campaigns.
 
-Projects follow the course's units in order and start after
+Campaigns follow the course's units in order and start after
 [Lab 1: Hello, Vela!](../lab-01-hello-vela.md), which every course shares.
 
 ## How a team works
 
 | Role | Does | Rotates |
 |---|---|---|
-| **Range lead** | Gets the range ready from the setup guides and the project's "Range setup" table, runs range plays, resets after each mission | Every mission |
-| **Red cell** (up to 4) | Plays the attacker, only from sen-RT1, only inside the project's scope | Every unit |
+| **Range lead** | Gets the range ready from the setup guides and the campaign's "Range setup" table, runs range plays, resets after each mission | Every mission |
+| **Red cell** (up to 4) | Plays the attacker, only from sen-RT1, only inside the campaign's scope | Every unit |
 | **Blue cell** (up to 4) | Defends, configures and investigates; the SOC in Vela | Every unit |
 | **Scribe** | Keeps the team's evidence log and AI-use log | Every mission |
 
@@ -64,7 +64,7 @@ A team of 8 splits 4v4 for red and blue missions; a team of 5 runs one red
 operator and four defenders. Everyone answers the Briefing and the
 Mission questions, and everyone writes their own Debrief.
 
-## Rules every AP Cybersecurity project follows
+## Rules every AP Cybersecurity campaign follows
 
 All the rules in [Student labs](../../student-labs.md#rules-every-lab-follows),
 plus:
@@ -76,8 +76,8 @@ plus:
   (hard rule 2). Every student has a signed lab agreement and the range
   has the administrator sign-off for LIVE mode
   ([classroom use](../../classroom-use.md)).
-- **The red team is a role, not a person.** Early projects give the red side
-  to the range lead running a range play; later projects give it to a red
+- **The red team is a role, not a person.** Early campaigns give the red side
+  to the range lead running a range play; later campaigns give it to a red
   cell. Whoever sits at sen-RT1 stays inside the scope the lab lists.
 - **A supervising adult** signs off LIVE mode and is in the room whenever
   sen-RT1 runs (hard rule 5). Everything else the team runs itself.
@@ -86,7 +86,7 @@ plus:
   doesn't open the answer file; the range lead joins the red side or
   checks the team's work at the end.
 - **Made-up everything.** Accounts, passwords, messages, staff, files and
-  companies are invented. Every project happens in
+  companies are invented. Every campaign happens in
   [Kestrel Bay](../kestrel-bay.md), a made-up harbor city. The course's
   lab companies are
   [Snapgram and WorstBuy](https://github.com/parallax-labs-hq/apsec-course-repo/blob/main/course-guide/lab-company.md);
@@ -97,24 +97,24 @@ plus:
 - **Evidence or it didn't happen.** Every finding cites what proves it: an
   alert, a log line, a packet, a table entry, a hash.
 - **Reset after every mission.** The range lead restores each device the
-  mission changed (the "Reset" section of each project), so the next class starts
+  mission changed (the "Reset" section of each campaign), so the next class starts
   clean. Devices are built once and reused all year.
 - **Briefing, Mission questions, Debrief** (parallax, 2026-12-15; a KWL
-  chart in industry words), once per project. Every project opens with a **Briefing** (one or
+  chart in industry words), once per campaign. Every campaign opens with a **Briefing** (one or
   two questions on what students already know) and **Mission questions**
   (the two or three things the team must answer by the end, kept in
   view). It closes with a **Debrief** that answers each mission question
   with evidence and adds one question that ties back to an earlier
-  concept or hints at a coming one, without naming a later project.
+  concept or hints at a coming one, without naming a later campaign.
 - **Answer keys stay private.** Expected findings and grading notes go on
   the instructor site, never in this repository.
 
 ## The AP Cybersecurity range
 
-Every project uses some of these devices. Each is built once for its role and
+Every campaign uses some of these devices. Each is built once for its role and
 keeps its fixed lab address all year
 ([range builds, section 2](../../range-builds.md#2-lab-addresses)).
-Labs that split the network into zones (Projects 5, 6 and 7) use
+Labs that split the network into zones (Campaigns 5, 6 and 7) use
 10.44.Z.0/24 and keep each device's last number.
 
 | Device | Address | Job in these labs | Provisioned with |
@@ -147,7 +147,7 @@ that port.
 Labs use these where marked *(to build)*. Each one stays inside the hard
 rules and the closed lab network.
 
-| Tool | What it does | Projects |
+| Tool | What it does | Campaigns |
 |---|---|---|
 | **Range plays** (vela-play on sen-RT1 and the range lead's seat) | Runs a named, pre-scoped sequence (attacks such as guess-ssh, arp-path, flood, scan-variants, fake-cert; setups such as soft-host, legacy-app, file-server, store-breach) with tools already on the devices. Refuses any target outside the lab's scope file, logs every run and has an undo, so every team gets the same lab. **vela-play runner built 2026-12-15 ([range tools](../../range-tools.md)); the attack plays ship in the instructor play pack (not yet run on gear)** | 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 |
 | **Data plays** (threat-brief, badge-week, web-week) | Generate made-up campaigns, a random week of physical logs and a random week of web logs, with the answers kept on the instructor site | 1, 4, 15 |

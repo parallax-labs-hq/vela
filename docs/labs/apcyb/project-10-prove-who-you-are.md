@@ -32,7 +32,7 @@ start; there are no wrong answers.
 
 ## Mission questions
 
-Your team must be able to answer these by the end of the project. Keep
+Your team must be able to answer these by the end of the campaign. Keep
 them in view while you work: each mission adds evidence.
 
 1. How are passwords stored and attacked, and which settings slow each attack?
@@ -100,7 +100,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
   can be tricked into reading a code to an attacker, push prompts can be
   spammed until someone taps yes; recovery is a back door if it's weak.
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 Kept in [labs.json](../labs.json): AP Cybersecurity 4.2.A, 4.2.B, 4.2.C, 4.2.D, 4.4.D; Security+ 2.4, 4.6.
 
@@ -259,7 +259,7 @@ multifactor authentication).
    google-authenticator
    ```
 
-   Official project: [google-authenticator-libpam](https://github.com/google/google-authenticator-libpam).
+   Official campaign: [google-authenticator-libpam](https://github.com/google/google-authenticator-libpam).
 2. **Make a code** on the test user's own seat from the secret key:
 
    ```
@@ -330,7 +330,7 @@ Review material: the archived lab [Second factor](archive/lab-29-second-factor.m
 
 ## Evidence of learning
 
-Everything listed under each mission's evidence, plus the project's
+Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 
 - The sign-in policy as configured, the red cell's results before and after, the second-factor setup with log evidence and the help desk recovery steps.
@@ -338,12 +338,12 @@ deliverable:
 ## Debrief
 
 What you learned. Answer each mission question with evidence from this
-project (name the mission it came from), then the last question.
+campaign (name the mission it came from), then the last question.
 
 1. **Mission question 1.** How are passwords stored and attacked, and which settings slow each attack? Cite the evidence that proves your answer.
 2. **Mission question 2.** Why does a second factor stop an attacker who already has the password? Cite the evidence that proves your answer.
 3. **Mission question 3.** What do stronger sign-in controls cost users, and how can attackers still get around them? Cite the evidence that proves your answer.
-4. Look back: in Project 2 a phishing message asked for a password. Rewrite that attack for a world where everyone uses a second factor. What would the attacker ask for now?
+4. Look back: in Campaign 2 a phishing message asked for a password. Rewrite that attack for a world where everyone uses a second factor. What would the attacker ask for now?
 
 ## Reset
 
@@ -361,7 +361,7 @@ Shred the paper secrets.
 
 ## Notes for parallax (draft only)
 
-- Merged 2026-12-15 from Labs 28, 29 (now in [archive](archive/)) into one project (parallax chose 16 projects).
+- Merged 2026-12-15 from Labs 28, 29 (now in [archive](archive/)) into one campaign (parallax chose 16 campaigns).
 
 ### From Mission A
 

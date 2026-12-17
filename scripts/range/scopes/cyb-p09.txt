@@ -1,4 +1,4 @@
-# Scope cyb-p09: Project 9 Patch and harden: every lab target its missions use
+# Scope cyb-p09: Campaign 9 Patch and harden: every lab target its missions use
 # Loaded on sen-RT1 with: sudo vela-play scope cyb-p09   (one address or network per line)
 10.44.0.62   # ep-02, Ticket Desk
 10.44.0.70   # ep-10

@@ -1,6 +1,6 @@
 # Lab 33: Key length race
 
-> **Archived 2026-12-15: review material.** Now part of [Project 12: Data at rest](../project-12-data-at-rest.md). Use this page to review one topic on its own; teams run the project.
+> **Archived 2026-12-15: review material.** Now part of [Campaign 12: Data at rest](../project-12-data-at-rest.md). Use this page to review one topic on its own; teams run the project.
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > Uses a small race script *(to build)* that runs on any analyst seat.

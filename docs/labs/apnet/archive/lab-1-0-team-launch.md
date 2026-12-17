@@ -1,6 +1,6 @@
 # Lab 1.0: Team launch
 
-> **Archived 2026-12-15: review material.** Now part of [Project 1: Team launch](../project-01-team-launch.md).
+> **Archived 2026-12-15: review material.** Now part of [Campaign 1: Team launch](../project-01-team-launch.md).
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.

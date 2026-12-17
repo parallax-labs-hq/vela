@@ -56,7 +56,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | 17 | Phase 3: Part 5. Verify everything, then break and fix, crews swapped |
 | 18 | Phase 3: Part 6. Document and tear down |
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 | Framework | Objectives |
 |---|---|
@@ -70,7 +70,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 The Tinker Yard, a community makerspace, is moving into the Old Ferry Terminal: staff offices,
 a workshop full of machines, a classroom, a lounge for members and
 visitors, and a plan to add an AI assistant that helps members with
-their projects. Before anyone buys a cable, they want a plan: which
+their campaigns. Before anyone buys a cable, they want a plan: which
 devices, how each connects, how many access points and switch ports,
 and what the AI assistant will cost the network. You interview the
 "client", measure real gear to back up your numbers, and write the plan.
@@ -200,7 +200,7 @@ Then you'll check an AI's switch configuration for the new building.
 | ep-02 | A second client on rtr-02 ether4 (moved from sw-01 for this lab) | 10.44.10.62 |
 | ops-01 | **Your seat**: ssh, Wireshark, WinBox | 10.44.0.91 |
 
-rtr-02 is not connected to the bench in this project. You reach it from ep-03
+rtr-02 is not connected to the bench in this campaign. You reach it from ep-03
 over ssh, or with WinBox on a laptop plugged into rtr-02 ether5.
 
 ### Range control: before you start
@@ -514,7 +514,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 5. List what you set on each device for the room's LAN and guest Wi-Fi, and which test proved each one.
 6. Reread your briefing answers. What would you now correct or add, and what changed your mind?
 
-## Tools this project needs
+## Tools this campaign needs
 
 | Tool | What it does | Status |
 |---|---|---|

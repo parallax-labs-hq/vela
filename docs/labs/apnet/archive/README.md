@@ -1,7 +1,7 @@
 # AP Networking review labs (archived)
 
 > **Archived 2026-12-15: review material.** These 29 single-topic labs
-> are now phases of the [13 AP Networking projects](../README.md). Each one
+> are now phases of the [13 AP Networking campaigns](../README.md). Each one
 > still works on its own, one lab per learning target, for review before a
 > unit check or the AP Exam.
 
@@ -142,4 +142,4 @@ cable, RJ45 plugs, a crimper and a cable tester.
 ## What isn't built yet
 
 The tools and devices still to build are listed in
-[student labs](../../../student-labs.md#what-the-ap-networking-projects-need-that-isnt-built-yet).
+[student labs](../../../student-labs.md#what-the-ap-networking-campaigns-need-that-isnt-built-yet).

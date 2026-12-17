@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Snapgram, the photo and video app in [Kestrel Bay](../kestrel-bay.md), wants its leaders to understand last month's break-in. An attack doesn't happen in one click; it happens in phases, and every phase is a chance to stop it. Your team replays a full attack in Vela, maps every step to the phases of a cyberattack, and then asks the question leadership cares about: what do we own, what could happen to it, and what do we do about each risk? The project ends with a risk register and a defense-in-depth plan for the range.
+Snapgram, the photo and video app in [Kestrel Bay](../kestrel-bay.md), wants its leaders to understand last month's break-in. An attack doesn't happen in one click; it happens in phases, and every phase is a chance to stop it. Your team replays a full attack in Vela, maps every step to the phases of a cyberattack, and then asks the question leadership cares about: what do we own, what could happen to it, and what do we do about each risk? The campaign ends with a risk register and a defense-in-depth plan for the range.
 
 | | |
 |---|---|
@@ -31,7 +31,7 @@ start; there are no wrong answers.
 
 ## Mission questions
 
-Your team must be able to answer these by the end of the project. Keep
+Your team must be able to answer these by the end of the campaign. Keep
 them in view while you work: each mission adds evidence.
 
 1. What are the phases of a cyberattack, and where in those phases could a defender have stopped this one?
@@ -81,7 +81,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
   detective or corrective; each protects confidentiality, integrity or
   availability. **Defense in depth** layers them.
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 Kept in [labs.json](../labs.json): AP Cybersecurity 2.1.A, 2.1.B, 2.1.C, 2.1.D, 2.1.E, 2.1.F, 2.1.G, 3.1.C, 3.5, skill 3.D; Security+ 1.1, 2.2, 2.4, 5.6.
 
@@ -225,7 +225,7 @@ Review material: the archived lab [Risk register](archive/lab-08-risk-register.m
 
 ## Evidence of learning
 
-Everything listed under each mission's evidence, plus the project's
+Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 
 - The annotated attack timeline and the range's risk register with a strategy and at least two layered controls for each top risk.
@@ -233,7 +233,7 @@ deliverable:
 ## Debrief
 
 What you learned. Answer each mission question with evidence from this
-project (name the mission it came from), then the last question.
+campaign (name the mission it came from), then the last question.
 
 1. **Mission question 1.** What are the phases of a cyberattack, and where in those phases could a defender have stopped this one? Cite the evidence that proves your answer.
 2. **Mission question 2.** How do you rate a risk, and how do you choose to accept, avoid, transfer or reduce it? Cite the evidence that proves your answer.
@@ -254,7 +254,7 @@ updates it in later labs.
 
 ## Notes for parallax (draft only)
 
-- Merged 2026-12-15 from Labs 7, 8 (now in [archive](archive/)) into one project (parallax chose 16 projects).
+- Merged 2026-12-15 from Labs 7, 8 (now in [archive](archive/)) into one campaign (parallax chose 16 campaigns).
 
 ### From Mission A
 

@@ -9,7 +9,7 @@ class, driven by the command `vela-play` (installed by `vela-setup`; source in
 
 - `plays/*.play` — **setup plays** (made-up accounts and practice services on
   an endpoint) and **red-team plays** (the scoped attack steps, see below).
-- `scopes/*.txt` — the per-project target lists (`cyb-p05`, `net-p06`, …). Every
+- `scopes/*.txt` — the per-campaign target lists (`cyb-p05`, `net-p06`, …). Every
   address is in the lab range `10.44.0.0/16`. `vela-play scope <lab>` loads one
   on sen-RT1; red-team plays refuse to run without one.
 
@@ -28,8 +28,8 @@ plays:
 - `rogue-dhcp` — a rogue DHCP/DNS server on the lab segment (dnsmasq)
 - `noisy-guest`, `auto-campaign` — scripted noise for the detection lessons
 
-An instructor **pack** still adds the per-project `data/` (made-up accounts,
-passwords, answer notes) and may add project-specific plays. Install it with:
+An instructor **pack** still adds the per-campaign `data/` (made-up accounts,
+passwords, answer notes) and may add campaign-specific plays. Install it with:
 
     sudo vela-play install vela-plays-<course>.tar.gz
 

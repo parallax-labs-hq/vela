@@ -46,7 +46,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | 9 | Phase 2: Part 3. Why not plain FTP; Part 4. Crews build a hunt for each other |
 | 10 | Phase 2: Part 4, continued |
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 | Framework | Objectives |
 |---|---|
@@ -372,7 +372,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 5. Every machine you reached was on the same network. What happens to a request that has to cross several networks?
 6. Reread your briefing answers. What would you now correct or add, and what changed your mind?
 
-## Tools this project needs
+## Tools this campaign needs
 
 | Tool | What it does | Status |
 |---|---|---|

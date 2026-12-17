@@ -1,6 +1,6 @@
 # Lab 13: Scan before they do
 
-> **Archived 2026-12-15: review material.** Now part of [Project 5: Attacks on the wire](../project-05-attacks-on-the-wire.md). Use this page to review one topic on its own; teams run the project.
+> **Archived 2026-12-15: review material.** Now part of [Campaign 5: Attacks on the wire](../project-05-attacks-on-the-wire.md). Use this page to review one topic on its own; teams run the project.
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 

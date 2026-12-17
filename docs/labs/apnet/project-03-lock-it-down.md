@@ -50,7 +50,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | 9 | Phase 2: Part 4. Secure an access point |
 | 10 | Phase 2: Phase check: the mission questions so far, and practice questions |
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 | Framework | Objectives |
 |---|---|
@@ -177,7 +177,7 @@ Review version of this phase: [What could go wrong](archive/lab-1-3-what-could-g
 
 ## Phase 2: Lock down the endpoint
 
-ep-01 works again (the sluggish endpoint phase of Project 2), but nobody has asked what it exposes. Before
+ep-01 works again (the sluggish endpoint phase of Campaign 2), but nobody has asked what it exposes. Before
 it goes back on the network, the security team wants it hardened. Your
 team finds every way in, closes what the device doesn't need, and then
 **requests a scan** from the security team to prove the work, the way
@@ -384,7 +384,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 5. You protected one device and one router. What would protect every device on a network at once?
 6. Reread your briefing answers. What would you now correct or add, and what changed your mind?
 
-## Tools this project needs
+## Tools this campaign needs
 
 | Tool | What it does | Status |
 |---|---|---|

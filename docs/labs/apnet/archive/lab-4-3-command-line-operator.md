@@ -1,6 +1,6 @@
 # Lab 4.3: Command line operator
 
-> **Archived 2026-12-15: review material.** Now part of [Project 10: Read the wire](../project-10-read-the-wire.md).
+> **Archived 2026-12-15: review material.** Now part of [Campaign 10: Read the wire](../project-10-read-the-wire.md).
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.

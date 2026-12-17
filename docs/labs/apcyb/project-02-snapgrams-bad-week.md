@@ -32,7 +32,7 @@ start; there are no wrong answers.
 
 ## Mission questions
 
-Your team must be able to answer these by the end of the project. Keep
+Your team must be able to answer these by the end of the campaign. Keep
 them in view while you work: each mission adds evidence.
 
 1. How do attackers trick people instead of breaking machines, and what evidence does each trick leave in Vela?
@@ -109,7 +109,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 - Good habits: check the exact network name, prefer a known network or
   your phone's hotspot, and know what a VPN does and does not protect.
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 Kept in [labs.json](../labs.json): AP Cybersecurity 1.1.A, 1.1.B, 1.1.C, 1.2.A, 1.2.B, 1.2.C, 1.3.B, 1.3.C, 2.1.A, 3.2.B, 3.5.E, 4.4.D, skill 3.D; Security+ 2.2, 2.4, 4.6, 5.6.
 
@@ -383,7 +383,7 @@ Review material: the archived lab [Twin networks](archive/lab-04-twin-networks.m
 
 ## Evidence of learning
 
-Everything listed under each mission's evidence, plus the project's
+Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 
 - A week-in-review incident report with one finding per attack (evidence, impact, control) and a one-page staff awareness sheet.
@@ -391,12 +391,12 @@ deliverable:
 ## Debrief
 
 What you learned. Answer each mission question with evidence from this
-project (name the mission it came from), then the last question.
+campaign (name the mission it came from), then the last question.
 
 1. **Mission question 1.** How do attackers trick people instead of breaking machines, and what evidence does each trick leave in Vela? Cite the evidence that proves your answer.
 2. **Mission question 2.** Which controls stop phishing, password guessing and a fake network, and how do you prove each one works? Cite the evidence that proves your answer.
 3. **Mission question 3.** What should every Snapgram employee know by Monday, in one page? Cite the evidence that proves your answer.
-4. Look back: in Project 1 you profiled adversaries by motive and skill. Which profile fits each of this week's attacks, and what evidence decides it?
+4. Look back: in Campaign 1 you profiled adversaries by motive and skill. Which profile fits each of this week's attacks, and what evidence decides it?
 
 ## Reset
 
@@ -421,7 +421,7 @@ sudo nmcli radio wifi off
 
 ## Notes for parallax (draft only)
 
-- Merged 2026-12-15 from Labs 2, 3, 4 (now in [archive](archive/)) into one project (parallax chose 16 projects).
+- Merged 2026-12-15 from Labs 2, 3, 4 (now in [archive](archive/)) into one campaign (parallax chose 16 campaigns).
 
 ### From Mission A
 

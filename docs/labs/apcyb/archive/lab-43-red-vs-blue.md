@@ -1,6 +1,6 @@
 # Lab 43: Red vs Blue: Defend Snapgram
 
-> **Archived 2026-12-15: review material.** Now part of [Project 16: Red vs Blue: Defend Snapgram](../project-16-red-vs-blue.md). Use this page to review one topic on its own; teams run the project.
+> **Archived 2026-12-15: review material.** Now part of [Campaign 16: Red vs Blue: Defend Snapgram](../project-16-red-vs-blue.md). Use this page to review one topic on its own; teams run the project.
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > Scoring uses the detection-coverage panel; a per-team scoreboard is

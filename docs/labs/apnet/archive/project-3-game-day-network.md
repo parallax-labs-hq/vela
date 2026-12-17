@@ -1,6 +1,6 @@
 # Project 3: Game Day network (capstone)
 
-> **Archived 2026-12-15: review material.** Now part of [Project 9: Game Day network (capstone)](../project-09-game-day-network.md).
+> **Archived 2026-12-15: review material.** Now part of [Campaign 9: Game Day network (capstone)](../project-09-game-day-network.md).
 
 > **Status: DRAFT for review (2026-12-15).** AP Networking capstone.
 > Written first so the full box list is visible while devices are

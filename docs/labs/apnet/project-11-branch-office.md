@@ -47,7 +47,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | 9 | Phase 2: Part 4. The reliability and growth plan |
 | 10 | Phase 2: Part 5. Crews review each other's plans |
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 | Framework | Objectives |
 |---|---|
@@ -370,10 +370,10 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 2. With NAT, headquarters saw one address for the whole branch. What does that hide, and what does it break?
 3. Write one of your IPv6 addresses in full and shortened, and explain how the device got it.
 4. Which reliability change would you fund first, and what did your drill or alert prove about it?
-5. Which tasks in this project do you think AI tools will take over first, and which will stay with people?
+5. Which tasks in this campaign do you think AI tools will take over first, and which will stay with people?
 6. Reread your briefing answers. What would you now correct or add, and what changed your mind?
 
-## Tools this project needs
+## Tools this campaign needs
 
 | Tool | What it does | Status |
 |---|---|---|

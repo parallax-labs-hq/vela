@@ -1,3 +1,3 @@
-# Scope cyb-p02: Project 2 Snapgram's bad week: every lab target its missions use
+# Scope cyb-p02: Campaign 2 Snapgram's bad week: every lab target its missions use
 # Loaded on sen-RT1 with: sudo vela-play scope cyb-p02   (one address or network per line)
 10.44.0.61   # ep-01, the staff computer

@@ -32,7 +32,7 @@ start; there are no wrong answers.
 
 ## Mission questions
 
-Your team must be able to answer these by the end of the project. Keep
+Your team must be able to answer these by the end of the campaign. Keep
 them in view while you work: each mission adds evidence.
 
 1. How do segmentation and firewall rules limit what an attacker can reach, and how do you prove it?
@@ -140,7 +140,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
   every method trades speed, cost, false positives (alert fatigue) and
   false negatives.
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 Kept in [labs.json](../labs.json): AP Cybersecurity 3.1.B, 3.2.A, 3.3, 3.3.A, 3.3.B, 3.4.A, 3.4.B, 3.4.C, 3.4.D, 3.5.A, 3.5.B, 3.5.C, 3.5.D, 3.5.E, skill 3.D; Security+ 3.2, 4.4, 4.5; Network+ 3.2, 4.3; CCNA 5.1, 5.6.
 
@@ -411,7 +411,7 @@ Review material: the archived lab [Signature or anomaly](archive/lab-22-signatur
 
 ## Evidence of learning
 
-Everything listed under each mission's evidence, plus the project's
+Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 
 - The segmented design (zones, VLANs, rule set) with red-cell test results, and the detection scorecard comparing signature and anomaly.
@@ -419,7 +419,7 @@ deliverable:
 ## Debrief
 
 What you learned. Answer each mission question with evidence from this
-project (name the mission it came from), then the last question.
+campaign (name the mission it came from), then the last question.
 
 1. **Mission question 1.** How do segmentation and firewall rules limit what an attacker can reach, and how do you prove it? Cite the evidence that proves your answer.
 2. **Mission question 2.** Why does rule order matter, and how do you turn written requirements into rules? Cite the evidence that proves your answer.
@@ -451,7 +451,7 @@ Run **office-traffic --stop** and reset the Event rate threshold.
 
 ## Notes for parallax (draft only)
 
-- Merged 2026-12-15 from Labs 20, 21, 22 (now in [archive](archive/)) into one project (parallax chose 16 projects).
+- Merged 2026-12-15 from Labs 20, 21, 22 (now in [archive](archive/)) into one campaign (parallax chose 16 campaigns).
 
 ### From Mission A
 

@@ -32,7 +32,7 @@ start; there are no wrong answers.
 
 ## Mission questions
 
-Your team must be able to answer these by the end of the project. Keep
+Your team must be able to answer these by the end of the campaign. Keep
 them in view while you work: each mission adds evidence.
 
 1. How do broken access control and injection attacks work, and what fingerprints do they leave?
@@ -112,7 +112,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
   [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/),
   [CISA Secure by Design](https://www.cisa.gov/securebydesign).
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 Kept in [labs.json](../labs.json): AP Cybersecurity 5.1.A, 5.1.B, 5.1.C, 5.2.B, 5.2.C, 5.5.A, 5.5.B, 5.6.E, skill 3.D; Security+ 2.3, 2.4, 2.5, 4.1, 4.6.
 
@@ -342,7 +342,7 @@ Review material: the archived lab [Secure by design sprint](archive/lab-40-secur
 
 ## Evidence of learning
 
-Everything listed under each mission's evidence, plus the project's
+Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 
 - The audit report with findings, fixes and policies, the injection log evidence before and after, and the fixed app with the red cell's results.
@@ -350,12 +350,12 @@ deliverable:
 ## Debrief
 
 What you learned. Answer each mission question with evidence from this
-project (name the mission it came from), then the last question.
+campaign (name the mission it came from), then the last question.
 
 1. **Mission question 1.** How do broken access control and injection attacks work, and what fingerprints do they leave? Cite the evidence that proves your answer.
 2. **Mission question 2.** What is the difference between blocking one bad input and fixing a flaw by design? Cite the evidence that proves your answer.
 3. **Mission question 3.** Which policies and controls keep a web store secure, and how would the owner know they're followed? Cite the evidence that proves your answer.
-4. Look back: in Project 12 you set file permissions by role. Which of this project's findings is the same mistake in a web app?
+4. Look back: in Campaign 12 you set file permissions by role. Which of this campaign's findings is the same mistake in a web app?
 
 ## Reset
 
@@ -376,7 +376,7 @@ source for the next team. Save your fixed app.py on the team share first.
 
 ## Notes for parallax (draft only)
 
-- Merged 2026-12-15 from Labs 38, 39, 40 (now in [archive](archive/)) into one project (parallax chose 16 projects).
+- Merged 2026-12-15 from Labs 38, 39, 40 (now in [archive](archive/)) into one campaign (parallax chose 16 campaigns).
 
 ### From Mission A
 

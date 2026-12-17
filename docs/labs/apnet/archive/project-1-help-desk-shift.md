@@ -1,6 +1,6 @@
 # Project 1: Help desk shift
 
-> **Archived 2026-12-15: review material.** Now part of [Project 2: Help desk](../project-02-help-desk.md).
+> **Archived 2026-12-15: review material.** Now part of [Campaign 2: Help desk](../project-02-help-desk.md).
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.

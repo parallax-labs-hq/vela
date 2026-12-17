@@ -54,7 +54,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | 14 | Phase 2: Part 4, continued: crews swap and test each other's rules |
 | 15 | Phase 2: Phase check: the mission questions so far, and practice questions |
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 | Framework | Objectives |
 |---|---|
@@ -392,7 +392,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 5. What did the MAC flood do to the switch, and what stopped it?
 6. Reread your briefing answers. What would you now correct or add, and what changed your mind?
 
-## Tools this project needs
+## Tools this campaign needs
 
 | Tool | What it does | Status |
 |---|---|---|

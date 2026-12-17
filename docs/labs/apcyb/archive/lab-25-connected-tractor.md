@@ -1,6 +1,6 @@
 # Lab 25: The connected tractor
 
-> **Archived 2026-12-15: review material.** Now part of [Project 8: Know your devices](../project-08-know-your-devices.md). Use this page to review one topic on its own; teams run the project.
+> **Archived 2026-12-15: review material.** Now part of [Campaign 8: Know your devices](../project-08-know-your-devices.md). Use this page to review one topic on its own; teams run the project.
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > Needs the IoT controller simulator on ep-03 *(to build)*.

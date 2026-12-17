@@ -32,7 +32,7 @@ start; there are no wrong answers.
 
 ## Mission questions
 
-Your team must be able to answer these by the end of the project. Keep
+Your team must be able to answer these by the end of the campaign. Keep
 them in view while you work: each mission adds evidence.
 
 1. Which key encrypts, which signs and which checks, and why can't an attacker forge them?
@@ -88,7 +88,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 - A **warning** means the chain or the name didn't check out. Clicking
   past it removes the protection that stops an on-path attacker.
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 Kept in [labs.json](../labs.json): AP Cybersecurity 5.2.B, 5.3.A, 5.3.B, 5.4.A, 5.4.B, 5.4.C, 5.6.D; Security+ 1.4.
 
@@ -295,7 +295,7 @@ Review material: the archived lab [Certificates](archive/lab-37-certificates.md)
 
 ## Evidence of learning
 
-Everything listed under each mission's evidence, plus the project's
+Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 
 - The key exchange log with the caught swap, the certificate chain with signer and name marked, and the fake certificate's details explained.
@@ -303,7 +303,7 @@ deliverable:
 ## Debrief
 
 What you learned. Answer each mission question with evidence from this
-project (name the mission it came from), then the last question.
+campaign (name the mission it came from), then the last question.
 
 1. **Mission question 1.** Which key encrypts, which signs and which checks, and why can't an attacker forge them? Cite the evidence that proves your answer.
 2. **Mission question 2.** How do hashes and signatures prove a file or a website wasn't changed? Cite the evidence that proves your answer.
@@ -336,7 +336,7 @@ lab-ca.key.
 
 ## Notes for parallax (draft only)
 
-- Merged 2026-12-15 from Labs 36, 37 (now in [archive](archive/)) into one project (parallax chose 16 projects).
+- Merged 2026-12-15 from Labs 36, 37 (now in [archive](archive/)) into one campaign (parallax chose 16 campaigns).
 
 ### From Mission A
 
@@ -352,7 +352,7 @@ lab-ca.key.
 - Range play https-door *(to build)*: a Caddy or nginx container on ep-10
   port 443 using the team's cert; small RAM cost.
 - Range play fake-cert *(to build)*: builds on the ARP on-path setup from
-  Project 5; sen-RT1 runs a TLS proxy with a self-signed cert for
+  Campaign 5; sen-RT1 runs a TLS proxy with a self-signed cert for
   store.lab.example. Lab-only, one target seat.
 - The 30-day certificate life is deliberate (short-lived certs are the
   modern practice).

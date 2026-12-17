@@ -32,7 +32,7 @@ start; there are no wrong answers.
 
 ## Mission questions
 
-Your team must be able to answer these by the end of the project. Keep
+Your team must be able to answer these by the end of the campaign. Keep
 them in view while you work: each mission adds evidence.
 
 1. What kinds of devices does an organization have, how do you find them all, and how do you rate each one's risk?
@@ -108,7 +108,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
   encrypt or authenticate commands, add a host firewall, plan for
   updates.
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 Kept in [labs.json](../labs.json): AP Cybersecurity 4.1, 4.1.A, 4.1.B, 4.1.C, 4.1.D, 4.3.A, 4.3.B, 4.3.C, 4.3.D, 4.4.B; Security+ 2.3, 2.4, 4.1, 4.3.
 
@@ -364,7 +364,7 @@ Review material: the archived lab [The connected tractor](archive/lab-25-connect
 
 ## Evidence of learning
 
-Everything listed under each mission's evidence, plus the project's
+Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 
 - The device inventory with risk ratings, the malware zoo cards and caught-and-missed table, and the tractor controller's assessment and hardening report.
@@ -372,12 +372,12 @@ deliverable:
 ## Debrief
 
 What you learned. Answer each mission question with evidence from this
-project (name the mission it came from), then the last question.
+campaign (name the mission it came from), then the last question.
 
 1. **Mission question 1.** What kinds of devices does an organization have, how do you find them all, and how do you rate each one's risk? Cite the evidence that proves your answer.
 2. **Mission question 2.** How do the main kinds of malware spread, hide and cause harm, and what does anti-malware catch? Cite the evidence that proves your answer.
 3. **Mission question 3.** Why are IoT devices so often the weakest point, and how do you harden one? Cite the evidence that proves your answer.
-4. Look back: in Project 3 you built a risk register for the whole range. Which device-level risk from this project belongs in it, and where does it rank?
+4. Look back: in Campaign 3 you built a risk register for the whole range. Which device-level risk from this campaign belongs in it, and where does it rank?
 
 ## Reset
 
@@ -407,7 +407,7 @@ sudo vela-play tractor --reset
 
 ## Notes for parallax (draft only)
 
-- Merged 2026-12-15 from Labs 23, 24, 25 (now in [archive](archive/)) into one project (parallax chose 16 projects).
+- Merged 2026-12-15 from Labs 23, 24, 25 (now in [archive](archive/)) into one campaign (parallax chose 16 campaigns).
 
 ### From Mission A
 
@@ -417,7 +417,7 @@ sudo vela-play tractor --reset
 - ops-01 has no provisioning guide yet; any analyst seat on the lab
   network with Nmap works for now.
 - The inventory sheet is a natural starting point for the course's Unit 4
-  scenario project.
+  scenario campaign.
 
 ### From Mission B
 

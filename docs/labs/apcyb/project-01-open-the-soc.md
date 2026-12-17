@@ -32,7 +32,7 @@ start; there are no wrong answers.
 
 ## Mission questions
 
-Your team must be able to answer these by the end of the project. Keep
+Your team must be able to answer these by the end of the campaign. Keep
 them in view while you work: each mission adds evidence.
 
 1. What rules and roles let a security team work fast without breaking the law or each other's trust?
@@ -59,7 +59,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | vela-01 ends vela-check in **READY**; Vela in **TEST** mode |
-| Replays *(to build)* | Range play **threat-brief** loads three campaign replays (A, B, C) into Vela's scenario list and puts the three case files on the team share |
+| Replays *(to build)* | Range play **threat-brief** loads three attack replays (A, B, C) into Vela's scenario list and puts the three case files on the team share |
 
 ### For Mission C: Machine speed
 
@@ -102,7 +102,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 - AI output is a **lead, not a verdict**: an analyst checks its evidence,
   catches its mistakes and makes the call.
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 Kept in [labs.json](../labs.json): AP Cybersecurity 1.3.A, 1.4.A, 1.5, 1.5.A, 1.5.B, 2.1.B, 2.1.C, 2.1.F, 3.5.B, skill 3.D; Security+ 1.1, 2.1, 4.4, 4.7, 5.6.
 
@@ -114,7 +114,7 @@ forms itself, works through three real-world style cases about the law
 and ethics of security work, writes its own rules of engagement, signs
 the lab agreement and then takes its first look at the range it will
 defend all year. Allow two class periods (about 100 minutes).
-Course launch for Unit 1 (the course's Lesson 1.0 as a project).
+Course launch for Unit 1 (the course's Lesson 1.0 as a campaign).
 
 **Roles for this mission:** The whole team, 5 to 8 students.
 
@@ -176,7 +176,7 @@ Review material: the archived lab [Rules of engagement](archive/lab-01-rules-of-
 ## Mission B: Threat brief (2 days)
 
 Snapgram's leaders want to know **who** is coming after them, not just
-what happened. Three made-up attack campaigns replay in Vela: A is
+what happened. Three made-up attacks replay in Vela: A is
 **Velvet Raccoon**, a criminal crew after money; B is the **Static
 Gulls**, hacktivists angry that Snapgram moved photo filters behind the
 Snapgram Gold paywall; C is **Copperhand**, a quiet insider after
@@ -189,16 +189,16 @@ most. Allow two class periods (about 100 minutes).
 Leans on College Board topic 1.3 (adversary types) and the Unit 1
 scenarios.
 
-**Roles for this mission:** Three pairs or trios, one campaign each, then the whole team.
+**Roles for this mission:** Three pairs or trios, one attack each, then the whole team.
 
-> **Authorization, isolation, consent.** The campaigns, groups, posts and
+> **Authorization, isolation, consent.** The attacks, groups, posts and
 > notes are made up and replayed as synthetic traffic. Don't research or
 > visit real criminal forums or leak sites.
 
-### Part A: Work your campaign (45 minutes)
+### Part A: Work your attack (45 minutes)
 
-1. **Play your campaign.** In Vela at http://10.44.0.10:8040, open the
-   scenario list, start your campaign (A, B or C) and watch it once
+1. **Play your attack.** In Vela at http://10.44.0.10:8040, open the
+   scenario list, start your attack (A, B or C) and watch it once
    without clicking.
 2. **Collect the evidence.** Fill the table from the Alert queue, Event
    stream and ATT&CK techniques panels:
@@ -242,7 +242,7 @@ AI-Powered Cyber Defense.
 
 **Roles for this mission:** Pairs.
 
-> **Authorization, isolation, consent.** The campaign targets only ep-01,
+> **Authorization, isolation, consent.** The attack targets only ep-01,
 > ep-02 and ep-10, from sen-RT1, on the closed lab network. The AI helper
 > sees only this mission's alerts, which contain no personal data.
 
@@ -250,7 +250,7 @@ AI-Powered Cyber Defense.
 
 1. **Open Vela** at http://10.44.0.10:8040, LIVE banner showing. Open
    the Alert queue and the ATT&CK techniques panel.
-2. **The campaign runs.** Start the 10-minute timer when the
+2. **The attack runs.** Start the 10-minute timer when the
    range lead starts auto-campaign.
 3. **Triage by hand.** In 10 minutes, fill as many rows as you can:
 
@@ -302,7 +302,7 @@ Review material: the archived lab [Machine speed](archive/lab-06-machine-speed.m
 
 ## Evidence of learning
 
-Everything listed under each mission's evidence, plus the project's
+Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 
 - The team's signed rules of engagement, three adversary profiles and a one-page triage playbook that says what the AI helper may and may not decide.
@@ -310,7 +310,7 @@ deliverable:
 ## Debrief
 
 What you learned. Answer each mission question with evidence from this
-project (name the mission it came from), then the last question.
+campaign (name the mission it came from), then the last question.
 
 1. **Mission question 1.** What rules and roles let a security team work fast without breaking the law or each other's trust? Cite the evidence that proves your answer.
 2. **Mission question 2.** Who attacks organizations, what do they want, and how does that change what a defender watches for? Cite the evidence that proves your answer.
@@ -336,18 +336,18 @@ settings) and switch the AI triage helper off.
 
 ## Notes for parallax (draft only)
 
-- Merged 2026-12-15 from Labs 1, 5, 6 (now in [archive](archive/)) into one project (parallax chose 16 projects).
+- Merged 2026-12-15 from Labs 1, 5, 6 (now in [archive](archive/)) into one campaign (parallax chose 16 campaigns).
 
 ### From Mission A
 
-- Replaces the course's Lesson 1.0 as a team project; the lesson stays as
+- Replaces the course's Lesson 1.0 as a team campaign; the lesson stays as
   reading.
 - The three cases are made up; real-world equivalents can be cited by the
   team as research, not copied in.
 
 ### From Mission B
 
-- Range play threat-brief *(to build)*: three synthetic campaigns with
+- Range play threat-brief *(to build)*: three synthetic attacks with
   the scenario engine (Velvet Raccoon's newest member with a noisy
   scanner, the Static Gulls defacing the store, Copperhand exporting
   data at night), plus made-up case

@@ -1,6 +1,6 @@
 # Lab 2.6: Guard the network
 
-> **Archived 2026-12-15: review material.** Now part of [Project 6: Guard the office](../project-06-guard-the-office.md).
+> **Archived 2026-12-15: review material.** Now part of [Campaign 6: Guard the office](../project-06-guard-the-office.md).
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.

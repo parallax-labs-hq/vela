@@ -54,32 +54,32 @@ for one idea. Getting the range working is never a student's lab
 
 - [Lab 1: Hello, Vela!](labs/lab-01-hello-vela.md) (outline)
 
-## AP Networking projects
+## AP Networking campaigns
 
-> **Status: DRAFT (2026-12-15).** Thirteen projects that cover the whole
+> **Status: DRAFT (2026-12-15).** Thirteen campaigns that cover the whole
 > AP Networking course in order, sized to the course's 175-day pacing,
-> for a team of 5 to 8 students in two crews. Each project covers several
+> for a team of 5 to 8 students in two crews. Each campaign covers several
 > course topics in phases on one lab setup. The day budget, crews and
 > range control, and the order to build the bench are on the
-> [AP Networking projects](labs/apnet/README.md) page. The 29 single-topic
-> labs the projects were built from are kept for review:
+> [AP Networking campaigns](labs/apnet/README.md) page. The 29 single-topic
+> labs the campaigns were built from are kept for review:
 > [review labs (archived)](labs/apnet/archive/README.md).
 
-| Project | Unit | Days | What students do | Mode |
+| Campaign | Unit | Days | What students do | Mode |
 |---|---|---|---|---|
-| [Project 1: Team launch](labs/apnet/project-01-team-launch.md) | 1 | 2 | Form the team, write the charter and data rule, tour the bench, sign in | TEST |
-| [Project 2: Help desk](labs/apnet/project-02-help-desk.md) | 1 · Scenario 1A | 16 | Fix slow devices and connections with and without AI, then run a help desk shift and write a tested walkthrough | LIVE |
-| [Project 3: Lock it down](labs/apnet/project-03-lock-it-down.md) | 1 | 10 | Try the classic weak spots on the practice store, then lock down an endpoint and an access point and prove it | LIVE |
-| [Project 4: Small office rescue](labs/apnet/project-04-small-office-rescue.md) | 2 · Scenario 2A | 21 | Restore a small office network, document it from the router tables, then recover a lab with several faults and report | LIVE |
-| [Project 5: Office upgrade](labs/apnet/project-05-office-upgrade.md) | 2 | 13 | Measure and upgrade the Wi-Fi, plan addresses, critique an AI design and build a media server | LIVE |
-| [Project 6: Guard the office](labs/apnet/project-06-guard-the-office.md) | 2 | 9 | Audit a home router like an attacker, then build a guest network and test each other's guard | LIVE |
-| [Project 7: Build the makerspace](labs/apnet/project-07-build-the-makerspace.md) | 3 | 18 | Plan a makerspace network with the client, learn switching on spare gear, then cable and build a LAN | TEST |
-| [Project 8: Segment the office](labs/apnet/project-08-segment-the-office.md) | 3 | 15 | Split the office into VLAN zones, then fix and prove the firewall rules between them | LIVE |
-| **[Project 9: Game Day network (capstone)](labs/apnet/project-09-game-day-network.md)** | 3 · Scenario 3A | 15 | Crews break and fix the zoned network, then build and run an event network that uses every box | LIVE |
-| [Project 10: Read the wire](labs/apnet/project-10-read-the-wire.md) | 4 | 10 | Read protocols layer by layer, choose troubleshooting approaches, and work securely at the command line | LIVE |
-| [Project 11: Branch office](labs/apnet/project-11-branch-office.md) | 4 | 10 | Route between two sites, measure failover, add NAT, OSPF and IPv6, and rehearse recovery | LIVE |
-| [Project 12: Store downtime SOC](labs/apnet/project-12-store-downtime-soc.md) | 4 · Scenario 4A | 16 | Classify failures, read IDS logs on a day of attacks and glitches, then investigate a live store attack, red and blue | LIVE |
-| [Project 13: Network jobs and AI](labs/apnet/project-13-network-jobs-and-ai.md) | 4 | 2 | Research one network job and how AI is changing it | TEST |
+| [Campaign 1: Team launch](labs/apnet/project-01-team-launch.md) | 1 | 2 | Form the team, write the charter and data rule, tour the bench, sign in | TEST |
+| [Campaign 2: Help desk](labs/apnet/project-02-help-desk.md) | 1 · Scenario 1A | 16 | Fix slow devices and connections with and without AI, then run a help desk shift and write a tested walkthrough | LIVE |
+| [Campaign 3: Lock it down](labs/apnet/project-03-lock-it-down.md) | 1 | 10 | Try the classic weak spots on the practice store, then lock down an endpoint and an access point and prove it | LIVE |
+| [Campaign 4: Small office rescue](labs/apnet/project-04-small-office-rescue.md) | 2 · Scenario 2A | 21 | Restore a small office network, document it from the router tables, then recover a lab with several faults and report | LIVE |
+| [Campaign 5: Office upgrade](labs/apnet/project-05-office-upgrade.md) | 2 | 13 | Measure and upgrade the Wi-Fi, plan addresses, critique an AI design and build a media server | LIVE |
+| [Campaign 6: Guard the office](labs/apnet/project-06-guard-the-office.md) | 2 | 9 | Audit a home router like an attacker, then build a guest network and test each other's guard | LIVE |
+| [Campaign 7: Build the makerspace](labs/apnet/project-07-build-the-makerspace.md) | 3 | 18 | Plan a makerspace network with the client, learn switching on spare gear, then cable and build a LAN | TEST |
+| [Campaign 8: Segment the office](labs/apnet/project-08-segment-the-office.md) | 3 | 15 | Split the office into VLAN zones, then fix and prove the firewall rules between them | LIVE |
+| **[Campaign 9: Game Day network (capstone)](labs/apnet/project-09-game-day-network.md)** | 3 · Scenario 3A | 15 | Crews break and fix the zoned network, then build and run an event network that uses every box | LIVE |
+| [Campaign 10: Read the wire](labs/apnet/project-10-read-the-wire.md) | 4 | 10 | Read protocols layer by layer, choose troubleshooting approaches, and work securely at the command line | LIVE |
+| [Campaign 11: Branch office](labs/apnet/project-11-branch-office.md) | 4 | 10 | Route between two sites, measure failover, add NAT, OSPF and IPv6, and rehearse recovery | LIVE |
+| [Campaign 12: Store downtime SOC](labs/apnet/project-12-store-downtime-soc.md) | 4 · Scenario 4A | 16 | Classify failures, read IDS logs on a day of attacks and glitches, then investigate a live store attack, red and blue | LIVE |
+| [Campaign 13: Network jobs and AI](labs/apnet/project-13-network-jobs-and-ai.md) | 4 | 2 | Research one network job and how AI is changing it | TEST |
 
 ### The AP Networking bench
 
@@ -107,14 +107,14 @@ rsw-01's provisioning copies ether8 as well as ether6 to the sensor. Traffic bet
 sw-01 never crosses ether8, so the sensor can't see it: several labs use
 that blind spot on purpose.
 
-### What the AP Networking projects need that isn't built yet
+### What the AP Networking campaigns need that isn't built yet
 
 Built 2026-12-15 and not yet run on gear: [Provision ops-01](setup/provision-ops-01.md),
 [Provision sw-01](setup/provision-sw-01.md), [Provision rtr-02](setup/provision-rtr-02.md),
 the bench mirror of ether8, iperf3 and tcpdump on every endpoint (vela-setup), and
 the [range tools](range-tools.md) vela-zone, vela-fault and rsw-fault.
 
-| Item | Used by projects | What it is |
+| Item | Used by campaigns | What it is |
 |---|---|---|
 | Range pack | all | Public cards per lab: setup, faults to plant, user cards, resets (answer keys stay on the instructor site) |
 | rsw-lab profiles | 6, 8, 9, 11 | One RouterOS profile per lab on top of provisioning, with a reset |
@@ -129,17 +129,17 @@ the [range tools](range-tools.md) vela-zone, vela-fault and rsw-fault.
 | ep-04 | 2 and on | A fifth Pi 4GB kit for the Wi-Fi endpoint |
 | Instructor packets | all | Answer notes and reference builds, sign-in only at instructor.parallax-labs.org/apnet/labs/ |
 
-## AP Cybersecurity projects
+## AP Cybersecurity campaigns
 
-> **Status: DRAFT (2026-12-15).** Sixteen projects that cover the whole AP
+> **Status: DRAFT (2026-12-15).** Sixteen campaigns that cover the whole AP
 > Cybersecurity course, in order, for a team of 5 to 8 students. With the
 > course's own projects and AI labs they fill every unit's days. Each
-> project is a set of missions on one range setup; the single-topic labs
+> campaign is a set of missions on one range setup; the single-topic labs
 > they came from are kept as review material in
 > [archive](labs/apcyb/archive/). The device range, team roles and tools
-> still to build are on the [AP Cybersecurity projects](labs/apcyb/README.md) page.
+> still to build are on the [AP Cybersecurity campaigns](labs/apcyb/README.md) page.
 
-| Project | Unit | Days | What the team does | Missions (archived review labs) | Mode |
+| Campaign | Unit | Days | What the team does | Missions (archived review labs) | Mode |
 |---|---|---|---|---|---|
 | [1. Open the SOC](labs/apcyb/project-01-open-the-soc.md) | 1 | 6 | Launch the team's security operations center: rules and roles, who attacks and why, and triage at machine speed with an AI helper | [1. Rules of engagement](labs/apcyb/archive/lab-01-rules-of-engagement.md), [5. Threat brief](labs/apcyb/archive/lab-05-threat-brief.md), [6. Machine speed](labs/apcyb/archive/lab-06-machine-speed.md) | TEST + LIVE |
 | [2. Snapgram's bad week](labs/apcyb/project-02-snapgrams-bad-week.md) | 1 | 6 | One week of attacks on Snapgram staff: a phishing lure, password guessing and an evil-twin Wi-Fi network, each found in Vela and stopped | [2. Phish in the queue](labs/apcyb/archive/lab-02-phish-in-the-queue.md), [3. Who's guessing?](labs/apcyb/archive/lab-03-whos-guessing.md), [4. Twin networks](labs/apcyb/archive/lab-04-twin-networks.md) | LIVE |

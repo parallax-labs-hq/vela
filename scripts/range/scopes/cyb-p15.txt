@@ -1,4 +1,4 @@
-# Scope cyb-p15: Project 15 Catch and respond: every lab target its missions use
+# Scope cyb-p15: Campaign 15 Catch and respond: every lab target its missions use
 # Loaded on sen-RT1 with: sudo vela-play scope cyb-p15   (one address or network per line)
 10.44.0.70   # ep-10, the store (Juice Shop)
 10.44.0.45   # sen-H1, honeypot

@@ -1,4 +1,4 @@
-# Scope cyb-p08: Project 8 Know your devices: every lab target its missions use
+# Scope cyb-p08: Campaign 8 Know your devices: every lab target its missions use
 # Loaded on sen-RT1 with: sudo vela-play scope cyb-p08   (one address or network per line)
 10.44.0.61   # ep-01
 10.44.0.62   # ep-02

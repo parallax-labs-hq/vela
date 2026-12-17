@@ -54,7 +54,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | 12 | Phase 3: Part 4. Verify from every room |
 | 13 | Phase 3: Part 5. The other crew uses it from your guide |
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 | Framework | Objectives |
 |---|---|
@@ -214,7 +214,7 @@ devices ever end up with the same address. That's your team.
 | Item | Ready when |
 |---|---|
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
-| ep-03 | In DHCP mode, as in the Missed connection phase of Project 4 **(vela-fault dhcp-no-answer)** |
+| ep-03 | In DHCP mode, as in the Missed connection phase of Campaign 4 **(vela-fault dhcp-no-answer)** |
 | Access | The crew may change ep-03's address settings for this lab only |
 
 At the end, set ep-03 back to its fixed address and run vela-check.
@@ -448,7 +448,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 5. Anyone on the office network can now reach the media server. Who else might be on that network, and should they?
 6. Reread your briefing answers. What would you now correct or add, and what changed your mind?
 
-## Tools this project needs
+## Tools this campaign needs
 
 | Tool | What it does | Status |
 |---|---|---|

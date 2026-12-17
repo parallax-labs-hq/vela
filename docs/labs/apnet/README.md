@@ -1,11 +1,11 @@
-# AP Networking projects: the year
+# AP Networking campaigns: the year
 
-> **Status: DRAFT for review (2026-12-15).** Every project below is
+> **Status: DRAFT for review (2026-12-15).** Every campaign below is
 > a draft. Items marked **(to build)** don't exist yet.
 
-This is the whole AP Networking course as thirteen projects. A team of 5 to 8
+This is the whole AP Networking course as thirteen campaigns. A team of 5 to 8
 students could build the lab network from these guides, then work
-through every project in order and cover every topic in the
+through every campaign in order and cover every topic in the
 course, with or without an instructor in the room. Working as a team is
 part of what the course teaches, so every lab is written for crews.
 
@@ -18,11 +18,11 @@ We don't copy or host College Board material.
 ## The day budget
 
 The course pacing plans a 175-day year of 50-minute periods. Each unit
-below has projects that cover every topic, sized to fill the unit, plus
+below has campaigns that cover every topic, sized to fill the unit, plus
 two days kept free: one buffer day (equipment trouble, absences, a
 reteach) and one unit check.
 
-| Unit | Pacing | Project days | Buffer and check | Total |
+| Unit | Pacing | Campaign days | Buffer and check | Total |
 |---|---|---|---|---|
 | 1. My connections | ~30 days | 28 | 2 | 30 |
 | 2. My shared connections | ~45 days | 43 | 2 | 45 |
@@ -31,13 +31,13 @@ reteach) and one unit check.
 | Exam review | ~10 days | The review labs, or re-run any phase with crews swapped | | 10 |
 | **Year** | **175** | **157** | **8** | **175** |
 
-## The projects
+## The campaigns
 
-Thirteen projects cover the course in order. Each project is a longer storyline built on one lab setup, and covers several course topics in phases. A unit's last project is inspired by that unit's College Board scenario.
+Thirteen campaigns cover the course in order. Each campaign is a longer storyline built on one lab setup, and covers several course topics in phases. A unit's last campaign is inspired by that unit's College Board scenario.
 
-Every project happens in [Kestrel Bay](../kestrel-bay.md), a made-up harbor city. Students are the junior crew at **Tidewire Technical Services**, an IT shop, and their client all year is **Glitch & Grind**, a gaming café with an online merch store (the G&G Shop) that grows to a second café and runs the network for the Harbor Cup esports final. The practice store on ep-10 runs as the G&G Shop (vela-setup --store gg).
+Every campaign happens in [Kestrel Bay](../kestrel-bay.md), a made-up harbor city. Students are the junior crew at **Tidewire Technical Services**, an IT shop, and their client all year is **Glitch & Grind**, a gaming café with an online merch store (the G&G Shop) that grows to a second café and runs the network for the Harbor Cup esports final. The practice store on ep-10 runs as the G&G Shop (vela-setup --store gg).
 
-| # | Project | Unit | Days | Phases (course topics) |
+| # | Campaign | Unit | Days | Phases (course topics) |
 |---|---|---|---|---|
 | 1 | [Team launch](project-01-team-launch.md) | 1 | 2 | Team launch (launch) |
 | 2 | [Help desk](project-02-help-desk.md) · Scenario 1A | 1 | 16 | The sluggish endpoint (topic 1.1); Get the most from the connection (topic 1.2); Help desk shift (unit project) |
@@ -55,14 +55,14 @@ Every project happens in [Kestrel Bay](../kestrel-bay.md), a made-up harbor city
 
 The single-topic versions of every phase are kept for review in the [review labs (archived)](archive/README.md): one lab per learning target, useful before a unit check or the AP Exam.
 
-The objectives each project meets (AP Networking, Network+, CCNA and others) are listed in the project and tagged in [labs.json](../labs.json).
+The objectives each campaign meets (AP Networking, Network+, CCNA and others) are listed in the campaign and tagged in [labs.json](../labs.json).
 
 ## Crews and range control
 
 **The team** is 5 to 8 students. In most labs the team splits into two
 **crews** (A and B) of 2 to 4. Crews rotate roles every lab: one person
 keeps the team log, one keeps the evidence, one runs the keyboard, one
-checks every claim. In the red and blue rounds of the later projects the
+checks every claim. In the red and blue rounds of the later campaigns the
 crews face each other, up to four on four.
 
 **Range control** sets up each lab, plants the faults, runs the injects
@@ -80,15 +80,15 @@ Two jobs always need the instructor present, because of the
 - switching Vela to **LIVE** mode (school administrator sign-off and every
   student's acceptable-use agreement must be on file).
 
-## How a project runs
+## How a campaign runs
 
-Every project has the same shape, so a crew can run it alone:
+Every campaign has the same shape, so a crew can run it alone:
 
 1. **Briefing**: answer one or two questions on your own from what you
    already know.
 2. **Mission questions**: the two or three things your team must be able
    to answer by the end. Keep them in front of you.
-3. **Phases and day plan**: the project's phases and what happens each day.
+3. **Phases and day plan**: the campaign's phases and what happens each day.
 4. **Learn it** (the first day of each phase): split the phase's ideas between crew
    members, read them on the
    [AP Networking course site](https://ap-networking.parallax-labs.org),
@@ -102,7 +102,7 @@ Every project has the same shape, so a crew can run it alone:
 ## Before the year: build the bench
 
 A self-run team builds the lab network first, from the setup guides, in
-this order. Each device is built once and works in every project.
+this order. Each device is built once and works in every campaign.
 
 | Step | Guide | Device |
 |---|---|---|
@@ -119,11 +119,11 @@ this order. Each device is built once and works in every project.
 
 Then cable the [AP Networking bench](../../student-labs.md#the-ap-networking-bench).
 
-Some projects also use a **practice kit** that never connects to the bench or
+Some campaigns also use a **practice kit** that never connects to the bench or
 the school network: a spare home Wi-Fi router, a spare switch, patch
 cable, RJ45 plugs, a crimper and a cable tester.
 
 ## What isn't built yet
 
-The tools and devices the projects still need are listed in
-[student labs](../../student-labs.md#what-the-ap-networking-projects-need-that-isnt-built-yet).
+The tools and devices the campaigns still need are listed in
+[student labs](../../student-labs.md#what-the-ap-networking-campaigns-need-that-isnt-built-yet).

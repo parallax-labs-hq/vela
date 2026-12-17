@@ -1,6 +1,6 @@
 # Project 4: Store downtime, live
 
-> **Archived 2026-12-15: review material.** Now part of [Project 12: Store downtime SOC](../project-12-store-downtime-soc.md).
+> **Archived 2026-12-15: review material.** Now part of [Campaign 12: Store downtime SOC](../project-12-store-downtime-soc.md).
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.

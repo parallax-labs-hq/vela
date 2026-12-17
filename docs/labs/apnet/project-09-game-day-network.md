@@ -56,7 +56,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | 14 | Phase 2: Part 8. After-action and reset |
 | 15 | Phase 2: Phase check: the mission questions so far, and practice questions |
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 | Framework | Objectives |
 |---|---|
@@ -78,7 +78,7 @@ it with the right change, and prove it.
 
 ### Devices
 
-The network from the Filter between zones phase of Project 8: zones 0, 1 and 2 on rsw-01 and sw-01, with the
+The network from the Filter between zones phase of Campaign 8: zones 0, 1 and 2 on rsw-01 and sw-01, with the
 firewall rules between them.
 
 | Device | Job in this phase | Zone | Address |
@@ -96,7 +96,7 @@ firewall rules between them.
 
 | Item | Ready when |
 |---|---|
-| Zones | The Filter between zones phase of Project 8 build, from the lab profile **(to build: rsw-lab net-3-5)**, with a zone 1 DHCP pool |
+| Zones | The Filter between zones phase of Campaign 8 build, from the lab profile **(to build: rsw-lab net-3-5)**, with a zone 1 DHCP pool |
 | ep-03 | On DHCP in zone 1 (vela-fault dhcp-no-answer, with the zone 1 DHCP server on) |
 | Fault deck | The lab's fault cards (range pack, to build), each with how to plant it, the symptom card and the reset |
 | Practice router | For the crowded-channel fault: set to the same channel as ap-01, near it, connected to nothing |
@@ -363,7 +363,7 @@ Open Unit 3 on the [AP Networking course site](https://ap-networking.parallax-la
   - Firewall rules between zones
   - Document, diagnose, fix
 - **Practice together:**
-  - Each crew member reteaches one project or phase from this unit to the team in five minutes, with one bench example.
+  - Each crew member reteaches one campaign or phase from this unit to the team in five minutes, with one bench example.
 - **Briefing.** Answer the briefing questions on your own before Part 1.
 
 #### Part 1. Requirements and design
@@ -534,7 +534,7 @@ Review version of this phase: [Game Day network](archive/project-3-game-day-netw
 - Faults are planted only by range control, only from the deck.
 - Safe Mode on for every change; log every change.
 - The practice router stays connected to nothing.
-- Everything stays on the closed lab network. No device in this project
+- Everything stays on the closed lab network. No device in this campaign
   joins the school network or the internet.
 - Only range control runs sen-RT1. Students never touch it.
 - Exports and screenshots stay on the range: no passwords or Wi-Fi
@@ -551,7 +551,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 5. Your event network was one site. What would change if it had to connect to a second venue across town?
 6. Reread your briefing answers. What would you now correct or add, and what changed your mind?
 
-## Tools this project needs
+## Tools this campaign needs
 
 | Tool | What it does | Status |
 |---|---|---|

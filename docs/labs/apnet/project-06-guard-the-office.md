@@ -47,7 +47,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | 8 | Phase 2: Part 3. Group the devices, then test each other's guard |
 | 9 | Phase 2: Phase check: the mission questions so far, and practice questions |
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 | Framework | Objectives |
 |---|---|
@@ -331,7 +331,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 5. The guest network kept one group away from another. What if a building has six groups that must stay apart on the same switches?
 6. Reread your briefing answers. What would you now correct or add, and what changed your mind?
 
-## Tools this project needs
+## Tools this campaign needs
 
 | Tool | What it does | Status |
 |---|---|---|

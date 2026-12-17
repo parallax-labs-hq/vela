@@ -35,7 +35,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | 1 | Part 0. Learn it; Part 1. The team charter |
 | 2 | Part 2. The bench tour; Part 3. Sign in and sign off |
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 | Framework | Objectives |
 |---|---|
@@ -135,7 +135,7 @@ Review version of this phase: [Team launch](archive/lab-1-0-team-launch.md).
 
 ## Safety
 
-- Nobody moves a cable or changes a setting in this project.
+- Nobody moves a cable or changes a setting in this campaign.
 - sen-RT1 and adm-01 stay untouched, all year.
 
 ## Debrief
@@ -148,7 +148,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 4. Soon you'll be the help desk for a slow computer. What will you need from the user before you touch it?
 5. Reread your briefing answers. What would you now correct or add, and what changed your mind?
 
-## Tools this project needs
+## Tools this campaign needs
 
 | Tool | What it does | Status |
 |---|---|---|

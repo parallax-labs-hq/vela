@@ -31,7 +31,7 @@ start; there are no wrong answers.
 
 ## Mission questions
 
-Your team must be able to answer these by the end of the project. Keep
+Your team must be able to answer these by the end of the campaign. Keep
 them in view while you work: each mission adds evidence.
 
 1. What does a sign-in password protect on a lost device, and how does encryption change that?
@@ -119,7 +119,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
   (750) and symbolic (u=rwx,g=rx,o=) forms; **ACLs** for exceptions.
 - **Detection** for data: access logs and honeypot files.
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 Kept in [labs.json](../labs.json): AP Cybersecurity 5.1.A, 5.2.A, 5.2.C, 5.2.D, 5.3.A, 5.3.B, 5.4.B, 5.6.A, 5.6.B; Security+ 1.4, 3.3, 4.6.
 
@@ -404,7 +404,7 @@ Review material: the archived lab [Need to know](archive/lab-34-need-to-know.md)
 
 ## Evidence of learning
 
-Everything listed under each mission's evidence, plus the project's
+Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 
 - The finder's before-and-after lists, the key race graph and extrapolation, and the access control matrix with test results and the honeypot alert.
@@ -412,12 +412,12 @@ deliverable:
 ## Debrief
 
 What you learned. Answer each mission question with evidence from this
-project (name the mission it came from), then the last question.
+campaign (name the mission it came from), then the last question.
 
 1. **Mission question 1.** What does a sign-in password protect on a lost device, and how does encryption change that? Cite the evidence that proves your answer.
 2. **Mission question 2.** Why does key length matter, and what happens if the key is weak or lost? Cite the evidence that proves your answer.
 3. **Mission question 3.** How do access controls and least privilege protect data on a shared system, and how do you catch someone looking? Cite the evidence that proves your answer.
-4. Look back: in Project 5 you watched data read off the wire. Which of today's protections would help there, and which wouldn't?
+4. Look back: in Campaign 5 you watched data read off the wire. Which of today's protections would help there, and which wouldn't?
 
 ## Reset
 
@@ -447,7 +447,7 @@ sudo rm -r /srv/research-PAIR
 
 ## Notes for parallax (draft only)
 
-- Merged 2026-12-15 from Labs 32, 33, 34 (now in [archive](archive/)) into one project (parallax chose 16 projects).
+- Merged 2026-12-15 from Labs 32, 33, 34 (now in [archive](archive/)) into one campaign (parallax chose 16 campaigns).
 
 ### From Mission A
 

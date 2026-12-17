@@ -1,5 +1,5 @@
 # WorstBuy's web store: OWASP Juice Shop as the made-up Kestrel Bay electronics
-# chain the AP Cybersecurity projects defend (vela-setup --store worstbuy).
+# chain the AP Cybersecurity campaigns defend (vela-setup --store worstbuy).
 # Juice Shop reads this file when NODE_ENV=parallax (vela-setup.sh --store picks this file and mounts it as
 # /juice-shop/config/parallax.yml) and merges it over its own default.yml, so
 # only the keys below change. Everything stays offline: the logo and favicon

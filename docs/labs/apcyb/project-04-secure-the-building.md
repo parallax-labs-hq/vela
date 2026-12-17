@@ -31,7 +31,7 @@ start; there are no wrong answers.
 
 ## Mission questions
 
-Your team must be able to answer these by the end of the project. Keep
+Your team must be able to answer these by the end of the campaign. Keep
 them in view while you work: each mission adds evidence.
 
 1. How do attackers get physical access, and which controls stop, slow or detect each method?
@@ -127,7 +127,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 - Analysts **correlate** sources by time, state confidence, and separate
   proof from suspicion.
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 Kept in [labs.json](../labs.json): AP Cybersecurity 2.1.A, 2.1.F, 2.1.G, 2.2.A, 2.2.B, 2.2.C, 2.3.A, 2.3.B, 2.4.A, 2.4.B, 2.4.C, 3.1.B, skill 3.D; Security+ 1.1, 2.2, 2.4, 4.9, 5.6; CCNA 5.2.
 
@@ -435,7 +435,7 @@ Review material: the archived lab [Badge trail](archive/lab-12-badge-trail.md) h
 
 ## Evidence of learning
 
-Everything listed under each mission's evidence, plus the project's
+Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 
 - The lab room's physical security plan: drill results, the drop-box finding, the detective controls installed, the training you ran and the log investigation report.
@@ -443,7 +443,7 @@ deliverable:
 ## Debrief
 
 What you learned. Answer each mission question with evidence from this
-project (name the mission it came from), then the last question.
+campaign (name the mission it came from), then the last question.
 
 1. **Mission question 1.** How do attackers get physical access, and which controls stop, slow or detect each method? Cite the evidence that proves your answer.
 2. **Mission question 2.** How do you prove a physical control works, with evidence from a drill and from logs? Cite the evidence that proves your answer.
@@ -481,7 +481,7 @@ events in Vela.
 
 ## Notes for parallax (draft only)
 
-- Merged 2026-12-15 from Labs 9, 10, 11, 12 (now in [archive](archive/)) into one project (parallax chose 16 projects).
+- Merged 2026-12-15 from Labs 9, 10, 11, 12 (now in [archive](archive/)) into one campaign (parallax chose 16 campaigns).
 
 ### From Mission A
 

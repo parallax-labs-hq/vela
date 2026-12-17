@@ -33,7 +33,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | 1 | Part 0. Learn it; Part 1. Research one job |
 | 2 | Part 2. Check it against the bench; Part 3. The career brief |
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 | Framework | Objectives |
 |---|---|
@@ -113,10 +113,10 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 
 1. For your job, name one task AI already helps with and one that stays human, with the source for each.
 2. Which skill would you start building now, and what evidence says it will matter?
-3. Which task from this year's projects would you most like to keep doing, and which job does it point to?
+3. Which task from this year's campaigns would you most like to keep doing, and which job does it point to?
 4. Reread your briefing answers. What would you now correct or add, and what changed your mind?
 
-## Tools this project needs
+## Tools this campaign needs
 
 None to build.
 

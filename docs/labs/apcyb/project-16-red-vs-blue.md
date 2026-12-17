@@ -81,7 +81,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 - How a real engagement runs: **scope, rules of engagement, a time
   window, a referee, a report**.
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 Kept in [labs.json](../labs.json): AP Cybersecurity 2.1.C, 2.1.G, 3.1,
 3.4.D, 3.5, 4.4, 5.6, skill 3.D; Security+ 4.4, 4.8; Network+ 4.3.
@@ -146,7 +146,7 @@ no traffic sent.
 
 ## Debrief
 
-What you learned. Answer each mission question with evidence from this project, then the last question.
+What you learned. Answer each mission question with evidence from this campaign, then the last question.
 
 1. **Mission question 1.** Which layers of defense actually stop or slow a determined red team? Cite the evidence that proves your answer.
 2. **Mission question 2.** Where are the gaps in detection coverage, and how would you close them? Cite the evidence that proves your answer.

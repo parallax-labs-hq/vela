@@ -1,5 +1,5 @@
 # The G&G Shop: OWASP Juice Shop as Glitch & Grind's merch store, the made-up
-# Kestrel Bay gaming café the AP Networking projects work for (vela-setup --store gg).
+# Kestrel Bay gaming café the AP Networking campaigns work for (vela-setup --store gg).
 # Juice Shop reads this file when NODE_ENV=parallax (vela-setup.sh --store picks this file and mounts it as
 # /juice-shop/config/parallax.yml) and merges it over its own default.yml, so
 # only the keys below change. Everything stays offline: the logo and favicon

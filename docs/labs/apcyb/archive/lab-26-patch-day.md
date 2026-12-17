@@ -1,6 +1,6 @@
 # Lab 26: Patch day
 
-> **Archived 2026-12-15: review material.** Now part of [Project 9: Patch and harden](../project-09-patch-and-harden.md). Use this page to review one topic on its own; teams run the project.
+> **Archived 2026-12-15: review material.** Now part of [Campaign 9: Patch and harden](../project-09-patch-and-harden.md). Use this page to review one topic on its own; teams run the project.
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > Uses Vela's Lookups panel (CVE, KEV, EPSS), a lab package shelf on

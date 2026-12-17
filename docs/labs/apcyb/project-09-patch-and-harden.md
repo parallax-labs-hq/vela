@@ -32,7 +32,7 @@ start; there are no wrong answers.
 
 ## Mission questions
 
-Your team must be able to answer these by the end of the project. Keep
+Your team must be able to answer these by the end of the campaign. Keep
 them in view while you work: each mission adds evidence.
 
 1. How does an attacker turn an outdated version or an open service into a way in?
@@ -87,7 +87,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 - An **audit score** is a guide, not a goal: a change that breaks the
   job isn't a fix.
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 Kept in [labs.json](../labs.json): AP Cybersecurity 4.1.C, 4.3.A, 4.3.C, 4.3.D; Security+ 2.3, 2.5, 4.1, 4.3.
 
@@ -267,7 +267,7 @@ Review material: the archived lab [Harden the host](archive/lab-27-harden-the-ho
 
 ## Evidence of learning
 
-Everything listed under each mission's evidence, plus the project's
+Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 
 - The triage table and change plan, before-and-after audits and scans, and the host firewall rules with one line explaining each.
@@ -275,7 +275,7 @@ deliverable:
 ## Debrief
 
 What you learned. Answer each mission question with evidence from this
-project (name the mission it came from), then the last question.
+campaign (name the mission it came from), then the last question.
 
 1. **Mission question 1.** How does an attacker turn an outdated version or an open service into a way in? Cite the evidence that proves your answer.
 2. **Mission question 2.** How do you decide what to patch and harden first, and prove the change worked without breaking anything? Cite the evidence that proves your answer.
@@ -297,7 +297,7 @@ back for the next team.
 
 ## Notes for parallax (draft only)
 
-- Merged 2026-12-15 from Labs 26, 27 (now in [archive](archive/)) into one project (parallax chose 16 projects).
+- Merged 2026-12-15 from Labs 26, 27 (now in [archive](archive/)) into one campaign (parallax chose 16 campaigns).
 
 ### From Mission A
 

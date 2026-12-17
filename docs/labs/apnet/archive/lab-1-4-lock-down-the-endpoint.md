@@ -1,6 +1,6 @@
 # Lab 1.4: Lock down the endpoint
 
-> **Archived 2026-12-15: review material.** Now part of [Project 3: Lock it down](../project-03-lock-it-down.md).
+> **Archived 2026-12-15: review material.** Now part of [Campaign 3: Lock it down](../project-03-lock-it-down.md).
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.

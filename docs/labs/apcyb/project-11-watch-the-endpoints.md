@@ -32,7 +32,7 @@ start; there are no wrong answers.
 
 ## Mission questions
 
-Your team must be able to answer these by the end of the project. Keep
+Your team must be able to answer these by the end of the campaign. Keep
 them in view while you work: each mission adds evidence.
 
 1. Which detection method fits each kind of device, and how do you measure speed, false alarms and blind spots?
@@ -89,7 +89,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 - A good report puts evidence **in time order**, separates what is proved
   from what is suspected, and recommends the next steps.
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 Kept in [labs.json](../labs.json): AP Cybersecurity 2.1.C, 4.1.B, 4.4, 4.4.A, 4.4.B, 4.4.C, 4.4.D, skill 3.D; Security+ 2.4, 4.4, 4.8, 4.9.
 
@@ -231,7 +231,7 @@ Review material: the archived lab [Read the logs](archive/lab-31-read-the-logs.m
 
 ## Evidence of learning
 
-Everything listed under each mission's evidence, plus the project's
+Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 
 - The timed detection table with blind spots, and the investigation report for the compromised workstation.
@@ -239,12 +239,12 @@ deliverable:
 ## Debrief
 
 What you learned. Answer each mission question with evidence from this
-project (name the mission it came from), then the last question.
+campaign (name the mission it came from), then the last question.
 
 1. **Mission question 1.** Which detection method fits each kind of device, and how do you measure speed, false alarms and blind spots? Cite the evidence that proves your answer.
 2. **Mission question 2.** What indicators of compromise does an attacker leave on a machine, and how do you find them? Cite the evidence that proves your answer.
 3. **Mission question 3.** How do you report a compromise so someone else can act on it? Cite the evidence that proves your answer.
-4. Think ahead: the attackers in this project wanted the machines. Usually the machines are only the way to what attackers really want: the data. Where does the data on this range live?
+4. Think ahead: the attackers in this campaign wanted the machines. Usually the machines are only the way to what attackers really want: the data. Where does the data on this range live?
 
 ## Reset
 
@@ -268,7 +268,7 @@ accounts and delete ep-01-auth.txt from the share.
 
 ## Notes for parallax (draft only)
 
-- Merged 2026-12-15 from Labs 30, 31 (now in [archive](archive/)) into one project (parallax chose 16 projects).
+- Merged 2026-12-15 from Labs 30, 31 (now in [archive](archive/)) into one campaign (parallax chose 16 campaigns).
 
 ### From Mission A
 

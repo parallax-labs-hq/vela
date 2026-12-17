@@ -32,7 +32,7 @@ start; there are no wrong answers.
 
 ## Mission questions
 
-Your team must be able to answer these by the end of the project. Keep
+Your team must be able to answer these by the end of the campaign. Keep
 them in view while you work: each mission adds evidence.
 
 1. How do scanning, ARP poisoning, rogue DHCP and DNS, and flooding each abuse something the network trusts?
@@ -130,7 +130,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 - Limits: **port security** (a maximum number of addresses per port),
   **storm control**, not answering pings to broadcast.
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 Kept in [labs.json](../labs.json): AP Cybersecurity 3.1, 3.1.A, 3.1.B, 3.1.C, 3.2.A, 3.3.B, 3.5.A, 3.5.E, skill 3.D; Security+ 2.3, 2.4, 2.5, 4.3, 4.4; Network+ 4.2, 4.3.
 
@@ -497,7 +497,7 @@ Review material: the archived lab [Flood tank](archive/lab-16-flood-tank.md) has
 
 ## Evidence of learning
 
-Everything listed under each mission's evidence, plus the project's
+Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 
 - A network attack field guide: one page per attack with the evidence, the control you configured and the before-and-after proof.
@@ -505,12 +505,12 @@ deliverable:
 ## Debrief
 
 What you learned. Answer each mission question with evidence from this
-project (name the mission it came from), then the last question.
+campaign (name the mission it came from), then the last question.
 
 1. **Mission question 1.** How do scanning, ARP poisoning, rogue DHCP and DNS, and flooding each abuse something the network trusts? Cite the evidence that proves your answer.
 2. **Mission question 2.** What does each attack look like in Vela and on the network gear? Cite the evidence that proves your answer.
 3. **Mission question 3.** Which switch and router controls stop each attack, and what do they cost? Cite the evidence that proves your answer.
-4. Think ahead: every fix this project was a setting on a device. What would stop the next administrator from turning one off without anyone noticing?
+4. Think ahead: every fix this campaign was a setting on a device. What would stop the next administrator from turning one off without anyone noticing?
 
 ## Reset
 
@@ -545,7 +545,7 @@ sudo vela-setup.
 
 ## Notes for parallax (draft only)
 
-- Merged 2026-12-15 from Labs 13, 14, 15, 16 (now in [archive](archive/)) into one project (parallax chose 16 projects).
+- Merged 2026-12-15 from Labs 13, 14, 15, 16 (now in [archive](archive/)) into one campaign (parallax chose 16 campaigns).
 
 ### From Mission A
 

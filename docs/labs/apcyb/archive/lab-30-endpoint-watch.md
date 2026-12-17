@@ -1,6 +1,6 @@
 # Lab 30: Endpoint watch
 
-> **Archived 2026-12-15: review material.** Now part of [Project 11: Watch the endpoints](../project-11-watch-the-endpoints.md). Use this page to review one topic on its own; teams run the project.
+> **Archived 2026-12-15: review material.** Now part of [Campaign 11: Watch the endpoints](../project-11-watch-the-endpoints.md). Use this page to review one topic on its own; teams run the project.
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > Uses Vela's ANIMUS mode (osquery on the endpoint) and the sensor on the

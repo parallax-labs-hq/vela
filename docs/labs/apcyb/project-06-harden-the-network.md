@@ -32,7 +32,7 @@ start; there are no wrong answers.
 
 ## Mission questions
 
-Your team must be able to answer these by the end of the project. Keep
+Your team must be able to answer these by the end of the campaign. Keep
 them in view while you work: each mission adds evidence.
 
 1. What should a network security policy require, and how do you prove the gear follows it?
@@ -110,7 +110,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
   passwords on the server; a **VPN policy** sets who may connect, from
   what device, and to which systems.
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 Kept in [labs.json](../labs.json): AP Cybersecurity 1.3.C, 2.1.F, 3.1.B, 3.1.C, 3.2.A, 3.2.B, 3.5.A, 3.5.C, 3.5.D, 3.5.E, 5.4.A; Security+ 3.2, 4.1, 4.4, 4.5, 5.4; Network+ 4.3.
 
@@ -372,7 +372,7 @@ Review material: the archived lab [Remote door](archive/lab-19-remote-door.md) h
 
 ## Evidence of learning
 
-Everything listed under each mission's evidence, plus the project's
+Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 
 - Snapgram's network policy set, the audit report with every gap fixed, and the Wi-Fi and VPN configurations with test evidence.
@@ -380,12 +380,12 @@ deliverable:
 ## Debrief
 
 What you learned. Answer each mission question with evidence from this
-project (name the mission it came from), then the last question.
+campaign (name the mission it came from), then the last question.
 
 1. **Mission question 1.** What should a network security policy require, and how do you prove the gear follows it? Cite the evidence that proves your answer.
 2. **Mission question 2.** How do you secure wireless and remote access, the two places where the network meets the outside? Cite the evidence that proves your answer.
 3. **Mission question 3.** What does a VPN protect, and what doesn't it protect? Cite the evidence that proves your answer.
-4. Look back: in Project 5 the red cell attacked from inside the network. Which of today's controls would have stopped or slowed one of those attacks?
+4. Look back: in Campaign 5 the red cell attacked from inside the network. Which of today's controls would have stopped or slowed one of those attacks?
 
 ## Reset
 
@@ -419,12 +419,12 @@ Restore **baseline-lab19** on rsw-01 and run range plays
 
 ## Notes for parallax (draft only)
 
-- Merged 2026-12-15 from Labs 17, 18, 19 (now in [archive](archive/)) into one project (parallax chose 16 projects).
+- Merged 2026-12-15 from Labs 17, 18, 19 (now in [archive](archive/)) into one campaign (parallax chose 16 campaigns).
 
 ### From Mission A
 
 - The written policies become part of the team's documents and feed the
-  Scenario 3 project and the capstone.
+  Scenario 3 campaign and the capstone.
 
 ### From Mission B
 

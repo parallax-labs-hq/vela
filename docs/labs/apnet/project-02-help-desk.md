@@ -11,7 +11,7 @@ papers every afternoon at **Glitch & Grind**, the gaming café in [Kestrel Bay](
 whose help desk your Tidewire crew runs. He is its most loyal regular.
 The tickets start simple: one computer is painfully slow. Then a new laptop has to join the
 Wi-Fi, and someone has set up a network with a name that looks almost
-right. By the end of the project you run a full shift of tickets, with
+right. By the end of the campaign you run a full shift of tickets, with
 the other crew playing the users, and you write the recovery walkthrough
 that lets the next technician fix the same problem without you.
 
@@ -59,7 +59,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | 15 | Phase 3: Part 4. Test it on the other crew |
 | 16 | Phase 3: Part 5. Present |
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 | Framework | Objectives |
 |---|---|
@@ -353,7 +353,7 @@ guide that lets the next technician fix the same problem without you.
 
 ### Devices
 
-| Device | Job in this project | Address |
+| Device | Job in this campaign | Address |
 |---|---|---|
 | ep-01 | **A user's desktop** (wired, rsw-01 ether4) | 10.44.0.61 |
 | ep-04 | **A user's laptop** (Wi-Fi) | 10.44.0.64 |
@@ -367,7 +367,7 @@ guide that lets the next technician fix the same problem without you.
 | Item | Ready when |
 |---|---|
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
-| Fault deck | The project's fault cards (range pack, to build), each with how to plant it, the user card, and the reset |
+| Fault deck | The campaign's fault cards (range pack, to build), each with how to plant it, the user card, and the reset |
 | Fault tool | **(vela-fault)** plants and removes faults on endpoints |
 | Practice router | Ready for any Wi-Fi security tickets (never connected to the bench) |
 
@@ -404,7 +404,7 @@ would).
 
 Open Unit 1 on the [AP Networking course site](https://ap-networking.parallax-labs.org/unit-1/). Then:
 
-- **Reteach the project so far.** Each crew member takes one part of
+- **Reteach the campaign so far.** Each crew member takes one part of
   Phase 1 or Phase 2 and reteaches it to the team in five minutes, with
   one bench example.
 - **What a walkthrough holds:** the symptom as the user tells it, the
@@ -481,10 +481,10 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 2. Where did the AI save time and where did it cost time? What did you need to know to catch its mistakes?
 3. Where did signal and throughput disagree in your measurements, and what advice did that change?
 4. Where did the other crew get stuck on your walkthrough, and what did you change?
-5. Every ticket in this project was on one device. What would change if three users on the same network reported the same problem at once?
+5. Every ticket in this campaign was on one device. What would change if three users on the same network reported the same problem at once?
 6. Reread your briefing answers. What would you now correct or add, and what changed your mind?
 
-## Tools this project needs
+## Tools this campaign needs
 
 | Tool | What it does | Status |
 |---|---|---|

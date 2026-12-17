@@ -1,4 +1,4 @@
-# Scope cyb-p07: Project 7 Segment and detect: every lab target its missions use
+# Scope cyb-p07: Campaign 7 Segment and detect: every lab target its missions use
 # Loaded on sen-RT1 with: sudo vela-play scope cyb-p07   (one address or network per line)
 10.44.11.61  # ep-01, weapons console
 10.44.12.62  # ep-02, operations

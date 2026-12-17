@@ -58,7 +58,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | 15 | Phase 3: Part 4. Red and blue, four on four |
 | 16 | Phase 3: Part 4, swapped |
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 | Framework | Objectives |
 |---|---|
@@ -475,7 +475,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 5. How would a model that learned your normal day have helped, and where might it have been wrong?
 6. Reread your briefing answers. What would you now correct or add, and what changed your mind?
 
-## Tools this project needs
+## Tools this campaign needs
 
 | Tool | What it does | Status |
 |---|---|---|

@@ -1,6 +1,6 @@
 # Project 2: Computer lab disconnected
 
-> **Archived 2026-12-15: review material.** Now part of [Project 4: Small office rescue](../project-04-small-office-rescue.md).
+> **Archived 2026-12-15: review material.** Now part of [Campaign 4: Small office rescue](../project-04-small-office-rescue.md).
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.

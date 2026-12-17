@@ -1,6 +1,6 @@
 # Lab 35: Breach response
 
-> **Archived 2026-12-15: review material.** Now part of [Project 15: Catch and respond](../project-15-catch-and-respond.md). Use this page to review one topic on its own; teams run the project.
+> **Archived 2026-12-15: review material.** Now part of [Campaign 15: Catch and respond](../project-15-catch-and-respond.md). Use this page to review one topic on its own; teams run the project.
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > The breach is staged by range play store-breach *(to build)* against

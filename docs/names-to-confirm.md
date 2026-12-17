@@ -543,5 +543,14 @@ words of their day.
 | vela-setup **--store gg\|worstbuy** (recorded as STORE) | Which made-up store Juice Shop plays on ep-10: the G&G Shop (AP Networking, default) or WorstBuy's web store (AP Cybersecurity); replaces the Parallax Supply Co. branding |
 | deploy/targets/juice-shop-gg.yml, juice-shop-worstbuy.yml, gg-logo.svg, worstbuy-logo.svg | The two store brandings (themes bluegrey-lightgreen and deeporange-indigo, our own logos) |
 | store.worstbuy.example, shop.glitchandgrind.example | Extra lab DNS names for the practice store (store.snapgram.example and store.lab.example still work) |
-| Campaigns A, B, C = Velvet Raccoon, Static Gulls, Copperhand | AP Cyber Project 1's threat brief |
+| Attacks A, B, C = Velvet Raccoon, Static Gulls, Copperhand (were "Campaigns A, B, C"; renamed 2026-12-17 so "Campaign" only means a Vela range campaign) | AP Cyber Project 1's threat brief |
 | Prairie Line Equipment added to the Kestrel Bay page | Already used in AP Cyber Projects 8 and 11 |
+
+## Approved 2026-12-17: hands-on work names (parallax)
+
+| Name | What it is |
+|---|---|
+| **Labs** | Short skill drills right after a lesson (course repos) |
+| **Projects** | Week-long College Board-style team scenarios (course repos) |
+| **Campaigns** | The multi-phase Vela missions on the range, formerly "Vela projects": titles "Campaign N: Name", labs.json `kind: campaign`. Ids (`net-pNN`, `cyb-pNN`), slugs (`apnet-pNN-…`, `apcyb-pNN-…`) and file names (`project-NN-slug.md`) stay as they were so links keep working |
+| Attacks A, B, C | The three made-up threat-brief attacks in AP Cyber Campaign 1 (were "Campaigns A, B, C") |

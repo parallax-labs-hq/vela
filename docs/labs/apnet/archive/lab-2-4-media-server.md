@@ -1,6 +1,6 @@
 # Lab 2.4: The media server
 
-> **Archived 2026-12-15: review material.** Now part of [Project 5: Office upgrade](../project-05-office-upgrade.md).
+> **Archived 2026-12-15: review material.** Now part of [Campaign 5: Office upgrade](../project-05-office-upgrade.md).
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.

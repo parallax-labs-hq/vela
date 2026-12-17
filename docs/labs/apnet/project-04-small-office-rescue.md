@@ -64,7 +64,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | 20 | Phase 3: Part 5. Second report, peer review, AI appendix |
 | 21 | Phase 3: Present to management |
 
-## Objectives this project meets
+## Objectives this campaign meets
 
 | Framework | Objectives |
 |---|---|
@@ -515,7 +515,7 @@ Review version of this phase: [Computer lab disconnected](archive/project-2-comp
 - Faults are planted only by range control.
 - Read-only access on rsw-01 and sw-01; the fixes are on the endpoints,
   cables and ports only, unless range control says otherwise.
-- Read only. Nobody changes a setting on rsw-01 or ap-01 in this project.
+- Read only. Nobody changes a setting on rsw-01 or ap-01 in this campaign.
 - If AI is used to format the documentation, replace real addresses and
   MACs with placeholders first.
 - One change at a time, logged. Never reset a device to factory settings
@@ -532,10 +532,10 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 3. You found each device's port by joining two tables. Which two, and which field did they share?
 4. Pick one address from your documentation and show, in binary, whether it's on the same network as ep-01.
 5. When your crew designed an incident, which fault was hardest for the other crew, and what did that teach you about how users describe problems?
-6. Everything in this project was one flat network. When would that become a problem as the office grows?
+6. Everything in this campaign was one flat network. When would that become a problem as the office grows?
 7. Reread your briefing answers. What would you now correct or add, and what changed your mind?
 
-## Tools this project needs
+## Tools this campaign needs
 
 | Tool | What it does | Status |
 |---|---|---|

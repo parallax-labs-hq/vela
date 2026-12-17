@@ -1,6 +1,6 @@
 # Lab 4.4: Paths and failures
 
-> **Archived 2026-12-15: review material.** Now part of [Project 11: Branch office](../project-11-branch-office.md).
+> **Archived 2026-12-15: review material.** Now part of [Campaign 11: Branch office](../project-11-branch-office.md).
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.

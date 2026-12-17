@@ -1,6 +1,6 @@
 # Lab 4.7: Network jobs and AI
 
-> **Archived 2026-12-15: review material.** Now part of [Project 13: Network jobs and AI](../project-13-network-jobs-and-ai.md).
+> **Archived 2026-12-15: review material.** Now part of [Campaign 13: Network jobs and AI](../project-13-network-jobs-and-ai.md).
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
