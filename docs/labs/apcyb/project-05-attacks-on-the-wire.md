@@ -80,9 +80,61 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| The tank *(to build)* | sw-02 (a small MikroTik switch kept only for this tank, set once as a plain switch at 10.44.40.2; a hEX S works) with ep-04 (10.44.40.64), ep-05 (10.44.40.65) and sen-RT1 (10.44.40.48 for this mission); its port 5 mirrors to sen-N1's capture port. **No other cable** to the main lab |
+| The tank *(to build)* | sw-02 (a small switch kept only for this tank, set up once at 10.44.40.2 with the steps below) with ep-04 (10.44.40.64) on port 1, ep-05 (10.44.40.65) on port 2 and sen-RT1 (10.44.40.48 for this mission) on port 3; port 5 mirrors ports 1 to 3 to sen-N1's capture port. **No other cable** to the main lab |
 | Red | Range play **flood** on sen-RT1: **mac** (random source MACs at a fixed, low rate for 20 seconds) and **smurf** (pings to the tank's broadcast address with ep-04's address as the source, 20 seconds) |
-| Baseline | sw-02's configuration saved as **baseline-lab16** |
+| Baseline | sw-02's configuration saved as **baseline-lab16** (last step below) |
+
+#### Set up sw-02 once (SwOS web page)
+
+We use a MikroTik CSS106-5G-1S (also sold as RB260GS). It runs SwOS, which
+is set up from a web page, not from WinBox or a script. Any small managed
+switch with a host table, port mirroring and port lock works.
+SwOS manual: [CSS106 (RB260) series](https://help.mikrotik.com/docs/spaces/SWOS/pages/76414986/CSS106+RB260+series+Manual).
+
+1. **Reach the switch.** Plug ep-04 into port 1. On ep-04, add a second
+   address for this step only:
+
+   ```
+   sudo ip addr add 192.168.88.10/24 dev eth0
+   ```
+
+   Open http://192.168.88.1 in ep-04's browser. User name **admin**,
+   password empty.
+2. **System tab.** Set each field, then click **Apply All**:
+
+   | Field | Value |
+   |---|---|
+   | Address Acquisition | static |
+   | Static IP Address | 10.44.40.2 |
+   | Identity | sw-02 |
+   | Allow From | 10.44.40.0/24 |
+   | Allow From Ports | all ports ticked |
+   | Allow From VLAN | empty |
+   | Watchdog | ticked |
+   | Independent VLAN Lookup | not ticked |
+   | IGMP Snooping | not ticked |
+   | Mikrotik Discovery Protocol | ticked |
+
+   Click **Change Password** and set the lab admin password the range
+   admin keeps for network gear.
+3. **Reconnect.** On ep-04, remove the extra address
+   (sudo ip addr del 192.168.88.10/24 dev eth0) and open http://10.44.40.2.
+4. **Link tab.** Set each port's **Name**, then **Apply All**:
+   Port1 **ep-04**, Port2 **ep-05**, Port3 **sen-RT1**, Port4 **spare**,
+   Port5 **to-sen-N1**.
+5. **Forwarding tab.** Set these, then **Apply All**:
+
+   | Field | Port1 | Port2 | Port3 | Port4 | Port5 |
+   |---|---|---|---|---|---|
+   | Port Lock | off | off | off | off | off |
+   | Lock On First | off | off | off | off | off |
+   | Mirror Ingress | on | on | on | off | off |
+   | Mirror Egress | on | on | on | off | off |
+
+   Set **Mirror To** (one setting for the whole switch) to **Port5**.
+
+6. **Save the baseline.** System tab, **Save Backup**. Keep the
+   downloaded file as **baseline-lab16** with the range admin's backups.
 
 ## What you learn
 
@@ -430,8 +482,9 @@ and DDoS) and 3.5 (detecting them).
 
 1. **Build the tank** from the setup table and check: ep-04 can ping
    ep-05, and nothing in the tank can reach 10.44.0.10.
-2. **Record normal.** On sw-02 (WinBox or WebFig, Bridge → Hosts), count
-   the entries in the host table. In Vela at http://10.44.0.10:8040, note
+2. **Record normal.** In ep-04's browser, open sw-02 at http://10.44.40.2
+   and go to the **Hosts** tab. Count the entries in the host table (Port,
+   MAC and VLAN ID columns). In Vela at http://10.44.0.10:8040, note
    the event rate from sen-N1.
 
 ### Part B: MAC flood (40 minutes)
@@ -442,10 +495,11 @@ and DDoS) and 3.5 (detecting them).
    sudo vela-play flood mac
    ```
 
-4. **Watch the table.** Refresh Bridge → Hosts during the burst.
+4. **Watch the table.** Refresh sw-02's **Hosts** tab during the burst.
 
    **You should see:** the host table fill with hundreds of addresses
-   nobody owns, and the event rate in Vela jump.
+   nobody owns, and the event rate in Vela jump. (The table holds 2,048
+   addresses; unused ones drop out after about 5 minutes.)
 5. **Test the leak.** During a second burst, ep-05 runs a capture:
 
    ```
@@ -453,9 +507,15 @@ and DDoS) and 3.5 (detecting them).
    ```
 
    Does ep-05 see ep-04's traffic it shouldn't? Write what you saw.
-6. **Set the limit.** Limit learning on each access port (port security:
-   a small maximum of learned addresses per port) on sw-02. Write the
-   setting, run the burst again, and record the result.
+6. **Lock the ports.** SwOS has no "maximum addresses per port"
+   setting; it has **Port Lock**, which stops a port learning new
+   addresses. First restore **baseline-lab16** (System tab, **Choose
+   File**, then **Restore Backup**) so the flood's fake addresses are gone,
+   and have ep-04, ep-05 and sen-RT1 each ping 10.44.40.2 once so every
+   port learns its real device. Then on the **Forwarding** tab tick
+   **Port Lock** and **Lock On First** for Port1, Port2 and Port3 and click
+   **Apply All**. Write the setting, run the burst again, and record the
+   result.
 
 ### Part C: Broadcast ping flood (40 minutes)
 
@@ -538,7 +598,7 @@ ep-02.
 
 ### After Mission D
 
-Restore **baseline-lab16** on sw-02, undo the sysctl on ep-05
+Restore **baseline-lab16** on sw-02 (System tab, **Choose File**, **Restore Backup**; this also clears Port Lock), undo the sysctl on ep-05
 (sudo sysctl -w net.ipv4.icmp_echo_ignore_broadcasts=0 only if it was 0
 before), take the tank apart, and return sen-RT1 to its lab address with
 sudo vela-setup.
@@ -580,6 +640,7 @@ sudo vela-setup.
 
 ### From Mission D
 
+- sw-02 is a CSS106-5G-1S on SwOS (parallax buying, 2026-12-16), so its setup and the mission steps are SwOS web-page steps (Hosts tab, Forwarding tab mirroring and Port Lock), not WinBox or an .rsc script (2026-12-17). SwOS has no per-port address limit; Port Lock with Lock On First stands in for it. Confirm the field names on the real switch's SwOS version.
 - New role use: sw-02 (a small MikroTik used only as the tank switch, not the branch router rtr-02), and
   ep-04/ep-05 (two Pis). Zone 10.44.40.0/24 for the tank. Logged for
   veto.
