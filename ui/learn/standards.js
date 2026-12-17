@@ -18,11 +18,11 @@
 
   Vela.standards = {
     frameworks: [
-      { id: "apcsp", short: "AP CSP", name: "AP Computer Science Principles", version: "Course and Exam Description",
+      { id: "apcsp", short: "AP CSP", name: "AP CS Principles", version: "Course and Exam Description",
         src: "https://apcentral.collegeboard.org/courses/ap-computer-science-principles" },
       { id: "apnet", short: "AP NET", name: "AP Networking", version: "Course framework (pilot)",
         src: "https://apcentral.collegeboard.org/courses/ap-networking/about" },
-      { id: "apcyb", short: "AP CYBER", name: "AP Cybersecurity", version: "Course framework",
+      { id: "apcyb", short: "AP SEC", name: "AP Cybersecurity", version: "Course framework",
         src: "https://apcentral.collegeboard.org/courses/ap-cybersecurity" },
       { id: "netplus", short: "NET+", name: "CompTIA Network+", version: "N10-009",
         src: "https://www.comptia.org/en-us/certifications/network/" },
@@ -33,7 +33,7 @@
     ],
 
     items: {
-      // AP Computer Science Principles: Topic (Big Idea.Topic)
+      // AP CS Principles: Topic (Big Idea.Topic)
       "apcsp:4.1": "The Internet",
       "apcsp:4.2": "Fault tolerance",
       "apcsp:5.6": "Safe computing",

@@ -54,7 +54,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | AP Networking | 4.1, 4.4, 4.6 |
 | CompTIA Network+ (N10-009) | 2.1, 3.3, 1.7, 3.2 |
 | Cisco CCNA (200-301) | 3.1, 3.3, 1.8, 1.9 |
-| AP Computer Science Principles | 4.2 |
+| AP CS Principles | 4.2 |
 | AI Education | NET-6 |
 
 ## Phase 1: Paths and failures

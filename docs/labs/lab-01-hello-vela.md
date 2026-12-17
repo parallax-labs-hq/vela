@@ -34,7 +34,7 @@ as chips):
 
 | Framework | Objectives |
 |---|---|
-| AP Computer Science Principles | 5.6 Safe computing |
+| AP CS Principles | 5.6 Safe computing |
 | AP Networking | 4.5 |
 | AP Cybersecurity | 2.1.F, 3.1.A, 3.5 |
 | CompTIA Network+ (N10-009) | 3.2, 4.2 |

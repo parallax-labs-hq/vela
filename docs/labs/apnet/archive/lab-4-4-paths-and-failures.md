@@ -95,7 +95,7 @@ script to READY.
 | AP Networking | 4.1, 4.4, 4.6 |
 | CompTIA Network+ (N10-009) | 2.1, 3.3 |
 | Cisco CCNA (200-301) | 3.1, 3.3 |
-| AP Computer Science Principles | 4.2 |
+| AP CS Principles | 4.2 |
 
 ## Steps
 

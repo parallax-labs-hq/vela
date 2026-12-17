@@ -304,7 +304,7 @@ Already approved: "panel" (one dashboard box showing one tool; replaces
 | "Check against what Vela recorded", "Full Vela docs page", "Vela docs ↗" | Popup and pane links |
 | Alert analysis, `<panel>: practice`, Copy my notes / Copy my answers | Popup titles and buttons |
 | Learning icons (switch), Classroom settings (group) | Admin view, Action toolkit: hides every icon |
-| AP NET, AP CYBER, NET+, CCNA | Framework chips |
+| AP NET, AP SEC, NET+, CCNA | Framework chips |
 | `docs/panels/` (`<panel id>.md` + README.md) | Vela docs: one reference page per panel |
 | `ui/learn.js`, `ui/learn/standards.js`, `ui/learn/content.js` | Learning layer code and data |
 | `ui/assets/parallax-mark.svg` | The Parallax mark |
@@ -408,7 +408,7 @@ All rows below are Claude's picks.
 | `docs/student-labs.md` "Student labs" | Student lab progression and rules |
 | `docs/labs/`, `lab-NN-kebab-name.md` | Student lab guides; first: `lab-01-hello-vela.md` "Lab 1: Hello, Vela!" |
 | `docs/labs/labs.json` | Machine-readable list of student labs and their objective tags |
-| Framework ids `apcsp`, `secplus` | AP Computer Science Principles; CompTIA Security+ SY0-701 (added to ui/learn/standards.js) |
+| Framework ids `apcsp`, `secplus` | AP CS Principles; CompTIA Security+ SY0-701 (added to ui/learn/standards.js) |
 | Site groups "Provision devices", "Build a range", "Student labs", "Admin guides" | Guides menu sections on parallax-labs.org |
 | "Objectives this lab meets", "Filter labs by course or certification" | Tag block and filter headings on the guides site |
 | ops workstation, `ops-NN` (ops-01 = .91, .91 to .99) | A computer that does admin work inside a lab or a team; distinct from adm-01, the range admin console (range control) ✅ **Confirmed by parallax 2026-12-16.** |
@@ -543,8 +543,8 @@ words of their day.
 | vela-setup **--store gg\|worstbuy** (recorded as STORE) | Which made-up store Juice Shop plays on ep-10: the G&G Shop (AP Networking, default) or WorstBuy's web store (AP Cybersecurity); replaces the Parallax Supply Co. branding |
 | deploy/targets/juice-shop-gg.yml, juice-shop-worstbuy.yml, gg-logo.svg, worstbuy-logo.svg | The two store brandings (themes bluegrey-lightgreen and deeporange-indigo, our own logos) |
 | store.worstbuy.example, shop.glitchandgrind.example | Extra lab DNS names for the practice store (store.snapgram.example and store.lab.example still work) |
-| Attacks A, B, C = Velvet Raccoon, Static Gulls, Copperhand (were "Campaigns A, B, C"; renamed 2026-12-17 so "Campaign" only means a Vela range campaign) | AP Cyber Project 1's threat brief |
-| Prairie Line Equipment added to the Kestrel Bay page | Already used in AP Cyber Projects 8 and 11 |
+| Attacks A, B, C = Velvet Raccoon, Static Gulls, Copperhand (were "Campaigns A, B, C"; renamed 2026-12-17 so "Campaign" only means a Vela range campaign) | AP SEC Project 1's threat brief |
+| Prairie Line Equipment added to the Kestrel Bay page | Already used in AP SEC Projects 8 and 11 |
 
 ## Approved 2026-12-17: hands-on work names (parallax)
 
@@ -553,4 +553,4 @@ words of their day.
 | **Labs** | Short skill drills right after a lesson (course repos) |
 | **Projects** | Week-long College Board-style team scenarios (course repos) |
 | **Campaigns** | The multi-phase Vela missions on the range, formerly "Vela projects": titles "Campaign N: Name", labs.json `kind: campaign`. Ids (`net-pNN`, `cyb-pNN`), slugs (`apnet-pNN-…`, `apcyb-pNN-…`) and file names (`project-NN-slug.md`) stay as they were so links keep working |
-| Attacks A, B, C | The three made-up threat-brief attacks in AP Cyber Campaign 1 (were "Campaigns A, B, C") |
+| Attacks A, B, C | The three made-up threat-brief attacks in AP SEC Campaign 1 (were "Campaigns A, B, C") |

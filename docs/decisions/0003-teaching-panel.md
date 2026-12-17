@@ -82,7 +82,7 @@ Phase 6 makes it an Admin/Teacher role permission so students cannot.
 | # | Section | Notes |
 |---|---|---|
 | 1 | **What this tool is** | One plain-language paragraph, plus the TEST or LIVE data source (filled in automatically). |
-| 2 | **Learning targets** | Grouped by framework, each a code + short title, linked to the official source. Framework filter chips at the top (AP NET, AP CYBER, NET+, CCNA) so an AP Networking class can hide AP Cybersecurity. |
+| 2 | **Learning targets** | Grouped by framework, each a code + short title, linked to the official source. Framework filter chips at the top (AP NET, AP SEC, NET+, CCNA) so an AP Networking class can hide AP Cybersecurity. |
 | 3 | **This panel's own section** | See the next table (walkthrough or reference). |
 | 4 | **Key terms** | Four or five terms with one-line definitions. |
 | 5 | **Questions to ask** | Analyst questions; doubles as check-for-understanding. |
@@ -142,7 +142,7 @@ Option B. parallax approved the merge on 2026-12-14; names follow the pick-and-v
 | Popup headings: "Alert analysis", "<panel>: practice", buttons "Copy my notes" / "Copy my answers" | Popup | |
 | "Standards map" | Rail button | "Coverage map" |
 | `ui/learn.js`, `ui/learn/standards.js`, `ui/learn/content.js`, `ui/assets/parallax-mark.svg` | Files | |
-| Framework short labels: AP NET, AP CYBER, NET+, CCNA | Chips | |
+| Framework short labels: AP NET, AP SEC, NET+, CCNA | Chips | |
 | `docs/panels/` with one page per panel, `<panel id>.md`, plus README.md index | Vela docs | `docs/analyst-guide/` |
 | "Manuals and references", "Full Vela docs page", "Vela docs ↗", "Check against what Vela recorded" | Pane, popup | |
 | "Learning icons" switch and "Classroom settings" group | Admin view, Action toolkit | "Learning shortcuts" |
