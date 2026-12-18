@@ -2,6 +2,7 @@
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
+> Range control's cards, setup steps and resets: [range pack](range-pack/project-07-build-the-makerspace.md).
 
 **The Tinker Yard**, a community makerspace in [Kestrel Bay](../kestrel-bay.md), is moving into the
 Old Ferry Terminal, and Tidewire has made your crew its network crew from the first interview to the last cable.
@@ -90,7 +91,7 @@ and what the AI assistant will cost the network. You interview the
 | Item | Ready when |
 |---|---|
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
-| Client cards | The makerspace role cards from the range pack (to build): director, workshop lead, teacher, front desk, a member |
+| Client cards | The makerspace role cards from the [range pack](range-pack/project-07-build-the-makerspace.md): director, workshop lead, teacher, front desk, a member |
 | Speed test | iperf3 on the endpoints (built into vela-setup) |
 
 ### What you learn
@@ -518,7 +519,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 
 | Tool | What it does | Status |
 |---|---|---|
-| Range pack | Client role cards, AI service figures | **to build** |
+| Range pack | Client role cards, AI service figures | drafted 2026-12-18: [range pack](range-pack/project-07-build-the-makerspace.md) |
 | lab-read user | Read-only RouterOS sign-in | **to build** |
 | rtr-02 | The managed practice switch | built ([Provision rtr-02](../../setup/provision-rtr-02.md)) |
 | vela-zone | Moves endpoints between networks | built 2026-12-15 (not yet run on gear) |

@@ -2,6 +2,7 @@
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
+> Range control's cards, setup steps and resets: [range pack](range-pack/project-13-network-jobs-and-ai.md).
 
 You've spent the year as Tidewire's junior crew in [Kestrel Bay](../kestrel-bay.md), doing the
 work of real network jobs: at an IT shop like Tidewire, an ISP like

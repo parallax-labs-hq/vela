@@ -2,6 +2,7 @@
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
+> Range control's cards, setup steps and resets: [range pack](range-pack/project-11-branch-office.md).
 
 **Glitch & Grind**, the gaming café in [Kestrel Bay](../kestrel-bay.md), has opened a second café,
 **Glitch & Grind Eastside**, connected to the first over two

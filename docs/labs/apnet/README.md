@@ -69,8 +69,8 @@ crews face each other, up to four on four.
 and puts the bench back afterward. It works from adm-01, which is never
 part of a lab. Range control is the instructor, or a crew the instructor
 names for that phase. When a crew is range control it uses the phase's
-**range card** (to build: the range pack, one card per phase with the setup,
-the faults to plant and the reset). Answer notes stay on the
+**range card** (the [range pack](range-pack/README.md), drafted 2026-12-18: one card per
+phase with the setup, the cards to print, the faults to plant and the reset). Answer notes stay on the
 sign-in-only instructor site.
 
 Two jobs always need the instructor present, because of the

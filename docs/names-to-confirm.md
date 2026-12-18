@@ -554,3 +554,14 @@ words of their day.
 | **Projects** | Week-long College Board-style team scenarios (course repos) |
 | **Campaigns** | The multi-phase Vela missions on the range, formerly "Vela projects": titles "Campaign N: Name", labs.json `kind: campaign`. Ids (`net-pNN`, `cyb-pNN`), slugs (`apnet-pNN-…`, `apcyb-pNN-…`) and file names (`project-NN-slug.md`) stay as they were so links keep working |
 | Attacks A, B, C | The three made-up threat-brief attacks in AP SEC Campaign 1 (were "Campaigns A, B, C") |
+
+## AP Networking range pack (2026-12-18)
+
+| Name | What it is |
+|---|---|
+| `docs/labs/apnet/range-pack/` | The public range pack: one file per campaign, named like the campaign file |
+| **vela_lab** | Campaign 2's lookalike Wi-Fi name on the practice router (underscore for the hyphen) |
+| **The Marlow family** | Campaign 5's made-up home-bakery family for the media server brief |
+| `/srv/hunt`, case **GG-0412** | Campaign 10's scavenger hunt folder on ep-02 and its made-up case number |
+| `gg-loyalty-PRACTICE.csv` | Campaign 12's made-up practice file |
+| `lab-poe-cycle`, `lab-quiet-fail`, OSPF instance `lab` | RouterOS names range control adds by hand until rsw-fault and the lab profiles have them |

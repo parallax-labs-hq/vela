@@ -2,6 +2,7 @@
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
+> Range control's cards, setup steps and resets: [range pack](range-pack/project-08-segment-the-office.md).
 
 Ms. Zara Quill, Glitch & Grind's most technical regular, wants nine
 VLANs. The café needs four. Find the four. **Glitch & Grind**, the gaming
@@ -135,7 +136,7 @@ Open Unit 3 on the [AP Networking course site](https://ap-networking.parallax-la
   - Borrowing host bits: hosts = 2 to the n, minus 2
   - Choosing the smallest subnet that fits, and keeping subnets from overlapping
 - **Practice together:**
-  - Subnet drills from the range pack (to build): ten host counts, find the mask and the usable range for each.
+  - Subnet drills from the [range pack](range-pack/project-08-segment-the-office.md): ten host counts, find the mask and the usable range for each.
   - Split 10.44.20.0/24 into four equal subnets and write each one's range and broadcast address.
 - **Briefing.** Answer the briefing questions on your own before Part 1.
 
@@ -289,7 +290,7 @@ Open Unit 3 on the [AP Networking course site](https://ap-networking.parallax-la
   - Closing unused and vulnerable ports, and verifying both allowed and blocked traffic
   - MAC flooding: what happens to a switch whose MAC table fills, and why limiting MACs per port helps
 - **Practice together:**
-  - Read the eight-rule list on the range card (to build) and predict what each of five test connections will do.
+  - Read the eight-rule list on the [range card](range-pack/project-08-segment-the-office.md) and predict what each of five test connections will do.
 - **Briefing.** Answer the briefing questions on your own before Part 1.
 
 #### Part 1. What do the rules really do?

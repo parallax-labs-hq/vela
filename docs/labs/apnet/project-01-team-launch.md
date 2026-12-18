@@ -2,6 +2,7 @@
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
+> Range control's cards, setup steps and resets: [range pack](range-pack/project-01-team-launch.md).
 
 **Day one at Tidewire.** Nadia Ferro, founder of **Tidewire Technical
 Services**, a small IT shop in [Kestrel Bay](../kestrel-bay.md), hands you a badge and a coffee from
@@ -89,8 +90,7 @@ Open Unit 1 on the [AP Networking course site](https://ap-networking.parallax-la
   - the kinds of regulated data, with one real-world example each
   - the lab's safety rules ([classroom use](../../classroom-use.md))
   - the course's rules for AI (on the course site)
-- **Practice together:** sort the twelve data cards in the range pack
-  (to build) into "regulated" and "not regulated", and name the kind.
+- **Practice together:** sort the twelve data cards in the [range pack](range-pack/project-01-team-launch.md) into "regulated" and "not regulated", and name the kind.
 
 #### Part 1. The team charter
 
@@ -152,7 +152,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 
 | Tool | What it does | Status |
 |---|---|---|
-| Range pack | One card per lab: setup, faults, reset; data cards for this lab | **to build** |
+| Range pack | One card per lab: setup, faults, reset; data cards for this lab | drafted 2026-12-18: [range pack](range-pack/project-01-team-launch.md) |
 | [Provision ops-01](../../setup/provision-ops-01.md) | The team seat | built 2026-12-15 (not yet run on gear) |
 
 ## Open questions for parallax

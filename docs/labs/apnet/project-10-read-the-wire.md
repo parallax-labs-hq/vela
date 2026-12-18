@@ -2,6 +2,7 @@
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
+> Range control's cards, setup steps and resets: [range pack](range-pack/project-10-read-the-wire.md).
 
 Tidewire's night shift, in [Kestrel Bay](../kestrel-bay.md), works without a mouse. Your team
 learns their tools: the command line on remote machines, packet
@@ -191,7 +192,7 @@ ping -c 1 10.44.0.70
   - name the layer you think it's at
 - **Work it** and log each test with the layer it checks. Time each
   fault.
-- **Swap.** Crew A plants three faults from the range pack (to build)
+- **Swap.** Crew A plants three faults from the [range pack](range-pack/project-10-read-the-wire.md)
   for crew B, then the other way round.
 - Evidence: the fault table (symptom, approach, layer, tests, time,
   cause).
@@ -226,7 +227,7 @@ old way of moving files is a risk.
 | Item | Ready when |
 |---|---|
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
-| ep-02 | A practice account (analyst) with the hunt's folders and files from the range pack **(to build: a hunt script that builds and removes them)** |
+| ep-02 | A practice account (analyst) with the hunt's folders and files from the [range pack](range-pack/project-10-read-the-wire.md) (its hunt builder; a vela-setup hunt script is still to build) |
 | Capture | The synthetic FTP capture from Vela's [synthetic captures](../../scenarios/) **(to build)** on ops-01 |
 
 At the end, remove the practice account and its files from ep-02.

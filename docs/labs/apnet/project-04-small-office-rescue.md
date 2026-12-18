@@ -2,6 +2,7 @@
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
+> Range control's cards, setup steps and resets: [range pack](range-pack/project-04-small-office-rescue.md).
 
 Inspired by the College Board's AP Networking Scenario 2A ([course page](https://apcentral.collegeboard.org/courses/ap-networking/about)). The scenario itself stays with the College Board; this is our own hands-on version.
 
@@ -99,7 +100,7 @@ simplest safe change, and proves it's fixed.
 |---|---|
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
 | ep-03 | Switched to DHCP with a link-local fallback, the way most laptops behave (vela-fault dhcp-no-answer, with the router's DHCP server on) |
-| Faults | The round cards from the range pack (to build); the fault tools **(vela-fault, rsw-fault)** |
+| Faults | The round cards from the [range pack](range-pack/project-04-small-office-rescue.md); the fault tools **(vela-fault, rsw-fault)** |
 | Speed test | iperf3 on the endpoints (built into vela-setup) |
 
 Faults in the rounds: a cable pulled or moved to a dead port, a link
@@ -485,7 +486,7 @@ Open Unit 2 on the [AP Networking course site](https://ap-networking.parallax-la
 #### Part 4. Crew swap: design an incident
 
 - **Design.** Each crew picks three faults from the fault list on the
-  range pack (to build), at least one that needs two fixes and one whose
+  [range pack](range-pack/project-04-small-office-rescue.md), at least one that needs two fixes and one whose
   symptom misleads. Write the user cards that describe each symptom the
   way a user would. Range control approves the plan and plants it with
   the fault tools.
@@ -543,7 +544,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 | Adapter-off fault | Turns an endpoint's network adapter off and back on after a set time (range control can do it by hand on the device's screen until then) | **to build** |
 | rsw-fault | Router faults: dhcp-off, port-off | built 2026-12-15 (not yet run on gear) |
 | lab-read user | Read-only RouterOS sign-in | **to build** |
-| Range pack | Round cards and user cards | **to build** |
+| Range pack | Round cards and user cards | drafted 2026-12-18: [range pack](range-pack/project-04-small-office-rescue.md) |
 | [Provision ops-01](../../setup/provision-ops-01.md) | The team seat | built 2026-12-15 (not yet run on gear) |
 
 ## Open questions for parallax

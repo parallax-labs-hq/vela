@@ -2,6 +2,7 @@
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
+> Range control's cards, setup steps and resets: [range pack](range-pack/project-05-office-upgrade.md).
 
 Glitch & Grind, the gaming café in [Kestrel Bay](../kestrel-bay.md), is adding tables and staff, and
 Ms. Zara Quill, a Foundry Tech High engineering teacher and the café's
@@ -174,7 +175,7 @@ iperf3 -c 10.44.0.70 -t 120
 
 #### Part 3. Choose the endpoints and the media
 
-- **Placement cards.** The range pack (to build) has six placement
+- **Placement cards.** The [range pack](range-pack/project-05-office-upgrade.md) has six placement
   cards, for example: a register at the front counter, a camera across
   the parking lot, a printer by a motor-driven machine, a desk phone, a
   thermostat, a laptop cart. For each card, choose the endpoint and the
@@ -332,7 +333,7 @@ real on a lab computer and prove it works from the other rooms.
 |---|---|
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
 | ep-02 | File-sharing software installed but switched off, plus a folder of free sample media **(to build: a media add-on for vela-setup: Samba and a few public-domain sample files)** |
-| AI | An approved AI tool for the team, or the printed AI design from the range pack (to build) for the no-AI path |
+| AI | An approved AI tool for the team, or the printed AI design from the [range pack](range-pack/project-05-office-upgrade.md) for the no-AI path |
 
 At the end, switch file sharing off on ep-02 and remove the share.
 
@@ -458,7 +459,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 | lab-read user | Read-only RouterOS sign-in | **to build** |
 | arping | Duplicate address test (iputils-arping) | check it's on the endpoints |
 | Media add-on | Samba (off by default) and public-domain sample media on ep-02 | **to build** |
-| Range pack | The family brief, the printed AI design, the share settings | **to build** |
+| Range pack | The family brief, the printed AI design, the share settings | drafted 2026-12-18: [range pack](range-pack/project-05-office-upgrade.md) |
 
 ## Open questions for parallax
 

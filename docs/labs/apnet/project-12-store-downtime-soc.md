@@ -2,6 +2,7 @@
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
+> Range control's cards, setup steps and resets: [range pack](range-pack/project-12-store-downtime-soc.md).
 
 Inspired by the College Board's AP Networking Scenario 4A ([course page](https://apcentral.collegeboard.org/courses/ap-networking/about)). The scenario itself stays with the College Board; this is our own hands-on version.
 
@@ -96,7 +97,7 @@ the same failure would cost three very different organizations.
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) |
 | Mode | LIVE, with every agreement on file, the instructor present |
 | Saved settings | A saved export of rsw-01, so the team can compare before and after |
-| Event cards | The three event cards from the range pack (to build), each with what to do and the reset |
+| Event cards | The three event cards from the [range pack](range-pack/project-12-store-downtime-soc.md), each with what to do and the reset |
 
 The three events: a practice file copied from ep-02 to ep-03 over the
 network; a harmless setting changed on rsw-01 (for example a DHCP lease
@@ -203,7 +204,7 @@ by hand.
 |---|---|
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) |
 | Mode | LIVE, with every agreement on file, the instructor present |
-| The day's events | The event script from the range pack **(to build: a timed script for sen-RT1 and the endpoints)**: a port scan, a burst of failed SSH logins, an unusual transfer, plus three glitches that look alarming but aren't (a backup copy, a misconfigured device asking for the wrong gateway, a slow link) |
+| The day's events | The event script **(to build: a timed script for sen-RT1 and the endpoints; until then the [range card](range-pack/project-12-store-downtime-soc.md) runs them by hand)**: a port scan, a burst of failed SSH logins, an unusual transfer, plus three glitches that look alarming but aren't (a backup copy, a misconfigured device asking for the wrong gateway, a slow link) |
 | rtr-02 | Reset to a blank switch for Part 5 (restored from its export afterward) |
 | Building walk | The instructor agrees where the crew may walk and what it may look at |
 
@@ -376,7 +377,7 @@ Open Unit 4 on the [AP Networking course site](https://ap-networking.parallax-la
   - Indicators in the logs: failed logins, unusual access or transfers, scans
   - Incident roles: lead, evidence, analysis, communication
 - **Practice together:**
-  - Sort the twelve evidence cards on the range pack (to build) into C, I or A, and say which log would show each.
+  - Sort the twelve evidence cards on the [range pack](range-pack/project-12-store-downtime-soc.md) into C, I or A, and say which log would show each.
 - **Briefing.** Answer the briefing questions on your own before Part 1.
 
 #### Part 1. Normal, then not
@@ -479,7 +480,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 
 | Tool | What it does | Status |
 |---|---|---|
-| Range pack | Event cards, practice file, the three organizations | **to build** |
+| Range pack | Event cards, practice file, the three organizations | drafted 2026-12-18: [range pack](range-pack/project-12-store-downtime-soc.md) |
 | lab-read user | Read-only RouterOS sign-in | **to build** |
 | Event script | Timed attacks from sen-RT1 and glitches on the endpoints | **to build** |
 | rtr-02 | Blank practice switch for the procedure test | built ([Provision rtr-02](../../setup/provision-rtr-02.md)) |

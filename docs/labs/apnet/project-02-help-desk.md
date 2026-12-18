@@ -2,6 +2,7 @@
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
+> Range control's cards, setup steps and resets: [range pack](range-pack/project-02-help-desk.md).
 
 Inspired by the College Board's AP Networking Scenario 1A ([course page](https://apcentral.collegeboard.org/courses/ap-networking/about)). The scenario itself stays with the College Board; this is our own hands-on version.
 
@@ -122,7 +123,7 @@ Open Unit 1 on the [AP Networking course site](https://ap-networking.parallax-la
   - Connection and heat: weak Wi-Fi, a slow link, overheating, and the tools that show each
   - Verify: what proof that a fix worked looks like, from the user's side
 - **Practice together:**
-  - Sort the symptom cards from the range pack (to build) into likely causes, and say which tool would prove each one.
+  - Sort the symptom cards from the [range pack](range-pack/project-02-help-desk.md) into likely causes, and say which tool would prove each one.
   - Write the seven steps of the process on one card each and put them in order without notes.
 - **Briefing.** Answer the briefing questions on your own before Part 1.
 
@@ -367,7 +368,7 @@ guide that lets the next technician fix the same problem without you.
 | Item | Ready when |
 |---|---|
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
-| Fault deck | The campaign's fault cards (range pack, to build), each with how to plant it, the user card, and the reset |
+| Fault deck | The campaign's fault cards ([range pack](range-pack/project-02-help-desk.md)), each with how to plant it, the user card, and the reset |
 | Fault tool | **(vela-fault)** plants and removes faults on endpoints |
 | Practice router | Ready for any Wi-Fi security tickets (never connected to the bench) |
 
@@ -494,7 +495,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 | Practice router | Any spare home Wi-Fi router, never connected to the bench | have |
 | ep-04 | The Wi-Fi endpoint | needs a fifth Pi 4GB kit |
 | vela-fault | Plants and removes endpoint faults | built 2026-12-15 (not yet run on gear) |
-| Fault deck | Fault cards with plant, user card and reset | **to build** (range pack) |
+| Fault deck | Fault cards with plant, user card and reset | drafted 2026-12-18: [range pack](range-pack/project-02-help-desk.md) |
 
 ## Open questions for parallax
 

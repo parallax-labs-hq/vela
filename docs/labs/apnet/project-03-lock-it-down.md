@@ -2,6 +2,7 @@
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
+> Range control's cards, setup steps and resets: [range pack](range-pack/project-03-lock-it-down.md).
 
 Rosa Vance, owner of **Glitch & Grind**, the gaming café in [Kestrel Bay](../kestrel-bay.md),
 just opened **the G&G Shop**, the café's online merch store. She asks
@@ -86,7 +87,7 @@ and compare.
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
 | ep-10 | Practice apps running, reset to fresh ([provision ep-10](../../setup/provision-ep-10.md)) |
 | ep-02 | Antimalware (ClamAV) installed with current definitions **(to build: add ClamAV to vela-setup)** |
-| Emails | The three practice emails from the range pack (to build), printed |
+| Emails | The three practice emails from the [range pack](range-pack/project-03-lock-it-down.md), printed |
 
 At the end, reset the practice apps on ep-10 and delete the test file on ep-02.
 
@@ -239,7 +240,7 @@ Open Unit 1 on the [AP Networking course site](https://ap-networking.parallax-la
   - Secure connections and updates: HTTPS, VPN, and why patches matter
   - Wireless security: WPA3 recommended, WPA2 the minimum, WEP and WPA broken; a unique SSID and a long passphrase
 - **Practice together:**
-  - Rate ten sample passwords from the range pack (to build) from weakest to strongest and say why.
+  - Rate ten sample passwords from the [range pack](range-pack/project-03-lock-it-down.md) from weakest to strongest and say why.
   - For each of your own accounts (in your head, not on paper), which practice above is missing?
 - **Briefing.** Answer the briefing questions on your own before Part 1.
 
@@ -389,7 +390,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 | Tool | What it does | Status |
 |---|---|---|
 | ClamAV | Antimalware with definitions on ep-02, added by vela-setup | **to build** |
-| Range pack | Practice emails, EICAR card, passphrase card | **to build** |
+| Range pack | Practice emails, EICAR card, passphrase card | drafted 2026-12-18: [range pack](range-pack/project-03-lock-it-down.md) |
 | ep-10 practice apps | The G&G Shop and the admin practice site | built ([provision ep-10](../../setup/provision-ep-10.md)) |
 | vela-fault, "exposed" set | Adds and removes labeled, harmless services that listen on the lab port, and resets the students' host firewall | built 2026-12-15 (not yet run on gear) |
 | [Provision ops-01](../../setup/provision-ops-01.md) | The team seat | built 2026-12-15 (not yet run on gear) |

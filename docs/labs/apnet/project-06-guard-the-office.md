@@ -2,6 +2,7 @@
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
+> Range control's cards, setup steps and resets: [range pack](range-pack/project-06-guard-the-office.md).
 
 Someone set the café's **Glowly** smart lights to "admin / admin". Mr. Gary Pendergast, a Foundry Tech High teacher and Glitch & Grind regular, swears it wasn't him. It was him. At **Glitch & Grind**, the
 gaming café in [Kestrel Bay](../kestrel-bay.md), gamers, smart devices and staff all share one
@@ -122,7 +123,7 @@ Open Unit 2 on the [AP Networking course site](https://ap-networking.parallax-la
 1. **Sign in like an attacker.** On the auditor's computer, open the
    router's page. Use the login printed on its label or in the maker's
    manual. Write how long it took.
-2. **Fill in the audit sheet** (range pack, to build) from the router's
+2. **Fill in the audit sheet** ([range pack](range-pack/project-06-guard-the-office.md)) from the router's
    pages: admin password changed? Wi-Fi security type? WPS on? Remote
    management on? UPnP on? Guest network? Firmware version and date?
 3. **Firmware.** Look up the maker's newest firmware for this model on
@@ -337,7 +338,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 |---|---|---|
 | Practice router | Any spare home Wi-Fi router with a guest network | have |
 | vela-fault dhcp-no-answer | Puts ep-03 on DHCP for the lab and back | built 2026-12-15 (not yet run on gear) |
-| Range pack | Audit sheet | **to build** |
+| Range pack | Audit sheet | drafted 2026-12-18: [range pack](range-pack/project-06-guard-the-office.md) |
 | rsw-lab net-2-6 | Lab profile: adds the guest VLAN, subnet, DHCP, lobby port, guest SSID and the mirror for this lab; the reset removes them | **to build** |
 | vela-zone | Moves a provisioned device to another lab subnet and back | built 2026-12-15 (not yet run on gear) |
 | [Provision ops-01](../../setup/provision-ops-01.md) | The team seat | built 2026-12-15 (not yet run on gear) |

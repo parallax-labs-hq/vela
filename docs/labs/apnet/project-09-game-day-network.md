@@ -2,6 +2,7 @@
 
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
+> Range control's cards, setup steps and resets: [range pack](range-pack/project-09-game-day-network.md).
 
 Inspired by the College Board's AP Networking Scenario 3A ([course page](https://apcentral.collegeboard.org/courses/ap-networking/about)). The scenario itself stays with the College Board; this is our own hands-on version.
 
@@ -98,7 +99,7 @@ firewall rules between them.
 |---|---|
 | Zones | The Filter between zones phase of Campaign 8 build, from the lab profile **(to build: rsw-lab net-3-5)**, with a zone 1 DHCP pool |
 | ep-03 | On DHCP in zone 1 (vela-fault dhcp-no-answer, with the zone 1 DHCP server on) |
-| Fault deck | The lab's fault cards (range pack, to build), each with how to plant it, the symptom card and the reset |
+| Fault deck | The lab's fault cards ([range pack](range-pack/project-09-game-day-network.md)), each with how to plant it, the symptom card and the reset |
 | Practice router | For the crowded-channel fault: set to the same channel as ap-01, near it, connected to nothing |
 | Access | The fixing crew has full WinBox access with Safe Mode, and logs every change |
 
@@ -484,7 +485,7 @@ ip route
 #### Part 6. Game day 2: crews swap the NOC and the injects
 
 - **Crew A runs the NOC; crew B runs the injects.** Crew B picks four
-  incidents from the inject list on the range pack (to build) that don't
+  incidents from the inject list on the [range pack](range-pack/project-09-game-day-network.md) that don't
   need sen-RT1: for example a pulled uplink, a spare home router plugged
   into a player port as a rogue access point, a rule moved above another,
   a guest flooding downloads. Range control approves and times them.
@@ -558,7 +559,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 | rsw-lab net-3-5 | Builds the zones and rules, and resets them | **to build** |
 | rsw-fault | Built: port-off, dhcp-off, wifi-off. Still needed: a shrunken pool, a rule moved up, PoE power cycling on ether6, ap-01's channel | partly built; the four new faults are **to build** |
 | vela-fault | wrong-mask, duplicate-address, dhcp-no-answer built; a wrong-gateway fault is **to build** | partly built |
-| Fault deck | Cards with plant, symptom and reset | **to build** (range pack) |
+| Fault deck | Cards with plant, symptom and reset | drafted 2026-12-18: [range pack](range-pack/project-09-game-day-network.md) |
 | Game Day kit | On ep-10: a match server (UDP 7777), a scoreboard page (TCP 8088) and a stream ingest (TCP 5201). On ep-02 and ep-03: a player client that sends match traffic and reports latency, jitter and loss. On ep-01: a steady stream upload. On ep-04: crowd traffic. Needs ep-10's target guard to allow the three new ports | **to build** |
 | vela-zone | Moves an endpoint to 10.44.Z.<its number> with gateway 10.44.Z.1, and back to zone 0 with no gateway | built 2026-12-15 (not yet run on gear) |
 | [Provision ops-01](../../setup/provision-ops-01.md) | The team's engineering and NOC seat: Debian 13 with Xfce, WinBox, Brave and Wireshark, at 10.44.0.91 | built 2026-12-15 (not yet run on gear) |

@@ -116,7 +116,7 @@ the [range tools](range-tools.md) vela-zone, vela-fault and rsw-fault.
 
 | Item | Used by campaigns | What it is |
 |---|---|---|
-| Range pack | all | Public cards per lab: setup, faults to plant, user cards, resets (answer keys stay on the instructor site) |
+| Range pack | all | Public cards per lab: setup, faults to plant, user cards, resets (answer keys stay on the instructor site). AP Networking: [drafted 2026-12-18](labs/apnet/range-pack/README.md), not yet run on gear |
 | rsw-lab profiles | 6, 8, 9, 11 | One RouterOS profile per lab on top of provisioning, with a reset |
 | More faults | 4, 9 | rsw-fault: shrunken pool, rule moved up, PoE cycling, ap-01 channel; vela-fault: wrong gateway, adapter off |
 | lab-read user | 4, 5, 7, 12 | A read-only RouterOS user on rsw-01, sw-01 and ap-01 |
