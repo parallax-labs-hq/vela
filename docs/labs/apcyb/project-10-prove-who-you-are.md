@@ -156,7 +156,7 @@ Official manuals: [pam_pwquality](https://manpages.debian.org/trixie/libpam-pwqu
    | Complexity | /etc/security/pwquality.conf | |
    | History | /etc/pam.d/common-password | |
    | Maximum age | /etc/login.defs and chage | |
-   | Lockout | /etc/security/faillock.conf | |
+   | Lockout | /etc/security/faillock.conf, and the pam_faillock lines in /etc/pam.d/common-auth and common-account (Debian does not add them for you) | |
    | Root over SSH | /etc/ssh/sshd_config | |
 
 4. **Install the password quality module** if it is missing:
@@ -168,6 +168,20 @@ Official manuals: [pam_pwquality](https://manpages.debian.org/trixie/libpam-pwqu
 5. **Edit each file** with sudo nano and set the values from your table.
    Keep a copy of every file before you change it (sudo cp FILE
    FILE.bak).
+   For lockout, faillock.conf only takes effect once pam_faillock is in
+   the sign-in stack. In /etc/pam.d/common-auth, put the first line above
+   the pam_unix line and the other two right after it, and add the last
+   line to /etc/pam.d/common-account:
+
+   ```
+   auth     required        pam_faillock.so preauth
+   auth     [default=die]   pam_faillock.so authfail
+   auth     sufficient      pam_faillock.so authsucc
+   account  required        pam_faillock.so
+   ```
+
+   Keep a second sign-in session open while you test, in case you lock
+   yourself out.
 6. **Set the maximum age** for the existing visitor accounts:
 
    ```
@@ -267,8 +281,8 @@ multifactor authentication).
    ```
 
    Official manual: [OATH Toolkit](https://www.nongnu.org/oath-toolkit/).
-3. **Identity admins turn it on** for SSH. Add one line at the top of
-   /etc/pam.d/sshd and set two SSH settings, then reload:
+3. **Identity admins turn it on** for SSH. Add one line to
+   /etc/pam.d/sshd, directly **after** the line @include common-auth (so SSH asks for the password first, then the code), and set two SSH settings, then reload:
 
    ```
    sudo nano /etc/pam.d/sshd

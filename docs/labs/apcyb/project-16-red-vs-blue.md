@@ -68,7 +68,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Window | The 30-minute round the white team announces; nothing before or after |
 | Allowed | Scanning, password guessing at no more than one try per second, web attacks on ep-10, signing in with credentials found during the round |
 | Not allowed | Denial of service or flooding, attacking Vela, sensors, network gear or adm-01, changing or deleting blue team data, anything on a device outside the lab |
-| Objectives | O1: list every service on the targets. O2: sign in to any staff account. O3: read the file "q3-roadmap.txt" on ep-02. O4: read the customer table from the web store |
+| Objectives | O1: list every service on the targets. O2: sign in to any staff account. O3: read the file "q3-roadmap.txt" on ep-02. O4: read the users table from DVWA on ep-10 (the white team may add the WorstBuy store on port 3000 and says so before round 1) |
 | Evidence | Each objective counts only with a screenshot and the time, given to the white team |
 | Emergency | Say "freeze". The white team's decision is final |
 

@@ -52,7 +52,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 |---|---|
 | Range | Every listed device ends vela-check in **READY**; Vela in **LIVE** mode |
 | Scope file | Loaded on sen-RT1 with sudo vela-play scope cyb-13 (it lists 10.44.0.70 and 10.44.0.62 and lands in /etc/vela/scope.txt) |
-| Records server stand-in | On ep-02, range play **clinic-server** starts a plain HTTP file listing on port 8000 and an FTP service with made-up "records" (no real data) |
+| Records server stand-in | On ep-02, range play **clinic-server** starts a plain HTTP file listing of made-up "records" on port 8000 (no real data) |
 | Scanner seat | sen-RT1 signed in as **parallax**; a terminal open in /srv/redteam/lab13 |
 | Paperwork | LIVE sign-off and lab agreements on file |
 
@@ -260,8 +260,8 @@ Official manual: [Nmap reference guide](https://nmap.org/book/man.html).
 ### Part D: From findings to risk (40 minutes)
 
 9. **List every finding:** host, port, service, version, and what the
-   service exposes (for example, an FTP service that allows anonymous
-   sign-in, a web page listing files).
+   service exposes (for example, a web page that lists files to anyone,
+   or a database port open to the network).
 10. **Look up the versions.** In Vela, open the Lookups panel and search
     each product and version.
 
@@ -422,7 +422,7 @@ Leans on College Board topics 3.1 (network attacks, DNS poisoning) and
    ```
 
 3. **Renew ep-02 again** with the same three lines. What changed?
-4. **Open the store** from ep-02's browser at http://store.worstbuy.example:3000 (WorstBuy's web store).
+4. **Open the store** from ep-02's browser at http://store.snapgram.example:3000 (the store name you looked up in Part A).
    Where did it go? The red cell shows the request arriving on sen-RT1.
 5. **Find the evidence in Vela** at http://10.44.0.10:8040: in the Event
    stream, filter for DHCP and DNS.
@@ -610,7 +610,7 @@ sudo vela-setup.
 ### From Mission A
 
 - Range play clinic-server *(to build)* starts and stops the records
-  stand-in on ep-02 (HTTP listing on 8000, FTP with anonymous read).
+  stand-in on ep-02 (HTTP listing on 8000).
 - The Lookups panel needs its offline CVE, KEV and EPSS data loaded on
   vela-01; versions on ep-10 may not match real CVEs, so the play can
   run deliberately old, harmless service versions for richer lookups.

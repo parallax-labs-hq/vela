@@ -260,8 +260,10 @@ what).
 4. **Web admins** run range play **https-door** with store.crt and
    store.key. Users open https://store.lab.example/ and write down what
    the browser says.
-5. **Trust the lab CA** on each analyst seat (Brave reads the system
-   store on Linux):
+5. **Trust the lab CA** on each analyst seat. Add it to the system store
+   first; if Brave still warns after a restart, import lab-ca.crt in Brave
+   (Settings, Privacy and security, Security, Manage certificates,
+   Authorities, Import) and tick "Trust this certificate for identifying websites":
 
    ```
    sudo cp lab-ca.crt /usr/local/share/ca-certificates/parallax-lab-ca.crt

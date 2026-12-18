@@ -342,7 +342,7 @@ Official manuals: [chmod](https://manpages.debian.org/trixie/coreutils/chmod.1.e
 
    ```
    sudo chmod 770 /srv/research-PAIR/prototypes
-   sudo chmod u=rwx,g=rx,o= /srv/research-PAIR/handbook
+   sudo chmod u=rwx,g=rx,o= /srv/research-PAIR/intern-projects
    ```
 
 7. **Add the exceptions with ACLs**, for example read-only for the
