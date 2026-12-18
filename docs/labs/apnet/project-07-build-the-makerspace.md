@@ -494,6 +494,36 @@ cd ~/site && python3 -m http.server 8000
 
 Review version of this phase: [Cable and build a LAN](archive/lab-3-3-cable-and-build-a-lan.md).
 
+## How you'll be scored
+
+Your team's products are scored with these rubrics. Read them before you start; your teacher uses the same ones.
+
+### The network plan
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Requirements | Missing groups | Groups without counts | Every group, counts now and in two years | Plus what's private and what must never be slow |
+| Devices and connections | Generic | Choices without reasons | Every group with a reason | Reasons cite their own measurements |
+| Capacity | Guessed | Rule of thumb only | APs and ports from rules and measurements | Plus growth and spare capacity explained |
+| AI service | Missing | Cloud or local, no numbers | Both options with bandwidth, delay, hardware; a choice | Plus when to switch, and the review changes |
+
+### AI configuration review (NET-2)
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Findings | Accepts the config | One or two issues | Missing segments, partial requirements, poor choices, and risks to the gear | Each with the fix |
+| Evidence | Opinion | Some reasons | Each finding tied to a requirement or a bench result | Plus compared against the hand-written version |
+| Safety | Applied it to gear | | Didn't apply it; reviewed only | Explains what applying it would have broken |
+
+### LAN build
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Cables | Fail the tester | Pass after many remakes | Pass; every bad cable found and fixed | Plus explains the fault from the tester's pin map |
+| Settings | Missing devices | Most set, some unlogged | Every device set and logged (passwords as placeholders) | Plus why each setting matters |
+| Verification | None | Some pings | Full table, should and shouldn't, all match | Plus guest rules proven both ways and break-and-fix found every change |
+| Diagrams | Missing | One diagram | Physical and logical, accurate | Clear enough for the next crew to rebuild from |
+
 ## Safety
 
 - Read-only access on network gear; this lab changes no settings.

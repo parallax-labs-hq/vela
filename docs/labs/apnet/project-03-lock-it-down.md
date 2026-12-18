@@ -363,6 +363,28 @@ bench or the school network.
 
 Review version of this phase: [Lock down the endpoint](archive/lab-1-4-lock-down-the-endpoint.md).
 
+## How you'll be scored
+
+Your team's products are scored with these rubrics. Read them before you start; your teacher uses the same ones.
+
+### Owner's briefing
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Threats and impact | Lists threats, no impact | Impact for some | All four, with cost to the business | Plus customers and reputation, using their own evidence |
+| Controls | Generic list | Controls without reasons | Top five in order, each with why | Plus cost and effort, and why something was left out |
+| Fit for a small store | Not considered | Some enterprise controls kept | Fits a small store's budget | Says what the AI overdid and why it was cut |
+| Plain language | Jargon throughout | Some jargon explained | An owner can act on it | One page, actionable, every term explained |
+
+### Hardening record
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Findings | Ports listed, no programs | Ports and programs | Every door with keep or close and a reason | Plus other risks (sudo, updates, physical) |
+| Changes | Vague | Listed, no reasons | Each change logged with why | Firewall rule table before building, tested one rule at a time |
+| Proof | None | Inside view only | Before-and-after scans compared | Explains any difference between the inside and outside scans |
+| Remaining risk | Missing | "None" | At least two remaining risks | Remaining risks with a next step for each |
+
 ## Safety
 
 - Only ep-10's practice apps, only the login the maker publishes. No

@@ -353,6 +353,27 @@ sudo tcpdump -n -i eth0 -w sftp.pcap port 22
 
 Review version of this phase: [Command line operator](archive/lab-4-3-command-line-operator.md).
 
+## How you'll be scored
+
+Your team's products are scored with these rubrics. Read them before you start; your teacher uses the same ones.
+
+### Layer tables and poster
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Fields | Missing or wrong | Most fields right | Every field right for ARP, ICMP, handshake, HTTP | Plus broadcast vs unicast and ephemeral port explained |
+| Layers | Not placed | One model only | Both models and data units | Explains why ARP sits between layers |
+| Plain text | Not noticed | "We saw the password" | Password seen, HTTPS named as the fix | Plus what Vela could and couldn't see, and why |
+| Poster | Missing | Layers listed | Each header's contents shown | Clear enough to teach from |
+
+### Hunt report and capture notes
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Hunt | Fewer than 3 clues | 3 to 4 clues | All 5 clue paths and the file collected | Plus the hunt they wrote for the other crew used every required element |
+| Transfer | Not done | get or put only | get and put, report confirmed on the server | Plus the command, options and arguments labeled |
+| Security | Missing | "SFTP is safer" | What each capture showed | One-sentence attacker view for each, with the port |
+
 ## Safety
 
 - Capture only on the lab port of ops-01. Never capture any other

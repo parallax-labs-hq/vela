@@ -530,6 +530,22 @@ The **event network document**, one per team:
 
 Review version of this phase: [Game Day network](archive/project-3-game-day-network.md).
 
+## How you'll be scored
+
+Your team's products are scored with these rubrics. Read them before you start; your teacher uses the same ones.
+
+### The event network document
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Devices and connections | Incomplete list | Most devices, few reasons | Every device with a reason for its connection | Also plans for failures and growth |
+| Segmentation and addressing | Missing | Doesn't match the needs | Zones, subnets and the guest pool fit every group | Sized with room to grow, with reasons |
+| Firewall and guest controls | Missing | Out of order or gaps | Ordered rules keep groups apart; guests limited | Rules tested on the bench, before-and-after matrix |
+| Evaluating the AI design (if used) | Accepted as given | Obvious errors only | Errors, gaps and overcomplication found; corrected | Compared designs from different prompts |
+| Streaming needs | Missing | Bandwidth named, not protected | Stream bandwidth measured and protected | Plus rehearsal numbers before and after the limit |
+| Protecting network data | Real details in AI or documents | Some internal details shared | Placeholders; exports with passwords removed | Wrote a guideline other teams could follow |
+| Operations | No logs | Change log only | Change log, NOC log, after-action | After-action ties each incident to a design change |
+
 ## Safety
 
 - Faults are planted only by range control, only from the deck.

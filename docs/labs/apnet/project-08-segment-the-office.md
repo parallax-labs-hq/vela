@@ -375,6 +375,28 @@ never on the bench. The instructor must be present.
 
 Review version of this phase: [Filter between zones](archive/lab-3-5-filter-between-zones.md).
 
+## How you'll be scored
+
+Your team's products are scored with these rubrics. Read them before you start; your teacher uses the same ones.
+
+### Segmentation documentation
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Sizing | Wrong masks | Right masks, no ranges | Mask, hosts, first, last, broadcast for every group | Plus growth reasoning and why the lab uses /24 |
+| Design | Missing | Diagram without VLANs | Diagram, port and VLAN table, address table | Plus access vs trunk explained on the diagram |
+| Verification | None | Some pings | Full ping matrix, broadcast before and after, tracepath | Plus what Vela can and can't see, and why |
+| Least privilege | Missing | One control | Unused ports and reservations, each proven | Plus a subnet boundary explained in binary |
+
+### Firewall diagnosis and rebuild
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Policy | Missing | Rules without a policy | Policy table covering every requirement | Plus why each row exists |
+| Diagnosis | "Rules are wrong" | Some broken cells explained | Every inherited rule in plain English, each mistake named | Counter evidence for each diagnosis |
+| Rebuild | Doesn't match the policy | Works, order unexplained | Rules in order, default deny with log, matrix matches | Plus stateful proof and screened subnet both ways |
+| Evidence | None | After matrix only | Before and after matrix and counters | Plus Vela and router log compared |
+
 ## Safety
 
 - Safe Mode on, VLAN filtering last on each device: turning it on with

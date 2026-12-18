@@ -312,6 +312,28 @@ Open Unit 2 on the [AP Networking course site](https://ap-networking.parallax-la
 
 Review version of this phase: [Guard the network](archive/lab-2-6-guard-the-network.md).
 
+## How you'll be scored
+
+Your team's products are scored with these rubrics. Read them before you start; your teacher uses the same ones.
+
+### The family's report
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| What was wrong | A list of settings | Findings with some impacts | Every finding with what it could lead to | Plus who could exploit each (house, neighbor, Internet) |
+| What changed | Missing | Some changes | Every change, and proof it works | Plus the lateral movement test before and after |
+| Maintenance | Missing | "Check it sometimes" | A six-month checklist | Checklist with how to do each item and why |
+| For the family | Jargon | Partly clear | A non-expert can follow it | Plus what the swap audit caught and how it was fixed |
+
+### The guard report
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Policy | Missing | Rules with no policy | Policy table before building, including the router | Plus why each row exists |
+| Rules | Wrong order or missing default drop | Works, order not explained | Rules in order, logged, match the policy | Explains first-match and the default-rule placement problem |
+| Proof | None | After test only | Before and after table, every row matches | Plus Vela and log evidence for each visitor move |
+| What it misses | Missing | "Nothing" | One real risk not covered | A risk plus the rule or control that would cover it |
+
 ## Safety
 
 - The practice router never connects to the bench, the school network or

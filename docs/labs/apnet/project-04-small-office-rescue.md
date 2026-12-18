@@ -511,6 +511,20 @@ Open Unit 2 on the [AP Networking course site](https://ap-networking.parallax-la
 
 Review version of this phase: [Computer lab disconnected](archive/project-2-computer-lab-disconnected.md).
 
+## How you'll be scored
+
+Your team's products are scored with these rubrics. Read them before you start; your teacher uses the same ones.
+
+### Incident report
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Diagnosis and fix | Faults not found | Some faults fixed | Every fault found, fixed and logged | Every fault fixed, with the reason each fix worked |
+| Evidence and verification | No data | Data collected but not explained | Data explained; every device proven working | Also shows why a misleading symptom was not the cause |
+| Incident report | Missing parts | Most parts, unclear | All parts, clear for management | Clear, with recommendations tied to each cause |
+| AI and network data | Shared secrets with AI | Avoided obvious secrets, shared internal details | All secrets kept out; redaction check shown | Wrote an AI-use guideline other teams could follow |
+| Teamwork | No shared goals | Roles unclear | Shared goals, clear roles, work finished | Roles rotated well, team helped each other meet deadlines |
+
 ## Safety
 
 - Faults are planted only by range control.

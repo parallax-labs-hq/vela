@@ -133,6 +133,19 @@ Open Unit 1 on the [AP Networking course site](https://ap-networking.parallax-la
 
 Review version of this phase: [Team launch](archive/lab-1-0-team-launch.md).
 
+## How you'll be scored
+
+Your team's products are scored with these rubrics. Read them before you start; your teacher uses the same ones.
+
+### The team charter
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Roles | Names only | Roles with jobs, no rotation | Four roles, jobs, start and rotation | Plus a plan for absent members or larger crews |
+| Norms | Fewer than three, vague | Five norms, some vague | Five norms covering decide, disagree, absence, sharing, help | Each norm says what happens when it's broken |
+| Data rule | "Be careful" | Says what not to share | What never leaves, and placeholders instead | Plus a check step and what to do on seeing personal data |
+| Bench | Drawing missing parts | Most devices, some wrong ports | Every device and port right after correction | Notes the sensor blind spot or the off-limits reasons on the drawing |
+
 ## Safety
 
 - Nobody moves a cable or changes a setting in this campaign.

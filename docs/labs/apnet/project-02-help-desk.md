@@ -463,6 +463,20 @@ Open Unit 1 on the [AP Networking course site](https://ap-networking.parallax-la
 
 Review version of this phase: [Help desk shift](archive/project-1-help-desk-shift.md).
 
+## How you'll be scored
+
+Your team's products are scored with these rubrics. Read them before you start; your teacher uses the same ones.
+
+### The device recovery walkthrough
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Troubleshooting process | Guesses at fixes | Some steps, out of order | A complete process, logged step by step | Complete and logged, with clear reasons for each choice |
+| Evidence and verification | No data | Data collected but not used to verify | Before-and-after readings prove the fix | Proves the fix and rules out other causes |
+| Prevention and security | Missing | A general tip | Clear prevention tips and one security improvement | Tips and a security improvement, each with a reason |
+| Walkthrough for beginners | Hard to follow | Followable with help | A beginner could follow it | A beginner could follow it, and the test run improved it |
+| AI use (if used) | Applied AI suggestions without testing | Tested some suggestions | Tested every suggestion before acting; logged | Shows an AI suggestion that was wrong and how the process caught it |
+
 ## Safety
 
 - Screen recordings show only lab devices: no passwords on screen.

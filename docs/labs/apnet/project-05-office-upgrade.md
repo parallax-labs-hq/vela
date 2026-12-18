@@ -429,6 +429,28 @@ ping -c 2 ep-02.local
 
 Review version of this phase: [The media server](archive/lab-2-4-media-server.md).
 
+## How you'll be scored
+
+Your team's products are scored with these rubrics. Read them before you start; your teacher uses the same ones.
+
+### Upgrade recommendation
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Evidence | No numbers | Numbers without a map or before/after | Heat map and before-and-after for every change | Plus explains why the heavy user hurt everyone's Wi-Fi |
+| Changes | Changed many things at once | One at a time, not logged | One at a time, logged, best kept with a reason | Plus what they rejected and why |
+| Recommendation | "Buy better Wi-Fi" | A purchase without placement or reason | What to buy, where on the map, channel plan, reason | Plus cost and what it fixes for which users |
+| Fairness | Not addressed | Mentions the heavy user | Rate limit with its effect on both users | Says the limit is a policy decision for management |
+
+### AI critique and media server (NET-2)
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Prompt | Vague | Some details | People, rooms, devices, budget, limits; no real data | Plus a follow-up prompt that fixed a weak answer |
+| Critique | Accepts the design | Finds one or two issues | All four mistake types, each with why | Plus a scored comparison with their own design |
+| Build | Share not working | Works, not verified | Verified from wired and Wi-Fi, read only proven | Plus times compared and a fix for any problem found |
+| Guide | Missing | Steps for one device | A family member can follow it on a computer and a laptop | Revised after the other crew got stuck |
+
 ## Safety
 
 - Change ap-01 only within the channels and power school IT approved.

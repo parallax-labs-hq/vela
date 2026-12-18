@@ -450,6 +450,37 @@ The instructor must be present for this part: it uses sen-RT1.
 
 Review version of this phase: [Store downtime, live](archive/project-4-store-downtime-live.md).
 
+## How you'll be scored
+
+Your team's products are scored with these rubrics. Read them before you start; your teacher uses the same ones.
+
+### Phase 1 event log and impact table
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Classification | Wrong or missing | Right for 1 to 2 events | All three right | Plus a second property argued where it fits |
+| Evidence | None | Says what happened | A source and time for each (Vela, log, export) | Two sources that line up in time |
+| Impact | Missing | One organization | All three, short and long term | Timing changes the ranking, argued |
+
+### Phase 2 SOC products
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Event log | Under 4 events | 4 to 5 events, some classified | Every event with time, device, evidence, kind | Plus proof for the events that only looked alarming |
+| Brief | Missing | What happened | Real vs not, block list, IDS vs IPS with a risk each | Fits in five minutes, ranked by urgency |
+| Layered plan and map | Missing | One layer | One control per layer tied to today's events; map with three cuts | Cuts each path to the store at a different layer |
+| VLAN procedure | Steps missing | Out of order | Plan, IDs and names, access and trunk ports, VLAN filtering last, checks; works when followed | Survived the other crew's test with no lockout |
+
+### Incident evidence and impact report
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Summary | Vague | What happened, no times | What, when, which systems | Plus the attack stages in order |
+| CIA analysis | Fewer than 2 parts | 2 parts with evidence, or 3 without | All 3 with source and time | Each backed by two lined-up sources |
+| Decoy | Missed or called the attack | Named, no reason | Named, with source, timing and behavior | Plus why it was worth checking and why it was ruled out |
+| Impact | Missing | Short term only | Short and long term, customers, staff, sales, trust | Estimates (lost sales in the window) and who must be told |
+| Recommendations | None or generic | 1 to 2, not tied to evidence | Prevent, detect and limit, each tied to an event | Ranked, with which layer each sits in |
+
 ## Safety
 
 - LIVE mode only with the instructor present and every agreement on

@@ -356,6 +356,29 @@ ping -6 -c 4 <ep-02's 2001:db8:44 address>
 
 Review version of this phase: [Built to last](archive/lab-4-6-built-to-last.md).
 
+## How you'll be scored
+
+Your team's products are scored with these rubrics. Read them before you start; your teacher uses the same ones.
+
+### Reliability memo
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Design | Missing | Lists the links | Both links, both routes, distances, check-gateway | Plus a diagram with every address |
+| Measurement | No numbers | One outage, no method | Both outages before and after, with lost replies and interval | Plus repeated runs or a range |
+| Detection | Missing | "The backup took over" | What failed, how the router knew, and why the two failures differ | Plus why Vela's view proves the path change |
+| Recommendations | None or generic | One idea | Two or more, each tied to a measured weakness | Prioritized with cost and what it fixes for growth |
+
+### Reliability and growth plan
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Addressing | Missing | "Add IPv6" | Dual stack beside IPv4, how devices get addresses, when | Plus prefix choice (documentation vs unique local vs provider) |
+| Redundancy | Generic list | Names some single failures | Each single failure on the bench with a fix | Ranked by risk and cost, tied to the drill time |
+| Monitoring and updates | Missing | One of the two | What's watched, who's told, how updates are scheduled and recorded | Plus how the alert was tested and its measured time |
+| AI service | Missing | One option described | Cloud and local compared on bandwidth, server and security, with a pick | Numbers worked out for the school's size |
+| Review | No answers | Short answers | Each question answered in writing | Plan changed because of the review, and says so |
+
 ## Safety
 
 - Pull only the cable the step names. Unplug and plug at the router end.

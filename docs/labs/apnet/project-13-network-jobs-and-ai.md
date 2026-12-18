@@ -104,6 +104,20 @@ Open Unit 4 on the [AP Networking course site](https://ap-networking.parallax-la
 
 Review version of this phase: [Network jobs and AI](archive/lab-4-7-network-jobs-and-ai.md).
 
+## How you'll be scored
+
+Your team's products are scored with these rubrics. Read them before you start; your teacher uses the same ones.
+
+### Career brief
+
+| | Beginning | Developing | Proficient | Advanced |
+|---|---|---|---|---|
+| Job and tasks | Vague job | Day-to-day tasks listed | Tasks split into automated, helped and human, with reasons | Plus how the split may move in five years |
+| Sources | None or undated | 1 to 2 sources, some dated | Government source plus at least two others, all dated and named | Sources compared where they disagree |
+| Bench link | Missing | One task named | Three tasks with could AI do it, help, or not | Each with what they actually saw with and without AI |
+| Skills | Missing | Skills listed | Skills tied to evidence | A personal plan (course, cert, project) |
+| AI claim check | Missing | Claims listed | Each marked supported, contradicted or unchecked | Explains why the AI was wrong where it was |
+
 ## Safety
 
 - Personal information stays out of AI tools: research jobs, not people.
