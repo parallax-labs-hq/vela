@@ -364,6 +364,8 @@ Review material: the archived lab [The connected tractor](archive/lab-25-connect
 
 ## Evidence of learning
 
+Scored with the [campaign rubric](README.md#how-campaigns-are-scored).
+
 Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 

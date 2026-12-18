@@ -337,6 +337,8 @@ Review material: the archived lab [Breach response](archive/lab-35-breach-respon
 
 ## Evidence of learning
 
+Scored with the [campaign rubric](README.md#how-campaigns-are-scored).
+
 Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 

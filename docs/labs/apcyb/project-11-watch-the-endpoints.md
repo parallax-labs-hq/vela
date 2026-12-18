@@ -231,6 +231,8 @@ Review material: the archived lab [Read the logs](archive/lab-31-read-the-logs.m
 
 ## Evidence of learning
 
+Scored with the [campaign rubric](README.md#how-campaigns-are-scored).
+
 Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 

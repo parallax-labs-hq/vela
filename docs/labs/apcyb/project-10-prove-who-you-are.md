@@ -344,6 +344,8 @@ Review material: the archived lab [Second factor](archive/lab-29-second-factor.m
 
 ## Evidence of learning
 
+Scored with the [campaign rubric](README.md#how-campaigns-are-scored).
+
 Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 

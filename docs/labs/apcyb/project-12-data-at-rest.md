@@ -404,6 +404,8 @@ Review material: the archived lab [Need to know](archive/lab-34-need-to-know.md)
 
 ## Evidence of learning
 
+Scored with the [campaign rubric](README.md#how-campaigns-are-scored).
+
 Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 

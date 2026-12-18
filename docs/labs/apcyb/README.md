@@ -51,6 +51,20 @@ topic on its own. Teams run the campaigns.
 Campaigns follow the course's units in order and start after
 [Lab 1: Hello, Vela!](../lab-01-hello-vela.md), which every course shares.
 
+## How campaigns are scored
+
+Every campaign is scored on its evidence, its Debrief answers and its
+deliverable, at four levels. Where a mission also produces evidence for
+an AI target (SEC-1 to SEC-7), your teacher may score it on that
+target's [AP Cybersecurity rubric](https://parallax-labs.org/ai-edu/rubrics-ap-cybersecurity/) too.
+
+| Level | Evidence | Debrief answers | Deliverable |
+|---|---|---|---|
+| Beginning | Little or none logged; screenshots without notes | Restate the question or give opinions | Missing parts |
+| Developing | Logged, but some claims have no evidence behind them | Answer the question, citing evidence once or twice | Complete but generic; could be about any company |
+| Proficient | Every claim points to a log line, alert, capture or test | Answer every mission question with evidence, naming the mission it came from | Complete, specific to the company in the story, usable by the person it's for |
+| Advanced | Also shows what was ruled out, and why | Connect missions to each other and to earlier campaigns | Ranked, tested or reused by others (for example, a playbook another team could follow) |
+
 ## How a team works
 
 | Role | Does | Rotates |

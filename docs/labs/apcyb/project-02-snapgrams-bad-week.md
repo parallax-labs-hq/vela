@@ -383,6 +383,8 @@ Review material: the archived lab [Twin networks](archive/lab-04-twin-networks.m
 
 ## Evidence of learning
 
+Scored with the [campaign rubric](README.md#how-campaigns-are-scored).
+
 Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 

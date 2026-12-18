@@ -557,6 +557,8 @@ Review material: the archived lab [Flood tank](archive/lab-16-flood-tank.md) has
 
 ## Evidence of learning
 
+Scored with the [campaign rubric](README.md#how-campaigns-are-scored).
+
 Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 

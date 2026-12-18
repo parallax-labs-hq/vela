@@ -435,6 +435,8 @@ Review material: the archived lab [Badge trail](archive/lab-12-badge-trail.md) h
 
 ## Evidence of learning
 
+Scored with the [campaign rubric](README.md#how-campaigns-are-scored).
+
 Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 

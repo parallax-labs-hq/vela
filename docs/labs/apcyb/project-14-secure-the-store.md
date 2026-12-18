@@ -342,6 +342,8 @@ Review material: the archived lab [Secure by design sprint](archive/lab-40-secur
 
 ## Evidence of learning
 
+Scored with the [campaign rubric](README.md#how-campaigns-are-scored).
+
 Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 

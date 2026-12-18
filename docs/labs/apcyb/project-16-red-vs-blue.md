@@ -140,6 +140,8 @@ no traffic sent.
 
 ## Evidence of learning
 
+Scored with the [campaign rubric](README.md#how-campaigns-are-scored).
+
 - The change log with proof for each change.
 - The SOC's call log and the red cell's evidence.
 - The score, the joint report and the presentation.

@@ -267,6 +267,8 @@ Review material: the archived lab [Harden the host](archive/lab-27-harden-the-ho
 
 ## Evidence of learning
 
+Scored with the [campaign rubric](README.md#how-campaigns-are-scored).
+
 Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 

@@ -302,6 +302,8 @@ Review material: the archived lab [Machine speed](archive/lab-06-machine-speed.m
 
 ## Evidence of learning
 
+Scored with the [campaign rubric](README.md#how-campaigns-are-scored).
+
 Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 
