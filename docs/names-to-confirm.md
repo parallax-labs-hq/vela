@@ -518,7 +518,7 @@ words of their day.
 | `scripts/make-auto-usb.sh` | Builds the drive image from the official Debian 13 DVD 1 image (runs in WSL Debian) |
 | `vela-auto-<Debian image name>.iso` | The image it writes, for example vela-auto-debian-13.2.0-amd64-DVD-1.iso |
 | `scripts/auto-usb/` with `preseed-common.cfg`, `roles.txt`, `pick-disk.sh`, `late.sh`, `vela-firstboot.sh`, `vela-firstboot.service` | Installer answers, the role list, the disk picker, the after-install step and the first-start service. On the drive they sit in `/vela/` with one `role-<key>.cfg` per role |
-| Boot menu "Vela auto-install: pick a role (erases the internal disk)" | The drive's added boot menu |
+| Boot menu "Vela auto-install (erases the disk)" (shortened 2026-12-19: the longer label was cut off on screen) | The drive's added boot menu |
 | `vela-firstboot` (command and systemd service), `/etc/vela/firstboot.conf`, `/var/log/vela-firstboot.log`, `/usr/local/lib/vela/` | Runs vela-setup at the first start and turns itself off when it succeeds |
 | "Lab administrator" | The administrator account's full name on auto-installed devices |
 | Boot menu entry "srv-NN Lab services server (lab DNS)"; make-auto-usb.sh options `--browser`, `--no-metasploit` | Added 2026-12-16 with the srv-01 role |

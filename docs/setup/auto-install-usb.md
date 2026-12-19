@@ -183,8 +183,8 @@ format the drive. The drive is ready for every device; label it
 3. Plug in the USB drive and turn the computer on. Open the one-time boot
    menu (on HP business PCs, press **F9** right after power-on) and choose
    the entry for the USB drive that starts with **UEFI**.
-4. In the Debian menu, choose **Vela auto-install: pick a role (erases the
-   internal disk) ...**, then the device's role.
+4. In the Debian menu, choose **Vela auto-install (erases the disk) ...**,
+   then the device's role.
 5. Answer the few screens the installer shows. It may skip any of them:
 
 | Installer screen | Choose or type |

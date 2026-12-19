@@ -129,12 +129,12 @@ grub_menu="$WORK/grub-vela.cfg" sys_menu="$WORK/vela.cfg"
 {
   echo ""
   echo "# Vela auto-install (scripts/make-auto-usb.sh). Each entry ERASES the computer's first internal disk."
-  echo "submenu --hotkey=v 'Vela auto-install: pick a role (erases the internal disk) ...' {"
+  echo "submenu --hotkey=v 'Vela auto-install (erases the disk) ...' {"
 } > "$grub_menu"
 {
   echo "# Vela auto-install (scripts/make-auto-usb.sh). Each entry ERASES the computer's first internal disk."
   echo "menu begin vela"
-  echo "  menu label ^Vela auto-install: pick a role (erases the internal disk)"
+  echo "  menu label ^Vela auto-install (erases the disk)"
   echo "  menu title Vela auto-install: pick a role (erases the internal disk)"
 } > "$sys_menu"
 while IFS='|' read -r key host desktop opts label; do
