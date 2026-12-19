@@ -914,13 +914,43 @@ done
 #   vela-fault endpoints (plants and clears troubleshooting faults)
 #   vela-play  endpoints (setup plays) and sen-RT (red-team plays), plus the
 #              setup plays and scope files under /usr/local/share/vela/range
-src_scripts=""; for d in "$here" "${SRC:+$SRC/scripts}"; do [[ -n "$d" && -f "$d/vela-zone.sh" ]] && { src_scripts="$d"; break; }; done
+src_scripts=""; for d in "$here" "${SRC:+$SRC/scripts}" /opt/vela/scripts; do [[ -n "$d" && -f "$d/vela-zone.sh" ]] && { src_scripts="$d"; break; }; done
 if [[ -n "$src_scripts" ]]; then
   install -m 755 "$src_scripts/vela-zone.sh" /usr/local/bin/vela-zone
   case "$ROLE" in
     endpoint) install -m 755 "$src_scripts/vela-fault.sh" /usr/local/bin/vela-fault
               install -m 755 "$src_scripts/vela-play.sh" /usr/local/bin/vela-play ;;
     redteam)  install -m 755 "$src_scripts/vela-play.sh" /usr/local/bin/vela-play ;;
+    server|minerva)
+      # Backup and restore (docs/setup/backup-restore-vela-01.md): a nightly
+      # backup to /var/backups/vela (system disk, newest 7 kept); copy one to
+      # a USB drive with sudo vela-backup --to /media/<drive>.
+      if [[ -f "$src_scripts/vela-backup.sh" ]]; then
+        install -m 755 "$src_scripts/vela-backup.sh" /usr/local/sbin/vela-backup
+        install -m 755 "$src_scripts/vela-restore.sh" /usr/local/sbin/vela-restore
+        cat > /etc/systemd/system/vela-backup.service <<'UNIT'
+[Unit]
+Description=Vela nightly backup (vela-backup to /var/backups/vela)
+After=vela.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/vela-backup --quiet
+UNIT
+        cat > /etc/systemd/system/vela-backup.timer <<'UNIT'
+[Unit]
+Description=Vela nightly backup
+[Timer]
+OnCalendar=*-*-* 02:30
+Persistent=true
+RandomizedDelaySec=10m
+[Install]
+WantedBy=timers.target
+UNIT
+        systemctl daemon-reload
+        systemctl enable --now vela-backup.timer >/dev/null 2>&1 \
+          && ok "Nightly backup on (02:30, /var/backups/vela, newest 7 kept); restore with sudo vela-restore FILE" \
+          || note "Could not turn on the nightly backup timer (systemctl status vela-backup.timer)"
+      fi ;;
   esac
   if [[ "$ROLE" == endpoint || "$ROLE" == redteam ]] && [[ -d "$src_scripts/range" ]]; then
     install -d -m 755 /usr/local/share/vela/range
@@ -931,6 +961,7 @@ fi
 ok "Role recorded in $ROLEFILE"
 cmds="vela-check"; command -v vela-zone >/dev/null && cmds+=", vela-zone"
 command -v vela-fault >/dev/null && cmds+=", vela-fault"; command -v vela-play >/dev/null && cmds+=", vela-play"
+command -v vela-backup >/dev/null && cmds+=", vela-backup, vela-restore"
 command -v vela-check >/dev/null && ok "Commands: sudo vela-setup (run again any time), $cmds" \
   || note "vela-check not installed: put vela-check.sh next to vela-setup.sh and run again"
 

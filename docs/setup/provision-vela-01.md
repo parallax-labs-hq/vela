@@ -287,6 +287,12 @@ sudo vela-setup --update
 then unplug the adapter, plug the lab cable back in and run sudo
 vela-check. See [Getting software into a closed lab](../closed-lab-updates.md).
 
+### Backups and a standby server
+
+vela-setup also installs **vela-backup** (a nightly copy runs by itself)
+and **vela-restore**, so a standby server can take over in minutes. See
+[Back up and restore vela-01](backup-restore-vela-01.md).
+
 ### Why vela-01 has no gateway and no DNS
 
 The lab network never leads to the internet. A gateway would give every

@@ -321,6 +321,19 @@ case "$ROLE" in
     if [[ "$ROLE" == server ]]; then
       mountpoint -q /srv/vela && pass "Data disk mounted at /srv/vela" || warn "/srv/vela is not a separate disk (fine if this server has one disk)"
     fi
+    if [[ "$ROLE" == server || "$ROLE" == minerva ]]; then
+      if command -v vela-backup >/dev/null; then
+        systemctl is-enabled --quiet vela-backup.timer 2>/dev/null && pass "Nightly backup on (vela-backup.timer)" || warn "Nightly backup off. Run: sudo vela-setup"
+        newest=$(ls -t /var/backups/vela/vela-backup-*.tar.gz 2>/dev/null | head -1 || true)
+        if [[ -z "$newest" ]]; then warn "No backup yet. Make one now: sudo vela-backup"
+        else
+          age=$(( ($(date +%s) - $(stat -c %Y "$newest")) / 3600 ))
+          (( age <= 48 )) && pass "Newest backup ${age} h old: ${newest##*/}" || warn "Newest backup is ${age} h old (${newest##*/}). Make one now: sudo vela-backup"
+        fi
+      else
+        warn "vela-backup not installed. Run: sudo vela-setup --update"
+      fi
+    fi
     ;;
   ops)
     if dpkg -s xfce4-session >/dev/null 2>&1; then pass "Xfce desktop installed"
