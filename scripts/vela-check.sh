@@ -116,7 +116,7 @@ if [[ -e /etc/cloud/cloud-init.disabled || ! -d /etc/cloud ]]; then pass "First-
 else warn "First-boot settings (cloud-init) still on: a restart could put the flashed name back. Run: sudo vela-setup"; fi
 if id "$ACCOUNT" >/dev/null 2>&1; then
   pass "Account $ACCOUNT exists"
-  id -nG "$ACCOUNT" | tr ' ' '\n' | grep -qx sudo && pass "$ACCOUNT can use sudo" || fail "$ACCOUNT is not in the sudo group"
+  grep -qx sudo <<<"$(id -nG "$ACCOUNT" | tr ' ' '\n')" && pass "$ACCOUNT can use sudo" || fail "$ACCOUNT is not in the sudo group"
 else fail "Account $ACCOUNT is missing"; fi
 systemctl is-active --quiet ssh && pass "ssh server running" || fail "ssh server not running (sudo systemctl enable --now ssh)"
 r=$(recorded NAME)
@@ -183,9 +183,9 @@ else
     elif [[ " $addrs " == *" $ADDRESS/24 "* ]]; then fail "Extra addresses on $IFACE: $addrs (DHCP or old settings). Run: sudo vela-setup"
     else fail "$IFACE has '${addrs:-no address}', expected $ADDRESS/24"; fi
     if [[ -n "$ZONE_GW" ]]; then
-      ip route show default | grep -qw "via $ZONE_GW" && pass "Default route via the zone $ZONE router $ZONE_GW" || warn "No default route via $ZONE_GW yet"
+      grep -qw "via $ZONE_GW" <<<"$(ip route show default)" && pass "Default route via the zone $ZONE router $ZONE_GW" || warn "No default route via $ZONE_GW yet"
     else
-      ip route show default | grep -qw "dev $IFACE" && fail "$IFACE carries a default route (a gateway); the lab has none" || pass "No default route on $IFACE"
+      grep -qw "dev $IFACE" <<<"$(ip route show default)" && fail "$IFACE carries a default route (a gateway); the lab has none" || pass "No default route on $IFACE"
     fi
     if [[ "$ADDRESS" != "$SERVER" ]]; then
       ping -c 1 -W 2 "$SERVER" >/dev/null 2>&1 && pass "Vela server $SERVER answers ping" || warn "Vela server $SERVER does not answer ping (fine if this lab has none, or it is off)"
@@ -200,7 +200,7 @@ fi
 section "Other networks"
 fwd=$(cat /proc/sys/net/ipv4/ip_forward)
 if [[ "$fwd" == 0 ]]; then pass "IP forwarding off"
-elif [[ "$ROLE" == server ]] && [[ "$ROOT" == yes ]] && iptables -S FORWARD 2>/dev/null | head -1 | grep -q -- "-P FORWARD DROP"; then
+elif [[ "$ROLE" == server ]] && [[ "$ROOT" == yes ]] && grep -q -- "-P FORWARD DROP" <<<"$(iptables -S FORWARD 2>/dev/null | head -1)"; then
   pass "IP forwarding on for Docker only (FORWARD policy DROP)"
 else fail "IP forwarding is on: this device could route between networks. Run: sudo vela-setup"; fi
 bridges=$(ip -o link show type bridge 2>/dev/null | awk -F': ' '{print $2}' | grep -vE '^(docker0|br-[0-9a-f]{12})$' | xargs)
@@ -209,7 +209,7 @@ wifi_up=""
 for d in /sys/class/net/*; do
   [[ -e "$d/wireless" ]] || continue
   w=${d##*/}
-  ip -4 -o addr show dev "$w" | grep -q inet && wifi_up="$w"
+  grep -q inet <<<"$(ip -4 -o addr show dev "$w")" && wifi_up="$w"
 done
 if [[ -n "$wifi_up" && "$ROLE" == redteam && "${carrier:-0}" == 1 ]]; then fail "Wi-Fi ($wifi_up) is connected while the lab cable is in. The red-team workstation is never on two networks: sudo nmcli radio wifi off"
 elif [[ -n "$wifi_up" && "${carrier:-0}" == 1 ]]; then warn "Wi-Fi ($wifi_up) is connected while the lab cable is in. Close the update path: sudo nmcli radio wifi off"
@@ -231,7 +231,7 @@ check_lab_dns() {
     other=$(ss -Hlnu 'sport = :53' 2>/dev/null | awk '{print $4}' | sed -E 's/%[^:]*//; s/:53$//' | grep -vxF "$ADDRESS" | xargs)
     [[ -z "$other" ]] && pass "DNS answers on the lab address only" || warn "Port 53 is also open on: $other (expected only $ADDRESS)"
   fi
-  if command -v dig >/dev/null && ip -4 -o addr show dev "$IFACE" 2>/dev/null | grep -qw "$ADDRESS"; then
+  if command -v dig >/dev/null && grep -qw "$ADDRESS" <<<"$(ip -4 -o addr show dev "$IFACE" 2>/dev/null)"; then
     q=vela-01; ((PX)) && q=px-vela-01
     a=$(dig +short +time=2 +tries=1 "@$ADDRESS" "$q" 2>/dev/null | head -1)
     [[ "$a" == "10.44.0.$((10 + PX))" ]] && pass "Lab DNS answers: $q is $a" || fail "Lab DNS did not answer $q (got '${a:-nothing}'): sudo journalctl -u dnsmasq -n 20"
@@ -271,10 +271,10 @@ case "$ROLE" in
         done
         mountpoint -q /var/lib/docker && pass "Target data on its own drive (/var/lib/docker)" || warn "/var/lib/docker is on the system drive (fine if this device has one drive)"
       fi
-      curl -fsS -m 5 http://127.0.0.1:3000/ 2>/dev/null | grep -qE 'G&(amp;)?G Shop|WorstBuy' \
+      grep -qE 'G&(amp;)?G Shop|WorstBuy' <<<"$(curl -fsS -m 5 http://127.0.0.1:3000/ 2>/dev/null)" \
         && pass "The store (Juice Shop) answers on port 3000" \
         || fail "The store (Juice Shop) does not answer on port 3000 (it takes about a minute after a start; then sudo vela-setup)"
-      curl -fsS -m 5 http://127.0.0.1/login.php 2>/dev/null | grep -q 'DVWA' \
+      grep -q 'DVWA' <<<"$(curl -fsS -m 5 http://127.0.0.1/login.php 2>/dev/null)" \
         && pass "DVWA answers on port 80" || fail "DVWA does not answer on port 80. Run: sudo vela-setup"
       systemctl is-active --quiet vela-iperf3 2>/dev/null && pass "Speed test server (vela-iperf3) running" || fail "Speed test server not running. Run: sudo vela-setup (on the update network if iperf3 is missing)"
       if command -v iperf3 >/dev/null && systemctl is-active --quiet vela-iperf3 2>/dev/null; then
@@ -328,7 +328,7 @@ case "$ROLE" in
     for t in ssh iperf3 tcpdump tracepath mtr wireshark tshark; do
       command -v "$t" >/dev/null && pass "Tool: $t" || fail "Tool missing: $t. Run sudo vela-setup on the update network"
     done
-    id -nG "$ACCOUNT" 2>/dev/null | tr ' ' '\n' | grep -qx wireshark && pass "$ACCOUNT may capture with Wireshark" || fail "$ACCOUNT is not in the wireshark group (captures need sudo). Run: sudo vela-setup"
+    grep -qx wireshark <<<"$(id -nG "$ACCOUNT" 2>/dev/null | tr ' ' '\n')" && pass "$ACCOUNT may capture with Wireshark" || fail "$ACCOUNT is not in the wireshark group (captures need sudo). Run: sudo vela-setup"
     if [[ "$arch" == amd64 ]]; then
       if [[ -x /opt/winbox/WinBox ]]; then
         miss=$(ldd /opt/winbox/WinBox 2>/dev/null | awk '/not found/ {print $1}' | xargs)
@@ -375,7 +375,7 @@ case "$ROLE" in
     if [[ "$(recorded METASPLOIT)" == yes ]]; then
       command -v msfconsole >/dev/null && pass "Metasploit Framework installed" || fail "Metasploit was asked for but is missing. Run sudo vela-setup --metasploit on the update network"
     fi
-    id -nG "$ACCOUNT" 2>/dev/null | tr ' ' '\n' | grep -qx wireshark && pass "$ACCOUNT may capture with Wireshark" || warn "$ACCOUNT is not in the wireshark group (captures need sudo). Run: sudo vela-setup"
+    grep -qx wireshark <<<"$(id -nG "$ACCOUNT" 2>/dev/null | tr ' ' '\n')" && pass "$ACCOUNT may capture with Wireshark" || warn "$ACCOUNT is not in the wireshark group (captures need sudo). Run: sudo vela-setup"
     systemctl is-active --quiet docker 2>/dev/null && warn "Docker is running. Targets belong on their own devices, not on the red-team workstation"
     ;;
 esac

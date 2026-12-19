@@ -143,7 +143,7 @@ UNIT
   stop)
     systemctl disable --now vela-animus-host.service vela-animus-store.service >/dev/null 2>&1 || true
     # Leave a plain endpoint behind (build once, reuse all year): remove any practice changes.
-    if [[ -x "$DEST/scripts/animus-practice.sh" ]] && "$DEST/scripts/animus-practice.sh" status 2>/dev/null | grep -q planted; then
+    if [[ -x "$DEST/scripts/animus-practice.sh" ]] && grep -q planted <<<"$("$DEST/scripts/animus-practice.sh" status 2>/dev/null)"; then
       "$DEST/scripts/animus-practice.sh" clean
     fi
     say "Stopped. The baseline is kept in $DATA/host."

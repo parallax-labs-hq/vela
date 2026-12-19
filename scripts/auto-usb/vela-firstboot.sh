@@ -36,7 +36,7 @@ banner "first-start setup is running for $NAME (log: /var/log/vela-firstboot.log
 # Wait up to 3 minutes for the update network (Wi-Fi and USB adapters can be slow).
 online=no
 for _ in $(seq 1 36); do
-  if ip route show default 2>/dev/null | grep -q . && getent hosts deb.debian.org >/dev/null 2>&1; then online=yes; break; fi
+  if [[ -n "$(ip route show default 2>/dev/null)" ]] && getent hosts deb.debian.org >/dev/null 2>&1; then online=yes; break; fi
   sleep 5
 done
 [[ "$online" == yes ]] && say "update network: connected" || say "update network: not reached after 3 minutes"

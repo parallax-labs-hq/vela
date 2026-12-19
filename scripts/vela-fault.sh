@@ -192,7 +192,7 @@ case "$CMD" in
     mkdir -p "$STATE"; any=no
     for f in "$STATE"/*; do [[ -f "$f" ]] || continue; any=yes; echo "planted: ${f##*/} ($(tr '\n' ' ' < "$f"))"; done
     [[ "$any" == yes ]] || echo "No faults planted by vela-fault."
-    systemctl list-timers --all 2>/dev/null | grep -q vela-fault-autoclear && echo "Auto-clear is scheduled (systemctl list-timers vela-fault-autoclear)" || true ;;
+    grep -q vela-fault-autoclear <<<"$(systemctl list-timers --all 2>/dev/null)" && echo "Auto-clear is scheduled (systemctl list-timers vela-fault-autoclear)" || true ;;
   plant)
     need_root; parse_opts "$@"; mkdir -p "$STATE"
     [[ ${#ARGS[@]} -gt 0 ]] || die "name at least one fault (vela-fault list)."

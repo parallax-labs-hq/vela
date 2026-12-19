@@ -240,7 +240,7 @@ IMAGE_BUNDLE=/opt/vela-bundle
 
 # Step 3 gives the lab port its fixed address with no gateway, which would cut
 # an internet connection that runs over that same port halfway through.
-if [[ "$ONLINE" == yes && "$UPGRADE$UPDATE" != "nono" ]] && ip route show default 2>/dev/null | grep -qw "dev $IFACE"; then
+if [[ "$ONLINE" == yes && "$UPGRADE$UPDATE" != "nono" ]] && grep -qw "dev $IFACE" <<<"$(ip route show default 2>/dev/null)"; then
   die "the internet reaches this device through $IFACE, the port that becomes the lab port. Step 3 would cut it before the update and installs. Unplug that cable, join the update network (USB Wi-Fi adapter) and run this line again."
 fi
 echo "Provisioning $NAME ($ROLE) with lab address $ADDRESS/24 on $IFACE."
@@ -261,7 +261,7 @@ ok "/etc/hosts maps $NAME"
 # flashed name back into /etc/hosts at the next boot. Its job is done after
 # the first boot, so it is switched off once it has finished.
 if command -v cloud-init >/dev/null; then
-  if cloud-init status 2>/dev/null | grep -q "status: done"; then
+  if grep -q "status: done" <<<"$(cloud-init status 2>/dev/null)"; then
     mkdir -p /etc/cloud && touch /etc/cloud/cloud-init.disabled
     ok "First-boot settings (cloud-init) finished; switched off so the name stays"
   else
@@ -277,7 +277,7 @@ else
   adduser --gecos "$ACCOUNT" "$ACCOUNT"
   ok "Created account $ACCOUNT"
 fi
-if id -nG "$ACCOUNT" | tr ' ' '\n' | grep -qx sudo; then ok "$ACCOUNT can use sudo"
+if grep -qx sudo <<<"$(id -nG "$ACCOUNT" | tr ' ' '\n')"; then ok "$ACCOUNT can use sudo"
 else usermod -aG sudo "$ACCOUNT"; ok "Added $ACCOUNT to sudo"; fi
 if systemctl cat ssh.service >/dev/null 2>&1; then
   systemctl enable --now ssh >/dev/null 2>&1 && ok "ssh on" || note "Could not start ssh"
@@ -658,7 +658,7 @@ UNIT
   ok "Speed test server (iperf3) on port 5201, lab port only: iperf3 -c $ADDRESS from any lab device"
   local i
   for i in $(seq 1 30); do curl -fsS -m 3 -o /dev/null http://127.0.0.1:3000/ 2>/dev/null && break; sleep 3; done
-  curl -fsS -m 3 http://127.0.0.1:3000/ 2>/dev/null | grep -qE 'G&(amp;)?G Shop|WorstBuy' \
+  grep -qE 'G&(amp;)?G Shop|WorstBuy' <<<"$(curl -fsS -m 3 http://127.0.0.1:3000/ 2>/dev/null)" \
     && ok "$STORE_NAME answers" || note "Juice Shop is still starting; sudo vela-check in a minute shows it"
 }
 # The ops workstation's desktop applications. WinBox comes from MikroTik's
