@@ -29,7 +29,7 @@
 :local linkA "10.44.254.2/30"
 :local linkB "10.44.254.6/30"
 :if ([:len [/interface bridge find name=bridge]] = 0) do={ :error "No bridge named 'bridge'. Reset to the factory default configuration first (guide step 3)." }
-:put ("Provisioning " . $name . " as the branch router on " . [/system routerboard get model])
+:put ("Provisioning " . $name . " as the branch router on " . [/system resource get board-name])
 
 :put "== 1/7 Name"
 /system identity set name=$name
@@ -103,9 +103,11 @@
 :put "   OK    ether1 and ether2 in the LAN list: WinBox, ssh and ping answer across the links"
 
 :put "== 7/7 Management and clock"
-/ip service set [find name~"^(telnet|ftp|www|www-ssl|api|api-ssl)\$"] disabled=yes
-/ip service set [find name=ssh] disabled=no
-/ip service set [find name=winbox] disabled=no
+# By name, never [find ...]: RouterOS 7.2x also lists each open WinBox or ssh session
+# under /ip service, and setting one of those fails ("configured elsewhere").
+:foreach s in={"telnet";"ftp";"www";"www-ssl";"api";"api-ssl"} do={ /ip service set $s disabled=yes }
+/ip service set ssh disabled=no
+/ip service set winbox disabled=no
 /system clock set time-zone-autodetect=no time-zone-name=$velaTimeZone
 :put ("   OK    WinBox and ssh only; time zone " . $velaTimeZone)
 

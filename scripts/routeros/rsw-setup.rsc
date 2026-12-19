@@ -32,7 +32,7 @@
 :local addr ("10.44.0." . $last)
 :local cidr ($addr . "/24")
 :if ([:len [/interface bridge find name=bridge]] = 0) do={ :error "No bridge named 'bridge'. Reset to the factory default configuration first (guide step 3)." }
-:put ("Provisioning " . $name . " with lab address " . $cidr . " on " . [/system routerboard get model])
+:put ("Provisioning " . $name . " with lab address " . $cidr . " on " . [/system resource get board-name])
 
 :put "== 1/8 Name"
 /system identity set name=$name
@@ -47,7 +47,7 @@
 /interface ethernet set [find default-name=ether2] comment="adm-01 admin console"
 /interface ethernet set [find default-name=ether3] comment="sen-N1 sensor"
 /interface ethernet set [find default-name=ether4] comment="ep-01 endpoint"
-/interface ethernet set [find default-name=ether5] comment="Vela server (arx)"
+/interface ethernet set [find default-name=ether5] comment="vela-01 Vela server"
 /interface ethernet set [find default-name=ether6] comment="ap-01 access point (PoE)"
 /interface ethernet set [find default-name=ether7] comment="sen-N1 capture port: mirror of ether6 and ether8, not in the bridge"
 /interface ethernet set [find default-name=ether8] comment="sw-01 switch uplink (spare lab port without sw-01); mirrored"
@@ -120,9 +120,11 @@
 :do { :local f [:parse "/interface ethernet poe set [find name=ether6] poe-out=auto-on"]; $f; :put "   OK    ether6 gives PoE power to a device that asks for it" } on-error={ :put "   NOTE  No PoE on this model: power the access point with its own supply" }
 
 :put "== 8/8 Management and clock"
-/ip service set [find name~"^(telnet|ftp|www|www-ssl|api|api-ssl)\$"] disabled=yes
-/ip service set [find name=ssh] disabled=no
-/ip service set [find name=winbox] disabled=no
+# By name, never [find ...]: RouterOS 7.2x also lists each open WinBox or ssh session
+# under /ip service, and setting one of those fails ("configured elsewhere").
+:foreach s in={"telnet";"ftp";"www";"www-ssl";"api";"api-ssl"} do={ /ip service set $s disabled=yes }
+/ip service set ssh disabled=no
+/ip service set winbox disabled=no
 /system clock set time-zone-autodetect=no time-zone-name=$velaTimeZone
 :put ("   OK    WinBox and ssh only; time zone " . $velaTimeZone)
 

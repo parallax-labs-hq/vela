@@ -30,7 +30,7 @@
 :local addr ("10.44.0." . $last)
 :local cidr ($addr . "/24")
 :if ([:len [/interface bridge find name=bridge]] = 0) do={ :error "No bridge named 'bridge'. Reset to the factory default configuration first (guide step 3)." }
-:put ("Provisioning " . $name . " with lab address " . $cidr . " on " . [/system routerboard get model])
+:put ("Provisioning " . $name . " with lab address " . $cidr . " on " . [/system resource get board-name])
 
 :put "== 1/7 Name"
 /system identity set name=$name
@@ -82,9 +82,11 @@
 :do { :local f [:parse "/interface ethernet poe set [find name=ether5] poe-out=off"]; $f; :put "   OK    ether5 gives no PoE power (ep-10 has its own supply)" } on-error={ :put "   OK    No PoE out on this model" }
 
 :put "== 7/7 Management and clock"
-/ip service set [find name~"^(telnet|ftp|www|www-ssl|api|api-ssl)\$"] disabled=yes
-/ip service set [find name=ssh] disabled=no
-/ip service set [find name=winbox] disabled=no
+# By name, never [find ...]: RouterOS 7.2x also lists each open WinBox or ssh session
+# under /ip service, and setting one of those fails ("configured elsewhere").
+:foreach s in={"telnet";"ftp";"www";"www-ssl";"api";"api-ssl"} do={ /ip service set $s disabled=yes }
+/ip service set ssh disabled=no
+/ip service set winbox disabled=no
 /system clock set time-zone-autodetect=no time-zone-name=$velaTimeZone
 :put ("   OK    WinBox and ssh only; time zone " . $velaTimeZone)
 

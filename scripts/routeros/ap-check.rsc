@@ -19,13 +19,15 @@
 :put ""
 
 # Hardware and software
-:local model [/system routerboard get model]
+:local model [/system resource get board-name]
 :if ([:typeof [:find $model "cAP"]] != "nil") do={ :put ("PASS  Model " . $model) } else={ :set warns ($warns + 1); :put ("WARN  Model " . $model . ": this check is written for the cAP ax") }
 :local ver [/system resource get version]
 :if ([:pick $ver 0 1] = "7") do={ :put ("PASS  RouterOS " . $ver) } else={ :set fails ($fails + 1); :put ("FAIL  RouterOS " . $ver . ": install RouterOS 7 (guide step 4)") }
-:local fwNow [/system routerboard get current-firmware]
-:local fwNew [/system routerboard get upgrade-firmware]
-:if ($fwNow = $fwNew) do={ :put ("PASS  Firmware " . $fwNow . " matches RouterOS") } else={ :set warns ($warns + 1); :put ("WARN  Firmware " . $fwNow . ", RouterOS offers " . $fwNew . ": run /system routerboard upgrade, then /system reboot") }
+:do {
+  :local fwNow [/system routerboard get current-firmware]
+  :local fwNew [/system routerboard get upgrade-firmware]
+  :if ($fwNow = $fwNew) do={ :put ("PASS  Firmware " . $fwNow . " matches RouterOS") } else={ :set warns ($warns + 1); :put ("WARN  Firmware " . $fwNow . ", RouterOS offers " . $fwNew . ": run /system routerboard upgrade, then /system reboot") }
+} on-error={ :put "NOTE  No RouterBOARD firmware to compare (virtual router)" }
 
 # Name and address
 :local ident [/system identity get name]
@@ -53,7 +55,9 @@
 :if ([:len [/interface wifi find default-name=wifi2 disabled=no]] = 0) do={ :put "PASS  wifi2 (2.4 GHz) off" } else={ :set warns ($warns + 1); :put "WARN  wifi2 (2.4 GHz) is on: school IT approved only one lab SSID band" }
 
 # Management
-:if ([:len [/ip service find disabled=no name~"^(telnet|ftp|www|www-ssl|api|api-ssl)\$"]] = 0) do={ :put "PASS  Only WinBox and ssh are on" } else={ :set warns ($warns + 1); :put "WARN  Telnet, FTP, web or API service is on" }
+:local svcOn 0
+:foreach s in={"telnet";"ftp";"www";"www-ssl";"api";"api-ssl"} do={ :if (![/ip service get $s disabled]) do={ :set svcOn ($svcOn + 1) } }
+:if ($svcOn = 0) do={ :put "PASS  Only WinBox and ssh are on" } else={ :set warns ($warns + 1); :put "WARN  Telnet, FTP, web or API service is on" }
 :if ([/ip dns get allow-remote-requests] = false) do={ :put "PASS  Answers no DNS lookups" } else={ :set fails ($fails + 1); :put "FAIL  Answers DNS lookups (allow-remote-requests)" }
 
 :put ""

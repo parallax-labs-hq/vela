@@ -13,13 +13,15 @@
 :put ""
 
 # Hardware and software
-:local model [/system routerboard get model]
+:local model [/system resource get board-name]
 :if ([:typeof [:find $model "RB760iGS"]] != "nil") do={ :put ("PASS  Model " . $model . " (hEX S)") } else={ :set warns ($warns + 1); :put ("WARN  Model " . $model . ": this check is written for the hEX S (RB760iGS)") }
 :local ver [/system resource get version]
 :if ([:pick $ver 0 1] = "7") do={ :put ("PASS  RouterOS " . $ver) } else={ :set fails ($fails + 1); :put ("FAIL  RouterOS " . $ver . ": install RouterOS 7 (guide step 4)") }
-:local fwNow [/system routerboard get current-firmware]
-:local fwNew [/system routerboard get upgrade-firmware]
-:if ($fwNow = $fwNew) do={ :put ("PASS  Firmware " . $fwNow . " matches RouterOS") } else={ :set warns ($warns + 1); :put ("WARN  Firmware " . $fwNow . ", RouterOS offers " . $fwNew . ": run /system routerboard upgrade, then /system reboot") }
+:do {
+  :local fwNow [/system routerboard get current-firmware]
+  :local fwNew [/system routerboard get upgrade-firmware]
+  :if ($fwNow = $fwNew) do={ :put ("PASS  Firmware " . $fwNow . " matches RouterOS") } else={ :set warns ($warns + 1); :put ("WARN  Firmware " . $fwNow . ", RouterOS offers " . $fwNew . ": run /system routerboard upgrade, then /system reboot") }
+} on-error={ :put "NOTE  No RouterBOARD firmware to compare (virtual router)" }
 
 # Name
 :local ident [/system identity get name]
@@ -56,7 +58,9 @@
 :if ([:len [/interface list member find list=LAN interface=ether1]] = 1 && [:len [/interface list member find list=LAN interface=ether2]] = 1) do={ :put "PASS  Both links count as inside the lab (LAN list)" } else={ :set fails ($fails + 1); :put "FAIL  A link is not in the LAN list: the firewall blocks WinBox and ssh across it (run rtr-setup.rsc)" }
 
 # Management
-:if ([:len [/ip service find disabled=no name~"^(telnet|ftp|www|www-ssl|api|api-ssl)\$"]] = 0) do={ :put "PASS  Only WinBox and ssh are on" } else={ :set warns ($warns + 1); :put "WARN  Telnet, FTP, web or API service is on" }
+:local svcOn 0
+:foreach s in={"telnet";"ftp";"www";"www-ssl";"api";"api-ssl"} do={ :if (![/ip service get $s disabled]) do={ :set svcOn ($svcOn + 1) } }
+:if ($svcOn = 0) do={ :put "PASS  Only WinBox and ssh are on" } else={ :set warns ($warns + 1); :put "WARN  Telnet, FTP, web or API service is on" }
 :if ([:len [/user find name=admin]] = 1) do={ :put "PASS  admin account present (password set in guide step 3)" }
 
 # Cabled for the routing lab: rsw-01 answers across a link

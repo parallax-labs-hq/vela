@@ -32,7 +32,7 @@
 :if ($name = "px-ap-01") do={ :set last 103 }
 :local cidr ("10.44.0." . $last . "/24")
 :if ([:len [/interface wifi find default-name=wifi1]] = 0) do={ :error "No wifi1 interface: this script is for the cAP ax (RouterOS 7 with the wifi package)" }
-:put ("Provisioning " . $name . " with lab address " . $cidr . " on " . [/system routerboard get model])
+:put ("Provisioning " . $name . " with lab address " . $cidr . " on " . [/system resource get board-name])
 
 :put "== 1/6 Name"
 /system identity set name=$name
@@ -63,7 +63,9 @@
 :put "   NOTE  Set the channel and power school IT approved (guide step 7)"
 
 :put "== 5/6 Management"
-/ip service set [find where name~"^(telnet|ftp|www|www-ssl|api|api-ssl)\$"] disabled=yes
+# By name, never [find ...]: RouterOS 7.2x also lists each open WinBox or ssh session
+# under /ip service, and setting one of those fails ("configured elsewhere").
+:foreach s in={"telnet";"ftp";"www";"www-ssl";"api";"api-ssl"} do={ /ip service set $s disabled=yes }
 /ip dns set allow-remote-requests=no
 /system clock set time-zone-name=$velaTimeZone
 :put ("   OK    WinBox and ssh only; no DNS answers; time zone " . $velaTimeZone)
