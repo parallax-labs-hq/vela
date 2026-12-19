@@ -27,6 +27,8 @@ plays:
 - `arp-path` — on-path between two scoped hosts (bettercap/arpspoof)
 - `rogue-dhcp` — a rogue DHCP/DNS server on the lab segment (dnsmasq)
 - `noisy-guest`, `auto-campaign` — scripted noise for the detection lessons
+- `flood` — a 20-second MAC flood (`flood mac`) or Smurf burst (`flood smurf`)
+  in an isolated tank, at a fixed low rate (the one denial-of-service-style play)
 
 An instructor **pack** still adds the per-campaign `data/` (made-up accounts,
 passwords, answer notes) and may add campaign-specific plays. Install it with:
@@ -37,9 +39,12 @@ A pack is a `.tar.gz` with the same layout as this folder (`plays/`, `scopes/`,
 `data/`); installing it fills `/var/lib/vela/plays`, which `vela-play` checks
 before the copies here. Only `data/` (the keys) stays private.
 
-Not built here: `flood` (a Layer-2/`smurf` flood in the isolated tank for
-cyb-p05) is the one DoS-class play; it is left out pending a decision, and the
-instructor packet carries its by-hand steps meanwhile.
+`flood` is the one denial-of-service-style play, so it is bounded more tightly
+than the rest (parallax, 2026-12-19): each burst is fixed at 20 seconds and a
+low rate (100 made-up MACs or 10 pings a second), is killed at 25 seconds even
+if the session drops, and refuses to start if the main lab (10.44.0.1 or
+10.44.0.10) answers on the lab port, so it only runs in a tank cabled to
+nothing else. Smurf runs for cyb-p05 only.
 
 ## Guardrails (enforced in `vela-play`, every run)
 

@@ -164,10 +164,17 @@ these hold, and stops with a `STOP:` line otherwise:
 Every run is written to `/var/log/vela/plays.log` and the system journal, so
 the red-team steps are the same, logged, and bounded every class.
 
+The `flood` play (MAC flood and Smurf bursts for cyb-p05, MAC flood for
+net-p08) adds its own fence: 20-second bursts at a fixed low rate, a hard stop
+at 25 seconds, and an "is the main lab here?" probe on the lab port before
+every burst. If 10.44.0.1 or 10.44.0.10 answers, it stops: the tank must be
+cabled to nothing else.
+
 ### Installing the plays
 
 The setup plays, the **red-team plays** (`guess-ssh`, `port-scan`,
-`scan-versions`, `arp-path`, `rogue-dhcp`, `noisy-guest`, `auto-campaign`) and
+`scan-versions`, `arp-path`, `rogue-dhcp`, `noisy-guest`, `auto-campaign`,
+`flood`) and
 the scope files all ship with Vela. parallax decided (2026-12-15) the range
 pack is **public; only keys stay private** — made-up passwords, answer notes
 and scoring keys live in the private instructor `data/` and are never committed

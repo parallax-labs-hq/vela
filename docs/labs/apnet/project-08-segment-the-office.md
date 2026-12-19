@@ -357,7 +357,8 @@ never on the bench. The instructor must be present.
 
 - **Watch it fill.** Ping between the two endpoints and note the MAC
   table. Range control then runs a MAC flood from sen-RT1, plugged into
-  the practice switch only. Watch the table count climb. What happens
+  the practice switch only (sudo vela-play scope net-p08, then sudo
+  vela-play flood mac: 20 seconds of made-up addresses). Watch the table count climb. What happens
   to traffic between the two endpoints?
 - **Limit it.** Set a limit on learned MAC addresses for sen-RT1's port
   (the range card has the setting for the practice switch's model) and
