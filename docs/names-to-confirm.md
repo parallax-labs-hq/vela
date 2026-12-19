@@ -565,3 +565,16 @@ words of their day.
 | `/srv/hunt`, case **GG-0412** | Campaign 10's scavenger hunt folder on ep-02 and its made-up case number |
 | `gg-loyalty-PRACTICE.csv` | Campaign 12's made-up practice file |
 | `lab-poe-cycle`, `lab-quiet-fail`, OSPF instance `lab` | RouterOS names range control adds by hand until rsw-fault and the lab profiles have them |
+
+## Cart rebuild: backup and the honeypot (2026-12-19)
+
+| Name | What it is |
+|---|---|
+| **vela-backup**, **vela-restore** | Commands on vela-01 (scripts/vela-backup.sh, vela-restore.sh); guide `docs/setup/backup-restore-vela-01.md` "Back up and restore vela-01" |
+| `vela-backup-<name>-<UTC time>.tar.gz`, `/var/backups/vela`, `before-restore-<time>.tar.gz` | Backup file name, where nightly backups go, and the undo copy vela-restore makes |
+| **vela-backup.timer** | The nightly backup (02:30) |
+| **sen-H1** honeypot role, guide `docs/setup/provision-sen-h1.md` "Provision sen-H1" | Fake file server (SSH 22, FTP 21, telnet 23, web sign-in 80) on OpenCanary |
+| **vela-opencanary**, **vela-honeypot** (services, account), `/opt/vela-honeypot`, `/etc/vela/honeypot.env`, `detego/honeypot/vela_honeypot.py` | The fake services, the reporter, their files |
+| Admin ssh on **port 2222** on sen-H1 | So the fake SSH can take port 22 |
+| Alert names **VELA HONEYPOT: ...**, datasets `honeypot.<service>.<action>` | How honeypot touches show in Vela |
+| Auto-install menu entry **sen-Hn Honeypot** | roles.txt key `sen-h` |

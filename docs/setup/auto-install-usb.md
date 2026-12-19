@@ -32,6 +32,7 @@ with Raspberry Pi Imager, as their device guides show.
 | ep-NN Endpoint | Endpoint | None | [Provision ep-01](provision-ep-01.md) |
 | ep-10 Practice target | Endpoint with Juice Shop and DVWA (--targets) | None | [Provision ep-10](provision-ep-10.md) |
 | sen-NN Network sensor | Network sensor | None | [Provision sen-N1](provision-sen-n1.md) |
+| sen-Hn Honeypot | Honeypot: fake file server that reports every touch to Vela (draft) | None | [Provision sen-H1](provision-sen-h1.md) |
 | sen-RTn Red-team workstation | Red-team workstation, with Metasploit unless the image was built with --no-metasploit | Xfce | [Provision sen-RT1](provision-sen-rt1.md) |
 | ops-NN Ops workstation | Ops workstation with Brave (or the browser chosen with --browser) | Xfce | [Provision ops-01](provision-ops-01.md) |
 | srv-NN Lab services server | Lab DNS for the lab network | None | [Provision srv-01](provision-srv-01.md) |

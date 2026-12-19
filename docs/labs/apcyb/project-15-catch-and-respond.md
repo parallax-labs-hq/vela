@@ -51,7 +51,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| Honeypot *(to build)* | sen-H1 at 10.44.0.45 runs a fake file server (SSH and a file share that accept the made-up "guest" sign-in) and reports every touch to Vela |
+| Honeypot | sen-H1 at 10.44.0.45 runs a fake file server (SSH, an FTP file share, telnet and a storage box's web sign-in page; every sign-in is refused and recorded) and reports every touch to Vela as an alert ([Provision sen-H1](../../setup/provision-sen-h1.md), draft) |
 | File server | Range play **file-server** *(to build)* on ep-02 creates /srv/share with made-up folders (contracts, payroll, menus) and the made-up staff accounts |
 | Red | The practice card (instructor site) gives the red cell its mission and one leaked staff password |
 
@@ -383,9 +383,10 @@ planted sign-ins, restores the staff accounts) and close the case.
 
 ### From Mission A
 
-- Honeypot on sen-H1 *(to build)*: a light honeypot (OpenCanary or
-  Cowrie, both in or near Debian) reporting to Vela; tiny RAM cost on a
-  Pi. Role sen-H1 at .45 is already in the range table.
+- Honeypot on sen-H1: built 2026-12-19 with OpenCanary ([Provision sen-H1](../../setup/provision-sen-h1.md), draft);
+  about 60 MB of RAM on a Pi. Sign-ins are refused, not accepted (the
+  older plan said the "guest" sign-in would work; that needs Cowrie).
+  The **honeypot --reset** range play is still to build.
 - auditd adds small CPU cost on ep-02 with one watch.
 - Animus file watch *(to build)* could replace the auditctl step later.
 

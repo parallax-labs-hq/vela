@@ -44,6 +44,7 @@ if [[ "${NAME,,}" == px-* ]]; then PX=100; base="${NAME:3}"; fi
 shopt -s nocasematch
 if [[ "$base" =~ ^ep-(0[1-9]|[12][0-9])$ ]]; then ROLE=endpoint; LAST=$((60 + 10#${BASH_REMATCH[1]}))
 elif [[ "$base" =~ ^sen-N([1-9]|1[0-9])$ ]]; then ROLE=sensor; LAST=$((20 + BASH_REMATCH[1]))
+elif [[ "$base" =~ ^sen-H([12])$ ]]; then ROLE=honeypot; LAST=$((44 + BASH_REMATCH[1]))
 elif [[ "$base" =~ ^sen-RT([12])$ ]]; then ROLE=redteam; LAST=$((47 + BASH_REMATCH[1]))
 elif [[ "$base" =~ ^ops-0([1-9])$ ]]; then ROLE=ops; LAST=$((90 + BASH_REMATCH[1]))
 elif [[ "$base" =~ ^srv-0([1-9])$ ]]; then ROLE=services; LAST=$((10 + BASH_REMATCH[1]))
@@ -51,7 +52,7 @@ elif [[ "$base" =~ ^vela-01$ ]]; then LAST=10; [[ "$(recorded BUILD)" == minerva
 elif [[ "$base" =~ ^arx$ ]]; then ROLE=server; LAST=10   # old name for vela-01 (Arx build)
 fi
 shopt -u nocasematch
-[[ -n "$ROLE" ]] || { echo "vela-check: '$NAME' is not a role name (ep-01, sen-N1, sen-RT1, ops-01, srv-01, vela-01, optionally px-)." >&2; exit 1; }
+[[ -n "$ROLE" ]] || { echo "vela-check: '$NAME' is not a role name (ep-01, sen-N1, sen-H1, sen-RT1, ops-01, srv-01, vela-01, optionally px-)." >&2; exit 1; }
 [[ -n "$ADDRESS" ]] || ADDRESS="10.44.0.$((LAST + PX))"
 [[ -n "$IFACE" ]] || { [[ -e /sys/class/net/eth0 ]] && IFACE=eth0; }
 SERVER="10.44.0.$((10 + PX))" GATEWAY="10.44.0.1"
@@ -69,7 +70,7 @@ if [[ -r /etc/vela/zone ]]; then
     ZONE_GW=$(grep -E '^GATEWAY=' /etc/vela/zone | cut -d= -f2); GATEWAY="$ZONE_GW"
   fi
 fi
-case "$ROLE" in services) MINMEM=1500 ;; endpoint|ops) MINMEM=3500 ;; sensor|minerva) MINMEM=3500 ;; server|redteam) MINMEM=7500 ;; esac
+case "$ROLE" in services|honeypot) MINMEM=1500 ;; endpoint|ops) MINMEM=3500 ;; sensor|minerva) MINMEM=3500 ;; server|redteam) MINMEM=7500 ;; esac
 
 printf '%sChecking %s (%s, lab address %s on %s)%s\n' "$C" "$NAME" "$ROLE" "$ADDRESS" "${IFACE:-?}" "$N"
 [[ -z "$ZONE_NOTE" ]] || warn "Wi-Fi $ZONE_NOTE. Home again after the lab: sudo vela-zone 0"
@@ -361,6 +362,27 @@ case "$ROLE" in
     ;;
   services)
     check_lab_dns
+    ;;
+  honeypot)
+    for u in vela-opencanary vela-honeypot; do
+      systemctl is-enabled --quiet "$u" 2>/dev/null && pass "$u starts at boot" || fail "$u not installed or not enabled. Run: sudo vela-setup"
+      systemctl is-active --quiet "$u" 2>/dev/null && pass "$u running" || fail "$u not running (sudo systemctl restart $u; journalctl -u $u)"
+    done
+    if command -v ss >/dev/null; then
+      listening=$(ss -Htln 2>/dev/null | awk '{print $4}')
+      for port in 21 22 23 80; do
+        if grep -qx "$ADDRESS:$port" <<<"$listening"; then pass "Fake service on $ADDRESS:$port"
+        elif grep -qE "^(0\.0\.0\.0|\*|\[::\]):$port$" <<<"$listening"; then fail "Port $port answers on every network, not just the lab port. Run: sudo vela-setup"
+        else fail "Nothing on $ADDRESS:$port (lab cable in? sudo systemctl restart vela-opencanary)"; fi
+      done
+      grep -qE ":2222$" <<<"$listening" && pass "Admin ssh on port 2222" || warn "Admin ssh is not on port 2222. Run: sudo vela-setup"
+    fi
+    if [[ -r /etc/vela/honeypot.env ]]; then
+      url=$(grep -E '^VELA_STORE_URL=' /etc/vela/honeypot.env | cut -d= -f2-)
+      code=$(curl -sS -m 5 -o /dev/null -w '%{http_code}' "${url%/api/ingest}/api/health" 2>/dev/null || true)
+      [[ "$code" == 200 ]] && pass "Vela server answers at ${url%/api/ingest}: touches reach it" \
+        || warn "Vela server not reached at ${url%/api/ingest} (fine until vela-01 is on the lab network); touches are held and sent later"
+    else fail "No /etc/vela/honeypot.env. Run: sudo vela-setup"; fi
     ;;
   redteam)
     systemctl is-enabled --quiet vela-rt-guard 2>/dev/null && pass "Red-team guard starts at boot" || fail "Red-team guard not installed or not enabled. Run: sudo vela-setup"

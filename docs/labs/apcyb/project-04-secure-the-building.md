@@ -497,7 +497,7 @@ events in Vela.
   drop box into the mirrored port instead.
 - The made-up floor plan, badge log and camera notes can reuse the
   Scenario 2A student pack (Snapgram Labs).
-- Optional: add sen-H1 *(to build)* so the drop box's first scan trips a
+- Optional: add sen-H1 ([Provision sen-H1](../../setup/provision-sen-h1.md), draft) so the drop box's first scan trips a
   honeypot alert too.
 
 ### From Mission C

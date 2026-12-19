@@ -13,6 +13,10 @@
 #                         --targets also a practice target
 #                         (Juice Shop, DVWA), e.g. ep-10 .70
 #   sen-N1 ... sen-N19    network sensor (Detego)             .21 ... .39
+#   sen-H1, sen-H2        honeypot: fake file server (SSH,    .45, .46
+#                         FTP, telnet, a web sign-in page)
+#                         that reports every touch to Vela
+#                         as an alert; admin ssh on port 2222
 #   sen-RT1, sen-RT2      red-team workstation: attack tools  .48, .49
 #                         behind the red-team guard (sends
 #                         traffic to the lab network only)
@@ -144,6 +148,8 @@ if [[ "$base" =~ ^ep-(0[1-9]|[12][0-9])$ ]]; then
   ROLE=endpoint; LAST=$((60 + 10#${BASH_REMATCH[1]})); base="ep-${BASH_REMATCH[1]}"
 elif [[ "$base" =~ ^sen-N([1-9]|1[0-9])$ ]]; then
   ROLE=sensor; LAST=$((20 + BASH_REMATCH[1])); base="sen-N${BASH_REMATCH[1]}"
+elif [[ "$base" =~ ^sen-H([12])$ ]]; then
+  ROLE=honeypot; LAST=$((44 + BASH_REMATCH[1])); base="sen-H${BASH_REMATCH[1]}"
 elif [[ "$base" =~ ^sen-RT([12])$ ]]; then
   ROLE=redteam; LAST=$((47 + BASH_REMATCH[1])); base="sen-RT${BASH_REMATCH[1]}"
 elif [[ "$base" =~ ^ops-0([1-9])$ ]]; then
@@ -162,7 +168,7 @@ if [[ "$base" =~ ^vela-01$ ]]; then
   case "$BUILD" in minerva) ROLE=minerva ;; arx) ROLE=server ;; *) die "--build must be minerva or arx (got '$BUILD')." ;; esac
 fi
 shopt -u nocasematch
-[[ -n "$ROLE" ]] || die "'$NAME' is not a role name this script provisions: ep-01 ... ep-29, sen-N1 ... sen-N19, sen-RT1, sen-RT2, ops-01 ... ops-09, srv-01 ... srv-09, or vela-01, each optionally with the px- prefix."
+[[ -n "$ROLE" ]] || die "'$NAME' is not a role name this script provisions: ep-01 ... ep-29, sen-N1 ... sen-N19, sen-H1, sen-H2, sen-RT1, sen-RT2, ops-01 ... ops-09, srv-01 ... srv-09, or vela-01, each optionally with the px- prefix."
 [[ "$MSF" != yes || "$ROLE" == redteam ]] || die "--metasploit is for the red-team workstation (sen-RT1, sen-RT2) only."
 [[ "$TARGETS" != yes || "$ROLE" == endpoint ]] || die "--targets is for an endpoint (ep-01 ... ep-29) only. Practice targets never go on the red-team workstation or a Vela device."
 [[ "$LABDNS" != yes || "$ROLE" == server || "$ROLE" == minerva ]] || die "--lab-dns is for vela-01 only (a small range without srv-01). srv-01 always runs lab DNS."
@@ -467,6 +473,7 @@ TOOLS=(curl ca-certificates python3 openssh-server iputils-ping bind9-dnsutils n
 [[ "$ROLE" == ops ]] && TOOLS+=(wireshark tshark mtr-tiny traceroute unzip openssh-client)
 [[ "$TARGETS" == yes ]] && TOOLS+=(docker.io nftables)
 [[ "$LABDNS" == yes ]] && TOOLS+=(dnsmasq)
+[[ "$ROLE" == honeypot ]] && TOOLS+=(python3-venv python3-pip)
 if [[ "$ONLINE" == yes ]]; then
   # An offline install (Debian DVD or USB, no network mirror) leaves apt with
   # no online archive, so updates and tools could not download. Add Debian's
@@ -731,6 +738,114 @@ install_browser() {
       fi ;;
   esac
 }
+# The honeypot (sen-H1, sen-H2): OpenCanary runs fake services on the lab
+# address only, and vela-honeypot sends every touch to the Vela server as an
+# alert. Nothing here has a real job, so any touch is suspicious. Admin ssh
+# moves to port 2222 so the fake SSH can take port 22.
+HP_DIR=/opt/vela-honeypot
+HP_OPENCANARY=opencanary==0.9.10
+install_honeypot() {
+  local venv="$HP_DIR/venv" server
+  server="$LAB_PREFIX.$((10 + PX))"
+  id vela-honeypot >/dev/null 2>&1 || useradd --system --home-dir "$HP_DIR" --shell /usr/sbin/nologin vela-honeypot
+  mkdir -p "$HP_DIR" /etc/opencanaryd /var/log/vela-honeypot
+  chown vela-honeypot:vela-honeypot /var/log/vela-honeypot
+  # Admin ssh on port 2222 (the honeypot's fake SSH answers on 22).
+  mkdir -p /etc/ssh/sshd_config.d
+  printf '%s\n' "# Vela honeypot (vela-setup.sh): admin ssh moves here; the fake SSH honeypot answers on port 22." "Port 2222" \
+    > /etc/ssh/sshd_config.d/90-vela-honeypot.conf
+  systemctl restart ssh >/dev/null 2>&1 && ok "Admin ssh now on port 2222 (ssh -p 2222 $ACCOUNT@$ADDRESS)" || note "ssh did not restart; admin ssh is set to port 2222"
+  # OpenCanary in its own Python environment, from PyPI (online).
+  if [[ -x "$venv/bin/twistd" && "$UPDATE" == no ]]; then ok "OpenCanary already installed"
+  elif [[ "$ONLINE" == yes ]]; then
+    python3 -m venv "$venv"
+    "$venv/bin/pip" install -q --upgrade pip >/dev/null 2>&1 || true
+    if ! "$venv/bin/pip" install -q "$HP_OPENCANARY" >"$TMP/pip.log" 2>&1; then
+      # No ready-made package for this computer: build it (adds about 250 MB of build tools).
+      apt-get -y -q install build-essential python3-dev libffi-dev libssl-dev >/dev/null
+      "$venv/bin/pip" install -q "$HP_OPENCANARY" >"$TMP/pip.log" 2>&1 || { tail -5 "$TMP/pip.log"; die "OpenCanary did not install (lines above)."; }
+    fi
+    ok "OpenCanary installed ($HP_OPENCANARY, $venv)"
+  else
+    [[ -x "$venv/bin/twistd" ]] || die "no internet and OpenCanary is not installed yet. Join the update network and run again."
+  fi
+  get_vela
+  install -m 755 "$SRC/detego/honeypot/vela_honeypot.py" "$HP_DIR/vela_honeypot.py"
+  python3 - "$NAME" "$ADDRESS" > /etc/opencanaryd/opencanary.conf <<'PY'
+import json, sys
+name, addr = sys.argv[1], sys.argv[2]
+c = {
+  "device.node_id": name, "device.listen_addr": addr,
+  "ip.ignorelist": [], "logtype.ignorelist": [],
+  "ftp.enabled": True, "ftp.port": 21, "ftp.banner": "FTP server ready",
+  "ssh.enabled": True, "ssh.port": 22, "ssh.version": "SSH-2.0-OpenSSH_10.0p2 Debian-7",
+  "telnet.enabled": True, "telnet.port": 23, "telnet.banner": "", "telnet.log_tcp_connection": True,
+  "telnet.max_connections": 64, "telnet.timeout": 120,
+  "http.enabled": True, "http.port": 80, "http.skin": "nasLogin", "http.banner": "Apache/2.4.65 (Debian)",
+  "http.log_unimplemented_method_requests": True, "http.log_redirect_request": False,
+  "logger": {"class": "PyLogger", "kwargs": {
+    "formatters": {"plain": {"format": "%(message)s"}},
+    "handlers": {"file": {"class": "logging.FileHandler", "filename": "/var/log/vela-honeypot/opencanary.json", "formatter": "plain"}}}},
+}
+for k in ("https", "httpproxy", "llmnr", "portscan", "smb", "mysql", "mssql", "redis", "rdp", "sip", "snmp", "ntp", "tftp", "tcpbanner", "vnc", "git", "mongodb"):
+    c[k + ".enabled"] = False
+print(json.dumps(c, indent=2))
+PY
+  chmod 644 /etc/opencanaryd/opencanary.conf
+  mkdir -p /etc/vela
+  printf '%s\n' "# vela-honeypot settings (vela-setup.sh; rewritten on every run)." "VELA_SENSOR=$NAME" \
+    "VELA_STORE_URL=http://$server:8040/api/ingest" "VELA_HONEYPOT_LOG=/var/log/vela-honeypot/opencanary.json" > /etc/vela/honeypot.env
+  cat > /etc/systemd/system/vela-opencanary.service <<UNIT
+[Unit]
+Description=Vela honeypot: OpenCanary fake services on the lab address $ADDRESS
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=vela-honeypot
+Group=vela-honeypot
+WorkingDirectory=$HP_DIR
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+ExecStart=$venv/bin/twistd --nodaemon --pidfile= --python=$venv/bin/opencanary.tac
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target
+UNIT
+  cat > /etc/systemd/system/vela-honeypot.service <<UNIT
+[Unit]
+Description=Vela honeypot reporter: every touch on $NAME goes to Vela as an alert
+After=vela-opencanary.service
+[Service]
+User=vela-honeypot
+Group=vela-honeypot
+EnvironmentFile=/etc/vela/honeypot.env
+ExecStart=/usr/bin/python3 $HP_DIR/vela_honeypot.py
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target
+UNIT
+  cat > /etc/logrotate.d/vela-honeypot <<'ROT'
+/var/log/vela-honeypot/opencanary.json {
+    daily
+    rotate 7
+    maxsize 50M
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+}
+ROT
+  systemctl daemon-reload
+  systemctl enable vela-opencanary vela-honeypot >/dev/null 2>&1
+  systemctl restart vela-opencanary vela-honeypot \
+    && ok "Honeypot on: fake SSH 22, FTP 21, telnet 23 and a web sign-in page on 80, on $ADDRESS only" \
+    || note "The honeypot did not start yet (it needs the lab address up); vela-check shows why"
+  ok "Every touch goes to the Vela server at $server as an alert (/etc/vela/honeypot.env)"
+}
 case "$ROLE" in
   services)
     start_lab_dns
@@ -787,6 +902,9 @@ case "$ROLE" in
     systemctl restart vela >/dev/null 2>&1 || note "Vela did not restart; vela-check shows why"
     ok "Vela installed as $NAME ($( [[ $ROLE == minerva ]] && echo 'Minerva build' || echo "$vrole" ), TEST mode)"
     if [[ "$LABDNS" == yes ]]; then start_lab_dns; elif [[ "$LABDNS" == no ]]; then stop_lab_dns; fi
+    ;;
+  honeypot)
+    install_honeypot
     ;;
   redteam)
     # Attack tools from Debian's own archive. The core group must install;

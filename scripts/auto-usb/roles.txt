@@ -9,6 +9,7 @@ vela-minerva|vela-01|xfce|--build minerva|vela-01   Vela server, Minerva build (
 ep|ep-01|none||ep-NN     Endpoint
 ep-targets|ep-10|none|--targets|ep-10     Practice target (Juice Shop, DVWA)
 sen-n|sen-N1|none||sen-NN    Network sensor
+sen-h|sen-H1|none||sen-Hn    Honeypot (fake file server, reports to Vela)
 sen-rt|sen-RT1|xfce|@MSF@|sen-RTn   Red-team workstation (Xfce@MSF_LABEL@)
 ops|ops-01|xfce|--browser @BROWSER@|ops-NN    Ops workstation (Xfce, @BROWSER_LABEL@)
 srv|srv-01|none||srv-NN    Lab services server (lab DNS)
