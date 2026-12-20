@@ -140,8 +140,14 @@ recorded() { [[ -f "$ROLEFILE" ]] && grep -E "^$1=" "$ROLEFILE" | tail -1 | cut 
 [[ -n "$LABDNS" ]] || LABDNS=$(recorded LAB_DNS)
 
 # Role and address from the name (docs/range-builds.md section 2).
-PX=0 base="$NAME"
-if [[ "${NAME,,}" == px-* ]]; then PX=100; base="${NAME:3}"; fi
+# A lab prefix in front of the role name (smith-ep-01): px- is Parallax Labs'
+# demo prefix and adds 100 to the address; any other prefix (1-8 letters
+# and digits) only changes the name, never the address.
+PX=0 PREFIX="" base="$NAME"
+if [[ "${NAME,,}" =~ ^([a-z][a-z0-9]{0,7})-(ep-[0-9]+|sen-[a-z]+[0-9]+|ops-[0-9]+|srv-[0-9]+|vela-01|arx)$ ]]; then
+  PREFIX="${BASH_REMATCH[1]}"; base="${NAME#*-}"
+  [[ "$PREFIX" == px ]] && PX=100
+fi
 ROLE="" LAST=0
 shopt -s nocasematch
 if [[ "$base" =~ ^ep-(0[1-9]|[12][0-9])$ ]]; then
@@ -168,7 +174,7 @@ if [[ "$base" =~ ^vela-01$ ]]; then
   case "$BUILD" in minerva) ROLE=minerva ;; arx) ROLE=server ;; *) die "--build must be minerva or arx (got '$BUILD')." ;; esac
 fi
 shopt -u nocasematch
-[[ -n "$ROLE" ]] || die "'$NAME' is not a role name this script provisions: ep-01 ... ep-29, sen-N1 ... sen-N19, sen-H1, sen-H2, sen-RT1, sen-RT2, ops-01 ... ops-09, srv-01 ... srv-09, or vela-01, each optionally with the px- prefix."
+[[ -n "$ROLE" ]] || die "'$NAME' is not a role name this script provisions: ep-01 ... ep-29, sen-N1 ... sen-N19, sen-H1, sen-H2, sen-RT1, sen-RT2, ops-01 ... ops-09, srv-01 ... srv-09, or vela-01, each optionally with a lab prefix (px-ep-01, smith-ep-01)."
 [[ "$MSF" != yes || "$ROLE" == redteam ]] || die "--metasploit is for the red-team workstation (sen-RT1, sen-RT2) only."
 [[ "$TARGETS" != yes || "$ROLE" == endpoint ]] || die "--targets is for an endpoint (ep-01 ... ep-29) only. Practice targets never go on the red-team workstation or a Vela device."
 [[ "$LABDNS" != yes || "$ROLE" == server || "$ROLE" == minerva ]] || die "--lab-dns is for vela-01 only (a small range without srv-01). srv-01 always runs lab DNS."
@@ -179,7 +185,7 @@ if [[ "$ROLE" == ops ]]; then
 else
   [[ -z "$BROWSER" ]] || die "--browser is for an ops workstation (ops-01 ... ops-09) only."
 fi
-NAME=$([[ $PX -eq 100 ]] && echo "px-$base" || echo "$base")
+NAME=$([[ -n "$PREFIX" ]] && echo "$PREFIX-$base" || echo "$base")
 [[ -n "$ADDRESS" ]] || ADDRESS="$LAB_PREFIX.$((LAST + PX))"
 [[ "$ADDRESS" =~ ^10\.44\.0\.([0-9]{1,3})$ ]] && (( BASH_REMATCH[1] >= 1 && BASH_REMATCH[1] <= 254 )) \
   || die "--address must be 10.44.0.1 ... 10.44.0.254 (got '$ADDRESS')."
@@ -411,6 +417,8 @@ write_lab_dns() {
       read -r n names <<<"$line"
       echo "$LAB_PREFIX.$n $names"
       (( n < 100 )) && echo "$LAB_PREFIX.$((n + 100)) $(sed 's/[^ ]*/px-&/g' <<<"$names")"
+      # This lab's own prefix (not px): same address as the plain name.
+      [[ -n "$PREFIX" && "$PREFIX" != px ]] && echo "$LAB_PREFIX.$n $(sed "s/[^ ]*/$PREFIX-&/g" <<<"$names")"
     done
     echo "# Lab application names: the practice store on $( ((PX)) && echo px-ep-10 || echo ep-10)."
     echo "$LAB_PREFIX.$((70 + PX)) store.snapgram.example store.lab.example store.worstbuy.example shop.glitchandgrind.example"

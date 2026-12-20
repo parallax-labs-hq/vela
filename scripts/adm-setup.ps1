@@ -18,7 +18,7 @@
 #   powershell -ExecutionPolicy Bypass -File .\adm-setup.ps1 -Name px-adm-01
 #
 # Options:
-#   -Name        adm-01 (default) ... adm-09, or px-adm-01 ... px-adm-09
+#   -Name        adm-01 (default) ... adm-09, or with a lab prefix: px-adm-01, smith-adm-01
 #   -Address     lab address; worked out from -Name when left out
 #                (adm-01 = 10.44.0.51, px-adm-01 = 10.44.0.151)
 #   -Adapter     name of the wired lab adapter, as Get-NetAdapter lists it;
@@ -61,13 +61,16 @@ $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
   throw "Run PowerShell as Administrator (right-click Windows PowerShell > Run as administrator)."
 }
-if ($Name -notmatch '^(px-)?adm-0[1-9]$') {
-  throw "Name must be adm-01 ... adm-09, or px-adm-01 ... px-adm-09 (got '$Name')."
+# A lab prefix in front (smith-adm-01, 1-8 letters and digits): px- is Parallax
+# Labs' demo prefix and adds 100 to the address; any other prefix only changes
+# the name. Windows names stop at 15 characters, hence the 8.
+if ($Name -notmatch '^(([a-zA-Z][a-zA-Z0-9]{0,7})-)?adm-0[1-9]$') {
+  throw "Name must be adm-01 ... adm-09, optionally with a lab prefix of up to 8 letters and digits: px-adm-01, smith-adm-01 (got '$Name')."
 }
 if (-not $Address) {
   $n = [int]$Name.Substring($Name.Length - 1)
   $last = 50 + $n
-  if ($Name.StartsWith("px-")) { $last += 100 }
+  if ($Name -like "px-*") { $last += 100 }
   $Address = "$LabPrefix.$last"
 }
 if ($Address -notmatch '^10\.44\.0\.(\d{1,3})$' -or [int]$Matches[1] -lt 1 -or [int]$Matches[1] -gt 254) {

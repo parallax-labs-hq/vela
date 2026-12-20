@@ -24,7 +24,13 @@
 :if ([:typeof $velaName] != "str" || [:len $velaName] = 0) do={ :set velaName "rtr-02" }
 :if ([:typeof $velaTimeZone] != "str" || [:len $velaTimeZone] = 0) do={ :set velaTimeZone "America/Los_Angeles" }
 :local name $velaName
-:if ($name != "rtr-02") do={ :error "velaName must be rtr-02 (the branch router; see the guide's Choosing names)" }
+:local role "rtr-02"
+:local plen ([:len $name] - [:len $role] - 1)
+:local named ($name = $role)
+# A lab prefix in front (smith-rtr-02, 1-8 letters and digits) only changes the
+# name. The branch addresses never move.
+:if ($plen >= 1 && $plen <= 8) do={ :if ([:pick $name $plen [:len $name]] = ("-" . $role)) do={ :set named true } }
+:if (!$named) do={ :error ("velaName must be rtr-02, or rtr-02 with a lab prefix such as smith-rtr-02 (got " . $name . ")") }
 :local lan "10.44.10.1/24"
 :local linkA "10.44.254.2/30"
 :local linkB "10.44.254.6/30"

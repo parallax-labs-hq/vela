@@ -26,7 +26,14 @@
 :if ([:typeof $velaName] != "str" || [:len $velaName] = 0) do={ :set velaName "rsw-01" }
 :if ([:typeof $velaTimeZone] != "str" || [:len $velaTimeZone] = 0) do={ :set velaTimeZone "America/Los_Angeles" }
 :local name $velaName
-:if (!($name = "rsw-01" || $name = "px-rsw-01")) do={ :error "velaName must be rsw-01 or px-rsw-01" }
+:local role "rsw-01"
+:local plen ([:len $name] - [:len $role] - 1)
+:local named ($name = $role)
+# A lab prefix in front (smith-rsw-01, 1-8 letters and digits) only changes the
+# name. px- (Parallax Labs' demo prefix) also adds 100 to the
+# address.
+:if ($plen >= 1 && $plen <= 8) do={ :if ([:pick $name $plen [:len $name]] = ("-" . $role)) do={ :set named true } }
+:if (!$named) do={ :error ("velaName must be rsw-01, or rsw-01 with a lab prefix such as px-rsw-01 or smith-rsw-01 (got " . $name . ")") }
 :local last 1
 :if ($name = "px-rsw-01") do={ :set last 101 }
 :local addr ("10.44.0." . $last)

@@ -26,7 +26,14 @@
 :if ([:typeof $velaName] != "str" || [:len $velaName] = 0) do={ :set velaName "ap-01" }
 :if ([:typeof $velaTimeZone] != "str" || [:len $velaTimeZone] = 0) do={ :set velaTimeZone "America/Los_Angeles" }
 :local name $velaName
-:if (!($name = "ap-01" || $name = "px-ap-01")) do={ :error "velaName must be ap-01 or px-ap-01" }
+:local role "ap-01"
+:local plen ([:len $name] - [:len $role] - 1)
+:local named ($name = $role)
+# A lab prefix in front (smith-ap-01, 1-8 letters and digits) only changes the
+# name. px- (Parallax Labs' demo prefix) also adds 100 to the
+# address.
+:if ($plen >= 1 && $plen <= 8) do={ :if ([:pick $name $plen [:len $name]] = ("-" . $role)) do={ :set named true } }
+:if (!$named) do={ :error ("velaName must be ap-01, or ap-01 with a lab prefix such as px-ap-01 or smith-ap-01 (got " . $name . ")") }
 :if ([:typeof $velaWifiKey] != "str" || [:len $velaWifiKey] < 16) do={ :error "Type the class Wi-Fi key first:  :global velaWifiKey \"...\"  (16 or more characters), then import again" }
 :local last 3
 :if ($name = "px-ap-01") do={ :set last 103 }

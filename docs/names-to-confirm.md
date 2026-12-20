@@ -578,3 +578,10 @@ words of their day.
 | Admin ssh on **port 2222** on sen-H1 | So the fake SSH can take port 22 |
 | Alert names **VELA HONEYPOT: ...**, datasets `honeypot.<service>.<action>` | How honeypot touches show in Vela |
 | Auto-install menu entry **sen-Hn Honeypot** | roles.txt key `sen-h` |
+
+## Lab prefix (2026-12-20)
+
+| Name | What it is |
+|---|---|
+| **Lab prefix** (make-auto-usb.sh **--prefix**, the "Lab prefix" question) | A teacher's own 1-8 character prefix in front of every role name (smith-ep-01). Name only; px- stays the one prefix that adds 100 to the address (parallax chose name only, 2026-12-20) |
+| `smith` | The example prefix in guides and script messages |

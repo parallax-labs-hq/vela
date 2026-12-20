@@ -6,7 +6,9 @@
 # Each line reads PASS, WARN (works, but look at it) or FAIL (fix it), and the
 # last line READY or NOT READY.
 
-:local name "rtr-02"
+:global velaName
+:if ([:typeof $velaName] != "str" || [:len $velaName] = 0) do={ :set velaName "rtr-02" }
+:local name $velaName
 :local fails 0
 :local warns 0
 :put ("Checking " . $name . " (branch 10.44.10.1/24, links 10.44.254.2/30 and 10.44.254.6/30)")

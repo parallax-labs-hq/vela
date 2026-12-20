@@ -55,11 +55,16 @@ and the first three expansions are set by parallax (2026-12-12, renamed
   sen-N1) in steps and prose. The model appears once, in the Devices table,
   plus a short "Choosing the hardware" note: what we use in our lab and the
   requirements any substitute must meet. Vendor-specific steps say so.
-- **Optional lab prefix.** Administrators who keep demo or model devices
-  on the same network as student lab devices can add a short prefix to
-  every role name so the two sets never collide. Parallax Labs uses px
-  (px-vela-01, px-sen-N1). Without a shared network, no prefix is
-  needed.
+- **Optional lab prefix.** Any teacher can put a short prefix (1 to 8
+  letters and digits) in front of every role name, for example
+  smith-ep-01 or smith-vela-01. The setup and check scripts read the role
+  after the prefix, and the prefix changes only the name: smith-ep-01 keeps
+  ep-01's address. The auto-install USB builder asks for it once and fills
+  it into every hostname (parallax, 2026-12-20).
+- **px is the demo prefix.** px- is the one prefix that also moves the
+  address: it adds 100 (px-ep-01 is .161), so Parallax Labs' demo devices
+  can share a network with a class's own devices without colliding
+  (px-vela-01, px-sen-N1).
 - **Hostnames are role names; asset names are optional** (parallax,
   2026-12-14). A device's hostname is always its role name, px-prefixed
   for Parallax Labs' own devices. A personal or sticker name is an asset

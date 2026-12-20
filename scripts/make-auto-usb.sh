@@ -11,8 +11,9 @@
 #   1. downloads the newest Debian 13 DVD 1 image from cdimage.debian.org
 #      (or uses the one you name with --iso) and checks its SHA256 against
 #      Debian's published list,
-#   2. asks once for the administrator password the installed devices get,
-#      and stores only its SHA-512 hash on the USB,
+#   2. asks once for an optional lab prefix (smith gives smith-ep-01) and the
+#      administrator password the installed devices get, and stores only the
+#      password's SHA-512 hash on the USB,
 #   3. adds the Vela files (preseed answers, setup scripts) and the boot
 #      menu, and writes vela-auto-<Debian image name>.iso next to it.
 # Write that .iso to the USB drive with Rufus in DD Image mode.
@@ -23,6 +24,11 @@
 #   --account USER   administrator account (default parallax)
 #   --timezone TZ    time zone (default America/Los_Angeles)
 #   --domain D       lab domain (default lab.parallax-labs.org)
+#   --prefix P       lab prefix in front of every hostname (1-8 letters and
+#                    digits, for example smith: smith-ep-01). Only the name
+#                    changes; px is Parallax Labs' demo prefix and also adds
+#                    100 to each address. Without it, the script asks
+#                    (Enter = none).
 #   --ask-password   do not store a password hash: the installer asks for it
 #   --browser B      the ops workstation entry's browser: brave (default),
 #                    firefox or none (vela-setup --browser)
@@ -32,7 +38,7 @@
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-OUT="$PWD" ISO="" ACCOUNT=parallax TZONE=America/Los_Angeles DOMAIN=lab.parallax-labs.org ASKPW=no BROWSER=brave MSF=yes
+OUT="$PWD" ISO="" ACCOUNT=parallax TZONE=America/Los_Angeles DOMAIN=lab.parallax-labs.org ASKPW=no BROWSER=brave MSF=yes PREFIX="" PREFIX_SET=no
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --out) OUT="${2%/}"; shift 2 ;;
@@ -41,9 +47,10 @@ while [[ $# -gt 0 ]]; do
     --timezone) TZONE="$2"; shift 2 ;;
     --domain) DOMAIN="$2"; shift 2 ;;
     --ask-password) ASKPW=yes; shift ;;
+    --prefix) PREFIX="${2:-}"; PREFIX_SET=yes; shift 2 ;;
     --browser) BROWSER="${2,,}"; shift 2 ;;
     --no-metasploit) MSF=no; shift ;;
-    -h|--help) sed -n 2,30p "$0"; exit 0 ;;
+    -h|--help) sed -n 2,37p "$0"; exit 0 ;;
     *) echo "make-auto-usb: unknown option $1 (see --help)" >&2; exit 1 ;;
   esac
 done
@@ -92,8 +99,26 @@ have=$(sha256sum "$ISO" | cut -d' ' -f1)
 [[ "$have" == "$want" ]] || die "$name does NOT match Debian's checksum. Delete it and run again."
 echo "   OK  $name matches Debian's published SHA256."
 
-# ---------- 2. Administrator password ----------
-say "2/3 Administrator password for every device this USB installs"
+# ---------- 2. Lab prefix and administrator password ----------
+say "2/3 Lab prefix and administrator password for every device this USB installs"
+check_prefix() { PREFIX=${PREFIX,,}; PREFIX=${PREFIX%-}; [[ -z "$PREFIX" || "$PREFIX" =~ ^[a-z][a-z0-9]{0,7}$ ]]; }
+if [[ "$PREFIX_SET" == yes ]]; then
+  check_prefix || die "--prefix must be 1-8 letters and digits, starting with a letter (for example smith)."
+elif [[ -t 0 ]]; then
+  echo "   A lab prefix goes in front of every hostname: smith gives smith-ep-01, smith-vela-01."
+  echo "   It changes only the names, never the addresses. Press Enter for none (ep-01, vela-01)."
+  while :; do
+    read -rp "   Lab prefix: " PREFIX
+    check_prefix && break
+    echo "   Use 1-8 letters and digits, starting with a letter (or press Enter for none)."
+  done
+fi
+if [[ -n "$PREFIX" ]]; then
+  echo "   OK  Hostnames start with $PREFIX- (for example $PREFIX-ep-01)."
+  [[ "$PREFIX" == px ]] && echo "   Note: px is the demo prefix: it also adds 100 to every address (px-ep-01 = 10.44.0.161)."
+else
+  echo "   OK  No lab prefix: plain role names (ep-01, vela-01)."
+fi
 if [[ "$ASKPW" == yes ]]; then
   PWLINES="# The installer asks for the password of $ACCOUNT (--ask-password)."
   echo "   The installer will ask for it on each device (--ask-password)."
@@ -121,7 +146,7 @@ cp "$HERE/vela-setup.sh" "$HERE/vela-check.sh" "$HERE/auto-usb/pick-disk.sh" "$H
    "$HERE/auto-usb/vela-firstboot.sh" "$HERE/auto-usb/vela-firstboot.service" "$V/"
 echo "$ACCOUNT" > "$V/account"
 commit=$(git -C "$HERE" rev-parse --short HEAD 2>/dev/null || echo unknown)
-echo "built $(date -u '+%Y-%m-%d %H:%MZ') from vela $commit, $name; ops browser $BROWSER, Metasploit $MSF" > "$V/built"
+echo "built $(date -u '+%Y-%m-%d %H:%MZ') from vela $commit, $name; ops browser $BROWSER, Metasploit $MSF, prefix ${PREFIX:-none}" > "$V/built"
 
 # Role files and menu entries, one per line of roles.txt.
 BOOT="auto=true priority=high locale=en_US.UTF-8 keymap=us"
@@ -148,7 +173,7 @@ while IFS='|' read -r key host desktop opts label; do
 # role-$key.cfg: $label (made by make-auto-usb.sh from roles.txt)
 d-i preseed/include string common.cfg
 # The hostname is the role name: shown with this default, change the number.
-d-i netcfg/get_hostname string $host
+d-i netcfg/get_hostname string ${PREFIX:+$PREFIX-}$host
 d-i netcfg/get_hostname seen false
 tasksel tasksel/first multiselect $tasks
 d-i preseed/late_command string sh /cdrom/vela/late.sh $opts

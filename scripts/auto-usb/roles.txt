@@ -1,7 +1,8 @@
 # roles.txt: the roles in the Vela auto-install boot menu (make-auto-usb.sh).
 # key | default hostname | desktop (xfce or none) | vela-setup options | menu label
-# The hostname question shows the default; type another number (ep-03) or a
-# px- name (px-ep-01) there. vela-setup reads the role from that name.
+# The hostname question shows the default (with the USB's lab prefix, if any);
+# type another number (ep-03) or prefix (px-ep-01) there. vela-setup reads the
+# role from that name.
 # @BROWSER@, @MSF@ and their labels come from make-auto-usb.sh's --browser
 # and --no-metasploit options.
 vela-arx|vela-01|none||vela-01   Vela server, Arx build (dedicated server)

@@ -23,13 +23,13 @@ function Pass($t) { Write-Host "PASS  $t" -ForegroundColor Green }
 function Warn($t) { $script:warns++; Write-Host "WARN  $t" -ForegroundColor Yellow }
 function Fail($t) { $script:fails++; Write-Host "FAIL  $t" -ForegroundColor Red }
 
-if (-not $Address -and $Name -match '^(px-)?adm-0([1-9])$') {
-  $last = 50 + [int]$Matches[2]
-  if ($Matches[1]) { $last += 100 }
+if (-not $Address -and $Name -match '^(([a-zA-Z][a-zA-Z0-9]{0,7})-)?adm-0([1-9])$') {
+  $last = 50 + [int]$Matches[3]
+  if ($Name -like "px-*") { $last += 100 }   # only px- moves the address
   $Address = "10.44.0.$last"
 }
 $server = "10.44.0.10"
-if ($Name.StartsWith("px-")) { $server = "10.44.0.110" }
+if ($Name -like "px-*") { $server = "10.44.0.110" }
 Write-Host "Checking $Name (lab address $Address)" -ForegroundColor Cyan
 Write-Host ""
 

@@ -43,9 +43,12 @@
 
 :local id [/system identity get name]
 :local role ""
-:if ($id = "rsw-01" || $id = "px-rsw-01") do={ :set role "rsw" }
-:if ($id = "sw-01" || $id = "px-sw-01") do={ :set role "sw" }
-:if ($id = "ap-01" || $id = "px-ap-01") do={ :set role "ap" }
+# The name may carry a lab prefix (px-rsw-01, smith-rsw-01).
+:foreach r in={"rsw-01";"sw-01";"ap-01"} do={
+  :local p ([:len $id] - [:len $r] - 1)
+  :if ($id = $r) do={ :set role [:pick $r 0 [:find $r "-"]] }
+  :if ($p >= 1) do={ :if ([:pick $id $p [:len $id]] = ("-" . $r)) do={ :set role [:pick $r 0 [:find $r "-"]] } }
+}
 :if ($role = "") do={ :error ("This device is " . $id . ". rsw-fault runs on rsw-01, sw-01 or ap-01 only.") }
 :if (!($act = "plant" || $act = "clear")) do={ :error "velaFaultAction must be plant or clear" }
 

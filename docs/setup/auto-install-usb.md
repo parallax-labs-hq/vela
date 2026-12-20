@@ -136,6 +136,7 @@ git pull
 | **--out** | /mnt/c/Users/&lt;you&gt;/Downloads (required) | Where the images go: your Windows Downloads folder as Debian sees it. A Debian 13 DVD 1 image already there (from the Offline Debian install USB guide) is checked and reused instead of downloaded again |
 | **--account** | parallax | The administrator username on every device |
 | **--timezone** | America/Los_Angeles | The devices' time zone |
+| **--prefix** | smith | Lab prefix in front of every hostname (smith-ep-01): 1 to 8 letters and digits. It changes only the names, not the addresses; px also adds 100 to each address. Leave it out and the script asks; press Enter for none |
 | **--ask-password** | on or off | Do not store a password on the USB: the installer asks for it on each device instead |
 | **--browser** | brave | The ops workstation entry's browser: brave, firefox or none |
 | **--no-metasploit** | on or off | The red-team entry leaves out Metasploit (about 1 GB) |
@@ -147,6 +148,9 @@ wsl -d Debian -- bash scripts/make-auto-usb.sh --out /mnt/c/Users/<you>/Download
 3. Answer its questions:
    - **[sudo] password**: the Debian password from step 1 (only the first
      time, when it installs xorriso).
+   - **Lab prefix**: press **Enter** for plain role names (ep-01,
+     vela-01), or type a short prefix such as **smith** to get smith-ep-01,
+     smith-vela-01. Addresses stay the same either way.
    - **Password** and **Again**: the password for the **parallax** account
      on every device this USB installs. Nothing shows while you type. The
      USB stores only its SHA-512 hash, never the password itself.
@@ -191,7 +195,7 @@ format the drive. The drive is ready for every device; label it
 |---|---|
 | Primary network interface | Only when the computer has more than one port: the update network's port, **enx...** for a USB Ethernet adapter, **wl...** for USB Wi-Fi |
 | Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
-| Hostname | The role name, filled in for you (for example **ep-01**). Change the number if needed (ep-03), or type **px-** in front for a demo device. Then **Continue** |
+| Hostname | The role name, filled in for you with the USB's lab prefix if it has one (for example **ep-01** or **smith-ep-01**). Change the number if needed (ep-03). Then **Continue** |
 | Write the changes to disks? | Read the disk named on the screen: it must be the computer's **internal** disk (for example nvme0n1 or sda, with the model you expect), never the USB drive. Then choose **Yes** (the highlighted answer is **No**) and **Continue** |
 | Installation complete | Remove the USB drive, then **Continue** |
 

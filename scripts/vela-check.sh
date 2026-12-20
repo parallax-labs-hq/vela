@@ -39,8 +39,15 @@ ROOT=no; [[ $EUID -eq 0 ]] && ROOT=yes
 [[ -n "$ACCOUNT" ]] || ACCOUNT=parallax
 
 # Role and address from the name, as in vela-setup.sh.
-PX=0 base="$NAME" ROLE="" LAST=0
-if [[ "${NAME,,}" == px-* ]]; then PX=100; base="${NAME:3}"; fi
+# A lab prefix in front of the role name (smith-ep-01): px- is Parallax Labs'
+# demo prefix and adds 100 to the address; any other prefix (1-8 letters
+# and digits) only changes the name, never the address.
+PX=0 PREFIX="" base="$NAME"
+if [[ "${NAME,,}" =~ ^([a-z][a-z0-9]{0,7})-(ep-[0-9]+|sen-[a-z]+[0-9]+|ops-[0-9]+|srv-[0-9]+|vela-01|arx)$ ]]; then
+  PREFIX="${BASH_REMATCH[1]}"; base="${NAME#*-}"
+  [[ "$PREFIX" == px ]] && PX=100
+fi
+ROLE="" LAST=0
 shopt -s nocasematch
 if [[ "$base" =~ ^ep-(0[1-9]|[12][0-9])$ ]]; then ROLE=endpoint; LAST=$((60 + 10#${BASH_REMATCH[1]}))
 elif [[ "$base" =~ ^sen-N([1-9]|1[0-9])$ ]]; then ROLE=sensor; LAST=$((20 + BASH_REMATCH[1]))
@@ -52,7 +59,7 @@ elif [[ "$base" =~ ^vela-01$ ]]; then LAST=10; [[ "$(recorded BUILD)" == minerva
 elif [[ "$base" =~ ^arx$ ]]; then ROLE=server; LAST=10   # old name for vela-01 (Arx build)
 fi
 shopt -u nocasematch
-[[ -n "$ROLE" ]] || { echo "vela-check: '$NAME' is not a role name (ep-01, sen-N1, sen-H1, sen-RT1, ops-01, srv-01, vela-01, optionally px-)." >&2; exit 1; }
+[[ -n "$ROLE" ]] || { echo "vela-check: '$NAME' is not a role name (ep-01, sen-N1, sen-H1, sen-RT1, ops-01, srv-01, vela-01, optionally with a lab prefix such as px- or smith-)." >&2; exit 1; }
 [[ -n "$ADDRESS" ]] || ADDRESS="10.44.0.$((LAST + PX))"
 [[ -n "$IFACE" ]] || { [[ -e /sys/class/net/eth0 ]] && IFACE=eth0; }
 SERVER="10.44.0.$((10 + PX))" GATEWAY="10.44.0.1"
