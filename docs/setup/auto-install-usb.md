@@ -283,6 +283,21 @@ them.
 > keeps its data that way). The drive is mounted by its label at every
 > start.
 >
+> When the drive already holds something that does not match the role (an
+> old Windows drive, or another role's Vela drive), **Leave it alone** is
+> highlighted instead, so Enter never erases data. To use the drive anyway,
+> choose its "erases the drive" answer yourself.
+>
+> **Rebuilding vela-01 with Keep:** the drive keeps Vela's store (events,
+> cases, kept captures), but Vela's settings (/etc/vela) and the nightly
+> backups (/var/backups/vela) live on the first drive, which the install
+> erases. Before you rebuild, make a backup on a USB drive, as in
+> [Make a backup](backup-restore-vela-01.md#make-a-backup) (the **sudo
+> vela-backup --to /mnt** lines).
+>
+> After the first-start setup finishes, put the settings back with
+> [vela-restore](backup-restore-vela-01.md#restore-onto-the-standby-castor-takes-over).
+>
 > The "Write the changes to disks?" screen lists only the first drive: an
 > erase answer formats the second drive near the end of the install.
 >

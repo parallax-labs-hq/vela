@@ -47,6 +47,10 @@ rm -f /tmp/vela-second-drive
 [ -n "$second" ] || exit 0
 part_of() { case "$1" in nvme*|mmcblk*) echo "/dev/${1}p1" ;; *) echo "/dev/${1}1" ;; esac; }
 label=$(blkid -o value -s LABEL "$(part_of "$second")" 2>/dev/null || true)
+# Anything already on the drive (a file system on its first partition, or a
+# partition table): then an erase answer is never the highlighted one.
+fstype=$(blkid -o value -s TYPE "$(part_of "$second")" 2>/dev/null || true)
+[ -n "$fstype" ] || fstype=$(blkid -o value -s PTTYPE "/dev/$second" 2>/dev/null || true)
 gb=$(( $(cat "/sys/block/$second/size" 2>/dev/null || echo 0) / 2097152 ))
 model=$(cat "/sys/block/$second/device/model" 2>/dev/null | sed 's/  *$//')
 # Suggested use by role (the highlighted answer).
@@ -69,11 +73,13 @@ case "$want" in
 esac
 add "$c_leave"; [ "$want" = leave ] && add "$c_extra"
 if [ "$label" = "$want" ]; then default=$c_keep
+elif [ -n "$fstype" ]; then default=$c_leave   # holds something: erasing it must be a choice, never Enter
 else case "$want" in
   vela-data) default=$c_data ;; vela-docker) default=$c_docker ;; vela-targets) default=$c_targets ;; *) default=$c_leave ;;
 esac; fi
 info="/dev/$second, ${model:-disk} ${gb} GB"
 [ -n "$label" ] && info="$info, labelled $label"
+[ -z "$label" ] && [ -n "$fstype" ] && info="$info, not empty ($fstype)"
 
 answer=$default
 if [ -f /usr/share/debconf/confmodule ] && debconf-loadtemplate vela /cdrom/vela/vela.templates 2>/dev/null; then

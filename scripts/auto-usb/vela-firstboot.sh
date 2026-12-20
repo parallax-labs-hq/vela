@@ -80,6 +80,17 @@ for f in vela-setup.sh vela-check.sh; do
 done
 chmod 755 "$LIB"/*.sh
 
+# A second drive the installer set up (fstab LABEL=vela-...): make sure it
+# is mounted before vela-setup looks for it. A nofail mount is not waited
+# for at start-up, and vela-01 finds its data drive by /srv/vela being mounted.
+while read -r spec dir _; do
+  case "$spec" in LABEL=vela-*) ;; *) continue ;; esac
+  mountpoint -q "$dir" && continue
+  for _ in $(seq 1 12); do mount "$dir" 2>/dev/null && break; sleep 5; done
+  if mountpoint -q "$dir"; then say "second drive: ${spec#LABEL=} mounted at $dir"
+  else say "second drive: ${spec#LABEL=} is NOT mounted at $dir (is the drive in? lsblk -f lists drives)"; fi
+done < /etc/fstab
+
 say "running vela-setup"
 # shellcheck disable=SC2086  # OPTIONS holds several words on purpose
 bash "$LIB/vela-setup.sh" --name "$NAME" --account "$ACCOUNT" --firstboot $OPTIONS "$@"
