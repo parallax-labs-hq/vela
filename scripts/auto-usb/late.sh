@@ -5,7 +5,9 @@
 # 1. Installs the Wi-Fi and Bluetooth firmware and tools from the USB's DVD
 #    part, so a USB adapter plugged in later just works (each package on its
 #    own: one that is missing is skipped, it never stops the install).
-# 2. Copies the Vela setup scripts onto the new system and turns on
+# 2. Sets up the second internal drive as answered in the installer
+#    (pick-disk.sh): formats and mounts it, keeps it, or leaves it alone.
+# 3. Copies the Vela setup scripts onto the new system and turns on
 #    vela-firstboot, which runs vela-setup for the role at the first start.
 OPTS="$*"
 log() { logger -t vela-late "$*" 2>/dev/null; echo "vela-late: $*" >&2; }
@@ -26,7 +28,46 @@ if mount --bind /cdrom /target/media/vela-usb; then
 fi
 rmdir /target/media/vela-usb 2>/dev/null
 
-# ---- 2. Vela setup and the first-start service ----
+# ---- 2. The second drive ----
+mount_for() {
+  case "$1" in
+    vela-data) echo /srv/vela ;; vela-docker|vela-targets) echo /var/lib/docker ;; vela-extra) echo /srv/data ;;
+  esac
+}
+add_fstab() {  # label: mount it by label at its folder at every start
+  dir=$(mount_for "$1")
+  mkdir -p "/target$dir"
+  sed -i "\#^LABEL=$1 #d" /target/etc/fstab
+  echo "LABEL=$1 $dir ext4 defaults,nofail 0 2" >> /target/etc/fstab
+  log "second drive: LABEL=$1 mounts at $dir"
+}
+if [ -f /tmp/vela-second-drive ]; then
+  read -r act disk < /tmp/vela-second-drive
+  case "$disk" in nvme*|mmcblk*) part="/dev/${disk}p1" ;; *) part="/dev/${disk}1" ;; esac
+  case "$act" in
+    vela-data|vela-docker|vela-targets|vela-extra)
+      # One partition over the whole drive, ext4, labelled for its use.
+      if [ -b "/dev/$disk" ] && [ "$disk" != "$(basename "$(sed -n 's#^\(/dev/[^ ]*\) /target .*#\1#p' /proc/mounts | head -1)" | sed -E 's/p?[0-9]+$//')" ]; then
+        in-target wipefs -a "/dev/$disk" >/dev/null 2>&1
+        # Never pipe into in-target: it talks to the installer on its
+        # standard input, and a pipe there scrambles the installer's menus.
+        printf 'label: gpt\n,,L\n' > /target/tmp/vela-sfdisk
+        in-target sh -c "sfdisk -q /dev/$disk < /tmp/vela-sfdisk" >/dev/null 2>&1
+        rm -f /target/tmp/vela-sfdisk
+        udevadm settle 2>/dev/null; sleep 2
+        if in-target mkfs.ext4 -q -F -L "$act" "$part" >/dev/null 2>&1; then
+          add_fstab "$act"; log "second drive /dev/$disk erased and formatted as $act"
+        else
+          log "second drive /dev/$disk: formatting FAILED; left unused (set it up by hand: see the guide)"
+        fi
+      fi ;;
+    keep-vela-data|keep-vela-docker|keep-vela-targets|keep-vela-extra)
+      add_fstab "${act#keep-}"; log "second drive /dev/$disk kept with its data" ;;
+    *) log "second drive /dev/$disk left alone" ;;
+  esac
+fi
+
+# ---- 3. Vela setup and the first-start service ----
 mkdir -p /target/usr/local/lib/vela /target/etc/vela /target/etc/issue.d
 cp /cdrom/vela/vela-setup.sh /cdrom/vela/vela-check.sh /target/usr/local/lib/vela/
 cp /cdrom/vela/vela-firstboot.sh /target/usr/local/sbin/vela-firstboot

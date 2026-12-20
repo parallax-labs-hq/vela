@@ -585,3 +585,11 @@ words of their day.
 |---|---|
 | **Lab prefix** (make-auto-usb.sh **--prefix**, the "Lab prefix" question) | A teacher's own 1-8 character prefix in front of every role name (smith-ep-01). Name only; px- stays the one prefix that adds 100 to the address (parallax chose name only, 2026-12-20) |
 | `smith` | The example prefix in guides and script messages |
+
+## Second drive and banner (2026-12-20)
+
+| Name | What it is |
+|---|---|
+| Drive labels **vela-docker** (Minerva's /var/lib/docker), **vela-extra** (/srv/data) | New labels for the auto-install's second-drive answers; vela-data and vela-targets already existed |
+| `vela/second-drive`, `scripts/auto-usb/vela.templates`, `/tmp/vela-second-drive` | The installer question and where its answer waits |
+| Banner tagline "Parallax Labs lab range" | The ASCII Vela banner on scripts and the console login screen |

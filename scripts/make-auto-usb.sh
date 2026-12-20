@@ -61,7 +61,7 @@ die() { printf '\nmake-auto-usb: %s\n' "$*" >&2; exit 1; }
 [[ "$TZONE" =~ ^[A-Za-z0-9_+/-]+$ ]] || die "--timezone looks wrong: $TZONE (for example America/Los_Angeles)"
 [[ "$BROWSER" =~ ^(brave|firefox|none)$ ]] || die "--browser must be brave, firefox or none (got '$BROWSER')."
 for f in vela-setup.sh vela-check.sh auto-usb/preseed-common.cfg auto-usb/pick-disk.sh auto-usb/late.sh \
-         auto-usb/vela-firstboot.sh auto-usb/vela-firstboot.service auto-usb/roles.txt; do
+         auto-usb/vela-firstboot.sh auto-usb/vela-firstboot.service auto-usb/roles.txt auto-usb/vela.templates; do
   [[ -f "$HERE/$f" ]] || die "missing $HERE/$f. Run this from your copy of the vela repository (git pull first)."
 done
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
@@ -76,6 +76,22 @@ if [[ ${#need[@]} -gt 0 ]]; then
   sudo apt-get -q update >/dev/null && sudo apt-get -y -q install "${need[@]}" >/dev/null
 fi
 
+# The Vela banner, on a terminal only (logs and pipes stay plain).
+vela_banner() {
+  [[ -t 1 ]] || return 0
+  cat <<'ART'
+
+   *            .              +            .          *
+       _    __________    ___         .
+      | |  / / ____/ /   /   |              *      .
+      | | / / __/ / /   / /| |    +
+      | |/ / /___/ /___/ ___ |          .
+      |___/_____/_____/_/  |_|   *               +
+   .        *      Parallax Labs lab range      .     *
+
+ART
+}
+vela_banner
 # ---------- 1. The official Debian 13 DVD 1 image ----------
 CD=${VELA_DEBIAN_CD:-https://cdimage.debian.org/debian-cd/current/amd64/iso-dvd}  # override for tests only
 say "1/3 Debian 13 DVD 1 image"
@@ -143,7 +159,7 @@ awk -v acct="$ACCOUNT" -v tz="$TZONE" -v dom="$DOMAIN" -v pw="$PWLINES" '
   /^@PASSWORD_LINES@$/ { print pw; next }
   { print }' "$HERE/auto-usb/preseed-common.cfg" > "$V/common.cfg"
 cp "$HERE/vela-setup.sh" "$HERE/vela-check.sh" "$HERE/auto-usb/pick-disk.sh" "$HERE/auto-usb/late.sh" \
-   "$HERE/auto-usb/vela-firstboot.sh" "$HERE/auto-usb/vela-firstboot.service" "$V/"
+   "$HERE/auto-usb/vela-firstboot.sh" "$HERE/auto-usb/vela-firstboot.service" "$HERE/auto-usb/vela.templates" "$V/"
 echo "$ACCOUNT" > "$V/account"
 commit=$(git -C "$HERE" rev-parse --short HEAD 2>/dev/null || echo unknown)
 echo "built $(date -u '+%Y-%m-%d %H:%MZ') from vela $commit, $name; ops browser $BROWSER, Metasploit $MSF, prefix ${PREFIX:-none}" > "$V/built"
@@ -176,6 +192,8 @@ d-i preseed/include string common.cfg
 d-i netcfg/get_hostname string ${PREFIX:+$PREFIX-}$host
 d-i netcfg/get_hostname seen false
 tasksel tasksel/first multiselect $tasks
+# The disk: the first internal one; the installer asks about a second one.
+d-i partman/early_command string sh /cdrom/vela/pick-disk.sh $key
 d-i preseed/late_command string sh /cdrom/vela/late.sh $opts
 ROLE
   cat >> "$grub_menu" <<ENTRY

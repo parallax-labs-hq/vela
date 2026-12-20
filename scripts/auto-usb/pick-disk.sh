@@ -2,27 +2,37 @@
 # pick-disk.sh: runs inside the Debian installer (partman/early_command) on
 # the Vela auto-install USB. Chooses the disk Debian is installed on:
 # the first internal disk, NVMe before SATA, never a USB or removable drive
-# and never the install USB itself. Any other disk (a second SSD) is left
-# untouched. With no internal disk found, the installer asks instead.
+# and never the install USB itself. With no internal disk found, the
+# installer asks instead.
+#   sh /cdrom/vela/pick-disk.sh <role key from roles.txt>
+# A second internal disk is never touched here: the installer asks what to
+# do with it (suggested answer by role), and late.sh does it after the
+# install. The answer waits in /tmp/vela-second-drive.
 log() { logger -t vela-pick-disk "$*" 2>/dev/null; echo "vela-pick-disk: $*" >&2; }
 
 media=$(sed -n 's#^/dev/\([^ ]*\) /cdrom .*#\1#p' /proc/mounts | head -1)
 media_disk=$(echo "$media" | sed -E 's/p?[0-9]+$//')
 case "$media" in nvme*|mmcblk*) ;; *) media_disk=$(echo "$media" | sed -E 's/[0-9]+$//') ;; esac
 
-pick=""
-for kind in nvme sd vd mmcblk; do
-  for path in /sys/block/$kind*; do
-    [ -e "$path" ] || continue
-    d=${path##*/}
-    case "$d" in *boot[0-9]*|*rpmb) continue ;; esac   # eMMC boot areas
-    [ "$d" = "$media_disk" ] && continue
-    [ "$(cat "$path/removable" 2>/dev/null)" = 1 ] && continue
-    readlink -f "$path" | grep -q '/usb' && continue
-    [ "$(cat "$path/size" 2>/dev/null || echo 0)" -gt 0 ] || continue
-    pick=$d; break 2
+ROLE=${1:-}
+# Internal disks in order: NVMe, SATA/SAS, virtio, eMMC; never USB,
+# removable or the install media.
+internal_disks() {
+  for kind in nvme sd vd mmcblk; do
+    for path in /sys/block/$kind*; do
+      [ -e "$path" ] || continue
+      d=${path##*/}
+      case "$d" in *boot[0-9]*|*rpmb) continue ;; esac   # eMMC boot areas
+      [ "$d" = "$media_disk" ] && continue
+      [ "$(cat "$path/removable" 2>/dev/null)" = 1 ] && continue
+      readlink -f "$path" | grep -q '/usb' && continue
+      [ "$(cat "$path/size" 2>/dev/null || echo 0)" -gt 0 ] || continue
+      echo "$d"
+    done
   done
-done
+}
+pick=$(internal_disks | head -1)
+second=$(internal_disks | sed -n 2p)
 
 if [ -z "$pick" ]; then
   log "no internal disk found; the installer will ask which disk to use"
@@ -31,3 +41,55 @@ fi
 log "installing on /dev/$pick (install media: ${media:-unknown})"
 debconf-set partman-auto/disk "/dev/$pick"
 debconf-set grub-installer/bootdev "/dev/$pick"
+
+# ---------- The second internal disk: ask what to do with it ----------
+rm -f /tmp/vela-second-drive
+[ -n "$second" ] || exit 0
+part_of() { case "$1" in nvme*|mmcblk*) echo "/dev/${1}p1" ;; *) echo "/dev/${1}1" ;; esac; }
+label=$(blkid -o value -s LABEL "$(part_of "$second")" 2>/dev/null || true)
+gb=$(( $(cat "/sys/block/$second/size" 2>/dev/null || echo 0) / 2097152 ))
+model=$(cat "/sys/block/$second/device/model" 2>/dev/null | sed 's/  *$//')
+# Suggested use by role (the highlighted answer).
+case "$ROLE" in
+  vela-arx) want=vela-data ;;           # Vela's data and recordings
+  vela-minerva) want=vela-docker ;;     # the all-in-one stack's containers
+  ep-targets) want=vela-targets ;;      # the practice targets' containers
+  *) want=leave ;;
+esac
+c_data="Vela data at /srv/vela (erases the drive)"
+c_docker="Docker data at /var/lib/docker (erases the drive)"
+c_targets="Practice targets at /var/lib/docker (erases the drive)"
+c_extra="Extra storage at /srv/data (erases the drive)"
+c_keep="Keep what is on it (drive label $label) and use it again"
+c_leave="Leave it alone (not used)"
+choices=""; add() { choices="${choices:+$choices, }$1"; }
+case "$label" in vela-data|vela-docker|vela-targets|vela-extra) add "$c_keep" ;; esac
+case "$want" in
+  vela-data) add "$c_data" ;; vela-docker) add "$c_docker" ;; vela-targets) add "$c_targets" ;;
+esac
+add "$c_leave"; [ "$want" = leave ] && add "$c_extra"
+if [ "$label" = "$want" ]; then default=$c_keep
+else case "$want" in
+  vela-data) default=$c_data ;; vela-docker) default=$c_docker ;; vela-targets) default=$c_targets ;; *) default=$c_leave ;;
+esac; fi
+info="/dev/$second, ${model:-disk} ${gb} GB"
+[ -n "$label" ] && info="$info, labelled $label"
+
+answer=$default
+if [ -f /usr/share/debconf/confmodule ] && debconf-loadtemplate vela /cdrom/vela/vela.templates 2>/dev/null; then
+  . /usr/share/debconf/confmodule
+  db_subst vela/second-drive CHOICES "$choices"
+  db_subst vela/second-drive DISK "$info"
+  db_set vela/second-drive "$default"
+  db_fset vela/second-drive seen false
+  db_input critical vela/second-drive || true
+  db_go || true
+  db_get vela/second-drive && answer=$RET
+fi
+case "$answer" in
+  "$c_data") act=vela-data ;; "$c_docker") act=vela-docker ;; "$c_targets") act=vela-targets ;;
+  "$c_extra") act=vela-extra ;; "$c_keep") act="keep-$label" ;; *) act=leave ;;
+esac
+echo "$act $second" > /tmp/vela-second-drive
+log "second drive /dev/$second ($info): $act"
+exit 0

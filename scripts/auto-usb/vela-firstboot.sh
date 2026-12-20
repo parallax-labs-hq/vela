@@ -28,7 +28,19 @@ args=("$@")
 for ((i = 0; i < ${#args[@]} - 1; i++)); do [[ "${args[i]}" == --name ]] && NAME=${args[i+1]}; done
 
 exec > >(tee -a "$LOG") 2>&1
-banner() { mkdir -p "${ISSUE%/*}"; printf 'Vela: %s\n\n' "$1" > "$ISSUE"; }
+# The console login screen: the Vela banner and the setup status. (agetty
+# reads backslashes as codes; the banner has none.)
+ART=$(cat <<'EOF_ART'
+   *            .              +            .          *
+       _    __________    ___         .
+      | |  / / ____/ /   /   |              *      .
+      | | / / __/ / /   / /| |    +
+      | |/ / /___/ /___/ ___ |          .
+      |___/_____/_____/_/  |_|   *               +
+   .        *      Parallax Labs lab range      .     *
+EOF_ART
+)
+banner() { mkdir -p "${ISSUE%/*}"; printf '%s\n\nVela: %s\n\n' "$ART" "$1" > "$ISSUE"; }
 say() { printf '\n== vela-firstboot: %s\n' "$*"; }
 say "$(date '+%Y-%m-%d %H:%M') provisioning $NAME (options: ${OPTIONS:-none}${*:+ $*})"
 banner "first-start setup is running for $NAME (log: /var/log/vela-firstboot.log)"

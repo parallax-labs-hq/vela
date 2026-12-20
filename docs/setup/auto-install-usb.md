@@ -196,6 +196,7 @@ format the drive. The drive is ready for every device; label it
 | Primary network interface | Only when the computer has more than one port: the update network's port, **enx...** for a USB Ethernet adapter, **wl...** for USB Wi-Fi |
 | Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
 | Hostname | The role name, filled in for you with the USB's lab prefix if it has one (for example **ep-01** or **smith-ep-01**). Change the number if needed (ep-03). Then **Continue** |
+| What should this computer do with its second drive? | Only with a second internal drive: the highlighted answer suits the role (see Second drives below). Press **Enter** |
 | Write the changes to disks? | Read the disk named on the screen: it must be the computer's **internal** disk (for example nvme0n1 or sda, with the model you expect), never the USB drive. Then choose **Yes** (the highlighted answer is **No**) and **Continue** |
 | Installation complete | Remove the USB drive, then **Continue** |
 
@@ -274,12 +275,23 @@ Pi-first guides, **Restart and check**), and continue from there. Skip the
 guide's install, firmware, update network and script steps: the drive did
 them.
 
-> **Second drives.** The drive never touches a second internal drive. For
-> ep-10, follow [Adding a second drive later](provision-ep-10.md#adding-a-second-drive-later).
-> For vela-01 with a data drive, use [Provision vela-01](provision-vela-01.md)
-> instead of this drive for now: Vela's data folder is chosen when Vela is
-> first installed, so the data drive has to be mounted before the setup
-> script runs.
+> **Second drives.** Debian always goes on the first internal drive. When
+> the computer has a second internal drive, the installer asks what to do
+> with it, with the answer for the role already highlighted. Press
+> **Enter** to take it. Answers that say "erases the drive" format it. "Keep"
+> appears when a Vela install already set the drive up (a rebuilt vela-01
+> keeps its data that way). The drive is mounted by its label at every
+> start.
+>
+> The "Write the changes to disks?" screen lists only the first drive: an
+> erase answer formats the second drive near the end of the install.
+>
+> | Role | Suggested answer | Label, folder |
+> |---|---|---|
+> | vela-01, Arx build | Vela data (or Keep, if it has Vela data already) | vela-data, /srv/vela |
+> | vela-01, Minerva build | Docker data | vela-docker, /var/lib/docker |
+> | ep-10 practice target | Practice targets | vela-targets, /var/lib/docker |
+> | Every other role | Leave it alone (Extra storage is offered) | vela-extra, /srv/data |
 
 ## Good practice
 

@@ -79,6 +79,22 @@ if [[ -r /etc/vela/zone ]]; then
 fi
 case "$ROLE" in services|honeypot) MINMEM=1500 ;; endpoint|ops) MINMEM=3500 ;; sensor|minerva) MINMEM=3500 ;; server|redteam) MINMEM=7500 ;; esac
 
+# The Vela banner, on a terminal only (logs and pipes stay plain).
+vela_banner() {
+  [[ -t 1 ]] || return 0
+  cat <<'ART'
+
+   *            .              +            .          *
+       _    __________    ___         .
+      | |  / / ____/ /   /   |              *      .
+      | | / / __/ / /   / /| |    +
+      | |/ / /___/ /___/ ___ |          .
+      |___/_____/_____/_/  |_|   *               +
+   .        *      Parallax Labs lab range      .     *
+
+ART
+}
+vela_banner
 printf '%sChecking %s (%s, lab address %s on %s)%s\n' "$C" "$NAME" "$ROLE" "$ADDRESS" "${IFACE:-?}" "$N"
 [[ -z "$ZONE_NOTE" ]] || warn "Wi-Fi $ZONE_NOTE. Home again after the lab: sudo vela-zone 0"
 [[ "$ZONE" == 0 ]] || warn "In lab zone $ZONE ($ADDRESS, gateway $ZONE_GW) for a lab. Home again after the lab: sudo vela-zone 0"

@@ -256,6 +256,22 @@ IMAGE_BUNDLE=/opt/vela-bundle
 if [[ "$ONLINE" == yes && "$UPGRADE$UPDATE" != "nono" ]] && grep -qw "dev $IFACE" <<<"$(ip route show default 2>/dev/null)"; then
   die "the internet reaches this device through $IFACE, the port that becomes the lab port. Step 3 would cut it before the update and installs. Unplug that cable, join the update network (USB Wi-Fi adapter) and run this line again."
 fi
+# The Vela banner, on a terminal only (logs and pipes stay plain).
+vela_banner() {
+  [[ -t 1 ]] || return 0
+  cat <<'ART'
+
+   *            .              +            .          *
+       _    __________    ___         .
+      | |  / / ____/ /   /   |              *      .
+      | | / / __/ / /   / /| |    +
+      | |/ / /___/ /___/ ___ |          .
+      |___/_____/_____/_/  |_|   *               +
+   .        *      Parallax Labs lab range      .     *
+
+ART
+}
+vela_banner
 echo "Provisioning $NAME ($ROLE) with lab address $ADDRESS/24 on $IFACE."
 [[ "$ONLINE" == yes ]] && echo "Internet: yes (update network)." || echo "Internet: no${BUNDLE:+ (installing from $BUNDLE)}."
 
