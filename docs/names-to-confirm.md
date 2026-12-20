@@ -593,3 +593,10 @@ words of their day.
 | Drive labels **vela-docker** (Minerva's /var/lib/docker), **vela-extra** (/srv/data) | New labels for the auto-install's second-drive answers; vela-data and vela-targets already existed |
 | `vela/second-drive`, `scripts/auto-usb/vela.templates`, `/tmp/vela-second-drive` | The installer question and where its answer waits |
 | Banner tagline "Parallax Labs lab range" | The ASCII Vela banner on scripts and the console login screen |
+
+## Real-gear test sheet (2026-12-20)
+
+| Name | What it is |
+|---|---|
+| `docs/setup/gear-tests.md`, title "Real-gear test sheet" | One-session checklist for backup/restore, sen-H1 and the sw-02 flood tank on the px cart |
+| **gear-test-1**, **gear-test**, **gear-test-2** | The marker case and made-up sign-in names the sheet uses |

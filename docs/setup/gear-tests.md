@@ -1,0 +1,266 @@
+# Real-gear test sheet: backup, honeypot, flood tank (draft)
+
+> **Draft (2026-12-20).** A checklist for one session on the px demo cart.
+> Each test takes 15 to 30 minutes. The scripts have only run on lab
+> copies so far; this sheet is how we find out what real gear does. Work
+> top to bottom, tick each line, and send the **Report** lines to chat
+> when you finish a test (or the moment something says FAIL).
+
+Three tests, in this order:
+
+| Test | What it proves | Time | Devices |
+|---|---|---|---|
+| [1. Backup and restore](#test-1-backup-and-restore-vela-01) | Castor can take over from Pollux with the class's data | 30 min | Pollux, Castor, px-adm-01, a USB drive |
+| [2. Honeypot](#test-2-honeypot-sen-h1) | Every touch on px-sen-H1 shows on the Vela wall, even if Vela was away | 20 min | px-sen-H1, Pollux, px-adm-01, px-sen-RT1 |
+| [3. Flood tank](#test-3-flood-tank-sw-02) | The MAC flood and Smurf bursts work, stay inside the tank, and stop on time | 30 min | sw-02, px-ep-04, px-ep-05, px-sen-RT1, px-sen-N1 |
+
+Addresses on this cart (px adds 100): rsw-01 **10.44.0.101**, vela-01
+**10.44.0.110**, sen-H1 **10.44.0.145**, sen-RT1 **10.44.0.148**,
+adm-01 **10.44.0.151**. Vela's wall: **http://10.44.0.110:8040** from
+px-adm-01.
+
+## Before you start
+
+| Check | Done |
+|---|---|
+| Pollux and Castor were both provisioned as px-vela-01 ([auto-install USB](auto-install-usb.md), entry **vela-01 Vela server, Arx build**). Castor is **off** and unplugged from the lab | ☐ |
+| Pollux is on the lab network and the wall shows some events (any scenario or a few minutes of traffic) | ☐ |
+| Each device has the newest scripts: on each one, **sudo vela-setup --update** while it is on the update network, then back to the lab | ☐ |
+| px-sen-H1 is built ([Provision sen-H1](provision-sen-h1.md) steps 1 to 3) | ☐ |
+| sw-02 (CSS106-5G-1S) is set up once ([Project 5, Set up sw-02 once](../labs/apcyb/project-05-attacks-on-the-wire.md#set-up-sw-02-once-swos-web-page)) and px-ep-04 and px-ep-05 are provisioned | ☐ |
+| A USB drive (FAT32 or exFAT) for the backup | ☐ |
+
+## Test 1. Backup and restore (vela-01)
+
+Guide: [Back up and restore vela-01](backup-restore-vela-01.md).
+
+**1A. A backup on Pollux.** ssh to Pollux from px-adm-01
+(ssh parallax@10.44.0.110), then:
+
+```
+sudo vela-backup
+sudo vela-check
+```
+
+| You should see | Result |
+|---|---|
+| Three **OK** lines (Settings, Store, the file written) and the file's path in /var/backups/vela | ☐ |
+| vela-check: **PASS Nightly backup on (vela-backup.timer)** and **PASS Newest backup 0 h old** | ☐ |
+
+**1B. Mark the data, then copy it to the USB drive.** On the wall, open
+any event and add a case or note named **gear-test-1** (so you can find it
+on Castor). Then on Pollux, with the USB drive plugged in:
+
+```
+lsblk -o NAME,SIZE,LABEL,MOUNTPOINT
+sudo mount /dev/sdX1 /mnt
+sudo vela-backup --to /mnt
+sudo umount /mnt
+sudo poweroff
+```
+
+Use the USB drive's name from the lsblk list in place of sdX1. Unplug
+Pollux's lab cable.
+
+| You should see | Result |
+|---|---|
+| The backup written to /mnt with its .sha256 file | ☐ |
+
+**1C. Castor takes over.** Plug Castor's lab cable into Pollux's port,
+start it, ssh in (same address, 10.44.0.110; accept the new host key
+warning by removing the old line:
+ssh-keygen -R 10.44.0.110 on px-adm-01), plug in the USB drive:
+
+```
+sudo mount /dev/sdX1 /mnt
+sudo vela-restore --check /mnt/vela-backup-px-vela-01-<time>.tar.gz
+sudo vela-restore /mnt/vela-backup-px-vela-01-<time>.tar.gz
+```
+
+Type **yes** when it asks. Start a timer when Pollux went off.
+
+| You should see | Result |
+|---|---|
+| --check lists the device, role, build and size, and changes nothing | ☐ |
+| Restore: "== 1/4" to "== 4/4", "Vela answers on port 8040", **Done**, then vela-check **READY** | ☐ |
+| The wall at http://10.44.0.110:8040 shows the same events and the **gear-test-1** case | ☐ |
+| Mode is **TEST** (even if Pollux was LIVE) | ☐ |
+| px-sen-N1's new events arrive on Castor (no change on the sensor) | ☐ |
+| Minutes from Pollux off to Castor READY: ____ (target: about 5) | ☐ |
+
+**1D. Swap back.** Make a backup on Castor to the USB drive, power it
+off, and restore it onto Pollux the same way. Leave Castor off and
+unplugged.
+
+**Report:** "Test 1: backup OK/FAIL, restore OK/FAIL, case kept yes/no,
+took N minutes", plus any line that said WARN or FAIL.
+
+## Test 2. Honeypot (sen-H1)
+
+Guide: [Provision sen-H1](provision-sen-h1.md).
+
+**2A. Cable and check.** Plug px-sen-H1's lab port into rsw-01, unplug
+its update adapter. From px-adm-01:
+
+```
+ssh -p 2222 parallax@10.44.0.145
+sudo vela-check
+```
+
+| You should see | Result |
+|---|---|
+| **READY**, with "Vela server answers at http://10.44.0.110:8040" | ☐ |
+| Fake services listening on 10.44.0.145 ports 21, 22, 23 and 80 (PASS lines) | ☐ |
+
+**2B. Touch it from px-adm-01.** Open **http://10.44.0.145/** in a
+browser and sign in with a made-up name (gear-test) and password. Then in
+PowerShell:
+
+```
+ssh gear-test@10.44.0.145
+```
+
+Type any made-up password twice, then press Ctrl+C.
+
+| You should see on the wall | Result |
+|---|---|
+| "VELA HONEYPOT: Web page opened on the honeypot" (Medium) | ☐ |
+| "VELA HONEYPOT: Web sign-in attempt on the honeypot" with **gear-test** (High) | ☐ |
+| An SSH connection alert and an SSH sign-in attempt with **gear-test** | ☐ |
+| Each within about 10 seconds of the touch | ☐ |
+
+**2C. A scan from the red-team seat.** On px-sen-RT1:
+
+```
+nmap -sT -p 21,22,23,80 10.44.0.145
+```
+
+| You should see | Result |
+|---|---|
+| nmap shows the four ports open | ☐ |
+| Connection alerts on the wall for the scan (T1046) | ☐ |
+
+**2D. Vela away, touches held.** On Pollux run **sudo systemctl stop
+vela**. Open http://10.44.0.145/ again from px-adm-01 and try one more
+sign-in (gear-test-2). Wait one minute, then on Pollux **sudo systemctl
+start vela**.
+
+| You should see | Result |
+|---|---|
+| On sen-H1, journalctl -u vela-honeypot shows "cannot reach" and then "server reached again" | ☐ |
+| The gear-test-2 sign-in appears on the wall after Vela is back | ☐ |
+
+**Report:** "Test 2: READY yes/no, alerts web/ssh/scan yes/no, held
+touches arrived yes/no", plus anything odd in the alert names or times.
+
+## Test 3. Flood tank (sw-02)
+
+Mission: [AP Cybersecurity Project 5, Mission D](../labs/apcyb/project-05-attacks-on-the-wire.md#mission-d-flood-tank-3-days).
+Tool: [range play flood](../range-tools.md).
+
+**3A. Build the tank.** Cable it with **no** cable to rsw-01 or any
+other main-lab device:
+
+| sw-02 port | Device |
+|---|---|
+| Port 1 | px-ep-04 |
+| Port 2 | px-ep-05 |
+| Port 3 | px-sen-RT1 |
+| Port 5 | px-sen-N1's capture port |
+
+On px-ep-04, px-ep-05 and px-sen-RT1 (a keyboard on each, or ssh before
+you move the cables), join the tank's network:
+
+```
+sudo vela-zone 40
+```
+
+px-ep-04 becomes 10.44.40.164, px-ep-05 10.44.40.165 and px-sen-RT1
+10.44.40.148. On px-ep-05, let it answer broadcast pings (write down the
+first value):
+
+```
+sysctl net.ipv4.icmp_echo_ignore_broadcasts
+sudo sysctl -w net.ipv4.icmp_echo_ignore_broadcasts=0
+```
+
+| You should see | Result |
+|---|---|
+| px-ep-04 pings 10.44.40.165 and 10.44.40.2 (sw-02) | ☐ |
+| px-ep-04 cannot ping 10.44.0.110 | ☐ |
+| sw-02's **Hosts** tab (http://10.44.40.2 from px-ep-04's browser) lists 3 to 4 addresses. Count: ____ | ☐ |
+
+**3B. The fence first.** On px-sen-RT1:
+
+```
+sudo vela-play scope cyb-p05
+```
+
+Then plug one extra cable from sw-02 port 4 to any free rsw-01 port
+(this joins the tank to the main lab on purpose) and run:
+
+```
+sudo vela-play flood mac
+```
+
+| You should see | Result |
+|---|---|
+| **STOP: the main lab answered** and no burst | ☐ |
+
+**Unplug the port 4 cable now.**
+
+**3C. MAC flood.**
+
+```
+sudo vela-play flood mac
+```
+
+Refresh sw-02's Hosts tab during the 20 seconds.
+
+| You should see | Result |
+|---|---|
+| "Isolated: nothing from the main lab answers", then the burst starts | ☐ |
+| The Hosts tab fills with hundreds of addresses. Highest count seen: ____ | ☐ |
+| "Burst over after about 20s" (never more than 25) | ☐ |
+| A second burst while px-ep-05 runs **sudo tcpdump -i eth0 -c 20 host 10.44.40.164**: does px-ep-05 see px-ep-04's traffic? yes / no | ☐ |
+| Port Lock (Mission D step 6), then a third burst: the table stops growing | ☐ |
+
+**3D. Smurf.** Restore **baseline-lab16** on sw-02 first (System tab,
+Choose File, Restore Backup), then on px-sen-RT1:
+
+```
+sudo vela-play flood smurf
+```
+
+On px-ep-04 at the same time:
+
+```
+sudo tcpdump -i eth0 icmp -c 20
+```
+
+| You should see | Result |
+|---|---|
+| "Smurf: 10 pings a second to 10.44.40.255 as 10.44.40.164" | ☐ |
+| px-ep-04's tcpdump shows echo **replies** from 10.44.40.165 that it never asked for | ☐ |
+| On the Vela wall (px-sen-N1 via sw-02 port 5): the event rate jumps during each burst | ☐ |
+| After **sudo sysctl -w net.ipv4.icmp_echo_ignore_broadcasts=1** on px-ep-05, a new burst brings no replies | ☐ |
+| **vela-play log** on px-sen-RT1 lists every burst, including the stopped one | ☐ |
+
+**3E. Put it back.** On sw-02 restore **baseline-lab16**. On px-ep-05 set
+the sysctl back to the value you wrote down. On px-ep-04, px-ep-05 and
+px-sen-RT1 run **sudo vela-zone 0**, and on px-sen-RT1 also
+**sudo vela-play scope off**. Recable
+them to the main lab.
+
+**Report:** "Test 3: fence stopped yes/no, MAC table max N, leak seen
+yes/no, Port Lock held yes/no, smurf replies yes/no, bursts 20 s yes/no".
+
+## Reference
+
+| Item | Value |
+|---|---|
+| Scripts under test | [vela-backup](../../scripts/vela-backup.sh), [vela-restore](../../scripts/vela-restore.sh), the honeypot role in [vela-setup](../../scripts/vela-setup.sh), [flood play](../../scripts/range/plays/flood.play), [vela-zone](../../scripts/vela-zone.sh) |
+| SwOS manual (sw-02) | https://help.mikrotik.com/docs/spaces/SWOS/pages/76414986/CSS106+RB260+series+Manual |
+| OpenCanary | https://github.com/thinkst/opencanary |
+| nmap | https://nmap.org/book/man.html |
+| hping3 (used by the smurf burst) | https://salsa.debian.org/debian/hping3 |
