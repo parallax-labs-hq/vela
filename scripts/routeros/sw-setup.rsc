@@ -92,6 +92,8 @@
 # By name, never [find ...]: RouterOS 7.2x also lists each open WinBox or ssh session
 # under /ip service, and setting one of those fails ("configured elsewhere").
 :foreach s in={"telnet";"ftp";"www";"www-ssl";"api";"api-ssl"} do={ /ip service set $s disabled=yes }
+# RouterOS 7.2x adds a reverse-proxy service (port 443); older 7.x has none.
+:do { /ip service set reverse-proxy disabled=yes } on-error={}
 /ip service set ssh disabled=no
 /ip service set winbox disabled=no
 /system clock set time-zone-autodetect=no time-zone-name=$velaTimeZone

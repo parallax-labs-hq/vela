@@ -46,7 +46,10 @@
 :put ("   OK    Named " . $name)
 
 :put "== 2/6 Bridge"
-:if ([:len [/interface bridge find name=bridge]] = 0) do={ /interface bridge add name=bridge auto-mac=no comment="vela: lab bridge" }
+# auto-mac=no needs an admin-mac on RouterOS 7.24 ("invalid mac address"):
+# the bridge keeps ether1's address, as the factory setup does.
+:local mac [/interface ethernet get [find default-name=ether1] mac-address]
+:if ([:len [/interface bridge find name=bridge]] = 0) do={ /interface bridge add name=bridge auto-mac=no admin-mac=$mac comment="vela: lab bridge" }
 :local w1 [/interface get [find default-name=wifi1] name]
 :foreach p in={"ether1";$w1} do={
   :if ([:len [/interface bridge port find interface=$p]] = 0) do={ /interface bridge port add bridge=bridge interface=$p }
@@ -73,8 +76,12 @@
 # By name, never [find ...]: RouterOS 7.2x also lists each open WinBox or ssh session
 # under /ip service, and setting one of those fails ("configured elsewhere").
 :foreach s in={"telnet";"ftp";"www";"www-ssl";"api";"api-ssl"} do={ /ip service set $s disabled=yes }
+# RouterOS 7.2x adds a reverse-proxy service (port 443); older 7.x has none.
+:do { /ip service set reverse-proxy disabled=yes } on-error={}
+/ip service set ssh disabled=no
+/ip service set winbox disabled=no
 /ip dns set allow-remote-requests=no
-/system clock set time-zone-name=$velaTimeZone
+/system clock set time-zone-autodetect=no time-zone-name=$velaTimeZone
 :put ("   OK    WinBox and ssh only; no DNS answers; time zone " . $velaTimeZone)
 
 :put "== 6/6 Forget the key"
