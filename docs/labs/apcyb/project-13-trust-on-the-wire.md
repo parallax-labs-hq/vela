@@ -344,7 +344,7 @@ lab-ca.key.
 
 ### From Mission A
 
-- Range play drop-server *(to build)*: a tiny upload and download page on
+- Range play drop-server: **built** (2026-12-15; Python 3.13 fix 2026-12-20): a tiny upload and download page on
   ep-10, plain HTTP on purpose, wiped on stop.
 - The course's lab platform lists OpenSSL on analyst workstations; Debian
   and Raspberry Pi OS include it, so no install step is needed.

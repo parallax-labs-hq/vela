@@ -60,7 +60,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | rsw-01, sw-01, vela-01, sen-N1, ep-01 and ep-02 end their checks in **READY**; Vela in **LIVE** mode |
-| The drop box | ep-03, renamed for this mission to **printer-2f** (sudo hostnamectl set-hostname printer-2f) and set to take a DHCP address, is hidden near the rack, unplugged |
+| The drop box | ep-03, renamed for this mission to **printer-2f** (sudo hostnamectl set-hostname printer-2f) and set to take a DHCP address (sudo vela-fault plant dhcp-no-answer, which switches its lab profile to automatic), is hidden near the rack, unplugged |
 | Free port | One unused, **enabled** port on sw-01 (the weakness students will find), mirrored to sen-N1 |
 | Floor plan | The made-up Snapgram Labs floor plan with the lab area marked, one per team, and the made-up badge log and camera notes for today |
 | The plant | Halfway through Part A, while teams are at the far end of the room, plug the drop box into the free port. Note the exact time |
@@ -463,7 +463,7 @@ spare endpoint out.
 
 Unplug the drop box, give ep-03 its own name back
 (sudo hostnamectl set-hostname ep-03) and its fixed address
-(sudo vela-setup), leave the free sw-01 port **disabled**, and delete the
+(sudo vela-fault clear dhcp-no-answer, then sudo vela-check), leave the free sw-01 port **disabled**, and delete the
 lab's DHCP lease on rsw-01.
 
 ### After Mission C

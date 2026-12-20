@@ -15,7 +15,9 @@ play_start() {
   install -d -m 777 "$DROP_DIR"
   # A minimal upload/download handler. Serves and stores only under DROP_DIR.
   cat > "$UNIT_SCRIPT" <<'PY'
-import http.server, cgi, os, html, sys
+import http.server, os, html, sys
+from email.parser import BytesParser
+from email.policy import HTTP
 ROOT = sys.argv[1]
 class H(http.server.BaseHTTPRequestHandler):
     def _page(self):
@@ -37,11 +39,18 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_response(200); self.send_header("Content-Type", "text/html"); self.end_headers()
         self.wfile.write(self._page())
     def do_POST(self):
-        form = cgi.FieldStorage(fp=self.rfile, headers=self.headers,
-                                environ={"REQUEST_METHOD": "POST", "CONTENT_TYPE": self.headers["Content-Type"]})
-        if "f" in form and form["f"].filename:
-            name = os.path.basename(form["f"].filename)
-            with open(os.path.join(ROOT, name), "wb") as out: out.write(form["f"].file.read())
+        # The cgi module is gone in Python 3.13 (Debian 13), so parse the
+        # multipart form with the email parser instead. Uploads cap at 20 MB.
+        n = int(self.headers.get("Content-Length") or 0)
+        if 0 < n <= 20 * 1024 * 1024:
+            body = self.rfile.read(n)
+            msg = BytesParser(policy=HTTP).parsebytes(
+                b"Content-Type: " + self.headers["Content-Type"].encode() + b"\r\n\r\n" + body)
+            for part in msg.iter_parts() if msg.is_multipart() else []:
+                if part.get_param("name", header="content-disposition") == "f" and part.get_filename():
+                    name = os.path.basename(part.get_filename())
+                    if name:
+                        with open(os.path.join(ROOT, name), "wb") as out: out.write(part.get_payload(decode=True) or b"")
         self.send_response(303); self.send_header("Location", "/"); self.end_headers()
     def log_message(self, *a): pass
 http.server.HTTPServer((sys.argv[2], 8090), H).serve_forever()

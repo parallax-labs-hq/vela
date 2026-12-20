@@ -70,7 +70,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| Café zone | Range play **zones lab19** puts ep-03 in a "café" zone (10.44.50.63) that reaches only rsw-01's café address (10.44.50.1) and nothing in the office |
+| Café zone | After the baseline below is saved, add the café network on rsw-01 (its Terminal): **/ip address add address=10.44.50.1/24 interface=bridge comment=vela-lab-cafe** and **/ip firewall filter add chain=forward src-address=10.44.50.0/24 action=drop comment=vela-lab-cafe place-before=0**. Then **sudo vela-zone 50** on ep-03 puts it in the café (10.44.50.63, gateway 10.44.50.1): it reaches rsw-01's café address and nothing in the office. Restoring the baseline removes both lines |
 | File server | Range play **clinic-server** on ep-02 serves a made-up file listing on port 8000 |
 | Baseline | rsw-01's configuration saved as **baseline-lab19** |
 | WireGuard on ep-03 | Installed (sudo apt install -y wireguard-tools) |
@@ -417,7 +417,7 @@ rm laptop.key laptop.pub
 ```
 
 Restore **baseline-lab19** on rsw-01 and run range plays
-**clinic-server --stop** and **zones --flat**.
+**clinic-server --stop**, then **sudo vela-zone 0** on ep-03.
 
 ## Notes for parallax (draft only)
 

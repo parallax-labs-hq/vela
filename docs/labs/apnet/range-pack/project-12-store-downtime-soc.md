@@ -109,7 +109,7 @@ the instructor packet. Until it exists, range control runs them by hand:
 | Burst of failed SSH logins | On sen-RT1: the guess-ssh play, same scope |
 | Unusual transfer | From ep-02, copy a 200 MB file of random bytes to ep-03 with scp |
 | Glitch: backup copy | From ep-03, copy a folder to ep-02 at the time a nightly backup would run |
-| Glitch: wrong gateway | On one endpoint's screen, set a gateway that doesn't exist (nmcli connection modify vela-lab ipv4.gateway 10.44.0.254, then up) |
+| Glitch: wrong gateway | On one endpoint: sudo vela-fault plant wrong-gateway (it sets 10.44.0.254, which doesn't exist); clear with sudo vela-fault clear wrong-gateway |
 | Glitch: slow link | sudo vela-fault plant slow-link on one endpoint |
 
 **Reset (Phase 2):** sudo vela-play scope off on sen-RT1, clear every fault

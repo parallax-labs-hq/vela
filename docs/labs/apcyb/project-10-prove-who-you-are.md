@@ -51,7 +51,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| ep-02 | Range play **accounts-lab28** creates the made-up accounts (visitor1 to visitor8, two of them with the same made-up password) and saves ep-02's PAM files as a baseline |
+| ep-02 | The made-up accounts (visitor1 to visitor8, two of them with the same made-up password) exist: on ep-02, **sudo vela-play scope cyb-p10** then **sudo vela-play accounts --start** (from the instructor play pack). Then save the PAM baseline: **sudo cp -a /etc/pam.d /etc/pam.d.vela-bak** |
 | Admin access | Each pair signs in to ep-02 as **sysadmin** (sudo allowed) from ops-01 |
 | Policy | Snapgram's made-up "Workstation sign-in policy" handed out (below) |
 | Paperwork | LIVE sign-off and lab agreements on file |
@@ -72,7 +72,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| ep-02 | Made-up accounts in place (range play **accounts-lab28**); libpam-google-authenticator installed before class over the update network; PAM and SSH files backed up (range play **mfa-backup** *(to build)*) |
+| ep-02 | Made-up accounts in place (**sudo vela-play accounts --start**, as in Mission A); libpam-google-authenticator installed before class over the update network; PAM and SSH files backed up: **sudo cp -a /etc/pam.d /etc/pam.d.vela-mfa** and **sudo cp /etc/ssh/sshd_config /etc/ssh/sshd_config.vela-mfa** |
 | Analyst seats | oathtool installed (sudo apt install oathtool) so each test user can make codes on their own seat |
 | Clocks | ep-02 and the analyst seats agree on the time within 30 seconds (time-based codes depend on it) |
 
@@ -214,7 +214,7 @@ Official manuals: [pam_pwquality](https://manpages.debian.org/trixie/libpam-pwqu
    5 minutes:
 
    ```
-   john --wordlist=/srv/redteam/wordlists/lab28.txt /srv/redteam/lab28/hashes.txt
+   john --wordlist=/var/lib/vela/plays/data/pw-cyb-p10.txt /srv/redteam/lab28/hashes.txt
    john --show /srv/redteam/lab28/hashes.txt
    ```
 
@@ -365,15 +365,24 @@ campaign (name the mission it came from), then the last question.
 
 ### After Mission A
 
-Run range play **accounts-lab28 --remove** (it deletes the accounts and
-restores the PAM baseline), restore the .bak files, and delete
-/srv/redteam/lab28 on sen-RT1.
+On ep-02, run **sudo vela-play accounts --remove** (it deletes the
+accounts), put the PAM baseline back with
+**sudo cp -a /etc/pam.d.vela-bak/. /etc/pam.d/** and then
+**sudo rm -rf /etc/pam.d.vela-bak**, and restore the other .bak files.
+Delete /srv/redteam/lab28 on sen-RT1.
 
 ### After Mission B
 
-Run range play **mfa-backup --restore** on ep-02: it puts back the PAM
-and SSH files and removes each test user's ~/.google_authenticator.
-Shred the paper secrets.
+On ep-02, put back the PAM and SSH files and remove each test user's
+code secret, then shred the paper secrets:
+
+```
+sudo cp -a /etc/pam.d.vela-mfa/. /etc/pam.d/
+sudo cp /etc/ssh/sshd_config.vela-mfa /etc/ssh/sshd_config
+sudo systemctl reload ssh
+sudo rm -f /home/*/.google_authenticator
+sudo rm -rf /etc/pam.d.vela-mfa /etc/ssh/sshd_config.vela-mfa
+```
 
 ## Notes for parallax (draft only)
 
@@ -381,9 +390,9 @@ Shred the paper secrets.
 
 ### From Mission A
 
-- Range play accounts-lab28 *(to build)* creates made-up accounts with a
-  mix of weak and strong made-up passwords; the list and expected results
-  go on the instructor site.
+- Range play accounts: **built** (2026-12-15); the cyb-p10 account list,
+  word list and expected results are in the instructor play pack and key
+  (2026-12-20). The PAM baseline is a plain copy, no play needed.
 - Debian 13 enables pam_faillock through pam-auth-update; the dry run
   should confirm the exact file edits for Debian 13 and Raspberry Pi OS.
 - A Windows version (Local Security Policy on a Windows lab machine)
@@ -395,5 +404,5 @@ Shred the paper secrets.
 - nullok lets accounts without enrollment still sign in with a password,
   so admin access isn't lost if enrollment fails. Removing nullok is the
   "enforce" step real organizations take; consider it as an extension.
-- Range play mfa-backup *(to build)*: copies /etc/pam.d/sshd and
-  /etc/ssh/sshd_config to /etc/vela/mfa-backup/.
+- No mfa-backup play needed (2026-12-20): the setup copies /etc/pam.d and
+  sshd_config by hand and the reset copies them back.

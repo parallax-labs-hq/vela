@@ -228,7 +228,7 @@ old way of moving files is a risk.
 |---|---|
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
 | ep-02 | A practice account (analyst) with the hunt's folders and files from the [range pack](range-pack/project-10-read-the-wire.md) (its hunt builder; a vela-setup hunt script is still to build) |
-| Capture | The synthetic FTP capture from Vela's [synthetic captures](../../scenarios/) **(to build)** on ops-01 |
+| Capture | The synthetic FTP capture from Vela's [synthetic captures](../../../scenarios/) **(to build)** on ops-01 |
 
 At the end, remove the practice account and its files from ep-02.
 

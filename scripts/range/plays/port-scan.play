@@ -1,6 +1,6 @@
 # summary: discover hosts and scan ports across the loaded scope (the recon lesson)
 # runs-on: redteam
-# labs: cyb-p09 net-p03
+# labs: cyb-p09 net-p03 net-p12
 # A red-team play: a ping sweep of the scope, then a port and service scan of
 # whatever answered. It wraps nmap and only ever touches addresses in the
 # loaded scope. Results are saved for the analyst to compare; nothing on a

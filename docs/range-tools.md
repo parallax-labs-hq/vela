@@ -71,13 +71,15 @@ faults each team gets is in the instructor packet.
 | `exposed` | service | Three labelled practice services on TCP 8000, 2323 and 5000 |
 | `wrong-mask` | address | A `/28` mask: reaches some lab devices but not others |
 | `duplicate-address` | address | This device copies another's address (`--as`) |
-| `dhcp-no-answer` | address | Switched to DHCP; with no server answering, a `169.254` address |
+| `dhcp-no-answer` | address | Switched to DHCP; with no server answering, a `169.254` address (labs also use it just to put an endpoint on DHCP) |
+| `wrong-gateway` | address | Gateway set to `.254` in its own network, which nothing answers: its own network works, other networks fail |
 
 Options for `plant`:
 
 | Option | Fill in | What it does |
 |---|---|---|
 | `--as` | `10.44.0.61` | `duplicate-address`: the address to copy (required for that fault) |
+| `--gateway` | `10.44.1.254` | `wrong-gateway`: the wrong router address (default `.254` in the device's own network) |
 | `--profile` | `vela-lab` | Address faults: the NetworkManager profile (default the wired lab port) |
 | `--auto-clear` | `90` | Clear everything by itself after this many minutes (a safety net before an address fault that will cut your ssh) |
 
@@ -137,7 +139,9 @@ class. There are two kinds:
   campaign steps a detection lab needs.
 
     vela-play list                    the plays installed on this device
-    sudo vela-play scope cyb-p05       load a lab's scope (sen-RT only)
+    sudo vela-play scope cyb-p05       load a lab's scope on sen-RT; on an
+                                      endpoint it only names the lab, so
+                                      setup plays find that lab's files
     vela-play scope                   show the loaded scope
     sudo vela-play scope off          unload it
     sudo vela-play <name> --start     run a play (each play lists its actions)
@@ -181,15 +185,35 @@ and scoring keys live in the private instructor `data/` and are never committed
 here. An instructor **pack** adds that `data/` (and any project-specific
 plays); install it with:
 
-    sudo vela-play install vela-plays-apcyb.tar.gz
+    sudo vela-play install vela-plays.tar.gz
 
 The pack is a `.tar.gz` with `plays/`, `scopes/` and `data/`; installing it
-fills `/var/lib/vela/plays`, which `vela-play` reads before the built-in setup
-plays. The format of a `.play` file is in
+fills `/var/lib/vela/plays`, which `vela-play` reads before the built-in
+plays, and every play (built-in or not) reads its key files from the pack's
+`data/` folder. Instructors download it from the instructor site's **Range
+play pack** page (sign-in only). Install it on sen-RT1 and on each endpoint a
+setup play runs on. The format of a `.play` file is in
 [scripts/range/README.md](../scripts/range/README.md).
 
 ### Which play each lab uses
 
-See each lab's "Administrator: before class" section and its instructor
-packet. In short: AP Cybersecurity Labs 2, 4, 6, 7, 9, 10, 12, 13, 16 and 17
-and AP Networking Labs 2, 6, 11 and 12.
+From each play's `# labs:` line (2026-12-20). Red-team plays refuse to run
+under any other lab's scope; setup plays list their labs for reference.
+
+| Play | Runs on | Labs |
+|---|---|---|
+| accounts | endpoint | cyb-p02, cyb-p10, cyb-p11 |
+| clinic-server | endpoint | cyb-p05, cyb-p06, cyb-p07 |
+| drop-server | endpoint | cyb-p13 |
+| office-traffic | endpoint | cyb-p05, cyb-p07, cyb-p08, cyb-p11 |
+| arp-path | sen-RT | cyb-p05 |
+| auto-campaign | sen-RT | cyb-p01 |
+| flood | sen-RT | cyb-p05, net-p08 |
+| guess-ssh | sen-RT | cyb-p02, cyb-p10, cyb-p11, net-p03, net-p12 |
+| noisy-guest | sen-RT | cyb-p06 |
+| port-scan | sen-RT | cyb-p09, net-p03, net-p12 |
+| rogue-dhcp | sen-RT | cyb-p05 |
+| scan-versions | sen-RT | cyb-p09 |
+
+Each campaign guide's "Range setup" section and the instructor packet give
+the exact lines.

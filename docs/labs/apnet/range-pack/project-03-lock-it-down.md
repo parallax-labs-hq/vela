@@ -121,12 +121,29 @@ Why we need it: ___________________________________________
 Approved by range control: ________   Run at: ______
 ```
 
-Range control runs the same line for every approved ticket, from sen-RT1
-with the instructor present:
+Range control runs the same scan for every approved ticket, from sen-RT1
+with the instructor present. Load the scope once per class, then run the
+port-scan play, which runs nmap -sS -sV -p- 10.44.0.61 only after the
+scope and guard checks, and logs it:
 
 ```
-nmap -sS -sV -p- 10.44.0.61
+sudo vela-play scope net-p03
+sudo vela-play port-scan --start --target 10.44.0.61 --full
 ```
+
+The results land in /var/lib/vela/play-state/port-scan/ on sen-RT1; hand
+the crew the printout.
+
+For Part 3's guessing attempt (twenty common passwords against lab-weak),
+same scope, instructor present:
+
+```
+sudo vela-play guess-ssh --start --target 10.44.0.61 --user lab-weak --list data/pw-net-p03.txt
+sudo vela-play guess-ssh --status
+```
+
+The twenty-word list comes in the instructor play pack (install it once
+with sudo vela-play install FILE).
 
 ### Ten sample passwords (Part 0)
 

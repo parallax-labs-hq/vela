@@ -61,8 +61,8 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | vela-01, sen-N1, sen-RT1 and ep-01 each end vela-check in **READY**; Vela in **LIVE** mode |
-| Lab accounts on ep-01 | The made-up accounts for this mission exist (the range play **accounts-lab3** creates them; each pair gets one account name) |
-| Profile page | The made-up "Meet the team" page for those accounts (names, pets, birthdays, teams) is open on the analyst seats |
+| Lab accounts on ep-01 | The made-up accounts for this mission exist: on ep-01, **sudo vela-play scope cyb-p02** then **sudo vela-play accounts --start** (from the instructor play pack; each pair gets one account name) |
+| Profile page | The made-up "Meet the team" page for those accounts (names, pets, birthdays, teams), served by the accounts play at http://10.44.0.61:8091/team.html, is open on the analyst seats |
 | Red team | You sit at sen-RT1. Range play **guess-ssh** is ready, aimed at ep-01 only |
 | Paperwork | LIVE sign-off and lab agreements on file |
 
@@ -409,8 +409,8 @@ restart vela-mail to reload the message set.
 
 ### After Mission B
 
-Run range play **accounts-lab3 --remove** on ep-01 to delete the lab
-accounts, and shred the password slips.
+Run **sudo vela-play accounts --remove** on ep-01 to delete the lab
+accounts and stop the team page, and shred the password slips.
 
 ### After Mission C
 
@@ -437,10 +437,13 @@ sudo nmcli radio wifi off
 
 ### From Mission B
 
-- Range plays guess-ssh and accounts-lab3 are *(to build)*. guess-ssh
+- Range plays guess-ssh and accounts: **built** (2026-12-15). guess-ssh
   wraps CeWL (word list from the profile page) and Hydra against ep-01 SSH
-  only, with a fixed rate; accounts-lab3 creates and removes the made-up
-  accounts.
+  only, with a fixed rate; accounts creates and removes the made-up
+  accounts and serves the team page from the pack (2026-12-20). The
+  range lead's line: sudo vela-play guess-ssh --start --target 10.44.0.61
+  --users data/users-cyb-p02.txt --from-page http://10.44.0.61:8091/team.html
+  (the pack's data/ folder is /var/lib/vela/plays/data).
 - Expected results per account go on the instructor site.
 - Check that the VELA SSH login guessing rule fires at the play's rate.
 

@@ -52,7 +52,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Baseline | sw-01 and rsw-01 each have a saved configuration named **baseline-lab20** (System → Backup) |
-| Zone addresses | Range play **zones lab20** moves each endpoint into its zone address, keeping its last number (table below). It undoes itself with **zones --flat** |
+| Zone addresses | On each endpoint, ops-01 and sen-RT1, **sudo vela-zone Z** (Z = its zone's VLAN number in the table below) moves it into its zone address, keeping its last number, with 10.44.Z.1 as the gateway. **sudo vela-zone 0** puts it back |
 | Switch access | Each group signs in to sw-01's web page (WebFig) from ops-01 with the made-up group account; the management port stays on VLAN 1 |
 | Paperwork | LIVE sign-off and lab agreements on file |
 
@@ -72,7 +72,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | fw-01 | A MikroTik hEX S (any RouterOS router with three or more ports works) between the outside zone and the DMZ, with the lab's management rule first and **no other filter rules**; baseline saved as **baseline-lab21** |
 | rsw-01 | Routes between the DMZ and the internal zone with **no filter rules** except the management rule; baseline saved as **baseline-lab21** |
-| Zones | Range play **zones lab21** moves each device to its address in the zones table |
+| Zones | **sudo vela-zone Z** on each device in the zones table below (Z = the third number of its address). In the outside zone add **--gateway 10.44.30.5** (fw-01) |
 | Clinic services | Range play **clinic-server** on ep-02 (records listing on port 8000, SSH on 22); ep-10's portal on port 3000 |
 | Paperwork | LIVE sign-off and lab agreements on file |
 
@@ -101,7 +101,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| Rule file | A copy of sen-N1's local rules saved (sudo cp /etc/vela/rules/vela-local.rules ~/vela-local.rules.bak) |
+| Rule file | A copy of sen-N1's local rules saved (sudo cp /opt/vela/detego/sensor/rules/vela-local.rules ~/vela-local.rules.bak) |
 | Normal traffic | Range play **office-traffic** running on ep-01 for the whole lab, so there is a "normal" |
 | Red | Range plays **scan-variants** (fast, slow and randomized-order port scans) and **guess-variants** (fast and slow SSH guessing) ready on sen-RT1 |
 
@@ -364,7 +364,7 @@ their impact).
 2. **Load it** and restart the sensor:
 
    ```
-   sudo nano /etc/vela/rules/vela-local.rules
+   sudo nano /opt/vela/detego/sensor/rules/vela-local.rules
    sudo systemctl restart vela
    ```
 
@@ -432,20 +432,20 @@ campaign (name the mission it came from), then the last question.
 
 ### After Mission A
 
-Run range play **zones --flat**, then restore **baseline-lab20** on sw-01
-and rsw-01. Every endpoint returns to its 10.44.0.x address.
+Run **sudo vela-zone 0** on every device you moved, then restore
+**baseline-lab20** on sw-01 and rsw-01. Every endpoint returns to its 10.44.0.x address.
 
 ### After Mission B
 
 Restore **baseline-lab21** on fw-01 and rsw-01, then run range plays
-**clinic-server --stop** and **zones --flat**.
+**clinic-server --stop**, then **sudo vela-zone 0** on every device you moved.
 
 ### After Mission C
 
 Restore the rule file and restart the sensor, then stop the plays:
 
 ```
-sudo cp ~/vela-local.rules.bak /etc/vela/rules/vela-local.rules
+sudo cp ~/vela-local.rules.bak /opt/vela/detego/sensor/rules/vela-local.rules
 sudo systemctl restart vela
 ```
 
@@ -477,8 +477,9 @@ Run **office-traffic --stop** and reset the Event rate threshold.
 
 ### From Mission C
 
-- The rule file path and service name are placeholders: match them to
-  the sensor's real layout (detego/sensor/rules/vela-local.rules in the
-  repo).
+- Rule file path and service checked 2026-12-20: sen-N1 runs Vela from
+  /opt/vela, the sensor container mounts detego/sensor/rules, and
+  sudo systemctl restart vela reloads the rules. vela-setup --update
+  replaces /opt/vela, so the backup/restore steps matter.
 - An anomaly threshold setting in the Event rate panel is *(to build)*.
 - Follows naturally into the course's AI lab "Set the threshold".

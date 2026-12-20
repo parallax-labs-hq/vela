@@ -574,7 +574,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 |---|---|---|
 | rsw-lab net-3-5 | Builds the zones and rules, and resets them | **to build** |
 | rsw-fault | Built: port-off, dhcp-off, wifi-off. Still needed: a shrunken pool, a rule moved up, PoE power cycling on ether6, ap-01's channel | partly built; the four new faults are **to build** |
-| vela-fault | wrong-mask, duplicate-address, dhcp-no-answer built; a wrong-gateway fault is **to build** | partly built |
+| vela-fault | wrong-mask, duplicate-address, dhcp-no-answer and wrong-gateway (2026-12-20) built | built |
 | Fault deck | Cards with plant, symptom and reset | drafted 2026-12-18: [range pack](range-pack/project-09-game-day-network.md) |
 | Game Day kit | On ep-10: a match server (UDP 7777), a scoreboard page (TCP 8088) and a stream ingest (TCP 5201). On ep-02 and ep-03: a player client that sends match traffic and reports latency, jitter and loss. On ep-01: a steady stream upload. On ep-04: crowd traffic. Needs ep-10's target guard to allow the three new ports | **to build** |
 | vela-zone | Moves an endpoint to 10.44.Z.<its number> with gateway 10.44.Z.1, and back to zone 0 with no gateway | built 2026-12-15 (not yet run on gear) |

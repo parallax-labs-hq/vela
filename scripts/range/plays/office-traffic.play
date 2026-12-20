@@ -1,6 +1,6 @@
 # summary: steady background traffic from an endpoint to a lab server, so a quiet lab has normal activity
 # runs-on: endpoint
-# labs: cyb-p05
+# labs: cyb-p05 cyb-p07 cyb-p08 cyb-p11
 # A setup play (no attack). From this endpoint it fetches a file from another
 # lab machine over plain HTTP every 30 seconds and signs in once a minute, so
 # the on-path lab has normal traffic to watch. The destination must be in the

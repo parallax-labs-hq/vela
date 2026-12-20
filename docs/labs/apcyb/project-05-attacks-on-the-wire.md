@@ -51,7 +51,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | Every listed device ends vela-check in **READY**; Vela in **LIVE** mode |
-| Scope file | Loaded on sen-RT1 with sudo vela-play scope cyb-13 (it lists 10.44.0.70 and 10.44.0.62 and lands in /etc/vela/scope.txt) |
+| Scope file | Loaded on sen-RT1 with sudo vela-play scope cyb-p05 (it lists 10.44.0.70, 10.44.0.62, 10.44.0.61 and the tank and lands in /etc/vela/scope.txt) |
 | Records server stand-in | On ep-02, range play **clinic-server** starts a plain HTTP file listing of made-up "records" on port 8000 (no real data) |
 | Scanner seat | sen-RT1 signed in as **parallax**; a terminal open in /srv/redteam/lab13 |
 | Paperwork | LIVE sign-off and lab agreements on file |
@@ -72,7 +72,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Lab DNS ([srv-01](../../setup/provision-srv-01.md), draft; switched on for this lab with [Hand out lab DNS for a lab](../../setup/provision-srv-01.md#hand-out-lab-dns-for-a-lab)) | srv-01 (10.44.0.11, the lab services server) answers lab names (store.snapgram.example → 10.44.0.70) on port 53 for the lab network only, and rsw-01's DHCP hands it out as the DNS server. A small range can run the same service on vela-01 instead |
-| ep-02 | Set to DHCP for this mission (range play **dhcp-client ep-02**), so it asks for its settings |
+| ep-02 | Set to DHCP for this mission, so it asks for its settings: on ep-02, **sudo vela-fault plant dhcp-no-answer** (it switches the lab profile to automatic; rsw-01's DHCP still answers until the rogue one wins) |
 | Red cell | Range play **rogue-dhcp** ready on sen-RT1: answers ep-02's DHCP requests faster than rsw-01, naming sen-RT1 as the DNS server, and answers store.snapgram.example with sen-RT1's own address |
 | Baseline | sw-01's configuration saved as **baseline-lab15** |
 
@@ -82,6 +82,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 |---|---|
 | The tank *(to build)* | sw-02 (a small switch kept only for this tank, set up once at 10.44.40.2 with the steps below) with ep-04 (10.44.40.64) on port 1, ep-05 (10.44.40.65) on port 2 and sen-RT1 (10.44.40.48 for this mission) on port 3; port 5 mirrors ports 1 to 3 to sen-N1's capture port. **No other cable** to the main lab |
 | Red | Range play **flood** on sen-RT1: **mac** (random source MACs at a fixed, low rate for 20 seconds) and **smurf** (pings to the tank's broadcast address with ep-04's address as the source, 20 seconds) |
+| Amplifier | ep-05 answers broadcast pings, which Debian ignores by default: on ep-05, **sysctl net.ipv4.icmp_echo_ignore_broadcasts** (write down the value, usually 1), then **sudo sysctl -w net.ipv4.icmp_echo_ignore_broadcasts=0**. Without this the smurf burst has nothing to amplify |
 | Baseline | sw-02's configuration saved as **baseline-lab16** (last step below) |
 
 #### Set up sw-02 once (SwOS web page)
@@ -595,14 +596,13 @@ Stop the play, restore sw-01 and give ep-02 its fixed address back:
 sudo vela-play rogue-dhcp --stop
 ```
 
-Restore **baseline-lab15** on sw-01, then run **sudo vela-setup** on
-ep-02.
+Restore **baseline-lab15** on sw-01, then on ep-02 run
+**sudo vela-fault clear dhcp-no-answer** and **sudo vela-check**.
 
 ### After Mission D
 
-Restore **baseline-lab16** on sw-02 (System tab, **Choose File**, **Restore Backup**; this also clears Port Lock), undo the sysctl on ep-05
-(sudo sysctl -w net.ipv4.icmp_echo_ignore_broadcasts=0 only if it was 0
-before), take the tank apart, and return sen-RT1 to its lab address with
+Restore **baseline-lab16** on sw-02 (System tab, **Choose File**, **Restore Backup**; this also clears Port Lock), put ep-05's sysctl back to the value
+you wrote down (sudo sysctl -w net.ipv4.icmp_echo_ignore_broadcasts=1 if it was 1), take the tank apart, and return sen-RT1 to its lab address with
 sudo vela-setup.
 
 ## Notes for parallax (draft only)
@@ -611,16 +611,16 @@ sudo vela-setup.
 
 ### From Mission A
 
-- Range play clinic-server *(to build)* starts and stops the records
+- Range play clinic-server: **built** (vela-play, 2026-12-15) starts and stops the records
   stand-in on ep-02 (HTTP listing on 8000).
 - The Lookups panel needs its offline CVE, KEV and EPSS data loaded on
   vela-01; versions on ep-10 may not match real CVEs, so the play can
   run deliberately old, harmless service versions for richer lookups.
-- Scope files follow the range tools convention: scripts/range/scopes/cyb-NN.txt, loaded with sudo vela-play scope cyb-NN.
+- Scope file: scripts/range/scopes/cyb-p05.txt, loaded with sudo vela-play scope cyb-p05.
 
 ### From Mission B
 
-- Range plays arp-path and office-traffic *(to build)*. arp-path wraps
+- Range plays arp-path and office-traffic: **built** (2026-12-15). arp-path wraps
   arpspoof (dsniff) or bettercap, pinned to the two addresses, with
   forwarding on so the office traffic keeps flowing.
 - The ARP rule *(to build)*: Zeek or a small Vela check that raises an
@@ -636,7 +636,7 @@ sudo vela-setup.
   rsw-01's DHCP hands it out for this lab with one line (and back), and a
   small range runs it on vela-01 with vela-setup --lab-dns (both built,
   draft, 2026-12-16). Pi cost: about 10 MB of RAM, idle CPU.
-- Range plays dhcp-client and rogue-dhcp *(to build)*.
+- Range play rogue-dhcp: **built** (2026-12-15). ep-02 goes to DHCP with vela-fault's dhcp-no-answer fault (built), so no dhcp-client play is needed.
 - RouterOS bridge DHCP snooping exists on CRS3xx; confirm field names on
   the real sw-01.
 
@@ -646,7 +646,8 @@ sudo vela-setup.
 - New role use: sw-02 (a small MikroTik used only as the tank switch, not the branch router rtr-02), and
   ep-04/ep-05 (two Pis). Zone 10.44.40.0/24 for the tank. Logged for
   veto.
-- Range play flood *(to build)*: macof-style and hping3-style bursts with
-  a hard rate cap and a 20-second limit, tank addresses only.
-- Debian's default already ignores broadcast pings; the play may need to
-  flip it to 0 on ep-05 first so the lab shows the amplifier.
+- Range play flood: **built** 2026-12-19 (flood mac, flood smurf): fixed-rate bursts with
+  a 20-second limit, a 25-second hard stop and a main-lab probe, tank addresses only.
+- Debian's default already ignores broadcast pings, so the Mission D
+  setup flips it to 0 on ep-05 by hand (Amplifier row) and the reset puts
+  it back.

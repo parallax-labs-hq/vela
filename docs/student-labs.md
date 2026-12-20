@@ -118,7 +118,7 @@ the [range tools](range-tools.md) vela-zone, vela-fault and rsw-fault.
 |---|---|---|
 | Range pack | all | Public cards per lab: setup, faults to plant, user cards, resets (answer keys stay on the instructor site). AP Networking: [drafted 2026-12-18](labs/apnet/range-pack/README.md), not yet run on gear |
 | rsw-lab profiles | 6, 8, 9, 11 | One RouterOS profile per lab on top of provisioning, with a reset |
-| More faults | 4, 9 | rsw-fault: shrunken pool, rule moved up, PoE cycling, ap-01 channel; vela-fault: wrong gateway, adapter off |
+| More faults | 4, 9 | rsw-fault: shrunken pool, rule moved up, PoE cycling, ap-01 channel; vela-fault: adapter off (wrong gateway built 2026-12-20) |
 | lab-read user | 4, 5, 7, 12 | A read-only RouterOS user on rsw-01, sw-01 and ap-01 |
 | ClamAV and media add-ons | 3, 5 | ClamAV on ep-02; Samba (off by default) and public-domain sample media on ep-02 |
 | Hunt script, synthetic FTP capture | 10 | Builds the command line hunt on ep-02; a made-up FTP session to read in Wireshark |

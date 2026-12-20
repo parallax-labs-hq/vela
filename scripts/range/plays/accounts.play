@@ -4,11 +4,16 @@
 # A setup play: it creates made-up local accounts for a lab and removes them.
 # No attack, no network. Which accounts and which passwords a lab uses come
 # from the play pack's data file (data/accounts-<lab>.tsv: username, full name,
-# password), which lives on the instructor side and is never committed to a
+# password, and an optional fourth column "sudo" for an account that gets
+# sudo), which lives on the instructor side and is never committed to a
 # public repo.
+#   sudo vela-play scope cyb-p02         first, name the lab on this endpoint
 #   sudo vela-play accounts --start      create this lab's accounts
 #   sudo vela-play accounts --remove     delete them and their home folders
 #   vela-play accounts --status          list the ones present
+# If the pack also has data/team-<lab>.html (a made-up "Meet the team" page,
+# Project 2's word-list source), --start serves it read-only on
+# http://<lab address>:8091/team.html and --remove stops it.
 # Accounts are tagged in the GECOS field as "vela-lab" so --remove and
 # vela-check can tell them from real accounts and never touch anything else.
 !
@@ -16,7 +21,7 @@ LIST="$STATE_DIR/created"
 
 _acct_file() {
   local f="$DATA_DIR/accounts-${ACTIVE_LAB:-none}.tsv"
-  [[ -r "$f" ]] || die "no account list for ${ACTIVE_LAB:-this lab} ($f). It comes with the play pack (sudo vela-play install)."
+  [[ -r "$f" ]] || die "no account list for ${ACTIVE_LAB:-this lab} ($f). Name the lab first (sudo vela-play scope cyb-p02) and install the play pack (sudo vela-play install FILE)."
   echo "$f"
 }
 
@@ -24,20 +29,28 @@ play_start() {
   local f u full pw created=0
   f=$(_acct_file)
   : > "$LIST"
-  while IFS=$'\t' read -r u full pw; do
+  while IFS=$'\t' read -r u full pw extra; do
     [[ -z "$u" || "$u" == \#* ]] && continue
     if id "$u" >/dev/null 2>&1; then note "$u already exists; left as is"; continue
     fi
     useradd -m -c "$full (vela-lab)" -s /bin/bash "$u"
     chpasswd <<<"$u:$pw"
+    [[ "${extra:-}" == sudo ]] && usermod -aG sudo "$u" && note "$u can use sudo (this lab's story needs it)"
     echo "$u" >> "$LIST"; created=$((created+1))
   done < "$f"
   ok "Created $created made-up account(s) for $ACTIVE_LAB"
+  local page="$DATA_DIR/team-${ACTIVE_LAB}.html"
+  if [[ -r "$page" ]]; then
+    install -d -m 755 "$STATE_DIR/www"; install -m 644 "$page" "$STATE_DIR/www/team.html"
+    bg_start team python3 -m http.server 8091 --bind "$LAB_ADDR" --directory "$STATE_DIR/www"
+    ok "Team page on http://$LAB_ADDR:8091/team.html"
+  fi
   say "Remove them after the lab: sudo vela-play accounts --remove"
 }
 
 play_remove() {
   local u removed=0
+  bg_stop team >/dev/null; rm -rf "$STATE_DIR/www"
   # Only accounts this play created, and only those still tagged vela-lab.
   if [[ -s "$LIST" ]]; then
     while read -r u; do

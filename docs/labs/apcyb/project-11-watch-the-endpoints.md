@@ -61,8 +61,8 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | ep-01 | Animus running as in [Set up Animus on an endpoint](../../setup/animus-endpoint.md): the This machine view answers at http://10.44.0.61:8040/#machine, and its baseline was taken **before** the intrusion |
-| The intrusion | The day before, from sen-RT1, run range play **intrusion-lab31**: a slow password spray across ep-01's made-up workshop accounts until one weak account signs in, then, on ep-01, the practice script plants its changes (sudo vela-practice plant all: a new account, a scheduled job, a listening service) |
-| Log export | intrusion-lab31 saves ep-01's sign-in log for the last 24 hours to the class share as **ep-01-auth.txt** |
+| The intrusion | The day before, with the network in LIVE mode and the instructor present. On ep-01: **sudo vela-play scope cyb-p11**, then **sudo vela-play accounts --start** (eight made-up workshop accounts from the instructor play pack; one has a weak password and sudo). On sen-RT1: **sudo vela-play scope cyb-p11**, then **sudo vela-play guess-ssh --start --target 10.44.0.61 --users data/users-cyb-p11.txt --list data/pw-cyb-p11.txt --rate 1**: a slow spray that stops at the first account that signs in (**sudo vela-play guess-ssh --status** names it). Then, from sen-RT1, sign in to ep-01 as that account and run **sudo vela-practice plant all** (a new account, a scheduled job, a listening service) |
+| Log export | Right after, on ep-01: **sudo journalctl --since -24h SYSLOG_FACILITY=4 SYSLOG_FACILITY=10 > ep-01-auth.txt** (the sign-in and sudo lines of the last 24 hours), then put **ep-01-auth.txt** on the class share |
 | Analyst seats | Read-only access to the This machine view and the log export |
 
 ## What you learn
@@ -265,8 +265,8 @@ sudo vela-practice clean
 sudo vela-animus stop
 ```
 
-Run range play **intrusion-lab31 --clean** to remove the made-up
-accounts and delete ep-01-auth.txt from the share.
+On ep-01, run **sudo vela-play accounts --remove** to remove the made-up
+workshop accounts, and delete ep-01-auth.txt from the share.
 
 ## Notes for parallax (draft only)
 
@@ -284,8 +284,10 @@ accounts and delete ep-01-auth.txt from the share.
 ### From Mission B
 
 - Builds on the existing Animus practice script (locked account, cron
-  job, local HTTP service). Range play intrusion-lab31 *(to build)* adds
-  the spray from sen-RT1 and the log export.
+  job, local HTTP service). The spray is built from the accounts and
+  guess-ssh plays (2026-12-20; the account and word lists are in the
+  instructor play pack) and the log export is one journalctl line, so no
+  separate intrusion play is needed.
 - The spray needs the network to be LIVE the day before; the lab itself
   runs in ANIMUS mode.
 - The expected timeline goes on the instructor site.

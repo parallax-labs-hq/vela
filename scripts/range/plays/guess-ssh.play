@@ -1,6 +1,6 @@
 # summary: SSH password-guessing against one scoped host, slow enough to watch (the detection lesson)
 # runs-on: redteam
-# labs: cyb-p02 cyb-p10 net-p03
+# labs: cyb-p02 cyb-p10 cyb-p11 net-p03 net-p12
 # A red-team play: it guesses SSH passwords against ONE host in the loaded
 # scope, slowly, so analysts can watch the alert build. It wraps hydra with a
 # word list built on the spot from a lab web page (cewl) or a list you give.
@@ -18,6 +18,8 @@
 #   --rate N         guesses in parallel (default 4, kept low on purpose)
 # hydra stops at the first that works; nothing is changed on the target.
 !
+# A pack file named as data/x.txt is found in the installed pack's data folder.
+_packfile() { if [[ -r "$1" ]]; then echo "$1"; elif [[ -r "$DATA_DIR/${1#data/}" ]]; then echo "$DATA_DIR/${1#data/}"; else echo "$1"; fi; }
 _tgt() { [[ -n "$1" ]] || die "give --target (one host in the scope)."; target "$1"; }
 
 play_start() {
@@ -28,6 +30,7 @@ play_start() {
     --from-page) page="$2"; shift 2 ;; --list) list="$2"; shift 2 ;; --rate) rate="$2"; shift 2 ;;
     *) die "guess-ssh: unknown option $1" ;; esac; done
   _tgt "$tgt"
+  [[ -n "$users" ]] && users=$(_packfile "$users"); [[ -n "$list" ]] && list=$(_packfile "$list")
   [[ "$rate" =~ ^[0-9]+$ ]] && (( rate >= 1 && rate <= 16 )) || die "--rate is 1 to 16 (kept low so the attack is watchable)."
   [[ -n "$user" || -n "$users" ]] || die "give --user U or --users FILE (the made-up lab accounts; they come with the pack)."
   # Build or find the password list.

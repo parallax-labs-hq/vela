@@ -25,14 +25,14 @@
 ### The fault deck
 
 Some of these are still to build as named faults in rsw-fault (shrunken
-pool, rule moved up, PoE cycling, ap-01 channel) and vela-fault (wrong
-gateway). Until then, plant them by hand as below. Write down every hand
+pool, rule moved up, PoE cycling, ap-01 channel); vela-fault's
+wrong-gateway is built (2026-12-20). Until then, plant them by hand as below. Write down every hand
 change on the back of the card so the reset is exact.
 
 | Fault | Symptom card | Plant | Reset |
 |---|---|---|---|
 | Pool used up | "My laptop just got here and it can't get online. It shows 169.254.something. Everyone who came earlier is fine." | On rsw-01, IP, Pool: shrink the zone 1 pool to the two addresses already leased (for example 10.44.1.200-10.44.1.201). Then renew on ep-03: sudo nmcli connection down vela-lab, then up | Put the pool's range back, or reset the lab profile |
-| Wrong gateway | "I can reach the printer next to me but nothing in the other zones." | On a static zone 1 device, by hand: sudo nmcli connection modify vela-lab ipv4.gateway 10.44.1.254, then sudo nmcli connection up vela-lab (on its own screen) | sudo vela-zone 1 on that device |
+| Wrong gateway | "I can reach the printer next to me but nothing in the other zones." | On a static zone 1 device: sudo vela-fault plant wrong-gateway (it sets 10.44.1.254, which nothing answers) | sudo vela-fault clear wrong-gateway on that device |
 | Wrong mask | "Some of the zone's devices answer and some don't. It makes no sense." | On a static zone 1 device: sudo vela-fault plant wrong-mask --auto-clear 60 | sudo vela-fault clear all |
 | Rule moved up | "The store worked yesterday from the staff computers. Now it just spins." | On rsw-01, IP, Firewall: move the zone 1 to zone 2 drop rule above the store's allow rule (drag it, or /ip firewall filter move) | Move it back, or reset the lab profile |
 | Crowded channel | "The Wi-Fi says connected, full bars, but everything is slow and calls break up." | Set ap-01 to the practice router's channel (Wireless, wifi1, Channel), with the practice router running next to it | Put ap-01's channel back from its saved settings |
@@ -64,7 +64,7 @@ undone before the next. None needs sen-RT1.
 | 5 | Stage switch port off | rsw-fault port-off on one sw-01 player port |
 | 6 | DHCP pool used up | Shrink the guest pool to the addresses already leased |
 | 7 | Access point off | rsw-fault wifi-off on ap-01 for two minutes |
-| 8 | Wrong gateway | Change one player station's gateway by hand |
+| 8 | Wrong gateway | sudo vela-fault plant wrong-gateway on one player station |
 
 Undo each inject with the same steps in reverse, then confirm the match and
 the stream recovered before the next one.

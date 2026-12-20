@@ -163,15 +163,15 @@ rules and the closed lab network.
 
 | Tool | What it does | Campaigns |
 |---|---|---|
-| **Range plays** (vela-play on sen-RT1 and the range lead's seat) | Runs a named, pre-scoped sequence (attacks such as guess-ssh, arp-path, flood, scan-variants, fake-cert; setups such as soft-host, legacy-app, file-server, store-breach) with tools already on the devices. Refuses any target outside the lab's scope file, logs every run and has an undo, so every team gets the same lab. **vela-play runner built 2026-12-15 ([range tools](../../range-tools.md)); the attack plays ship in the instructor play pack (not yet run on gear)** | 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 |
+| **Range plays** (vela-play on sen-RT1 and the range lead's seat) | Runs a named, pre-scoped sequence (attacks such as guess-ssh, arp-path, flood, scan-variants, fake-cert; setups such as soft-host, legacy-app, file-server, store-breach) with tools already on the devices. Refuses any target outside the lab's scope file, logs every run and has an undo, so every team gets the same lab. **Built 2026-12-15 ([range tools](../../range-tools.md)): the runner and the plays accounts, clinic-server, drop-server, office-traffic, guess-ssh, port-scan, scan-versions, arp-path, rogue-dhcp, noisy-guest, auto-campaign and flood (2026-12-19). The plays are public; the instructor play pack adds only the keys (account and word lists). Not yet run on gear. The rest named here are still to build** | 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 |
 | **Data plays** (threat-brief, badge-week, web-week) | Generate made-up campaigns, a random week of physical logs and a random week of web logs, with the answers kept on the instructor site | 1, 4, 15 |
 | **Practice inbox** (vela-mail on vela-01) | A local-only web mail inbox (for example Mailpit, MIT license) loaded with made-up messages; nothing can leave the lab | 2 |
 | **Lure page** (on ep-10) | A made-up Snapgram sign-in page served on the lab network, for the phishing lab; logs visits, stores nothing typed | 2 |
 | **HTTPS front door** (https-door on ep-10) | A TLS proxy in front of one practice site using a certificate the team issues | 2, 13 |
 | **AI triage helper** | Scores and summarizes alerts with a local model on the lab server, always showing its evidence and confidence; the analyst accepts or rejects every call | 1 |
 | **Door and motion sensor** (vela-door on a Pi) | A magnetic door contact and a motion sensor on GPIO that send events to Vela | 4 |
-| **Lab DNS** (on srv-01; vela-01 on a small range) | A small DNS server for lab names, so rogue-answer attacks have something to fake (parallax, 2026-12-16: its own box in big labs) | 5 |
-| **Honeypot** (sen-H1, OpenCanary or Cowrie) | Fake services that alert the moment anyone touches them | 4, 15, 16 |
+| **Lab DNS** (on srv-01; vela-01 on a small range) | A small DNS server for lab names, so rogue-answer attacks have something to fake (parallax, 2026-12-16: its own box in big labs). **Built (draft): [Provision srv-01](../../setup/provision-srv-01.md), vela-setup --lab-dns** | 5 |
+| **Honeypot** (sen-H1, OpenCanary or Cowrie) | Fake services that alert the moment anyone touches them. **Built (draft): OpenCanary on sen-H1, [Provision sen-H1](../../setup/provision-sen-h1.md)** | 4, 15, 16 |
 | **IoT controller simulator** (on ep-03) | A made-up tractor controller with a web panel, Telnet and plain-text telemetry, default credentials on, resettable | 8, 11 |
 | **Package shelf** (on vela-01) | A local apt mirror filled over the update network before class, so patching happens on the closed lab network | 9 |
 | **Ticket Desk** (made-up app, 1.0 and 1.1) | An outdated app with a made-up advisory, so every team has a finding to patch | 9 |

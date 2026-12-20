@@ -1113,6 +1113,6 @@ echo "Done. $NAME is provisioned. Check it:  sudo vela-check"
 [[ "$TARGETS" == yes ]] && echo "Practice targets: $STORE_NAME http://$ADDRESS:3000 and DVWA http://$ADDRESS/, speed test server port 5201 (lab port only)."
 [[ "$LABDNS" == yes ]] && echo "Lab DNS: point the range's DHCP (rsw-01) at $ADDRESS as the DNS server. Names: role names, e.g. vela-01 or vela-01.$LAB_DOMAIN; add your own in $LAB_NAMES."
 [[ "$ROLE" == redteam ]] && echo "Red-team guard on: $NAME reaches the lab network only. Update it later with sudo vela-setup on the update network."
-[[ "$ROLE" == redteam ]] && echo "Range plays: install the instructor pack (sudo vela-play install FILE), then load a lab scope (sudo vela-play scope cyb-07)."
+[[ "$ROLE" == redteam ]] && echo "Range plays: install the instructor pack (sudo vela-play install FILE), then load a lab scope (sudo vela-play scope cyb-p05)."
 [[ "$(hostname)" != "$NAME" || -f /var/run/reboot-required ]] && echo "A restart finishes the update or rename:  sudo reboot"
 exit 0

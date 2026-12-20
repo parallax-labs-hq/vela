@@ -13,6 +13,8 @@
 #
 # Options for plant:
 #   --as ADDRESS     duplicate-address: the address to copy (required)
+#   --gateway A      wrong-gateway: the wrong router address (default .254 in
+#                    the device's own network, which nothing answers)
 #   --profile P      address faults: the NetworkManager profile (default
 #                    vela-lab; a Wi-Fi endpoint names its Wi-Fi profile)
 #   --auto-clear M   clear everything by itself after M minutes (a safety net
@@ -45,7 +47,8 @@ slow-link|link|Lab port forced to 10 Mb/s (ethtool); ping looks normal, transfer
 exposed|service|Three labeled services: vela-lab-share (TCP 8000), vela-lab-legacy (TCP 2323), vela-lab-local (TCP 5000, this device only)
 wrong-mask|address|Lab address with mask /28: reaches some lab devices but not others
 duplicate-address|address|Lab address copied from another device (--as): both drop in and out
-dhcp-no-answer|address|Profile switched to DHCP (automatic); with no DHCP server answering, a 169.254 address'
+dhcp-no-answer|address|Profile switched to DHCP (automatic); with no DHCP server answering, a 169.254 address
+wrong-gateway|address|Gateway set to an address nothing answers (.254): its own network works, other networks fail'
 
 known() { grep -q "^$1|" <<<"$CATALOG"; }
 planted() { [[ -f "$STATE/$1" ]]; }
@@ -55,12 +58,13 @@ prof_get() { nmcli -t -g "$2" con show "$1" 2>/dev/null; }
 # Apply a profile change 3 seconds later, detached, so the reply reaches ssh first.
 later_up() { setsid bash -c "sleep 3; nmcli con up '$1' >/dev/null 2>&1" </dev/null >/dev/null 2>&1 & }
 
-AS="" PROFILE="vela-lab" AUTOCLEAR="" TABLE="lab_host"
+AS="" GW="" PROFILE="vela-lab" AUTOCLEAR="" TABLE="lab_host"
 parse_opts() {
   ARGS=()
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --as) AS="${2:-}"; shift 2 ;;
+      --gateway) GW="${2:-}"; shift 2 ;;
       --profile) PROFILE="${2:-}"; shift 2 ;;
       --auto-clear) AUTOCLEAR="${2:-}"; shift 2 ;;
       --table) TABLE="${2:-}"; shift 2 ;;
@@ -131,7 +135,7 @@ save_profile() {  # save the profile's address settings for clear
     "$(prof_get "$PROFILE" ipv4.method)" "$(prof_get "$PROFILE" ipv4.addresses)" "$(prof_get "$PROFILE" ipv4.gateway)" > "$STATE/$1"
 }
 address_fault_free() {
-  local f; for f in wrong-mask duplicate-address dhcp-no-answer; do
+  local f; for f in wrong-mask duplicate-address dhcp-no-answer wrong-gateway; do
     planted "$f" && die "$f is already planted; plant only one address fault per device (clear it first)."
   done; true
 }
@@ -158,6 +162,17 @@ plant_dhcp_no_answer() {
   nmcli con modify "$PROFILE" ipv4.method auto ipv4.addresses "" ipv4.gateway ""; later_up "$PROFILE"
   ok "$PROFILE: DHCP (automatic) in 3 seconds. A 169.254 address appears only once no DHCP server answers (rsw-fault dhcp-off)"
 }
+plant_wrong_gateway() {
+  need_nm; address_fault_free
+  local a; a=$(prof_get "$PROFILE" ipv4.addresses); a=${a%%,*}
+  [[ -n "$a" ]] || die "profile $PROFILE has no fixed address."
+  local gw=${GW:-${a%.*}.254}
+  [[ "$gw" =~ ^10\.44\.[0-9]{1,3}\.[0-9]{1,3}$ ]] || die "--gateway takes a lab address (for example --gateway 10.44.1.254)."
+  [[ "$gw" != "${a%/*}" ]] || die "$gw is this device's own address."
+  save_profile wrong-gateway
+  nmcli con modify "$PROFILE" ipv4.gateway "$gw"; later_up "$PROFILE"
+  ok "$PROFILE: gateway $gw in 3 seconds"
+}
 
 # ---------- clear ----------
 val() { grep -E "^$2=" "$STATE/$1" | cut -d= -f2-; }
@@ -173,7 +188,7 @@ clear_one() {
       for u in "${EXPOSED_UNITS[@]}"; do rm -f "/etc/systemd/system/$u.service"; done
       rm -rf /opt/vela-lab/share; rmdir /opt/vela-lab 2>/dev/null || true
       systemctl daemon-reload ;;
-    wrong-mask|duplicate-address|dhcp-no-answer)
+    wrong-mask|duplicate-address|dhcp-no-answer|wrong-gateway)
       need_nm
       local p; p=$(val "$f" profile)
       nmcli con modify "$p" ipv4.method "$(val "$f" method)" ipv4.addresses "$(val "$f" addresses)" ipv4.gateway "$(val "$f" gateway)"
@@ -220,8 +235,8 @@ case "$CMD" in
     if [[ "${ARGS[0]}" == all ]]; then
       ARGS=(); for f in "$STATE"/*; do [[ -f "$f" ]] && ARGS+=("${f##*/}"); done
       # Address faults last: they may cut this ssh session.
-      for f in "${ARGS[@]}"; do [[ "$f" == wrong-mask || "$f" == duplicate-address || "$f" == dhcp-no-answer ]] || clear_one "$f"; done
-      for f in "${ARGS[@]}"; do [[ "$f" == wrong-mask || "$f" == duplicate-address || "$f" == dhcp-no-answer ]] && clear_one "$f"; done
+      for f in "${ARGS[@]}"; do [[ "$f" == wrong-mask || "$f" == duplicate-address || "$f" == dhcp-no-answer || "$f" == wrong-gateway ]] || clear_one "$f"; done
+      for f in "${ARGS[@]}"; do [[ "$f" == wrong-mask || "$f" == duplicate-address || "$f" == dhcp-no-answer || "$f" == wrong-gateway ]] && clear_one "$f"; done
       systemctl stop vela-fault-autoclear.timer >/dev/null 2>&1 || true
       [[ ${#ARGS[@]} -gt 0 ]] || echo "Nothing planted."
     else

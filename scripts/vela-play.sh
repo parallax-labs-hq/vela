@@ -5,7 +5,9 @@
 #
 #   vela-play list                    the plays on this device
 #   sudo vela-play scope cyb-p05       load a lab's scope (sen-RT only):
-#                                     /etc/vela/scope.txt lists its targets
+#                                     /etc/vela/scope.txt lists its targets;
+#                                     on an endpoint it only records the lab
+#                                     id, for setup plays such as accounts
 #   vela-play scope                   show the loaded scope
 #   sudo vela-play scope off          unload it: red-team plays refuse to run
 #   sudo vela-play arp-path --start   run a play (each play lists its actions)
@@ -139,10 +141,20 @@ case "$CMD" in
     fi
     [[ $EUID -eq 0 ]] || die "run with sudo."
     if [[ "$want" == off ]]; then rm -f "$SCOPE" "$LABFILE"; logrun "scope off"; ok "Scope unloaded: red-team plays refuse to run"; exit 0; fi
-    [[ "$ROLE" == redteam ]] || die "scopes are loaded on the red-team workstation (sen-RT1, sen-RT2) only."
     [[ "$want" =~ ^(cyb|net)-p?[0-9]{2}$ ]] || die "a lab id looks like cyb-p05, net-p03 or net-12 (labs.json ids)."
+    if [[ "$ROLE" == endpoint ]]; then
+      # Endpoints never get a target list (they run setup plays only); this just
+      # records which lab is running, so setup plays such as accounts find that
+      # lab's files in the pack's data/ folder.
+      install -d -m 755 /etc/vela
+      printf 'LAB=%s\nSET=%s\nBY=%s\n' "$want" "$(date -u +%Y-%m-%dT%H:%MZ)" "${SUDO_USER:-root}" > "$LABFILE"
+      logrun "lab $want"
+      ok "Lab $want set on this endpoint for setup plays (no targets: endpoints never run attacks)"
+      exit 0
+    fi
+    [[ "$ROLE" == redteam ]] || die "scopes are loaded on the red-team workstation (sen-RT1, sen-RT2), and lab ids on endpoints, only."
     src=""; for d in "$PACKDIR/scopes" "$SHARE/scopes"; do [[ -f "$d/$want.txt" ]] && { src="$d/$want.txt"; break; }; done
-    [[ -n "$src" ]] || die "no scope for $want. Scopes on this device: $(ls "$SHARE/scopes" "$PACKDIR/scopes" 2>/dev/null | grep -o '^[a-z]*-[0-9]*' | sort -u | xargs)"
+    [[ -n "$src" ]] || die "no scope for $want. Scopes on this device: $(ls "$SHARE/scopes" "$PACKDIR/scopes" 2>/dev/null | grep -oE '^[a-z]+-p?[0-9]+' | sort -u | xargs)"
     while read -r e; do
       [[ -z "$e" ]] && continue
       in_lab_range "$e" || die "the scope file $src lists $e, outside 10.44.0.0/16. Not loaded."
@@ -165,7 +177,8 @@ case "$CMD" in
     rm -rf "$PACKDIR"; install -d -m 755 "$PACKDIR"
     cp -r "$tmp"/. "$PACKDIR"/; chown -R root:root "$PACKDIR"; chmod -R go-w "$PACKDIR"
     logrun "install $(basename "$pack") $(sha256sum "$pack" | cut -c1-12)"
-    ok "Play pack installed in $PACKDIR: $(ls "$PACKDIR/plays" | sed 's/\.play$//' | xargs)"
+    extra=$(ls "$PACKDIR/plays" | sed -n 's/\.play$//p' | xargs); nd=$(find "$PACKDIR/data" -type f 2>/dev/null | wc -l)
+    ok "Play pack installed in $PACKDIR: ${extra:-no extra plays}; $nd data file(s)"
     exit 0 ;;
 esac
 
@@ -196,13 +209,15 @@ case "$RUNS_ON" in
 esac
 
 STATE_DIR="$STATE_ROOT/$PLAY"; mkdir -p "$STATE_DIR"
-DATA_DIR="$(dirname "$(dirname "$FILE")")/data"
+# Keys (account lists, word lists) live in the installed pack's data/ folder,
+# whichever folder the play itself came from.
+DATA_DIR="$(dirname "$(dirname "$FILE")")/data"; [[ -d "$PACKDIR/data" ]] && DATA_DIR="$PACKDIR/data"
 # shellcheck source=/dev/null
 source "$FILE"
 fn="play_${ACTION//-/_}"
 [[ "$ACTION" == start ]] && ! declare -F play_start >/dev/null && fn=play_run
 declare -F "$fn" >/dev/null || die "$PLAY has no --$ACTION. Actions: $(declare -F | awk '{print $3}' | sed -nE 's/^play_//p' | tr _ - | sed 's/^run$/(none)/' | xargs)"
 logrun "$PLAY --$ACTION lab=${ACTIVE_LAB:--} $*"
-say "Range play $PLAY --$ACTION on $NAME${ACTIVE_LAB:+ (scope $ACTIVE_LAB)}"
+say "Range play $PLAY --$ACTION on $NAME${ACTIVE_LAB:+ (lab $ACTIVE_LAB)}"
 "$fn" "$@"
 logrun "$PLAY --$ACTION finished"
