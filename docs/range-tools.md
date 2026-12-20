@@ -171,7 +171,7 @@ the red-team steps are the same, logged, and bounded every class.
 The `flood` play (MAC flood and Smurf bursts for cyb-p05, MAC flood for
 net-p08) adds its own fence: 20-second bursts at a fixed low rate, a hard stop
 at 25 seconds, and an "is the main lab here?" probe on the lab port before
-every burst. If 10.44.0.1 or 10.44.0.10 answers, it stops: the tank must be
+every burst. If rsw-01 or vela-01 answers (10.44.0.1 or 10.44.0.10; 10.44.0.101 or 10.44.0.110 on a px demo cart), it stops: the tank must be
 cabled to nothing else.
 
 ### Installing the plays

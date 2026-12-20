@@ -7,8 +7,9 @@
 #   - 20 seconds per burst, a fixed low rate, a hard stop at 25 seconds even
 #     if the ssh session drops; nothing here can make it longer or faster;
 #   - it only runs when sen-RT1's lab port is cabled to an isolated tank:
-#     before every burst it asks the main lab (10.44.0.1 and 10.44.0.10)
-#     "are you there?" on that port and stops if either answers;
+#     before every burst it asks the main lab (rsw-01 and vela-01: 10.44.0.1
+#     and 10.44.0.10, and the px demo cart's 10.44.0.101 and 10.44.0.110)
+#     "are you there?" on that port and stops if any answers;
 #   - the usual vela-play checks (guard on, scope loaded, play belongs to the
 #     lab, every address in scope, in 10.44.0.0/16 and out of the lab port);
 #   - every burst is logged (vela-play log).
@@ -48,7 +49,8 @@ def probe(ip):
     arp = struct.pack("!HHBBH6s4s6s4s", 1, 0x0800, 6, 4, 1, mac, b"\0"*4, b"\0"*6, tip)
     s.send(b"\xff"*6 + mac + b"\x08\x06" + arp)
     return tip
-asked = {probe("10.44.0.1"), probe("10.44.0.10")}
+# rsw-01 and vela-01, and the same two on a px demo cart (+100)
+asked = {probe(a) for a in ("10.44.0.1", "10.44.0.10", "10.44.0.101", "10.44.0.110")}
 end = time.time() + 2
 while time.time() < end:
     try: f = s.recv(2048)
