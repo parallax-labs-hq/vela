@@ -27,7 +27,8 @@
 #   sudo vela-play flood --stop  stop a burst early
 #   vela-play flood --status
 # Options for smurf:
-#   --victim A   the forged source (default 10.44.40.64, ep-04; in scope)
+#   --victim A   the forged source (default ep-04: 10.44.40.64, or
+#                10.44.40.164 when this is a px- device; in scope)
 #   --net N      the tank network (default 10.44.40.0/24; a scope network)
 !
 SECONDS_PER_BURST=20    # fixed on purpose (bounded play)
@@ -100,6 +101,7 @@ for i in range(count):
 flood_smurf() {
   [[ "$ACTIVE_LAB" == cyb-p05 ]] || die "STOP: smurf belongs to cyb-p05 only."
   local victim=10.44.40.64 net=10.44.40.0/24
+  [[ "${NAME:-}" == px-* ]] && victim=10.44.40.164   # px demo cart: px-ep-04 is .164 in the tank
   while [[ $# -gt 0 ]]; do case "$1" in --victim) victim="$2"; shift 2 ;; --net) net="$2"; shift 2 ;; *) die "flood smurf: unknown option $1" ;; esac; done
   need_tool hping3
   target "$victim"; target_net "$net"

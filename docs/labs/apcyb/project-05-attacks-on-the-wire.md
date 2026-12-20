@@ -80,7 +80,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| The tank *(to build)* | sw-02 (a small switch kept only for this tank, set up once at 10.44.40.2 with the steps below) with ep-04 (10.44.40.64) on port 1, ep-05 (10.44.40.65) on port 2 and sen-RT1 (10.44.40.48 for this mission) on port 3; port 5 mirrors ports 1 to 3 to sen-N1's capture port. **No other cable** to the main lab |
+| The tank *(to build)* | sw-02 (a small switch kept only for this tank, set up once at 10.44.40.2 with the steps below) with ep-04 (10.44.40.64) on port 1, ep-05 (10.44.40.65) on port 2 and sen-RT1 (10.44.40.48 for this mission) on port 3; port 5 mirrors ports 1 to 3 to sen-N1's capture port. **No other cable** to the main lab. ep-04, ep-05 and sen-RT1 each join the tank's network with **sudo vela-zone 40** (a px demo device keeps its +100 number: px-ep-04 is 10.44.40.164) |
 | Red | Range play **flood** on sen-RT1: **mac** (random source MACs at a fixed, low rate for 20 seconds) and **smurf** (pings to the tank's broadcast address with ep-04's address as the source, 20 seconds) |
 | Amplifier | ep-05 answers broadcast pings, which Debian ignores by default: on ep-05, **sysctl net.ipv4.icmp_echo_ignore_broadcasts** (write down the value, usually 1), then **sudo sysctl -w net.ipv4.icmp_echo_ignore_broadcasts=0**. Without this the smurf burst has nothing to amplify |
 | Baseline | sw-02's configuration saved as **baseline-lab16** (last step below) |
@@ -602,8 +602,8 @@ Restore **baseline-lab15** on sw-01, then on ep-02 run
 ### After Mission D
 
 Restore **baseline-lab16** on sw-02 (System tab, **Choose File**, **Restore Backup**; this also clears Port Lock), put ep-05's sysctl back to the value
-you wrote down (sudo sysctl -w net.ipv4.icmp_echo_ignore_broadcasts=1 if it was 1), take the tank apart, and return sen-RT1 to its lab address with
-sudo vela-setup.
+you wrote down (sudo sysctl -w net.ipv4.icmp_echo_ignore_broadcasts=1 if it was 1), take the tank apart, and put ep-04, ep-05 and sen-RT1 back on the main lab
+network with **sudo vela-zone 0** on each.
 
 ## Notes for parallax (draft only)
 
