@@ -396,6 +396,60 @@ keep that account's sign-in in the organization's records before step 6
 removes it from this PC. Either way, keep adm-01 physically secured like
 any admin workstation.
 
+### The admin console's backup and extras USB
+
+Keep one USB drive (64 GB or more) with adm-01 holding everything an
+administrator may need with no internet: offline installers, the files for
+every lab device, and the guides. It is not Windows installation media; it
+assumes Windows 11 is already on the PC. Download each file from its
+official page, and use the full (offline or standalone) installer, not the
+small one that downloads the rest during setup.
+
+| Group | File | Official download |
+|---|---|---|
+| Console apps | Brave standalone installer (BraveBrowserStandaloneSetup.exe) | https://github.com/brave/brave-browser/releases |
+| Console apps | WinBox 4 for Windows | https://mikrotik.com/download/winbox |
+| Console apps | Wireshark (64-bit installer) | https://www.wireshark.org/download.html |
+| Console apps | PuTTY (64-bit MSI) | https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html |
+| Console apps | 7-Zip (64-bit) | https://www.7-zip.org |
+| Console apps | Git for Windows (64-bit) | https://git-scm.com/download/win |
+| Console apps | Text editors: VS Code (User Installer x64), Notepad++ (x64), Geany | https://code.visualstudio.com, https://notepad-plus-plus.org, https://www.geany.org/download/releases/ |
+| Console apps | Python, full Windows installer (64-bit), not the Python install manager | https://www.python.org/downloads/windows/ |
+| Console apps | GIMP and Inkscape (images for lab handouts) | https://www.gimp.org/downloads/, https://inkscape.org/release/ |
+| Troubleshooting | nmap and iperf3 for Windows (for fixing the lab network only; adm-01 is never part of an exercise) | https://nmap.org/download, https://iperf.fr/iperf-download.php |
+| Windows | Microsoft Defender offline definitions | https://www.microsoft.com/wdsi/defenderupdates |
+| Windows | The PC maker's driver tool (Dell Command \| Update) and drivers for any USB Ethernet adapter | https://www.dell.com/support/kbdoc/000177325/dell-command-update |
+| MikroTik | RouterOS Main package, current stable: **arm64** (RB5009 rsw-01, cAP ax ap-01) and **mmips** (hEX S sw-01) | https://mikrotik.com/download |
+| MikroTik | **wifi-qcom** arm64 package, same version, from the arm64 "Extra packages" zip (cAP ax only; never install the old wireless package with it) | https://mikrotik.com/download |
+| MikroTik | SwOS for the CSS106 (swos-css106-...bin) | https://mikrotik.com/download |
+| MikroTik | Netinstall for Windows (recovers a MikroTik that will not start), plus btest and The Dude if wanted | https://mikrotik.com/download |
+| Linux devices | Debian 13 amd64 DVD-1 ISO and its SHA256SUMS | https://www.debian.org/CD/http-ftp/ |
+| Linux devices | Rufus (portable) | https://rufus.ie |
+| Linux devices | Raspberry Pi Imager and Raspberry Pi OS Lite (64-bit) | https://www.raspberrypi.com/software/ |
+| Linux devices | WSL (wsl....x64.msi) and Debian for WSL (Debian_WSL_AMD64_....wsl), only to build the [auto-install USB](auto-install-usb.md) from adm-01 | https://github.com/microsoft/WSL/releases, https://learn.microsoft.com/windows/wsl/install-manual |
+| Vela | A zip of the Vela repository (scripts and guides) | https://github.com/parallax-labs-hq/vela/archive/refs/heads/main.zip |
+| Vela | The offline guides file (one HTML page that opens in any browser with no internet) | Built from the parallax-labs.org repository (scripts/build-offline-guides.py) |
+| Vela | Geany color schemes Vela Dark and Vela Light: copy into %APPDATA%\\geany\\colorschemes, then View → Change Color Scheme | [docs/brand/geany](../brand/geany/) |
+
+To install WSL with no internet, run these as administrator, restart, run
+the .msi, then install Debian from the file:
+
+```
+dism /online /enable-feature /featurename:Microsoft-Windows-Subsystem-Linux /all /norestart
+```
+
+```
+dism /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart
+```
+
+```
+wsl --install --from-file .\Debian_WSL_AMD64_v1.26.0.0.wsl
+```
+
+Virtualization must be on in the PC's firmware settings (BIOS). Refresh the
+drive whenever a new RouterOS stable or Debian point release comes out, and
+never store passwords or Wi-Fi keys on it in plain text.
+
 ### Updating adm-01 later
 
 Unplug the lab cable, turn Wi-Fi on, join the update network, then run
