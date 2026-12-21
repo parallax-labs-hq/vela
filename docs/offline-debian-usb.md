@@ -148,7 +148,7 @@ later.
 | Location | **United States** |
 | Keyboard | **American English** |
 | Before you start | Connect the computer to the **update network**: a network cable (into a built-in port or a USB Ethernet adapter), or a USB Wi-Fi adapter. If your device guide says its built-in port becomes the lab port, use a USB adapter for the update network |
-| Primary network interface | The port on the update network: **en...** for the built-in port, **enx...** for a USB Ethernet adapter, **wl...** for Wi-Fi |
+| Primary network interface | The port on the update network: **en...** for the built-in port, **enx...** for a USB Ethernet adapter, **wl...** for Wi-Fi (in the installer a USB adapter may instead show a name with **u** and a number near the end, such as **enp0s20f0u2**) |
 | Wireless network and passphrase | Wi-Fi only: the update network's name and password |
 | Network autoconfiguration failed | Appears only when the port has no connection. Check the cable or the Wi-Fi password and choose **Retry**. With no update network at all, choose **Continue**, then **Do not configure the network at this time**: Debian still installs, but you then need the fixes in the box below this table |
 | Hostname | The device's name (see your lab guide for naming) |

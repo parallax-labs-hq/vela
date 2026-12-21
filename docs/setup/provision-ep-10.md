@@ -124,7 +124,7 @@ network leaves out, and step 3 shrinks to a ping.
 | Installer screen | Value |
 |---|---|
 | Installer menu | **Graphical install** (not Advanced options) |
-| Primary network interface | The USB adapter: the name that starts with **enx**. Not the built-in port |
+| Primary network interface | The USB adapter: the name that starts with **enx**. Not the built-in port (in the installer a USB adapter may instead show a name with **u** and a number near the end, such as **enp0s20f0u2**) |
 | Hostname | **ep-10** (or px-ep-10) |
 | Domain name | Your organization's lab domain (Parallax Labs uses **lab.parallax-labs.org**; without one, **home.arpa**) |
 | Root password | **Leave both boxes empty.** With a root password, Debian leaves sudo out and every later step fails |

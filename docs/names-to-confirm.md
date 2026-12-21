@@ -600,3 +600,11 @@ words of their day.
 |---|---|
 | `docs/setup/gear-tests.md`, title "Real-gear test sheet" | One-session checklist for backup/restore, sen-H1 and the sw-02 flood tank on the px cart |
 | **gear-test-1**, **gear-test**, **gear-test-2** | The marker case and made-up sign-in names the sheet uses |
+
+## Auto-install USB screens (2026-12-21)
+
+| Name | What it is |
+|---|---|
+| "Read me first: what to plug in, what it asks" | First (highlighted) entry in the USB's Vela auto-install boot menu: a one-page help screen, Esc goes back |
+| "Installation complete: take the USB drive out now" | Vela's title for the installer's last screen (scripts/auto-usb/screens.templates) |
+| `scripts/auto-usb/screens.sh`, `screens.templates` | Swap in Vela's wording on the disk screen and the last screen |

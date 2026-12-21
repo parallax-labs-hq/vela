@@ -3,7 +3,7 @@
 # the Vela auto-install USB. Chooses the disk Debian is installed on:
 # the first internal disk, NVMe before SATA, never a USB or removable drive
 # and never the install USB itself. With no internal disk found, the
-# installer asks instead.
+# installer asks instead (and its disk screen keeps Debian's own wording).
 #   sh /cdrom/vela/pick-disk.sh <role key from roles.txt>
 # A second internal disk is never touched here: the installer asks what to
 # do with it (suggested answer by role), and late.sh does it after the
@@ -41,6 +41,11 @@ fi
 log "installing on /dev/$pick (install media: ${media:-unknown})"
 debconf-set partman-auto/disk "/dev/$pick"
 debconf-set grub-installer/bootdev "/dev/$pick"
+# "Write the changes to disks?" names this disk, with Yes highlighted
+# (screens.sh). The question still stops the install once.
+pick_gb=$(( $(cat "/sys/block/$pick/size" 2>/dev/null || echo 0) / 2097152 ))
+pick_model=$(cat "/sys/block/$pick/device/model" 2>/dev/null | sed 's/  *$//')
+sh "$(dirname "$0")/screens.sh" disk "/dev/$pick, ${pick_model:-disk} ${pick_gb} GB" || true
 
 # ---------- The second internal disk: ask what to do with it ----------
 rm -f /tmp/vela-second-drive

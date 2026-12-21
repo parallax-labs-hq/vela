@@ -9,6 +9,7 @@
 #    (pick-disk.sh): formats and mounts it, keeps it, or leaves it alone.
 # 3. Copies the Vela setup scripts onto the new system and turns on
 #    vela-firstboot, which runs vela-setup for the role at the first start.
+# 4. Rewords the "Installation complete" screen: take the USB drive out now.
 OPTS="$*"
 log() { logger -t vela-late "$*" 2>/dev/null; echo "vela-late: $*" >&2; }
 
@@ -83,4 +84,7 @@ echo 'Vela: first-start setup waiting to run (log: /var/log/vela-firstboot.log)'
 in-target systemctl enable vela-firstboot.service >/dev/null 2>&1 \
   || ln -sf /etc/systemd/system/vela-firstboot.service /target/etc/systemd/system/multi-user.target.wants/vela-firstboot.service
 log "vela-firstboot turned on (options: ${OPTS:-none})"
+
+# ---- 4. The last screen says to take the USB drive out (screens.sh) ----
+sh /cdrom/vela/screens.sh done || true
 exit 0

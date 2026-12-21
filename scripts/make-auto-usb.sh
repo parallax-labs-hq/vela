@@ -61,7 +61,8 @@ die() { printf '\nmake-auto-usb: %s\n' "$*" >&2; exit 1; }
 [[ "$TZONE" =~ ^[A-Za-z0-9_+/-]+$ ]] || die "--timezone looks wrong: $TZONE (for example America/Los_Angeles)"
 [[ "$BROWSER" =~ ^(brave|firefox|none)$ ]] || die "--browser must be brave, firefox or none (got '$BROWSER')."
 for f in vela-setup.sh vela-check.sh auto-usb/preseed-common.cfg auto-usb/pick-disk.sh auto-usb/late.sh \
-         auto-usb/vela-firstboot.sh auto-usb/vela-firstboot.service auto-usb/roles.txt auto-usb/vela.templates; do
+         auto-usb/vela-firstboot.sh auto-usb/vela-firstboot.service auto-usb/roles.txt auto-usb/vela.templates \
+         auto-usb/screens.sh auto-usb/screens.templates; do
   [[ -f "$HERE/$f" ]] || die "missing $HERE/$f. Run this from your copy of the vela repository (git pull first)."
 done
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
@@ -159,7 +160,8 @@ awk -v acct="$ACCOUNT" -v tz="$TZONE" -v dom="$DOMAIN" -v pw="$PWLINES" '
   /^@PASSWORD_LINES@$/ { print pw; next }
   { print }' "$HERE/auto-usb/preseed-common.cfg" > "$V/common.cfg"
 cp "$HERE/vela-setup.sh" "$HERE/vela-check.sh" "$HERE/auto-usb/pick-disk.sh" "$HERE/auto-usb/late.sh" \
-   "$HERE/auto-usb/vela-firstboot.sh" "$HERE/auto-usb/vela-firstboot.service" "$HERE/auto-usb/vela.templates" "$V/"
+   "$HERE/auto-usb/vela-firstboot.sh" "$HERE/auto-usb/vela-firstboot.service" "$HERE/auto-usb/vela.templates" \
+   "$HERE/auto-usb/screens.sh" "$HERE/auto-usb/screens.templates" "$V/"
 echo "$ACCOUNT" > "$V/account"
 commit=$(git -C "$HERE" rev-parse --short HEAD 2>/dev/null || echo unknown)
 echo "built $(date -u '+%Y-%m-%d %H:%MZ') from vela $commit, $name; ops browser $BROWSER, Metasploit $MSF, prefix ${PREFIX:-none}" > "$V/built"
@@ -171,6 +173,33 @@ grub_menu="$WORK/grub-vela.cfg" sys_menu="$WORK/vela.cfg"
   echo ""
   echo "# Vela auto-install (scripts/make-auto-usb.sh). Each entry ERASES the computer's first internal disk."
   echo "submenu --hotkey=v 'Vela auto-install (erases the disk) ...' {"
+  # First (and highlighted) entry: what to plug in and what the installer
+  # will ask. It only shows text; Esc goes back to the roles.
+  echo "  menuentry 'Read me first: what to plug in, what it asks' {"
+  while IFS= read -r line; do printf '    echo \"%s\"\n' "$line"; done <<'HELP'
+Vela auto-install: read me first
+--------------------------------
+Every role below ERASES this computer's first internal disk.
+The USB drive and any second drive are never erased without asking.
+
+Before you pick a role:
+  * Update network on a USB adapter: USB Ethernet (cable to your home or
+    office router) or USB Wi-Fi.
+  * Built-in network port UNPLUGGED: it becomes the lab port.
+
+The installer picks the network port with a cable plugged in (your USB
+adapter) by itself, then stops only for these screens:
+  Wi-Fi name and password    USB Wi-Fi only
+  Hostname                   filled in; change only the number
+  Second drive               press Enter (the role's answer is highlighted)
+  Write the changes to disks?  check the disk it names, Yes is highlighted
+  Installation complete      pull the USB drive out, then Continue
+
+Guide: parallax-labs.org/guides/#auto-install-usb
+Press Esc to go back to the roles.
+HELP
+  echo "    sleep --interruptible 900"
+  echo "  }"
 } > "$grub_menu"
 {
   echo "# Vela auto-install (scripts/make-auto-usb.sh). Each entry ERASES the computer's first internal disk."
@@ -208,6 +237,12 @@ ENTRY
     menu label $label
     kernel /install.amd/vmlinuz
     append $BOOT file=/cdrom/vela/role-$key.cfg vga=788 initrd=/install.amd/initrd.gz --- quiet
+    text help
+      ERASES the first internal disk. Update network on a USB adapter
+      (USB Ethernet or USB Wi-Fi); built-in port unplugged. Then:
+      hostname (change the number), Write the changes to disks? (Yes),
+      Installation complete (pull the USB out). Guide: auto-install-usb
+    endtext
 ENTRY
 done < "$HERE/auto-usb/roles.txt"
 echo "}" >> "$grub_menu"

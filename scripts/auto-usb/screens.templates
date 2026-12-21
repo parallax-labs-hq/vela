@@ -1,0 +1,43 @@
+Template: partman/confirm
+Type: boolean
+Default: false
+Description: Write the changes to disks?
+ The Vela USB picked this computer's first internal disk:
+ .
+   ${VELADISK}
+ .
+ Everything on that disk is erased. The USB drive itself is never picked.
+ .
+ If that is the disk you expect, choose Yes (it is highlighted) and
+ Continue. If it is not, choose No and turn the computer off: nothing has
+ been erased yet.
+ .
+ ${ITEMS}
+
+Template: partman/confirm_nooverwrite
+Type: boolean
+Default: false
+Description: Write the changes to disks?
+ The Vela USB picked this computer's first internal disk:
+ .
+   ${VELADISK}
+ .
+ Everything on that disk is erased. The USB drive itself is never picked.
+ .
+ If that is the disk you expect, choose Yes (it is highlighted) and
+ Continue. If it is not, choose No and turn the computer off: nothing has
+ been erased yet.
+ .
+ ${ITEMS}
+
+Template: finish-install/reboot_in_progress
+Type: note
+Description: Installation complete: take the USB drive out now
+ Pull the Vela USB drive out of the computer now, then choose Continue.
+ .
+ The computer restarts and sets itself up as ${VELAHOST}. Leave the update
+ network connected. It works by itself for 10 to 40 minutes and is done
+ when the login screen says: Vela: ${VELAHOST} is provisioned.
+ .
+ If the USB drive stays in, the installer may start again: then pull the
+ drive out and restart the computer.

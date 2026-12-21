@@ -5,6 +5,7 @@ Description: What should this computer do with its second drive?
  This computer has a second internal drive: ${DISK}. Debian goes on the
  first drive either way.
  .
- The highlighted answer is the suggestion for the role you picked. Answers
- that say "erases the drive" format the whole second drive. "Keep" uses a
- drive a Vela install already set up, with its data.
+ The highlighted answer is the suggestion for the role you picked: press
+ Enter to take it. Answers that say "erases the drive" format the whole
+ second drive. "Keep" uses a drive a Vela install already set up, with its
+ data.

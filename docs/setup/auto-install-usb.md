@@ -19,7 +19,8 @@ with Raspberry Pi Imager, as their device guides show.
 > **The drive erases the computer's internal disk.** Every Vela entry in
 > its boot menu installs Debian over the computer's first internal disk.
 > The installer stops once, on **Write the changes to disks?**, and names
-> that disk before anything is erased. A second internal drive is never
+> that disk before anything is erased (Yes is highlighted there, so read
+> the disk name before you press Enter). A second internal drive is never
 > touched. Keep the drive labeled and away from computers you do not mean
 > to rebuild.
 
@@ -61,7 +62,7 @@ in the device guides.
 | Script | What it does |
 |---|---|
 | [scripts/make-auto-usb.sh](../../scripts/make-auto-usb.sh) | Downloads the official Debian 13 DVD 1 image, checks it against Debian's published checksum, and writes a copy with the Vela boot menu and installer answers added. Runs in Debian on Windows (WSL) |
-| [scripts/auto-usb/](../../scripts/auto-usb/) | The installer answers (preseed files), the disk picker, the after-install step and **vela-firstboot**, which runs the setup script at the first start |
+| [scripts/auto-usb/](../../scripts/auto-usb/) | The installer answers (preseed files), the disk picker, the after-install step, Vela's wording for the screens that still show (screens.sh) and **vela-firstboot**, which runs the setup script at the first start |
 | [scripts/vela-setup.sh](../../scripts/vela-setup.sh) | The setup script every device guide uses. vela-firstboot downloads its newest copy, or uses the copy on the USB |
 
 **What the drive answers for you**
@@ -69,7 +70,7 @@ in the device guides.
 | Installer screen | Answer |
 |---|---|
 | Language, location, keyboard | English, United States, American English |
-| Network | DHCP on the update network |
+| Network | The first port with a cable plugged in (the USB adapter), or the Wi-Fi adapter; DHCP on the update network |
 | Domain name | **lab.parallax-labs.org** |
 | Root password | None, so the administrator gets sudo |
 | Administrator | Full name **Lab administrator**, username **parallax**, the password you choose in step 2 |
@@ -187,18 +188,33 @@ format the drive. The drive is ready for every device; label it
 3. Plug in the USB drive and turn the computer on. Open the one-time boot
    menu (on HP business PCs, press **F9** right after power-on) and choose
    the entry for the USB drive that starts with **UEFI**.
-4. In the Debian menu, choose **Vela auto-install (erases the disk) ...**,
-   then the device's role.
-5. Answer the few screens the installer shows. It may skip any of them:
+4. In the Debian menu, choose **Vela auto-install (erases the disk) ...**.
+   The first entry, **Read me first: what to plug in, what it asks**, is
+   highlighted: press **Enter** to read a one-page summary of this step on
+   the screen, then **Esc** to go back. Then choose the device's role.
+5. Answer the few screens the installer shows (the disk screen and the
+   last screen also say on screen what to do). It may skip any of them:
 
 | Installer screen | Choose or type |
 |---|---|
-| Primary network interface | Only when the computer has more than one port: the update network's port, **enx...** for a USB Ethernet adapter, **wl...** for USB Wi-Fi |
 | Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
-| Hostname | The role name, filled in for you with the USB's lab prefix if it has one (for example **ep-01** or **smith-ep-01**). Change the number if needed (ep-03). Then **Continue** |
+| Hostname: change only the number | The role name, filled in for you with the USB's lab prefix if it has one (for example **ep-01** or **px-ep-01**). Change only the number if needed (ep-03). Then **Continue** |
 | What should this computer do with its second drive? | Only with a second internal drive: the highlighted answer suits the role (see Second drives below). Press **Enter** |
-| Write the changes to disks? | Read the disk named on the screen: it must be the computer's **internal** disk (for example nvme0n1 or sda, with the model you expect), never the USB drive. Then choose **Yes** (the highlighted answer is **No**) and **Continue** |
-| Installation complete | Remove the USB drive, then **Continue** |
+| Write the changes to disks? | The screen names the disk the USB picked, for example **/dev/nvme0n1, Samsung SSD 980 500 GB**. It must be the computer's **internal** disk with the model and size you expect, never the USB drive. Then choose **Yes** (it is highlighted) and **Continue**. If it is the wrong disk, choose **No** and turn the computer off: nothing has been erased yet |
+| Installation complete: take the USB drive out now | Pull the USB drive out, then choose **Continue** |
+
+The drive picks the network port by itself: the first port with a cable
+plugged in (your USB Ethernet adapter, since the built-in port is
+unplugged), or the Wi-Fi adapter when no port has a cable. It waits up to
+10 seconds for a USB adapter's link.
+
+If **Network autoconfiguration failed** appears, the adapter had no link
+or no address when the installer looked. Check the adapter's cable and
+lights, choose **Go Back**, and on **Primary network interface** pick the
+USB adapter: in the installer its name has a **u** and a number near the
+end (for example **enp0s20f0u2**) or starts with **enx**; USB Wi-Fi starts
+with **wl**. Names without the **u**, such as **enp1s0** or **eno1**, are
+built-in ports.
 
 If any other screen appears, the drive had no answer for it: choose the
 highlighted answer, and report the screen so the drive gets one.
