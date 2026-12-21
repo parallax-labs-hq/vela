@@ -7,12 +7,13 @@ real SOC ([why](reference-range.md#why-adm-01-is-never-the-watched-endpoint)).
 Windows 11 **Home** is enough; every step also works on Pro. Allow about
 two hours, most of it waiting for updates.
 
-Two scripts do most of the work:
+Two scripts do most of the work, and a third checks the backup USB:
 
 | Script | What it does |
 |---|---|
 | [scripts/adm-setup.ps1](../../scripts/adm-setup.ps1) | Names the PC, creates the local administrator account, sets the lab address, keeps the lab network Private, sets the firewall and power, and installs the apps. Safe to run again. |
 | [scripts/adm-check.ps1](../../scripts/adm-check.ps1) | Changes nothing. Prints PASS, WARN or FAIL for every item in this guide and ends with READY or NOT READY. |
+| [scripts/adm-usb-check.ps1](../../scripts/adm-usb-check.ps1) | Changes nothing. Checks the admin console's [backup and extras USB](provision-adm-01.md#the-admin-consoles-backup-and-extras-usb) and ends with READY or NOT READY. |
 
 **What adm-01 ends up with**
 
@@ -430,6 +431,32 @@ small one that downloads the rest during setup.
 | Vela | A zip of the Vela repository (scripts and guides) | https://github.com/parallax-labs-hq/vela/archive/refs/heads/main.zip |
 | Vela | The offline guides file (one HTML page that opens in any browser with no internet) | Built from the parallax-labs.org repository (scripts/build-offline-guides.py) |
 | Vela | Geany color schemes Vela Dark and Vela Light: copy into %APPDATA%\\geany\\colorschemes, then View → Change Color Scheme | [docs/brand/geany](../brand/geany/) |
+
+#### Check the drive
+
+The script [scripts/adm-usb-check.ps1](../../scripts/adm-usb-check.ps1)
+changes nothing. It lists what is on the drive and prints PASS, WARN or FAIL
+for every row of the table above, then READY or NOT READY. It fails on a
+missing required file, on RouterOS packages of different versions, and on
+an installer that would need internet to install (the small Brave
+installer, the Python install manager). It warns about recommended files
+that are missing, second copies with (1) in the name, files no lab device
+uses (the old wireless package, RouterOS .iso images) and files that look
+like plain-text passwords.
+
+Copy it to the drive (it is in the Vela scripts folder), open PowerShell on
+the drive and run:
+
+```
+powershell -ExecutionPolicy Bypass -File .\adm-usb-check.ps1
+```
+
+It checks the drive it sits on. Add **-Path E:\\** (the drive letter) to
+check a drive from elsewhere, and **-Hash** to also check the Debian DVD
+against SHA256SUMS (about a minute).
+
+**You should see:** a last line starting with **READY**. Run it again after
+every refresh of the drive.
 
 To install WSL with no internet, run these as administrator, restart, run
 the .msi, then install Debian from the file:
