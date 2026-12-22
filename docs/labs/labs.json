@@ -13,7 +13,7 @@
       "minutes": 45,
       "mode": "TEST",
       "ranges": [
-        "minerva-range",
+        "capitolium-range",
         "reference-range"
       ],
       "tools": [

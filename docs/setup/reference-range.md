@@ -99,8 +99,8 @@ network; this guide never does. vela-01 is needed only for Part B.
 
 </details>
 
-> **px Hack: Keep Minerva and vela-01 on separate machines.** If you built a
-> [Minerva range](minerva-range.md), leave it as it is and build vela-01 on
+> **px Hack: Keep the Capitolium build and vela-01 on separate machines.** If you built a
+> [Capitolium range](capitolium-range.md), leave it as it is and build vela-01 on
 > a different computer. You keep a working demo range while you build
 > this one, and either can be rebuilt without touching the other. Retired
 > office PCs are the easy source for both, and for spare endpoints:

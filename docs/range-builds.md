@@ -126,7 +126,7 @@ provisioning script does this first.
 | .2 | Switch | sw-01 |
 | .3, .4 | Access points | ap-01, ap-02 |
 | .5 to .9 | Spare for network gear (for example a firewall) | |
-| .10 | **The Vela server**, whichever build | vela-01, in a Minerva build or an Arx build |
+| .10 | **The Vela server**, whichever build | vela-01, in a Capitolium build or an Arx build |
 | .11 to .19 | More servers, one job each | srv-01 = .11, lab services (lab DNS; parallax 2026-12-16: its own box in big labs, may share vela-01 in small ones) |
 | .21 to .39 | Network sensors: .20 + the sensor number | sen-N1 = .21, sen-N2 = .22 ... sen-N12 = .32 |
 | .41, .42 | Scanners | sen-S1, sen-S2 |
@@ -141,7 +141,7 @@ provisioning script does this first.
 Rules that go with it:
 
 - **One Vela server per network, always vela-01.** The server is vela-01 at
-  .10 in every build (parallax, 2026-12-14): a Minerva build runs the
+  .10 in every build (parallax, 2026-12-14): a Capitolium build runs the
   whole stack on it, an Arx build runs it as a dedicated server fed by
   separate sensors. Arx is the build's name, not a hostname.
 - **Prefixed devices add 100.** Demo or model devices that carry a lab
@@ -170,7 +170,7 @@ READY.
 | Endpoint | ep-01 (Pi 4GB kit) | [Provision ep-01](setup/provision-ep-01.md) | vela-setup.sh, vela-check.sh |
 | Network sensor | sen-N1 (Pi 4GB kit) | [Provision sen-N1](setup/provision-sen-n1.md) | vela-setup.sh, vela-check.sh |
 | Router and switch | rsw-01 (MikroTik RB5009) | [Provision rsw-01](setup/provision-rsw-01.md) | rsw-setup.rsc, rsw-check.rsc |
-| Vela server, Minerva build | vela-01 (Pi 4GB kit or mini PC) | Built inside the [Minerva range](setup/minerva-range.md) guide, steps 1 to 9 (vela-setup --name vela-01 --build minerva) | vela-setup.sh, vela-check.sh |
+| Vela server, Capitolium build | vela-01 (Pi 4GB kit or mini PC) | Built inside the [Capitolium range](setup/capitolium-range.md) guide, steps 1 to 9 (vela-setup --name vela-01 --build capitolium) | vela-setup.sh, vela-check.sh |
 | Vela server, Arx build | vela-01 (mini PC, Debian 13) | [Provision vela-01 (Arx build)](setup/provision-vela-01.md) | vela-setup.sh, vela-check.sh |
 | Red-team workstation | sen-RT1 (mini PC, Debian 13 with Xfce) | [Provision sen-RT1](setup/provision-sen-rt1.md) | vela-setup.sh, vela-check.sh (red-team guard: traffic out to the lab network only) |
 | Practice target | ep-10 (mini PC, Debian 13, no desktop) | [Provision ep-10](setup/provision-ep-10.md) | vela-setup.sh --targets --store gg|worstbuy, vela-check.sh (Juice Shop as the G&G Shop or WorstBuy, and DVWA, lab port only) |
@@ -186,7 +186,7 @@ READY.
 
 | Build | What it is | Devices | Guide |
 |---|---|---|---|
-| **Minerva range** | Fastest start: one box runs the whole stack (a Minerva build) in TEST mode | vela-01, adm-01 | [Build a Minerva range](setup/minerva-range.md) |
+| **Capitolium range** | Fastest start: one box runs the whole stack (a Capitolium build) in TEST mode | vela-01, adm-01 | [Build a Capitolium range](setup/capitolium-range.md) |
 | **Reference range** | One job per box, LIVE on a closed lab network | ep-01, rsw-01, sen-N1, vela-01, adm-01 | [Build the reference range](setup/reference-range.md) |
 | **Animus endpoint** | One computer watching itself, no network capture | ep-01, adm-01 | [Set up Animus on an endpoint](setup/animus-endpoint.md) |
 | **Classroom Wi-Fi** *(draft)* | Student workstations join a lab Wi-Fi that reaches only Vela | + ap-01, sensor capture adapter | [Add classroom Wi-Fi to a range](setup/classroom-wifi.md) |
@@ -209,10 +209,10 @@ Expansions build on the reference range's gear.
 
 ## 5. Builds in detail
 
-### Minerva range
+### Capitolium range
 
-A **Minerva build** is the whole Vela stack on one box (a Pi or a mini
-PC; name approved by parallax 2026-12-12). One Pi 5 (vela-01) runs sensor,
+A **Capitolium build** is the whole Vela stack on one box (a Pi or a mini
+PC; called the Minerva build until parallax renamed it 2026-12-22). One Pi 5 (vela-01) runs sensor,
 event store and dashboard together, in TEST mode, viewed from adm-01's
 browser over a single lab cable. No network gear. Honest about being Vela
 squeezed into one box.
@@ -318,7 +318,7 @@ decides whether 4 GB stays the sensor standard (SPEC Q21).
 | Pi 5 | Role, pending benchmarks |
 |---|---|
 | 8 GB | Any sensor (reference) |
-| 4 GB | Sensor with a lighter tool set (to confirm), the Minerva build |
+| 4 GB | Sensor with a lighter tool set (to confirm), the Capitolium build |
 | 4 GB | Endpoint (ep-NN), the reference (build once, reuse all year) |
 | 2 GB | Not a lab role: too small for a sensor, and short of memory for the heavier services later labs run on endpoints |
 

@@ -6,8 +6,8 @@ until it is confirmed. Mark each row ✅ keep or ✏️ with the new name, and C
 renames it everywhere in one commit.
 
 Already approved (not on this list): Vela, Revelo, Detego, Instruo, Animus,
-Volenti, Minerva and Arx as configuration names (2026-12-12: a Minerva
-build = the whole Vela stack on one box, a Pi or a mini PC; an Arx build =
+Volenti, Capitolium and Arx as configuration names (2026-12-12, Capitolium was
+Minerva until 2026-12-22: a Capitolium build = the whole Vela stack on one box, a Pi or a mini PC; an Arx build =
 a dedicated server with sensors on separate boxes), and the device defaults (2026-12-12, plain industry role codes;
 Latin stays for the brand only): vela-01 (the Vela server in every build; was arx until parallax renamed it 2026-12-14, Arx stays a build name), rtr-01, sw-01, rsw-01
 (router + switch in one box), ap-01, sen-N1 (sensors: type code in capitals,
@@ -162,7 +162,7 @@ options.
 | `docs/lab-kits/` | One admin guide per lab |
 | `docs/lab-kits/statio.md` | Retired: renamed lab-0b.md (Lab 0B) |
 | `docs/pi-kit.md` | "Pi kit" definition page (term named by parallax; site slug pi-kit) |
-| `vela-01` | Default name for the Pi running a Minerva build (Lab 0A) |
+| `vela-01` | Default name for the Pi running a Capitolium build (was Minerva; Lab 0A) |
 | `docs/lab-kits/lab-0a.md`, `lab-0b.md`, `lab-0c.md` | Lab 0 guides (site slugs lab-0a, lab-0b, lab-0c; old #statio opens lab-0b) |
 | `docs/closed-lab-updates.md` | Guide "Getting software into a closed lab" (site slug closed-lab-updates); term **update network / update path** |
 | `vela-lab` | NetworkManager connection name for a sensor's direct-cable lab link (Statio reference) |
@@ -399,7 +399,7 @@ All rows below are Claude's picks.
 | `rsw-01-provisioned` | Name of the export rsw-01 keeps after provisioning |
 | `docs/setup/` | Folder for setup guides (admin builds) |
 | `provision-ep-01.md`, `provision-sen-n1.md`, `provision-rsw-01.md`, `provision-adm-01.md` | Provisioning guides, site titles "Provision ep-01" etc. |
-| `minerva-range.md` "Build a Minerva range" | Was Lab 0A |
+| `capitolium-range.md` "Build a Capitolium range" | Was Lab 0A, then `minerva-range.md` |
 | `reference-range.md` "Build the Reference range" | Was Lab 0B |
 | `animus-endpoint.md` "Set up Animus on an endpoint" | Was Lab 0C |
 | `classroom-wifi.md` "Add classroom Wi-Fi to a range" | Was classroom-wifi-lab.md |
@@ -414,7 +414,7 @@ All rows below are Claude's picks.
 | ops workstation, `ops-NN` (ops-01 = .91, .91 to .99) | A computer that does admin work inside a lab or a team; distinct from adm-01, the range admin console (range control) ✅ **Confirmed by parallax 2026-12-16.** |
 | "range admin console", "range control" | adm-01's role in the two-team range: management zone, never in an exercise |
 | Two-team range; Team A, Team B; zones 0 management, 1 Team A, 2 Team B | Proposed expansion (design only) |
-| `vela-setup --build arx` (default) / `--build minerva`; lab-role `BUILD=` | Which build vela-01 is; `--name arx` still accepted and becomes vela-01 (Arx build) |
+| `vela-setup --build arx` (default) / `--build capitolium` (old name minerva still accepted); lab-role `BUILD=` | Which build vela-01 is; `--name arx` still accepted and becomes vela-01 (Arx build) |
 | `provision-sen-rt1.md` "Provision sen-RT1"; vela-setup role `redteam` (`--name sen-RT1`/`sen-RT2`, .48/.49) | Red-team workstation provisioning guide and role (2026-12-15) |
 | `vela-rt-guard` service, `/etc/vela/rt-guard.nft`, nftables table `vela_rt_guard`; "red-team guard" | Firewall on sen-RT that lets traffic out only to 10.44.0.0/16 on the lab port |
 | `vela-setup --metasploit`; lab-role `METASPLOIT=` | Optional Metasploit Framework install on sen-RT |
@@ -497,7 +497,7 @@ words of their day.
 | **sensor** (per device) ✅ parallax 2026-12-16 | What the code called a "station": `--role sensor`, `VELA_SENSOR`, `VELA_SENSORS`, event field `vela.sensor`, `deploy/sensor/`, `VELA_ROLE=sensor`, API `/api/coverage/sensors`, offline image `vela-sensor-arm64.tar`, top bar `SEN-N1 · SENSOR`. The old names (`--role station`, `VELA_STATION`, `VELA_STATIONS`, `vela.station`, `/api/coverage/stations`, `vela-station-arm64.tar`) are still accepted, and installers rename old settings in place, so existing installs keep working |
 | **range** (Claude's pick, veto any) | Vela's three layers working together on one network: Detego sensors, Revelo views, Instruo tools, with vela-01 at the center (was "station", defined 2026-12-12). Industry term for an isolated practice network with monitoring, and already the word for range control, range plays and range tools. Other candidates: deployment, site, SOC cell |
 | `docs/range-builds.md` "Range builds" | Was `station-builds.md` "Station builds" |
-| `setup/minerva-range.md` "Build a Minerva range"; `setup/reference-range.md` "Build the reference range" | Were `minerva-station.md` and `reference-station.md`; guide slugs `#minerva-range`, `#reference-range` (old links redirect) |
+| `setup/capitolium-range.md` "Build a Capitolium range"; `setup/reference-range.md` "Build the reference range" | Were `minerva-station.md` and `reference-station.md`; guide slugs `#capitolium-range`, `#reference-range` (old links redirect) |
 | "Add classroom Wi-Fi to a range"; site group "Build a range" | Were "... to a station" and "Build a station" |
 | "range admin console" | adm-01's role (was "station admin console") |
 | "Sensor health" panel, id `sensor-health` | Was "Station health" (`station-health`); saved layouts are moved over |
@@ -590,7 +590,7 @@ words of their day.
 
 | Name | What it is |
 |---|---|
-| Drive labels **vela-docker** (Minerva's /var/lib/docker), **vela-extra** (/srv/data) | New labels for the auto-install's second-drive answers; vela-data and vela-targets already existed |
+| Drive labels **vela-docker** (the Capitolium build's /var/lib/docker), **vela-extra** (/srv/data) | New labels for the auto-install's second-drive answers; vela-data and vela-targets already existed |
 | `vela/second-drive`, `scripts/auto-usb/vela.templates`, `/tmp/vela-second-drive` | The installer question and where its answer waits |
 | Banner tagline "Parallax Labs lab range" | The ASCII Vela banner on scripts and the console login screen |
 
@@ -608,3 +608,16 @@ words of their day.
 | "Read me first: what to plug in, what it asks" | First (highlighted) entry in the USB's Vela auto-install boot menu: a one-page help screen, Esc goes back |
 | "Installation complete: take the USB drive out now" | Vela's title for the installer's last screen (scripts/auto-usb/screens.templates) |
 | `scripts/auto-usb/screens.sh`, `screens.templates` | Swap in Vela's wording on the disk screen and the last screen |
+
+## Roman names for the cart's servers (2026-12-22, decided by parallax)
+
+All approved, listed here for the record. Asset (sticker) names only:
+hostnames stay role names.
+
+| Name | What it is |
+|---|---|
+| **Juno** | px-adm-01, the admin console |
+| **Jupiter** | px-vela-01, the live Vela server (was Pollux) |
+| **Minerva** | px-srv-01, lab services. No longer a build name |
+| **Neptune** | The standby px-vela-01 (was Castor) |
+| **Capitolium** | The all-in-one build (was the Minerva build): `--build capitolium`, `capitolium-range.md`, boot-menu key `vela-capitolium`. `--build minerva`, old role records, old backups and old guide links still work |

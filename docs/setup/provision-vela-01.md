@@ -2,9 +2,9 @@
 
 vela-01 is the range's **Vela server**: it receives every sensor's
 events, keeps them and serves the class dashboard. This is the **Arx
-build**: a dedicated server fed by separate sensors. (The Minerva build,
+build**: a dedicated server fed by separate sensors. (The Capitolium build,
 the whole stack on one box, has its own guide:
-[Build a Minerva range](minerva-range.md).) This guide builds it once, from a
+[Build a Capitolium range](capitolium-range.md).) This guide builds it once, from a
 blank PC to a checked server with its fixed lab address. Every range
 build and every lab then uses it as it is.
 
@@ -185,7 +185,7 @@ ip -br link
 | **--name** | vela-01 (required) | The role name. px-vela-01 for a demo server |
 | **--lab-iface** | enp1s0 | The lab port you found in step 1. Untick it if vela-01 has only one wired port |
 | **--data** | /srv/vela | Where Vela keeps its data. Untick it if vela-01 has no second drive (data then goes in /var/lib/vela) |
-| **--asset** | Juno | The name on the server's sticker (see the asset-name tip below). Stored as the pretty hostname; the hostname stays vela-01 |
+| **--asset** | Jupiter | The name on the server's sticker (see the asset-name tip below). Stored as the pretty hostname; the hostname stays vela-01 |
 | **--lab-dns** | on or off | Small range without srv-01 only: vela-01 also answers lab DNS ([Provision srv-01](provision-srv-01.md#lab-dns-on-vela-01-small-ranges)) |
 
 ```

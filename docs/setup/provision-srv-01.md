@@ -109,7 +109,7 @@ for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.
 | Option | Fill in | What it does |
 |---|---|---|
 | **--name** | srv-01 (required) | The role name. px-srv-01 for a demo device |
-| **--asset** | Janus | The name on the device's sticker. Stored as the pretty hostname; the hostname stays the role name |
+| **--asset** | Minerva | The name on the device's sticker. Stored as the pretty hostname; the hostname stays the role name |
 | **--lab-iface** | enp1s0 | The wired lab port. Only needed when srv-01 has more than one wired port |
 
 ```
@@ -220,7 +220,7 @@ again:
 sudo vela-setup --no-lab-dns
 ```
 
-On a Raspberry Pi 5 running the Minerva build, lab DNS adds about 10 MB of
+On a Raspberry Pi 5 running the Capitolium build, lab DNS adds about 10 MB of
 memory and no measurable processor load or heat.
 
 ## Add your own lab names

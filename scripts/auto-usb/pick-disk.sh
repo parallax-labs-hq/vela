@@ -61,7 +61,7 @@ model=$(cat "/sys/block/$second/device/model" 2>/dev/null | sed 's/  *$//')
 # Suggested use by role (the highlighted answer).
 case "$ROLE" in
   vela-arx) want=vela-data ;;           # Vela's data and recordings
-  vela-minerva) want=vela-docker ;;     # the all-in-one stack's containers
+  vela-capitolium) want=vela-docker ;;     # the all-in-one stack's containers
   ep-targets) want=vela-targets ;;      # the practice targets' containers
   *) want=leave ;;
 esac

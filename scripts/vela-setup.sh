@@ -29,8 +29,9 @@
 #   vela-01               the Vela server                     .10
 #                         --build arx (default): a dedicated
 #                         server fed by separate sensors
-#                         --build minerva: the whole Vela stack
-#                         on this one box (Minerva range guide)
+#                         --build capitolium: the whole Vela
+#                         stack on this one box (Capitolium range
+#                         guide). Old name minerva still accepted
 #   (arx                  old name, still accepted: same as
 #                         --name vela-01 --build arx)
 #   px-<any of these>     demo device                         100 + the above
@@ -59,7 +60,8 @@
 #                      such as Juno). Set as the pretty hostname; the
 #                      hostname stays the role name
 #   --bundle DIR       install from an offline bundle (make-offline-bundle.sh)
-#   --build B          vela-01 only: arx (default) or minerva; later runs
+#   --build B          vela-01 only: arx (default) or capitolium (old name
+#                      minerva still works); later runs
 #                      reuse the recorded build
 #   --data DIR         Arx build only: where Vela keeps its data (default /srv/vela
 #                      when that is a mounted disk, otherwise /var/lib/vela)
@@ -109,7 +111,7 @@ while [[ $# -gt 0 ]]; do
     --no-lab-dns) LABDNS=no; shift ;;
     --no-upgrade) UPGRADE=no; shift ;;
     --firstboot) FIRSTBOOT=yes; shift ;;
-    -h|--help) sed -n 2,85p "$0"; exit 0 ;;
+    -h|--help) sed -n 2,91p "$0"; exit 0 ;;
     *) echo "vela-setup: unknown option $1 (see --help)" >&2; exit 1 ;;
   esac
 done
@@ -129,6 +131,9 @@ recorded() { [[ -f "$ROLEFILE" ]] && grep -E "^$1=" "$ROLEFILE" | tail -1 | cut 
 [[ -n "$NAME" ]] || die "--name is required on the first run (for example --name ep-01)."
 [[ -n "$IFACE" ]] || IFACE=$(recorded LAB_IFACE)
 [[ -n "$BUILD" ]] || BUILD=$(recorded BUILD)
+# The all-in-one build was called minerva until 2026-12-22. The old name is
+# still accepted, on the command line and in a role record.
+[[ "$BUILD" == minerva ]] && BUILD=capitolium
 [[ -n "$ASSET" ]] || ASSET=$(recorded ASSET)
 [[ -n "$MSF" ]] || MSF=$(recorded METASPLOIT)
 [[ -n "$TARGETS" ]] || TARGETS=$(recorded TARGETS)
@@ -171,13 +176,13 @@ fi
 if [[ "$base" =~ ^vela-01$ ]]; then
   base="vela-01"; LAST=10
   [[ -n "$BUILD" ]] || BUILD=arx
-  case "$BUILD" in minerva) ROLE=minerva ;; arx) ROLE=server ;; *) die "--build must be minerva or arx (got '$BUILD')." ;; esac
+  case "$BUILD" in capitolium) ROLE=capitolium ;; arx) ROLE=server ;; *) die "--build must be capitolium or arx (got '$BUILD')." ;; esac
 fi
 shopt -u nocasematch
 [[ -n "$ROLE" ]] || die "'$NAME' is not a role name this script provisions: ep-01 ... ep-29, sen-N1 ... sen-N19, sen-H1, sen-H2, sen-RT1, sen-RT2, ops-01 ... ops-09, srv-01 ... srv-09, or vela-01, each optionally with a lab prefix (px-ep-01, smith-ep-01)."
 [[ "$MSF" != yes || "$ROLE" == redteam ]] || die "--metasploit is for the red-team workstation (sen-RT1, sen-RT2) only."
 [[ "$TARGETS" != yes || "$ROLE" == endpoint ]] || die "--targets is for an endpoint (ep-01 ... ep-29) only. Practice targets never go on the red-team workstation or a Vela device."
-[[ "$LABDNS" != yes || "$ROLE" == server || "$ROLE" == minerva ]] || die "--lab-dns is for vela-01 only (a small range without srv-01). srv-01 always runs lab DNS."
+[[ "$LABDNS" != yes || "$ROLE" == server || "$ROLE" == capitolium ]] || die "--lab-dns is for vela-01 only (a small range without srv-01). srv-01 always runs lab DNS."
 [[ "$ROLE" == services ]] && LABDNS=yes
 if [[ "$ROLE" == ops ]]; then
   [[ -n "$BROWSER" ]] || BROWSER=brave
@@ -905,7 +910,7 @@ case "$ROLE" in
     ok "ANIMUS installed as $NAME, not started (a lab starts it with its own confirmation)"
     [[ "$TARGETS" == yes ]] && install_targets
     ;;
-  sensor|minerva|server)
+  sensor|capitolium|server)
     vrole=sensor; [[ "$ROLE" == server ]] && vrole=server
     if [[ "$ROLE" == server && -z "$DATA" ]]; then
       DATA=$(grep -E '^VELA_DATA_ROOT=' /etc/vela/vela.env 2>/dev/null | cut -d= -f2- || true)
@@ -925,7 +930,7 @@ case "$ROLE" in
       docker_no_forward
     fi
     systemctl restart vela >/dev/null 2>&1 || note "Vela did not restart; vela-check shows why"
-    ok "Vela installed as $NAME ($( [[ $ROLE == minerva ]] && echo 'Minerva build' || echo "$vrole" ), TEST mode)"
+    ok "Vela installed as $NAME ($( [[ $ROLE == capitolium ]] && echo 'Capitolium build' || echo "$vrole" ), TEST mode)"
     if [[ "$LABDNS" == yes ]]; then start_lab_dns; elif [[ "$LABDNS" == no ]]; then stop_lab_dns; fi
     ;;
   honeypot)
@@ -1064,7 +1069,7 @@ if [[ -n "$src_scripts" ]]; then
     endpoint) install -m 755 "$src_scripts/vela-fault.sh" /usr/local/bin/vela-fault
               install -m 755 "$src_scripts/vela-play.sh" /usr/local/bin/vela-play ;;
     redteam)  install -m 755 "$src_scripts/vela-play.sh" /usr/local/bin/vela-play ;;
-    server|minerva)
+    server|capitolium)
       # Backup and restore (docs/setup/backup-restore-vela-01.md): a nightly
       # backup to /var/backups/vela (system disk, newest 7 kept); copy one to
       # a USB drive with sudo vela-backup --to /media/<drive>.

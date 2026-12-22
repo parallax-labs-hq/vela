@@ -15,7 +15,7 @@ rebuild:
 | **sudo vela-restore FILE** | Puts a backup onto this server: checks the file, saves this server's own settings first (undo), restores, starts Vela in TEST mode and runs vela-check |
 
 Both are installed by [vela-setup](provision-vela-01.md) on every vela-01
-(Arx and Minerva builds). Scripts:
+(Arx and Capitolium builds). Scripts:
 [scripts/vela-backup.sh](../../scripts/vela-backup.sh),
 [scripts/vela-restore.sh](../../scripts/vela-restore.sh).
 
@@ -25,8 +25,8 @@ Our cart has two servers with the same role:
 
 | Asset | Job | State |
 |---|---|---|
-| **Pollux** (HP G6) | px-vela-01, the live server | On the lab network |
-| **Castor** (HP G4) | px-vela-01, the standby | Provisioned the same way, then kept **off** and off the network |
+| **Jupiter** (HP G6) | px-vela-01, the live server | On the lab network |
+| **Neptune** (HP G4) | px-vela-01, the standby | Provisioned the same way, then kept **off** and off the network |
 
 Both are provisioned as px-vela-01 (the [auto-install USB](auto-install-usb.md)
 entry **vela-01 Vela server, Arx build**). Only one is ever on the lab
@@ -56,12 +56,12 @@ sudo umount /mnt
 Use the drive's name from the lsblk list in place of sdX1. **sudo
 vela-backup --list --to /mnt** lists the backups on the drive.
 
-## Restore onto the standby (Castor takes over)
+## Restore onto the standby (Neptune takes over)
 
-1. Make a fresh backup on Pollux onto the USB drive (above), then shut
-   Pollux down (**sudo poweroff**) and unplug its lab cable.
-2. Plug Castor's lab cable into the same port Pollux used and start it.
-3. On Castor, plug in the USB drive and run:
+1. Make a fresh backup on Jupiter onto the USB drive (above), then shut
+   Jupiter down (**sudo poweroff**) and unplug its lab cable.
+2. Plug Neptune's lab cable into the same port Jupiter used and start it.
+3. On Neptune, plug in the USB drive and run:
 
 ```
 sudo mount /dev/sdX1 /mnt
@@ -74,10 +74,10 @@ asks you to type **yes**, then restores.
 
 **You should see:** four sections ("== 1/4" to "== 4/4"), "Vela answers
 on port 8040", **Done**, and then vela-check ending in **READY**.
-Sensors keep sending to 10.44.0.110 and need no change, because Castor
-now has Pollux's name and address.
+Sensors keep sending to 10.44.0.110 and need no change, because Neptune
+now has Jupiter's name and address.
 
-Allow about 5 minutes from Pollux off to Castor ready. When Pollux is
+Allow about 5 minutes from Jupiter off to Neptune ready. When Jupiter is
 fixed, do the same the other way round.
 
 ## What a backup holds

@@ -55,7 +55,7 @@ elif [[ "$base" =~ ^sen-H([12])$ ]]; then ROLE=honeypot; LAST=$((44 + BASH_REMAT
 elif [[ "$base" =~ ^sen-RT([12])$ ]]; then ROLE=redteam; LAST=$((47 + BASH_REMATCH[1]))
 elif [[ "$base" =~ ^ops-0([1-9])$ ]]; then ROLE=ops; LAST=$((90 + BASH_REMATCH[1]))
 elif [[ "$base" =~ ^srv-0([1-9])$ ]]; then ROLE=services; LAST=$((10 + BASH_REMATCH[1]))
-elif [[ "$base" =~ ^vela-01$ ]]; then LAST=10; [[ "$(recorded BUILD)" == minerva ]] && ROLE=minerva || ROLE=server
+elif [[ "$base" =~ ^vela-01$ ]]; then LAST=10; [[ "$(recorded BUILD)" =~ ^(capitolium|minerva)$ ]] && ROLE=capitolium || ROLE=server   # minerva: the build's name until 2026-12-22
 elif [[ "$base" =~ ^arx$ ]]; then ROLE=server; LAST=10   # old name for vela-01 (Arx build)
 fi
 shopt -u nocasematch
@@ -77,7 +77,7 @@ if [[ -r /etc/vela/zone ]]; then
     ZONE_GW=$(grep -E '^GATEWAY=' /etc/vela/zone | cut -d= -f2); GATEWAY="$ZONE_GW"
   fi
 fi
-case "$ROLE" in services|honeypot) MINMEM=1500 ;; endpoint|ops) MINMEM=3500 ;; sensor|minerva) MINMEM=3500 ;; server|redteam) MINMEM=7500 ;; esac
+case "$ROLE" in services|honeypot) MINMEM=1500 ;; endpoint|ops) MINMEM=3500 ;; sensor|capitolium) MINMEM=3500 ;; server|redteam) MINMEM=7500 ;; esac
 
 # The Vela banner, on a terminal only (logs and pipes stay plain).
 vela_banner() {
@@ -315,7 +315,7 @@ case "$ROLE" in
       systemctl is-active --quiet docker 2>/dev/null && warn "Docker is running; an endpoint does not need it (sudo systemctl disable --now docker)"
     fi
     ;;
-  sensor|minerva|server)
+  sensor|capitolium|server)
     systemctl is-active --quiet docker && pass "Docker running" || fail "Docker not running (sudo systemctl restart docker)"
     systemctl is-enabled --quiet vela 2>/dev/null && pass "Vela starts at boot" || fail "Vela service not installed or not enabled. Run: sudo vela-setup --update"
     if h=$(health); then
@@ -345,7 +345,7 @@ case "$ROLE" in
     if [[ "$ROLE" == server ]]; then
       mountpoint -q /srv/vela && pass "Data disk mounted at /srv/vela" || warn "/srv/vela is not a separate disk (fine if this server has one disk)"
     fi
-    if [[ "$ROLE" == server || "$ROLE" == minerva ]]; then
+    if [[ "$ROLE" == server || "$ROLE" == capitolium ]]; then
       if command -v vela-backup >/dev/null; then
         systemctl is-enabled --quiet vela-backup.timer 2>/dev/null && pass "Nightly backup on (vela-backup.timer)" || warn "Nightly backup off. Run: sudo vela-setup"
         newest=$(ls -t /var/backups/vela/vela-backup-*.tar.gz 2>/dev/null | head -1 || true)
@@ -438,7 +438,7 @@ case "$ROLE" in
     ;;
 esac
 
-if [[ "$ROLE" == server || "$ROLE" == minerva ]] && [[ "$(recorded LAB_DNS)" == yes ]]; then
+if [[ "$ROLE" == server || "$ROLE" == capitolium ]] && [[ "$(recorded LAB_DNS)" == yes ]]; then
   section "Lab DNS (--lab-dns)"
   check_lab_dns
 fi

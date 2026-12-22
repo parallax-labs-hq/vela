@@ -53,13 +53,13 @@ the unexpected. "Parallax", seeing from two vantage points, names the lab.
 ## Status
 
 🚧 **Phase 1 to 2: foundation and BLUE core.** Runs today in **TEST mode**
-on synthetic traffic, and on a mini PC as a single-box Minerva range.
+on synthetic traffic, and on a mini PC as a single-box Capitolium range.
 Phases 2 to 6 are prototyped on `main` and wait for real-hardware runs.
 Current status and dates: [docs/roadmap.md](docs/roadmap.md).
 
 - **Demo, no install:** double-click [`ui/index.html`](ui/index.html)
   (simulated data).
-- **Lab guides:** [docs/range-builds.md](docs/range-builds.md) (provision each device once, then build a Minerva, Reference or Animus range); student labs in [docs/student-labs.md](docs/student-labs.md),
+- **Lab guides:** [docs/range-builds.md](docs/range-builds.md) (provision each device once, then build a Capitolium, Reference or Animus range); student labs in [docs/student-labs.md](docs/student-labs.md),
   also at <https://parallax-labs.org/guides/>.
 - **Runbook:** [docs/runbooks/phase-1-bring-up.md](docs/runbooks/phase-1-bring-up.md)
   (works offline from a USB bundle).

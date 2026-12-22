@@ -18,12 +18,12 @@ a phase, lab or decision changes state.
 | Area | State | Where |
 |---|---|---|
 | Phase 0A, 0B (foundations, hardware, ADR 0001) | Done | [SPEC](../SPEC.md), [ADR 0001](decisions/0001-hardware-topology.md) |
-| Phase 1 sensor stack (ADR 0002, **accepted 2026-12-16**) | Built; runs on a mini PC (Minerva build); real Pi run pending | [phase-1 handoff](../handoffs/phase-1.md) |
+| Phase 1 sensor stack (ADR 0002, **accepted 2026-12-16**) | Built; runs on a mini PC (Capitolium build); real Pi run pending | [phase-1 handoff](../handoffs/phase-1.md) |
 | Phases 2 to 6 prototypes | **Merged to `main` 2026-12-14** (off by default or additive) | [phase-2 handoff](../handoffs/phase-2.md) |
 | Learning layer (ADR 0003) | **Accepted and merged 2026-12-14**; all 15 panels have learning content | [ADR 0003](decisions/0003-teaching-panel.md) |
 | Device provisioning (build each device once per role) | **Published 2026-12-14:** ep-01, sen-N1, rsw-01 and adm-01 guides with setup and READY-check scripts (vela-setup, vela-check, rsw-setup.rsc, rsw-check.rsc); first run on a real Pi (px-ep-01) 2026-12-14; RouterOS scripts not yet run on gear. **Added 2026-12-15** for the AP Networking bench: ops-01 (team seat), sw-01 and rtr-02 (hEX S) guides and scripts, rsw-01 mirrors ether8 too, lab tools (iperf3, tcpdump; speed test server on ep-10); not yet run on gear | [range-builds.md section 3](range-builds.md#3-provision-each-device-once) |
 | Student labs | "Lab" means student labs only (2026-12-14). Lab 1, Hello, Vela! is an outline, tagged with course and cert objectives | [student-labs.md](student-labs.md), [labs.json](labs/labs.json) |
-| Minerva range guide | **Done** on a mini PC (2026-12-13); Pi run pending | [minerva-range.md](setup/minerva-range.md) |
+| Capitolium range guide | **Done** on a mini PC (2026-12-13); Pi run pending | [capitolium-range.md](setup/capitolium-range.md) |
 | Reference range guide | Guide published; real-gear run next | [reference-range.md](setup/reference-range.md) |
 | Animus endpoint guide | Guide published 2026-12-14 (suspect Pi ep-01 + adm-01); first real run next | [animus-endpoint.md](setup/animus-endpoint.md) |
 | Lab addressing plan | **Live in every guide** (2026-12-14) | [range-builds.md section 2](range-builds.md#2-lab-addresses) |
@@ -86,7 +86,7 @@ two and a half days:
 | Website live on parallax-labs.org, guides reader | 2026-12-11 to 12 | two sessions |
 | First setup guides (then called Lab 0A, 0B, 0C), lab progression, offline USB guide | 2026-12-12 | one day |
 | Phases 2 to 6 prototyped on the `phase-2` branch (25 unit tests, sandbox only) | 2026-12-12 overnight | one overnight build |
-| Minerva build run end to end on a mini PC | 2026-12-13 | one evening |
+| Capitolium build run end to end on a mini PC | 2026-12-13 | one evening |
 
 About 85 commits to Vela and 30 to the website in that time.
 
@@ -121,8 +121,8 @@ not yet bought.
 | Item | Depends on | Window | Confidence |
 |---|---|---|---|
 | ADR 0001 benchmarks on a Pi 5 (runner on `phase-2` does it hands-free, about 80 minutes) | one bench evening | 12-14 to 12-20 | High |
-| Minerva build on a Raspberry Pi (already done on a mini PC) | one bench evening | 12-14 to 12-20 | High |
-| Minerva range guide steps for a mini PC as well as a Pi (lab-cable steps assume a Pi today) | parallax OK to edit the guide | 12-14 to 12-17 | High |
+| Capitolium build on a Raspberry Pi (already done on a mini PC) | one bench evening | 12-14 to 12-20 | High |
+| Capitolium range guide steps for a mini PC as well as a Pi (lab-cable steps assume a Pi today) | parallax OK to edit the guide | 12-14 to 12-17 | High |
 | Naming review: [names-to-confirm.md](names-to-confirm.md), Q20 (lab names); Q24 answered 2026-12-16 | one review sitting | 12-14 to 12-20 | Medium |
 | Answer Q21 (can a 4 GB Pi be a sensor?) from the benchmark numbers | benchmarks | 12-16 to 12-20 | High |
 

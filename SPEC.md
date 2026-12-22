@@ -138,16 +138,18 @@ Vela has three layers. These names, and "Vela", are **fixed**:
 | Monitoring | **Detego** | "I uncover" (root of *detect*) | Sensors, shipper and event store on each sensor; vela-01 aggregates |
 | Toolkit | **Instruo** | "I equip" (root of *instrument*) | Tools an admin switches on or off (targets, RED tools, lookups, scoreboard) |
 
-**Configuration names (approved by parallax 2026-12-12):** a range is
+**Configuration names (approved by parallax 2026-12-12; the all-in-one build was
+renamed from Minerva to Capitolium 2026-12-22):** a range is
 built one of two ways.
 
-- A **Minerva build** is the whole Vela stack (sensor, event store and
-  dashboard) on one box, a Pi or a mini PC.
+- A **Capitolium build** is the whole Vela stack (sensor, event store and
+  dashboard) on one box, a Pi or a mini PC. The name is the temple in Rome that
+  held Jupiter, Juno and Minerva under one roof.
 - An **Arx build** is a dedicated server that collects from sensors on
   separate boxes.
 
 These name configurations, not devices: devices keep their role names
-(the server is vela-01 in every build, Minerva or Arx; parallax 2026-12-14. Arx is the build name, not a hostname).
+(the server is vela-01 in every build, Capitolium or Arx; parallax 2026-12-14. Arx is the build name, not a hostname).
 
 **Every other name is a default a lab can rename** in the UI: views, modules
 and devices. Defaults still follow the naming
@@ -266,14 +268,14 @@ Status, next steps and estimated dates are kept in one place:
 |---|---|---|
 | 0A | Repo foundations and startup files | Done 2026-12-10 |
 | 0B | Hardware and topology decision → ADR 0001 | Done 2026-12-11 (benchmarks still to run) |
-| 1 | Foundation: one Pi in LIVE mode, Suricata alerts → pipeline → simple dashboard | Built; Minerva build run on a mini PC; Pi and LIVE runs pending |
+| 1 | Foundation: one Pi in LIVE mode, Suricata alerts → pipeline → simple dashboard | Built; Capitolium build run on a mini PC; Pi and LIVE runs pending |
 | 2 | BLUE core: alert queue, triage, cases, ATT&CK mapping, plain-language explanations | Built and merged; acceptance on real gear pending |
 | 3 | TEST sandbox: isolated network, pcap replay, first scenario files | Scenario 001 as a file; format (Q9) open |
 | 4 | RED team: attacker containers, objectives | Prototype merged (off by default); ADR for the real sandbox open |
 | 5 | PURPLE: joint exercises, detection-gap reports, rule tuning | Coverage report built; tuning workflow not started |
 | 6 | Classroom: multiple ranges, teacher console, assignments, grading | Class coverage started; learning layer (ADR 0003) merged |
 | After 1 | Animus, the personal machine mode (section 3): host sensor, "this machine" view, host actions | First slice built: ANIMUS mode and osquery host sensor (ADR 0005; osquery only, approved 2026-12-14) |
-| Guides and labs | Setup guides (provision each device once, then build a Minerva range, Reference range or Animus endpoint; [docs/range-builds.md](docs/range-builds.md)) and student labs starting with Lab 1, Hello, Vela! ([docs/student-labs.md](docs/student-labs.md)). "Lab" means student labs only (parallax 2026-12-14; the setup guides were Lab 0A, 0B, 0C) | Minerva range done; Reference range next on real gear; Lab 1 outline |
+| Guides and labs | Setup guides (provision each device once, then build a Capitolium range, Reference range or Animus endpoint; [docs/range-builds.md](docs/range-builds.md)) and student labs starting with Lab 1, Hello, Vela! ([docs/student-labs.md](docs/student-labs.md)). "Lab" means student labs only (parallax 2026-12-14; the setup guides were Lab 0A, 0B, 0C) | Capitolium range done; Reference range next on real gear; Lab 1 outline |
 | Classroom Wi-Fi lab | Student workstations reach Vela over a lab-only Wi-Fi network while their wired link stays on the school network (ADR 0004, proposed) | Draft design and guide |
 | Later (proposed) | External networks: discover, map and monitor a network Vela did not build, with the owner's written permission ([docs/external-networks.md](docs/external-networks.md)) | Proposed |
 | Later | Automated response, threat intel, Proto integration | Not started |

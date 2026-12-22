@@ -84,7 +84,7 @@ in step 1 and the name in step 4.
 ## Install Debian
 
 > **Already installed?** If ops-01 already runs Debian 13 with the Xfce
-> desktop (the same graphical install as a Minerva mini PC, from
+> desktop (the same graphical install as a Capitolium mini PC, from
 > [Offline Debian install USB](../offline-debian-usb.md#part-3-install-debian-on-the-new-computer),
 > Part 3), skip step 1: check that sudo whoami prints **root**, then go on
 > with [step 2](#step-2-add-the-wi-fi-firmware). The setup script in step 4

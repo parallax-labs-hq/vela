@@ -56,8 +56,11 @@ recorded() { [[ -f "$ROLEFILE" ]] && grep -E "^$1=" "$ROLEFILE" | tail -1 | cut 
 envval() { grep -E "^$1=" "$ENVFILE" 2>/dev/null | tail -1 | cut -d= -f2- || true; }
 [[ -f "$ENVFILE" ]] || die "no $ENVFILE: Vela is not installed here (run sudo vela-setup first)."
 NAME=$(recorded NAME); NAME=${NAME:-$(hostname)}
-ROLE=$(recorded ROLE)
-[[ -z "$ROLE" || "$ROLE" == server || "$ROLE" == minerva || "$ROLE" == sensor ]] \
+ROLE=$(recorded ROLE) BUILD=$(recorded BUILD)
+# The all-in-one build was called minerva until 2026-12-22.
+[[ "$ROLE" == minerva ]] && ROLE=capitolium
+[[ "$BUILD" == minerva ]] && BUILD=capitolium
+[[ -z "$ROLE" || "$ROLE" == server || "$ROLE" == capitolium || "$ROLE" == sensor ]] \
   || die "$NAME is a $ROLE device; vela-backup is for Vela devices (vela-01, or a sensor)."
 DATA_ROOT=$(envval VELA_DATA_ROOT); DATA_ROOT=${DATA_ROOT:-/var/lib/vela}
 STORE="$DATA_ROOT/store"
@@ -114,7 +117,7 @@ commit=$(cat /opt/vela/.vela-version 2>/dev/null || git -C /opt/vela rev-parse -
   echo "FORMAT=1"
   echo "NAME=$NAME"
   echo "ROLE=$ROLE"
-  echo "BUILD=$(recorded BUILD)"
+  echo "BUILD=$BUILD"
   echo "MODE=$(envval VELA_MODE)"
   echo "DATA_ROOT=$DATA_ROOT"
   echo "VELA_VERSION=$commit"

@@ -6,7 +6,7 @@
 # @BROWSER@, @MSF@ and their labels come from make-auto-usb.sh's --browser
 # and --no-metasploit options.
 vela-arx|vela-01|none||vela-01   Vela server, Arx build (dedicated server)
-vela-minerva|vela-01|xfce|--build minerva|vela-01   Vela server, Minerva build (all in one, Xfce)
+vela-capitolium|vela-01|xfce|--build capitolium|vela-01   Vela server, Capitolium build (all in one, Xfce)
 ep|ep-01|none||ep-NN     Endpoint
 ep-targets|ep-10|none|--targets|ep-10     Practice target (Juice Shop, DVWA)
 sen-n|sen-N1|none||sen-NN    Network sensor

@@ -29,7 +29,7 @@ with Raspberry Pi Imager, as their device guides show.
 | Boot menu entry | Role | Desktop | Device guide (for what comes after) |
 |---|---|---|---|
 | vela-01 Vela server, Arx build | Vela server (dedicated) | None | [Provision vela-01](provision-vela-01.md) |
-| vela-01 Vela server, Minerva build | The whole Vela stack on one box | Xfce | [Build a Minerva range](minerva-range.md) |
+| vela-01 Vela server, Capitolium build | The whole Vela stack on one box | Xfce | [Build a Capitolium range](capitolium-range.md) |
 | ep-NN Endpoint | Endpoint | None | [Provision ep-01](provision-ep-01.md) |
 | ep-10 Practice target | Endpoint with Juice Shop and DVWA (--targets) | None | [Provision ep-10](provision-ep-10.md) |
 | sen-NN Network sensor | Network sensor | None | [Provision sen-N1](provision-sen-n1.md) |
@@ -77,7 +77,7 @@ in the device guides.
 | Time zone | **America/Los_Angeles** (Pacific) |
 | Disk | The first internal disk (NVMe before SATA, never a USB drive): **All files in one partition** |
 | Network mirror and package survey | **No** and **No** |
-| Software | **SSH server** and **standard system utilities**; the Xfce desktop for vela-01 Minerva, sen-RTn and ops-NN |
+| Software | **SSH server** and **standard system utilities**; the Xfce desktop for vela-01 Capitolium, sen-RTn and ops-NN |
 | Firmware | Every Wi-Fi and Bluetooth firmware package and the wireless tools on the DVD (the same list as Part 5 of the [Offline Debian install USB](../offline-debian-usb.md)) |
 
 ---
@@ -270,23 +270,23 @@ device's name. The full record is in /var/log/vela-firstboot.log.
 
 The device is now where its own guide is after its setup-script step.
 
-**Per-device options.** The boot menu sets each role's options (Minerva
+**Per-device options.** The boot menu sets each role's options (Capitolium
 build, practice targets, Metasploit, browser). Options that differ from one
 device to the next are added afterward: log in (or connect with SSH) and run
 the setup script again with them. It keeps everything else as it is:
 
 | Option | Fill in | What it does |
 |---|---|---|
-| **--asset** | Juno | The name on the device's sticker. Stored as the pretty hostname; the hostname stays the role name |
+| **--asset** | Jupiter | The name on the device's sticker. Stored as the pretty hostname; the hostname stays the role name |
 | **--lab-iface** | enp1s0 | The wired lab port, when the computer has more than one |
 
 ```bash
-sudo vela-setup --asset Juno
+sudo vela-setup --asset Jupiter
 ```
 
 Then finish in the device's guide.
 Open its guide from the table at the top and go to the step named
-**Close the update path, restart and check** (on a Minerva build or other
+**Close the update path, restart and check** (on a Capitolium build or other
 Pi-first guides, **Restart and check**), and continue from there. Skip the
 guide's install, firmware, update network and script steps: the drive did
 them.
@@ -312,7 +312,7 @@ them.
 > vela-backup --to /mnt** lines).
 >
 > After the first-start setup finishes, put the settings back with
-> [vela-restore](backup-restore-vela-01.md#restore-onto-the-standby-castor-takes-over).
+> [vela-restore](backup-restore-vela-01.md#restore-onto-the-standby-neptune-takes-over).
 >
 > The "Write the changes to disks?" screen lists only the first drive: an
 > erase answer formats the second drive near the end of the install.
@@ -320,7 +320,7 @@ them.
 > | Role | Suggested answer | Label, folder |
 > |---|---|---|
 > | vela-01, Arx build | Vela data (or Keep, if it has Vela data already) | vela-data, /srv/vela |
-> | vela-01, Minerva build | Docker data | vela-docker, /var/lib/docker |
+> | vela-01, Capitolium build | Docker data | vela-docker, /var/lib/docker |
 > | ep-10 practice target | Practice targets | vela-targets, /var/lib/docker |
 > | Every other role | Leave it alone (Extra storage is offered) | vela-extra, /srv/data |
 

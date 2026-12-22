@@ -10,8 +10,8 @@ Three tests, in this order:
 
 | Test | What it proves | Time | Devices |
 |---|---|---|---|
-| [1. Backup and restore](#test-1-backup-and-restore-vela-01) | Castor can take over from Pollux with the class's data | 30 min | Pollux, Castor, px-adm-01, a USB drive |
-| [2. Honeypot](#test-2-honeypot-sen-h1) | Every touch on px-sen-H1 shows on the Vela wall, even if Vela was away | 20 min | px-sen-H1, Pollux, px-adm-01, px-sen-RT1 |
+| [1. Backup and restore](#test-1-backup-and-restore-vela-01) | Neptune can take over from Jupiter with the class's data | 30 min | Jupiter, Neptune, px-adm-01, a USB drive |
+| [2. Honeypot](#test-2-honeypot-sen-h1) | Every touch on px-sen-H1 shows on the Vela wall, even if Vela was away | 20 min | px-sen-H1, Jupiter, px-adm-01, px-sen-RT1 |
 | [3. Flood tank](#test-3-flood-tank-sw-02) | The MAC flood and Smurf bursts work, stay inside the tank, and stop on time | 30 min | sw-02, px-ep-04, px-ep-05, px-sen-RT1, px-sen-N1 |
 
 Addresses on this cart (px adds 100): rsw-01 **10.44.0.101**, vela-01
@@ -23,8 +23,8 @@ px-adm-01.
 
 | Check | Done |
 |---|---|
-| Pollux and Castor were both provisioned as px-vela-01 ([auto-install USB](auto-install-usb.md), entry **vela-01 Vela server, Arx build**). Castor is **off** and unplugged from the lab | ☐ |
-| Pollux is on the lab network and the wall shows some events (any scenario or a few minutes of traffic) | ☐ |
+| Jupiter and Neptune were both provisioned as px-vela-01 ([auto-install USB](auto-install-usb.md), entry **vela-01 Vela server, Arx build**). Neptune is **off** and unplugged from the lab | ☐ |
+| Jupiter is on the lab network and the wall shows some events (any scenario or a few minutes of traffic) | ☐ |
 | Each device has the newest scripts: on each one, **sudo vela-setup --update** while it is on the update network, then back to the lab | ☐ |
 | px-sen-H1 is built ([Provision sen-H1](provision-sen-h1.md) steps 1 to 3) | ☐ |
 | sw-02 (CSS106-5G-1S) is set up once ([Project 5, Set up sw-02 once](../labs/apcyb/project-05-attacks-on-the-wire.md#set-up-sw-02-once-swos-web-page)) and px-ep-04 and px-ep-05 are provisioned | ☐ |
@@ -34,7 +34,7 @@ px-adm-01.
 
 Guide: [Back up and restore vela-01](backup-restore-vela-01.md).
 
-**1A. A backup on Pollux.** ssh to Pollux from px-adm-01
+**1A. A backup on Jupiter.** ssh to Jupiter from px-adm-01
 (ssh parallax@10.44.0.110), then:
 
 ```
@@ -49,7 +49,7 @@ sudo vela-check
 
 **1B. Mark the data, then copy it to the USB drive.** On the wall, open
 any event and add a case or note named **gear-test-1** (so you can find it
-on Castor). Then on Pollux, with the USB drive plugged in:
+on Neptune). Then on Jupiter, with the USB drive plugged in:
 
 ```
 lsblk -o NAME,SIZE,LABEL,MOUNTPOINT
@@ -60,13 +60,13 @@ sudo poweroff
 ```
 
 Use the USB drive's name from the lsblk list in place of sdX1. Unplug
-Pollux's lab cable.
+Jupiter's lab cable.
 
 | You should see | Result |
 |---|---|
 | The backup written to /mnt with its .sha256 file | ☐ |
 
-**1C. Castor takes over.** Plug Castor's lab cable into Pollux's port,
+**1C. Neptune takes over.** Plug Neptune's lab cable into Jupiter's port,
 start it, ssh in (same address, 10.44.0.110; accept the new host key
 warning by removing the old line:
 ssh-keygen -R 10.44.0.110 on px-adm-01), plug in the USB drive:
@@ -77,19 +77,19 @@ sudo vela-restore --check /mnt/vela-backup-px-vela-01-<time>.tar.gz
 sudo vela-restore /mnt/vela-backup-px-vela-01-<time>.tar.gz
 ```
 
-Type **yes** when it asks. Start a timer when Pollux went off.
+Type **yes** when it asks. Start a timer when Jupiter went off.
 
 | You should see | Result |
 |---|---|
 | --check lists the device, role, build and size, and changes nothing | ☐ |
 | Restore: "== 1/4" to "== 4/4", "Vela answers on port 8040", **Done**, then vela-check **READY** | ☐ |
 | The wall at http://10.44.0.110:8040 shows the same events and the **gear-test-1** case | ☐ |
-| Mode is **TEST** (even if Pollux was LIVE) | ☐ |
-| px-sen-N1's new events arrive on Castor (no change on the sensor) | ☐ |
-| Minutes from Pollux off to Castor READY: ____ (target: about 5) | ☐ |
+| Mode is **TEST** (even if Jupiter was LIVE) | ☐ |
+| px-sen-N1's new events arrive on Neptune (no change on the sensor) | ☐ |
+| Minutes from Jupiter off to Neptune READY: ____ (target: about 5) | ☐ |
 
-**1D. Swap back.** Make a backup on Castor to the USB drive, power it
-off, and restore it onto Pollux the same way. Leave Castor off and
+**1D. Swap back.** Make a backup on Neptune to the USB drive, power it
+off, and restore it onto Jupiter the same way. Leave Neptune off and
 unplugged.
 
 **Report:** "Test 1: backup OK/FAIL, restore OK/FAIL, case kept yes/no,
@@ -140,9 +140,9 @@ nmap -sT -p 21,22,23,80 10.44.0.145
 | nmap shows the four ports open | ☐ |
 | Connection alerts on the wall for the scan (T1046) | ☐ |
 
-**2D. Vela away, touches held.** On Pollux run **sudo systemctl stop
+**2D. Vela away, touches held.** On Jupiter run **sudo systemctl stop
 vela**. Open http://10.44.0.145/ again from px-adm-01 and try one more
-sign-in (gear-test-2). Wait one minute, then on Pollux **sudo systemctl
+sign-in (gear-test-2). Wait one minute, then on Jupiter **sudo systemctl
 start vela**.
 
 | You should see | Result |

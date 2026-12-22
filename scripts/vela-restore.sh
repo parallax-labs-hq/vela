@@ -1,7 +1,7 @@
 #!/bin/bash
 # vela-restore.sh: put a vela-backup file onto this Vela server, so it takes
-# over from the one the backup came from (a standby such as Castor taking
-# over from Pollux), or comes back after a rebuild.
+# over from the one the backup came from (a standby such as Neptune taking
+# over from Jupiter), or comes back after a rebuild.
 # Guide: docs/setup/backup-restore-vela-01.md
 #
 #   sudo vela-restore /media/usb/vela-backup-px-vela-01-20261219T0230Z.tar.gz
@@ -65,6 +65,10 @@ tar -C "$WORK" -xzf "$FILE" || die "could not unpack $(basename "$FILE"): it is 
 [[ -f "$WORK/MANIFEST" && -d "$WORK/etc-vela" && -d "$WORK/store" ]] || die "$(basename "$FILE") is not a vela-backup file (no manifest)."
 [[ "$(mval FORMAT)" == 1 ]] || die "this backup's format ($(mval FORMAT)) is newer than this vela-restore. Update first: sudo vela-setup --update"
 B_NAME=$(mval NAME) B_ROLE=$(mval ROLE) B_BUILD=$(mval BUILD) B_MODE=$(mval MODE)
+# The all-in-one build was called minerva until 2026-12-22: old backups and
+# role records still match.
+[[ "$B_ROLE" == minerva ]] && B_ROLE=capitolium
+[[ "$B_BUILD" == minerva ]] && B_BUILD=capitolium
 ok "Backup of $B_NAME (${B_ROLE:-unknown role}${B_BUILD:+, $B_BUILD build}), made $(mval MADE), mode then ${B_MODE:-TEST}"
 dbsize=$(du -sh "$WORK/store" | cut -f1)
 ok "Holds: settings ($(find "$WORK/etc-vela" -type f | wc -l) files) and the store ($dbsize)"
@@ -72,6 +76,8 @@ if [[ "$CHECK" == yes ]]; then echo ""; echo "Checked only (--check): nothing ch
 
 NAME=$(recorded NAME); NAME=${NAME:-$(hostname)}
 ROLE=$(recorded ROLE) BUILD=$(recorded BUILD)
+[[ "$ROLE" == minerva ]] && ROLE=capitolium
+[[ "$BUILD" == minerva ]] && BUILD=capitolium
 [[ -f "$ENVFILE" ]] && systemctl cat vela.service >/dev/null 2>&1 \
   || die "Vela is not installed on this device yet. Provision it first for the same role (sudo vela-setup --name $B_NAME), then restore."
 [[ -z "$B_ROLE" || -z "$ROLE" || "$B_ROLE" == "$ROLE" ]] \

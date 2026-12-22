@@ -13,7 +13,7 @@ Students never do these steps. The range is ready when:
 
 | Item | Ready when |
 |---|---|
-| The range | A [Minerva range](../setup/minerva-range.md) or the [reference range](../setup/reference-range.md) is running in **TEST** mode |
+| The range | A [Capitolium range](../setup/capitolium-range.md) or the [reference range](../setup/reference-range.md) is running in **TEST** mode |
 | Every device | Its check script ends in **READY** ([provisioning guides](../range-builds.md#3-provision-each-device-once)) |
 | Student seats | Each seat opens http://10.44.0.10:8040 in Brave (lab seats, or student workstations on [classroom Wi-Fi](../setup/classroom-wifi.md)) |
 | Authorization | Not needed for TEST mode, which watches no network; the class still follows [classroom use](../classroom-use.md) |
@@ -67,7 +67,7 @@ as chips):
 
 ## Open questions for parallax
 
-1. **Which range?** The Minerva range is enough for TEST mode. The
+1. **Which range?** The Capitolium range is enough for TEST mode. The
    reference range works too and lets the same seats continue into
    later labs.
 2. **Student access.** Lab seats on the lab network, or student
