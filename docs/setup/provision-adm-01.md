@@ -179,17 +179,22 @@ cd $env:USERPROFILE\Downloads
 ```
 
 ```
-foreach ($s in "adm-setup.ps1","adm-check.ps1") { Invoke-WebRequest "https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s" -Headers @{ Accept = "application/vnd.github.raw" } -OutFile $s; Unblock-File $s }
+foreach ($s in "adm-setup.ps1","adm-check.ps1","adm-usb-check.ps1") { Invoke-WebRequest "https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s`?ref=main&nocache=$(Get-Random)" -Headers @{ Accept = "application/vnd.github.raw"; "Cache-Control" = "no-cache" } -UseBasicParsing -OutFile $s; Unblock-File $s }; Select-String -Path adm-*.ps1 -Pattern '^\$VelaVersion'
 ```
 
-The first line moves to the Downloads folder. The second downloads both
-scripts from the official Vela repository through GitHub's API, which
-always serves the newest version (no cached copies), and marks them as
-trusted local files. Run it again whenever this guide says a script
-changed, or before running a script you downloaded on an earlier day. If the repository is already cloned on this PC, the same
-files are in its scripts folder.
+The first line moves to the Downloads folder. The second downloads the
+scripts from the official Vela repository through GitHub's API, asking
+every cache on the way (including Windows' own) for a fresh copy, marks
+them as trusted local files, and prints the version of each. Run it again
+whenever this guide says a script changed, or before running a script you
+downloaded on an earlier day. If the repository is already cloned on this
+PC, the same files are in its scripts folder.
 
-**You should see:** both files listed when you run dir adm-*.
+**You should see:** three lines ending in the same version, such as
+adm-setup.ps1:...:$VelaVersion = "2026-12-22.4". Each script also prints
+its version on its first line when it runs, and the check warns if the
+setup script beside it is a different version. A red error instead means
+the download failed: check the update network and run the line again.
 
 ### Step 5. Run the setup script
 

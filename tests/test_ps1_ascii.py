@@ -39,3 +39,18 @@ class Ps1Ascii(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AdmScriptVersions(unittest.TestCase):
+    """adm-check warns when the adm-setup beside it is another version, so the
+    three adm scripts must always carry the same $VelaVersion."""
+
+    def test_adm_versions_match(self):
+        import re
+        versions = {}
+        for name in ("adm-setup.ps1", "adm-check.ps1", "adm-usb-check.ps1"):
+            with open(os.path.join(ROOT, "scripts", name), encoding="ascii") as fh:
+                m = re.search(r'^\$VelaVersion = "([^"]+)"', fh.read(), re.M)
+            self.assertIsNotNone(m, name + " has no $VelaVersion line")
+            versions[name] = m.group(1)
+        self.assertEqual(len(set(versions.values())), 1, versions)

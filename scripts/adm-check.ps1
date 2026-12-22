@@ -17,6 +17,10 @@ param(
   [ValidateSet("Brave", "Firefox", "None")][string]$Browser = "Brave"
 )
 $ErrorActionPreference = "Continue"
+# Version: change it in adm-setup.ps1, adm-check.ps1 and adm-usb-check.ps1
+# together on every change (tests/test_ps1_ascii.py checks they match).
+$VelaVersion = "2026-12-22.4"
+Write-Host "adm-check.ps1 version $VelaVersion" -ForegroundColor DarkGray
 $script:fails = 0
 $script:warns = 0
 function Pass($t) { Write-Host "PASS  $t" -ForegroundColor Green }
@@ -37,6 +41,14 @@ if (-not $Address -and $Name -match '^(([a-zA-Z][a-zA-Z0-9]{0,7})-)?adm-0([1-9])
 $server = "10.44.0.10"
 if ($Name -like "px-*") { $server = "10.44.0.110" }
 Write-Host "Checking $Name (lab address $Address)" -ForegroundColor Cyan
+# The setup script beside this one should be the same version (both come
+# from step 4 of the guide); an older copy means step 4 was not redone.
+$setupFile = Join-Path $PSScriptRoot "adm-setup.ps1"
+if (Test-Path $setupFile) {
+  $sv = Select-String -Path $setupFile -Pattern '^\$VelaVersion = "([^"]+)"' | Select-Object -First 1
+  $sv = if ($sv) { $sv.Matches[0].Groups[1].Value } else { "none" }
+  if ($sv -ne $VelaVersion) { Write-Host "WARN  adm-setup.ps1 beside this check is version $sv, this check is $VelaVersion. Redo step 4 (get the scripts), then run setup again." -ForegroundColor Yellow; $script:warns++ }
+}
 Write-Host ""
 
 # Windows
