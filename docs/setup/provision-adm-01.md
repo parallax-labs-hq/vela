@@ -238,7 +238,7 @@ lines, then "Done. Restart now".
 |---|---|---|
 | 1. Name | Settings → System → About → **Rename this PC** | adm-01 |
 | 2. Account | Settings → Accounts → Other users → **Add account** → **I don't have this person's sign-in information** → **Add a user without a Microsoft account**; then the account → **Change account type** | Name parallax; account type **Administrator** |
-| 3. Lab address | As in [the Capitolium range guide, step 6](capitolium-range.md#step-6-cable-the-lab-and-give-adm-01-its-lab-address) | 10.44.0.51, 255.255.255.0, gateway and DNS empty |
+| 3. Lab address | Settings → Network & internet → Ethernet → **IP assignment** → **Edit** → **Manual**, **IPv4** On | IP address 10.44.0.51 (px: 10.44.0.151), Subnet mask 255.255.255.0, Gateway empty, Preferred DNS empty |
 | 3. DNS registration | Control Panel → Network and Sharing Center → Change adapter settings → the Ethernet adapter → Properties → Internet Protocol Version 4 → Properties → Advanced → DNS | **Register this connection's addresses in DNS:** off |
 | 4. Profile | Settings → Network & internet → Ethernet → **Network profile type** | **Private network**. Windows resets an "Unidentified network" (no gateway) to Public on each reconnect, so the script adds the scheduled task **Vela lab - keep lab network Private** to set it back |
 | 5. Firewall | Settings → Privacy & security → Windows Security → **Firewall & network protection** | Domain, Private and Public network: **On** |
@@ -408,7 +408,7 @@ downloads and updates; the lab cable can stay plugged in
 | Check: "WinBox missing" | Run the setup script again (it adds WinBox for every account in C:\\Program Files\\WinBox when this account has no copy, even if winget installed one for another account). Still missing: unzip WinBox_Windows.zip from https://mikrotik.com/download/winbox (or the backup USB) into C:\\Program Files\\WinBox so that C:\\Program Files\\WinBox\\WinBox.exe exists, then run the check again |
 | Check: "No adapter has the lab address" | Run the setup script again (step 5). On a demo device the address is 10.44.0.151: the computer must be named px-adm-01 (check: Settings → System → About) |
 | Check: "Lab network profile is Public" | Unplug the lab cable, wait 10 seconds, plug it back in, wait 30 seconds and check again. Still Public: run the setup script again |
-| Check: "Lab adapter has a gateway" or "DNS servers" | Run the setup script again, or clear them by hand as in the Capitolium range guide, step 6 |
+| Check: "Lab adapter has a gateway" or "DNS servers" | Run the setup script again, or clear them by hand (Settings → Network & internet → Ethernet → **IP assignment** → **Edit**, as in the table under step 5) |
 | Lab addresses stop working while adm-01 is also on another network | That network probably uses 10.44.0.x too. Disconnect from it and try again |
 | The console needs a different name (for example adm-01 to px-adm-01) | Run the setup script again with the new -Name, then restart. It renames the PC and moves the lab address (px-adm-01 gets 10.44.0.151) |
 | The lab cable was moved to a different port or USB adapter | Run the setup script again with -Adapter and that adapter's name. Find names with Get-NetAdapter |

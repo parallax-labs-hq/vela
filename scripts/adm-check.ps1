@@ -80,22 +80,38 @@ if (-not $nic) {
   $idx = $nic.ifIndex
   Pass "Lab adapter: '$Adapter' ($($nic.InterfaceDescription))"
   if ($nic.NdisPhysicalMedium -eq 14) { Pass "Lab adapter is wired Ethernet" } else { Fail "Lab adapter '$Adapter' is not wired Ethernet" }
-  $ip = Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -ErrorAction SilentlyContinue
-  if (-not ($ip | Where-Object IPAddress -eq $Address)) {
-    $saved = Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -PolicyStore PersistentStore -ErrorAction SilentlyContinue
-    if ($saved) { $ip = $saved }
-  }
-  $good = $ip | Where-Object { $_.IPAddress -eq $Address -and $_.PrefixLength -eq 24 }
-  if ($good) { Pass "IPv4 $Address, subnet mask 255.255.255.0" } else { Fail "IPv4 is not $Address/24" }
-  if (@($ip).Count -gt 1) { Warn "Lab adapter has extra IPv4 addresses: $((@($ip) | ForEach-Object IPAddress) -join ', ')" }
-  if ((Get-NetIPInterface -InterfaceIndex $idx -AddressFamily IPv4).Dhcp -eq "Disabled") { Pass "DHCP off on the lab adapter" }
-  else { Fail "DHCP is on for the lab adapter (IP assignment must be Manual)" }
+  # Windows keeps two copies of the settings: live (what runs now) and saved
+  # (what it applies at start-up and when the cable connects). With the cable
+  # out, the live copy can lag behind, so read both and say which is which.
+  $cableIn = $nic.Status -eq "Up"
+  $liveIp = @(Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -ErrorAction SilentlyContinue)
+  $savedIp = @(Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -PolicyStore PersistentStore -ErrorAction SilentlyContinue)
+  $liveDhcp = (Get-NetIPInterface -InterfaceIndex $idx -AddressFamily IPv4 -ErrorAction SilentlyContinue).Dhcp
+  $savedDhcp = (Get-NetIPInterface -InterfaceIndex $idx -AddressFamily IPv4 -PolicyStore PersistentStore -ErrorAction SilentlyContinue).Dhcp
+  $found = "live: $(if ($liveIp) { ($liveIp | ForEach-Object { "$($_.IPAddress)/$($_.PrefixLength)" }) -join ', ' } else { 'no address' }), DHCP $liveDhcp; " +
+    "saved: $(if ($savedIp) { ($savedIp | ForEach-Object { "$($_.IPAddress)/$($_.PrefixLength)" }) -join ', ' } else { 'no address' }), DHCP $(if ($savedDhcp) { $savedDhcp } else { 'not set' }); " +
+    "cable $(if ($cableIn) { 'in' } else { 'out' })"
+  $showFound = $false
+  $good = @($liveIp + $savedIp) | Where-Object { $_.IPAddress -eq $Address -and $_.PrefixLength -eq 24 }
+  if ($good) { Pass "IPv4 $Address, subnet mask 255.255.255.0" } else { Fail "IPv4 is not $Address/24"; $showFound = $true }
+  # 169.254.x.x is the address Windows makes up for itself on an adapter that
+  # asked for DHCP and got no answer; with the cable out it means nothing yet.
+  $extra = @($liveIp + $savedIp | Where-Object { $_.IPAddress -ne $Address } | ForEach-Object IPAddress | Sort-Object -Unique)
+  $apipa = @($extra | Where-Object { $_ -like "169.254.*" })
+  $other = @($extra | Where-Object { $_ -notlike "169.254.*" })
+  if ($other) { Fail "Lab adapter has other IPv4 addresses: $($other -join ', ') (run adm-setup.ps1 again; it removes them)"; $showFound = $true }
+  elseif ($apipa -and $cableIn) { Warn "Lab adapter also has $($apipa -join ', ') (Windows' own fallback address): run adm-setup.ps1 again"; $showFound = $true }
+  else { Pass "No other IPv4 addresses on the lab adapter" }
+  if ($savedDhcp -eq "Disabled" -and $liveDhcp -eq "Disabled") { Pass "DHCP off on the lab adapter" }
+  elseif ($savedDhcp -eq "Disabled" -and -not $cableIn) { Pass "DHCP off in the saved settings (Windows applies them when the lab cable goes in)" }
+  else { Fail "DHCP is on for the lab adapter (run adm-setup.ps1 again; IP assignment must be Manual)"; $showFound = $true }
+  if ($showFound) { Write-Host "      found $found" }
   if (Get-NetRoute -InterfaceIndex $idx -DestinationPrefix "0.0.0.0/0" -ErrorAction SilentlyContinue) { Fail "Lab adapter has a gateway (it must be empty)" }
   else { Pass "No gateway on the lab adapter" }
   $dns = (Get-DnsClientServerAddress -InterfaceIndex $idx -AddressFamily IPv4).ServerAddresses
   if ($dns) { Fail "Lab adapter has DNS servers: $($dns -join ', ') (they must be empty)" } else { Pass "No DNS servers on the lab adapter" }
 
-  if ($nic.Status -eq "Up") {
+  if ($cableIn) {
     Pass "Lab cable connected"
     $p = Get-NetConnectionProfile -InterfaceIndex $idx -ErrorAction SilentlyContinue
     if ($p -and $p.NetworkCategory -eq "Private") { Pass "Lab network profile is Private" }
@@ -147,7 +163,10 @@ $lidNames = @{ 0 = "Do nothing"; 1 = "Sleep"; 2 = "Hibernate"; 3 = "Shut down" }
 $lid = PowerAc SUB_BUTTONS LIDACTION
 if ($lid -eq 0) { Pass "Closing the lid on power does nothing" }
 elseif ($null -eq $lid) { Warn "Could not read the lid setting. Check Settings > System > Power & battery > Lid, power & sleep button controls" }
-else { Fail "Closing the lid on power is '$($lidNames[$lid])'; it must be Do nothing (run adm-setup.ps1 again, or Settings > System > Power & battery > Lid, power & sleep button controls)" }
+else {
+  Fail "Closing the lid on power is '$($lidNames[$lid])'; it must be Do nothing (run adm-setup.ps1 again, or Settings > System > Power & battery > Lid, power & sleep button controls)"
+  Write-Host "      found $((powercfg /getactivescheme) -join ' ') ; lid values (plugged in, battery): $((@(powercfg /query SCHEME_CURRENT SUB_BUTTONS LIDACTION 2>$null | Select-String -AllMatches '0x[0-9a-fA-F]{8}' | ForEach-Object { $_.Matches } | ForEach-Object { $_.Value }) | Select-Object -Last 2) -join ', ')"
+}
 $sl = PowerAc SUB_SLEEP STANDBYIDLE
 if ($sl -eq 0) { Pass "Never sleeps on power" }
 elseif ($null -eq $sl) { Warn "Could not read the sleep setting" }
@@ -170,11 +189,13 @@ function HasApp($pattern, $wingetId) {
 if (Test-Path "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe") { Pass "Microsoft Edge installed" } else { Warn "Microsoft Edge not found" }
 if ($Browser -eq "Brave") { if (HasApp "^Brave" "Brave.Brave") { Pass "Brave installed" } else { Fail "Brave missing" } }
 elseif ($Browser -eq "Firefox") { if (HasApp "Mozilla Firefox" "Mozilla.Firefox") { Pass "Firefox installed" } else { Fail "Firefox missing" } }
-$userWinBox = @((Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages"), (Join-Path $env:ProgramFiles "WinGet\Packages")) |
-  Where-Object { Test-Path $_ } | ForEach-Object { Get-ChildItem -Path (Join-Path $_ "Mikrotik.Winbox_*") -Filter "WinBox.exe" -Recurse -File -ErrorAction SilentlyContinue } |
-  Select-Object -First 1
-if ((Test-Path (Join-Path $env:ProgramFiles "WinBox\WinBox.exe")) -or $userWinBox -or (HasApp "WinBox" "Mikrotik.Winbox")) { Pass "WinBox installed" }
-else { Fail "WinBox missing (run adm-setup.ps1 again; it falls back to MikroTik's download or a WinBox_Windows.zip on the USB)" }
+# WinBox is one program file: accept it anywhere sensible (any folder or
+# name under Program Files, or a winget copy for this account).
+$winboxFiles = @(@($env:ProgramFiles, ${env:ProgramFiles(x86)}, (Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages"), (Join-Path $env:LOCALAPPDATA "Programs")) |
+  Where-Object { $_ -and (Test-Path $_) } |
+  ForEach-Object { Get-ChildItem -Path $_ -Filter "winbox*.exe" -File -Recurse -Depth 3 -ErrorAction SilentlyContinue })
+if ($winboxFiles -or (HasApp "WinBox" "Mikrotik.Winbox")) { Pass "WinBox installed$(if ($winboxFiles) { " ($($winboxFiles[0].FullName))" })" }
+else { Fail "WinBox missing: no winbox*.exe under Program Files (run adm-setup.ps1 again; it uses a WinBox_Windows.zip on the USB or MikroTik's download)" }
 if (HasApp "Wireshark" "WiresharkFoundation.Wireshark") { Pass "Wireshark installed" } else { Fail "Wireshark missing" }
 
 # Protection

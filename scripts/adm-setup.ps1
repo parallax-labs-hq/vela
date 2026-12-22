@@ -161,6 +161,21 @@ foreach ($store in "ActiveStore", "PersistentStore") {
   Get-NetRoute -InterfaceIndex $idx -DestinationPrefix "0.0.0.0/0" -PolicyStore $store -ErrorAction SilentlyContinue |
     Remove-NetRoute -Confirm:$false -ErrorAction SilentlyContinue
 }
+# Make sure DHCP is off and the address is there in BOTH the live and the
+# saved settings (with the cable out, netsh can update only one of them).
+foreach ($store in "ActiveStore", "PersistentStore") {
+  Set-NetIPInterface -InterfaceIndex $idx -AddressFamily IPv4 -Dhcp Disabled -PolicyStore $store -ErrorAction SilentlyContinue
+  if (-not (Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -IPAddress $Address -PolicyStore $store -ErrorAction SilentlyContinue)) {
+    New-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -IPAddress $Address -PrefixLength 24 -PolicyStore $store -ErrorAction SilentlyContinue | Out-Null
+  }
+  Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -PolicyStore $store -ErrorAction SilentlyContinue |
+    Where-Object { $_.IPAddress -ne $Address } | Remove-NetIPAddress -Confirm:$false -ErrorAction SilentlyContinue
+}
+$savedDhcp = (Get-NetIPInterface -InterfaceIndex $idx -AddressFamily IPv4 -PolicyStore PersistentStore -ErrorAction SilentlyContinue).Dhcp
+$savedIp = Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -IPAddress $Address -PolicyStore PersistentStore -ErrorAction SilentlyContinue
+if ($savedDhcp -ne "Disabled" -or -not $savedIp) {
+  Note "Windows did not keep the lab address in its saved settings (DHCP $savedDhcp). Set it by hand: Settings > Network & internet > Ethernet > IP assignment > Edit > Manual, IPv4 On, $Address, 255.255.255.0, gateway and DNS empty"
+}
 Native { netsh interface ipv4 set dnsservers name="$Adapter" source=static address=none register=none validate=no } | Out-Null
 Set-DnsClientServerAddress -InterfaceIndex $idx -ResetServerAddresses -ErrorAction SilentlyContinue
 Set-DnsClient -InterfaceIndex $idx -RegisterThisConnectionsAddress $false -ErrorAction SilentlyContinue
@@ -312,7 +327,9 @@ else {
     )
     foreach ($app in $apps) {
       if ($app.Label -eq "WinBox") {
-        if (Test-Path $WinBoxExe) { Ok "WinBox already installed ($WinBoxDir)"; continue }
+        $anyWinBox = @($env:ProgramFiles, ${env:ProgramFiles(x86)}) | Where-Object { $_ -and (Test-Path $_) } |
+          ForEach-Object { Get-ChildItem -Path $_ -Filter "winbox*.exe" -File -Recurse -Depth 3 -ErrorAction SilentlyContinue } | Select-Object -First 1
+        if ($anyWinBox) { Ok "WinBox already installed ($($anyWinBox.FullName))"; continue }
         $mine = Get-UserWinBox
         if ($mine) { Ok "WinBox already installed for $env:USERNAME by winget ($mine)"; continue }
       }
