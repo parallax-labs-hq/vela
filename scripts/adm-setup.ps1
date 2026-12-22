@@ -18,7 +18,7 @@
 #   powershell -ExecutionPolicy Bypass -File .\adm-setup.ps1 -Name px-adm-01
 #
 # Options:
-#   -Name        adm-01 (default) ... adm-09, or with a lab prefix: px-adm-01, smith-adm-01
+#   -Name        adm-01 ... adm-09 (default: this PC's name if it is one, else adm-01), or with a lab prefix: px-adm-01, smith-adm-01
 #   -Address     lab address; worked out from -Name when left out
 #                (adm-01 = 10.44.0.51, px-adm-01 = 10.44.0.151)
 #   -Adapter     name of the wired lab adapter, as Get-NetAdapter lists it;
@@ -33,7 +33,7 @@
 #                description; the computer name stays the role name
 [CmdletBinding()]
 param(
-  [string]$Name = "adm-01",
+  [string]$Name = "",
   [string]$Address = "",
   [string]$Adapter = "",
   [string]$Account = "parallax",
@@ -67,6 +67,12 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 # A lab prefix in front (smith-adm-01, 1-8 letters and digits): px- is Parallax
 # Labs' demo prefix and adds 100 to the address; any other prefix only changes
 # the name. Windows names stop at 15 characters, hence the 8.
+# No -Name: keep this PC's own name when it already is an admin console
+# name (a rerun on px-adm-01 stays px-adm-01), else adm-01.
+if (-not $Name) {
+  if ($env:COMPUTERNAME -match '^(([a-zA-Z][a-zA-Z0-9]{0,7})-)?adm-0[1-9]$') { $Name = $env:COMPUTERNAME.ToLower() }
+  else { $Name = "adm-01" }
+}
 if ($Name -notmatch '^(([a-zA-Z][a-zA-Z0-9]{0,7})-)?adm-0[1-9]$') {
   throw "Name must be adm-01 ... adm-09, optionally with a lab prefix of up to 8 letters and digits: px-adm-01, smith-adm-01 (got '$Name')."
 }
@@ -213,7 +219,11 @@ Native { powercfg /change monitor-timeout-ac 30 } | Out-Null                    
 Native { powercfg /change standby-timeout-dc 30 } | Out-Null                              # sleep, on battery: 30 minutes
 Native { powercfg /setacvalueindex SCHEME_CURRENT $usbGroup $usbSuspend 0 } | Out-Null    # USB selective suspend, plugged in: Off
 Native { powercfg /setactive SCHEME_CURRENT } | Out-Null
-Ok "Plugged in: lid does nothing, never sleeps, screen off after 30 minutes"
+$hex = @(powercfg /query SCHEME_CURRENT SUB_BUTTONS LIDACTION 2>$null | Select-String -AllMatches '0x[0-9a-fA-F]{8}' |
+  ForEach-Object { $_.Matches } | ForEach-Object { $_.Value })
+if ($hex.Count -ge 2 -and [Convert]::ToInt32($hex[$hex.Count - 2], 16) -ne 0) {
+  Note "Windows kept a different lid setting. Set it by hand: Settings > System > Power & battery > Lid, power & sleep button controls > Plugged in: Do nothing"
+} else { Ok "Plugged in: lid does nothing, never sleeps, screen off after 30 minutes" }
 Ok "On battery: lid sleeps, sleeps after 30 minutes"
 
 # ---------- 7. SSH client ----------
@@ -237,7 +247,7 @@ $WinBoxExe = Join-Path $WinBoxDir "WinBox.exe"
 # A winget "portable" WinBox installed per user lives in that user's
 # AppData\Local\Microsoft\WinGet\Packages\Mikrotik.Winbox_*.
 function Get-UserWinBox([switch]$AllUsers) {
-  $roots = @(Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages")
+  $roots = @((Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages"), (Join-Path $env:ProgramFiles "WinGet\Packages"))
   if ($AllUsers) { $roots += @(Get-ChildItem -Path (Join-Path $env:SystemDrive "Users") -Directory -ErrorAction SilentlyContinue |
       ForEach-Object { Join-Path $_.FullName "AppData\Local\Microsoft\WinGet\Packages" }) }
   $roots | Where-Object { $_ -and (Test-Path -LiteralPath $_) } |
@@ -314,10 +324,14 @@ else {
       $why = ($out | Where-Object { $_ -match '\S' -and $_ -notmatch '^[\s\-\\|/]+$|█|▒' } | Select-Object -Last 1)
       if ($app.Label -eq "WinBox") {
         if ($code -eq -1978335107) {
-          # 0x8A15007D ADMIN_CONTEXT_ACTION_PROHIBITED: winget already installed
-          # WinBox for one user and will not touch it from an admin window.
-          # It is installed, so add no second copy.
-          Ok "WinBox already installed for a user by winget (it reports 0x8A15007D from an administrator window); nothing to do"
+          # 0x8A15007D ADMIN_CONTEXT_ACTION_PROHIBITED: winget installed WinBox
+          # for one user and will not touch it from an admin window. Keep it
+          # if this account has it; otherwise add one shared copy.
+          $mine = Get-UserWinBox
+          if ($mine) { Ok "WinBox already installed for $env:USERNAME ($mine)"; continue }
+          $other = Get-UserWinBox -AllUsers
+          Note "winget installed WinBox for another account only$(if ($other) { " ($other)" }). Adding a copy every account can use in $WinBoxDir."
+          Install-WinBoxZip
           continue
         }
         Note "winget could not install WinBox (exit code $code$(if ($why) { ": $why" })). Trying a WinBox zip or MikroTik's own download."

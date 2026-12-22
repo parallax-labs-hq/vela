@@ -10,7 +10,7 @@
 # The exit code is the number of FAIL lines (0 = ready).
 [CmdletBinding()]
 param(
-  [string]$Name = "adm-01",
+  [string]$Name = "",
   [string]$Address = "",
   [string]$Adapter = "",
   [string]$Account = "parallax",
@@ -23,6 +23,12 @@ function Pass($t) { Write-Host "PASS  $t" -ForegroundColor Green }
 function Warn($t) { $script:warns++; Write-Host "WARN  $t" -ForegroundColor Yellow }
 function Fail($t) { $script:fails++; Write-Host "FAIL  $t" -ForegroundColor Red }
 
+# No -Name: use this PC's own name when it is an admin console name
+# (px-adm-01, smith-adm-02), else adm-01.
+if (-not $Name) {
+  if ($env:COMPUTERNAME -match '^(([a-zA-Z][a-zA-Z0-9]{0,7})-)?adm-0[1-9]$') { $Name = $env:COMPUTERNAME.ToLower() }
+  else { $Name = "adm-01" }
+}
 if (-not $Address -and $Name -match '^(([a-zA-Z][a-zA-Z0-9]{0,7})-)?adm-0([1-9])$') {
   $last = 50 + [int]$Matches[3]
   if ($Name -like "px-*") { $last += 100 }   # only px- moves the address
@@ -129,12 +135,23 @@ $share = @(Get-NetFirewallRule -Group "@FirewallAPI.dll,-32752", "@FirewallAPI.d
 if ($share.Count -eq 0) { Pass "Network discovery and file sharing off" } else { Warn "Network discovery or file sharing rules are on ($($share.Count))" }
 
 # Power
-$lid = powercfg /query SCHEME_CURRENT SUB_BUTTONS LIDACTION | Select-String "Current AC Power Setting Index: (0x[0-9a-f]+)"
-if ($lid -and [Convert]::ToInt32($lid.Matches[0].Groups[1].Value, 16) -eq 0) { Pass "Closing the lid on power does nothing" }
-else { Fail "Closing the lid on power must be set to Do nothing" }
-$sl = powercfg /query SCHEME_CURRENT SUB_SLEEP STANDBYIDLE | Select-String "Current AC Power Setting Index: (0x[0-9a-f]+)"
-if ($sl -and [Convert]::ToInt32($sl.Matches[0].Groups[1].Value, 16) -eq 0) { Pass "Never sleeps on power" }
-else { Fail "Sleep on power must be Never" }
+# powercfg prints the plugged-in (AC) value, then the battery (DC) value, as
+# the last two 0x numbers; reading them that way works in any Windows language.
+function PowerAc($sub, $setting) {
+  $hex = @(powercfg /query SCHEME_CURRENT $sub $setting 2>$null | Select-String -AllMatches '0x[0-9a-fA-F]{8}' |
+    ForEach-Object { $_.Matches } | ForEach-Object { $_.Value })
+  if ($hex.Count -ge 2) { return [Convert]::ToInt32($hex[$hex.Count - 2], 16) }
+  return $null
+}
+$lidNames = @{ 0 = "Do nothing"; 1 = "Sleep"; 2 = "Hibernate"; 3 = "Shut down" }
+$lid = PowerAc SUB_BUTTONS LIDACTION
+if ($lid -eq 0) { Pass "Closing the lid on power does nothing" }
+elseif ($null -eq $lid) { Warn "Could not read the lid setting. Check Settings > System > Power & battery > Lid, power & sleep button controls" }
+else { Fail "Closing the lid on power is '$($lidNames[$lid])'; it must be Do nothing (run adm-setup.ps1 again, or Settings > System > Power & battery > Lid, power & sleep button controls)" }
+$sl = PowerAc SUB_SLEEP STANDBYIDLE
+if ($sl -eq 0) { Pass "Never sleeps on power" }
+elseif ($null -eq $sl) { Warn "Could not read the sleep setting" }
+else { Fail "Sleeps after $([int]($sl / 60)) minutes on power; it must be Never" }
 
 # Tools
 if (Get-Command ssh.exe -ErrorAction SilentlyContinue) { Pass "ssh client available" } else { Fail "ssh client missing" }
@@ -153,7 +170,9 @@ function HasApp($pattern, $wingetId) {
 if (Test-Path "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe") { Pass "Microsoft Edge installed" } else { Warn "Microsoft Edge not found" }
 if ($Browser -eq "Brave") { if (HasApp "^Brave" "Brave.Brave") { Pass "Brave installed" } else { Fail "Brave missing" } }
 elseif ($Browser -eq "Firefox") { if (HasApp "Mozilla Firefox" "Mozilla.Firefox") { Pass "Firefox installed" } else { Fail "Firefox missing" } }
-$userWinBox = Get-ChildItem -Path (Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages\Mikrotik.Winbox_*") -Filter "WinBox.exe" -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 1
+$userWinBox = @((Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages"), (Join-Path $env:ProgramFiles "WinGet\Packages")) |
+  Where-Object { Test-Path $_ } | ForEach-Object { Get-ChildItem -Path (Join-Path $_ "Mikrotik.Winbox_*") -Filter "WinBox.exe" -Recurse -File -ErrorAction SilentlyContinue } |
+  Select-Object -First 1
 if ((Test-Path (Join-Path $env:ProgramFiles "WinBox\WinBox.exe")) -or $userWinBox -or (HasApp "WinBox" "Mikrotik.Winbox")) { Pass "WinBox installed" }
 else { Fail "WinBox missing (run adm-setup.ps1 again; it falls back to MikroTik's download or a WinBox_Windows.zip on the USB)" }
 if (HasApp "Wireshark" "WiresharkFoundation.Wireshark") { Pass "Wireshark installed" } else { Fail "Wireshark missing" }
