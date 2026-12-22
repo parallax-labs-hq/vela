@@ -234,6 +234,17 @@ else {
 # download page.
 $WinBoxDir = Join-Path $env:ProgramFiles "WinBox"
 $WinBoxExe = Join-Path $WinBoxDir "WinBox.exe"
+# A winget "portable" WinBox installed per user lives in that user's
+# AppData\Local\Microsoft\WinGet\Packages\Mikrotik.Winbox_*.
+function Get-UserWinBox([switch]$AllUsers) {
+  $roots = @(Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages")
+  if ($AllUsers) { $roots += @(Get-ChildItem -Path (Join-Path $env:SystemDrive "Users") -Directory -ErrorAction SilentlyContinue |
+      ForEach-Object { Join-Path $_.FullName "AppData\Local\Microsoft\WinGet\Packages" }) }
+  $roots | Where-Object { $_ -and (Test-Path -LiteralPath $_) } |
+    ForEach-Object { Get-ChildItem -LiteralPath $_ -Directory -Filter "Mikrotik.Winbox_*" -ErrorAction SilentlyContinue } |
+    ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Filter "WinBox.exe" -File -Recurse -ErrorAction SilentlyContinue } |
+    Select-Object -First 1 -ExpandProperty FullName
+}
 function Install-WinBoxZip {
   $zip = $null
   if ($WinBoxZip) {
@@ -290,7 +301,11 @@ else {
       @{ Id = "WiresharkFoundation.Wireshark"; Label = "Wireshark" }
     )
     foreach ($app in $apps) {
-      if ($app.Label -eq "WinBox" -and (Test-Path $WinBoxExe)) { Ok "WinBox already installed ($WinBoxDir)"; continue }
+      if ($app.Label -eq "WinBox") {
+        if (Test-Path $WinBoxExe) { Ok "WinBox already installed ($WinBoxDir)"; continue }
+        $mine = Get-UserWinBox
+        if ($mine) { Ok "WinBox already installed for $env:USERNAME by winget ($mine)"; continue }
+      }
       Native { winget list --id $app.Id -e --accept-source-agreements } | Out-Null
       if ($LASTEXITCODE -eq 0) { Ok "$($app.Label) already installed"; continue }
       $out = Native { winget install --id $app.Id -e --source winget --silent --accept-package-agreements --accept-source-agreements }
@@ -298,7 +313,15 @@ else {
       if ($code -eq 0) { Ok "$($app.Label) installed"; continue }
       $why = ($out | Where-Object { $_ -match '\S' -and $_ -notmatch '^[\s\-\\|/]+$|█|▒' } | Select-Object -Last 1)
       if ($app.Label -eq "WinBox") {
-        Note "winget could not install WinBox (exit code $code$(if ($why) { ": $why" })). Trying MikroTik's own download."
+        if ($code -eq -1978335107) {
+          # 0x8A15007D ADMIN_CONTEXT_ACTION_PROHIBITED: winget already has WinBox
+          # in one user's own scope and will not touch it from an admin window.
+          $other = Get-UserWinBox -AllUsers
+          if ($other) { Note "winget has WinBox installed for one user only ($other). Installing a copy for every account in $WinBoxDir." }
+          else { Note "winget says WinBox is installed for one user only (0x8A15007D) and will not change it from an administrator window. Installing a copy for every account in $WinBoxDir." }
+        } else {
+          Note "winget could not install WinBox (exit code $code$(if ($why) { ": $why" })). Trying a WinBox zip or MikroTik's own download."
+        }
         Install-WinBoxZip
       } else {
         Note "$($app.Label) did not install (winget exit code $code$(if ($why) { ": $why" })). Use the official link in the guide."
