@@ -18,6 +18,9 @@ The commands are installed by `vela-setup` for the roles that use them:
 | `vela-fault` | endpoints (ep-01 … ep-29) | Plants and clears named, harmless faults for troubleshooting labs |
 | `vela-play` | endpoints and sen-RT | Runs range plays: setup steps on an endpoint, scope-checked red-team steps on sen-RT |
 | `rsw-fault.rsc` | rsw-01, sw-01, ap-01 | A RouterOS script that plants and clears router and access-point faults |
+| `vela-race` | endpoints and the ops seat | The key-length race: brute-forces toy keys and factors tiny RSA moduli, with timings (cyb-p12) |
+| `vela-mail` | vela-01 | A local-only practice inbox for the phishing lab (cyb-p02); the unit `vela-mail`, web inbox on port 8025 |
+| `vela-door` | the endpoint with the sensor kit (ep-03) | A door-contact and motion sensor service that sends events to vela-01 (cyb-p04); the unit `vela-door` |
 
 ---
 
@@ -205,13 +208,23 @@ under any other lab's scope; setup plays list their labs for reference.
 | accounts | endpoint | cyb-p02, cyb-p10, cyb-p11 |
 | clinic-server | endpoint | cyb-p05, cyb-p06, cyb-p07 |
 | drop-server | endpoint | cyb-p13 |
+| file-server | endpoint | cyb-p15 |
+| https-door | endpoint | cyb-p02, cyb-p13 |
+| legacy-app | endpoint | cyb-p09 |
+| lost-laptop | endpoint | cyb-p12 |
 | office-traffic | endpoint | cyb-p05, cyb-p07, cyb-p08, cyb-p11 |
+| research-lab34 | endpoint | cyb-p12 |
+| soft-host | endpoint | cyb-p09 |
+| store-reset | endpoint | cyb-p14 |
+| tractor | endpoint | cyb-p08, cyb-p11 |
 | arp-path | sen-RT | cyb-p05 |
 | auto-campaign | sen-RT | cyb-p01 |
+| fake-cert | sen-RT | cyb-p13 |
 | flood | sen-RT | cyb-p05, net-p08 |
 | guess-ssh | sen-RT | cyb-p02, cyb-p10, cyb-p11, net-p03, net-p12 |
 | noisy-guest | sen-RT | cyb-p06 |
 | port-scan | sen-RT | cyb-p09, net-p03, net-p12 |
+| quiet-three | sen-RT | cyb-p11 |
 | rogue-dhcp | sen-RT | cyb-p05 |
 | scan-versions | sen-RT | cyb-p09 |
 

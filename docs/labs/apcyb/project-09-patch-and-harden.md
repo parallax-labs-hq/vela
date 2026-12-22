@@ -52,7 +52,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Package shelf *(to build)* | On vela-01, the shelf holds the current Debian updates for ep-02, downloaded over the update network before class; the update path is then closed. ep-02 points apt at http://10.44.0.10:8041/debian |
-| Outdated app *(to build)* | Range play **legacy-app** installs the made-up "Ticket Desk" version 1.0 on ep-02 (a web page on port 8080 that shows its version and accepts a default sign-in). Version 1.1 is on the shelf with a made-up advisory |
+| Outdated app | Range play **legacy-app** installs the made-up "Ticket Desk" version 1.0 on ep-02 (a web page on port 8080 that shows its version and accepts a default sign-in). Version 1.1 is on the shelf with a made-up advisory |
 | Lookups | Vela's Lookups panel loaded with a recent CVE, KEV and EPSS snapshot before class |
 
 ### For Mission B: Harden the host
@@ -60,7 +60,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| ep-02 | Range play **soft-host** *(to build)* turns on the "easy" settings: extra services (a print service, a file share, an old FTP server), root sign-in over SSH allowed, no host firewall. It saves the starting config first |
+| ep-02 | Range play **soft-host** turns on the "easy" settings: extra services (a print service, a file share, an old FTP server), root sign-in over SSH allowed, no host firewall. It saves the starting config first |
 | Lynis | Installed on ep-02 before class over the update network (sudo apt install lynis) |
 | The job | The service owner card on the team share says what ep-02 must keep doing: serve SSH to ops-01 and the web page on port 8080 to the lab |
 
@@ -307,17 +307,17 @@ back for the next team.
   mirror of only ep-02's packages, served on 10.44.0.10:8041; filled over
   the update network before class. Cost on vela-01 is disk only (a few
   hundred MB).
-- Ticket Desk *(to build)*: a tiny made-up web app packaged as .deb 1.0
-  and 1.1 with a made-up advisory, so every team has at least one finding
-  even when ep-02 is fully updated.
+- Ticket Desk **built** (2026-12-22, draft) as range play legacy-app: the web app itself
+  at 1.0/1.1 (the patch is legacy-app --upgrade). Packaging it as a real .deb
+  on the package shelf is still to build.
 - Lookups snapshot must be refreshed before class; KEV and EPSS change
   daily.
 
 ### From Mission B
 
-- Range play soft-host *(to build)*: installs and enables cups, samba and
-  vsftpd (or lighter stand-ins), sets PermitRootLogin yes, saves configs
-  to /etc/vela/soft-host/ for reset.
+- Range play soft-host **built** (2026-12-22, draft): enables cups, samba and vsftpd if
+  installed (else a labelled stand-in listener on each port), sets
+  PermitRootLogin yes, saves the starting state to /etc/vela/soft-host/ for --reset.
 - The nftables lines are not saved across reboot on purpose; saving them
   (/etc/nftables.conf) is an extension.
 - Lynis on a Pi: a quick audit takes about a minute of CPU, no lasting

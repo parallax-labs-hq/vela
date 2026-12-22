@@ -51,7 +51,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| The store | Reset to a clean start (range play **store-reset** *(to build)* restarts the vela-juice-shop container) |
+| The store | Reset to a clean start (range play **store-reset** restarts the vela-juice-shop container) |
 | Practice card | The red cell has the Mission A practice card (instructor site): the audit scope and four starting hints, no answers |
 
 ### For Mission B: Clean the inputs
@@ -386,7 +386,7 @@ source for the next team. Save your fixed app.py on the team share first.
   administration page, the exposed /ftp folder, and the confidential
   document. The practice card gives hints only; answers go on the
   instructor site.
-- Range play store-reset *(to build)*: docker restart vela-juice-shop
+- Range play store-reset **built** (2026-12-22, draft): docker restart vela-juice-shop
   (Juice Shop resets its database on start).
 
 ### From Mission B

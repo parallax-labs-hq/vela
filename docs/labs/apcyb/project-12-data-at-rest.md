@@ -49,14 +49,14 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| USB stick | Range play **lost-laptop** *(to build)* fills the stick with made-up store files: a staff list, a supplier price sheet, a customer export with made-up card numbers, and a note with a Wi-Fi password |
+| USB stick | Range play **lost-laptop** fills the stick with made-up store files: a staff list, a supplier price sheet, a customer export with made-up card numbers, and a note with a Wi-Fi password |
 | ep-01 and ops-01 | OpenSSL and cryptsetup installed (both are in Debian: sudo apt install openssl cryptsetup) |
 
 ### For Mission B: Key length race
 
 | Item | Ready when |
 |---|---|
-| Race script *(to build)* | vela-race on every analyst seat and ops-01: it locks a made-up message with a key of N bits and brute-forces it, printing tries and time |
+| Race script | vela-race on every analyst seat and ops-01: it locks a made-up message with a key of N bits and brute-forces it, printing tries and time |
 | Graph | A spreadsheet app on one seat per pair |
 
 ### For Mission C: Need to know
@@ -453,14 +453,14 @@ sudo rm -r /srv/research-PAIR
 
 ### From Mission A
 
-- Range play lost-laptop *(to build)*: writes made-up files to the stick
+- Range play lost-laptop **built** (2026-12-22, draft): writes made-up files to the stick
   (card numbers from the published test-card ranges only).
 - A 64 MB LUKS file on a Pi formats in seconds; LUKS2 uses Argon2 and
   takes about 1 GB RAM briefly while opening, fine on a Pi 4 GB kit.
 
 ### From Mission B
 
-- vela-race *(to build)*: a small Python script; toy cipher for 8 to 40
+- vela-race **built** (2026-12-22, draft): a small Python script; toy cipher for 8 to 40
   bits (XOR stream from a key-seeded generator) and tiny RSA via
   trial division or Pollard rho. Runs in seconds on a Pi up to about 28
   bits; 32 bits takes minutes, which is the point.
@@ -468,7 +468,7 @@ sudo rm -r /srv/research-PAIR
 
 ### From Mission C
 
-- Range play research-lab34 *(to build)* creates the made-up accounts,
+- Range play research-lab34 **built** (2026-12-22, draft) creates the made-up accounts,
   groups and folders, one tree per pair.
 - Animus file watch *(to build)* would raise the honeypot alert in the
   This machine view instead of ausearch; auditd keeps the lab runnable

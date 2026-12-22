@@ -52,7 +52,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Honeypot | sen-H1 at 10.44.0.45 runs a fake file server (SSH, an FTP file share, telnet and a storage box's web sign-in page; every sign-in is refused and recorded) and reports every touch to Vela as an alert ([Provision sen-H1](../../setup/provision-sen-h1.md), draft) |
-| File server | Range play **file-server** *(to build)* on ep-02 creates /srv/share with made-up folders (contracts, payroll, menus) and the made-up staff accounts |
+| File server | Range play **file-server** on ep-02 creates /srv/share with made-up folders (contracts, payroll, menus) and the made-up staff accounts |
 | Red | The practice card (instructor site) gives the red cell its mission and one leaked staff password |
 
 ### For Mission B: Log hunt

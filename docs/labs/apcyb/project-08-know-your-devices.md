@@ -68,7 +68,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| Controller simulator *(to build)* | Range play **tractor --reset** on ep-03 starts the controller as shipped: a web panel on port 80 with a default sign-in, Telnet on 23 with the same default, plain-text telemetry to ep-01 every 5 seconds on UDP 5005, and a "remote stop" command with no sign-in |
+| Controller simulator | Range play **tractor --reset** on ep-03 starts the controller as shipped: a web panel on port 80 with a default sign-in, Telnet on 23 with the same default, plain-text telemetry to ep-01 every 5 seconds on UDP 5005, and a "remote stop" command with no sign-in |
 | Engineer access | Each group's engineer signs in to ep-03 as **engineer** (sudo allowed for this mission) from ops-01 |
 | Paperwork | LIVE sign-off and lab agreements on file |
 
@@ -436,7 +436,7 @@ sudo vela-play tractor --reset
 
 ### From Mission C
 
-- IoT controller simulator *(to build)*: a small Python service on ep-03
+- IoT controller simulator **built** (2026-12-22, draft): a small Python service on ep-03
   with a web panel, a Telnet front, UDP telemetry, a stop command, and
   settings for password, command key and TLS telemetry, all reset by one
   command. No real control protocol needed.

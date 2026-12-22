@@ -53,7 +53,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode for the network, ANIMUS running on ep-01 ([Animus endpoint guide](../../setup/animus-endpoint.md)) |
 | ep-10 | Web server logs forwarded to vela-01 *(to build)* |
 | ep-03 | Range play **tractor --reset** starts the controller simulator |
-| Red | Range play **quiet-three** *(to build)* on sen-RT1, which runs three actions on a chosen device: a new account (or new sign-in on ep-03's panel), a new listening service (or changed setting on ep-03), and a connection out to sen-RT1 |
+| Red | Range play **quiet-three** on sen-RT1, which runs three actions on a chosen device: a new account (or new sign-in on ep-03's panel), a new listening service (or changed setting on ep-03), and a connection out to sen-RT1 |
 | Normal | Range play **office-traffic** running on ep-01 |
 
 ### For Mission B: Read the logs
@@ -274,8 +274,8 @@ workshop accounts, and delete ep-01-auth.txt from the share.
 
 ### From Mission A
 
-- Range play quiet-three *(to build)*: per-device variants; on ep-03 it
-  uses the simulator's own panel (no shell).
+- Range play quiet-three **built** (2026-12-22, draft): over SSH on a shell host; on ep-03
+  it uses the simulator's own panel (no shell).
 - Web log forwarding from ep-10 to vela-01 *(to build)*: rsyslog or the
   Docker log driver; small cost on ep-10.
 - Animus on a Pi 4 GB: osquery uses little CPU at idle and a small,

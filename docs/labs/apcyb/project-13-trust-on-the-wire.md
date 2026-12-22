@@ -61,8 +61,8 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Names | Every analyst seat resolves store.lab.example to 10.44.0.70 (a line in /etc/hosts, or the lab DNS if your range runs it) |
-| HTTPS front door *(to build)* | Range play **https-door** on ep-10 can put a web proxy on port 443 in front of the store, using a certificate file the team provides |
-| Red | Range play **fake-cert** *(to build)* ready on sen-RT1: places sen-RT1 on the path between one analyst seat and ep-10 and serves the store with a self-made certificate |
+| HTTPS front door | Range play **https-door** on ep-10 can put a web proxy on port 443 in front of the store, using a certificate file the team provides |
+| Red | Range play **fake-cert** ready on sen-RT1: places sen-RT1 on the path between one analyst seat and ep-10 and serves the store with a self-made certificate |
 
 ## What you learn
 
@@ -353,10 +353,10 @@ lab-ca.key.
 
 ### From Mission B
 
-- Range play https-door *(to build)*: a Caddy or nginx container on ep-10
-  port 443 using the team's cert; small RAM cost.
-- Range play fake-cert *(to build)*: builds on the ARP on-path setup from
+- Range play https-door **built** (2026-12-22, draft): a small Python TLS reverse proxy on
+  ep-10 using the team's cert (--port, default 443); tiny RAM cost.
+- Range play fake-cert **built** (2026-12-22, draft): builds on the ARP on-path setup from
   Campaign 5; sen-RT1 runs a TLS proxy with a self-signed cert for
-  store.lab.example. Lab-only, one target seat.
+  store.lab.example, with an nft redirect. Lab-only, one target seat.
 - The 30-day certificate life is deliberate (short-lived certs are the
   modern practice).

@@ -51,7 +51,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | vela-01, sen-N1, ep-01, ep-02 and ep-10 each end vela-check in **READY**; Vela is in **LIVE** mode on the lab network |
-| Practice inbox *(to build)* | vela-mail on vela-01 shows the Mission A message set (12 made-up messages to staff at snapgram.example) at http://10.44.0.10:8025 |
+| Practice inbox | vela-mail on vela-01 shows the Mission A message set (12 made-up messages to staff at snapgram.example) at http://10.44.0.10:8025 |
 | Lure page *(to build)* | The made-up Snapgram sign-in page answers at http://10.44.0.70:8081 and is listed as a lure in the message set |
 | The click | During Part B, from ep-02, open the lure link once (the "staff member who clicked"); ep-01 opens only the real staff page. Students must not know which endpoint clicked |
 | Paperwork | LIVE sign-off and every student's lab agreement on file ([classroom use](../../classroom-use.md)) |
@@ -74,7 +74,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Real guest network | ap-01 adds a second SSID **Snapgram-Guest**, WPA2/WPA3 with the passphrase on the "guest card", transmit power at its lowest |
 | The twin | ap-02 (any spare access point, reset to factory first) broadcasts **Snapgram-Guest** with **no password**, lowest power, on a different channel; its LAN port goes to a mirrored port on sw-01. It hands out no gateway and no DNS |
 | ep-02 | Wi-Fi switched on for this mission only (sudo nmcli radio wifi on); keyboard and screen attached as the survey range |
-| HTTPS site *(to build)* | WorstBuy's web store also answers on https://10.44.0.70:3443 with a lab certificate that ep-02 trusts |
+| HTTPS site | WorstBuy's web store also answers on https://10.44.0.70:3443 with a lab certificate that ep-02 trusts |
 | Paperwork | LIVE sign-off and lab agreements on file |
 
 ## What you learn
@@ -427,11 +427,11 @@ sudo nmcli radio wifi off
 
 ### From Mission A
 
-- Tools to build: the practice inbox (vela-mail, Mailpit or similar,
-  bound to the lab port only) and the lure page on ep-10. Both are
-  listed in [Tools to build](README.md#tools-to-build).
-- Port 8025 and 8081 and the CyberChef path are placeholders until the
-  tools exist.
+- Tools to build: vela-mail is **built** (2026-12-22, draft): a local inbox on vela-01,
+  web on port 8025, Mailpit if installed else a built-in inbox. The lure
+  page on ep-10 is still to build. See [Tools to build](README.md#tools-to-build).
+- Port 8025 is served by vela-mail now; 8081 (the lure page) is still a
+  placeholder until that tool exists.
 - The 12-message set (8 phish, 4 legitimate) and its answer key go on
   the instructor site.
 
@@ -452,7 +452,7 @@ sudo nmcli radio wifi off
 - ap-02 can be any spare consumer router reset to factory, low power, no
   internet port in use. A provisioning note for "a twin AP" may be worth
   a short guide.
-- HTTPS on ep-10 is *(to build)*: a small TLS front with a lab
-  certificate authority whose root ep-02 trusts.
+- HTTPS on ep-10 is **built** (2026-12-22, draft): range play https-door puts a TLS
+  front on ep-10 using the team's lab cert; for this mission use --port 3443.
 - ep-02 needs a **student** account (made-up, no sudo except nmcli via a
   sudoers rule); add it to the ep provisioning if you like this mission.

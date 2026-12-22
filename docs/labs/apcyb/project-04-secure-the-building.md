@@ -71,7 +71,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | vela-01 and ep-03 end vela-check in **READY**; Vela in **LIVE** mode |
-| Sensor kit *(to build)* | A magnetic door contact and a PIR motion sensor wired to ep-03's GPIO pins, and **vela-door** installed on ep-03 (sends "door open", "door closed" and "motion" events to vela-01) |
+| Sensor kit | A magnetic door contact and a PIR motion sensor wired to ep-03's GPIO pins, and **vela-door** installed on ep-03 (sends "door open", "door closed" and "motion" events to vela-01) |
 | Floor plan | A drawing of the lab room with doors, windows and the rack, one per planner |
 | Sign | "This area is monitored for a class lab" printed |
 
@@ -502,7 +502,7 @@ events in Vela.
 
 ### From Mission C
 
-- vela-door *(to build)*: a small Python service using the Pi's GPIO
+- vela-door **built** (2026-12-22, draft): a small Python service using the Pi's GPIO
   (gpiozero) that posts door and motion events to vela-01's ingest API.
   Parts: a magnetic reed switch and an HC-SR501 PIR sensor, about $10.
   Pi 5 cost: negligible CPU and memory.
