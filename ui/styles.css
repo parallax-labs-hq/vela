@@ -376,7 +376,7 @@ body.touring .rail { display: none; }
 .dock-empty p { margin: 0; }
 .dock-empty button { font: 700 14px var(--font-body); color: #120d1f; background: linear-gradient(90deg, var(--vela-purple), var(--vela-magenta)); border: 0; border-radius: 6px; padding: 10px 16px; cursor: pointer; }
 
-/* Module library dialog */
+/* Panel library dialog */
 .library { position: fixed; inset: 0; z-index: 50; background: rgba(5, 6, 14, 0.72); display: flex; align-items: center; justify-content: center; padding: 24px; }
 .library[hidden] { display: none; }
 .lib-box { width: min(1000px, 100%); max-height: 100%; overflow: auto; background: var(--vela-night); border: 1px solid var(--panel-edge); border-top: 2px solid transparent;

@@ -1,4 +1,4 @@
-/* Module: detection coverage (PURPLE). For the scenario that is running, which attack
+/* Panel: detection coverage (PURPLE). For the scenario that is running, which attack
    steps raised the alert they should have, how fast, and which were missed (gaps). */
 (function () {
   "use strict";
@@ -26,7 +26,7 @@
     };
   }
 
-  Vela.modules["detection-coverage"] = {
+  Vela.panels["detection-coverage"] = {
     title: "Detection coverage",
     caption: "PURPLE check: did each attack step raise the alert it should have? A gap is a step with no matching alert. Tune a rule, run the scenario again, and watch the gap close.",
     mount: function (body, feed, head) {

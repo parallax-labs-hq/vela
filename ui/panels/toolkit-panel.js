@@ -1,5 +1,5 @@
 /*
- * Module: toolkit panel (the Instruo layer). Admin turns tools on and off.
+ * Panel: toolkit panel (the Instruo layer). Admin turns tools on and off.
  * In this demo the switches only change the page. Later they will start and
  * stop the matching containers. RED tools are confined to the sandbox by the
  * network itself (hard rule 2); a switch can never change that.
@@ -46,7 +46,7 @@
   ];
   var BASE_RAM = 0.5 + 0.2 + 0.15; // OS + Docker, dashboard, shipper
 
-  Vela.modules["toolkit-panel"] = {
+  Vela.panels["toolkit-panel"] = {
     title: "Action toolkit",
     caption: "Turn tools on or off for the class. RED tools only ever run inside the range's sandbox.",
     mount: function (body, feed, head) {

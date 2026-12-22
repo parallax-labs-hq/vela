@@ -3,15 +3,15 @@
   "use strict";
   var Vela = window.Vela, feed = Vela.feed;
 
-  // Every module, in library order. Each is mounted once and keeps collecting events even when not shown.
-  var MODULES = ["threat-map", "scenario-steps", "alert-queue", "event-rate", "network-map",
+  // Every panel, in library order. Each is mounted once and keeps collecting events even when not shown.
+  var PANELS = ["threat-map", "scenario-steps", "alert-queue", "event-rate", "network-map",
     "sensor-health", "top-talkers", "attack-techniques", "event-stream", "toolkit-panel", "case-board", "discovered-hosts", "lookup-panel", "packet-viewer", "detection-coverage"];
   var ICONS = { "threat-map": "◍", "scenario-steps": "▶", "alert-queue": "!", "event-rate": "▮", "network-map": "◇",
     "sensor-health": "♥", "top-talkers": "≡", "attack-techniques": "⌗", "event-stream": "›", "toolkit-panel": "⚙", "case-board": "▤", "discovered-hosts": "⌖", "lookup-panel": "?", "packet-viewer": "≋", "detection-coverage": "◑", "this-machine": "◉" };
   // ANIMUS (SPEC section 3) watches one computer, so it gets only the panels that make sense for one
   // computer, and no network panels at all. TEST and LIVE never show the This machine panel.
   var ANIMUS = feed.mode === "ANIMUS";
-  if (ANIMUS) MODULES = ["this-machine", "alert-queue", "case-board", "attack-techniques", "lookup-panel"];
+  if (ANIMUS) PANELS = ["this-machine", "alert-queue", "case-board", "attack-techniques", "lookup-panel"];
 
   function L(id) { return { leaf: id }; }
   function R(r, a, b) { return { split: "row", ratio: r, a: a, b: b }; }
@@ -35,7 +35,7 @@
   function saveCustom(list) { try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(list)); } catch (e) {} }
   var custom = loadCustom();
   BUILT_IN.forEach(function (v) { v.defaultName = v.name; v.name = Vela.names.get("view", v.slug, v.name); });
-  MODULES.forEach(function (id) { var m = Vela.modules[id]; m.defaultTitle = m.title; m.title = Vela.names.get("module", id, m.title); });
+  PANELS.forEach(function (id) { var m = Vela.panels[id]; m.defaultTitle = m.title; m.title = Vela.names.get("panel", id, m.title); });
   var VIEWS = BUILT_IN.concat(custom.map(function (c) { return { slug: c.slug, name: c.name, preset: null, custom: true }; }));
 
   function viewFromHash() {
@@ -108,10 +108,10 @@
   });
   tabs.appendChild(addView);
 
-  // One panel per module
+  // One box per panel
   var panels = {}, rail = document.getElementById("rail"), list = rail.querySelector(".rail-list");
-  MODULES.forEach(function (id) {
-    var mod = Vela.modules[id];
+  PANELS.forEach(function (id) {
+    var mod = Vela.panels[id];
     var el = document.createElement("section");
     el.className = "panel"; el.dataset.mod = id;
     el.innerHTML = '<div class="panel-head" title="Drag to dock. Double-click to expand.">' +
@@ -140,11 +140,11 @@
     var dock = Vela.Dock({ workspace: ws, rail: rail, panels: panels, preset: view.preset || null,
       storageKey: "vela.layout.v2." + view.slug });
 
-    // Module library: add or remove modules on this view
+    // Panel library: add or remove panels on this view
     var lib = document.getElementById("library"), libGrid = lib.querySelector(".lib-grid");
     function renderLib() {
-      libGrid.innerHTML = MODULES.map(function (id) {
-        var on = dock.isOpen(id), m = Vela.modules[id];
+      libGrid.innerHTML = PANELS.map(function (id) {
+        var on = dock.isOpen(id), m = Vela.panels[id];
         return '<div class="lib-card' + (on ? " on" : "") + '"><div class="lib-title"><span class="ico">' + ICONS[id] + "</span>" + m.title + "</div>" +
           '<p>' + m.caption + '</p><button type="button" data-id="' + id + '">' + (on ? "✓ In this view · Remove" : "+ Add to view") + "</button></div>";
       }).join("");
@@ -178,7 +178,7 @@
       '<div class="nm-row fixed"><span class="nm-def">Modes</span><span>🔒 TEST · LIVE · ANIMUS</span></div>' +
       LAYERS.map(function (l) { return '<div class="nm-row fixed"><span class="nm-def">' + l[0] + "</span><span>🔒 " + l[1] + ' <em class="dim">(' + l[2] + ')</em></span></div>'; }).join("") + "</section>" +
       '<section><h3>Views</h3>' + BUILT_IN.map(function (v) { return row("view", v.slug, v.defaultName); }).join("") + '<p class="dim">Your own views: double-click their tab to rename.</p></section>' +
-      '<section><h3>Panels</h3>' + MODULES.map(function (id) { return row("module", id, Vela.modules[id].defaultTitle); }).join("") + "</section>" +
+      '<section><h3>Panels</h3>' + PANELS.map(function (id) { return row("panel", id, Vela.panels[id].defaultTitle); }).join("") + "</section>" +
       '<section><h3>Devices</h3>' + devs.map(function (d) { return row("device", d.id, d.id.toUpperCase()); }).join("") + "</section>";
     namesDlg.hidden = false;
   }

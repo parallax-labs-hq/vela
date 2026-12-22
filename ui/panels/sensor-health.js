@@ -1,9 +1,9 @@
-/* Module: sensor health. CPU, RAM and temperature for each sensor (8 GB Pi 5). */
+/* Panel: sensor health. CPU, RAM and temperature for each sensor (8 GB Pi 5). */
 (function () {
   "use strict";
   var Vela = window.Vela;
 
-  Vela.modules["sensor-health"] = {
+  Vela.panels["sensor-health"] = {
     title: "Sensor health",
     caption: "Each Raspberry Pi's CPU, memory and temperature. WARM means 70 °C or hotter.",
     mount: function (body, feed, head) {

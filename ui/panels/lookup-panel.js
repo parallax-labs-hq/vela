@@ -1,4 +1,4 @@
-/* Module: lookups (Instruo). Search CVEs, the CISA known-exploited list and MITRE ATT&CK
+/* Panel: lookups (Instruo). Search CVEs, the CISA known-exploited list and MITRE ATT&CK
    offline, from the database on the sensor. Click a technique anywhere to look it up. */
 (function () {
   "use strict";
@@ -39,7 +39,7 @@
       esc(h.title || "") + (h.exploited ? ' <span class="kev">KEV</span>' : "") + "</button>";
   }
 
-  Vela.modules["lookup-panel"] = {
+  Vela.panels["lookup-panel"] = {
     title: "Lookups",
     caption: "Look up a CVE, a product, or an ATT&CK technique. Works offline from the database on the sensor. KEV = on CISA's list of vulnerabilities attackers are using.",
     mount: function (body, feed, head) {
@@ -64,7 +64,7 @@
       }
       form.addEventListener("submit", function (e) { e.preventDefault(); run(inp.value); });
       out.addEventListener("click", function (e) { var b = e.target.closest(".lk-row"); if (b) run(b.dataset.q); });
-      Vela.lookup = run;   // other modules can send a technique or CVE here
+      Vela.lookup = run;   // other panels can send a technique or CVE here
       if (window.VELA_CONFIG) fetch("api/lookup").then(function (r) { return r.json(); }).then(function (j) {
         head.querySelector(".count").textContent = j.ready ? (j.meta.kev + " KEV · " + j.meta.techniques + " techniques · " + j.meta.cves + " CVEs") : "no database";
       }).catch(function () {});

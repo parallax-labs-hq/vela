@@ -1,4 +1,4 @@
-/* Module: network map. Class network in Argo names; sensors light up by alert severity. */
+/* Panel: network map. Class network in Argo names; sensors light up by alert severity. */
 (function () {
   "use strict";
   var Vela = window.Vela;
@@ -13,7 +13,7 @@
     return n;
   }
 
-  Vela.modules["network-map"] = {
+  Vela.panels["network-map"] = {
     title: "Class network",
     caption: "Your class network. Each sensor's outline shows its worst alert from the last few seconds.",
     mount: function (body, feed, head) {

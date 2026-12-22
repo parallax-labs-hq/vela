@@ -1,4 +1,4 @@
-/* Module: case board (Phase 2). Cases group related alerts into one incident with a
+/* Panel: case board (Phase 2). Cases group related alerts into one incident with a
    timeline, ATT&CK techniques, analyst notes and a status. Export as an incident report. */
 (function () {
   "use strict";
@@ -24,7 +24,7 @@
     return lines.join("\n");
   }
 
-  Vela.modules["case-board"] = {
+  Vela.panels["case-board"] = {
     title: "Cases",
     caption: "Group related alerts into a case: one incident with a timeline, ATT&CK techniques and your notes. Export it as an incident report.",
     mount: function (body, feed, head) {

@@ -1,4 +1,4 @@
-/* Module: packet viewer (Instruo). Open a capture on the sensor, read it packet by
+/* Panel: packet viewer (Instruo). Open a capture on the sensor, read it packet by
    packet: summary list, decoded layers, and the raw bytes. TEST captures are the
    synthetic scenario pcaps; keep one to use it in class after replay clears it. */
 (function () {
@@ -7,7 +7,7 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function kb(n) { return n < 1024 ? n + " B" : (n / 1024).toFixed(1) + " KB"; }
 
-  Vela.modules["packet-viewer"] = {
+  Vela.panels["packet-viewer"] = {
     title: "Packet viewer",
     caption: "Open a capture and read it packet by packet: what each layer says, down to the bytes. The same idea as Wireshark, built into the sensor.",
     mount: function (body, feed, head) {

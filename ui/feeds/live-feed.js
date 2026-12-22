@@ -1,6 +1,6 @@
 /*
  * Vela live feed: real events from Detego (vela-store), same shapes as the
- * simulated feed, so no module changes. Used automatically when the page is
+ * simulated feed, so no panel changes. Used automatically when the page is
  * served by vela-store (which provides api/config.js). Opened as a plain file,
  * the page keeps the simulated feed.
  */

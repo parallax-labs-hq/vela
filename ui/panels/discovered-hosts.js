@@ -1,4 +1,4 @@
-/* Module: discovered hosts. Passive discovery: every address the sensors have seen,
+/* Panel: discovered hosts. Passive discovery: every address the sensors have seen,
    grouped by network, with the services something answered on. Nothing is scanned:
    the list is learned from traffic that already passes the sensor. */
 (function () {
@@ -22,7 +22,7 @@
       a("203.0.113.6", "server", [["tcp/22", "ssh"]], [], 0, 6, 2), a("203.0.113.7", "dns server", [["udp/53", "dns"]])];
   }
 
-  Vela.modules["discovered-hosts"] = {
+  Vela.panels["discovered-hosts"] = {
     title: "Discovered hosts",
     caption: "Every address the sensors have seen, learned from traffic only (nothing is scanned). Servers answer on services; endpoints only start conversations.",
     mount: function (body, feed, head) {

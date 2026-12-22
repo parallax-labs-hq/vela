@@ -1,4 +1,4 @@
-/* Module: this machine (ANIMUS). The watched computer at a glance, plus what changed on it.
+/* Panel: this machine (ANIMUS). The watched computer at a glance, plus what changed on it.
    Facts come from vela-host through vela-store (/api/host and the "host" stream event);
    changes are the osquery.* records (new rows are alerts, removed rows are events). */
 (function () {
@@ -16,7 +16,7 @@
   function gb(bytes) { return bytes ? (bytes / 1073741824).toFixed(1) + " GB" : "n/a"; }
   function when(iso, pad) { var t = new Date(iso); return [t.getHours(), t.getMinutes(), t.getSeconds()].map(pad).join(":"); }
 
-  Vela.modules["this-machine"] = {
+  Vela.panels["this-machine"] = {
     title: "This machine",
     caption: "The one computer Animus watches: its system facts, and every startup item, service, scheduled task, account or listening port that appeared or disappeared since the baseline.",
     mount: function (body, feed, head) {

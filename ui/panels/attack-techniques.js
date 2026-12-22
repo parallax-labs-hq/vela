@@ -1,8 +1,8 @@
-/* Module: attack techniques. Alerts grouped by MITRE ATT&CK technique. */
+/* Panel: attack techniques. Alerts grouped by MITRE ATT&CK technique. */
 (function () {
   "use strict";
   var Vela = window.Vela;
-  Vela.modules["attack-techniques"] = {
+  Vela.panels["attack-techniques"] = {
     title: "ATT&CK techniques",
     caption: "Alerts grouped by the attacker move they match in MITRE ATT&CK, the industry's shared list.",
     mount: function (body, feed, head) {

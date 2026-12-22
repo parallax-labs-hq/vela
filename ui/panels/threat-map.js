@@ -1,11 +1,11 @@
-/* Module: threat map. Simulated attacks fly from source to target across a dot-matrix world. */
+/* Panel: threat map. Simulated attacks fly from source to target across a dot-matrix world. */
 (function () {
   "use strict";
   var Vela = window.Vela;
   var SEV = { 1: "LOW", 2: "MED", 3: "HIGH", 4: "CRIT" };
   var LIFE = 2600;
 
-  Vela.modules["threat-map"] = {
+  Vela.panels["threat-map"] = {
     title: "Threat map",
     caption: "Pretend attacks from around the world flying to two fictional companies. Line color is the alert level.",
     mount: function (body, feed, head) {

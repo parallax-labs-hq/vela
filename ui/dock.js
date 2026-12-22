@@ -1,9 +1,9 @@
 /*
- * Dock layout: modules live in panels that can be resized, dragged to dock
+ * Dock layout: panels can be resized, dragged to dock
  * beside another panel, expanded to fill the view or half of it, closed to the
  * toolbox rail, and brought back. The page never scrolls; panels scroll inside.
  *
- * Layout is a tree: { split: "row"|"col", ratio, a, b } or { leaf: "<module id>" }.
+ * Layout is a tree: { split: "row"|"col", ratio, a, b } or { leaf: "<panel id>" }.
  */
 (function () {
   "use strict";

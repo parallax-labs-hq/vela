@@ -17,7 +17,7 @@ inside, never a network. Host sensor **osquery only** (parallax, SPEC Q16,
 | Network sensors and replay refuse ANIMUS | `detego/sensor/vela_guard.py`, `vela-sensor.sh`, `detego/replay/replay.py` |
 | Host sensor: five osquery questions every 60 s, baseline, new row = alert, removed row = event | `detego/host/vela_host.py` |
 | Explanations for rules 1200001 to 1200005 | `detego/store/explain.json` |
-| "This machine" panel, ANIMUS views and banner, host report link | `ui/modules/this-machine.js`, `ui/app.js`, `ui/styles.css` |
+| "This machine" panel, ANIMUS views and banner, host report link | `ui/panels/this-machine.js`, `ui/app.js`, `ui/styles.css` |
 | Host actions: Check now, host report (Markdown) | `/api/host/check`, `/api/host/report` |
 | Linux runner and installer role | `scripts/vela-animus.sh`, `get-vela.sh --role animus` |
 | Windows runner (no services; 127.0.0.1 only) | `scripts/vela-animus.ps1` |

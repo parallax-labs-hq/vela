@@ -1,4 +1,4 @@
-/* Module: alert queue. Compact on the wall; full on the analyst view with filters and event detail. */
+/* Panel: alert queue. Compact on the wall; full on the analyst view with filters and event detail. */
 (function () {
   "use strict";
   var Vela = window.Vela;
@@ -7,7 +7,7 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function hhmmss(iso, pad) { var t = new Date(iso); return [t.getHours(), t.getMinutes(), t.getSeconds()].map(pad).join(":"); }
 
-  Vela.modules["alert-queue"] = {
+  Vela.panels["alert-queue"] = {
     title: "Alert queue",
     caption: "What the sensors flagged, newest first. Click an alert to see what happened in plain words, triage it, or open a case.",
     mount: function (body, feed, head, opts) {

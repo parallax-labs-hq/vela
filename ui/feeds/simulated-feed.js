@@ -2,7 +2,7 @@
  * Vela simulated feed (TEST mode only).
  * Makes fake events shaped like the Vela event schema (ECS + vela.* fields)
  * so the UI can be built before any Pi is plugged in. A later live feed will
- * emit the same shapes from real sensors, and no module has to change.
+ * emit the same shapes from real sensors, and no panel has to change.
  *
  * Every address here is a documentation range (RFC 5737); domains use .example.
  *   192.0.2.0/24     class lab segment (rtr-01, sw-01, vela-01, ap-01, sen-N1 ...)
@@ -13,7 +13,7 @@
  */
 (function () {
   "use strict";
-  var Vela = (window.Vela = window.Vela || { modules: {} });
+  var Vela = (window.Vela = window.Vela || { panels: {} });
 
   var SCHEMA = "0.1.0";
   var MODE = "TEST";

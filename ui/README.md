@@ -50,8 +50,8 @@ Connected mode: see [docs/runbooks/phase-1-bring-up.md](../docs/runbooks/phase-1
 | `names.js` | Renamable default names |
 | `tour.js` | Tour slides |
 | `feeds/simulated-feed.js` | Fake events in the Vela event shape (ECS + `vela.*`) |
-| `modules/*.js` | One file per panel (the folder name stays for now) |
-| `modules/world-dots.js` | World land dot grid from Natural Earth (public domain) |
+| `panels/*.js` | One file per panel |
+| `panels/world-dots.js` | World land dot grid from Natural Earth (public domain) |
 
 | `learn.js` | Learning layer (design draft): the Parallax mark on each panel and in the top bar |
 | `learn/standards.js` | Standards catalog: AP Networking, AP Cybersecurity, Network+ N10-009, CCNA 200-301 v1.1 |

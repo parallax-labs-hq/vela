@@ -1,8 +1,8 @@
-/* Module: top talkers. Which addresses set off the most alerts. */
+/* Panel: top talkers. Which addresses set off the most alerts. */
 (function () {
   "use strict";
   var Vela = window.Vela;
-  Vela.modules["top-talkers"] = {
+  Vela.panels["top-talkers"] = {
     title: "Top talkers",
     caption: "The addresses that set off the most alerts. An attacker usually rises to the top fast.",
     mount: function (body, feed, head) {

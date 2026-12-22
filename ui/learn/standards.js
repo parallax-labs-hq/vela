@@ -14,7 +14,7 @@
  */
 (function () {
   "use strict";
-  var Vela = (window.Vela = window.Vela || { modules: {} });
+  var Vela = (window.Vela = window.Vela || { panels: {} });
 
   Vela.standards = {
     frameworks: [

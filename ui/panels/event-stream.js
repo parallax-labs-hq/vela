@@ -1,8 +1,8 @@
-/* Module: event stream. A sample of raw connections the sensors see, newest on top. */
+/* Panel: event stream. A sample of raw connections the sensors see, newest on top. */
 (function () {
   "use strict";
   var Vela = window.Vela;
-  Vela.modules["event-stream"] = {
+  Vela.panels["event-stream"] = {
     title: "Event stream",
     caption: "A sample of raw connections the sensors log, newest on top. This is what alerts are found in.",
     mount: function (body, feed, head) {

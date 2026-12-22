@@ -1,8 +1,8 @@
-/* Module: scenario steps. Where the practice attack is, and what BLUE should look for at each step. */
+/* Panel: scenario steps. Where the practice attack is, and what BLUE should look for at each step. */
 (function () {
   "use strict";
   var Vela = window.Vela;
-  Vela.modules["scenario-steps"] = {
+  Vela.panels["scenario-steps"] = {
     title: "Scenario steps",
     caption: "The practice attack runs in steps. Each step says what a defender should look for.",
     mount: function (body, feed, head) {

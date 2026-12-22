@@ -44,7 +44,7 @@
   var fwOn = get(KEY_FW, S.frameworks.map(function (f) { return f.id; }));
   var teacher = get(KEY_T, false), on = false;
   var FW = {}; S.frameworks.forEach(function (f) { FW[f.id] = f; });
-  function title(id) { return Vela.modules[id] ? Vela.modules[id].title : id; }
+  function title(id) { return Vela.panels[id] ? Vela.panels[id].title : id; }
 
   // ---------- Standards chips ----------
   function chip(id) {
