@@ -87,10 +87,14 @@ if (-not $nic) {
   $liveIp = @(Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -ErrorAction SilentlyContinue)
   $savedIp = @(Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -PolicyStore PersistentStore -ErrorAction SilentlyContinue)
   $liveDhcp = (Get-NetIPInterface -InterfaceIndex $idx -AddressFamily IPv4 -ErrorAction SilentlyContinue).Dhcp
-  $savedDhcp = (Get-NetIPInterface -InterfaceIndex $idx -AddressFamily IPv4 -PolicyStore PersistentStore -ErrorAction SilentlyContinue).Dhcp
+  # The registry holds the saved settings Windows applies at start-up and
+  # when the cable connects; it is the final word on DHCP.
+  $reg = Get-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$($nic.InterfaceGuid)" -ErrorAction SilentlyContinue
+  $savedDhcp = if ($null -eq $reg -or $null -eq $reg.EnableDHCP) { "" } elseif ($reg.EnableDHCP -eq 0) { "Disabled" } else { "Enabled" }
+  if (-not $savedDhcp) { $savedDhcp = (Get-NetIPInterface -InterfaceIndex $idx -AddressFamily IPv4 -PolicyStore PersistentStore -ErrorAction SilentlyContinue).Dhcp }
   $found = "live: $(if ($liveIp) { ($liveIp | ForEach-Object { "$($_.IPAddress)/$($_.PrefixLength)" }) -join ', ' } else { 'no address' }), DHCP $liveDhcp; " +
     "saved: $(if ($savedIp) { ($savedIp | ForEach-Object { "$($_.IPAddress)/$($_.PrefixLength)" }) -join ', ' } else { 'no address' }), DHCP $(if ($savedDhcp) { $savedDhcp } else { 'not set' }); " +
-    "cable $(if ($cableIn) { 'in' } else { 'out' })"
+    "cable $(if ($cableIn) { 'in' } else { 'out' }); registry EnableDHCP $(if ($reg) { $reg.EnableDHCP } else { 'none' }), IPAddress $(if ($reg) { @($reg.IPAddress) -join ',' })"
   $showFound = $false
   $good = @($liveIp + $savedIp) | Where-Object { $_.IPAddress -eq $Address -and $_.PrefixLength -eq 24 }
   if ($good) { Pass "IPv4 $Address, subnet mask 255.255.255.0" } else { Fail "IPv4 is not $Address/24"; $showFound = $true }
@@ -154,7 +158,7 @@ if ($share.Count -eq 0) { Pass "Network discovery and file sharing off" } else {
 # powercfg prints the plugged-in (AC) value, then the battery (DC) value, as
 # the last two 0x numbers; reading them that way works in any Windows language.
 function PowerAc($sub, $setting) {
-  $hex = @(powercfg /query SCHEME_CURRENT $sub $setting 2>$null | Select-String -AllMatches '0x[0-9a-fA-F]{8}' |
+  $hex = @(powercfg /qh SCHEME_CURRENT $sub $setting 2>$null | Select-String -AllMatches '0x[0-9a-fA-F]{8}' |
     ForEach-Object { $_.Matches } | ForEach-Object { $_.Value })
   if ($hex.Count -ge 2) { return [Convert]::ToInt32($hex[$hex.Count - 2], 16) }
   return $null
@@ -165,7 +169,7 @@ if ($lid -eq 0) { Pass "Closing the lid on power does nothing" }
 elseif ($null -eq $lid) { Warn "Could not read the lid setting. Check Settings > System > Power & battery > Lid, power & sleep button controls" }
 else {
   Fail "Closing the lid on power is '$($lidNames[$lid])'; it must be Do nothing (run adm-setup.ps1 again, or Settings > System > Power & battery > Lid, power & sleep button controls)"
-  Write-Host "      found $((powercfg /getactivescheme) -join ' ') ; lid values (plugged in, battery): $((@(powercfg /query SCHEME_CURRENT SUB_BUTTONS LIDACTION 2>$null | Select-String -AllMatches '0x[0-9a-fA-F]{8}' | ForEach-Object { $_.Matches } | ForEach-Object { $_.Value }) | Select-Object -Last 2) -join ', ')"
+  Write-Host "      found $((powercfg /getactivescheme) -join ' ') ; lid values (plugged in, battery): $((@(powercfg /qh SCHEME_CURRENT SUB_BUTTONS LIDACTION 2>$null | Select-String -AllMatches '0x[0-9a-fA-F]{8}' | ForEach-Object { $_.Matches } | ForEach-Object { $_.Value }) | Select-Object -Last 2) -join ', ')"
 }
 $sl = PowerAc SUB_SLEEP STANDBYIDLE
 if ($sl -eq 0) { Pass "Never sleeps on power" }

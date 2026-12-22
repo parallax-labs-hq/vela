@@ -171,10 +171,28 @@ foreach ($store in "ActiveStore", "PersistentStore") {
   Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -PolicyStore $store -ErrorAction SilentlyContinue |
     Where-Object { $_.IPAddress -ne $Address } | Remove-NetIPAddress -Confirm:$false -ErrorAction SilentlyContinue
 }
-$savedDhcp = (Get-NetIPInterface -InterfaceIndex $idx -AddressFamily IPv4 -PolicyStore PersistentStore -ErrorAction SilentlyContinue).Dhcp
-$savedIp = Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -IPAddress $Address -PolicyStore PersistentStore -ErrorAction SilentlyContinue
-if ($savedDhcp -ne "Disabled" -or -not $savedIp) {
-  Note "Windows did not keep the lab address in its saved settings (DHCP $savedDhcp). Set it by hand: Settings > Network & internet > Ethernet > IP assignment > Edit > Manual, IPv4 On, $Address, 255.255.255.0, gateway and DNS empty"
+# The adapter's saved IPv4 settings live in the registry. With the cable
+# out, the commands above can leave DHCP on there; write the static settings
+# directly, then restart the adapter so the live settings match.
+$tcpKey = "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$($nic.InterfaceGuid)"
+function RegIp { Get-ItemProperty -Path $tcpKey -ErrorAction SilentlyContinue }
+$reg = RegIp
+if (-not $reg -or $reg.EnableDHCP -ne 0 -or @($reg.IPAddress) -notcontains $Address) {
+  $rk = "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$($nic.InterfaceGuid)"
+  $multi = [Microsoft.Win32.RegistryValueKind]::MultiString
+  [Microsoft.Win32.Registry]::SetValue($rk, "EnableDHCP", 0, [Microsoft.Win32.RegistryValueKind]::DWord)
+  [Microsoft.Win32.Registry]::SetValue($rk, "IPAddress", [string[]]@($Address), $multi)
+  [Microsoft.Win32.Registry]::SetValue($rk, "SubnetMask", [string[]]@("255.255.255.0"), $multi)
+  [Microsoft.Win32.Registry]::SetValue($rk, "DefaultGateway", [string[]]@(), $multi)
+  [Microsoft.Win32.Registry]::SetValue($rk, "DefaultGatewayMetric", [string[]]@(), $multi)
+  [Microsoft.Win32.Registry]::SetValue($rk, "NameServer", "", [Microsoft.Win32.RegistryValueKind]::String)
+  Restart-NetAdapter -Name $Adapter -Confirm:$false -ErrorAction SilentlyContinue
+  Start-Sleep -Seconds 5
+  $reg = RegIp
+}
+if ($reg -and $reg.EnableDHCP -eq 0 -and @($reg.IPAddress) -contains $Address) { Ok "Saved settings (registry): DHCP off, $Address" }
+else {
+  Note "Windows did not keep the lab address (registry EnableDHCP $($reg.EnableDHCP), IPAddress $(@($reg.IPAddress) -join ', ')). Set it by hand: Settings > Network & internet > Ethernet > IP assignment > Edit > Manual, IPv4 On, $Address, 255.255.255.0, gateway and DNS empty"
 }
 Native { netsh interface ipv4 set dnsservers name="$Adapter" source=static address=none register=none validate=no } | Out-Null
 Set-DnsClientServerAddress -InterfaceIndex $idx -ResetServerAddresses -ErrorAction SilentlyContinue
@@ -234,11 +252,14 @@ Native { powercfg /change monitor-timeout-ac 30 } | Out-Null                    
 Native { powercfg /change standby-timeout-dc 30 } | Out-Null                              # sleep, on battery: 30 minutes
 Native { powercfg /setacvalueindex SCHEME_CURRENT $usbGroup $usbSuspend 0 } | Out-Null    # USB selective suspend, plugged in: Off
 Native { powercfg /setactive SCHEME_CURRENT } | Out-Null
-$hex = @(powercfg /query SCHEME_CURRENT SUB_BUTTONS LIDACTION 2>$null | Select-String -AllMatches '0x[0-9a-fA-F]{8}' |
+$hex = @(powercfg /qh SCHEME_CURRENT SUB_BUTTONS LIDACTION 2>$null | Select-String -AllMatches '0x[0-9a-fA-F]{8}' |
   ForEach-Object { $_.Matches } | ForEach-Object { $_.Value })
-if ($hex.Count -ge 2 -and [Convert]::ToInt32($hex[$hex.Count - 2], 16) -ne 0) {
+# /qh also lists settings the PC maker hid (some Dell laptops hide the lid).
+if ($hex.Count -lt 2) {
+  Note "Could not read the lid setting back. Check it by hand: Settings > System > Power & battery > Lid, power & sleep button controls > Plugged in: Do nothing"
+} elseif ([Convert]::ToInt32($hex[$hex.Count - 2], 16) -ne 0) {
   Note "Windows kept a different lid setting. Set it by hand: Settings > System > Power & battery > Lid, power & sleep button controls > Plugged in: Do nothing"
-} else { Ok "Plugged in: lid does nothing, never sleeps, screen off after 30 minutes" }
+} else { Ok "Plugged in: lid does nothing (read back), never sleeps, screen off after 30 minutes" }
 Ok "On battery: lid sleeps, sleeps after 30 minutes"
 
 # ---------- 7. SSH client ----------
