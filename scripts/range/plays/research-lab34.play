@@ -1,0 +1,98 @@
+# summary: create the made-up research share with wide-open permissions (and staff accounts) for the least-privilege lesson
+# runs-on: endpoint
+# labs: cyb-p12
+# A setup play (no attack). It builds the mess Mission C (Need to know) fixes:
+# made-up staff accounts and a "research" group, and a folder tree owned by
+# root with 777 on every folder. Each pair fixes its own copy, so it makes one
+# tree per pair (--pair NAME, repeatable, or --pairs N for pair1..pairN).
+# Everything is made up and tagged, and --remove deletes the accounts, the
+# group and every tree it made.
+#   sudo vela-play research-lab34 --start --pairs 4   base tree + /srv/research-pair1..4
+#   sudo vela-play research-lab34 --start --pair red   add /srv/research-red
+#   sudo vela-play research-lab34 --remove             remove accounts, group and every tree
+#   vela-play research-lab34 --status
+# The accounts sign in only with `sudo -u` from root in the lab (no passwords
+# set); they are tagged "vela-lab" so --remove and vela-check never touch a
+# real account.
+!
+GROUP=research
+BASE=/srv/research
+MADE_FILE="$STATE_DIR/trees"
+# Made-up staff (name in the campaign guide): username, full name, role.
+STAFF=(
+  "aruiz:A. Ruiz:lead researcher"
+  "dshah:D. Shah:researcher"
+  "cpark:C. Park:patent reviewer"
+  "bokafor:B. Okafor:summer intern"
+)
+FOLDERS=(prototypes intern-projects patents)
+
+_ensure_accounts() {
+  getent group "$GROUP" >/dev/null || { groupadd "$GROUP"; ok "Group $GROUP created."; }
+  local entry u full role
+  for entry in "${STAFF[@]}"; do
+    IFS=: read -r u full role <<<"$entry"
+    if id "$u" >/dev/null 2>&1; then note "$u already exists; left as is"; continue; fi
+    useradd -m -c "$full, $role (vela-lab)" -s /bin/bash -G "$GROUP" "$u"
+    passwd --lock "$u" >/dev/null 2>&1 || true
+    ok "Account $u ($full) created in group $GROUP (locked; sign in with sudo -u)."
+  done
+}
+
+_make_tree() {  # _make_tree DIR
+  local dir="$1" f
+  install -d -m 777 "$dir"
+  for f in "${FOLDERS[@]}"; do
+    install -d -m 777 "$dir/$f"
+    chown root:root "$dir/$f"
+    printf 'Made-up %s research notes for the Vela least-privilege lab.\nNothing here is real.\n' "$f" > "$dir/$f/notes.txt"
+    chmod 666 "$dir/$f/notes.txt"; chown root:root "$dir/$f/notes.txt"
+  done
+  chown root:root "$dir"
+  echo "$dir" >> "$MADE_FILE"
+  ok "Tree $dir created (every folder root:root 777 — the mess to fix)."
+}
+
+play_start() {
+  local pairs=0 pair=""
+  while [[ $# -gt 0 ]]; do case "$1" in
+    --pairs) pairs="$2"; shift 2 ;; --pair) pair="$2"; shift 2 ;;
+    *) die "research-lab34: unknown option $1" ;; esac; done
+  [[ "$pairs" =~ ^[0-9]+$ ]] || die "--pairs takes a number."
+  _ensure_accounts
+  touch "$MADE_FILE"
+  _make_tree "$BASE"   # the base tree the guide's examples use
+  local i
+  for ((i=1; i<=pairs; i++)); do _make_tree "$BASE-pair$i"; done
+  if [[ -n "$pair" ]]; then
+    [[ "$pair" =~ ^[A-Za-z0-9_-]+$ ]] || die "--pair NAME is letters, digits, - or _."
+    _make_tree "$BASE-$pair"
+  fi
+  say "Each pair fixes its own tree (chown/chmod/setfacl), then runs sudo vela-play research-lab34 --remove to clean up."
+}
+
+play_remove() {
+  # Remove every tree we recorded, plus any /srv/research* left behind.
+  local d removed=0
+  if [[ -s "$MADE_FILE" ]]; then
+    while read -r d; do [[ -n "$d" && "$d" == /srv/research* ]] && rm -rf "$d" && removed=$((removed+1)); done < "$MADE_FILE"
+  fi
+  for d in "$BASE" "$BASE"-*; do [[ -e "$d" ]] && { rm -rf "$d"; removed=$((removed+1)); }; done
+  rm -f "$MADE_FILE"
+  ok "Removed $removed research tree(s)."
+  # Remove the made-up accounts (only ones tagged vela-lab) and the group.
+  local entry u
+  for entry in "${STAFF[@]}"; do
+    u="${entry%%:*}"
+    id "$u" >/dev/null 2>&1 || continue
+    getent passwd "$u" | grep -q 'vela-lab' || { note "$u is not tagged vela-lab; left as is"; continue; }
+    pkill -u "$u" 2>/dev/null || true
+    userdel -r "$u" 2>/dev/null && ok "Removed account $u." || note "Could not remove $u."
+  done
+  getent group "$GROUP" >/dev/null && { getent group "$GROUP" | cut -d: -f4 | grep -q . || groupdel "$GROUP" 2>/dev/null && ok "Removed group $GROUP."; } || true
+}
+
+play_status() {
+  getent passwd | awk -F: '$5 ~ /vela-lab/ {print "  account  " $1 "  (" $5 ")"}' || true
+  local d; for d in "$BASE" "$BASE"-*; do [[ -d "$d" ]] && say "  tree     $d"; done
+}

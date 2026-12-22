@@ -1,0 +1,98 @@
+# summary: run the made-up "Ticket Desk" web app at an outdated version on an endpoint (the patch lesson)
+# runs-on: endpoint
+# labs: cyb-p09
+# A setup play (no attack). It serves the made-up "Ticket Desk" web app on the
+# lab address, port 8080: a page that shows its version number and a sign-in
+# form that accepts the default account. It starts at the outdated 1.0 so the
+# patch-day lab has a finding; --upgrade moves it to 1.1 (the "fixed" version
+# with the made-up advisory closed); --reset puts 1.0 back for the next team.
+# Nothing real: the app is a few lines of Python, serves only made-up text and
+# listens on the lab address only.
+#   sudo vela-play legacy-app --install   serve Ticket Desk 1.0 on http://<lab address>:8080
+#   sudo vela-play legacy-app --upgrade   move it to 1.1 (the patched version)
+#   sudo vela-play legacy-app --reset     stop, then serve 1.0 again (for the next team)
+#   sudo vela-play legacy-app --stop      stop and remove it
+#   vela-play legacy-app --status
+# The package shelf and a real .deb of Ticket Desk are a separate tool still to
+# build; until then this play is the app itself, so Mission A's patch works as
+# `sudo vela-play legacy-app --upgrade` instead of `apt install`.
+!
+APP_DIR=/srv/vela-lab/ticket-desk
+VER_FILE="$STATE_DIR/version"
+APP_SCRIPT="$STATE_DIR/ticket-desk.py"
+
+_write_app() {
+  install -d -m 755 "$APP_DIR"
+  cat > "$APP_SCRIPT" <<'PY'
+# Ticket Desk (made up): a tiny outdated web app for the Vela patch-day lab.
+# All content is invented for teaching. Serves and stores nothing real.
+import http.server, html, sys, urllib.parse
+VERSION = sys.argv[1]
+ADDR = sys.argv[2]
+# The default account ships on and is the whole point of the lab.
+DEFAULT_USER, DEFAULT_PASS = "admin", "ticketdesk"
+PAGE = """<!doctype html><title>Ticket Desk {v}</title>
+<h1>Ticket Desk <small>version {v}</small></h1>
+<p>Patchwork Software (made up). Help-desk ticketing for the lab.</p>
+<form method=post><label>User <input name=u></label>
+<label>Password <input name=p type=password></label>
+<button>Sign in</button></form>{msg}
+<hr><p>Server: Ticket Desk/{v} (Patchwork Software)</p>"""
+class H(http.server.BaseHTTPRequestHandler):
+    server_version = "TicketDesk/" + VERSION
+    def _send(self, body, code=200):
+        self.send_response(code); self.send_header("Content-Type", "text/html")
+        self.send_header("X-Ticket-Desk-Version", VERSION); self.end_headers()
+        self.wfile.write(body.encode())
+    def do_GET(self):
+        self._send(PAGE.format(v=html.escape(VERSION), msg=""))
+    def do_POST(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        form = urllib.parse.parse_qs(self.rfile.read(n).decode("utf-8", "replace"))
+        u = (form.get("u") or [""])[0]; p = (form.get("p") or [""])[0]
+        if u == DEFAULT_USER and p == DEFAULT_PASS:
+            msg = "<p><b>Signed in</b> as the default account (change this!).</p>"
+        else:
+            msg = "<p>Wrong user or password.</p>"
+        self._send(PAGE.format(v=html.escape(VERSION), msg=msg))
+    def log_message(self, *a): pass
+http.server.HTTPServer((ADDR, 8080), H).serve_forever()
+PY
+}
+
+_start_at() {
+  local v="$1"
+  _write_app
+  echo "$v" > "$VER_FILE"
+  bg_start ticket-desk python3 "$APP_SCRIPT" "$v" "$LAB_ADDR"
+  ok "Ticket Desk $v on http://$LAB_ADDR:8080/ (default sign-in admin/ticketdesk)"
+}
+
+play_install() {
+  systemctl is-active --quiet vela-play-ticket-desk 2>/dev/null && die "Ticket Desk is already running (sudo vela-play legacy-app --reset to start over)."
+  _start_at 1.0
+  say "Outdated on purpose: Mission A finds and closes the made-up advisory."
+}
+
+play_upgrade() {
+  bg_stop ticket-desk >/dev/null
+  _start_at 1.1
+  ok "Patched to 1.1 (the made-up advisory is closed)."
+}
+
+play_reset() {
+  bg_stop ticket-desk >/dev/null
+  _start_at 1.0
+  ok "Ticket Desk back at 1.0 for the next team."
+}
+
+play_stop() {
+  bg_stop ticket-desk
+  rm -rf "$APP_DIR"; rm -f "$VER_FILE"
+  ok "Ticket Desk stopped and removed."
+}
+
+play_status() {
+  bg_status ticket-desk
+  [[ -r "$VER_FILE" ]] && say "  version: $(cat "$VER_FILE")"
+}

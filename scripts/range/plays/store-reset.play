@@ -1,0 +1,37 @@
+# summary: restart the practice store (Juice Shop) on ep-10 so it starts clean for the next team
+# runs-on: endpoint
+# labs: cyb-p14
+# A setup play (no attack). The practice store is the vela-juice-shop container
+# (started by vela-setup --targets on ep-10); Juice Shop rebuilds its database
+# every time it starts, so restarting it clears what the last team did. This
+# play restarts it and waits for it to answer again.
+#   sudo vela-play store-reset            restart the store, wait until it answers
+#   vela-play store-reset --status        is the store up?
+# DVWA keeps its data between restarts, so this play does not touch it; reset
+# DVWA from its own Setup page (Create / Reset Database), as Mission B says.
+!
+CONTAINER=vela-juice-shop
+
+play_run() {
+  command -v docker >/dev/null || die "docker is not installed here. The store runs on ep-10, set up with: sudo vela-setup --name ep-10 --targets"
+  docker ps -a --format '{{.Names}}' | grep -qx "$CONTAINER" \
+    || die "no $CONTAINER container on this endpoint. Start the store first: sudo vela-setup --name ep-10 --targets"
+  say "  restarting $CONTAINER (Juice Shop rebuilds its database on start)"
+  docker restart "$CONTAINER" >/dev/null || die "could not restart $CONTAINER (docker logs $CONTAINER)."
+  # Juice Shop listens on 3000; wait up to ~60 s for it to answer on the lab address.
+  local i up=no
+  for i in $(seq 1 30); do
+    curl -fsS -m 3 -o /dev/null "http://$LAB_ADDR:3000/" 2>/dev/null && { up=yes; break; }
+    sleep 2
+  done
+  [[ "$up" == yes ]] && ok "Store is clean and answering at http://$LAB_ADDR:3000/" \
+    || note "Restarted, but the store has not answered yet; sudo vela-play store-reset --status in a minute."
+}
+
+play_status() {
+  if command -v docker >/dev/null && docker ps --format '{{.Names}}' | grep -qx "$CONTAINER"; then
+    curl -fsS -m 3 -o /dev/null "http://$LAB_ADDR:3000/" 2>/dev/null && say "  store up at http://$LAB_ADDR:3000/" || say "  container running, still starting up"
+  else
+    say "  store container not running"
+  fi
+}

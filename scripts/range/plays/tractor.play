@@ -1,0 +1,197 @@
+# summary: a made-up connected-tractor controller on ep-03 (web panel, Telnet, telemetry, remote stop) for the IoT lessons
+# runs-on: endpoint
+# labs: cyb-p08 cyb-p11
+# A setup play (no attack). It runs a stand-in for Prairie Line Equipment's
+# tractor controller on ep-03: a web panel on port 80 with a default sign-in,
+# a Telnet front on port 23 with the same default, plain-text telemetry to the
+# farm office (ep-01) every 5 seconds on UDP 5005, and a "remote stop" command
+# that needs no sign-in. The panel can change the password, require a key for
+# remote stop, and turn on encrypted telemetry, so the team can harden it and
+# prove each fix. --reset starts it as shipped (all the weak settings on) for
+# the next team. It drives no real machine and listens on the lab address only.
+#   sudo vela-play tractor --reset    (re)start the controller as shipped
+#   sudo vela-play tractor --stop     stop the controller and its Telnet front
+#   vela-play tractor --status
+# Mission C turns Telnet off with: sudo systemctl disable --now tractor-telnet
+# The web panel is at http://<lab address>/ ; the default sign-in and the
+# remote-stop command are in the made-up Prairie Line manual on the instructor
+# site.
+!
+STATE=/var/lib/vela/tractor
+SETTINGS="$STATE/settings.json"
+SIM="$STATE/tractor-sim.py"
+TELNET="$STATE/tractor-telnet.py"
+OFFICE="10.44.0.61"          # the farm office endpoint (ep-01) telemetry is sent to
+TELNET_UNIT=tractor-telnet
+
+_write_files() {
+  install -d -m 755 "$STATE"
+  cat > "$SIM" <<PY
+# Prairie Line tractor controller simulator (made up) for the Vela IoT lab.
+# Web panel (port 80), UDP telemetry to the farm office, and a remote-stop
+# command. Reads its settings from $SETTINGS so the panel can change them.
+import http.server, json, os, socket, threading, time, html, urllib.parse, base64
+ADDR = "$LAB_ADDR"; OFFICE = "$OFFICE"; SETTINGS = "$SETTINGS"
+SHIPPED = {"password": "tractor", "command_key": "", "tls_telemetry": False, "stopped": False}
+def load():
+    try:
+        with open(SETTINGS) as f: s = json.load(f)
+    except (OSError, ValueError):
+        s = {}
+    return {**SHIPPED, **s}
+def save(s):
+    tmp = SETTINGS + ".tmp"
+    with open(tmp, "w") as f: json.dump(s, f)
+    os.replace(tmp, SETTINGS)
+def telemetry():
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    t = 0
+    while True:
+        s = load(); t += 1
+        if s.get("stopped"):
+            msg = "state=STOPPED speed=0 seeding=0"
+        else:
+            msg = "speed=%d.%d loc=44.9%02d,-93.2%02d seeding=%d" % (8 + t % 5, t % 10, t % 60, t % 60, 120 + t % 40)
+        payload = msg.encode()
+        if s.get("tls_telemetry"):
+            # Stand-in for encrypted telemetry: the bytes on the wire are not
+            # readable (a real controller would use DTLS). XOR + base64 here.
+            k = (s.get("password") or "tractor").encode()
+            payload = base64.b64encode(bytes(b ^ k[i % len(k)] for i, b in enumerate(payload)))
+            payload = b"ENC:" + payload
+        try:
+            sock.sendto(payload, (OFFICE, 5005))
+        except OSError:
+            pass
+        time.sleep(5)
+PANEL = """<!doctype html><title>Prairie Line Controller</title>
+<h1>Prairie Line tractor controller <small>(made up, lab)</small></h1>
+<p>Status: <b>{state}</b>. Telnet, web panel and telemetry are on.</p>{body}"""
+LOGIN = """<form method=post action=/login><h2>Sign in</h2>
+<label>User <input name=u></label> <label>Password <input name=p type=password></label>
+<button>Sign in</button></form>"""
+def settings_form(s):
+    return ("<h2>Settings</h2><form method=post action=/settings>"
+        "<p><label>Change password <input name=password></label></p>"
+        "<p><label>Require a key for remote stop <input name=command_key "
+        "placeholder='(blank = no key)'></label></p>"
+        "<p><label>Encrypted (TLS) telemetry <input type=checkbox name=tls_telemetry %s></label></p>"
+        "<button>Save</button></form>"
+        "<form method=post action=/stop><h2>Remote stop</h2>"
+        "<p>Sends the stop command. %s</p><button>Stop the tractor</button></form>"
+        % ("checked" if s.get("tls_telemetry") else "",
+           "A key is required." if s.get("command_key") else "No sign-in required (weak!)."))
+class H(http.server.BaseHTTPRequestHandler):
+    server_version = "PrairieLine/1.0"
+    def _send(self, body, code=200, ctype="text/html"):
+        self.send_response(code); self.send_header("Content-Type", ctype); self.end_headers()
+        self.wfile.write(body.encode())
+    def _form(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        return urllib.parse.parse_qs(self.rfile.read(n).decode("utf-8", "replace"))
+    def do_GET(self):
+        s = load()
+        state = "STOPPED" if s.get("stopped") else "running"
+        if self.path.startswith("/panel"):
+            self._send(PANEL.format(state=state, body=settings_form(s)))
+        else:
+            self._send(PANEL.format(state=state, body=LOGIN))
+    def do_POST(self):
+        s = load(); f = self._form()
+        path = self.path.split("?")[0]
+        if path == "/login":
+            u = (f.get("u") or [""])[0]; p = (f.get("p") or [""])[0]
+            if u == "admin" and p == (s.get("password") or ""):
+                self.send_response(303); self.send_header("Location", "/panel"); self.end_headers()
+            else:
+                self._send(PANEL.format(state="running", body="<p>Wrong sign-in.</p>" + LOGIN))
+        elif path == "/settings":
+            if "password" in f and f["password"][0]: s["password"] = f["password"][0]
+            s["command_key"] = (f.get("command_key") or [""])[0]
+            s["tls_telemetry"] = bool(f.get("tls_telemetry"))
+            save(s)
+            self.send_response(303); self.send_header("Location", "/panel"); self.end_headers()
+        elif path == "/stop":
+            key = (f.get("key") or [""])[0]
+            if s.get("command_key") and key != s["command_key"]:
+                self._send("remote stop refused: key required\n", 403, "text/plain"); return
+            s["stopped"] = True; save(s)
+            self._send("tractor stopped\n", 200, "text/plain")
+        else:
+            self._send("not found\n", 404, "text/plain")
+    def log_message(self, *a): pass
+if __name__ == "__main__":
+    if not os.path.exists(SETTINGS): save(dict(SHIPPED))
+    threading.Thread(target=telemetry, daemon=True).start()
+    http.server.HTTPServer((ADDR, 80), H).serve_forever()
+PY
+  cat > "$TELNET" <<PY
+# Telnet front for the tractor controller (made up). Accepts admin/<password>
+# from $SETTINGS. Turned off in Mission C with: systemctl disable --now tractor-telnet
+import json, socket, threading
+ADDR = "$LAB_ADDR"; SETTINGS = "$SETTINGS"
+def password():
+    try:
+        with open(SETTINGS) as f: return json.load(f).get("password", "tractor")
+    except (OSError, ValueError):
+        return "tractor"
+def handle(c):
+    try:
+        c.sendall(b"Prairie Line Controller (made up)\r\nlogin: ")
+        c.settimeout(30); c.recv(128)
+        c.sendall(b"password: "); pw = c.recv(128).decode("utf-8", "replace").strip()
+        if pw == password():
+            c.sendall(b"\r\nController ready. Commands: status, stop, exit\r\n> ")
+            while True:
+                line = c.recv(128)
+                if not line: break
+                cmd = line.decode("utf-8", "replace").strip()
+                if cmd == "exit": break
+                c.sendall(b"ok\r\n> ")
+        else:
+            c.sendall(b"login failed\r\n")
+    except OSError:
+        pass
+    finally:
+        c.close()
+s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+s.bind((ADDR, 23)); s.listen(8)
+while True:
+    try:
+        c, _ = s.accept()
+    except OSError:
+        break
+    threading.Thread(target=handle, args=(c,), daemon=True).start()
+PY
+}
+
+_start_telnet() {
+  systemctl reset-failed "$TELNET_UNIT" >/dev/null 2>&1 || true
+  systemd-run --quiet --unit="$TELNET_UNIT" --description="Prairie Line tractor Telnet (vela-lab)" /usr/bin/python3 "$TELNET" \
+    && ok "Telnet front on $LAB_ADDR:23 (unit $TELNET_UNIT)." \
+    || note "Could not start the Telnet unit."
+}
+
+play_reset() {
+  _write_files
+  # Fresh shipped settings.
+  printf '{"password":"tractor","command_key":"","tls_telemetry":false,"stopped":false}\n' > "$SETTINGS"
+  bg_stop tractor >/dev/null; systemctl stop "$TELNET_UNIT" >/dev/null 2>&1 || true
+  bg_start tractor python3 "$SIM"
+  _start_telnet
+  ok "Tractor controller running as shipped: web panel http://$LAB_ADDR/ , Telnet :23, telemetry to $OFFICE:5005, remote stop open."
+}
+
+play_start() { play_reset; }
+
+play_stop() {
+  bg_stop tractor
+  systemctl stop "$TELNET_UNIT" >/dev/null 2>&1 && ok "Telnet front stopped." || note "Telnet front was not running."
+}
+
+play_status() {
+  bg_status tractor
+  systemctl is-active --quiet "$TELNET_UNIT" 2>/dev/null && say "  running  $TELNET_UNIT (port 23)" || say "  stopped  $TELNET_UNIT (port 23)"
+  [[ -r "$SETTINGS" ]] && say "  settings: $(cat "$SETTINGS")"
+}

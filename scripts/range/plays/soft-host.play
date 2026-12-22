@@ -1,0 +1,125 @@
+# summary: turn an endpoint's "easy" (insecure) settings on for the hardening lesson, and put them back
+# runs-on: endpoint
+# labs: cyb-p09
+# A setup play (no attack). It makes this endpoint the "soft host" Mission B
+# hardens: it turns on extra services, allows root sign-in over SSH and leaves
+# no host firewall, saving the starting state first so --reset restores it
+# exactly. It changes only this endpoint. The extra services listen on the lab
+# address only.
+#   sudo vela-play soft-host --start    turn the easy settings on (saves the starting state)
+#   sudo vela-play soft-host --reset    put the saved state back (for the next team)
+#   vela-play soft-host --status
+# The extra services are the real ones if they are installed (cups, samba,
+# vsftpd); whichever are missing are stood in for by a labelled listener on the
+# same port, so the lab has the same open ports to find and close either way.
+!
+SAVE=/etc/vela/soft-host
+SSHD=/etc/ssh/sshd_config
+STAND_SCRIPT="$STATE_DIR/stand-in.py"
+# service : TCP port : systemd unit : what students see
+SOFT_SERVICES=(
+  "print:631:cups:a print service (CUPS)"
+  "fileshare:445:smbd:a Windows file share (Samba)"
+  "ftp:21:vsftpd:an old FTP server"
+)
+
+_stand_listener() {  # _stand_listener PORT LABEL  -> a labelled TCP listener on the lab address
+  local port="$1" label="$2"
+  cat > "$STAND_SCRIPT" <<'PY'
+import socket, sys, threading
+addr, port, label = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+s.bind((addr, port)); s.listen(16)
+def handle(c):
+    try:
+        c.sendall(("vela-lab stand-in: " + label + "\r\n").encode())
+        c.settimeout(5); c.recv(256)
+    except OSError:
+        pass
+    finally:
+        c.close()
+while True:
+    try:
+        c, _ = s.accept()
+    except OSError:
+        break
+    threading.Thread(target=handle, args=(c,), daemon=True).start()
+PY
+  bg_start "soft-$label" python3 "$STAND_SCRIPT" "$LAB_ADDR" "$port" "$label"
+}
+
+play_start() {
+  [[ -d "$SAVE" ]] && die "soft-host is already on (sudo vela-play soft-host --reset first)."
+  install -d -m 700 "$SAVE"
+  # 1) Save and loosen SSH: allow root sign-in.
+  if [[ -f "$SSHD" ]]; then
+    cp -a "$SSHD" "$SAVE/sshd_config"
+    sed -i '/^[#[:space:]]*PermitRootLogin/d' "$SSHD"
+    echo "PermitRootLogin yes   # vela-lab soft-host (removed by --reset)" >> "$SSHD"
+    systemctl reload ssh 2>/dev/null || systemctl reload sshd 2>/dev/null || true
+    ok "Root sign-in over SSH is now allowed (saved the old $SSHD)."
+  else
+    note "No sshd_config found; skipped the SSH change."
+  fi
+  # 2) Note and flush any host firewall the previous class left, so the machine starts wide open.
+  if nft list table inet host >/dev/null 2>&1; then
+    nft list table inet host > "$SAVE/host-firewall.nft" 2>/dev/null || true
+    nft delete table inet host 2>/dev/null && ok "Removed the host firewall (saved it to $SAVE/host-firewall.nft)."
+  else
+    : > "$SAVE/no-firewall"
+    ok "No host firewall (left open for the lesson)."
+  fi
+  # 3) Turn the extra services on; stand in for any that are not installed.
+  : > "$SAVE/started-units"; : > "$SAVE/stand-ins"
+  local entry name port unit label
+  for entry in "${SOFT_SERVICES[@]}"; do
+    IFS=: read -r name port unit label <<<"$entry"
+    if systemctl list-unit-files "$unit.service" >/dev/null 2>&1 && systemctl cat "$unit.service" >/dev/null 2>&1; then
+      systemctl enable --now "$unit" >/dev/null 2>&1 && { echo "$unit" >> "$SAVE/started-units"; ok "Turned on $label ($unit, port $port)."; } \
+        || note "Could not start $unit; standing in on port $port instead."
+    fi
+    if ! systemctl is-active --quiet "$unit" 2>/dev/null; then
+      _stand_listener "$port" "$name"; echo "$name" >> "$SAVE/stand-ins"
+      ok "Stand-in for $label on port $port (the real $unit is not installed)."
+    fi
+  done
+  say "This host is now the soft host. Mission B hardens it; run sudo vela-play soft-host --reset after."
+}
+
+play_reset() {
+  [[ -d "$SAVE" ]] || { note "soft-host was not on; nothing to reset."; return 0; }
+  # Stop the extra services and stand-ins.
+  local u name
+  if [[ -s "$SAVE/started-units" ]]; then
+    while read -r u; do [[ -n "$u" ]] && systemctl disable --now "$u" >/dev/null 2>&1 && ok "Turned off $u."; done < "$SAVE/started-units"
+  fi
+  if [[ -s "$SAVE/stand-ins" ]]; then
+    while read -r name; do [[ -n "$name" ]] && bg_stop "soft-$name" >/dev/null; done < "$SAVE/stand-ins"
+  fi
+  # Restore SSH.
+  if [[ -f "$SAVE/sshd_config" ]]; then
+    cp -a "$SAVE/sshd_config" "$SSHD"
+    systemctl reload ssh 2>/dev/null || systemctl reload sshd 2>/dev/null || true
+    ok "Restored $SSHD (root sign-in back to its old setting)."
+  fi
+  # Restore a host firewall the class had before, if we saved one.
+  if [[ -f "$SAVE/host-firewall.nft" ]]; then
+    nft delete table inet host 2>/dev/null || true
+    nft -f "$SAVE/host-firewall.nft" 2>/dev/null && ok "Put the earlier host firewall back." || note "Could not reload the saved host firewall; check it by hand."
+  else
+    nft delete table inet host 2>/dev/null && ok "Removed the host firewall the class built." || true
+  fi
+  rm -rf "$SAVE"
+  ok "soft-host reset: the endpoint is back to its saved starting state."
+}
+
+play_status() {
+  if [[ -d "$SAVE" ]]; then
+    say "  soft-host is ON (started $(date -u -r "$SAVE" +%H:%MZ 2>/dev/null || echo earlier))"
+    [[ -s "$SAVE/started-units" ]] && say "  services on: $(tr '\n' ' ' < "$SAVE/started-units")"
+    [[ -s "$SAVE/stand-ins" ]] && say "  stand-ins:   $(tr '\n' ' ' < "$SAVE/stand-ins")"
+  else
+    say "  soft-host is off (the endpoint is in its normal state)."
+  fi
+}

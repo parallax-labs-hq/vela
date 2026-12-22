@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""vela-door: a door-contact and motion sensor service for the physical-security
+lab (AP Cybersecurity "Secure the building"). It reads a magnetic reed switch
+and a PIR motion sensor on a Raspberry Pi's GPIO pins and sends a Vela event
+for each change (door open, door closed, motion) to the Vela server, so the
+events show up in the Event stream within a few seconds.
+
+It runs as the systemd unit vela-door on ep-03. Settings come from
+/etc/vela/door.env:
+
+  VELA_STORE_URL    the server's ingest address (default http://10.44.0.10:8040/api/ingest)
+  VELA_SENSOR       the device name reporting (default ep-03)
+  VELA_DOOR_PIN     the GPIO pin of the reed switch (default 17; BCM numbering)
+  VELA_MOTION_PIN   the GPIO pin of the PIR sensor (default 27)
+  VELA_DOOR_ACTIVE_HIGH   "yes" if the contact reads high when open (default no)
+
+It watches only the marked lab door or corner; it records open/closed and
+movement, never faces, names or sound (hard rule / classroom-use). Without the
+GPIO library (no Pi, or testing) it falls back to a simulator so the service
+and the event path can be checked anywhere:
+
+  vela-door --selftest   print one door and one motion event as JSON and exit
+  vela-door --simulate   run, making a door and a motion event every few seconds
+"""
+import json
+import os
+import sys
+import time
+import urllib.request
+
+SCHEMA_VERSION = "0.1.0"
+
+
+def env(name, default=""):
+    return (os.environ.get(name, default) or default).strip()
+
+
+def now_iso():
+    return time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()) + "Z"
+
+
+def make_event(sensor, kind_name, detail):
+    """kind_name is 'door.open', 'door.closed' or 'motion'."""
+    what = {
+        "door.open": ("Door opened", "vela.physical.door", 2),
+        "door.closed": ("Door closed", "vela.physical.door", 1),
+        "motion": ("Motion detected", "vela.physical.motion", 2),
+    }.get(kind_name, ("Sensor event", "vela.physical", 1))
+    message, dataset, severity = what
+    e = {
+        "@timestamp": now_iso(),
+        "event": {"kind": "event", "dataset": dataset, "module": "vela-door",
+                  "category": ["host"], "type": ["info"], "severity": severity, "action": kind_name},
+        "message": message,
+        "observer": {"hostname": sensor, "type": "sensor"},
+        "vela": {"schema_version": SCHEMA_VERSION, "sensor": sensor, "source": "vela-door",
+                 "physical": {"sensor": kind_name.split(".")[0], "state": detail}},
+    }
+    return e
+
+
+def send(url, events):
+    body = "\n".join(json.dumps(e, separators=(",", ":")) for e in events).encode()
+    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/x-ndjson"})
+    with urllib.request.urlopen(req, timeout=5) as r:
+        return r.status == 200
+
+
+def post_one(url, sensor, kind_name, detail, held):
+    e = make_event(sensor, kind_name, detail)
+    held.append(e)
+    try:
+        if send(url, held):
+            held.clear()
+            print("vela-door: sent %s (%s)" % (kind_name, detail), flush=True)
+    except Exception as ex:  # server away: keep it, try on the next event
+        print("vela-door: cannot reach %s (%s); holding %d event(s)" % (url, ex, len(held)), flush=True)
+
+
+def run_gpio(url, sensor, held):
+    from gpiozero import Button, MotionSensor  # type: ignore
+    door_pin = int(env("VELA_DOOR_PIN", "17"))
+    motion_pin = int(env("VELA_MOTION_PIN", "27"))
+    active_high = env("VELA_DOOR_ACTIVE_HIGH", "no").lower() in ("yes", "true", "1")
+    # A reed switch closes when the door is shut; treat "pressed" (closed
+    # circuit) as the door closed, "released" as open, unless wired the other way.
+    door = Button(door_pin, pull_up=not active_high, bounce_time=0.1)
+    pir = MotionSensor(motion_pin)
+    print("vela-door: GPIO door pin %d, motion pin %d -> %s (sensor %s)" % (door_pin, motion_pin, url, sensor), flush=True)
+    door.when_released = lambda: post_one(url, sensor, "door.open", "open", held)
+    door.when_pressed = lambda: post_one(url, sensor, "door.closed", "closed", held)
+    pir.when_motion = lambda: post_one(url, sensor, "motion", "motion", held)
+    # Report the starting state once.
+    post_one(url, sensor, "door.closed" if door.is_pressed else "door.open",
+             "closed" if door.is_pressed else "open", held)
+    import signal
+    signal.pause()
+
+
+def run_sim(url, sensor, held):
+    print("vela-door: SIMULATOR (no GPIO). A door and a motion event every ~4 s. Ctrl-C to stop.", flush=True)
+    state = "closed"
+    while True:
+        state = "open" if state == "closed" else "closed"
+        post_one(url, sensor, "door.open" if state == "open" else "door.closed", state, held)
+        time.sleep(2)
+        post_one(url, sensor, "motion", "motion", held)
+        time.sleep(2)
+
+
+def main(argv):
+    url = env("VELA_STORE_URL", "http://10.44.0.10:8040/api/ingest")
+    sensor = env("VELA_SENSOR", "ep-03")
+    if "--selftest" in argv:
+        for kn, d in (("door.open", "open"), ("motion", "motion")):
+            print(json.dumps(make_event(sensor, kn, d)))
+        return 0
+    held = []
+    if "--simulate" in argv:
+        run_sim(url, sensor, held)
+        return 0
+    try:
+        run_gpio(url, sensor, held)
+    except ImportError:
+        print("vela-door: gpiozero not available; falling back to the simulator. "
+              "On a Pi, install it with: sudo apt install python3-gpiozero", file=sys.stderr, flush=True)
+        run_sim(url, sensor, held)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        sys.exit(0)

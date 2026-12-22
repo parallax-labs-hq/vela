@@ -1,0 +1,86 @@
+# summary: put a TLS front door in front of the practice store on ep-10, using a certificate the team provides
+# runs-on: endpoint
+# labs: cyb-p02 cyb-p13
+# A setup play (no attack). It runs a small TLS reverse proxy on the lab
+# address in front of the store (plain HTTP on 127.0.0.1:3000), using the
+# certificate and key the team gives it. Campaign 13 issues the store a
+# certificate from the lab CA and serves it here on 443; Campaign 2 uses it to
+# add HTTPS on 3443. --off stops it. Terminates TLS and forwards to the store
+# on this host only; nothing leaves the lab.
+#   sudo vela-play https-door --start --cert store.crt --key store.key            front on :443
+#   sudo vela-play https-door --start --cert store.crt --key store.key --port 3443  Campaign 2's HTTPS site
+#   sudo vela-play https-door --off
+#   vela-play https-door --status
+# Options:
+#   --cert FILE   the certificate to present (required)
+#   --key FILE    its private key (required)
+#   --port N      the port to listen on (default 443)
+#   --to N        the plain-HTTP port of the store to forward to (default 3000)
+!
+PROXY_SCRIPT="$STATE_DIR/https-door.py"
+PORT_FILE="$STATE_DIR/port"
+
+play_start() {
+  local cert="" key="" port=443 to=3000
+  while [[ $# -gt 0 ]]; do case "$1" in
+    --cert) cert="$2"; shift 2 ;; --key) key="$2"; shift 2 ;;
+    --port) port="$2"; shift 2 ;; --to) to="$2"; shift 2 ;;
+    *) die "https-door: unknown option $1" ;; esac; done
+  [[ -n "$cert" && -n "$key" ]] || die "give --cert FILE and --key FILE (the certificate the team issued)."
+  [[ -r "$cert" ]] || die "cannot read the certificate $cert."
+  [[ -r "$key"  ]] || die "cannot read the key $key."
+  [[ "$port" =~ ^[0-9]+$ && "$to" =~ ^[0-9]+$ ]] || die "--port and --to take numbers."
+  cat > "$PROXY_SCRIPT" <<'PY'
+# Vela https-door: a tiny TLS-terminating reverse proxy for the lab store.
+# Listens with the team's cert/key and forwards plaintext to 127.0.0.1:<to>.
+import socket, ssl, sys, threading
+LISTEN_ADDR, LISTEN_PORT = sys.argv[1], int(sys.argv[2])
+TO_PORT = int(sys.argv[3]); CERT, KEY = sys.argv[4], sys.argv[5]
+ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+ctx.load_cert_chain(CERT, KEY)
+def pipe(a, b):
+    try:
+        while True:
+            d = a.recv(65536)
+            if not d: break
+            b.sendall(d)
+    except OSError:
+        pass
+    finally:
+        for s in (a, b):
+            try: s.shutdown(socket.SHUT_RDWR)
+            except OSError: pass
+            try: s.close()
+            except OSError: pass
+def handle(c):
+    try:
+        up = socket.create_connection(("127.0.0.1", TO_PORT), timeout=5)
+    except OSError:
+        c.close(); return
+    threading.Thread(target=pipe, args=(c, up), daemon=True).start()
+    threading.Thread(target=pipe, args=(up, c), daemon=True).start()
+srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+srv.bind((LISTEN_ADDR, LISTEN_PORT)); srv.listen(32)
+while True:
+    try:
+        raw, _ = srv.accept()
+    except OSError:
+        break
+    try:
+        tls = ctx.wrap_socket(raw, server_side=True)
+    except (ssl.SSLError, OSError):
+        try: raw.close()
+        except OSError: pass
+        continue
+    threading.Thread(target=handle, args=(tls,), daemon=True).start()
+PY
+  echo "$port" > "$PORT_FILE"
+  bg_start https-door python3 "$PROXY_SCRIPT" "$LAB_ADDR" "$port" "$to" "$cert" "$key"
+  ok "HTTPS front door on https://$LAB_ADDR:$port/ -> the store on 127.0.0.1:$to"
+  say "Users open https://$LAB_ADDR:$port/ ; trust the lab CA on their seat to clear the warning."
+}
+
+play_off() { bg_stop https-door; rm -f "$PORT_FILE"; ok "HTTPS front door off."; }
+play_stop() { play_off; }   # --stop is an alias for --off
+play_status() { bg_status https-door; [[ -r "$PORT_FILE" ]] && say "  port: $(cat "$PORT_FILE")"; }

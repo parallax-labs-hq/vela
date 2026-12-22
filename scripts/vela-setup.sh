@@ -1067,8 +1067,30 @@ if [[ -n "$src_scripts" ]]; then
   install -m 755 "$src_scripts/vela-zone.sh" /usr/local/bin/vela-zone
   case "$ROLE" in
     endpoint) install -m 755 "$src_scripts/vela-fault.sh" /usr/local/bin/vela-fault
-              install -m 755 "$src_scripts/vela-play.sh" /usr/local/bin/vela-play ;;
+              install -m 755 "$src_scripts/vela-play.sh" /usr/local/bin/vela-play
+              # vela-race (the key-length race, cyb-p12) runs on endpoints and the ops seat.
+              [[ -f "$src_scripts/vela-race" ]] && install -m 755 "$src_scripts/vela-race" /usr/local/bin/vela-race
+              # vela-door (the door/motion sensor service, cyb-p04) ships on every
+              # endpoint but runs only on the one with the sensor kit (ep-03). The
+              # unit is installed but not enabled; the lab starts it by hand.
+              if [[ -f "$src_scripts/vela-door" ]]; then
+                install -m 755 "$src_scripts/vela-door" /usr/local/bin/vela-door
+                [[ -f /etc/vela/door.env ]] || { install -d -m 755 /etc/vela; printf 'VELA_STORE_URL=http://%s:8040/api/ingest\nVELA_SENSOR=%s\nVELA_DOOR_PIN=17\nVELA_MOTION_PIN=27\n' "$LAB_PREFIX.$((10 + PX))" "$NAME" > /etc/vela/door.env 2>/dev/null || true; }
+                cat > /etc/systemd/system/vela-door.service <<'UNIT'
+[Unit]
+Description=Vela door and motion sensor (cyb-p04 physical-security lab)
+After=network-online.target
+[Service]
+EnvironmentFile=-/etc/vela/door.env
+ExecStart=/usr/local/bin/vela-door serve
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target
+UNIT
+                systemctl daemon-reload >/dev/null 2>&1 || true
+              fi ;;
     redteam)  install -m 755 "$src_scripts/vela-play.sh" /usr/local/bin/vela-play ;;
+    ops)      [[ -f "$src_scripts/vela-race" ]] && install -m 755 "$src_scripts/vela-race" /usr/local/bin/vela-race ;;
     server|capitolium)
       # Backup and restore (docs/setup/backup-restore-vela-01.md): a nightly
       # backup to /var/backups/vela (system disk, newest 7 kept); copy one to
@@ -1098,6 +1120,28 @@ UNIT
         systemctl enable --now vela-backup.timer >/dev/null 2>&1 \
           && ok "Nightly backup on (02:30, /var/backups/vela, newest 7 kept); restore with sudo vela-restore FILE" \
           || note "Could not turn on the nightly backup timer (systemctl status vela-backup.timer)"
+      fi
+      # vela-mail: the practice inbox for the phishing lab (cyb-p02), on vela-01.
+      # The unit is installed and enabled but loads only a small sample until the
+      # instructor play pack's message set is present; restart it to reload.
+      if [[ -f "$src_scripts/vela-mail" ]]; then
+        install -m 755 "$src_scripts/vela-mail" /usr/local/bin/vela-mail
+        [[ -f /etc/vela/mail.env ]] || { install -d -m 755 /etc/vela; printf 'VELA_MAIL_ADDR=%s\nVELA_MAIL_WEB_PORT=8025\nVELA_MAIL_SMTP_PORT=1025\n' "$ADDRESS" > /etc/vela/mail.env 2>/dev/null || true; }
+        cat > /etc/systemd/system/vela-mail.service <<'UNIT'
+[Unit]
+Description=Vela practice inbox (cyb-p02 phishing lab)
+After=network-online.target
+[Service]
+EnvironmentFile=-/etc/vela/mail.env
+ExecStart=/usr/local/bin/vela-mail serve
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target
+UNIT
+        systemctl daemon-reload >/dev/null 2>&1 || true
+        systemctl enable --now vela-mail >/dev/null 2>&1 \
+          && ok "Practice inbox on http://$ADDRESS:8025/ (restart to reload the message set: sudo systemctl restart vela-mail)" \
+          || note "Could not start vela-mail (systemctl status vela-mail)"
       fi ;;
   esac
   if [[ "$ROLE" == endpoint || "$ROLE" == redteam ]] && [[ -d "$src_scripts/range" ]]; then

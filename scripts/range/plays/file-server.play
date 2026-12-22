@@ -1,0 +1,72 @@
+# summary: a made-up staff file share on an endpoint (with a honeyfile) for the tripwire and hunt lessons
+# runs-on: endpoint
+# labs: cyb-p15
+# A setup play (no attack). It builds /srv/share with made-up folders
+# (contracts, payroll, menus), made-up staff accounts, and a tempting
+# "honeyfile" in contracts for the tripwire lab. Everything is invented and
+# tagged; --reset removes the accounts and the share.
+#   sudo vela-play file-server --start   build /srv/share and the staff accounts
+#   sudo vela-play file-server --reset   remove the share and the accounts
+#   vela-play file-server --status
+# The honeyfile's name matches the campaign's auditctl watch
+# (ALL-SUPPLIER-CONTRACTS-2027.txt in contracts).
+!
+GROUP=snapgram-staff
+SHARE=/srv/share
+HONEYFILE="$SHARE/contracts/ALL-SUPPLIER-CONTRACTS-2027.txt"
+# Made-up staff: username, full name.
+STAFF=(
+  "mreyes:M. Reyes"
+  "jlind:J. Lind"
+  "twhite:T. White"
+  "pdesai:P. Desai"
+)
+FOLDERS=(contracts payroll menus)
+
+play_start() {
+  [[ -d "$SHARE" ]] && die "$SHARE already exists (sudo vela-play file-server --reset first)."
+  getent group "$GROUP" >/dev/null || groupadd "$GROUP"
+  local entry u full
+  for entry in "${STAFF[@]}"; do
+    IFS=: read -r u full <<<"$entry"
+    if id "$u" >/dev/null 2>&1; then note "$u already exists; left as is"; continue; fi
+    useradd -m -c "$full (vela-lab)" -s /bin/bash -G "$GROUP" "$u"
+    passwd --lock "$u" >/dev/null 2>&1 || true
+    ok "Account $u ($full) created."
+  done
+  install -d -m 2770 "$SHARE"; chgrp "$GROUP" "$SHARE"
+  local f
+  for f in "${FOLDERS[@]}"; do
+    install -d -m 2770 "$SHARE/$f"; chgrp "$GROUP" "$SHARE/$f"
+    printf 'Made-up %s for the Vela lab. Nothing here is real.\n' "$f" > "$SHARE/$f/README.txt"
+  done
+  printf 'payroll run (made up): staff IDs HP-001..HP-040, amounts invented.\n' > "$SHARE/payroll/january.csv"
+  printf 'Harbor Point Clinic lunch menu (made up).\n' > "$SHARE/menus/week.txt"
+  # The honeyfile: a tempting name, made-up content, world-readable so anyone can trip it.
+  cat > "$HONEYFILE" <<'EOF'
+ALL SUPPLIER CONTRACTS 2027 (MADE UP — Vela lab honeyfile)
+Nobody has a work reason to open this. Any read is suspicious.
+Snapgram / WorstBuy supplier terms — all invented for teaching.
+EOF
+  chmod 644 "$HONEYFILE"
+  ok "Share built at $SHARE (contracts, payroll, menus) with the honeyfile $HONEYFILE"
+  say "Watch the honeyfile in the campaign with auditctl, or with Vela's file watch when it ships."
+}
+
+play_reset() {
+  rm -rf "$SHARE" && ok "Removed $SHARE." || note "Could not remove $SHARE."
+  local entry u
+  for entry in "${STAFF[@]}"; do
+    u="${entry%%:*}"
+    id "$u" >/dev/null 2>&1 || continue
+    getent passwd "$u" | grep -q 'vela-lab' || { note "$u is not tagged vela-lab; left as is"; continue; }
+    pkill -u "$u" 2>/dev/null || true
+    userdel -r "$u" 2>/dev/null && ok "Removed account $u." || note "Could not remove $u."
+  done
+  getent group "$GROUP" >/dev/null && { getent group "$GROUP" | cut -d: -f4 | grep -q . || groupdel "$GROUP" 2>/dev/null && ok "Removed group $GROUP."; } || true
+}
+
+play_status() {
+  [[ -d "$SHARE" ]] && say "  share: $SHARE ($(find "$SHARE" -type f 2>/dev/null | wc -l) file(s))" || say "  no share; run --start"
+  getent passwd | awk -F: '$5 ~ /vela-lab/ {print "  account  " $1}' || true
+}

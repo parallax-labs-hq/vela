@@ -1,0 +1,84 @@
+# summary: fill a USB stick with made-up store files for the "lost laptop" lesson, and wipe it after
+# runs-on: endpoint
+# labs: cyb-p12
+# A setup play (no attack). It writes a set of made-up store files onto a USB
+# stick the range lead has plugged in and mounted, so the team can play the
+# finder of a lost drive. Everything is invented (card numbers come from the
+# published test-card ranges, which are not real cards). --wipe removes exactly
+# the files it wrote. Run it on an endpoint to fill the stick, then move the
+# stick to ops-01 for the lab.
+#   sudo vela-play lost-laptop --start --to /media/USER/LABUSB   write the made-up files
+#   sudo vela-play lost-laptop --wipe  --to /media/USER/LABUSB   remove just those files
+#   vela-play lost-laptop --status --to /media/USER/LABUSB
+# Safety: --to must be a mounted path under /media or /mnt (never the system
+# disk); it only writes files, never formats; --wipe deletes only what it
+# recorded writing.
+!
+MANIFEST_NAME=".vela-lost-laptop.manifest"
+
+_check_dest() {
+  local to="$1"
+  [[ -n "$to" ]] || die "give --to MOUNT (the mounted USB stick, e.g. /media/$USER/LABUSB)."
+  [[ "$to" == /media/* || "$to" == /mnt/* ]] || die "STOP: --to must be under /media or /mnt (a removable stick), not '$to'."
+  [[ -d "$to" ]] || die "no such mounted folder: $to. Plug in and mount the stick first (lsblk shows it)."
+  mountpoint -q "$to" || findmnt -n "$to" >/dev/null 2>&1 || mount | grep -q " on $to " \
+    || die "STOP: $to is not a mount point. Point --to at the stick's mounted folder, not a folder on the system disk."
+}
+
+play_start() {
+  local to=""
+  while [[ $# -gt 0 ]]; do case "$1" in --to) to="$2"; shift 2 ;; *) die "lost-laptop: unknown option $1" ;; esac; done
+  _check_dest "$to"
+  local man="$to/$MANIFEST_NAME"
+  : > "$man"
+  _w() { local rel="$1"; shift; install -d "$(dirname "$to/$rel")"; cat > "$to/$rel"; echo "$rel" >> "$man"; ok "wrote $rel"; }
+  _w store/staff-list.csv <<'EOF'
+# Made-up WorstBuy store staff (Vela lab). Not real people.
+badge,name,role,email
+HP-001,M. Reyes,manager,m.reyes@worstbuy.example
+HP-002,J. Lind,cashier,j.lind@worstbuy.example
+HP-003,T. White,stockroom,t.white@worstbuy.example
+EOF
+  _w store/supplier-prices.csv <<'EOF'
+# Made-up supplier price sheet (Vela lab). Invented numbers.
+sku,item,cost,retail
+SKU-100,phone case,3.20,19.99
+SKU-205,usb cable,0.80,9.99
+SKU-330,earbuds,11.50,49.99
+EOF
+  _w store/customers-export.csv <<'EOF'
+# Made-up customer export (Vela lab). Card numbers are published TEST numbers,
+# not real cards (see https://docs.stripe.com/testing). Everything is invented.
+name,email,card,expires
+A. Example,a.example@example.com,4111111111111111,01/30
+B. Example,b.example@example.com,5555555555554444,04/31
+C. Example,c.example@example.com,378282246310005,09/29
+EOF
+  _w store/wifi-note.txt <<'EOF'
+Made-up note found on the lost laptop (Vela lab):
+  Back-office Wi-Fi: "WorstBuy-Back"  password: Register-2027!
+(Invented for teaching. Not a real network or password.)
+EOF
+  sync
+  ok "Wrote $(grep -c . "$man") made-up file(s) to $to. Move the stick to ops-01 for the finders."
+}
+
+play_wipe() {
+  local to=""
+  while [[ $# -gt 0 ]]; do case "$1" in --to) to="$2"; shift 2 ;; *) die "lost-laptop: unknown option $1" ;; esac; done
+  _check_dest "$to"
+  local man="$to/$MANIFEST_NAME"
+  [[ -r "$man" ]] || die "no manifest on $to; this play did not fill this stick (nothing wiped, to be safe)."
+  local rel removed=0
+  while read -r rel; do [[ -n "$rel" && -e "$to/$rel" ]] && { rm -f "$to/$rel"; removed=$((removed+1)); }; done < "$man"
+  # Remove now-empty folders we may have made, then the manifest.
+  rmdir "$to/store" 2>/dev/null || true
+  rm -f "$man"; sync
+  ok "Wiped $removed made-up file(s) from $to."
+}
+
+play_status() {
+  local to=""
+  while [[ $# -gt 0 ]]; do case "$1" in --to) to="$2"; shift 2 ;; *) shift ;; esac; done
+  [[ -n "$to" && -r "$to/$MANIFEST_NAME" ]] && { say "  filled: $to"; sed 's/^/    /' "$to/$MANIFEST_NAME"; } || say "  give --to MOUNT to check a stick"
+}

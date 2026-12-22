@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""vela-race: the key-length race for the AP Cybersecurity "Data at rest" lab.
+
+It shows why key length matters by brute-forcing toy keys and by factoring
+tiny RSA moduli, printing how many tries it took and how long. Everything it
+cracks is a message it made itself; it never touches another system or a real
+key. Installed by vela-setup on the analyst seats and ops-01.
+
+  vela-race --bits N      lock a made-up message with an N-bit key and brute
+                          force it (N is 8 to 40). Prints tries, time, tries/sec.
+  vela-race --rsa N       make an N-bit RSA modulus and factor it (N is 16 to
+                          64). Prints the factors and the time.
+  vela-race --help
+
+The toy cipher is an XOR stream from a key-seeded generator: it is for the
+lesson only and is not real encryption. Run small sizes first; 32 bits takes
+minutes on a Raspberry Pi, which is the whole point.
+"""
+import argparse
+import os
+import random
+import sys
+import time
+
+MARKER = b"VELA-RACE-OK:"          # how we know a guessed key is the right one
+SAMPLE = b"The seeding rate is 120 and the gate code is 4417."
+
+
+def keystream(key_int, n):
+    """A deterministic byte stream from an integer key (toy, not secure)."""
+    rng = random.Random(key_int)
+    return bytes(rng.randrange(256) for _ in range(n))
+
+
+def xor(data, ks):
+    return bytes(b ^ k for b, k in zip(data, ks))
+
+
+def race_bits(bits):
+    if not 8 <= bits <= 40:
+        sys.exit("vela-race: --bits is 8 to 40 (bigger would take far too long).")
+    plain = MARKER + SAMPLE
+    key = random.SystemRandom().randrange(2 ** bits)
+    cipher = xor(plain, keystream(key, len(plain)))
+    space = 2 ** bits
+    print("Racing a %d-bit key: %s possible keys." % (bits, format(space, ",")))
+    print("(The key was chosen at random; we do not use it to cheat.)")
+    start = time.monotonic()
+    found = None
+    tries = 0
+    for guess in range(space):
+        tries += 1
+        if xor(cipher[:len(MARKER)], keystream(guess, len(MARKER))) == MARKER:
+            # Confirm on the whole message.
+            if xor(cipher, keystream(guess, len(cipher))) == plain:
+                found = guess
+                break
+    elapsed = time.monotonic() - start
+    rate = tries / elapsed if elapsed > 0 else float("inf")
+    print("-" * 56)
+    if found is None:
+        print("No key found (unexpected).")
+        return 1
+    print("Found the key after %s tries in %.3f s" % (format(tries, ","), elapsed))
+    print("Speed: %s tries per second" % format(int(rate), ","))
+    print("The message was: %r" % xor(cipher, keystream(found, len(cipher)))[len(MARKER):].decode("utf-8", "replace"))
+    # A note to help the extrapolation in the lab.
+    if rate > 0:
+        for b in (56, 128):
+            years = (2 ** b) / rate / (60 * 60 * 24 * 365)
+            print("At this speed, %d bits would take about %.1e years." % (b, years))
+    return 0
+
+
+def _is_probable_prime(n):
+    if n < 2:
+        return False
+    for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        if n % p == 0:
+            return n == p
+    d = n - 1
+    r = 0
+    while d % 2 == 0:
+        d //= 2
+        r += 1
+    for a in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        x = pow(a, d, n)
+        if x in (1, n - 1):
+            continue
+        for _ in range(r - 1):
+            x = x * x % n
+            if x == n - 1:
+                break
+        else:
+            return False
+    return True
+
+
+def _random_prime(bits):
+    while True:
+        p = random.SystemRandom().randrange(2 ** (bits - 1), 2 ** bits) | 1
+        if _is_probable_prime(p):
+            return p
+
+
+def _pollard_rho(n):
+    if n % 2 == 0:
+        return 2
+    while True:
+        x = random.randrange(2, n)
+        y = x
+        c = random.randrange(1, n)
+        d = 1
+        while d == 1:
+            x = (x * x + c) % n
+            y = (y * y + c) % n
+            y = (y * y + c) % n
+            d = _gcd(abs(x - y), n)
+        if d != n:
+            return d
+
+
+def _gcd(a, b):
+    while b:
+        a, b = b, a % b
+    return a
+
+
+def race_rsa(bits):
+    if not 16 <= bits <= 64:
+        sys.exit("vela-race: --rsa is 16 to 64 bits (bigger toy moduli take too long to factor here).")
+    half = bits // 2
+    p = _random_prime(half)
+    q = _random_prime(bits - half)
+    while q == p:
+        q = _random_prime(bits - half)
+    n = p * q
+    print("A toy %d-bit RSA modulus n = %d" % (n.bit_length(), n))
+    print("Factoring it finds the private key without trying every key.")
+    start = time.monotonic()
+    f = _pollard_rho(n)
+    elapsed = time.monotonic() - start
+    g = n // f
+    print("-" * 56)
+    print("Factored in %.3f s:  %d = %d x %d" % (elapsed, n, f, g))
+    print("Compare this with the AES race at the same bit count: factoring is far faster,")
+    print("which is why an RSA key must be much longer than a symmetric key for the same strength.")
+    return 0
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(prog="vela-race", add_help=True,
+                                 description="The key-length race (toy ciphers, for the lab only).")
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--bits", type=int, metavar="N", help="brute-force an N-bit toy key (8-40)")
+    g.add_argument("--rsa", type=int, metavar="N", help="factor an N-bit toy RSA modulus (16-64)")
+    args = ap.parse_args(argv)
+    if args.bits is not None:
+        return race_bits(args.bits)
+    return race_rsa(args.rsa)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

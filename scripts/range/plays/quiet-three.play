@@ -1,0 +1,95 @@
+# summary: three quiet actions on one scoped device (new account, new service, a connection out) for the endpoint-watch lesson
+# runs-on: redteam
+# labs: cyb-p11
+# A red-team play: on ONE device in the loaded scope it makes three small,
+# quiet changes, one at a time, so the team can measure how fast each
+# detection method notices: a new local account, a new listening service, and
+# an outbound connection back to sen-RT1. Each change is tagged vela-lab and
+# --undo removes all three. On a host with a shell (ep-01, ep-10) it works over
+# SSH as the lab admin account; on ep-03 (the tractor, no shell) it uses the
+# controller's own panel instead.
+#   sudo vela-play quiet-three --start --target 10.44.0.61
+#   sudo vela-play quiet-three --undo  --target 10.44.0.61
+#   vela-play quiet-three --status
+# Options:
+#   --target A   the one device to act on (required; must be in the scope)
+#   --user U     the lab admin account on the target with sudo (default labadmin)
+#   --delay S    seconds between the three actions (default 20, so each is separable)
+# SSH uses the lab admin key on sen-RT1 (~/.ssh/vela-lab) or VELA_LAB_PW; the
+# made-up credential ships in the instructor pack, not here.
+!
+ACCT=quiet3                 # the made-up account this play creates (tagged vela-lab)
+MARK=vela-quiet-three       # a marker in the listener/connection command lines, for undo
+SRV_PORT=9009               # the new listening service's port on the target
+OUT_PORT=4444               # the port on sen-RT1 the target connects back to
+
+_ssh() { ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8 ${SSH_KEY:+-i "$SSH_KEY"} "$SSH_USER@$TGT" "$@"; }
+_ssh_run() {
+  if [[ -n "${VELA_LAB_PW:-}" ]] && command -v sshpass >/dev/null; then
+    sshpass -p "$VELA_LAB_PW" ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8 "$SSH_USER@$TGT" "$@"
+  else
+    _ssh "$@"
+  fi
+}
+
+play_start() {
+  local delay=20
+  TGT=""; SSH_USER=labadmin; SSH_KEY=""
+  [[ -r "$HOME/.ssh/vela-lab" ]] && SSH_KEY="$HOME/.ssh/vela-lab"
+  while [[ $# -gt 0 ]]; do case "$1" in
+    --target) TGT="$2"; shift 2 ;; --user) SSH_USER="$2"; shift 2 ;; --delay) delay="$2"; shift 2 ;;
+    *) die "quiet-three: unknown option $1" ;; esac; done
+  [[ -n "$TGT" ]] || die "give --target (one device in the scope)."
+  target "$TGT"
+  [[ "$delay" =~ ^[0-9]+$ ]] || die "--delay takes seconds."
+
+  if [[ "$TGT" == *.63 ]]; then
+    # ep-03 is the tractor controller: no shell, so use its panel.
+    say "  [1/3] a new sign-in on the controller panel"
+    curl -s -o /dev/null --max-time 5 -d "u=admin&p=tractor" "http://$TGT/login" || note "panel sign-in did not answer"
+    sleep "$delay"
+    say "  [2/3] a changed setting on the controller (encrypted telemetry on)"
+    curl -s -o /dev/null --max-time 5 -d "tls_telemetry=on" "http://$TGT/settings" || note "panel setting did not answer"
+    sleep "$delay"
+    say "  [3/3] a connection out: a Telnet session to the controller from sen-RT1"
+    { printf 'admin\ntractor\nstatus\nexit\n'; sleep 2; } | timeout 6 nc "$TGT" 23 >/dev/null 2>&1 || true
+    ok "Three quiet actions done on the controller at $TGT (panel sign-in, setting change, Telnet). Undo with --undo."
+    return 0
+  fi
+
+  # A host with a shell: SSH in as the lab admin.
+  _ssh_run true 2>/dev/null || die "cannot SSH to $SSH_USER@$TGT. Give --user, put the lab admin key at ~/.ssh/vela-lab, or set VELA_LAB_PW (sshpass)."
+  say "  [1/3] add a quiet local account ($ACCT)"
+  _ssh_run "sudo useradd -M -s /usr/sbin/nologin -c 'quiet-three ($MARK)' $ACCT 2>/dev/null; sudo passwd -l $ACCT >/dev/null 2>&1; echo done" >/dev/null \
+    && ok "account $ACCT added on $TGT" || note "could not add the account (does $SSH_USER have sudo?)"
+  sleep "$delay"
+  say "  [2/3] start a new listening service on port $SRV_PORT"
+  _ssh_run "nohup python3 -m http.server $SRV_PORT --bind 0.0.0.0 >/tmp/$MARK-srv.log 2>&1 & echo started # $MARK" >/dev/null \
+    && ok "listener on $TGT:$SRV_PORT" || note "could not start the listener"
+  sleep "$delay"
+  say "  [3/3] open an outbound connection back to sen-RT1 ($LAB_ADDR:$OUT_PORT)"
+  # A brief heartbeat connection from the target to sen-RT1, tagged for undo.
+  ( timeout $((delay + 10)) nc -lk -p "$OUT_PORT" >/dev/null 2>&1 & ) 2>/dev/null || true
+  _ssh_run "nohup bash -c 'for i in \$(seq 1 20); do (echo $MARK; sleep 1) >/dev/tcp/$LAB_ADDR/$OUT_PORT 2>/dev/null; sleep 2; done' >/dev/null 2>&1 & echo out # $MARK" >/dev/null \
+    && ok "outbound connection from $TGT to sen-RT1 started" || note "could not open the outbound connection"
+  ok "Three quiet actions done on $TGT. Undo them with: sudo vela-play quiet-three --undo --target $TGT"
+}
+
+play_undo() {
+  TGT=""; SSH_USER=labadmin; SSH_KEY=""
+  [[ -r "$HOME/.ssh/vela-lab" ]] && SSH_KEY="$HOME/.ssh/vela-lab"
+  while [[ $# -gt 0 ]]; do case "$1" in
+    --target) TGT="$2"; shift 2 ;; --user) SSH_USER="$2"; shift 2 ;; *) die "quiet-three: unknown option $1" ;; esac; done
+  [[ -n "$TGT" ]] || die "give --target (the device you ran it on)."
+  target "$TGT"
+  if [[ "$TGT" == *.63 ]]; then
+    curl -s -o /dev/null --max-time 5 -d "tls_telemetry=" "http://$TGT/settings" 2>/dev/null || true
+    ok "Controller setting put back. (Run sudo vela-play tractor --reset for a full reset.)"
+    return 0
+  fi
+  _ssh_run "sudo userdel -r $ACCT 2>/dev/null; pkill -f '$MARK' 2>/dev/null; pkill -f 'http.server $SRV_PORT' 2>/dev/null; rm -f /tmp/$MARK-srv.log; echo cleaned" >/dev/null \
+    && ok "Removed the account, the listener and the connection on $TGT." \
+    || note "Could not reach $TGT to undo; remove $ACCT, the port $SRV_PORT listener and the $MARK process by hand."
+}
+
+play_status() { say "  quiet-three acts over SSH (or the ep-03 panel); nothing runs in the background on sen-RT1."; }
