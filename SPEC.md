@@ -271,7 +271,7 @@ Status, next steps and estimated dates are kept in one place:
 | 1 | Foundation: one Pi in LIVE mode, Suricata alerts → pipeline → simple dashboard | Built; Capitolium build run on a mini PC; Pi and LIVE runs pending |
 | 2 | BLUE core: alert queue, triage, cases, ATT&CK mapping, plain-language explanations | Built and merged; acceptance on real gear pending |
 | 3 | TEST sandbox: isolated network, pcap replay, first scenario files | Scenario 001 as a file; format (Q9) open |
-| 4 | RED team: attacker containers, objectives | Prototype merged (off by default); ADR for the real sandbox open |
+| 4 | RED team: attacker containers, objectives | Prototype merged (off by default); ADR 0006 for the real sandbox proposed 2026-12-22 |
 | 5 | PURPLE: joint exercises, detection-gap reports, rule tuning | Coverage report built; tuning workflow not started |
 | 6 | Classroom: multiple ranges, teacher console, assignments, grading | Class coverage started; learning layer (ADR 0003) merged |
 | After 1 | Animus, the personal machine mode (section 3): host sensor, "this machine" view, host actions | First slice built: ANIMUS mode and osquery host sensor (ADR 0005; osquery only, approved 2026-12-14) |
