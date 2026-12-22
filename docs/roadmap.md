@@ -52,8 +52,8 @@ a phase, lab or decision changes state.
 
 | Item | Needed for |
 |---|---|
-| School IT's written approvals (Q27) | Any student use of the lab Wi-Fi |
-| Student acceptable-use agreement final text (Q10) | Any LIVE classroom use |
+| School IT's written approvals (Q27; request drafted 2026-12-22, kept private, not sent) | Any student use of the lab Wi-Fi |
+| Student acceptable-use agreement final text (Q10; drafted 2026-12-22, kept private, needs review) | Any LIVE classroom use |
 
 ## Gear status
 
