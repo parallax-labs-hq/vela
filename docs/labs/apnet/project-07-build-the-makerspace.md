@@ -550,7 +550,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 | Tool | What it does | Status |
 |---|---|---|
 | Range pack | Client role cards, AI service figures | drafted 2026-12-18: [range pack](range-pack/project-07-build-the-makerspace.md) |
-| lab-read user | Read-only RouterOS sign-in | **to build** |
+| lab-read user | Read-only RouterOS sign-in (lab-read.rsc) | built (not yet run on gear) |
 | rtr-02 | The managed practice switch | built ([Provision rtr-02](../../setup/provision-rtr-02.md)) |
 | vela-zone | Moves endpoints between networks | built 2026-12-15 (not yet run on gear) |
 | Practice kit | Unmanaged switch, patch cables | have |

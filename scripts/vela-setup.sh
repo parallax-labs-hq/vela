@@ -629,15 +629,17 @@ install_targets() {
   cat > /etc/vela/target-guard.nft <<GUARD
 # Vela target guard (vela-setup.sh). The practice targets on this device
 # answer only on the lab port $IFACE: never on the update network or any
-# other port. Everything else is left as it is.
+# other port. Everything else is left as it is. The Game Day kit (Campaign 9)
+# adds the match server (udp 7777) and the scoreboard (tcp 8088); the stream
+# ingest reuses the speed-test port (5201).
 table inet vela_target_guard
 delete table inet vela_target_guard
 table inet vela_target_guard {
   chain input {
     type filter hook input priority 0; policy accept;
     iif "lo" accept
-    iifname != "$IFACE" tcp dport { 80, 3000, 3306, 5201 } drop
-    iifname != "$IFACE" udp dport 5201 drop
+    iifname != "$IFACE" tcp dport { 80, 3000, 3306, 5201, 8088 } drop
+    iifname != "$IFACE" udp dport { 5201, 7777 } drop
   }
 }
 GUARD
@@ -660,7 +662,7 @@ UNIT
   systemctl daemon-reload
   systemctl enable vela-target-guard >/dev/null 2>&1
   systemctl restart vela-target-guard
-  ok "Target guard on: ports 80, 3000, 3306 and 5201 answer on $IFACE only"
+  ok "Target guard on: ports 80, 3000, 3306, 5201, 7777 and 8088 answer on $IFACE only"
   # (Re)create the containers, so a new image or new branding takes effect.
   # Juice Shop starts fresh every time; DVWA keeps its database in a volume.
   docker rm -f vela-juice-shop vela-dvwa vela-dvwa-db >/dev/null 2>&1 || true
@@ -1064,6 +1066,7 @@ done
 # The range tools, installed where their labs use them (docs/range-tools.md):
 #   vela-zone  every provisioned device (moves it into a lab zone and back)
 #   vela-fault endpoints (plants and clears troubleshooting faults)
+#   vela-hunt  endpoints (builds the Campaign 10 scavenger hunt on ep-02)
 #   vela-play  endpoints (setup plays) and sen-RT (red-team plays), plus the
 #              setup plays and scope files under /usr/local/share/vela/range
 src_scripts=""; for d in "$here" "${SRC:+$SRC/scripts}" /opt/vela/scripts; do [[ -n "$d" && -f "$d/vela-zone.sh" ]] && { src_scripts="$d"; break; }; done
@@ -1072,6 +1075,8 @@ if [[ -n "$src_scripts" ]]; then
   case "$ROLE" in
     endpoint) install -m 755 "$src_scripts/vela-fault.sh" /usr/local/bin/vela-fault
               install -m 755 "$src_scripts/vela-play.sh" /usr/local/bin/vela-play
+              # vela-hunt (the Campaign 10 scavenger hunt, net-p10) runs on ep-02.
+              [[ -f "$src_scripts/vela-hunt.sh" ]] && install -m 755 "$src_scripts/vela-hunt.sh" /usr/local/bin/vela-hunt
               # vela-race (the key-length race, cyb-p12) runs on endpoints and the ops seat.
               [[ -f "$src_scripts/vela-race" ]] && install -m 755 "$src_scripts/vela-race" /usr/local/bin/vela-race
               # vela-door (the door/motion sensor service, cyb-p04) ships on every
@@ -1163,6 +1168,7 @@ if [[ "${FIRST_BACKUP:-no}" == yes ]]; then
 fi
 cmds="vela-check"; command -v vela-zone >/dev/null && cmds+=", vela-zone"
 command -v vela-fault >/dev/null && cmds+=", vela-fault"; command -v vela-play >/dev/null && cmds+=", vela-play"
+command -v vela-hunt >/dev/null && cmds+=", vela-hunt"
 command -v vela-backup >/dev/null && cmds+=", vela-backup, vela-restore"
 command -v vela-check >/dev/null && ok "Commands: sudo vela-setup (run again any time), $cmds" \
   || note "vela-check not installed: put vela-check.sh next to vela-setup.sh and run again"

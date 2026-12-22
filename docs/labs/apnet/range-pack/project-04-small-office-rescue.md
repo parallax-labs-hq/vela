@@ -49,10 +49,10 @@ rsw-01 and sw-01 with rsw-check.
 **Before class**
 
 - Bench in **LIVE** mode. ep-04 provisioned and on vela-lab at 10.44.0.64.
-- The read-only "lab-read" RouterOS user on rsw-01, sw-01 and ap-01
-  (still to build in the provisioning scripts; until then, add it by hand:
-  /user add name=lab-read group=read password=... on each, password from
-  the instructor packet).
+- The read-only "lab-read" RouterOS user on rsw-01, sw-01 and ap-01, added
+  by the lab-read.rsc script (set the velaLabReadKey and velaLabReadAction
+  globals, password from the instructor packet). It can also be added by
+  hand if needed: /user add name=lab-read group=read password=... on each.
 - **The undocumented device:** the device the instructor packet names,
   cabled to sw-01 ether4 with no label, powered on before students arrive.
 - Tape over rsw-01's port labels.

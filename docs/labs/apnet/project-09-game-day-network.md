@@ -97,7 +97,7 @@ firewall rules between them.
 
 | Item | Ready when |
 |---|---|
-| Zones | The Filter between zones phase of Campaign 8 build, from the lab profile **(to build: rsw-lab net-3-5)**, with a zone 1 DHCP pool |
+| Zones | The Filter between zones phase of Campaign 8 build, from the lab profile (rsw-lab net-3-5), with a zone 1 DHCP pool |
 | ep-03 | On DHCP in zone 1 (vela-fault dhcp-no-answer, with the zone 1 DHCP server on) |
 | Fault deck | The lab's fault cards ([range pack](range-pack/project-09-game-day-network.md)), each with how to plant it, the symptom card and the reset |
 | Practice router | For the crowded-channel fault: set to the same channel as ap-01, near it, connected to nothing |
@@ -218,7 +218,7 @@ it. Every box in the lab has a job on game day.
 | adm-01 | **Range control's console**; never part of the exercise | 0 | 10.44.0.51 | rsw-01 ether2 |
 
 Spectators' devices are simulated: ep-04 joins the guest network and
-the Game Day kit makes crowd traffic from it **(to build)**.
+the Game Day kit makes crowd traffic from it.
 
 #### Zones
 
@@ -288,7 +288,7 @@ already provisioned with their guides and checked to **READY**.
 | sw-01 | Provisioned as a plain stage switch at 10.44.0.2 ([Provision sw-01](../../setup/provision-sw-01.md)). Today we use the second MikroTik hEX S; see "Choosing the hardware" |
 | Saved settings | rsw-01, sw-01 and ap-01 each have a saved copy of their provisioned settings (the provisioning guides' last step), so they can be put back after the lab |
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) works end to end in LIVE mode: the reference range with classroom Wi-Fi, sw-01 on ether8, and the sensor copying ether6 and ether8 |
-| Game Day kit | Installed on ep-10, ep-01 to ep-04 **(to build)** |
+| Game Day kit | Installed on ep-10, ep-01 to ep-04 (gameday.play, run with vela-play) |
 | Authorization | LIVE mode: the school administrator sign-off and each student's acceptable-use agreement are on file ([classroom use](../../classroom-use.md)). sen-RT1 runs only from adm-01's instructions, inside the closed lab |
 | Instructor packet | The game day injects and the reference build are on the instructor site (sign-in only) |
 | Cables | 9 Ethernet cables (Cat 6, 1 to 2 m): the 8 in the port map plus one spare for the red cell |
@@ -314,9 +314,8 @@ cable.
 <summary><b>Putting it back.</b> One reset at the end returns every device to its provisioned state.</summary>
 
 At the end of the lab, restore rsw-01, sw-01 and ap-01 from their saved
-settings, and run the zone reset on each endpoint **(to build:
-vela-zone 0)**, which puts its lab address back to zone 0 with no
-gateway. Then run each device's check script to READY. The range is
+settings, and run the zone reset on each endpoint with sudo vela-zone 0,
+which puts its lab address back to zone 0 with no gateway. Then run each device's check script to READY. The range is
 then ready for any other lab.
 
 </details>
@@ -457,7 +456,7 @@ ip route
     trunk to sw-01 (ether8). In Vela, confirm you see traffic from every
     zone. Then answer: **what can't the sensor see?** (Hint: two player
     stations talking to each other on sw-01.)
-18. **Dress rehearsal.** Start the Game Day kit **(to build)**: the
+18. **Dress rehearsal.** Start the Game Day kit: the
     match runs between ep-02 and ep-03 through ep-10, ep-01 pushes the
     stream, and ep-04 on guest Wi-Fi makes crowd traffic. Watch the
     players' **latency, jitter and loss** on the scoreboard and in Vela.
@@ -572,11 +571,11 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 
 | Tool | What it does | Status |
 |---|---|---|
-| rsw-lab net-3-5 | Builds the zones and rules, and resets them | **to build** |
-| rsw-fault | Built: port-off, dhcp-off, wifi-off. Still needed: a shrunken pool, a rule moved up, PoE power cycling on ether6, ap-01's channel | partly built; the four new faults are **to build** |
+| rsw-lab net-3-5 | Builds the zones and rules, and resets them | built (not yet run on gear) |
+| rsw-fault | port-off, dhcp-off, wifi-off, plus pool-shrink (a shrunken pool), rule-up (a rule moved up), poe-cycle (PoE power cycling on ether6) and ap-channel (ap-01's channel) | built (the four new faults not yet run on gear) |
 | vela-fault | wrong-mask, duplicate-address, dhcp-no-answer and wrong-gateway (2026-12-20) built | built |
 | Fault deck | Cards with plant, symptom and reset | drafted 2026-12-18: [range pack](range-pack/project-09-game-day-network.md) |
-| Game Day kit | On ep-10: a match server (UDP 7777), a scoreboard page (TCP 8088) and a stream ingest (TCP 5201). On ep-02 and ep-03: a player client that sends match traffic and reports latency, jitter and loss. On ep-01: a steady stream upload. On ep-04: crowd traffic. Needs ep-10's target guard to allow the three new ports | **to build** |
+| Game Day kit | On ep-10: a match server (UDP 7777), a scoreboard page (TCP 8088) and a stream ingest (TCP 5201). On ep-02 and ep-03: a player client that sends match traffic and reports latency, jitter and loss. On ep-01: a steady stream upload. On ep-04: crowd traffic. ep-10's target guard now allows TCP 8088 and UDP 7777 | built (gameday.play) |
 | vela-zone | Moves an endpoint to 10.44.Z.<its number> with gateway 10.44.Z.1, and back to zone 0 with no gateway | built 2026-12-15 (not yet run on gear) |
 | [Provision ops-01](../../setup/provision-ops-01.md) | The team's engineering and NOC seat: Debian 13 with Xfce, WinBox, Brave and Wireshark, at 10.44.0.91 | built 2026-12-15 (not yet run on gear) |
 | [Provision sw-01](../../setup/provision-sw-01.md) | The stage switch: name, 10.44.0.2, ports labeled, settings saved | built 2026-12-15 (not yet run on gear) |

@@ -1,0 +1,222 @@
+# summary: the Game Day kit: match server + scoreboard on ep-10, player/stream/crowd clients on the other endpoints
+# runs-on: endpoint
+# labs: net-p09
+# A setup play (no attack). It is the Game Day kit for AP Networking
+# Campaign 9, Phase 2: a live esports event on the lab network. Range control
+# starts one part on each endpoint; every part listens or sends on the lab
+# port only, inside 10.44.0.0/16.
+#
+#   On ep-10 (the event server):
+#     sudo vela-play gameday --server
+#       match server (UDP 7777): echoes each player packet so the player can
+#         measure its latency, jitter and loss;
+#       scoreboard (TCP 8088): a web page at http://<ep-10>:8088/ showing the
+#         Harbor Cup score and each player's latency, jitter and loss;
+#       the stream ingest is the speed-test server (iperf3, TCP 5201) that
+#       --targets already runs; ep-01's --stream feeds it.
+#   On ep-02 and ep-03 (player stations):
+#     sudo vela-play gameday --player --to 10.44.2.70 --as "Foundry Forge"
+#       sends match traffic to the server, measures its own latency, jitter
+#       and loss, prints them, and reports them to the scoreboard.
+#   On ep-01 (the judges' desk, the livestream encoder):
+#     sudo vela-play gameday --stream --to 10.44.2.70
+#       a steady upload to the stream ingest (iperf3 to port 5201).
+#   On ep-04 (guest Wi-Fi):
+#     sudo vela-play gameday --crowd --to 10.44.2.70
+#       spectator traffic: steady web requests to the scoreboard and the store,
+#       and a download from the stream ingest.
+#
+#   sudo vela-play gameday --stop       stop every part on this device
+#   vela-play gameday --status
+#
+# Options:
+#   --to A        the event server's address (ep-10; required for player,
+#                 stream and crowd). Must be in the lab range and reached
+#                 through the lab port.
+#   --as NAME     the player or team name shown on the scoreboard (player;
+#                 default this device's name)
+#   --rate N      player packets a second (default 50) / crowd requests a
+#                 second (default 5)
+#
+# The match server and scoreboard bind the lab address only, so the target
+# guard (ports 7777 and 8088, lab port only) keeps them off the update
+# network. Nothing here leaves 10.44.0.0/16.
+!
+GD_RATE=""
+# A client destination: in the lab range and routed out the lab port (an
+# endpoint does not run the red-team guard, so the kit checks the server
+# itself, as office-traffic does).
+_server() {
+  local to="$1"
+  [[ -n "$to" ]] || die "give the event server: --to 10.44.2.70 (ep-10)."
+  [[ "$to" =~ ^10\.44\.[0-9]{1,3}\.[0-9]{1,3}$ ]] || die "--to must be a lab address (10.44.x.y)."
+  in_lab_range "$to/32" || die "STOP: $to is outside the lab range 10.44.0.0/16."
+  local dev; dev=$(ip -o route get "$to" 2>/dev/null | sed -nE 's/.* dev ([^ ]+).*/\1/p')
+  [[ "$dev" == "$IFACE" ]] || die "STOP: $to is not reached through the lab port $IFACE (it would use '${dev:-nothing}')."
+}
+
+play_server() {
+  # The match server (UDP 7777) and the scoreboard (TCP 8088), one process,
+  # bound to the lab address only.
+  local py="$STATE_DIR/gameday-server.py"
+  cat > "$py" <<'PY'
+import http.server, json, socket, sys, threading, time, html
+ADDR = sys.argv[1]
+MATCH_PORT, WEB_PORT = 7777, 8088
+TEAMS = ("Foundry Forge", "Eastside Riptide")
+state = {"players": {}, "score": {TEAMS[0]: 0, TEAMS[1]: 0}, "started": time.time()}
+lock = threading.Lock()
+
+def match_server():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.bind((ADDR, MATCH_PORT))
+    while True:
+        try:
+            data, who = s.recvfrom(2048)
+        except OSError:
+            continue
+        s.sendto(data, who)                      # echo straight back, timestamp and all
+        with lock:
+            p = state["players"].setdefault(who[0], {"name": who[0], "packets": 0})
+            p["packets"] += 1
+
+class Score(http.server.BaseHTTPRequestHandler):
+    def _send(self, code, body, ctype="text/html"):
+        self.send_response(code); self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body))); self.end_headers()
+        self.wfile.write(body)
+    def do_POST(self):
+        if self.path != "/report":
+            self._send(404, b"no"); return
+        n = int(self.headers.get("Content-Length") or 0)
+        try:
+            r = json.loads(self.rfile.read(n) or b"{}")
+        except ValueError:
+            r = {}
+        with lock:
+            # Key on the address the server sees (the same host sends the UDP
+            # packets and this report), so the two merge into one player row.
+            key = self.client_address[0]
+            p = state["players"].setdefault(key, {"name": key, "packets": 0})
+            p["name"] = r.get("name", p["name"])
+            for k in ("latency", "jitter", "loss"):
+                if k in r: p[k] = r[k]
+            # A made-up match score: a clean connection scores for its team.
+            team = TEAMS[len(state["players"]) % 2]
+            if r.get("loss", 100) < 2: state["score"][team] = state["score"].get(team, 0) + 1
+        self._send(200, b"ok")
+    def do_GET(self):
+        with lock:
+            rows = ""
+            for p in sorted(state["players"].values(), key=lambda x: x["name"]):
+                rows += ("<tr><td>%s</td><td>%d</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
+                    html.escape(str(p.get("name"))), p.get("packets", 0),
+                    ("%.1f" % p["latency"]) if "latency" in p else "-",
+                    ("%.1f" % p["jitter"]) if "jitter" in p else "-",
+                    ("%.1f" % p["loss"]) if "loss" in p else "-"))
+            score = state["score"]
+            mins = int((time.time() - state["started"]) // 60)
+        body = ("""<!doctype html><html><head><meta charset=utf-8>
+<meta http-equiv=refresh content=2><title>Harbor Cup scoreboard</title>
+<style>body{font-family:system-ui,sans-serif;background:#0b1020;color:#e6edf3;margin:2rem}
+h1{color:#22d3ee}table{border-collapse:collapse;margin-top:1rem;font-size:1.1rem}
+th,td{border:1px solid #334;padding:.4rem .8rem;text-align:right}th{color:#a78bfa}
+td:first-child,th:first-child{text-align:left}.score{font-size:2rem;color:#f0f}</style></head>
+<body><h1>Harbor Cup \u2014 Pier 9 Arena</h1>
+<p class=score>%s %d \u2013 %d %s</p><p>Match clock: %d min (lab, made up)</p>
+<table><tr><th>Player</th><th>Packets</th><th>Latency ms</th><th>Jitter ms</th><th>Loss %%</th></tr>
+%s</table><p style="color:#8b98a5">Vela Game Day kit. Everything here is made up for the lab.</p>
+</body></html>""" % (TEAMS[0], score.get(TEAMS[0], 0), score.get(TEAMS[1], 0), TEAMS[1], mins, rows)).encode()
+        self._send(200, body)
+    def log_message(self, *a): pass
+
+threading.Thread(target=match_server, daemon=True).start()
+http.server.ThreadingHTTPServer((ADDR, WEB_PORT), Score).serve_forever()
+PY
+  bg_start gameday-server python3 "$py" "$LAB_ADDR"
+  ok "Match server on udp://$LAB_ADDR:7777, scoreboard on http://$LAB_ADDR:8088/"
+  note "The stream ingest is the speed-test server (iperf3, port 5201) that --targets runs; ep-01's --stream feeds it."
+}
+
+play_player() {
+  local to="" name="$NAME" rate=50
+  while [[ $# -gt 0 ]]; do case "$1" in --to) to="$2"; shift 2 ;; --as) name="$2"; shift 2 ;; --rate) rate="$2"; shift 2 ;; *) die "gameday --player: unknown option $1" ;; esac; done
+  _server "$to"
+  [[ "$rate" =~ ^[0-9]+$ ]] && (( rate >= 1 && rate <= 200 )) || die "--rate is 1 to 200 packets a second."
+  local py="$STATE_DIR/gameday-player.py"
+  cat > "$py" <<'PY'
+import json, socket, sys, time, urllib.request
+server, name, rate = sys.argv[1], sys.argv[2], int(sys.argv[3])
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.settimeout(0)
+sent = {}; rtts = []; recvd = 0; nsent = 0; seq = 0; last_report = time.time()
+interval = 1.0 / rate
+while True:
+    now = time.time()
+    seq += 1; nsent += 1
+    sent[seq] = now
+    try:
+        s.sendto(b"%d %f" % (seq, now), (server, 7777))
+    except OSError:
+        pass
+    # drain echoes
+    while True:
+        try:
+            data, _ = s.recvfrom(2048)
+        except (BlockingIOError, OSError):
+            break
+        try:
+            q, t = data.split(); q = int(q); t = float(t)
+        except ValueError:
+            continue
+        if q in sent:
+            rtts.append((now - sent.pop(q)) * 1000.0); recvd += 1
+    if now - last_report >= 2.0:
+        window = rtts[-200:]
+        latency = sum(window) / len(window) if window else 0.0
+        jitter = (sum(abs(window[i] - window[i-1]) for i in range(1, len(window))) / (len(window) - 1)) if len(window) > 1 else 0.0
+        loss = 100.0 * (nsent - recvd) / nsent if nsent else 0.0
+        print("latency %.1f ms  jitter %.1f ms  loss %.1f %%" % (latency, jitter, loss), flush=True)
+        body = json.dumps({"name": name, "latency": latency, "jitter": jitter, "loss": loss}).encode()
+        try:
+            urllib.request.urlopen(urllib.request.Request("http://%s:8088/report" % server, data=body,
+                headers={"Content-Type": "application/json"}), timeout=2)
+        except Exception:
+            pass
+        nsent = recvd = 0; sent.clear(); rtts = rtts[-200:]; last_report = now
+    time.sleep(max(0, interval - (time.time() - now)))
+PY
+  bg_start gameday-player python3 "$py" "$to" "$name" "$rate"
+  ok "Player '$name' sending $rate packets a second to $to:7777; reporting to the scoreboard at $to:8088"
+  say "  watch this station's latency, jitter and loss: journalctl -u vela-play-gameday-player -f"
+}
+
+play_stream() {
+  local to=""
+  while [[ $# -gt 0 ]]; do case "$1" in --to) to="$2"; shift 2 ;; *) die "gameday --stream: unknown option $1" ;; esac; done
+  _server "$to"
+  need_tool iperf3
+  # A steady upload to the stream ingest (the speed-test server on 5201).
+  bg_start gameday-stream iperf3 -c "$to" -p 5201 -t 86400 -b 8M
+  ok "Streaming to $to:5201 at about 8 Mbit/s (the livestream upload)"
+}
+
+play_crowd() {
+  local to="" rate=5
+  while [[ $# -gt 0 ]]; do case "$1" in --to) to="$2"; shift 2 ;; --rate) rate="$2"; shift 2 ;; *) die "gameday --crowd: unknown option $1" ;; esac; done
+  _server "$to"
+  [[ "$rate" =~ ^[0-9]+$ ]] && (( rate >= 1 && rate <= 100 )) || die "--rate is 1 to 100 requests a second."
+  # Spectator traffic: steady web requests to the scoreboard and the store,
+  # plus a download from the stream ingest if iperf3 is here.
+  bg_start gameday-crowd bash -c '
+    to="$1"; rate="$2"
+    command -v iperf3 >/dev/null && (iperf3 -c "$to" -p 5201 -R -t 86400 -b 4M >/dev/null 2>&1 &)
+    while :; do
+      curl -s -o /dev/null --max-time 3 "http://$to:8088/" || true
+      curl -s -o /dev/null --max-time 3 "http://$to:3000/" || true
+      sleep "$(awk -v r="$rate" "BEGIN{print 1/r}")"
+    done' bash "$to" "$rate"
+  ok "Crowd traffic to $to (scoreboard 8088, store 3000, stream ingest 5201) at about $rate requests a second"
+}
+
+play_stop() { bg_stop gameday-server gameday-player gameday-stream gameday-crowd; }
+play_status() { bg_status gameday-server gameday-player gameday-stream gameday-crowd; }

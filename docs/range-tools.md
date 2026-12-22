@@ -18,6 +18,9 @@ The commands are installed by `vela-setup` for the roles that use them:
 | `vela-fault` | endpoints (ep-01 … ep-29) | Plants and clears named, harmless faults for troubleshooting labs |
 | `vela-play` | endpoints and sen-RT | Runs range plays: setup steps on an endpoint, scope-checked red-team steps on sen-RT |
 | `rsw-fault.rsc` | rsw-01, sw-01, ap-01 | A RouterOS script that plants and clears router and access-point faults |
+| `rsw-lab.rsc` | rsw-01, sw-01, ap-01 | A RouterOS script that builds a lab's profile on top of provisioning (guest VLAN, zones, branch links, IPv6) and resets it |
+| `lab-read.rsc` | rsw-01, sw-01, ap-01 | A RouterOS script that adds and removes the read-only "lab-read" sign-in for students |
+| `vela-hunt` | ep-02 | Builds and removes the Campaign 10 command-line scavenger hunt (the analyst account, folders and clues) |
 | `vela-race` | endpoints and the ops seat | The key-length race: brute-forces toy keys and factors tiny RSA moduli, with timings (cyb-p12) |
 | `vela-mail` | vela-01 | A local-only practice inbox for the phishing lab (cyb-p02); the unit `vela-mail`, web inbox on port 8025 |
 | `vela-door` | the endpoint with the sensor kit (ep-03) | A door-contact and motion sensor service that sends events to vela-01 (cyb-p04); the unit `vela-door` |
@@ -76,6 +79,7 @@ faults each team gets is in the instructor packet.
 | `duplicate-address` | address | This device copies another's address (`--as`) |
 | `dhcp-no-answer` | address | Switched to DHCP; with no server answering, a `169.254` address (labs also use it just to put an endpoint on DHCP) |
 | `wrong-gateway` | address | Gateway set to `.254` in its own network, which nothing answers: its own network works, other networks fail |
+| `adapter-off` | link | Turns the lab network adapter off and back on by itself after a set time (`--seconds`, default `60`): the link drops, then returns |
 
 Options for `plant`:
 
@@ -84,6 +88,7 @@ Options for `plant`:
 | `--as` | `10.44.0.61` | `duplicate-address`: the address to copy (required for that fault) |
 | `--gateway` | `10.44.1.254` | `wrong-gateway`: the wrong router address (default `.254` in the device's own network) |
 | `--profile` | `vela-lab` | Address faults: the NetworkManager profile (default the wired lab port) |
+| `--seconds` | `60` | `adapter-off`: how long the adapter stays off before it comes back by itself (default `60`) |
 | `--auto-clear` | `90` | Clear everything by itself after this many minutes (a safety net before an address fault that will cut your ssh) |
 
 Option for `reset-firewall`:
@@ -122,11 +127,100 @@ List the faults:
 | `port-off` | rsw-01, sw-01 | Switches one Ethernet port off (`velaFaultPort`, default `ether4`). Never `ether1` (internet, stays empty) or `ether2` (adm-01, range control) |
 | `dhcp-off` | rsw-01 | Switches the lab DHCP server off (pairs with `vela-fault dhcp-no-answer` on an endpoint) |
 | `wifi-off` | ap-01 | Switches the Wi-Fi interface `wifi1` off |
+| `pool-shrink` | rsw-01 | Shrinks a DHCP pool (`velaFaultPool`, default `vela-zone1-pool`) so it runs out of addresses |
+| `rule-up` | rsw-01, sw-01 | Moves a firewall filter rule to the top (`velaFaultRule`, default `drop`) so it takes effect before the rules below it |
+| `poe-cycle` | rsw-01 | Power-cycles PoE on one port (`velaFaultPort`, default `ether6`) on a timer (`velaFaultInterval`, default `4m`), so a powered device keeps dropping and returning |
+| `ap-channel` | ap-01 | Forces the Wi-Fi to a fixed channel (`velaFaultChannel`, default `5180`) to show interference and roaming effects |
 
 What changed is printed on your terminal and **not** recorded on the device:
 in a troubleshooting lab students have full access, so a note on the box would
 give the fault away. The undo line is printed with each fault; restoring the
 device's saved settings undoes everything at once.
+
+---
+
+## rsw-lab: build a lab's profile on the router
+
+A RouterOS script for rsw-01, sw-01 and ap-01 that adds the extra
+configuration one lab needs on top of the device's provisioning, and a reset
+that removes it. Everything it creates is tagged with a comment
+(`vela-lab <profile>`), so the reset removes exactly what the profile added
+and nothing else. Upload
+[`scripts/routeros/rsw-lab.rsc`](../scripts/routeros/rsw-lab.rsc) once in
+WinBox (Files). The script reads the device's own identity, so the same
+profile line is imported on each device and each one builds only its own
+part.
+
+Build a profile:
+
+    :global velaLab "net-3-5"; :global velaLabAction "build"
+    /import file-name=rsw-lab.rsc
+
+Reset it:
+
+    :global velaLab "net-3-5"; :global velaLabAction "reset"
+    /import file-name=rsw-lab.rsc
+
+The guest profile also takes a Wi-Fi key for the guest SSID:
+
+    :global velaLab "net-2-6"; :global velaLabAction "build"; :global velaGuestKey "<guest Wi-Fi key>"
+    /import file-name=rsw-lab.rsc
+
+| Profile | Lab | What it builds |
+|---|---|---|
+| `net-2-6` | net-p06 | Guest network: VLAN 40, subnet `10.44.4.0/24` with DHCP `.200`–`.254` and gateway `10.44.4.1`, the lobby guest port on rsw-01 `ether4`, SSID `vela-guest` on ap-01, and the mirror over `ether4` |
+| `net-3-5` | net-p08, net-p09 | Zones: the Segment and subnet reference design on rsw-01 and sw-01 (VLANs 10 and 20, subnets `10.44.1.0/24` and `10.44.2.0/24`), a zone 1 DHCP pool, the trunk on `ether8`, and the mirror on the trunk |
+| `net-4-4` | net-p11 | Branch links: rsw-01 `ether6` (link A, `10.44.254.1/30`) and `ether4` (link B, `10.44.254.5/30`) taken out of the bridge and given link addresses; the mirror stays on `ether6` |
+| `net-4-6` | net-p11 | Lab IPv6: documentation network `2001:db8:44::/64` on rsw-01 with router advertisements on |
+
+| Variable | Fill in | What it does |
+|---|---|---|
+| `velaLab` | `net-3-5` | Which profile to build or reset (required) |
+| `velaLabAction` | `build` | `build` or `reset` (required) |
+| `velaGuestKey` | `<guest Wi-Fi key>` | `net-2-6`: the guest SSID password |
+
+---
+
+## lab-read: a read-only sign-in for students
+
+A RouterOS script for rsw-01, sw-01 and ap-01 that adds a read-only user
+named `lab-read` (in a `lab-read` group with read, test, WinBox and SSH
+access), so students can look at the device without being able to change it.
+Upload [`scripts/routeros/lab-read.rsc`](../scripts/routeros/lab-read.rsc)
+once in WinBox (Files). The password comes from a variable and is forgotten
+after the import.
+
+Add the user:
+
+    :global velaLabReadAction "add"; :global velaLabReadKey "<password, 8+ chars>"
+    /import file-name=lab-read.rsc
+
+Remove the user:
+
+    :global velaLabReadAction "remove"
+    /import file-name=lab-read.rsc
+
+| Variable | Fill in | What it does |
+|---|---|---|
+| `velaLabReadAction` | `add` | `add` or `remove` (required) |
+| `velaLabReadKey` | `<password, 8+ chars>` | The read-only user's password (required to add) |
+
+---
+
+## vela-hunt: the Campaign 10 scavenger hunt
+
+Runs on ep-02. Builds a practice account named `analyst` with a chain of
+clue files and a piece of evidence to collect over SFTP, for the
+command-line hunt in Campaign 10. The password is random and printed once:
+write it on the board for the phase, then wipe it.
+
+    sudo vela-hunt build      # build the hunt and print the password
+    sudo vela-hunt status     # show whether the hunt is in place
+    sudo vela-hunt remove     # remove the account, its home and /srv/hunt
+
+Remove the hunt after the campaign. The range card for Campaign 10 carries
+the same builder as a paste-in fallback for a station where the tool is not
+installed.
 
 ---
 
@@ -217,11 +311,14 @@ under any other lab's scope; setup plays list their labs for reference.
 | soft-host | endpoint | cyb-p09 |
 | store-reset | endpoint | cyb-p14 |
 | tractor | endpoint | cyb-p08, cyb-p11 |
+| gameday | endpoint | net-p09 |
 | arp-path | sen-RT | cyb-p05 |
 | auto-campaign | sen-RT | cyb-p01 |
 | fake-cert | sen-RT | cyb-p13 |
 | flood | sen-RT | cyb-p05, net-p08 |
 | guess-ssh | sen-RT | cyb-p02, cyb-p10, cyb-p11, net-p03, net-p12 |
+| net-event | sen-RT | net-p12 |
+| net-incident | sen-RT | net-p12 |
 | noisy-guest | sen-RT | cyb-p06 |
 | port-scan | sen-RT | cyb-p09, net-p03, net-p12 |
 | quiet-three | sen-RT | cyb-p11 |
@@ -230,3 +327,9 @@ under any other lab's scope; setup plays list their labs for reference.
 
 Each campaign guide's "Range setup" section and the instructor packet give
 the exact lines.
+
+The `gameday` play (the Game Day kit: a match server, scoreboard and stream
+ingest on ep-10, and player, stream and crowd clients on the other
+endpoints) ships in this repo. The `net-event` and `net-incident` plays are
+project-specific and ship in the instructor pack, installed with
+`sudo vela-play install`.

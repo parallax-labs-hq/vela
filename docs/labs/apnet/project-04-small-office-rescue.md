@@ -228,7 +228,7 @@ the network was not on anyone's list: find it.
 |---|---|
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode |
 | ep-04 | Provisioned like ep-01 at 10.44.0.64 and joined to vela-lab |
-| Read-only access | A read-only RouterOS user on rsw-01, sw-01 and ap-01 for the students **(to build: a "lab-read" user in the provisioning scripts)** |
+| Read-only access | A read-only RouterOS user on rsw-01, sw-01 and ap-01 for the students (the lab-read user, added by lab-read.rsc) |
 | The undocumented device | Any provisioned device from the instructor packet, cabled to sw-01 ether4 without a label, powered on before students arrive |
 | Labels | Port labels on rsw-01 covered with tape (the students rebuild them) |
 
@@ -555,9 +555,9 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 | Tool | What it does | Status |
 |---|---|---|
 | vela-fault | Endpoint faults: dhcp-no-answer (ep-03 on DHCP), slow-link | built 2026-12-15 (not yet run on gear) |
-| Adapter-off fault | Turns an endpoint's network adapter off and back on after a set time (range control can do it by hand on the device's screen until then) | **to build** |
+| Adapter-off fault | Turns an endpoint's network adapter off and back on after a set time (vela-fault adapter-off, default 60 seconds) | built |
 | rsw-fault | Router faults: dhcp-off, port-off | built 2026-12-15 (not yet run on gear) |
-| lab-read user | Read-only RouterOS sign-in | **to build** |
+| lab-read user | Read-only RouterOS sign-in (lab-read.rsc) | built (not yet run on gear) |
 | Range pack | Round cards and user cards | drafted 2026-12-18: [range pack](range-pack/project-04-small-office-rescue.md) |
 | [Provision ops-01](../../setup/provision-ops-01.md) | The team seat | built 2026-12-15 (not yet run on gear) |
 

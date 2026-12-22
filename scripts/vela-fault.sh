@@ -19,6 +19,7 @@
 #                    vela-lab; a Wi-Fi endpoint names its Wi-Fi profile)
 #   --auto-clear M   clear everything by itself after M minutes (a safety net
 #                    when an address fault will cut the administrator's ssh)
+#   --seconds S      adapter-off: how long the adapter stays down (default 60)
 # Option for reset-firewall:
 #   --table T        the nftables table the students made (default lab_host)
 #
@@ -48,7 +49,8 @@ exposed|service|Three labeled services: vela-lab-share (TCP 8000), vela-lab-lega
 wrong-mask|address|Lab address with mask /28: reaches some lab devices but not others
 duplicate-address|address|Lab address copied from another device (--as): both drop in and out
 dhcp-no-answer|address|Profile switched to DHCP (automatic); with no DHCP server answering, a 169.254 address
-wrong-gateway|address|Gateway set to an address nothing answers (.254): its own network works, other networks fail'
+wrong-gateway|address|Gateway set to an address nothing answers (.254): its own network works, other networks fail
+adapter-off|link|The lab network adapter goes down, then comes back by itself after a set time (--seconds, default 60)'
 
 known() { grep -q "^$1|" <<<"$CATALOG"; }
 planted() { [[ -f "$STATE/$1" ]]; }
@@ -58,7 +60,7 @@ prof_get() { nmcli -t -g "$2" con show "$1" 2>/dev/null; }
 # Apply a profile change 3 seconds later, detached, so the reply reaches ssh first.
 later_up() { setsid bash -c "sleep 3; nmcli con up '$1' >/dev/null 2>&1" </dev/null >/dev/null 2>&1 & }
 
-AS="" GW="" PROFILE="vela-lab" AUTOCLEAR="" TABLE="lab_host"
+AS="" GW="" PROFILE="vela-lab" AUTOCLEAR="" TABLE="lab_host" SECONDS_DOWN=60
 parse_opts() {
   ARGS=()
   while [[ $# -gt 0 ]]; do
@@ -67,6 +69,7 @@ parse_opts() {
       --gateway) GW="${2:-}"; shift 2 ;;
       --profile) PROFILE="${2:-}"; shift 2 ;;
       --auto-clear) AUTOCLEAR="${2:-}"; shift 2 ;;
+      --seconds) SECONDS_DOWN="${2:-}"; shift 2 ;;
       --table) TABLE="${2:-}"; shift 2 ;;
       -*) die "unknown option $1 (see --help)" ;;
       *) ARGS+=("$1"); shift ;;
@@ -173,6 +176,18 @@ plant_wrong_gateway() {
   nmcli con modify "$PROFILE" ipv4.gateway "$gw"; later_up "$PROFILE"
   ok "$PROFILE: gateway $gw in 3 seconds"
 }
+plant_adapter_off() {
+  need_nm
+  [[ "$SECONDS_DOWN" =~ ^[0-9]+$ ]] && (( SECONDS_DOWN >= 5 && SECONDS_DOWN <= 3600 )) || die "--seconds is 5 to 3600 (how long the adapter stays down)."
+  printf 'profile=%s\nseconds=%s\n' "$PROFILE" "$SECONDS_DOWN" > "$STATE/adapter-off"
+  # A transient unit takes the adapter down 3 s from now (so this reply reaches
+  # ssh first) and brings it back after SECONDS_DOWN, on its own, even if the
+  # administrator's session is gone by then. clear stops it and brings it up.
+  systemctl reset-failed vela-fault-adapter >/dev/null 2>&1 || true
+  systemd-run --quiet --unit=vela-fault-adapter --description="vela-lab fault: adapter off for ${SECONDS_DOWN}s" \
+    bash -c "sleep 3; nmcli con down '$PROFILE' >/dev/null 2>&1; sleep $SECONDS_DOWN; nmcli con up '$PROFILE' >/dev/null 2>&1; rm -f '$STATE/adapter-off'"
+  ok "$PROFILE goes down in 3 seconds and comes back on its own after ${SECONDS_DOWN}s. Bring it back now: sudo vela-fault clear adapter-off"
+}
 
 # ---------- clear ----------
 val() { grep -E "^$2=" "$STATE/$1" | cut -d= -f2-; }
@@ -193,6 +208,11 @@ clear_one() {
       local p; p=$(val "$f" profile)
       nmcli con modify "$p" ipv4.method "$(val "$f" method)" ipv4.addresses "$(val "$f" addresses)" ipv4.gateway "$(val "$f" gateway)"
       later_up "$p" ;;
+    adapter-off)
+      need_nm
+      systemctl stop vela-fault-adapter >/dev/null 2>&1 || true
+      systemctl reset-failed vela-fault-adapter >/dev/null 2>&1 || true
+      nmcli con up "$(val "$f" profile)" >/dev/null 2>&1 || true ;;
   esac
   rm -f "$STATE/$f"; log "cleared $f"; ok "Cleared $f"
 }
@@ -235,8 +255,8 @@ case "$CMD" in
     if [[ "${ARGS[0]}" == all ]]; then
       ARGS=(); for f in "$STATE"/*; do [[ -f "$f" ]] && ARGS+=("${f##*/}"); done
       # Address faults last: they may cut this ssh session.
-      for f in "${ARGS[@]}"; do [[ "$f" == wrong-mask || "$f" == duplicate-address || "$f" == dhcp-no-answer || "$f" == wrong-gateway ]] || clear_one "$f"; done
-      for f in "${ARGS[@]}"; do [[ "$f" == wrong-mask || "$f" == duplicate-address || "$f" == dhcp-no-answer || "$f" == wrong-gateway ]] && clear_one "$f"; done
+      for f in "${ARGS[@]}"; do [[ "$f" == wrong-mask || "$f" == duplicate-address || "$f" == dhcp-no-answer || "$f" == wrong-gateway || "$f" == adapter-off ]] || clear_one "$f"; done
+      for f in "${ARGS[@]}"; do [[ "$f" == wrong-mask || "$f" == duplicate-address || "$f" == dhcp-no-answer || "$f" == wrong-gateway || "$f" == adapter-off ]] && clear_one "$f"; done
       systemctl stop vela-fault-autoclear.timer >/dev/null 2>&1 || true
       [[ ${#ARGS[@]} -gt 0 ]] || echo "Nothing planted."
     else

@@ -258,7 +258,7 @@ ops-01 is your seat: WinBox, ssh and Vela.
 
 | Item | Ready when |
 |---|---|
-| Zones | Built by the lab profile **(to build: rsw-lab net-3-5)**: the Phase 1, Segment and subnet reference design on rsw-01 and sw-01, endpoints moved with vela-zone, and the mirror on the trunk |
+| Zones | Built by the lab profile (rsw-lab net-3-5): the Phase 1, Segment and subnet reference design on rsw-01 and sw-01, endpoints moved with vela-zone, and the mirror on the trunk |
 | The inherited rules | Loaded by the same profile from the instructor packet: a short rule list with planted mistakes |
 | Saved settings | rsw-01 and sw-01 each have a saved copy of their provisioned settings |
 | Access | A full-access RouterOS user for the team |
@@ -424,7 +424,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 | vela-zone | Moves an endpoint to zone Z (10.44.Z.<its number>, gateway 10.44.Z.1) and back | built 2026-12-15 (not yet run on gear) |
 | Lab tools | tcpdump on endpoints | built into vela-setup 2026-12-15 |
 | [Provision ops-01](../../setup/provision-ops-01.md) | The team seat | built 2026-12-15 (not yet run on gear) |
-| rsw-lab net-3-5 | Lab profile: builds the zones and the inherited rules, and resets them | **to build** |
+| rsw-lab net-3-5 | Lab profile: builds the zones and the inherited rules, and resets them | built (not yet run on gear) |
 | ep-10 database port | Something answering on TCP 3306 on ep-10 (the target guard already allows it) | **to check** |
 
 ## Open questions for parallax

@@ -10,7 +10,7 @@
 
 **Before class**
 
-- Load the zones lab profile (still to build: rsw-lab net-3-5) with a zone 1
+- Load the zones lab profile (rsw-lab net-3-5) with a zone 1
   DHCP pool, and put ep-03 on DHCP in zone 1:
   sudo vela-zone 1, then sudo vela-fault plant dhcp-no-answer --auto-clear 180
   (the zone 1 DHCP server answers it).
@@ -24,10 +24,10 @@
 
 ### The fault deck
 
-Some of these are still to build as named faults in rsw-fault (shrunken
-pool, rule moved up, PoE cycling, ap-01 channel); vela-fault's
-wrong-gateway is built (2026-12-20). Until then, plant them by hand as below. Write down every hand
-change on the back of the card so the reset is exact.
+These are now named faults in rsw-fault (pool-shrink, rule-up, poe-cycle,
+ap-channel), and vela-fault's wrong-gateway is built (2026-12-20). They can
+still be planted by hand as below; if you do, write down every hand change
+on the back of the card so the reset is exact.
 
 | Fault | Symptom card | Plant | Reset |
 |---|---|---|---|
@@ -46,8 +46,10 @@ every endpoint, and run rsw-check and vela-check.
 
 **Before class:** everything in the project's table. The Game Day kit (match
 server, scoreboard, stream ingest, player, stream and crowd clients) is
-still to build; until it exists, the dress rehearsal uses iperf3 streams
-between the player stations and ep-10 to stand in for the match.
+built as gameday.play: install it with sudo vela-play install and start it
+with sudo vela-play run gameday on each device per the project's table. The
+dress rehearsal can also fall back to plain iperf3 streams between the
+player stations and ep-10 to stand in for the match.
 
 ### Inject list for game day 2 (Part 6)
 

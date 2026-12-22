@@ -204,7 +204,7 @@ by hand.
 |---|---|
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) |
 | Mode | LIVE, with every agreement on file, the instructor present |
-| The day's events | The event script **(to build: a timed script for sen-RT1 and the endpoints; until then the [range card](range-pack/project-12-store-downtime-soc.md) runs them by hand)**: a port scan, a burst of failed SSH logins, an unusual transfer, plus three glitches that look alarming but aren't (a backup copy, a misconfigured device asking for the wrong gateway, a slow link) |
+| The day's events | The event script (net-event.play, a timed play run from sen-RT1; see the [range card](range-pack/project-12-store-downtime-soc.md)): a port scan, a burst of failed SSH logins, an unusual transfer, plus three glitches that look alarming but aren't (a backup copy, a misconfigured device asking for the wrong gateway, a slow link) |
 | rtr-02 | Reset to a blank switch for Part 5 (restored from its export afterward) |
 | Building walk | The instructor agrees where the crew may walk and what it may look at |
 
@@ -335,7 +335,7 @@ integrity, availability), and report the impact to management.
 |---|---|
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode, except: ap-01 is unplugged and ep-10 takes its port, rsw-01 ether6, which the sensor already watches. sen-RT1 on sw-01 ether4 |
 | Store | Reset just before class (sudo docker restart vela-juice-shop on ep-10) |
-| The incident | The instructor packet's incident script, run from sen-RT1, with its timeline **(to build: the incident script)**. It includes one unrelated event planted as a decoy |
+| The incident | The instructor packet's incident script (net-incident.play), run from sen-RT1, with its timeline. It includes one unrelated event planted as a decoy |
 | Staff reports | The instructor packet's store-staff report cards, handed out at the times the script gives |
 | Authorization | sen-RT1 runs only from adm-01's instructions, only against ep-10, inside the closed lab ([classroom use](../../classroom-use.md)) |
 
@@ -512,10 +512,10 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 | Tool | What it does | Status |
 |---|---|---|
 | Range pack | Event cards, practice file, the three organizations | drafted 2026-12-18: [range pack](range-pack/project-12-store-downtime-soc.md) |
-| lab-read user | Read-only RouterOS sign-in | **to build** |
-| Event script | Timed attacks from sen-RT1 and glitches on the endpoints | **to build** |
+| lab-read user | Read-only RouterOS sign-in (lab-read.rsc) | built (not yet run on gear) |
+| Event script | Timed attacks from sen-RT1 and glitches on the endpoints (net-event.play) | built (instructor pack) |
 | rtr-02 | Blank practice switch for the procedure test | built ([Provision rtr-02](../../setup/provision-rtr-02.md)) |
-| Incident script | Runs the incident from sen-RT1 against ep-10 on a timeline, plus the decoy event from ep-01 | **to build** (instructor packet) |
+| Incident script | Runs the incident from sen-RT1 against ep-10 on a timeline, plus the decoy event from ep-01 (net-incident.play) | built (instructor pack) |
 | [Provision ops-01](../../setup/provision-ops-01.md) | The team seat | built 2026-12-15 (not yet run on gear) |
 
 ## Open questions for parallax

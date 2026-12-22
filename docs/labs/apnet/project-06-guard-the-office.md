@@ -212,7 +212,7 @@ watches the attempts fail in Vela.
 | Item | Ready when |
 |---|---|
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode, except: ep-01 moves to sw-01 ether3 and sen-RT1 plugs into rsw-01 ether4, the lobby guest port |
-| Guest network | Added by the lab profile **(to build: rsw-lab net-2-6)**: guest subnet 10.44.4.0/24 on VLAN 40 with DHCP .200 to .254 and gateway 10.44.4.1; rsw-01 ether4 is the lobby guest port; ap-01 adds SSID vela-guest on VLAN 40; the sensor's mirror also covers ether4. No firewall rules yet |
+| Guest network | Added by the lab profile (rsw-lab net-2-6): guest subnet 10.44.4.0/24 on VLAN 40 with DHCP .200 to .254 and gateway 10.44.4.1; rsw-01 ether4 is the lobby guest port; ap-01 adds SSID vela-guest on VLAN 40; the sensor's mirror also covers ether4. No firewall rules yet |
 | Moved devices | sen-RT1 (10.44.4.48) and ep-04 (10.44.4.64, joined to vela-guest) moved into the guest subnet with gateway 10.44.4.1 **(vela-zone)** |
 | Visitor script | The instructor packet's "visitor" steps, run from sen-RT1 at the times the packet gives |
 | Saved settings | rsw-01 and ap-01 each have a saved copy of their provisioned settings |
@@ -361,7 +361,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 | Practice router | Any spare home Wi-Fi router with a guest network | have |
 | vela-fault dhcp-no-answer | Puts ep-03 on DHCP for the lab and back | built 2026-12-15 (not yet run on gear) |
 | Range pack | Audit sheet | drafted 2026-12-18: [range pack](range-pack/project-06-guard-the-office.md) |
-| rsw-lab net-2-6 | Lab profile: adds the guest VLAN, subnet, DHCP, lobby port, guest SSID and the mirror for this lab; the reset removes them | **to build** |
+| rsw-lab net-2-6 | Lab profile: adds the guest VLAN, subnet, DHCP, lobby port, guest SSID and the mirror for this lab; the reset removes them | built (not yet run on gear) |
 | vela-zone | Moves a provisioned device to another lab subnet and back | built 2026-12-15 (not yet run on gear) |
 | [Provision ops-01](../../setup/provision-ops-01.md) | The team seat | built 2026-12-15 (not yet run on gear) |
 

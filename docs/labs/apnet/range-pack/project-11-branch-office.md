@@ -8,7 +8,7 @@
 
 **Before class:** everything in the project's table: rtr-02 provisioned as
 the branch router, ap-01 unplugged from rsw-01 ether6, the lab profile on
-rsw-01 (still to build: rsw-lab net-4-4), ep-03 moved into the branch
+rsw-01 (rsw-lab net-4-4), ep-03 moved into the branch
 (sudo vela-zone 10), saved settings on rsw-01 and rtr-02. Print the routing
 table and the traceroute.
 
@@ -115,7 +115,7 @@ script to READY.
 
 **Before class:** bench in **TEST** mode; rtr-02's provisioned export saved
 on ops-01 and rtr-02 unplugged from the bench. Load the IPv6 lab profile on
-rsw-01 when the project says so (still to build: rsw-lab net-4-6). The crew
+rsw-01 when the project says so (rsw-lab net-4-6). The crew
 may reset and restore rtr-02 and add one Netwatch entry on rsw-01.
 
 ### Five IPv6 addresses to shorten (Part 0)

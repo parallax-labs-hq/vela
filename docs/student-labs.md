@@ -114,17 +114,18 @@ Built 2026-12-15 and not yet run on gear: [Provision ops-01](setup/provision-ops
 the bench mirror of ether8, iperf3 and tcpdump on every endpoint (vela-setup), and
 the [range tools](range-tools.md) vela-zone, vela-fault and rsw-fault.
 
+Built 2026-12-22 and not yet run on live gear: the [range tools](range-tools.md)
+rsw-lab (the lab profiles net-2-6, net-3-5, net-4-4 and net-4-6 for campaigns 6, 8,
+9 and 11), lab-read (the read-only RouterOS user), and the new rsw-fault faults
+pool-shrink, rule-up, poe-cycle and ap-channel. Built and tested in the sandbox:
+vela-hunt (the Campaign 10 hunt on ep-02), the vela-fault adapter-off fault, the
+Game Day kit (gameday.play), the net-event and net-incident plays in the instructor
+pack, and the synthetic FTP capture for Campaign 10.
+
 | Item | Used by campaigns | What it is |
 |---|---|---|
 | Range pack | all | Public cards per lab: setup, faults to plant, user cards, resets (answer keys stay on the instructor site). AP Networking: [drafted 2026-12-18](labs/apnet/range-pack/README.md), not yet run on gear |
-| rsw-lab profiles | 6, 8, 9, 11 | One RouterOS profile per lab on top of provisioning, with a reset |
-| More faults | 4, 9 | rsw-fault: shrunken pool, rule moved up, PoE cycling, ap-01 channel; vela-fault: adapter off (wrong gateway built 2026-12-20) |
-| lab-read user | 4, 5, 7, 12 | A read-only RouterOS user on rsw-01, sw-01 and ap-01 |
 | ClamAV and media add-ons | 3, 5 | ClamAV on ep-02; Samba (off by default) and public-domain sample media on ep-02 |
-| Hunt script, synthetic FTP capture | 10 | Builds the command line hunt on ep-02; a made-up FTP session to read in Wireshark |
-| Event script | 12 | Timed attacks from sen-RT1 and harmless glitches on endpoints |
-| Game Day kit | 9 | Match server, scoreboard and stream ingest on ep-10; player, stream and crowd clients |
-| Incident script | 12 | The store incident, run from sen-RT1 on a timeline |
 | Practice kit | 2, 3, 6, 7, 8 | A spare home Wi-Fi router, a spare switch, cable, plugs, crimper, tester |
 | ep-04 | 2 and on | A fifth Pi 4GB kit for the Wi-Fi endpoint |
 | Instructor packets | all | Answer notes and reference builds, sign-in only at instructor.parallax-labs.org/apnet/labs/ |

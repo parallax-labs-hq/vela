@@ -33,12 +33,13 @@ Front of the card: the user's words. Back: plant and reset.
 **Before class**
 
 - Bench in **TEST** mode.
-- Build the scavenger hunt on ep-02 with the script below (the hunt script
-  is still to build as a vela-setup tool; until then, paste this). It
-  creates the practice account **analyst** with a random password and
-  prints it: write it on the board for this phase, then wipe it.
-- The synthetic FTP capture on ops-01 (still to build in Vela's synthetic
-  captures).
+- Build the scavenger hunt on ep-02 with the vela-hunt tool: run
+  sudo vela-hunt build. It creates the practice account **analyst** with a
+  random password and prints it: write it on the board for this phase, then
+  wipe it. Remove it after the campaign with sudo vela-hunt remove. (If the
+  tool is not installed yet, the script below does the same thing.)
+- The synthetic FTP capture on ops-01, from Vela's synthetic captures
+  (scenarios/pcaps/synthetic/apnet-p10-ftp.pcap).
 - Print the five prompts.
 
 ### Five prompts (Part 0)

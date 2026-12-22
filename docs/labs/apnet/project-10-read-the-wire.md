@@ -227,8 +227,8 @@ old way of moving files is a risk.
 | Item | Ready when |
 |---|---|
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
-| ep-02 | A practice account (analyst) with the hunt's folders and files from the [range pack](range-pack/project-10-read-the-wire.md) (its hunt builder; a vela-setup hunt script is still to build) |
-| Capture | The synthetic FTP capture from Vela's [synthetic captures](../../../scenarios/) **(to build)** on ops-01 |
+| ep-02 | A practice account (analyst) with the hunt's folders and files, built by the vela-hunt tool (see the [range pack](range-pack/project-10-read-the-wire.md)) |
+| Capture | The synthetic FTP capture from Vela's [synthetic captures](../../../scenarios/) (scenarios/pcaps/synthetic/apnet-p10-ftp.pcap) on ops-01 |
 
 At the end, remove the practice account and its files from ep-02.
 
@@ -399,8 +399,8 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 | Tool | What it does | Status |
 |---|---|---|
 | [Provision ops-01](../../setup/provision-ops-01.md) | Wireshark with capture rights for the team's account | built 2026-12-15 (not yet run on gear) |
-| Hunt script | Builds and removes the practice account, folders and clues on ep-02 | **to build** |
-| Synthetic FTP capture | A made-up FTP login and transfer, built in the sandbox | **to build** |
+| Hunt script | Builds and removes the practice account, folders and clues on ep-02 (vela-hunt) | built |
+| Synthetic FTP capture | A made-up FTP login and transfer, built in the sandbox (scenarios/pcaps/synthetic/apnet-p10-ftp.pcap, from make-ftp-capture.py) | built |
 
 ## Open questions for parallax
 

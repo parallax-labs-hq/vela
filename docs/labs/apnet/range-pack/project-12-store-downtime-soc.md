@@ -100,8 +100,9 @@ a blank switch for Part 5 (see the
 [Project 7 range card](project-07-build-the-makerspace.md#rtr-02-reset-to-blank));
 the building walk agreed with the instructor.
 
-The event script (still to build) runs the day's events on a timeline from
-the instructor packet. Until it exists, range control runs them by hand:
+The event script (net-event.play in the instructor pack) runs the day's
+events on a timeline from sen-RT1: sudo vela-play run net-event. Range
+control can also run them by hand from the table below:
 
 | Event | Run by hand |
 |---|---|

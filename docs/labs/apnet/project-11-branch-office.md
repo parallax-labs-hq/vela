@@ -94,7 +94,7 @@ A /30 holds exactly two usable addresses: one for each router.
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode |
 | rtr-02 | Provisioned as the branch router: name, 10.44.10.1 on its LAN ports, link addresses on ether1 and ether2, no routes ([Provision rtr-02](../../setup/provision-rtr-02.md)) |
 | Cabling | ap-01 unplugged from rsw-01 ether6 and ep-01 moved to sw-01 ether3 for this lab; links A and B and ep-03 cabled as above |
-| rsw-01 | The lab profile takes ether6 and ether4 out of the bridge and gives them the link addresses; the mirror stays on ether6 (link A) **(to build: rsw-lab net-4-4)** |
+| rsw-01 | The lab profile (rsw-lab net-4-4) takes ether6 and ether4 out of the bridge and gives them the link addresses; the mirror stays on ether6 (link A) |
 | Endpoints | ep-01 given its gateway, ep-03 moved to the branch subnet **(vela-zone)** |
 | Saved settings | rsw-01 and rtr-02 each have a saved copy of their provisioned settings |
 
@@ -253,7 +253,7 @@ service the school wants to add.
 | Item | Ready when |
 |---|---|
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
-| IPv6 | The lab profile adds a documentation IPv6 network (2001:db8:44::/64) to rsw-01 with router advertisements on **(to build: rsw-lab net-4-6)** |
+| IPv6 | The lab profile (rsw-lab net-4-6) adds a documentation IPv6 network (2001:db8:44::/64) to rsw-01 with router advertisements on |
 | rtr-02 | Its provisioned export saved on ops-01; unplugged from the bench |
 | Access | The crew may reset and restore rtr-02, and add one Netwatch entry on rsw-01 |
 
@@ -402,10 +402,10 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 | Tool | What it does | Status |
 |---|---|---|
 | [Provision rtr-02](../../setup/provision-rtr-02.md) | The branch router: name, branch subnet, link addresses, saved settings | built 2026-12-15 (not yet run on gear) |
-| rsw-lab net-4-4 | Lab profile: link ports on rsw-01, and the reset | **to build** |
+| rsw-lab net-4-4 | Lab profile: link ports on rsw-01, and the reset | built (not yet run on gear) |
 | vela-zone | Sets an endpoint's subnet and gateway, and puts it back | built 2026-12-15 (not yet run on gear) |
 | [Provision ops-01](../../setup/provision-ops-01.md) | The team seat | built 2026-12-15 (not yet run on gear) |
-| rsw-lab net-4-6 | Adds and removes the lab IPv6 network on rsw-01 | **to build** |
+| rsw-lab net-4-6 | Adds and removes the lab IPv6 network on rsw-01 | built (not yet run on gear) |
 | rtr-02 export | The saved provisioned settings | built ([Provision rtr-02](../../setup/provision-rtr-02.md)) |
 
 ## Open questions for parallax

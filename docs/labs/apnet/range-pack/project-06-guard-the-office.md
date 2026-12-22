@@ -80,7 +80,7 @@ vela-lab, and run sudo vela-check on both.
   instructor present.
 - Move ep-01 to sw-01 ether3; plug sen-RT1 into rsw-01 ether4 (the lobby
   guest port).
-- Load the guest network lab profile (still to build: rsw-lab net-2-6),
+- Load the guest network lab profile (rsw-lab net-2-6),
   then move sen-RT1 and ep-04 into the guest subnet:
   sudo vela-zone 4 on each.
 - Save rsw-01's and ap-01's provisioned settings if they aren't saved.

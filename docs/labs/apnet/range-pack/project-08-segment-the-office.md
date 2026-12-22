@@ -59,7 +59,7 @@ sudo vela-zone 0 on every endpoint, and run the check scripts.
 
 **Before class**
 
-- Load the zones lab profile (still to build: rsw-lab net-3-5) with the
+- Load the zones lab profile (rsw-lab net-3-5) with the
   instructor packet's inherited rules, and move the endpoints with
   vela-zone as the project's table says.
 - Add the team's full-access RouterOS user.
