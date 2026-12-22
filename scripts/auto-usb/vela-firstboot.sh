@@ -45,9 +45,38 @@ say() { printf '\n== vela-firstboot: %s\n' "$*"; }
 say "$(date '+%Y-%m-%d %H:%M') provisioning $NAME (options: ${OPTIONS:-none}${*:+ $*})"
 banner "first-start setup is running for $NAME (log: /var/log/vela-firstboot.log)"
 
+# The installer writes the update port's name into /etc/network/interfaces.
+# The installed system can know the same USB adapter by another name (the
+# installer may say enp0s20f0u2 where Debian says enx...), and so can a
+# different adapter plugged in later. Then nothing starts it. If a port named
+# there does not exist and exactly one USB port of the same kind (en... wired,
+# wl... Wi-Fi) has no settings yet, that port takes the settings over.
+NET=${VELA_SYS_NET:-/sys/class/net} IFS_FILE=${VELA_INTERFACES:-/etc/network/interfaces}   # overrides for tests only
+repair_update_port() {
+  local old kind d n free
+  [[ -f "$IFS_FILE" ]] || return 0
+  for old in $(awk '$1 == "iface" && $2 != "lo" && $3 == "inet" {print $2}' "$IFS_FILE"); do
+    [[ -e "$NET/$old" ]] && continue
+    kind=${old:0:2}; [[ "$kind" == en || "$kind" == wl ]] || continue
+    free=()
+    for d in "$NET/$kind"*; do
+      [[ -e "$d" ]] || continue
+      n=${d##*/}
+      [[ "$(readlink -f "$d")" == */usb* ]] || continue
+      grep -qsE "^[[:space:]]*iface[[:space:]]+$n[[:space:]]" "$IFS_FILE" "$IFS_FILE".d/* && continue
+      free+=("$n")
+    done
+    [[ ${#free[@]} -eq 1 ]] || continue
+    sed -i -E "s/^([[:space:]]*(auto|allow-hotplug|iface)[[:space:]]+)$old([[:space:]]|$)/\1${free[0]}\3/" "$IFS_FILE"
+    say "update port: the installer called it $old, this system calls it ${free[0]}; settings moved"
+    ifup "${free[0]}" >/dev/null 2>&1 || say "update port: ${free[0]} did not start (is the cable in, or the Wi-Fi in range?)"
+  done
+}
+
 # Wait up to 3 minutes for the update network (Wi-Fi and USB adapters can be slow).
 online=no
-for _ in $(seq 1 36); do
+for i in $(seq 1 36); do
+  [[ $i -eq 5 && -z "$(ip route show default 2>/dev/null)" ]] && repair_update_port
   if [[ -n "$(ip route show default 2>/dev/null)" ]] && getent hosts deb.debian.org >/dev/null 2>&1; then online=yes; break; fi
   sleep 5
 done

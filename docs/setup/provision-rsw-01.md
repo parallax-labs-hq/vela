@@ -7,6 +7,10 @@ server ports, a powered port for an access point, an uplink port for the
 second switch (sw-01), and a mirror port that copies the access point's
 and the second switch's traffic to the sensor. Allow about 45 minutes.
 
+> **What has to exist first:** only adm-01, on Wi-Fi. No other lab device is
+> needed. Steps 1 and 2 download files with **no lab cable**; the first
+> cable goes in at step 3.
+
 Two RouterOS scripts do the work. RouterOS scripts end in .rsc; you upload
 them to rsw-01 and run them there.
 
@@ -68,8 +72,8 @@ MikroTik RouterOS 7; on another brand, set the values in
 The router that is the lab's gateway is always .1
 ([Range builds, section 2](../range-builds.md#2-lab-addresses)). A
 demo router that shares a network with participant devices is px-rsw-01
-at 10.44.0.101. Tell both scripts the name before you run them (steps 6
-and 7).
+at 10.44.0.101. Tell the setup script the name before you run it (step
+6); the check script reads it from the router.
 
 </details>
 
@@ -78,7 +82,8 @@ and 7).
 
 - **adm-01,** provisioned with [Provision adm-01](provision-adm-01.md),
   which installs WinBox.
-- **An update network** for adm-01 only, to download RouterOS and the
+- **An update network** for adm-01 only (its Wi-Fi is fine, and can stay on
+  for this whole guide), to download RouterOS and the
   scripts ([Getting software into a closed lab](../closed-lab-updates.md),
   option C: firmware through adm-01). rsw-01 itself never goes online.
 - **One Ethernet cable** (Cat 6, 1 to 2 m).
@@ -131,8 +136,10 @@ through GitHub's API, which always serves the newest version.
    First time adm-01 goes on a lab cable? Its lab address is already
    saved; see [Join the lab](provision-adm-01.md#join-the-lab-later) in
    the adm-01 guide.
-3. On adm-01, open **WinBox** and click the **Neighbors** tab. In the row
-   for the router, click its **MAC Address** (six pairs of letters and
+3. On adm-01, open **WinBox** and click the **Neighbors** tab. While Wi-Fi
+   is on, the list can also show MikroTik gear on your home or office
+   network. **Pick the row whose Board is RB5009** (RB5009UPr+S+IN), never
+   another one. In that row, click the **MAC Address** (six pairs of letters and
    numbers, such as 00:00:5E:00:53:01), not its IP address. Connecting by
    MAC address keeps WinBox connected while the router's address changes.
 4. **Login:** admin. **Password:** the one on the sticker. Click
@@ -146,7 +153,7 @@ its identity, **MikroTik** on a new router.
 <summary><b>Router used before?</b> Reset it to the factory default configuration first.</summary>
 
 The setup script starts from MikroTik's
-default configuration. If rsw-01 was used before (for example set up by
+default configuration. If the sticker password does not work, or rsw-01 was used before (for example set up by
 hand in an earlier version of a guide), reset it: click **New Terminal**,
 run the line below, type **y**, and wait 2 minutes.
 
@@ -155,7 +162,9 @@ run the line below, type **y**, and wait 2 minutes.
 ```
 
 Then connect again as in step 3, parts 3 to 5. The password is the
-sticker one again.
+sticker one again. Cannot log in at all? Reset it with its reset button, as
+the [user manual](https://help.mikrotik.com/docs/spaces/UM/pages/141197359/RB5009UPr+S+IN)
+shows.
 
 </details>
 
@@ -197,7 +206,8 @@ Downloads into the Files window.
 
 ### Step 6. Run the setup script
 
-In **New Terminal**, for a demo device only, first run:
+In **New Terminal**, for a demo device only, first run this line. The
+router then keeps the name, so you never need the line again:
 
 ```
 :global velaName "px-rsw-01"
@@ -210,8 +220,9 @@ Then, for every router:
 ```
 
 **You should see:** eight sections, "== 1/8" to "== 8/8", each with OK
-lines, then **Done. rsw-01 is provisioned at 10.44.0.1.** The terminal
-prompt changes to [admin@rsw-01] >.
+lines, then **Done. rsw-01 is provisioned at 10.44.0.1.** (px-rsw-01:
+10.44.0.101). The terminal prompt changes to [admin@rsw-01] >. NOTE lines
+are information, not errors.
 
 <details>
 <summary><b>What the script sets, and where to see it in WinBox.</b> Every setting, for review or a router where scripts are not allowed.</summary>
@@ -233,15 +244,15 @@ prompt changes to [admin@rsw-01] >.
 
 ### Step 7. Run the check script
 
-In **New Terminal** (for a demo device, run the :global line from step 6
-first):
+In **New Terminal**:
 
 ```
 /import file-name=rsw-check.rsc
 ```
 
 **You should see:** PASS lines and a last line starting with **READY**.
-A WARN about firmware means step 4, part 3 was skipped.
+Nothing else has to be plugged in: the check looks at the settings, not at
+the empty ports. A WARN about firmware means step 4, part 3 was skipped.
 
 ### Step 8. Save a copy of the settings
 
@@ -256,6 +267,7 @@ It saves the settings (without passwords) as rsw-01-provisioned.rsc in
 with the range's records.
 
 rsw-01 is ready. Unplug its power to put it away; it keeps every setting.
+Next is usually [vela-01](provision-vela-01.md), which joins on ether5.
 Run the check script whenever it joins a range.
 
 > **px Hack: Label the ports.** Print the port map and stick a label
@@ -276,13 +288,14 @@ Run the check script whenever it joins a range.
 | Step 3: the router is not in Neighbors | Check the cable is in ether2 (not ether1) and the router's lights are on. Wait 1 more minute and click **Refresh** |
 | Step 3: "wrong username or password" | Use the sticker password. If it was changed and lost, reset the router with its reset button as the user manual shows |
 | Step 4: the version did not change | The .npk was for another architecture. Download the **ARM64** main package and repeat step 4 |
+| Step 6: "This router ... has no port ..., so it is not rsw-01" | WinBox is connected to a different MikroTik, such as one on your home network. Nothing was changed. Connect to the RB5009 (step 3, part 3) and upload the scripts there |
 | Step 6: "No bridge named 'bridge'" | The router is not on the factory default configuration. Do the "Router used before?" reset in step 3 |
 | Step 6: WinBox disconnects | You connected by IP address. In Neighbors, connect again by **MAC Address** and run step 6 again: it is safe to repeat |
 | Step 6: a NOTE about the mirror | This router's switch chip did not take the mirror settings, or mirrors one port only. Set port mirroring by hand for that model (Switch chip features, below) |
 | Check: "ether8 is not mirrored to ether7" | rsw-01 was provisioned before the second switch was added to its mirror. Run step 6 again: it is safe to repeat and changes nothing else |
 | Check: "The router has other addresses" | The factory address is still there. Run step 6 again |
 | Check: "DHCP hands out the gateway" | Run step 6 again. Devices that already took a lease: unplug and replug their cables |
-| After setup, WinBox by IP fails | Use 10.44.0.1, not 192.168.88.1, and check adm-01 shows 10.44.0.51 |
+| After setup, WinBox by IP fails | Use 10.44.0.1 (px-rsw-01: 10.44.0.101), not 192.168.88.1, and check adm-01's Ethernet shows 10.44.0.51 (px-adm-01: 10.44.0.151) |
 
 ### Several ports into one capture port
 

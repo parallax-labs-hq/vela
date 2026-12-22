@@ -63,6 +63,9 @@ shopt -u nocasematch
 [[ -n "$ADDRESS" ]] || ADDRESS="10.44.0.$((LAST + PX))"
 [[ -n "$IFACE" ]] || { [[ -e /sys/class/net/eth0 ]] && IFACE=eth0; }
 SERVER="10.44.0.$((10 + PX))" GATEWAY="10.44.0.1"
+# A demo cart's router is px-rsw-01 (.101); a demo device on a student range
+# has rsw-01 (.1). Either one answering is fine.
+GATEWAY_ALT=""; ((PX)) && { GATEWAY="10.44.0.101"; GATEWAY_ALT="10.44.0.1"; }
 # A lab may move this device into a zone with vela-zone (docs/range-tools.md):
 # then the zone's address and gateway are the expected ones.
 ZONE=0 ZONE_GW="" ZONE_NOTE=""
@@ -74,7 +77,7 @@ if [[ -r /etc/vela/zone ]]; then
   fi
   if [[ "$ZONE" != 0 ]]; then
     ADDRESS=$(grep -E '^ADDRESS=' /etc/vela/zone | cut -d= -f2)
-    ZONE_GW=$(grep -E '^GATEWAY=' /etc/vela/zone | cut -d= -f2); GATEWAY="$ZONE_GW"
+    ZONE_GW=$(grep -E '^GATEWAY=' /etc/vela/zone | cut -d= -f2); GATEWAY="$ZONE_GW" GATEWAY_ALT=""
   fi
 fi
 case "$ROLE" in services|honeypot) MINMEM=1500 ;; endpoint|ops) MINMEM=3500 ;; sensor|capitolium) MINMEM=3500 ;; server|redteam) MINMEM=7500 ;; esac
@@ -198,6 +201,7 @@ else
     grep -qE '^[[:space:]]*(gateway|dns-)' /etc/network/interfaces.d/vela-lab && fail "vela-lab file has a gateway or DNS line" || pass "No gateway or DNS in the vela-lab file"
     grep -qE "^[[:space:]]*iface[[:space:]]+${IFACE}[[:space:]]+inet[[:space:]]+dhcp" /etc/network/interfaces && fail "/etc/network/interfaces still starts DHCP on $IFACE. Run: sudo vela-setup"
     pgrep -f "dhclient.*$IFACE|dhcpcd.*$IFACE" >/dev/null && fail "A DHCP client is running on $IFACE"
+    [[ "$carrier" == 1 ]] && pass "Lab cable connected"
   else
     fail "Lab port not set up. Run: sudo vela-setup"
   fi
@@ -214,9 +218,11 @@ else
     if [[ "$ADDRESS" != "$SERVER" ]]; then
       ping -c 1 -W 2 "$SERVER" >/dev/null 2>&1 && pass "Vela server $SERVER answers ping" || warn "Vela server $SERVER does not answer ping (fine if this lab has none, or it is off)"
     fi
-    ping -c 1 -W 2 "$GATEWAY" >/dev/null 2>&1 && pass "Lab router $GATEWAY answers ping" || warn "Lab router $GATEWAY does not answer ping (fine in a lab with no router)"
+    router=""
+    for a in $GATEWAY $GATEWAY_ALT; do ping -c 1 -W 2 "$a" >/dev/null 2>&1 && { router=$a; break; }; done
+    [[ -n "$router" ]] && pass "Lab router $router answers ping" || warn "Lab router $GATEWAY${GATEWAY_ALT:+ (or $GATEWAY_ALT)} does not answer ping (fine in a lab with no router)"
   else
-    warn "Lab cable not connected: address and ping checks skipped"
+    warn "Lab cable not connected: fine until this device joins the range (address and ping checks skipped)"
   fi
 fi
 
@@ -229,6 +235,8 @@ elif [[ "$ROLE" == server ]] && [[ "$ROOT" == yes ]] && grep -q -- "-P FORWARD D
 else fail "IP forwarding is on: this device could route between networks. Run: sudo vela-setup"; fi
 bridges=$(ip -o link show type bridge 2>/dev/null | awk -F': ' '{print $2}' | grep -vE '^(docker0|br-[0-9a-f]{12})$' | xargs)
 [[ -z "$bridges" ]] && pass "No network bridge" || fail "Network bridge found: $bridges. Never bridge into the lab"
+# How to close the Wi-Fi update path: a server has no NetworkManager.
+systemctl is-active --quiet NetworkManager && wifi_off="sudo nmcli radio wifi off" || wifi_off="unplug the USB Wi-Fi adapter"
 wifi_up=""
 for d in /sys/class/net/*; do
   [[ -e "$d/wireless" ]] || continue
@@ -236,9 +244,15 @@ for d in /sys/class/net/*; do
   grep -q inet <<<"$(ip -4 -o addr show dev "$w")" && wifi_up="$w"
 done
 if [[ -n "$wifi_up" && "$ROLE" == redteam && "${carrier:-0}" == 1 ]]; then fail "Wi-Fi ($wifi_up) is connected while the lab cable is in. The red-team workstation is never on two networks: sudo nmcli radio wifi off"
-elif [[ -n "$wifi_up" && "${carrier:-0}" == 1 ]]; then warn "Wi-Fi ($wifi_up) is connected while the lab cable is in. Close the update path: sudo nmcli radio wifi off"
+elif [[ -n "$wifi_up" && "${carrier:-0}" == 1 ]]; then warn "Wi-Fi ($wifi_up) is connected while the lab cable is in. Close the update path: $wifi_off"
 elif [[ -n "$wifi_up" ]]; then pass "Wi-Fi connected and lab cable out (update network use)"
 else pass "Wi-Fi not connected"; fi
+# The same for an update network on a cable (usually a USB Ethernet adapter).
+upd=$(ip route show default 2>/dev/null | sed -nE 's/.* dev ([^ ]+).*/\1/p' | grep -vx "${IFACE:-none}" | head -1)
+if [[ -n "$upd" && ! -e "/sys/class/net/$upd/wireless" ]]; then
+  if [[ "${carrier:-0}" == 1 ]]; then warn "The update network ($upd) is connected while the lab cable is in. Close the update path: unplug the update network's cable or USB adapter"
+  else pass "Update network connected on $upd and lab cable out"; fi
+fi
 
 # ---------- Role ----------
 # Lab DNS: always on srv-NN; on vela-01 with --lab-dns (a small range).

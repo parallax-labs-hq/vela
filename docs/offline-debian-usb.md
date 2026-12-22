@@ -134,10 +134,14 @@ later.
 
 ## Part 3. Install Debian (on the new computer)
 
-1. Plug the USB drive into the computer and turn it on. Open the one-time
+1. Connect the computer to the **update network** first: a network cable, or
+   a USB Wi-Fi adapter. If your device guide says the built-in port becomes
+   the lab port, leave that port empty and use a USB adapter (USB Wi-Fi or
+   USB Ethernet).
+2. Plug the USB drive into the computer and turn it on. Open the one-time
    boot menu (on HP business PCs, press **F9** right after power-on) and
    choose the entry for the USB drive that starts with **UEFI**.
-2. Answer each installer screen with the value below, in this order. The
+3. Answer each installer screen with the value below, in this order. The
    installer may skip a screen that does not apply to your computer; just
    go on to the next row.
 
@@ -147,7 +151,6 @@ later.
 | Language | **English** |
 | Location | **United States** |
 | Keyboard | **American English** |
-| Before you start | Connect the computer to the **update network**: a network cable (into a built-in port or a USB Ethernet adapter), or a USB Wi-Fi adapter. If your device guide says its built-in port becomes the lab port, use a USB adapter for the update network |
 | Primary network interface | The port on the update network: **en...** for the built-in port, **enx...** for a USB Ethernet adapter, **wl...** for Wi-Fi (in the installer a USB adapter may instead show a name with **u** and a number near the end, such as **enp0s20f0u2**) |
 | Wireless network and passphrase | Wi-Fi only: the update network's name and password |
 | Network autoconfiguration failed | Appears only when the port has no connection. Check the cable or the Wi-Fi password and choose **Retry**. With no update network at all, choose **Continue**, then **Do not configure the network at this time**: Debian still installs, but you then need the fixes in the box below this table |
@@ -213,7 +216,7 @@ you created.
 > It prints **root**.
 
 > **Back to your guide.** Came here from a device guide? Return to it:
-> [Provision vela-01, step 2](setup/provision-vela-01.md#step-2-add-the-data-drive-and-the-wi-fi-tools),
+> [Provision vela-01, step 3](setup/provision-vela-01.md#step-3-check-the-update-network-and-move-to-adm-01),
 > [Provision sen-RT1, step 2](setup/provision-sen-rt1.md#step-2-add-the-wi-fi-firmware)
 > or [Provision ep-10, step 2](setup/provision-ep-10.md#step-2-optional-add-a-second-drive-for-the-targets).
 
@@ -297,12 +300,12 @@ findmnt /srv/vela
 cat /etc/fstab
 ```
 
-When you install Vela later, add these words to the end of the install line
-so Vela keeps its data on this drive:
+The Vela setup script finds a drive mounted at /srv/vela by itself on an
+Arx build (a dedicated server) and keeps Vela's data there.
 
-```text
---data /srv/vela
-```
+> **Back to your guide.** Came here from
+> [Provision vela-01, step 4](setup/provision-vela-01.md#step-4-add-the-data-drive-only-with-a-second-drive)?
+> Return to it now.
 
 ## Part 4. Add the EXTRAS partition (on the new computer, once per drive)
 
@@ -360,7 +363,9 @@ lsblk -o NAME,SIZE,FSTYPE,LABEL /dev/sda
 This uses the Debian DVD on the USB drive as the package source, so it needs
 no network. Do it on every computer you install, right after the install.
 
-1. Mount the DVD part of the drive (read-only):
+1. Plug the install USB back in (you took it out at the end of the install),
+   then mount its DVD part, read-only. The commands assume the drive is
+   **sda**; if lsblk shows it under another name, use that:
 
 ```bash
 sudo mkdir -p /mnt/usb
@@ -549,7 +554,7 @@ Joining a Wi-Fi network is configured per device; see
 [Getting software into a closed lab](closed-lab-updates.md).
 
 > **Back to your guide.** Came here from a device guide? Return to it:
-> [Provision vela-01, step 3](setup/provision-vela-01.md#step-3-join-the-update-network)
+> [Provision vela-01, step 3](setup/provision-vela-01.md#step-3-check-the-update-network-and-move-to-adm-01)
 > or [Provision sen-RT1, step 3](setup/provision-sen-rt1.md#step-3-join-the-update-network).
 
 ## Good practice

@@ -191,7 +191,8 @@ The installer picks the network port with a cable plugged in (your USB
 adapter) by itself, then stops only for these screens:
   Wi-Fi name and password    USB Wi-Fi only
   Hostname                   filled in; change only the number
-  Second drive               press Enter (the role's answer is highlighted)
+  Second drive               blank drive: press Enter. Used drive: choose
+                             the "erases the drive" answer to reuse it
   Write the changes to disks?  check the disk it names, Yes is highlighted
   Installation complete      pull the USB drive out, then Continue
 

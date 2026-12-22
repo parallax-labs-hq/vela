@@ -182,9 +182,11 @@ format the drive. The drive is ready for every device; label it
 
 1. Check the device's guide (table above) for hardware and BIOS settings,
    such as the built-in Wi-Fi turned off.
+   A computer that ran something before is erased: copy off what you want to
+   keep first.
 2. Connect the **update network** with a USB Ethernet adapter (plugged into
    your home or office router) or a USB Wi-Fi adapter. Leave the built-in
-   network port unplugged.
+   network port unplugged. No lab gear is needed for any of this.
 3. Plug in the USB drive and turn the computer on. Open the one-time boot
    menu (on HP business PCs, press **F9** right after power-on) and choose
    the entry for the USB drive that starts with **UEFI**.
@@ -199,7 +201,7 @@ format the drive. The drive is ready for every device; label it
 |---|---|
 | Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
 | Hostname: change only the number | The role name, filled in for you with the USB's lab prefix if it has one (for example **ep-01** or **px-ep-01**). Change only the number if needed (ep-03). Then **Continue** |
-| What should this computer do with its second drive? | Only with a second internal drive: the highlighted answer suits the role (see Second drives below). Press **Enter** |
+| What should this computer do with its second drive? | Only with a second internal drive. **New or blank drive:** the highlighted answer suits the role, so press **Enter**. **Drive used before:** **Leave it alone** is highlighted, so nothing is erased by accident. To use the drive, choose the answer that ends in **(erases the drive)**, for example **Vela data at /srv/vela** for vela-01 (see Second drives below) |
 | Write the changes to disks? | The screen names the disk the USB picked, for example **/dev/nvme0n1, Samsung SSD 980 500 GB**. It must be the computer's **internal** disk with the model and size you expect, never the USB drive. Then choose **Yes** (it is highlighted) and **Continue**. If it is the wrong disk, choose **No** and turn the computer off: nothing has been erased yet |
 | Installation complete: take the USB drive out now | Pull the USB drive out, then choose **Continue** |
 
@@ -252,6 +254,7 @@ device's name. The full record is in /var/log/vela-firstboot.log.
 > | Last line says | Fix |
 > |---|---|
 > | the internet reaches this device through ... the port that becomes the lab port | The update network used the built-in port. Plug a USB Ethernet or Wi-Fi adapter into the update network, unplug the built-in port, and restart |
+> | no internet and no offline bundle | The device did not reach the update network. Check the USB adapter's cable or Wi-Fi, then restart. The record also says **update network: not reached** |
 > | more than one wired port | Run it again naming the lab port, as below with **--lab-iface** |
 > | is not a role name this script provisions | The hostname was mistyped. Run it again with the right name, as below with **--name** |
 >
@@ -284,6 +287,8 @@ the setup script again with them. It keeps everything else as it is:
 sudo vela-setup --asset Jupiter
 ```
 
+This is quickest before you close the update path, over ssh from adm-01.
+
 Then finish in the device's guide.
 Open its guide from the table at the top and go to the step named
 **Close the update path, restart and check** (on a Capitolium build or other
@@ -293,8 +298,8 @@ them.
 
 > **Second drives.** Debian always goes on the first internal drive. When
 > the computer has a second internal drive, the installer asks what to do
-> with it, with the answer for the role already highlighted. Press
-> **Enter** to take it. Answers that say "erases the drive" format it. "Keep"
+> with it. On a blank drive the answer for the role is already highlighted:
+> press **Enter** to take it. Answers that say "erases the drive" format it. "Keep"
 > appears when a Vela install already set the drive up (a rebuilt vela-01
 > keeps its data that way). The drive is mounted by its label at every
 > start.

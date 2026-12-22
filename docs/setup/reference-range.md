@@ -294,7 +294,7 @@ found, provision vela-01 first.
 3. On vela-01, run sudo vela-check again.
 
 **You should see:** **READY**, now with "Lab cable connected" and the
-lab router 10.44.0.1 answering ping.
+lab router 10.44.0.1 (px-rsw-01: 10.44.0.101) answering ping.
 
 ### Step 8. Tell vela-01 to expect sen-N1
 

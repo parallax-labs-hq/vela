@@ -23,7 +23,7 @@ current.
 
 | Option | Use it when | Devices | Main risk |
 |---|---|---|---|
-| A. Temporary update network (cable or Wi-Fi) | Quick installs and routine updates | sen-N1, vela-01 (USB Wi-Fi adapter), adm-01 | A device sits on two networks at once |
+| A. Temporary update network (cable or Wi-Fi) | Quick installs and routine updates | sen-N1, vela-01 (USB adapter), adm-01 | A device sits on two networks at once |
 | B. USB offline bundle | No update network is allowed, or the site is air-gapped | sen-N1, vela-01 | Removable media can carry malware |
 | C. Vendor packages through adm-01 | Network gear firmware | rsw-01 and other MikroTik devices | Wrong package for the hardware |
 | D. Local mirror on vela-01 (planned) | Many devices, one download | All Linux devices | vela-01 itself still needs option A or B |
@@ -44,7 +44,7 @@ by Wi-Fi (built in or a USB Wi-Fi adapter), whichever it has.
 - **Raspberry Pi (sen-N1, vela-01):** in Raspberry Pi Imager, under OS
   customisation, enter the update network's name and password in
   **Wireless LAN**. The Pi joins it on first boot.
-- **vela-01:** plug in a USB Wi-Fi adapter when updating, and unplug it after.
+- **vela-01:** plug in the USB adapter when updating, and unplug it after.
   The adapter's settings live in vela-01's network configuration; see
   [runbook section 4](runbooks/phase-1-bring-up.md).
 - **adm-01:** join the update network over Wi-Fi as usual.

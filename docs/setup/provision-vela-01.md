@@ -8,9 +8,13 @@ the whole stack on one box, has its own guide:
 blank PC to a checked server with its fixed lab address. Every range
 build and every lab then uses it as it is.
 
-> **First run.** The setup script has run on Raspberry Pi OS; its first run
-> on a Debian 13 PC is in progress. If what you see differs from a "You
-> should see" line, report it.
+> **You need no other lab gear yet.** vela-01 is built on the update network
+> alone, so it can come before or after rsw-01. Its lab port stays empty
+> until the last part, [Join the range](#join-the-range).
+
+> **First run.** These steps have run on lab copies (virtual machines), not
+> yet from start to finish on a real server. If what you see differs from a
+> "You should see" line, report it.
 
 **Scripts** (from the official Vela repository)
 
@@ -27,19 +31,18 @@ build and every lab then uses it as it is.
 | Account | parallax, with administrator (sudo) rights; ssh on |
 | Lab port | The wired port cabled to rsw-01: 10.44.0.10/24 (px-vela-01: 10.44.0.110), no gateway, no DNS |
 | Vela | Server role in /opt/vela, data on the second drive at /srv/vela, dashboard on port 8040 |
-| Other networks | Wi-Fi only through a USB adapter plugged in for updates; IP forwarding blocked for anything but Vela's own containers |
+| Other networks | The update network only through a USB adapter (Wi-Fi or Ethernet) plugged in for updates; IP forwarding blocked for anything but Vela's own containers |
 
 <details>
-<summary><b>Choosing the hardware.</b> We use an HP ProDesk 600 G4 mini PC with 16 GB and two SSDs; any 64-bit PC with 8 GB and a wired port works.</summary>
+<summary><b>Choosing the hardware.</b> We use an HP G6 mini PC with 16 GB; any 64-bit PC with 8 GB and a wired port works.</summary>
 
-We use an HP ProDesk 600 G4 Desktop Mini (Intel Core i5, 16 GB memory,
-two 256 GB SSDs) with a USB 3 Gigabit Ethernet adapter. Any 64-bit PC
-works if it has at least 8 GB of memory, an SSD, and a wired Ethernet
+We use an HP G6 mini PC with 16 GB of memory (our standby server is an HP
+ProDesk 600 G4 Desktop Mini with two 256 GB SSDs). Any 64-bit PC works if it has at least 8 GB of memory, an SSD, and a wired Ethernet
 port for the lab. A second drive for Vela's data is recommended, not
-required. Retired business mini PCs are the cheapest source. Turn any
-built-in Wi-Fi card **off** in the computer's firmware (BIOS) settings:
-vela-01 joins the update network only through a USB Wi-Fi adapter that you
-unplug afterwards, so it can never sit on two networks by accident.
+required. Retired business mini PCs are the cheapest source. The built-in
+port becomes the lab port, and vela-01 joins the update network only
+through a USB adapter that you unplug afterwards, so it can never sit on
+two networks by accident.
 
 </details>
 
@@ -49,20 +52,26 @@ unplug afterwards, so it can never sit on two networks by accident.
 The server keeps the name vela-01 in every range. If you keep demo devices
 on the same network as student lab devices, name the demo server px-vela-01:
 use px-vela-01 wherever this guide shows vela-01, including the hostname in step
-1 and the name in step 5. Its lab address is then 10.44.0.110.
+2 and the name in step 6. Its lab address is then 10.44.0.110, and
+a demo router (px-rsw-01) is 10.44.0.101 instead of 10.44.0.1.
 
 </details>
 
 <details>
-<summary><b>Before you start.</b> The offline Debian install USB, a USB Wi-Fi adapter and the update network.</summary>
+<summary><b>Before you start.</b> An install USB, a USB network adapter and the update network. No lab gear.</summary>
 
-- The **offline Debian install USB** from
-  [Offline Debian install USB](../offline-debian-usb.md), Parts 1 and 2.
-- A **USB Wi-Fi adapter** that Debian supports (that guide's Part 8
-  checks it), and the **update network** (a home or office network you control, by
-  cable or Wi-Fi). See
+- An **install USB**, one of the two in step 1.
+- A **USB adapter for the update network**: USB Wi-Fi or USB Ethernet. The
+  built-in port stays empty for the whole build.
+- The **update network** itself: a home or office network you control, by
+  cable or Wi-Fi. See
   [Getting software into a closed lab](../closed-lab-updates.md), option A.
-- A keyboard and screen for vela-01 for steps 1 to 3.
+- A **keyboard and screen** for vela-01, for steps 1 to 3 and 7.
+- **adm-01** on the same update network (on Wi-Fi is fine), to paste the
+  long commands over ssh instead of typing them.
+- **Not needed yet:** rsw-01, any other lab device, or a lab cable.
+
+</details>
 
 </details>
 
@@ -70,53 +79,114 @@ use px-vela-01 wherever this guide shows vela-01, including the hostname in step
 
 ## Install Debian
 
-### Step 1. Install Debian 13
+> **The PC ran something before?** Installing erases its system drive. An
+> older Vela server's events, cases and settings go with it. To keep them,
+> first make a copy on a USB drive:
+> [Make a backup](backup-restore-vela-01.md#make-a-backup). (No vela-backup
+> command on it? Run **sudo vela-setup --update** there first, on the update
+> network.)
 
-Follow [Offline Debian install USB](../offline-debian-usb.md), **Part 3**,
-with these values where it asks:
+### Step 1. Choose an install USB and set the BIOS
+
+**Pick one way:**
+
+| Way | What it does | Go to |
+|---|---|---|
+| **A. Auto-install USB** (draft; least typing) | Installs Debian and runs this guide's steps 2 to 6 by itself | Do the BIOS part below, then [Auto-install USB](auto-install-usb.md), steps 1 to 5, entry **vela-01 Vela server, Arx build**. Come back at [step 7](#step-7-close-the-update-path-restart-and-check) |
+| **B. By hand** | You answer the installer and paste each command | Everything below, in order. The USB is the [Offline Debian install USB](../offline-debian-usb.md), Parts 1 and 2 |
+
+**Set the BIOS once** (both ways), before you install:
+
+1. Turn the PC on and press the firmware key repeatedly (**F10** on HP
+   business PCs) until the settings open.
+2. Turn the built-in **Wi-Fi card off** if the PC has one, and check that
+   **starting from USB** is allowed. Menu names differ by model; look under
+   **Advanced** for the port and boot options.
+3. Save and exit.
+
+### Step 2. Install Debian 13
+
+1. Plug in the **USB adapter** now, before you start the installer. For USB
+   Ethernet, cable it to your home or office router. Leave the **built-in
+   port empty**.
+2. Follow [Offline Debian install USB, Part 3](../offline-debian-usb.md#part-3-install-debian-on-the-new-computer),
+   with these values where it asks:
 
 | Installer screen | Value |
 |---|---|
-| Primary network interface | The USB adapter on the update network (**wl...** for the USB Wi-Fi adapter, then its network name and password; **enx...** for a USB Ethernet adapter). Not the built-in port: it becomes the lab port (in the installer a USB adapter may instead show a name with **u** and a number near the end, such as **enp0s20f0u2**) |
+| Primary network interface | The USB adapter. USB Wi-Fi starts with **wl** (then its network name and password). USB Ethernet starts with **enx**, or has a **u** and a number near the end, such as **enp0s20f0u2**. Not the built-in port |
 | Hostname | **vela-01** (or px-vela-01) |
 | Domain name | Your organization's lab domain (Parallax Labs uses **lab.parallax-labs.org**; without one, **home.arpa**) |
-| Root password | Empty (so the next account gets administrator rights) |
+| Root password | Leave both boxes **empty** (so the next account gets administrator rights) |
 | Full name and username | **parallax** |
 | Password | A strong password. Record it |
 | Software selection | Only **SSH server** and **standard system utilities** |
 
 **You should see:** vela-01 starts to a text login. Log in as parallax.
 
-### Step 2. Add the data drive and the Wi-Fi tools
+### Step 3. Check the update network and move to adm-01
 
-1. If vela-01 has a second drive, follow Part 3A of the same guide: it labels
-   the drive **vela-data** and mounts it at **/srv/vela**.
-2. Follow **Part 5** (Wi-Fi firmware and tools from the DVD), then
-   **Part 8** to check the USB Wi-Fi adapter.
+1. On vela-01, test the internet:
 
-**You should see:** findmnt /srv/vela shows the data drive (if you have
-one), and ip -br link lists the adapter with a name starting with **wl**.
+```
+ping -c 3 deb.debian.org
+```
 
-### Step 3. Join the update network
+   **You should see:** three replies. No replies? Open **The update network
+   is not up** below, then come back.
 
-> **Joined the update network during the install?** Then it is already set
-> up: skip to the ping at the end of this step. Do the rest only if the
-> ping fails or you installed with no update network.
+2. Show vela-01's address on the update network:
 
-1. Find the Wi-Fi adapter's name (it starts with **wl**):
+```
+ip -br -4 addr
+```
+
+   It is the number next to the **wl** or **enx** name, before the slash.
+   (**lo** 127.0.0.1 is not it.)
+
+3. On **adm-01**, on the same network, open **PowerShell** and connect,
+   with that address in place of ADDRESS:
+
+```
+ssh parallax@ADDRESS
+```
+
+   Type **yes** at the fingerprint question, then the password. From here
+   to step 7, paste every command into this window. No adm-01 at hand?
+   Type them at vela-01's own keyboard.
+
+<details>
+<summary><b>The update network is not up.</b> Give the USB adapter its settings by hand.</summary>
+
+Do this when the ping fails, or when Debian was installed with no network.
+
+1. List the ports, with the USB adapter plugged in:
 
 ```
 ip -br link
 ```
 
-2. Create its settings file:
+   Use the name starting with **enx** (USB Ethernet) or **wl** (USB Wi-Fi).
+   If there is no **wl** name for a USB Wi-Fi adapter, it is missing its
+   firmware: plug the install USB back in, do
+   [Part 5](../offline-debian-usb.md#part-5-install-every-wi-fi-and-bluetooth-firmware-package-from-the-dvd)
+   and then [Part 8](../offline-debian-usb.md#part-8-check-a-usb-wi-fi-adapter).
+
+2. **USB Ethernet:** paste or type this one line. It finds the enx name,
+   writes the settings and starts the port:
+
+```
+P=$(ls /sys/class/net | grep '^enx'); printf 'allow-hotplug %s\niface %s inet dhcp\n' $P $P | sudo tee /etc/network/interfaces.d/vela-update; sudo ifup $P
+```
+
+3. **USB Wi-Fi:** open a settings file:
 
 ```
 sudo nano /etc/network/interfaces.d/vela-update
 ```
 
-   Type these four lines, with the adapter's name in place of WIFI-PORT
-   and your update network's name and password:
+   Type these four lines, with the adapter's name in place of WIFI-PORT and
+   your update network's name and password:
 
 ```
 allow-hotplug WIFI-PORT
@@ -125,40 +195,62 @@ iface WIFI-PORT inet dhcp
     wpa-psk "UPDATE-NETWORK-PASSWORD"
 ```
 
-   Save: **Ctrl+O**, **Enter**, **Ctrl+X**.
-
-3. Bring it up and test it:
+   Save with **Ctrl+O**, **Enter**, **Ctrl+X**, then start it:
 
 ```
 sudo ifup WIFI-PORT
 ```
 
-```
-ping -c 3 deb.debian.org
-```
+4. If ifup says there is **no DHCP client**, Debian was installed with no
+   network. Do step 3, part 2 of
+   [Provision ep-10](provision-ep-10.md#step-3-join-the-update-network-over-usb-ethernet)
+   (one line, from the install USB), then run ifup again.
 
-**You should see:** three replies. **Do not plug in the lab cable yet.**
-
-<details>
-<summary><b>Why allow-hotplug.</b> The adapter joins only while it is plugged in.</summary>
-
-allow-hotplug brings the Wi-Fi up when the adapter is plugged in and
-drops it when it is unplugged, so the update network exists only while
-you are updating. The file stays on vela-01 for the next update. The lab
-port's settings live in a separate file the setup script writes.
+Then repeat the ping. allow-hotplug starts the adapter whenever it is
+plugged in, so the same file works for later updates. The lab port's
+settings live in a separate file that the setup script writes.
 
 </details>
 
+### Step 4. Add the data drive (only with a second drive)
+
+Skip this step if vela-01 has one internal drive. Otherwise follow
+[Part 3A](../offline-debian-usb.md#part-3a-optional-a-second-drive-for-vela-data)
+of the Debian guide: it erases the second drive, labels it **vela-data** and
+mounts it at **/srv/vela**.
+
+**You should see:** the drive listed by findmnt /srv/vela.
+
 ## Set up vela-01
 
-### Step 4. Get the scripts
+### Step 5. Get the scripts
+
+1. Give apt Debian's online package archive. An install from the USB has
+   none, so it cannot download anything yet:
+
+```
+printf 'Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie trixie-updates\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n\nTypes: deb\nURIs: http://security.debian.org/debian-security\nSuites: trixie-security\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n' | sudo tee /etc/apt/sources.list.d/debian.sources
+```
+
+2. Turn off the installer's DVD entry. "No such file or directory" is fine
+   here: there is no entry to turn off.
+
+```
+sudo sed -i 's/^deb cdrom:/# deb cdrom:/' /etc/apt/sources.list
+```
+
+3. Install curl, the download tool the next line uses:
+
+```
+sudo apt update && sudo apt install -y curl
+```
+
+4. Download both scripts from the official Vela repository through GitHub's
+   API, which always serves the newest version:
 
 ```
 for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done
 ```
-
-It downloads both scripts from the official Vela repository through
-GitHub's API, which always serves the newest version.
 
 **You should see:** both files listed when you run:
 
@@ -166,42 +258,30 @@ GitHub's API, which always serves the newest version.
 ls vela-*.sh
 ```
 
-### Step 5. Run the setup script
+### Step 6. Run the setup script
 
-1. Find the **lab port**: the wired port you will cable to rsw-01. Wired
-   names start with **en** (enp1s0, for example, or enx followed by 12
-   letters and numbers for a USB Ethernet adapter):
-
-```
-ip -br link
-```
-
-2. Run the setup script, with that name in place of LAB-PORT. On the
-   guides site, fill in the options below and the command updates to
-   match:
+Run the line below. It works for most servers as it is: the script finds the
+lab port (the built-in one) and a data drive at /srv/vela by itself. On the
+guides site, fill in the options you need and the command updates to match:
 
 | Option | Fill in | What it does |
 |---|---|---|
 | **--name** | vela-01 (required) | The role name. px-vela-01 for a demo server |
-| **--lab-iface** | enp1s0 | The lab port you found in step 1. Untick it if vela-01 has only one wired port |
-| **--data** | /srv/vela | Where Vela keeps its data. Untick it if vela-01 has no second drive (data then goes in /var/lib/vela) |
 | **--asset** | Jupiter | The name on the server's sticker (see the asset-name tip below). Stored as the pretty hostname; the hostname stays vela-01 |
+| **--lab-iface** | eno1 | The built-in wired port, never the USB adapter. Only needed if the script stops and asks for it |
+| **--data** | /srv/vela | Where Vela keeps its data. Only needed for a folder other than the data drive from step 4 |
 | **--lab-dns** | on or off | Small range without srv-01 only: vela-01 also answers lab DNS ([Provision srv-01](provision-srv-01.md#lab-dns-on-vela-01-small-ranges)) |
 
 ```
-sudo bash vela-setup.sh --name vela-01 --lab-iface LAB-PORT --data /srv/vela
+sudo bash vela-setup.sh --name vela-01
 ```
-
-   For a demo server, use **--name px-vela-01**. Leave out **--data
-   /srv/vela** if vela-01 has no second drive (Vela then keeps its data in
-   /var/lib/vela). If vela-01 has only one wired port, **--lab-iface** can be
-   left out too.
 
 It takes 20 to 30 minutes: the system update, then Docker and Vela.
 
 **You should see:** seven sections, "== 1/7" to "== 7/7", each with OK
-lines, then **Done. vela-01 is provisioned.** NOTE lines are information,
-not errors.
+lines, then **Done. vela-01 is provisioned.** Section 6 is the long one: it
+prints its own "1/6" to "6/6" lines while it installs Vela. NOTE lines are
+information, not errors.
 
 <details>
 <summary><b>What the script sets, and how to see it.</b> Every setting, with the command that shows it.</summary>
@@ -214,39 +294,77 @@ not errors.
 | 4. Safety | Docker manages forwarding for Vela's own containers only, with the FORWARD policy DROP, so vela-01 never routes between networks | sudo iptables -S FORWARD |
 | 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, tcpdump, nano | apt list --installed |
 | 6. Vela | Docker from Debian, Vela server in /opt/vela, data in /srv/vela, service vela starting at boot, settings /etc/vela/vela.env | systemctl status vela |
-| 7. Record | /etc/vela/lab-role; commands vela-setup and vela-check | cat /etc/vela/lab-role |
+| 7. Record | /etc/vela/lab-role; commands vela-setup, vela-check, vela-backup and vela-restore; a first backup in /var/backups/vela | cat /etc/vela/lab-role |
 
 </details>
 
-### Step 6. Unplug the update path, restart and check
+### Step 7. Close the update path, restart and check
 
-1. Unplug the USB Wi-Fi adapter.
-2. Restart vela-01:
+1. Restart vela-01. The ssh window closes; that is expected:
 
 ```
 sudo reboot
 ```
 
-3. Log in again and run:
+2. Unplug the USB adapter (the update network) while it restarts. From here
+   until it joins the range, vela-01 is on no network, so ssh cannot reach
+   it. Use its keyboard and screen.
+3. Log in as parallax and run:
 
 ```
 sudo vela-check
 ```
 
-**You should see:** PASS lines and a last line starting with **READY**,
-including **Vela health ok** and **Data disk mounted at /srv/vela** (if
-you added one). One WARN is expected until vela-01 joins the range: "Lab
-cable not connected".
+**You should see:** PASS lines, including **Vela health ok** (Vela can take
+2 minutes to start; if that line fails, wait and run the check again), and a
+last line starting with **READY**. These WARN lines are expected:
+
+- "Lab cable not connected", until vela-01 joins the range.
+- "/srv/vela is not a separate disk", only if vela-01 has one drive.
+
+vela-01 is ready. With no other lab gear yet, stop here: turn it off with
+sudo poweroff, and go on to the next device
+([Provision rsw-01](provision-rsw-01.md) if you have not built it).
 
 ## Join the range
 
-vela-01 is ready. The [Reference range](reference-range.md) guide cables
-it to rsw-01 port 5. Once it is cabled, sudo vela-check on vela-01 should
-still say READY, and ping 10.44.0.1 (rsw-01) should answer.
+Do this part once rsw-01 is provisioned. adm-01 and rsw-01 are enough; the
+sensor and endpoint can come later.
+
+1. Cable vela-01's **lab port** (the built-in one) to rsw-01 **ether5**, and
+   adm-01 to **ether2**. First time adm-01 goes on a lab cable? See
+   [Join the lab](provision-adm-01.md#join-the-lab-later).
+2. On adm-01, open **PowerShell** and connect to vela-01's lab address
+   (10.44.0.110 for px-vela-01):
+
+```
+ssh parallax@10.44.0.10
+```
+
+3. Check it again:
+
+```
+sudo vela-check
+```
+
+   **You should see:** **READY**, now with **Lab cable connected** and **Lab router ... answers ping**.
+
+4. In adm-01's browser, open the dashboard (px-vela-01:
+   http://10.44.0.110:8040):
+
+```
+http://10.44.0.10:8040
+```
+
+   **You should see:** the Vela dashboard with **ARX** in the top bar. It
+   shows no live sensor yet; that is normal until sen-N1 is connected.
+
+The [Reference range](reference-range.md) guide adds the sensor and the
+endpoint.
 
 > **px Hack: Label both ports.** vela-01 has two kinds of network port and
 > only one of them may ever touch the lab. Put a "LAB" label next to the
-> lab port and an "UPDATE ONLY" label on the USB Wi-Fi adapter, and keep
+> lab port and an "UPDATE ONLY" label on the USB adapter, and keep
 > the adapter in a drawer, not in the PC. A server that can't reach the
 > internet by accident is the whole point of a closed lab.
 
@@ -268,17 +386,19 @@ still say READY, and ping 10.44.0.1 (rsw-01) should answer.
 
 | Problem | Fix |
 |---|---|
-| Step 3: ifup says "no such device" | The name is wrong or the adapter is not recognized: run [Offline Debian install USB](../offline-debian-usb.md) Part 8 |
-| Step 3: no ping replies | Check the update network's name and password in /etc/network/interfaces.d/vela-update, then sudo ifdown WIFI-PORT and sudo ifup WIFI-PORT |
-| Step 5: "more than one wired port" | Run the line again with --lab-iface and the lab port's name |
-| Step 5 stops with an error | Run the same line again; it is safe to repeat |
-| vela-check: "/srv/vela is not a separate disk" | The data drive is not mounted: findmnt /srv/vela, then Part 3A of the Debian guide |
+| Step 3: ifup says "no such device" | The name is wrong or the adapter is not recognized: run ip -br link, then [Offline Debian install USB](../offline-debian-usb.md) Part 8 |
+| Step 3: still no ping replies | USB Wi-Fi: check the network's name and password in /etc/network/interfaces.d/vela-update (or /etc/network/interfaces, where the installer puts them), then sudo ifdown and sudo ifup with the adapter's name |
+| Step 5: apt or curl cannot reach the internet | The update network dropped: repeat the ping in step 3 |
+| Step 6: "the internet reaches this device through ... the port that becomes the lab port" | The update network is on the built-in port. Move it to the USB adapter, unplug the built-in port and run the line again |
+| Step 6: "more than one wired port" | Run the line again with --lab-iface and the lab port's name |
+| Step 6 stops with an error | Run the same line again; it is safe to repeat |
+| vela-check: "/srv/vela is not a separate disk" | The data drive is not mounted: findmnt /srv/vela, then step 4 |
 | vela-check: "vela-lab file has a gateway or DNS line" | Run sudo vela-setup again; it rewrites the lab port's settings |
 
 ### Updating vela-01 later
 
 Updates use the update path, never the lab cable: unplug vela-01's lab cable,
-plug in the USB Wi-Fi adapter, run:
+plug in the USB adapter, run:
 
 ```
 sudo vela-setup --update

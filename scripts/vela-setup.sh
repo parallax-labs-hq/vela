@@ -252,6 +252,10 @@ for u in https://deb.debian.org/ https://api.github.com/; do
   code=$(curl -sS -m 8 -o /dev/null -w '%{http_code}' "$u" 2>/dev/null || true)
   [[ -n "$code" && "$code" != 000 ]] && { ONLINE=yes; break; }
 done
+# A fresh offline Debian install has no curl yet: that is not "no internet".
+# Step 5 installs it.
+if [[ "$ONLINE" == no ]] && ! command -v curl >/dev/null \
+   && timeout 8 bash -c 'exec 3<>/dev/tcp/deb.debian.org/80' 2>/dev/null; then ONLINE=yes; fi
 IMAGE_BUNDLE=/opt/vela-bundle
 [[ -z "$BUNDLE" && -d "$IMAGE_BUNDLE/images" && ( "$ONLINE" == no || "$UPDATE" == no ) ]] && BUNDLE=$IMAGE_BUNDLE
 [[ -z "$BUNDLE" || -d "$BUNDLE" ]] || die "no bundle folder at $BUNDLE."
@@ -1120,6 +1124,8 @@ UNIT
         systemctl enable --now vela-backup.timer >/dev/null 2>&1 \
           && ok "Nightly backup on (02:30, /var/backups/vela, newest 7 kept); restore with sudo vela-restore FILE" \
           || note "Could not turn on the nightly backup timer (systemctl status vela-backup.timer)"
+        # A first backup now, so vela-check has no "No backup yet" on a new server.
+        if ! compgen -G '/var/backups/vela/vela-backup-*.tar.gz' >/dev/null; then FIRST_BACKUP=yes; fi
       fi
       # vela-mail: the practice inbox for the phishing lab (cyb-p02), on vela-01.
       # The unit is installed and enabled but loads only a small sample until the
@@ -1151,6 +1157,10 @@ UNIT
   fi
 fi
 ok "Role recorded in $ROLEFILE"
+if [[ "${FIRST_BACKUP:-no}" == yes ]]; then
+  /usr/local/sbin/vela-backup --quiet >/dev/null 2>&1 && ok "First backup made (/var/backups/vela)" \
+    || note "The first backup did not run; make one with: sudo vela-backup"
+fi
 cmds="vela-check"; command -v vela-zone >/dev/null && cmds+=", vela-zone"
 command -v vela-fault >/dev/null && cmds+=", vela-fault"; command -v vela-play >/dev/null && cmds+=", vela-play"
 command -v vela-backup >/dev/null && cmds+=", vela-backup, vela-restore"

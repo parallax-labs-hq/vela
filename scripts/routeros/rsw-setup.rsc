@@ -23,7 +23,14 @@
 
 :global velaName
 :global velaTimeZone
-:if ([:typeof $velaName] != "str" || [:len $velaName] = 0) do={ :set velaName "rsw-01" }
+# No name given: a router that already has a role name keeps it, so a second run
+# on px-rsw-01 (velaName is forgotten at every restart) stays px-rsw-01.
+:if ([:typeof $velaName] != "str" || [:len $velaName] = 0) do={
+  :set velaName "rsw-01"
+  :local id [/system identity get name]
+  :local il [:len $id]
+  :if ($il > 7 && $il <= 15) do={ :if ([:pick $id ($il - 7) $il] = "-rsw-01") do={ :set velaName $id } }
+}
 :if ([:typeof $velaTimeZone] != "str" || [:len $velaTimeZone] = 0) do={ :set velaTimeZone "America/Los_Angeles" }
 :local name $velaName
 :local role "rsw-01"
@@ -39,6 +46,11 @@
 :local addr ("10.44.0." . $last)
 :local cidr ($addr . "/24")
 :if ([:len [/interface bridge find name=bridge]] = 0) do={ :error "No bridge named 'bridge'. Reset to the factory default configuration first (guide step 3)." }
+# Stop before changing anything on the wrong router (a home router can show up
+# in WinBox's Neighbors list too): rsw-01 needs all of these ports.
+:foreach p in={"ether1";"ether2";"ether3";"ether4";"ether5";"ether6";"ether7";"ether8";"sfp-sfpplus1"} do={
+  :if ([:len [/interface ethernet find name=$p]] = 0) do={ :error ("This router (" . [/system resource get board-name] . ") has no port " . $p . ", so it is not rsw-01. Nothing was changed. Check which router WinBox is connected to (guide step 3).") }
+}
 :put ("Provisioning " . $name . " with lab address " . $cidr . " on " . [/system resource get board-name])
 
 :put "== 1/8 Name"
@@ -56,7 +68,7 @@
 /interface ethernet set [find default-name=ether4] comment="ep-01 endpoint"
 /interface ethernet set [find default-name=ether5] comment="vela-01 Vela server"
 /interface ethernet set [find default-name=ether6] comment="ap-01 access point (PoE)"
-/interface ethernet set [find default-name=ether7] comment="sen-N1 capture port: mirror of ether6 and ether8, not in the bridge"
+/interface ethernet set [find default-name=ether7] comment="sen-N1 capture port: mirror of ether6, ether8 and sfp-sfpplus1, not in the bridge"
 /interface ethernet set [find default-name=ether8] comment="sw-01 switch uplink (spare lab port without sw-01); mirrored"
 /interface ethernet set [find default-name=sfp-sfpplus1] comment="srv-01 lab services (lab DNS) through an S-RJ01 module; mirrored"
 :put "   OK    ether2-ether6, ether8 and sfp-sfpplus1 in the lab bridge; ether7 out of it; ports labelled"

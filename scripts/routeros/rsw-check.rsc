@@ -8,7 +8,14 @@
 # last line READY or NOT READY.
 
 :global velaName
-:if ([:typeof $velaName] != "str" || [:len $velaName] = 0) do={ :set velaName "rsw-01" }
+# No name given: a router that already has a role name keeps it, so px-rsw-01 is
+# checked as px-rsw-01 (velaName is forgotten at every restart).
+:if ([:typeof $velaName] != "str" || [:len $velaName] = 0) do={
+  :set velaName "rsw-01"
+  :local id [/system identity get name]
+  :local il [:len $id]
+  :if ($il > 7 && $il <= 15) do={ :if ([:pick $id ($il - 7) $il] = "-rsw-01") do={ :set velaName $id } }
+}
 :local name $velaName
 :local last 1
 :if ($name = "px-rsw-01") do={ :set last 101 }
