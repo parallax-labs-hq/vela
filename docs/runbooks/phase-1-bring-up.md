@@ -296,7 +296,7 @@ Everything stays TEST. Suggested order:
 2. If the Pi is already installed: open `http://sen-N1.local:8040`. Done.
 3. If not: install from the USB bundle (section 3A), about 15 minutes.
 4. If `vela-01` is ready: section 4.
-5. Show the Tour tab, then the Wall and Analyst views. Try renaming a module
+5. Show the Tour tab, then the Wall and Analyst views. Try renaming a panel
    or a sensor from the "Rename things" dialog.
 6. Benchmarks 1, 2 and 6 fit in the 5 hours if the Pi is in place early.
    The test link never leaves the Pi, so it is fine on the SOHO box in the CS

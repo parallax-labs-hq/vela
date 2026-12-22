@@ -45,8 +45,8 @@ a phase, lab or decision changes state.
 4. **Phase 2 acceptance:** triage, cases and reports used on the Reference range data.
 5. **ADR for the real RED sandbox** (prototype vs. network namespace plus
    nftables; which real tools).
-6. **"module" → "panel"** in the remaining code and docs (approved
-   2026-12-13; the learning layer already says panel).
+6. ~~**"module" → "panel"** in the remaining code and docs~~ (done
+   2026-12-22; accepted decision records and old handoffs keep the old word).
 
 ## Waiting on parallax
 

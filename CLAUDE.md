@@ -80,7 +80,7 @@ only; device defaults are plain role codes (rtr-01, sw-01, sen-N1 ...;
 SPEC section 5). The Vela server is vela-01 in every build; Capitolium and Arx
 are build names, not hostnames (parallax, 2026-12-14; Capitolium was Minerva
 until 2026-12-22). Every other display
-name (views, modules, devices) is a default a lab can
+name (views, panels, devices) is a default a lab can
 rename in the UI. New defaults follow the pick-and-veto rule (section 1).
 On screen, one dashboard box is a **panel** (approved 2026-12-13; replaces
 "module").

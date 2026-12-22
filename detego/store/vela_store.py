@@ -482,7 +482,7 @@ def _hostport(side):
 
 
 def flow_summary(e):
-    """One readable line for the event stream module."""
+    """One readable line for the event stream panel."""
     src, dst, net = e.get("source", {}), e.get("destination", {}), e.get("network", {})
     what = ""
     if e.get("dns"):

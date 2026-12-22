@@ -16,7 +16,7 @@ container plays the scenario as live traffic inside the sealed sandbox network;
 replay only follows its progress file and posts the story.
 
 It also posts the scenario's current step to vela-store so Revelo's story bar
-and Scenario steps module follow along.
+and Scenario steps panel follow along.
 """
 import json
 import os

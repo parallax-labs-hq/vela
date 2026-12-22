@@ -74,7 +74,7 @@ Passive first, active only if the authorization allows it.
 | Host scan | Which hosts are up, open ports, services, OS guess | **Yes** (rate-limited, in scope only) | Nmap |
 
 The result is an **inventory** (every device, its type, vendor, ports) and a
-**map** (how they connect). Revelo's network map module already draws
+**map** (how they connect). Revelo's network map panel already draws
 devices and links; it has to accept any number of devices from the inventory
 instead of the fixed lab layout (see section 5).
 
@@ -154,7 +154,7 @@ Phase 1 stays a closed lab. These small choices keep the door open:
 - **Device inventory as data,** not hard-coded. The lab's own devices
   (rtr-01, sw-01, vela-01, ap-01, sen-N1 ...) become the first entries in an
   inventory; an external site is just a bigger inventory.
-- **Network map module** draws whatever the inventory holds, any number of
+- **Network map panel** draws whatever the inventory holds, any number of
   APs and switches, grouped by site.
 - **Schema:** use ECS host, observer and network fields for devices, and
   plan one Vela field for the site (SPEC Q19).

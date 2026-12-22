@@ -134,7 +134,7 @@ Vela has three layers. These names, and "Vela", are **fixed**:
 
 | Layer | Name | Latin | What it is |
 |---|---|---|---|
-| Presentation | **Revelo** | "I unveil" | The screens: views made of dockable modules, one view per monitor (`ui/`) |
+| Presentation | **Revelo** | "I unveil" | The screens: views made of dockable panels, one view per monitor (`ui/`) |
 | Monitoring | **Detego** | "I uncover" (root of *detect*) | Sensors, shipper and event store on each sensor; vela-01 aggregates |
 | Toolkit | **Instruo** | "I equip" (root of *instrument*) | Tools an admin switches on or off (targets, RED tools, lookups, scoreboard) |
 
@@ -151,7 +151,7 @@ built one of two ways.
 These name configurations, not devices: devices keep their role names
 (the server is vela-01 in every build, Capitolium or Arx; parallax 2026-12-14. Arx is the build name, not a hostname).
 
-**Every other name is a default a lab can rename** in the UI: views, modules
+**Every other name is a default a lab can rename** in the UI: views, panels
 and devices. Defaults still follow the naming
 conventions and are proposed for approval.
 

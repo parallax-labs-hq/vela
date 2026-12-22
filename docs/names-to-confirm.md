@@ -265,7 +265,7 @@ them. Mark ✏️ with a new name to rename.
 | Gap, detected, waiting for alerts, time to detect | Detection coverage |
 | Server, endpoint, dns server, seen | Discovered hosts role guesses |
 
-### Modules and views (defaults, renamable in the UI)
+### Panels and views (defaults, renamable in the UI)
 
 | Name | What it is |
 |---|---|
@@ -292,7 +292,7 @@ them. Mark ✏️ with a new name to rename.
 
 In use now; veto any row and Claude renames it everywhere in one pass.
 Already approved: "panel" (one dashboard box showing one tool; replaces
-"module" on screen), the Parallax mark as the icon.
+"module" on screen, and in code and docs since 2026-12-22), the Parallax mark as the icon.
 
 | Name | What it is |
 |---|---|

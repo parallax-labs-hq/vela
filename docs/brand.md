@@ -68,7 +68,7 @@ TEST and LIVE must be distinguishable at a glance, from across the room.
 | LIVE | **Solid** 2px rule under the top bar | **Pulsing dot** next to `LIVE` |
 | ANIMUS | **Dotted** 2px rule under the top bar, purple (magenta is RED team) | Banner `ANIMUS · THIS MACHINE` with a **ring** glyph (picked 2026-12-14, ADR 0005; parallax can veto) |
 
-No frame around the workspace: screen space goes to the modules (parallax,
+No frame around the workspace: screen space goes to the panels (parallax,
 2026-12-11). The mode treatment must not rely on color alone (dashed vs solid and the
 banner text carry the meaning). Respect `prefers-reduced-motion`: the LIVE dot
 stops pulsing but stays visible.
