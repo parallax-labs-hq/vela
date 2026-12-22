@@ -306,15 +306,31 @@ cd $env:USERPROFILE\Downloads
 ```
 
 ```
-powershell -ExecutionPolicy Bypass -File .\adm-check.ps1 -Name adm-01
+powershell -ExecutionPolicy Bypass -File .\adm-check.ps1
 ```
 
-For a demo device, use **-Name px-adm-01**.
+The check reads the computer's own name (adm-01, or px-adm-01 for a demo
+device) and works out the lab address from it, so no -Name is needed.
 
 **You should see:** PASS lines, including "Lab cable not plugged in yet"
 and "Wi-Fi connected and lab cable out", and a last line starting with
 **READY**. The lab address is already saved on the wired port; it comes
 up by itself the first time the lab cable goes in.
+
+**If you see FAIL lines,** fix them in this order:
+
+1. **Get the current scripts.** Do [step 4](#step-4-get-the-scripts) again
+   (the scripts are improved often, and an older copy can report problems
+   that are already fixed).
+2. **Run the setup script again,** exactly as in [step 5](#step-5-run-the-setup-script)
+   (PowerShell as administrator). It skips everything already done and
+   fixes the rest. If it ends with "Restart now", restart and sign in as
+   **parallax**.
+3. **Run the check again** (the line above, in a normal PowerShell
+   window).
+4. Any FAIL line still there: find it in
+   [Troubleshooting](#troubleshooting) below. Each FAIL line also says
+   what it expected.
 
 adm-01 is ready. Keep it on Wi-Fi and go on to the next device's guide
 (usually [Provision rsw-01](provision-rsw-01.md)). That guide tells you
@@ -388,6 +404,9 @@ downloads and updates; the lab cable can stay plugged in
 | Setup script: "No wired Ethernet adapter found" | Plug in the USB Ethernet adapter (if the PC uses one) and run it again |
 | Setup script: "winget is not ready yet" | Do step 3, item 7 (Microsoft Store → Downloads → Get updates), then run the script again. It skips everything already done |
 | Setup: "winget could not install WinBox" | The script then installs WinBox itself, from a WinBox_Windows.zip in the script's folder, Downloads or the root of any drive (the backup USB), or else from MikroTik's download page, into C:\\Program Files\\WinBox with a Start menu shortcut. To name the zip, add -WinBoxZip and its path. If that fails too, unzip WinBox_Windows.zip from https://mikrotik.com/download/winbox into that folder by hand |
+| Check: "Closing the lid on power is 'Sleep'" (or another value) | Run the setup script again. If it prints "Windows kept a different lid setting", set it by hand: **Settings → System → Power & battery → Lid, power & sleep button controls** → **Closing the lid will make my PC**, **Plugged in:** **Do nothing**. Then run the check again |
+| Check: "WinBox missing" | Run the setup script again (it adds WinBox for every account in C:\\Program Files\\WinBox when this account has no copy, even if winget installed one for another account). Still missing: unzip WinBox_Windows.zip from https://mikrotik.com/download/winbox (or the backup USB) into C:\\Program Files\\WinBox so that C:\\Program Files\\WinBox\\WinBox.exe exists, then run the check again |
+| Check: "No adapter has the lab address" | Run the setup script again (step 5). On a demo device the address is 10.44.0.151: the computer must be named px-adm-01 (check: Settings → System → About) |
 | Check: "Lab network profile is Public" | Unplug the lab cable, wait 10 seconds, plug it back in, wait 30 seconds and check again. Still Public: run the setup script again |
 | Check: "Lab adapter has a gateway" or "DNS servers" | Run the setup script again, or clear them by hand as in the Capitolium range guide, step 6 |
 | Lab addresses stop working while adm-01 is also on another network | That network probably uses 10.44.0.x too. Disconnect from it and try again |
