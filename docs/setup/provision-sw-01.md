@@ -125,6 +125,9 @@ through GitHub's API, which always serves the newest version.
 1. Plug sw-01 into its power supply. Wait 1 minute.
 2. Plug the Ethernet cable into adm-01's lab port and into sw-01
    **ether2**. Leave every other port empty for now.
+   First time adm-01 goes on a lab cable? Its lab address is already
+   saved; see [Join the lab](provision-adm-01.md#join-the-lab-later) in
+   the adm-01 guide.
 3. On adm-01, open **WinBox** and click the **Neighbors** tab. In the row
    for the switch, click its **MAC Address** (six pairs of letters and
    numbers, such as 00:00:5E:00:53:02), not its IP address. Connecting by

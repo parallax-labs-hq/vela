@@ -243,6 +243,9 @@ more.
 ### Step 8. Plug ep-01 into adm-01
 
 1. Plug the Ethernet cable into ep-01 and into adm-01's lab port.
+   First time adm-01 goes on a lab cable? Its lab address is already
+   saved; see [Join the lab](provision-adm-01.md#join-the-lab-later) in
+   the adm-01 guide.
 2. In PowerShell on adm-01, type **exit** to leave the Wi-Fi session, then
    log in over the cable:
 

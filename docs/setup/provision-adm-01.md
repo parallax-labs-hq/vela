@@ -23,7 +23,7 @@ Two scripts do most of the work, and a third checks the backup USB:
 | Account | Local administrator account **parallax** (no Microsoft account) |
 | Lab adapter | Wired Ethernet, IPv4 **10.44.0.51** (px: 10.44.0.151), subnet mask 255.255.255.0, no gateway, no DNS |
 | Lab network profile | Private |
-| Wi-Fi | Used only for the temporary update network; off while a lab runs |
+| Wi-Fi | Setup, downloads and updates over the update network; stays set up beside the lab port, and is off while a lab runs |
 | Windows Firewall | On for Domain, Private and Public; inbound blocked by default; three narrow lab rules |
 | Lid and sleep | Plugged in: closing the lid does nothing, never sleeps |
 | Tools | Brave (the Parallax Labs standard browser), Microsoft Edge (built in), OpenSSH client (built in), WinBox, Wireshark |
@@ -62,7 +62,8 @@ from it.
   home or office network, by cable or Wi-Fi ([option A](../closed-lab-updates.md)). adm-01 joins it over
   Wi-Fi.
 - **The laptop's power supply,** plugged in for the whole guide.
-- **No Ethernet cable** in adm-01 until step 7.
+- **No Ethernet cable** in adm-01. The lab cable goes in later, when the
+  first lab device is ready ([Join the lab](#join-the-lab-later)).
 - A place to record the account password and security answers (the
   organization's password manager or sealed record).
 
@@ -292,19 +293,13 @@ lines, then "Done. Restart now".
 
 **You should see:** Settings → System → About shows **Device name adm-01**.
 
-## Connect to the lab and check
+## Check adm-01
 
-### Step 7. Plug in the lab cable
+### Step 7. Run the check script
 
-Plug the lab Ethernet cable into adm-01's wired port, with the other end in
-the lab device each lab names (for example the router-and-switch's port 2
-in [Reference range](reference-range.md)). The address is already set: when a lab's
-step asks you to give adm-01 its lab address, check that the Ethernet page
-shows 10.44.0.51 and continue.
-
-### Step 8. Run the check script
-
-In PowerShell (administrator not needed), run:
+adm-01 is still on Wi-Fi with no lab cable, and that is how it should be:
+it is usually the first device built, before any lab gear exists to plug
+a cable into. In PowerShell (administrator not needed), run:
 
 ```
 cd $env:USERPROFILE\Downloads
@@ -316,25 +311,57 @@ powershell -ExecutionPolicy Bypass -File .\adm-check.ps1 -Name adm-01
 
 For a demo device, use **-Name px-adm-01**.
 
-**You should see:** PASS lines and a last line starting with **READY**.
-Two WARN lines are expected at this point: "Vela server ... does not
-answer ping" (until a lab's Vela server is on) and "Wi-Fi is connected
-while the lab cable is in" (until step 9).
+**You should see:** PASS lines, including "Lab cable not plugged in yet"
+and "Wi-Fi connected and lab cable out", and a last line starting with
+**READY**. The lab address is already saved on the wired port; it comes
+up by itself the first time the lab cable goes in.
 
-### Step 9. Close the update path
+adm-01 is ready. Keep it on Wi-Fi and go on to the next device's guide
+(usually [Provision rsw-01](provision-rsw-01.md)). That guide tells you
+when to plug in the lab cable; then do the part below.
 
-When adm-01 is on the lab, Wi-Fi stays off. Each lab says when its update
-path closes; from then on:
+## Join the lab (later)
+
+Do this part the first time a guide asks you to plug adm-01 into a lab
+device, for example the router-and-switch in
+[Provision rsw-01, step 3](provision-rsw-01.md#step-3-connect-adm-01-to-rsw-01),
+or vela-01 directly in a Capitolium range. Nothing on adm-01 needs to
+change: the cable is the only new thing.
+
+### Step 8. Plug in the lab cable
+
+Plug the lab Ethernet cable into adm-01's wired port, with the other end in
+the lab device the guide names (for example the router-and-switch's port 2
+in [Reference range](reference-range.md)). Wi-Fi can stay on for now. When
+a lab's step asks you to give adm-01 its lab address, check that the
+Ethernet page shows 10.44.0.51 (px-adm-01: 10.44.0.151) and continue.
+
+Run the check script again (the same line as step 7).
+
+**You should see:** a last line starting with **READY** and "Lab network
+profile is Private". Two WARN lines are expected now: "Vela server ...
+does not answer ping" (until a lab's Vela server is on) and "Wi-Fi is
+connected while the lab cable is in" (fine during setup; step 9 turns
+Wi-Fi off while a lab runs).
+
+### Step 9. Wi-Fi off while a lab runs
+
+adm-01 keeps both connections set up side by side: **Wi-Fi** for setup,
+downloads and updates, and the **wired port** for the lab. They never mix,
+because the lab port has no gateway and no DNS. The one rule is isolation:
+**while a lab is running, Wi-Fi is off**, so the console that controls the
+lab is never on another network at the same time. Each lab says when it
+starts. Then:
 
 1. Open **Settings → Network & internet → Wi-Fi** and set **Wi-Fi** to
    **Off**.
 2. Run the check script again.
 
 **You should see:** **Wi-Fi not connected** and a last line starting with
-**READY**.
-
-adm-01 is ready. Run the check script at the start of any lab session to
-confirm nothing has changed.
+**READY**. Run the check script at the start of any lab session to
+confirm nothing has changed. Between labs, turn Wi-Fi back on for
+downloads and updates; the lab cable can stay plugged in
+([Updating adm-01 later](#updating-adm-01-later)).
 
 > **px Hack: Asset names on the sticker, role names on the network.**
 > Hostnames are always role names (adm-01, ep-01, px-vela-01), so every
@@ -479,16 +506,18 @@ never store passwords or Wi-Fi keys on it in plain text.
 
 ### Updating adm-01 later
 
-Unplug the lab cable, turn Wi-Fi on, join the update network, then run
-Windows Update, the maker's update app, Microsoft Store **Get updates**, and
-in PowerShell:
+Between labs (never while a lab is running), turn Wi-Fi on and join the
+update network. The lab cable can stay plugged in: the lab port has no
+gateway, so nothing from the lab goes out over Wi-Fi. Then run Windows
+Update, the maker's update app, Microsoft Store **Get updates**, and in
+PowerShell:
 
 ```
 winget upgrade --all --accept-package-agreements --accept-source-agreements
 ```
 
-Updates every app winget installed. Then turn Wi-Fi off, plug the lab cable
-back in and run the check script.
+Updates every app winget installed. Before the next lab starts, turn
+Wi-Fi off and run the check script.
 
 ### Authorization
 

@@ -144,6 +144,9 @@ end of each check.
 
 1. Plug the Ethernet cable into ep-01 and into adm-01. No switch, no
    router.
+   First time adm-01 goes on a lab cable? Its lab address is already
+   saved; see [Join the lab](provision-adm-01.md#join-the-lab-later) in
+   the adm-01 guide.
 2. On adm-01, open **PowerShell** and log in to ep-01 over the cable:
 
 ```

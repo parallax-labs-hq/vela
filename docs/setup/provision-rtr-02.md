@@ -131,6 +131,9 @@ through GitHub's API, which always serves the newest version.
    **ether3**. Use ether3, not ether1 or ether2: those two become the
    link ports, and the script takes them off the network you connect
    through.
+   First time adm-01 goes on a lab cable? Its lab address is already
+   saved; see [Join the lab](provision-adm-01.md#join-the-lab-later) in
+   the adm-01 guide.
 3. On adm-01, open **WinBox** and click the **Neighbors** tab. In the row
    for the router, click its **MAC Address** (six pairs of letters and
    numbers, such as 00:00:5E:00:53:03), not its IP address. Connecting by

@@ -58,9 +58,13 @@ if ($me -and $me.PrincipalSource -eq "Local") { Pass "Signed in with a local acc
 else { Warn "Signed in as $env:USERNAME, which is not a local account. Sign in as $Account and remove the Microsoft account." }
 
 # Lab adapter
+# With the lab cable out, Windows may list the address only in the saved
+# (persistent) configuration, so look there too.
 if (-not $Adapter) {
   $hit = Get-NetIPAddress -AddressFamily IPv4 -IPAddress $Address -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $hit) { $hit = Get-NetIPAddress -AddressFamily IPv4 -IPAddress $Address -PolicyStore PersistentStore -ErrorAction SilentlyContinue | Select-Object -First 1 }
   if ($hit) { $Adapter = $hit.InterfaceAlias }
+  if (-not $Adapter -and $hit) { $Adapter = (Get-NetAdapter -InterfaceIndex $hit.InterfaceIndex -ErrorAction SilentlyContinue).Name }
 }
 $nic = $null
 if ($Adapter) { $nic = Get-NetAdapter -Name $Adapter -ErrorAction SilentlyContinue }
@@ -71,6 +75,10 @@ if (-not $nic) {
   Pass "Lab adapter: '$Adapter' ($($nic.InterfaceDescription))"
   if ($nic.NdisPhysicalMedium -eq 14) { Pass "Lab adapter is wired Ethernet" } else { Fail "Lab adapter '$Adapter' is not wired Ethernet" }
   $ip = Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -ErrorAction SilentlyContinue
+  if (-not ($ip | Where-Object IPAddress -eq $Address)) {
+    $saved = Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -PolicyStore PersistentStore -ErrorAction SilentlyContinue
+    if ($saved) { $ip = $saved }
+  }
   $good = $ip | Where-Object { $_.IPAddress -eq $Address -and $_.PrefixLength -eq 24 }
   if ($good) { Pass "IPv4 $Address, subnet mask 255.255.255.0" } else { Fail "IPv4 is not $Address/24" }
   if (@($ip).Count -gt 1) { Warn "Lab adapter has extra IPv4 addresses: $((@($ip) | ForEach-Object IPAddress) -join ', ')" }
@@ -89,7 +97,7 @@ if (-not $nic) {
     if (Test-Connection -ComputerName $server -Count 1 -Quiet) { Pass "Vela server $server answers ping" }
     else { Warn "Vela server $server does not answer ping (fine if it is not on yet)" }
   } else {
-    Warn "Lab cable not connected; profile and server checks skipped"
+    Pass "Lab cable not plugged in yet: fine until the first lab device is ready (guide: Join the lab). Profile and server checks skipped"
   }
 }
 
