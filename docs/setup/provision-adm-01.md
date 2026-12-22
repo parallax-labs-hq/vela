@@ -387,6 +387,7 @@ downloads and updates; the lab cable can stay plugged in
 | Setup script: "Run PowerShell as Administrator" | Close PowerShell and reopen it with **Run as administrator** (step 5) |
 | Setup script: "No wired Ethernet adapter found" | Plug in the USB Ethernet adapter (if the PC uses one) and run it again |
 | Setup script: "winget is not ready yet" | Do step 3, item 7 (Microsoft Store → Downloads → Get updates), then run the script again. It skips everything already done |
+| Setup: "winget could not install WinBox" | The script then installs WinBox itself, from a WinBox_Windows.zip in the script's folder, Downloads or the root of any drive (the backup USB), or else from MikroTik's download page, into C:\\Program Files\\WinBox with a Start menu shortcut. To name the zip, add -WinBoxZip and its path. If that fails too, unzip WinBox_Windows.zip from https://mikrotik.com/download/winbox into that folder by hand |
 | Check: "Lab network profile is Public" | Unplug the lab cable, wait 10 seconds, plug it back in, wait 30 seconds and check again. Still Public: run the setup script again |
 | Check: "Lab adapter has a gateway" or "DNS servers" | Run the setup script again, or clear them by hand as in the Capitolium range guide, step 6 |
 | Lab addresses stop working while adm-01 is also on another network | That network probably uses 10.44.0.x too. Disconnect from it and try again |

@@ -26,6 +26,8 @@
 #   -Account     local administrator account name (default parallax)
 #   -Browser     Brave (default, the Parallax Labs standard), Firefox or None
 #   -SkipApps    skip step 8 (no internet needed)
+#   -WinBoxZip   path to WinBox_Windows.zip, used when winget cannot install
+#                WinBox (it also looks in this folder, Downloads and drive roots)
 #   -AssetName   optional asset name (the name on the device's sticker or
 #                asset tag, such as Juno). Stored as the Computer
 #                description; the computer name stays the role name
@@ -37,7 +39,8 @@ param(
   [string]$Account = "parallax",
   [ValidateSet("Brave", "Firefox", "None")][string]$Browser = "Brave",
   [switch]$SkipApps,
-  [string]$AssetName = ""
+  [string]$AssetName = "",
+  [string]$WinBoxZip = ""
 )
 $ErrorActionPreference = "Stop"
 $LabPrefix = "10.44.0"
@@ -224,6 +227,52 @@ else {
 }
 
 # ---------- 8. Apps ----------
+# WinBox is one program in a zip (no installer). When winget cannot install
+# it, this puts it in Program Files with a Start menu shortcut, from a
+# WinBox_Windows.zip already on this PC or USB (-WinBoxZip, the script's
+# folder, Downloads, the root of any drive), or else from MikroTik's own
+# download page.
+$WinBoxDir = Join-Path $env:ProgramFiles "WinBox"
+$WinBoxExe = Join-Path $WinBoxDir "WinBox.exe"
+function Install-WinBoxZip {
+  $zip = $null
+  if ($WinBoxZip) {
+    if (Test-Path -LiteralPath $WinBoxZip) { $zip = (Resolve-Path -LiteralPath $WinBoxZip).Path } else { Note "No file at -WinBoxZip '$WinBoxZip'" }
+  }
+  if (-not $zip) {
+    $places = @($PSScriptRoot, (Join-Path $env:USERPROFILE "Downloads")) +
+      @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue | ForEach-Object { $_.Root })
+    $zip = $places | Where-Object { $_ -and (Test-Path -LiteralPath $_) } |
+      ForEach-Object { Get-ChildItem -LiteralPath $_ -Filter "WinBox_Windows*.zip" -File -ErrorAction SilentlyContinue } |
+      Where-Object { $_.Name -notmatch 'arm64' } | Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
+    if ($zip) { Ok "Using $zip" }
+  }
+  if (-not $zip) {
+    $url = "https://download.mikrotik.com/routeros/winbox/4.5/WinBox_Windows.zip"
+    try {
+      $page = Invoke-WebRequest -Uri "https://mikrotik.com/download/winbox" -UseBasicParsing -TimeoutSec 20
+      $m = [regex]::Match($page.Content, 'https://download\.mikrotik\.com/routeros/winbox/[0-9][0-9.]*/WinBox_Windows\.zip')
+      if ($m.Success) { $url = $m.Value }
+    } catch { }
+    $zip = Join-Path $env:TEMP "WinBox_Windows.zip"
+    try { Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing -TimeoutSec 120; Ok "Downloaded $url" }
+    catch { Note "Could not download WinBox from $url. Copy WinBox_Windows.zip to this folder and run the script again."; return }
+  }
+  $tmp = Join-Path $env:TEMP "vela-winbox"
+  Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+  try { Expand-Archive -LiteralPath $zip -DestinationPath $tmp -Force } catch { Note "Could not open $zip ($($_.Exception.Message))."; return }
+  $exe = Get-ChildItem -LiteralPath $tmp -Recurse -Filter "WinBox*.exe" -File | Select-Object -First 1
+  if (-not $exe) { Note "No WinBox.exe inside $zip."; return }
+  New-Item -ItemType Directory -Path $WinBoxDir -Force | Out-Null
+  Copy-Item -Path (Join-Path $exe.DirectoryName "*") -Destination $WinBoxDir -Recurse -Force
+  if ($exe.Name -ne "WinBox.exe") { Move-Item -LiteralPath (Join-Path $WinBoxDir $exe.Name) -Destination $WinBoxExe -Force }
+  $lnk = Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs\WinBox.lnk"
+  try {
+    $sc = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+    $sc.TargetPath = $WinBoxExe; $sc.WorkingDirectory = $WinBoxDir; $sc.Save()
+    Ok "WinBox installed in $WinBoxDir (Start menu: WinBox)"
+  } catch { Ok "WinBox installed in $WinBoxDir (no Start menu shortcut: $($_.Exception.Message))" }
+}
 Step 8 "Apps ($Browser browser, WinBox, Wireshark)"
 if ($SkipApps) { Note "Skipped (-SkipApps)" }
 else {
@@ -241,11 +290,19 @@ else {
       @{ Id = "WiresharkFoundation.Wireshark"; Label = "Wireshark" }
     )
     foreach ($app in $apps) {
+      if ($app.Label -eq "WinBox" -and (Test-Path $WinBoxExe)) { Ok "WinBox already installed ($WinBoxDir)"; continue }
       Native { winget list --id $app.Id -e --accept-source-agreements } | Out-Null
       if ($LASTEXITCODE -eq 0) { Ok "$($app.Label) already installed"; continue }
-      Native { winget install --id $app.Id -e --source winget --silent --accept-package-agreements --accept-source-agreements } | Out-Null
-      if ($LASTEXITCODE -eq 0) { Ok "$($app.Label) installed" }
-      else { Note "$($app.Label) did not install (winget exit code $LASTEXITCODE). Use the official link in the guide." }
+      $out = Native { winget install --id $app.Id -e --source winget --silent --accept-package-agreements --accept-source-agreements }
+      $code = $LASTEXITCODE
+      if ($code -eq 0) { Ok "$($app.Label) installed"; continue }
+      $why = ($out | Where-Object { $_ -match '\S' -and $_ -notmatch '^[\s\-\\|/]+$|█|▒' } | Select-Object -Last 1)
+      if ($app.Label -eq "WinBox") {
+        Note "winget could not install WinBox (exit code $code$(if ($why) { ": $why" })). Trying MikroTik's own download."
+        Install-WinBoxZip
+      } else {
+        Note "$($app.Label) did not install (winget exit code $code$(if ($why) { ": $why" })). Use the official link in the guide."
+      }
     }
   }
 }

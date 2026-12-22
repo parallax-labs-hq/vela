@@ -153,7 +153,8 @@ function HasApp($pattern, $wingetId) {
 if (Test-Path "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe") { Pass "Microsoft Edge installed" } else { Warn "Microsoft Edge not found" }
 if ($Browser -eq "Brave") { if (HasApp "^Brave" "Brave.Brave") { Pass "Brave installed" } else { Fail "Brave missing" } }
 elseif ($Browser -eq "Firefox") { if (HasApp "Mozilla Firefox" "Mozilla.Firefox") { Pass "Firefox installed" } else { Fail "Firefox missing" } }
-if (HasApp "WinBox" "Mikrotik.Winbox") { Pass "WinBox installed" } else { Fail "WinBox missing" }
+if ((Test-Path (Join-Path $env:ProgramFiles "WinBox\WinBox.exe")) -or (HasApp "WinBox" "Mikrotik.Winbox")) { Pass "WinBox installed" }
+else { Fail "WinBox missing (run adm-setup.ps1 again; it falls back to MikroTik's download or a WinBox_Windows.zip on the USB)" }
 if (HasApp "Wireshark" "WiresharkFoundation.Wireshark") { Pass "Wireshark installed" } else { Fail "Wireshark missing" }
 
 # Protection
