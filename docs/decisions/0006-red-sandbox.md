@@ -1,6 +1,6 @@
 # 0006. The RED sandbox: sealed network plus a firewall fence
 
-- **Status:** Proposed (waiting for parallax; nothing here is built yet)
+- **Status:** Accepted by parallax 2026-12-22 (nothing here is built yet)
 - **Date:** 2026-12-22
 - **Phase:** 4
 - **Decided by:** parallax
@@ -96,7 +96,7 @@ What this means:
 All three share the host's kernel. None of them is a virtual machine, and
 none protects against a kernel break-out.
 
-## Decision (proposed)
+## Decision
 
 **Option C,** with these four parts required together:
 
@@ -147,7 +147,7 @@ free command line or student-written code.
 - **Pi cost (estimate):** the fence is a handful of rules. The tools need
   0.3 to 0.5 GB of memory in bursts, as planned in
   [tools-inventory.md](../tools-inventory.md), and use a core while running.
-- **If accepted, the work is:**
+- **The work that follows:**
   1. Build the fence, the start check and the mission runner. Log their names
      in names-to-confirm.md.
   2. Turn the test table above into a repeatable isolation test.

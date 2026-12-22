@@ -105,8 +105,8 @@ Pi; an OpenSearch-class store does not fit next to the sensors.
 |---|---|---|---|---|---|
 | tcpreplay | Replays synthetic pcaps into the sandbox | 1 core while replaying | — | sensor | 3 |
 | Scapy | Builds synthetic traffic for scenarios | low | ~100 MB | sensor | 3 |
-| Attacker container (Kali ARM64 base): nmap, hydra, sqlmap, curl, netcat | RED objectives | bursty | 0.3–0.5 GB | sensor | 4 |
-| Metasploit Framework | Exploitation exercises | 1 core | ~1 GB | sensor (heavy) or server | 4 |
+| Attacker container (Debian 13 base, ADR 0006): nmap, hydra, sqlmap, ffuf, curl | RED objectives | bursty | 0.3–0.5 GB | sensor | 4 |
+| Metasploit Framework (not allowed for now, ADR 0006) | Exploitation exercises | 1 core | ~1 GB | sensor (heavy) or server | 4 |
 | OWASP Juice Shop | Vulnerable web target (ARM64 image) | low | ~300 MB | sensor | 4 |
 | DVWA | Vulnerable web target | low | ~200 MB | sensor | 4 |
 | Atomic Red Team | Small, ATT&CK-tagged attack tests | low | small | sensor | 5 |

@@ -44,7 +44,8 @@ a phase, lab or decision changes state.
    answers Q21 (can a 4 GB Pi be a sensor?).
 4. **Phase 2 acceptance:** triage, cases and reports used on the Reference range data.
 5. **ADR for the real RED sandbox:** drafted 2026-12-22 as
-   [ADR 0006](decisions/0006-red-sandbox.md) (Proposed; parallax decides).
+   [ADR 0006](decisions/0006-red-sandbox.md), **accepted 2026-12-22**. Next: build
+   it (fence, start check, mission runner), then test isolation on real gear.
 6. ~~**"module" → "panel"** in the remaining code and docs~~ (done
    2026-12-22; accepted decision records and old handoffs keep the old word).
 
@@ -54,7 +55,6 @@ a phase, lab or decision changes state.
 |---|---|
 | School IT's written approvals (Q27; request drafted 2026-12-22, kept private, not sent) | Any student use of the lab Wi-Fi |
 | Student acceptable-use agreement final text (Q10; drafted 2026-12-22, kept private, needs review) | Any LIVE classroom use |
-| Decision on [ADR 0006](decisions/0006-red-sandbox.md) (RED sandbox design and tools) | Building Phase 4 |
 
 ## Gear status
 
@@ -141,7 +141,7 @@ not yet bought.
 | Item | Depends on | Window | Confidence |
 |---|---|---|---|
 | **Phase 3 TEST sandbox:** scenario file format settled (Q9), three to five Snapgram and WorstBuy scenarios with synthetic captures | format decision | 12-28 to 01-17 | Medium |
-| **Phase 4 RED:** ADR 0006 (Proposed: prototype network plus firewall fence, five tools), isolation tests on a Pi | ADR 0006 decision | 01-04 to 01-24 | Low |
+| **Phase 4 RED:** ADR 0006 (accepted: prototype network plus firewall fence, five tools), isolation tests on a Pi | building ADR 0006 | 01-04 to 01-24 | Low |
 | **Phase 5 PURPLE:** detection coverage report is built; add the rule-tuning workflow | Phases 3 and 4 | 01-11 to 01-31 | Medium |
 | **Animus:** "This machine" view, Windows runner, Animus endpoint guide; host sensor osquery only (ADR 0005, Q16 answered), consent wording | ADR 0005, one test machine | 12-14 to 01-31 | Medium |
 | **Mirror port expansion** (traffic between endpoints; Q25 second sensor port) | ep-02, rsw-01 | 01-09 to 01-24 | Medium |
@@ -179,8 +179,8 @@ not yet bought.
 
 - **One naming review sitting this week.** Many later items wait on names
   (Q20, the overnight-build names).
-- **Decide ADR 0006 early.** RED is the only phase with an open design
-  question; the rest are built and waiting for hardware.
+- **Build ADR 0006 early.** RED is the only phase whose accepted design is
+  not built; the rest are built and waiting for hardware.
 - **A spare Pi dedicated to the `phase-2` branch,** so tests never touch the
   Pi used for class.
 - **Order the Decouple and segment gear** (hEX S, CRS326) when the Mirror port expansion starts, so it arrives

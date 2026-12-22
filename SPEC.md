@@ -167,8 +167,9 @@ Equipment list for rebuilding the lab: [docs/reference-lab.md](docs/reference-la
   Docker, Active Cooler, NVMe via M.2 HAT+.
 - The onboard radio hosts the lab access point (LIVE capture here only). A USB
   radio is the uplink when a sensor kit runs standalone.
-- **Sandbox:** separate network namespace, no route and no bridge off the
-  sensor; nftables on the sensor as a second layer.
+- **Sandbox (ADR 0006, accepted 2026-12-22):** a sealed Docker network with no
+  route out and no host address on its bridge, an nftables fence on the host as
+  a second layer, and a check that refuses to start RED without both.
 - **Class server:** a spare desktop. Minimum 4 cores/16 GB/500 GB SSD;
   recommended 8 cores/32 GB/1 TB NVMe + HDD, two NICs.
 - **MikroTik** is the class network backbone (lab segment, VLANs, firewall,
@@ -271,7 +272,7 @@ Status, next steps and estimated dates are kept in one place:
 | 1 | Foundation: one Pi in LIVE mode, Suricata alerts → pipeline → simple dashboard | Built; Capitolium build run on a mini PC; Pi and LIVE runs pending |
 | 2 | BLUE core: alert queue, triage, cases, ATT&CK mapping, plain-language explanations | Built and merged; acceptance on real gear pending |
 | 3 | TEST sandbox: isolated network, pcap replay, first scenario files | Scenario 001 as a file; format (Q9) open |
-| 4 | RED team: attacker containers, objectives | Prototype merged (off by default); ADR 0006 for the real sandbox proposed 2026-12-22 |
+| 4 | RED team: attacker containers, objectives | Prototype merged (off by default); real sandbox design accepted 2026-12-22 (ADR 0006), not built yet |
 | 5 | PURPLE: joint exercises, detection-gap reports, rule tuning | Coverage report built; tuning workflow not started |
 | 6 | Classroom: multiple ranges, teacher console, assignments, grading | Class coverage started; learning layer (ADR 0003) merged |
 | After 1 | Animus, the personal machine mode (section 3): host sensor, "this machine" view, host actions | First slice built: ANIMUS mode and osquery host sensor (ADR 0005; osquery only, approved 2026-12-14) |
