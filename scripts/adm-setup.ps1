@@ -314,14 +314,13 @@ else {
       $why = ($out | Where-Object { $_ -match '\S' -and $_ -notmatch '^[\s\-\\|/]+$|█|▒' } | Select-Object -Last 1)
       if ($app.Label -eq "WinBox") {
         if ($code -eq -1978335107) {
-          # 0x8A15007D ADMIN_CONTEXT_ACTION_PROHIBITED: winget already has WinBox
-          # in one user's own scope and will not touch it from an admin window.
-          $other = Get-UserWinBox -AllUsers
-          if ($other) { Note "winget has WinBox installed for one user only ($other). Installing a copy for every account in $WinBoxDir." }
-          else { Note "winget says WinBox is installed for one user only (0x8A15007D) and will not change it from an administrator window. Installing a copy for every account in $WinBoxDir." }
-        } else {
-          Note "winget could not install WinBox (exit code $code$(if ($why) { ": $why" })). Trying a WinBox zip or MikroTik's own download."
+          # 0x8A15007D ADMIN_CONTEXT_ACTION_PROHIBITED: winget already installed
+          # WinBox for one user and will not touch it from an admin window.
+          # It is installed, so add no second copy.
+          Ok "WinBox already installed for a user by winget (it reports 0x8A15007D from an administrator window); nothing to do"
+          continue
         }
+        Note "winget could not install WinBox (exit code $code$(if ($why) { ": $why" })). Trying a WinBox zip or MikroTik's own download."
         Install-WinBoxZip
       } else {
         Note "$($app.Label) did not install (winget exit code $code$(if ($why) { ": $why" })). Use the official link in the guide."
