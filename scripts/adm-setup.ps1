@@ -338,7 +338,7 @@ else {
       $out = Native { winget install --id $app.Id -e --source winget --silent --accept-package-agreements --accept-source-agreements }
       $code = $LASTEXITCODE
       if ($code -eq 0) { Ok "$($app.Label) installed"; continue }
-      $why = ($out | Where-Object { $_ -match '\S' -and $_ -notmatch '^[\s\-\\|/]+$|█|▒' } | Select-Object -Last 1)
+      $why = ($out | Where-Object { $_ -match '\S' -and $_ -notmatch '^[\s\-\\|/]+$|[\u2580-\u259F]' } | Select-Object -Last 1)
       if ($app.Label -eq "WinBox") {
         if ($code -eq -1978335107) {
           # 0x8A15007D ADMIN_CONTEXT_ACTION_PROHIBITED: winget installed WinBox
