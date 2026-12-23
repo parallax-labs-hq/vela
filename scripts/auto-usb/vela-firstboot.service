@@ -1,6 +1,6 @@
 # vela-firstboot.service: provisions a device installed from the Vela
 # auto-install USB at its first start, then turns itself off.
-# Installed by scripts/auto-usb/late.sh; guide docs/setup/auto-install-usb.md.
+# Installed by scripts/auto-usb/late.sh; guide docs/setup/auto-install-device.md.
 [Unit]
 Description=Vela first-start setup (vela-setup for this device's role)
 Wants=network-online.target

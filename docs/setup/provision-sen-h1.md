@@ -64,7 +64,7 @@ a week. A 2 GB Pi 5 is plenty, so a spare 2 GB Pi is a good honeypot.
 
 ### Step 1. Install the system
 
-- **A mini PC:** use the [auto-install USB](auto-install-usb.md) and pick
+- **A mini PC:** use the auto-install USB ([build the drive](auto-install-usb.md), then [install a device](auto-install-device.md)) and pick
   **sen-Hn Honeypot** in its menu. Type **sen-H1** (or px-sen-H1) as the
   hostname. The first start runs the setup by itself; go to step 3.
 - **A Raspberry Pi:** follow [Provision sen-N1](provision-sen-n1.md)

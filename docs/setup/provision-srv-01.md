@@ -55,8 +55,9 @@ instead of ep-01, then come back for step 3 here.
 
 Choose one way. The auto-install USB does steps 1 and 2 by itself.
 
-**A. With the auto-install USB (fastest).** Follow
-[Auto-install USB](auto-install-usb.md) steps 4 and 5: in its boot menu
+**A. With the auto-install USB (fastest).** With a drive
+already built ([Auto-install USB: build the drive](auto-install-usb.md)), follow
+[Install a device with the auto-install USB](auto-install-device.md) steps 1 and 2: in its boot menu
 choose **srv-NN Lab services server (lab DNS)** and keep the hostname
 **srv-01** (or type **px-srv-01** for a demo device). When the device says
 it is provisioned, go to **step 3** of this guide.
