@@ -57,7 +57,8 @@ installed:
 wsl -l -v
 ```
 
-- **Debian is in the list:** you are done here. Go to step 2.
+- **Debian is in the list:** you are done here. Close PowerShell and go
+  to step 2.
 - **Debian is not in the list, or you get an error:** install it:
 
 1. Open **PowerShell as administrator**: Start menu, type PowerShell,
@@ -78,7 +79,17 @@ wsl --install -d Debian
 | Enter new UNIX username | A short lower-case name, for example **parallax** |
 | New password, Retype new password | A password for Debian on this PC. You need it when the script installs its tools |
 
-**You should see:** a prompt ending in **$**. Close the Debian window.
+**You should see:** a prompt ending in **$** (for example
+**parallax@PC:~$**). That is the Debian window, and you are finished with
+it: you never type commands into it. Leave it now:
+
+5. In the Debian window, type this and press **Enter**. The window closes.
+
+```
+exit
+```
+
+6. Close the administrator PowerShell window too.
 
 ## Step 2. Build the image (on the Windows PC)
 
@@ -86,13 +97,16 @@ Run this once, and again whenever Debian releases a new point release or
 Vela's setup changes (the image carries a copy of the setup script, but
 each computer it installs downloads the newest one when it can).
 
-Every command in this step goes in **Windows PowerShell** (Start menu,
-type PowerShell, open **Windows PowerShell**; not as administrator), not in
-the Debian window. Debian needs no git and no copy of Vela of its own: the
+Every command in this step goes in **Windows PowerShell**, never in a
+Debian window. Debian needs no git and no copy of Vela of its own: the
 build line below borrows Debian for one command and reads the Vela files
 straight from your Windows folder.
 
-1. In PowerShell, get the latest Vela files:
+1. Open a new **Windows PowerShell** (Start menu, type PowerShell, open
+   **Windows PowerShell**; not as administrator). Its prompt starts with
+   **PS C:\Users\**. If the prompt ends in **$** instead, you are in
+   Debian: type **exit**, press **Enter**, and open PowerShell.
+2. **In PowerShell**, get the latest Vela files:
 
 ```powershell
 cd C:\Users\<you>\dev\vela
@@ -111,7 +125,7 @@ git pull
    (install Git for Windows, clone vela into C:\Users\&lt;you&gt;\dev), then
    run these two lines again.
 
-2. Still in PowerShell, in the same vela folder, build the image. Fill in
+3. **In PowerShell**, in the same vela folder, build the image. Fill in
    your Windows user folder name:
 
 | Option | Fill in | What it does |
@@ -128,7 +142,7 @@ git pull
 wsl -d Debian -- bash scripts/make-auto-usb.sh --out /mnt/c/Users/<you>/Downloads
 ```
 
-3. Answer its questions in the same PowerShell window:
+4. Answer its questions in the same PowerShell window:
    - **[sudo] password**: the Debian password from step 1 (only the first
      time, when it installs xorriso).
    - **Lab prefix**: press **Enter** for plain role names (ep-01,

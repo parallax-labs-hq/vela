@@ -324,6 +324,10 @@ mounts it at **/srv/vela**.
 
 ### Step 5. Get the scripts
 
+**Where:** the ssh window on adm-01 from step 3 (its prompt ends
+in **vela-01:~$**), or vela-01's own keyboard. Not a PowerShell
+prompt (**PS C:\...**): if you see one, run the ssh line from step 3 first.
+
 1. Give apt Debian's online package archive. An install from the USB has
    none, so it cannot download anything yet:
 
@@ -358,6 +362,8 @@ ls vela-*.sh
 ```
 
 ### Step 6. Run the setup script
+
+**Where:** the same window as step 5 (prompt ending in **vela-01:~$**).
 
 Run the line below. It works for most servers as it is: the script finds the
 lab port (the built-in one) and a data drive at /srv/vela by itself. On the
