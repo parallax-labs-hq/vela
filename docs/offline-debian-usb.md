@@ -129,7 +129,7 @@ it. **Click Cancel every time.** Windows cannot read Debian's disc format;
 the drive is fine.
 
 > **Back to your guide.** Came here from the
-> [Auto-install USB](setup/auto-install-usb.md#step-3-write-the-image-to-the-usb-drive-windows)
+> [Auto-install USB](setup/auto-install-usb.md#step-3-write-the-image-to-the-usb-drive)
 > guide? Return to it now.
 
 **The drive can install Debian now.** Parts 4 to 7 add the firmware, the
