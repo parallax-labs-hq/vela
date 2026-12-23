@@ -116,17 +116,34 @@ run the same line again and it continues.
 
 ## Step 3. Write the image to the USB drive
 
-Plug in the USB drive.
+1. Download **Rufus** (the portable version needs no install):
+   https://rufus.ie/
+2. Plug in the USB drive and start Rufus. Choose **Yes** if Windows asks
+   whether it may make changes, and **No** if Rufus asks about updates.
+3. Set the fields, top to bottom:
 
-Write it with Rufus exactly as
-[Offline Debian install USB, Part 2](../offline-debian-usb.md#part-2-write-the-image-to-the-usb-drive-windows)
-shows, with one change: at **Boot selection**, click **SELECT** and choose
-the **vela-auto-...-DVD-1.iso** file, not the plain Debian image. Choose
-**Write in DD Image mode** when Rufus asks.
+| Rufus field | Set it to |
+|---|---|
+| Device | Your USB drive. Check its size and name so you don't erase the wrong drive |
+| Boot selection | **Disk or ISO image**, then **SELECT** and choose **vela-auto-...-DVD-1.iso** from Downloads (not the plain Debian image) |
+| Persistent partition size | **0 (No persistence)**, if Rufus shows it |
+| Partition scheme | **MBR** |
+| Target system | **BIOS or UEFI** |
+| Show advanced drive properties | Closed, all three boxes **unticked** |
+| Volume label | What Rufus fills in |
+| File system | **FAT32** |
+| Cluster size | The one marked **(Default)** |
+| Quick format | **Ticked** |
+| Create extended label and icon files | **Ticked** |
+| Check device for bad blocks | **Unticked** |
 
-**You should see:** Rufus says **READY**. Click Cancel if Windows offers to
-format the drive. The drive is ready; label it
-**Vela auto-install: erases disks**.
+4. Click **START**. Rufus asks how to write the image: choose **Write in
+   DD Image mode** and click **OK**.
+5. Rufus warns that everything on the drive is erased. Click **OK**.
+
+**You should see:** Rufus says **READY**. Click **CLOSE**. If Windows asks
+to format the drive, click **Cancel** (every time): the drive is fine.
+Label it **Vela auto-install: erases disks**.
 
 **Next:** take the drive to the computer you are setting up and follow
 its build guide's **Install with the auto-install USB** part:

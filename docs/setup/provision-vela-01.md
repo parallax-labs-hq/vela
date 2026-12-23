@@ -210,18 +210,35 @@ Way B only.
 1. Plug in the **USB adapter** now, before you start the installer. For USB
    Ethernet, cable it to your home or office router. Leave the **built-in
    port empty**.
-2. Follow [Offline Debian install USB, Part 3](../offline-debian-usb.md#part-3-install-debian-on-the-new-computer),
-   with these values where it asks:
+2. Plug the install USB into vela-01 and turn it on. Open the one-time
+   boot menu (HP business PCs: press **F9** right after power-on) and
+   choose the USB entry that starts with **UEFI**.
+3. Answer each installer screen, in this order. A screen that doesn't
+   apply to your computer may not show; go on to the next row.
 
-| Installer screen | Value |
+| Installer screen | Choose or type |
 |---|---|
+| Installer menu | **Graphical install** |
+| Language, Location, Keyboard | **English**, **United States**, **American English** |
 | Primary network interface | The USB adapter. USB Wi-Fi starts with **wl** (then its network name and password). USB Ethernet starts with **enx**, or has a **u** and a number near the end, such as **enp0s20f0u2**. Not the built-in port |
+| Network autoconfiguration failed | Only with no connection: check the cable or Wi-Fi password and choose **Retry** |
 | Hostname | **vela-01** (or px-vela-01) |
 | Domain name | **home.arpa**, or your organization's own lab domain if it has one |
-| Root password | Leave both boxes **empty** (so the next account gets administrator rights) |
+| Root password | Leave **both** boxes **empty** (so the next account gets administrator rights) |
 | Full name and username | **labadmin** (or your own; then use it wherever this guide says labadmin) |
-| Password | A strong password. Record it |
-| Software selection | Only **SSH server** and **standard system utilities** |
+| User password | A strong password, typed twice. Record it |
+| Time zone | Your time zone (for example **Pacific**) |
+| Partitioning method | **Guided - use entire disk** |
+| Disk to partition | The **internal** system disk (the NVMe drive). Not the USB drive, and not a second data drive |
+| Partitioning scheme | **All files in one partition** |
+| Partition overview | **Finish partitioning and write changes to disk** |
+| Write changes to disks? | **Yes** |
+| Scan extra installation media? | **No** |
+| Use a network mirror? | **No** |
+| Package usage survey | **No** |
+| Software selection | Untick **Debian desktop environment** and **GNOME**. Tick only **SSH server** and **standard system utilities** |
+| Force GRUB to EFI removable path? | **No** |
+| Installation complete | Take out the USB drive, then click **Continue** |
 
 **You should see:** vela-01 starts to a text login. Log in as labadmin.
 
@@ -269,9 +286,13 @@ ip -br link
 
    Use the name starting with **enx** (USB Ethernet) or **wl** (USB Wi-Fi).
    If there is no **wl** name for a USB Wi-Fi adapter, it is missing its
-   firmware: plug the install USB back in, do
-   [Part 5](../offline-debian-usb.md#part-5-install-every-wi-fi-and-bluetooth-firmware-package-from-the-dvd)
-   and then [Part 8](../offline-debian-usb.md#part-8-check-a-usb-wi-fi-adapter).
+   firmware. Plug the install USB back in and paste this line: it installs
+   the Wi-Fi firmware from the USB and tidies up. Then unplug the adapter,
+   plug it in again and run ip -br link.
+
+```
+D=$(lsblk -rpno NAME,FSTYPE | awk '$2=="iso9660"{print $1}' | tail -1); sudo mkdir -p /mnt/usb && sudo mount -o ro $D /mnt/usb && printf 'Types: deb\nURIs: file:/mnt/usb\nSuites: trixie\nComponents: main non-free-firmware\nTrusted: yes\n' | sudo tee /etc/apt/sources.list.d/usb-dvd.sources && sudo sed -i 's/^deb cdrom:/# deb cdrom:/' /etc/apt/sources.list; sudo apt update && sudo apt install -y firmware-linux firmware-misc-nonfree firmware-mediatek firmware-realtek firmware-atheros firmware-iwlwifi firmware-brcm80211 wpasupplicant iw wireless-regdb rfkill usbutils; sudo rm -f /etc/apt/sources.list.d/usb-dvd.sources; sudo umount /mnt/usb
+```
 
 2. **USB Ethernet:** paste or type this one line. It finds the enx name,
    writes the settings and starts the port:
@@ -303,9 +324,12 @@ sudo ifup WIFI-PORT
 ```
 
 4. If ifup says there is **no DHCP client**, Debian was installed with no
-   network. Do step 3, part 2 of
-   [Provision ep-10](provision-ep-10.md#step-3-join-the-update-network-over-usb-ethernet)
-   (one line, from the install USB), then run ifup again.
+   network. Plug the install USB back in, paste this line (it installs
+   **dhcpcd-base** from the USB), then run ifup again:
+
+```
+D=$(lsblk -rpno NAME,FSTYPE | awk '$2=="iso9660"{print $1}' | tail -1); sudo mkdir -p /mnt/usb && sudo mount -o ro $D /mnt/usb && printf 'Types: deb\nURIs: file:/mnt/usb\nSuites: trixie\nComponents: main\nTrusted: yes\n' | sudo tee /etc/apt/sources.list.d/usb-dvd.sources && sudo sed -i 's/^deb cdrom:/# deb cdrom:/' /etc/apt/sources.list; sudo apt update && sudo apt install -y dhcpcd-base; sudo rm -f /etc/apt/sources.list.d/usb-dvd.sources; sudo umount /mnt/usb
+```
 
 Then repeat the ping. allow-hotplug starts the adapter whenever it is
 plugged in, so the same file works for later updates. The lab port's
@@ -315,12 +339,30 @@ settings live in a separate file that the setup script writes.
 
 ### Step 4. Add the data drive (only with a second drive)
 
-Skip this step if vela-01 has one internal drive. Otherwise follow
-[Part 3A](../offline-debian-usb.md#part-3a-optional-a-second-drive-for-vela-data)
-of the Debian guide: it erases the second drive, labels it **vela-data** and
-mounts it at **/srv/vela**.
+Skip this step if vela-01 has one internal drive. Otherwise the second
+drive holds Vela's data (events, captures, logs), mounted at **/srv/vela**.
 
-**You should see:** the drive listed by findmnt /srv/vela.
+1. List the drives:
+
+```
+lsblk -o NAME,SIZE,TYPE,MOUNTPOINTS,MODEL
+```
+
+   Debian is on the drive with a partition mounted at **/** (often
+   nvme0n1). The data drive is the **other** internal disk, with nothing
+   under MOUNTPOINTS (often nvme1n1). The USB drive (sda) is not it.
+
+2. **This erases the drive you name.** The line below uses nvme1n1. If
+   yours has another name, change DISK; for a SATA drive such as sdb, also
+   change p1 to 1. It erases the drive, makes one partition, names it
+   **vela-data** and mounts it at every start:
+
+```
+DISK=/dev/nvme1n1; PART=${DISK}p1; sudo wipefs --all $DISK && printf 'label: gpt\n,,L\n' | sudo sfdisk $DISK && sudo mkfs.ext4 -F -L vela-data $PART && sudo mkdir -p /srv/vela && echo 'LABEL=vela-data /srv/vela ext4 defaults,nofail 0 2' | sudo tee -a /etc/fstab && sudo systemctl daemon-reload && sudo mount /srv/vela && findmnt /srv/vela
+```
+
+**You should see:** the last line shows **/srv/vela** on your partition
+with type **ext4**.
 
 ## Set up vela-01
 
@@ -437,8 +479,8 @@ Do this part once rsw-01 is provisioned. adm-01 and rsw-01 are enough; the
 sensor and endpoint can come later.
 
 1. Cable vela-01's **lab port** (the built-in one) to rsw-01 **ether5**, and
-   adm-01 to **ether2**. First time adm-01 goes on a lab cable? See
-   [Join the lab](provision-adm-01.md#join-the-lab-later).
+   adm-01 to **ether2**. Nothing on adm-01 changes:
+   the cable is the only new thing.
 2. On adm-01, open **PowerShell** and connect to vela-01's lab address
    (10.44.0.110 for px-vela-01):
 
@@ -491,7 +533,7 @@ endpoint.
 
 | Problem | Fix |
 |---|---|
-| Step 3: ifup says "no such device" | The name is wrong or the adapter is not recognized: run ip -br link, then [Offline Debian install USB](../offline-debian-usb.md) Part 8 |
+| Step 3: ifup says "no such device" | The name is wrong or the adapter is not recognized: run ip -br link with the adapter plugged in; for USB Wi-Fi with no **wl** name, use the firmware line in step 3's **The update network is not up** |
 | Step 3: still no ping replies | USB Wi-Fi: check the network's name and password in /etc/network/interfaces.d/vela-update (or /etc/network/interfaces, where the installer puts them), then sudo ifdown and sudo ifup with the adapter's name |
 | Step 5: apt or curl cannot reach the internet | The update network dropped: repeat the ping in step 3 |
 | Step 6: "the internet reaches this device through ... the port that becomes the lab port" | The update network is on the built-in port. Move it to the USB adapter, unplug the built-in port and run the line again |
