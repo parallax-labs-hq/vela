@@ -8,6 +8,10 @@ office network you control, by cable or Wi-Fi) before you start, so the
 installer sets up that connection; and a USB Wi-Fi adapter plugged in
 later just works.
 
+> **Two computers.** Parts marked **(Windows)** happen on your Windows PC,
+> which downloads and builds the drive. Parts marked **(on the new
+> computer)** happen on the computer you are installing.
+
 > **Provisioning a PC lab device?** The [Auto-install USB](setup/auto-install-usb.md)
 > (draft) builds a drive that installs Debian and runs the device's setup by
 > itself. This guide stays the manual path.

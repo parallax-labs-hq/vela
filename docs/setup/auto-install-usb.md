@@ -16,6 +16,18 @@ minutes.
 Raspberry Pis do not use this drive. They start from an SD card flashed
 with Raspberry Pi Imager, as their device guides show.
 
+> **Two computers, and you never install Debian by hand.** This guide uses
+> two machines, and every step says which one it happens on:
+>
+> | Machine | What it is | Steps |
+> |---|---|---|
+> | **Your Windows PC** | The computer you are reading this on, used for downloads and administration. It **builds the USB drive**. Windows stays as it is | 1, 2, 3 |
+> | **The device** | The computer that becomes a lab device (for example the one that becomes px-vela-01). The USB drive **installs Debian on it by itself** | 4, 5, 6 |
+>
+> The Debian in step 1 is only a small app inside Windows (WSL), because
+> the tool that adds Vela's answers to the Debian image runs on Linux. It
+> does not touch the device, and you may already have it.
+
 > **The drive erases the computer's internal disk.** Every Vela entry in
 > its boot menu installs Debian over the computer's first internal disk.
 > The installer stops once, on **Write the changes to disks?**, and names
@@ -46,12 +58,13 @@ in the device guides.
 
 **What you need**
 
-- The Windows PC you use for downloads and administration, with internet.
+- **Your Windows PC** (the one you use for downloads and administration),
+  with internet. It builds the USB drive.
 - One USB drive of **16 GB or more**. We use a Samsung USB flash drive;
   any USB drive works. **Everything on it is erased.**
 - About 4 GB of downloads (the Debian image). On a metered connection,
   check your data plan first.
-- For each device: the **update network** (a home or office network you
+- For **each device** you install: the **update network** (a home or office network you
   control, not the lab and not a school or district network), reached by a
   **USB Ethernet adapter** or a **USB Wi-Fi adapter**. The computer's
   built-in port becomes its lab port, so it stays unplugged during the
@@ -82,13 +95,27 @@ in the device guides.
 
 ---
 
-## Step 1. Set up Debian on Windows (once per Windows PC)
+## Step 1. Debian inside Windows: check, install only if missing
+
+**Where: your Windows PC.** Nothing here touches the device.
 
 The image is built with **xorriso**, the standard Linux tool for editing
 Debian's install images. Windows runs it in **WSL** (Windows Subsystem for
-Linux), Microsoft's built-in way to run Debian on Windows. Skip this step if
-you already have Debian in WSL. Microsoft's guide:
+Linux), Microsoft's built-in way to run Debian as an app inside Windows. It
+does not replace Windows or change your files. You set it up once, and
+later USB builds on the same PC reuse it. Microsoft's guide:
 https://learn.microsoft.com/windows/wsl/install
+
+**First check whether you already have it.** Open PowerShell (Start menu,
+type PowerShell, open **Windows PowerShell**) and list the Linux apps
+installed:
+
+```powershell
+wsl -l -v
+```
+
+- **Debian is in the list:** you are done here. Go to step 2.
+- **Debian is not in the list, or you get an error:** install it:
 
 1. Open **PowerShell as administrator**: Start menu, type PowerShell,
    right-click **Windows PowerShell**, choose **Run as administrator**,
@@ -111,6 +138,8 @@ wsl --install -d Debian
 **You should see:** a prompt ending in **$**. Close the Debian window.
 
 ## Step 2. Build the image (on the Windows PC)
+
+**Where: your Windows PC.** The device stays off until step 4.
 
 Run this once, and again whenever Debian releases a new point release or
 Vela's setup changes (the image carries a copy of the setup script, but
@@ -163,6 +192,8 @@ download takes 10 to 30 minutes; writing the image a few more.
 
 ## Step 3. Write the image to the USB drive (Windows)
 
+**Where: your Windows PC**, with the USB drive plugged into it.
+
 Write it with Rufus exactly as
 [Offline Debian install USB, Part 2](../offline-debian-usb.md#part-2-write-the-image-to-the-usb-drive-windows)
 shows, with one change: at **Boot selection**, click **SELECT** and choose
@@ -179,6 +210,10 @@ format the drive. The drive is ready for every device; label it
 > newer firmware.
 
 ## Step 4. Install a device
+
+**Where: the device**, the computer that becomes the lab device. From here
+on you work at the device, not the Windows PC. Move the USB drive over to
+it. You do not install Debian yourself: the drive does it.
 
 1. Check the device's guide (table above) for hardware and BIOS settings,
    such as the built-in Wi-Fi turned off.
@@ -226,6 +261,8 @@ after the disk screen, then the **Installation complete** screen.
 
 ## Step 5. First start: the device sets itself up
 
+**Where: the device.** You only watch.
+
 After the restart, keep the update network connected. **vela-firstboot**
 runs once, by itself:
 
@@ -270,6 +307,8 @@ device's name. The full record is in /var/log/vela-firstboot.log.
 > ```
 
 ## Step 6. Finish in the device's guide
+
+**Where: the device**, at its console, or over SSH from your Windows PC.
 
 The device is now where its own guide is after its setup-script step.
 

@@ -92,7 +92,7 @@ a demo router (px-rsw-01) is 10.44.0.101 instead of 10.44.0.1.
 
 | Way | What it does | Go to |
 |---|---|---|
-| **A. Auto-install USB** (draft; least typing) | Installs Debian and runs this guide's steps 2 to 6 by itself | Do the BIOS part below, then [Auto-install USB](auto-install-usb.md), steps 1 to 5, entry **vela-01 Vela server, Arx build**. Come back at [step 7](#step-7-close-the-update-path-restart-and-check) |
+| **A. Auto-install USB** (draft; least typing) | Installs Debian and runs this guide's steps 2 to 6 by itself | Do the BIOS part below, then [Auto-install USB](auto-install-usb.md), steps 1 to 5, entry **vela-01 Vela server, Arx build**. Steps 1 to 3 happen on your Windows PC and build the drive; steps 4 and 5 happen on this PC, where the drive installs Debian for you. Come back at [step 7](#step-7-close-the-update-path-restart-and-check) |
 | **B. By hand** | You answer the installer and paste each command | Everything below, in order. The USB is the [Offline Debian install USB](../offline-debian-usb.md), Parts 1 and 2 |
 
 **Set the BIOS once** (both ways), before you install:
