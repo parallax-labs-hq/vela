@@ -29,6 +29,8 @@ Microsoft's guide: https://learn.microsoft.com/windows/wsl/install
 
 Open **Windows PowerShell** (Start menu, type PowerShell) and check:
 
+**PowerShell**
+
 ```powershell
 wsl -l -v
 ```
@@ -39,6 +41,8 @@ wsl -l -v
 
 1. Open PowerShell **as administrator** (right-click Windows PowerShell,
    **Run as administrator**, **Yes**) and run:
+
+**PowerShell (administrator)**
 
 ```powershell
 wsl --install -d Debian
@@ -51,19 +55,24 @@ wsl --install -d Debian
 4. When you see a prompt ending in **$**, type this and press **Enter** to
    close the window. You don't type anything else into Debian.
 
+**Debian**
+
 ```
 exit
 ```
 
 ## Step 2. Build the image
 
-1. Open **Windows PowerShell** (not as administrator). The prompt starts
-   with **PS C:**. Every command below goes here.
+1. Open **Windows PowerShell** (not as administrator).
 2. Get the latest Vela files:
+
+**PowerShell**
 
 ```powershell
 cd C:\Users\<you>\dev\vela
 ```
+
+**PowerShell**
 
 ```powershell
 git pull
@@ -84,6 +93,8 @@ git pull
 | **--ask-password** | on or off | Don't store a password on the USB; each install asks for it |
 | **--browser** | brave | The ops workstation's browser: brave, firefox or none |
 | **--no-metasploit** | on or off | The red-team entry leaves out Metasploit (about 1 GB) |
+
+**PowerShell**
 
 ```powershell
 wsl -d Debian -- bash scripts/make-auto-usb.sh --out /mnt/c/Users/<you>/Downloads

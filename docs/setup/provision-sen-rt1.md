@@ -331,9 +331,7 @@ whenever setup is not running.
 
 ### Step 4. Get the scripts and run the setup
 
-**Where:** on sen-RT1 itself, logged in as **parallax**: at its keyboard, or
-in an ssh window from adm-01. The prompt ends in **sen-RT1:~$** (or the
-install's hostname). Not a PowerShell prompt (**PS C:\...**).
+**Prompt:** sen-RT1:~$ (its keyboard, or ssh from adm-01)
 
 1. Give apt Debian's online package archive. An install from the DVD or
    USB with no network mirror has none, so apt cannot download anything
