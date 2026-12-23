@@ -9,7 +9,8 @@ on any lab PC by itself. You build it once. Raspberry Pis don't use it.
 **What you need:** a Windows PC with internet, a USB drive of **16 GB or
 more** (everything on it is erased), and about 4 GB of downloads.
 
-<details><summary>What the scripts do</summary>
+<details>
+<summary>What the scripts do</summary>
 
 | Script | What it does |
 |---|---|
