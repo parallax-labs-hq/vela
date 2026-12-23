@@ -86,8 +86,13 @@ Run this once, and again whenever Debian releases a new point release or
 Vela's setup changes (the image carries a copy of the setup script, but
 each computer it installs downloads the newest one when it can).
 
-1. Open PowerShell (not as administrator) and get the latest Vela files (see
-   [Git on Windows](https://parallax-labs.org/guides/#git-on-windows)):
+Every command in this step goes in **Windows PowerShell** (Start menu,
+type PowerShell, open **Windows PowerShell**; not as administrator), not in
+the Debian window. Debian needs no git and no copy of Vela of its own: the
+build line below borrows Debian for one command and reads the Vela files
+straight from your Windows folder.
+
+1. In PowerShell, get the latest Vela files:
 
 ```powershell
 cd C:\Users\<you>\dev\vela
@@ -97,10 +102,17 @@ cd C:\Users\<you>\dev\vela
 git pull
 ```
 
-- The first line moves into your copy of the Vela repository.
+- The first line moves into your copy of the Vela repository on Windows.
 - git pull downloads the latest Vela, including the scripts.
 
-2. Build the image. Fill in your Windows user folder name:
+   **"git is not recognized"** or **"Cannot find path ...\dev\vela"**:
+   Windows has no Git or no copy of Vela yet. Do
+   [Git on Windows: First time on a new machine](https://parallax-labs.org/guides/#git-on-windows/first-time-on-a-new-machine-clone-the-repos)
+   (install Git for Windows, clone vela into C:\Users\&lt;you&gt;\dev), then
+   run these two lines again.
+
+2. Still in PowerShell, in the same vela folder, build the image. Fill in
+   your Windows user folder name:
 
 | Option | Fill in | What it does |
 |---|---|---|
@@ -116,7 +128,7 @@ git pull
 wsl -d Debian -- bash scripts/make-auto-usb.sh --out /mnt/c/Users/<you>/Downloads
 ```
 
-3. Answer its questions:
+3. Answer its questions in the same PowerShell window:
    - **[sudo] password**: the Debian password from step 1 (only the first
      time, when it installs xorriso).
    - **Lab prefix**: press **Enter** for plain role names (ep-01,
