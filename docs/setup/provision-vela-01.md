@@ -92,7 +92,7 @@ a demo router (px-rsw-01) is 10.44.0.101 instead of 10.44.0.1.
 
 | Way | What it does | Go to |
 |---|---|---|
-| **A. Auto-install USB** (draft; least typing) | Installs Debian and runs this guide's steps 2 to 6 by itself | Do the BIOS part below. Then, on your Windows PC, [Auto-install USB: build the drive](auto-install-usb.md) (steps 1 to 3; skip it if you have the drive). Then, on this PC, [Install a device with the auto-install USB](auto-install-device.md) steps 1 and 2, entry **vela-01 Vela server, Arx build**: the drive installs Debian for you. Come back at [step 7](#step-7-close-the-update-path-restart-and-check) |
+| **A. Auto-install USB** (draft; least typing) | Installs Debian and runs this guide's steps 2 to 6 by itself | Do the BIOS part below, then [Install with the auto-install USB](#install-with-the-auto-install-usb) right after it |
 | **B. By hand** | You answer the installer and paste each command | Everything below, in order. The USB is the [Offline Debian install USB](../offline-debian-usb.md), Parts 1 and 2 |
 
 **Set the BIOS once** (both ways), before you install:
@@ -104,7 +104,106 @@ a demo router (px-rsw-01) is 10.44.0.101 instead of 10.44.0.1.
    **Advanced** for the port and boot options.
 3. Save and exit.
 
+### Install with the auto-install USB
+
+Way A only (way B: go on to step 2). You need the **auto-install USB**. No
+drive yet? Make it first on your Windows PC with the
+[Auto-install USB](auto-install-usb.md) guide. You never install Debian by
+hand: the drive does it.
+
+> **This erases vela-01's internal disk.** The installer stops once, on
+> **Write the changes to disks?**, and names the disk first. Rebuilding a
+> server that has Vela data? Make the backup at the top of this part first.
+
+1. Plug in the **USB adapter** for the update network: USB Ethernet cabled
+   to your home or office router, or USB Wi-Fi. Leave the **built-in port
+   empty**: it becomes the lab port.
+2. Plug in the auto-install USB and turn vela-01 on. Open the one-time boot
+   menu (**F9** right after power-on on HP business PCs) and choose the USB
+   entry that starts with **UEFI**.
+3. In the Debian menu choose **Vela auto-install (erases the disk) ...**,
+   then **vela-01 Vela server, Arx build**. (The first entry, **Read me
+   first**, shows these steps on screen; **Esc** goes back.)
+4. Answer the few screens it shows. It may skip any of them:
+
+| Installer screen | Choose or type |
+|---|---|
+| Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
+| Hostname | Filled in: **vela-01**, or **px-vela-01** if the drive was built with the px prefix. Keep it and choose **Continue** |
+| What should this computer do with its second drive? | Only with a second drive. Press **Enter** on the highlighted answer: **Vela data** for a blank drive, **Keep** for a drive that already has Vela data. A drive with something else on it highlights **Leave it alone**; to use it for Vela data anyway, choose **Vela data (erases the drive)** |
+| Write the changes to disks? | The screen names the disk, for example **/dev/nvme0n1, Samsung SSD 980 500 GB**. If it is vela-01's internal disk, choose **Yes** (highlighted). If not, choose **No** and turn the PC off: nothing is erased yet |
+| Installation complete: take the USB drive out now | Pull the USB drive out, then **Continue** |
+
+   The network port is picked by itself (the USB adapter). If
+   **Network autoconfiguration failed** appears instead, check the
+   adapter's cable and lights, choose **Go Back**, and pick the adapter:
+   its name has a **u** and a number near the end (**enp0s20f0u2**) or
+   starts with **enx**; USB Wi-Fi starts with **wl**.
+
+5. After the restart, leave vela-01 on the update network. It sets itself
+   up (this guide's steps 2 to 6) in 20 to 40 minutes; the screen shows
+   **== vela-firstboot** and **== 1/7** to **== 7/7** lines.
+
+**You should see:** at the login prompt, **Vela: vela-01 is provisioned
+(first-start setup done)** (or px-vela-01).
+
+6. Optional: give it the name on its sticker. Log in as **parallax** (or
+   ssh in from adm-01 as in [step 3](#step-3-check-the-update-network-and-move-to-adm-01))
+   and run:
+
+| Option | Fill in | What it does |
+|---|---|---|
+| **--asset** | Jupiter | The name on the server's sticker. Stored as the pretty hostname; the hostname stays vela-01 |
+
+```
+sudo vela-setup --asset Jupiter
+```
+
+Then go to [step 7](#step-7-close-the-update-path-restart-and-check).
+
+<details>
+<summary><b>It says FAILED.</b> Read the record, fix, run it again.</summary>
+
+Log in as **parallax** and read the end of the record:
+
+```
+sudo tail -30 /var/log/vela-firstboot.log
+```
+
+| Last line says | Fix |
+|---|---|
+| the internet reaches this device through ... the port that becomes the lab port | The update network used the built-in port. Plug the USB adapter into the update network, unplug the built-in port, and restart |
+| more than one wired port | Run it again with **--lab-iface** and the built-in port's name (for example eno1) |
+| is not a role name this script provisions | The hostname was mistyped. Run it again with **--name vela-01** (or px-vela-01) |
+
+It also runs by itself at every start until it succeeds. To run it now:
+
+| Option | Fill in | What it does |
+|---|---|---|
+| **--name** | vela-01 | Use this role name (and rename the server) |
+| **--lab-iface** | eno1 | The built-in wired port |
+
+```
+sudo vela-firstboot
+```
+
+</details>
+
+<details>
+<summary><b>Rebuilding with Keep.</b> The data drive keeps its data; settings come back from the backup.</summary>
+
+Keep keeps Vela's store (events, cases, kept captures) on the second
+drive, but Vela's settings (/etc/vela) and the nightly backups
+(/var/backups/vela) live on the first drive, which the install erases. Make
+the backup at the top of this part before you rebuild; after the
+first-start setup finishes, put the settings back with
+[vela-restore](backup-restore-vela-01.md#restore-onto-the-standby-castor-takes-over).
+
+</details>
+
 ### Step 2. Install Debian 13
+
+Way B only.
 
 1. Plug in the **USB adapter** now, before you start the installer. For USB
    Ethernet, cable it to your home or office router. Leave the **built-in
