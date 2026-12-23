@@ -9,7 +9,8 @@
 #   bash scripts/make-auto-usb.sh --out /mnt/c/Users/<you>/Downloads
 #
 # Runs on Debian or Ubuntu, including WSL on a Windows PC. It:
-#   1. downloads the newest Debian 13 DVD 1 image from cdimage.debian.org
+#   1. finds the newest Debian 13 DVD 1 image in --out (any file name, matched
+#      by checksum) or downloads it from cdimage.debian.org (resumes by itself)
 #      (or uses the one you name with --iso) and checks its SHA256 against
 #      Debian's published list,
 #   2. asks once for an optional lab prefix (smith gives smith-ep-01) and the
@@ -99,23 +100,63 @@ CD=${VELA_DEBIAN_CD:-https://cdimage.debian.org/debian-cd/current/amd64/iso-dvd}
 say "1/3 Debian 13 DVD 1 image"
 SUMS=$(mktemp); WORK=$(mktemp -d); trap 'rm -rf "$SUMS" "$WORK"' EXIT
 curl -fsSL "$CD/SHA256SUMS" -o "$SUMS" || die "could not read $CD/SHA256SUMS. Check the internet connection."
+# Shown as a Windows path when it is one (/mnt/c/Users/... -> C:\Users\...).
+winpath() { if [[ "$1" =~ ^/mnt/([a-z])(/.*)?$ ]]; then local d=${BASH_REMATCH[1]} r=${BASH_REMATCH[2]}; printf '%s:%s' "${d^^}" "${r//\//\\}"; else printf '%s' "$1"; fi; }
+# Is this file one of the images in SHA256SUMS? Prints the official name.
+# Remembers the last file it hashed, so a 4 GB image is read only once.
+HASHED="" HASHED_NAME=""
+official() {
+  if [[ "$1" != "$HASHED" ]]; then
+    local h; h=$(sha256sum "$1" | cut -d' ' -f1)
+    HASHED=$1 HASHED_NAME=$(awk -v h="$h" '$1 == h {print $2; exit}' "$SUMS")
+  fi
+  printf '%s' "$HASHED_NAME"
+}
 if [[ -z "$ISO" ]]; then
   name=$(awk '/amd64-DVD-1\.iso$/ {print $2; exit}' "$SUMS")
   [[ -n "$name" ]] || die "no DVD 1 image listed in $CD/SHA256SUMS."
+  echo "   Looking for $name in $(winpath "$OUT") ..."
   ISO="$OUT/$name"
-  if [[ ! -f "$ISO" ]] || ! grep -q "$(sha256sum "$ISO" | cut -d' ' -f1)  $name" "$SUMS"; then
-    echo "   Downloading $name (about 4 GB) from cdimage.debian.org ..."
-    curl -fL -C - --retry 3 -o "$ISO" "$CD/$name" || die "download failed. Run the same line again to continue it."
+  if [[ -f "$ISO" ]] && [[ "$(official "$ISO")" == "$name" ]]; then :
+  else
+    # A copy under another name (...DVD-1 (1).iso) counts if its
+    # checksum matches. Files under 3 GB are partial downloads: skipped.
+    found=""
+    while IFS= read -r -d '' f; do
+      [[ "$f" == "$ISO" || "$(basename "$f")" == vela-auto-* ]] && continue
+      (( $(stat -c %s "$f") > 3000000000 )) || continue
+      echo "   Checking $(basename "$f") ..."
+      [[ "$(official "$f")" == "$name" ]] && { found=$f; break; }
+      echo "   $(basename "$f") is not $name (an older or damaged image): not used."
+    done < <(find "$OUT" -maxdepth 1 -type f -iname '*DVD-1*.iso' -print0 2>/dev/null)
+    if [[ -n "$found" ]]; then ISO=$found
+    else
+      if [[ -f "$ISO" ]]; then echo "   $name is there but not complete: continuing the download."
+      else echo "   Not found. To skip the download, put $name in $(winpath "$OUT") and run again."; fi
+      echo "   Downloading $name (about 4 GB) from cdimage.debian.org ..."
+      # A dropped or timed-out connection resumes where it stopped (up to 20 tries).
+      ok_dl=no
+      for try in $(seq 1 20); do
+        rc=0
+        curl -fL -C - --connect-timeout 30 --speed-limit 1024 --speed-time 60 -o "$ISO" "$CD/$name" || rc=$?
+        HASHED=""
+        [[ $rc -eq 0 ]] && { ok_dl=yes; break; }
+        # 33: the server cannot resume, so start this file again.
+        [[ $rc -eq 33 ]] && rm -f "$ISO"
+        echo "   Connection dropped (curl error $rc). Resuming in 10 s (try $try of 20) ..."; sleep 10
+      done
+      HASHED=""
+      [[ $ok_dl == yes ]] || die "download still failing. Run the same line again later: it continues where it stopped."
+    fi
   fi
 fi
 [[ -f "$ISO" ]] || die "no image at $ISO."
-name=$(basename "$ISO")
-echo "   Checking $name against Debian's SHA256SUMS ..."
-want=$(awk -v n="$name" '$2 == n {print $1}' "$SUMS")
-[[ -n "$want" ]] || die "$name is not in the current SHA256SUMS ($CD/). Download the current DVD 1 image (or leave out --iso)."
-have=$(sha256sum "$ISO" | cut -d' ' -f1)
-[[ "$have" == "$want" ]] || die "$name does NOT match Debian's checksum. Delete it and run again."
-echo "   OK  $name matches Debian's published SHA256."
+echo "   Checking $(basename "$ISO") against Debian's SHA256SUMS ..."
+name=$(official "$ISO")
+[[ -n "$name" ]] || die "$(basename "$ISO") does NOT match any image in Debian's current SHA256SUMS ($CD/). Delete it and run again (or leave out --iso)."
+[[ "$name" == *amd64-DVD-1.iso ]] || die "$(basename "$ISO") is $name, not the DVD 1 image."
+if [[ "$(basename "$ISO")" == "$name" ]]; then echo "   OK  $name matches Debian's published SHA256."
+else echo "   OK  $(basename "$ISO") is $name and matches Debian's published SHA256."; fi
 
 # ---------- 2. Lab prefix and administrator password ----------
 say "2/3 Lab prefix and administrator password for every device this USB installs"

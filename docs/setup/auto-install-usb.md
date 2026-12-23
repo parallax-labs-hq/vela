@@ -82,13 +82,15 @@ git pull
    [Git on Windows: First time on a new machine](https://parallax-labs.org/guides/#git-on-windows/first-time-on-a-new-machine-clone-the-repos),
    then run these two lines again.
 
-3. Build the image. Fill in your Windows user folder name:
+3. Build the image. Fill in your Windows user folder name. Already have
+   the Debian 13 DVD 1 image? Put it in Downloads first and the script uses
+   it instead of downloading.
 
 **PowerShell**
 
 | Option | Fill in | What it does |
 |---|---|---|
-| **--out** | /mnt/c/Users/&lt;you&gt;/Downloads (required) | Where the image goes (your Downloads folder). A Debian 13 DVD 1 image already there is reused |
+| **--out** | /mnt/c/Users/&lt;you&gt;/Downloads (required) | Where the image goes (your Downloads folder) |
 | **--account** | labadmin | The administrator username on every device. The guides say labadmin: if you pick another, use yours there |
 | **--timezone** | America/Los_Angeles | The devices' time zone |
 | **--prefix** | smith | Optional name prefix (smith-ep-01). Leave it out and the script asks; press Enter for none |
@@ -109,7 +111,8 @@ wsl -d Debian -- bash scripts/make-auto-usb.sh --out /mnt/c/Users/<you>/Download
 **You should see:** **OK ... matches Debian's published SHA256**, then
 **Done** and the image name, for example
 **vela-auto-debian-13.2.0-amd64-DVD-1.iso**, in Downloads. Allow 10 to 30
-minutes.
+minutes. A dropped connection resumes by itself; if the run still stops,
+run the same line again and it continues.
 
 ## Step 3. Write the image to the USB drive
 
