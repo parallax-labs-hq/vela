@@ -102,7 +102,8 @@ with these values, then come back here for step 2:
 
 Skip this step if you used the auto-install USB.
 
-1. Log in as **parallax**. Give apt Debian's online package archive and
+1. On srv-01 (its keyboard, or an ssh window from adm-01; not
+   PowerShell), log in as **parallax**. Give apt Debian's online package archive and
    install curl, the download tool the next line uses. These lines are the
    same as [Provision ep-10, step 4](provision-ep-10.md#step-4-get-the-scripts-and-run-the-setup),
    items 1 and 2:

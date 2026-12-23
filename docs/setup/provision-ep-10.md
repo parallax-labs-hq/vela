@@ -366,6 +366,10 @@ USB adapter, so the targets never show up on the update network.
 
 ### Step 4. Get the scripts and run the setup
 
+**Where:** on ep-10 itself, logged in as **parallax**: at its keyboard, or
+in an ssh window from adm-01. The prompt ends in **ep-10:~$** (or the
+install's hostname). Not a PowerShell prompt (**PS C:\...**).
+
 1. Give apt Debian's online package archive. An install from the DVD or
    USB with no network mirror has none, so apt cannot download anything
    yet. These two lines add it (skip them if /etc/apt/sources.list already
