@@ -84,6 +84,8 @@ git pull
 
 3. Build the image. Fill in your Windows user folder name:
 
+**PowerShell**
+
 | Option | Fill in | What it does |
 |---|---|---|
 | **--out** | /mnt/c/Users/&lt;you&gt;/Downloads (required) | Where the image goes (your Downloads folder). A Debian 13 DVD 1 image already there is reused |
@@ -93,8 +95,6 @@ git pull
 | **--ask-password** | on or off | Don't store a password on the USB; each install asks for it |
 | **--browser** | brave | The ops workstation's browser: brave, firefox or none |
 | **--no-metasploit** | on or off | The red-team entry leaves out Metasploit (about 1 GB) |
-
-**PowerShell**
 
 ```powershell
 wsl -d Debian -- bash scripts/make-auto-usb.sh --out /mnt/c/Users/<you>/Downloads
