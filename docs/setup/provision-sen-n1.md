@@ -22,7 +22,7 @@ Two scripts do the work:
 |---|---|
 | Name | sen-N1 (px-sen-N1 for a demo device) |
 | System | Raspberry Pi OS Lite (64-bit), fully updated |
-| Account | **parallax**, an administrator (sudo), ssh with password |
+| Account | **labadmin**, an administrator (sudo), ssh with password |
 | Lab port | Ethernet (eth0), IPv4 **10.44.0.21** (px: 10.44.0.121), subnet mask 255.255.255.0, no gateway, no DNS, IPv6 off, no automatic (DHCP) settings |
 | Wi-Fi | Used only for the temporary update network; off while a lab runs |
 | Capture adapter | Any USB Ethernet adapter comes up with **no address** (profile vela-mirror), ready to capture a mirror port |
@@ -116,7 +116,7 @@ adm-01's card reader.
 | Localisation | Capital city | The organization's capital city (for the United States, **Washington**). This also sets the Wi-Fi country |
 | Localisation | Time zone | The organization's time zone (we use **America/Los_Angeles**) |
 | Localisation | Keyboard layout | **us** (or the organization's layout) |
-| User | Username | **parallax** |
+| User | Username | **labadmin** (or your own; then use it wherever this guide says labadmin) |
 | User | Password, and its confirmation | A strong password. Record it |
 | Wi-Fi | Network type | **Secure network** |
 | Wi-Fi | SSID | The update network's name |
@@ -165,7 +165,7 @@ network (on your router's list of connected devices).
 On adm-01, open **PowerShell** and run:
 
 ```
-ssh parallax@sen-N1.local
+ssh labadmin@sen-N1.local
 ```
 
 Type **yes** if it asks about a fingerprint, then the password from step 2.
@@ -173,7 +173,7 @@ Type **yes** if it asks about a fingerprint, then the password from step 2.
 **You should see:** a prompt ending in
 
 ```
-parallax@sen-N1:~ $
+labadmin@sen-N1:~ $
 ```
 
 ## Set up sen-N1
@@ -222,7 +222,7 @@ not errors.
 | Script step | Value | See it with |
 |---|---|---|
 | 1. Name | sen-N1, also in /etc/hosts; cloud-init switched off once finished | hostname |
-| 2. Account | parallax in the sudo group; ssh server on | groups parallax |
+| 2. Account | labadmin in the sudo group; ssh server on | groups labadmin |
 | 3. Lab address | NetworkManager profile **vela-lab** on eth0: manual 10.44.0.21/24, no gateway, no DNS, IPv6 disabled, starts by itself. No automatic wired profiles (/etc/NetworkManager/conf.d/90-vela-lab.conf); any other wired profile on eth0 removed or stopped | nmcli con show vela-lab |
 | 4. Safety | IP forwarding off (/etc/sysctl.d/90-vela-lab.conf). Profile **vela-mirror**: any adapter named eth1 to eth3 or enx... comes up with IPv4 and IPv6 disabled | nmcli con show vela-mirror |
 | 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, tcpdump, nano. Pi 5: RTC battery charging on (dtparam=rtc_bbat_vchg=3000000 in /boot/firmware/config.txt) | apt list --installed |
@@ -264,12 +264,12 @@ more.
    log in over the cable:
 
 ```
-ssh parallax@10.44.0.21
+ssh labadmin@10.44.0.21
 ```
 
    Type **yes** if it asks about a fingerprint, then the password.
 
-**You should see:** the prompt ending in parallax@sen-N1:~ $. In Brave
+**You should see:** the prompt ending in labadmin@sen-N1:~ $. In Brave
 on adm-01, http://10.44.0.21:8040 opens the sensor's own dashboard with
 the TEST banner.
 
@@ -323,7 +323,7 @@ whenever sen-N1 joins a range, to confirm nothing has changed.
 
 | Problem | Fix |
 |---|---|
-| Step 4: ssh can't find sen-N1.local | Wait 2 more minutes. Still failing: on the update network's list of connected devices, find the Pi's address and use ssh parallax@ followed by that address |
+| Step 4: ssh can't find sen-N1.local | Wait 2 more minutes. Still failing: on the update network's list of connected devices, find the Pi's address and use ssh labadmin@ followed by that address |
 | Step 4: "REMOTE HOST IDENTIFICATION HAS CHANGED" | The card was reflashed. On adm-01 run ssh-keygen -R sen-N1.local (or -R 10.44.0.21), then log in again |
 | Step 5: curl says 403 or "rate limit" | GitHub allows 60 downloads an hour per network. Wait 10 minutes and run it again |
 | Step 6: "no internet and no offline bundle" | sen-N1 is not on the update network. Check sudo nmcli radio wifi says enabled and the update network is up, then run it again |

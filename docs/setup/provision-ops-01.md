@@ -28,7 +28,7 @@ script.
 |---|---|
 | Name | ops-01 (more seats: ops-02 to ops-09; demo device: px-ops-01) |
 | System | Debian 13 with the Xfce desktop, fully updated |
-| Account | **parallax**, an administrator (sudo), ssh with password; may capture with Wireshark without sudo |
+| Account | **labadmin**, an administrator (sudo), ssh with password; may capture with Wireshark without sudo |
 | Lab port | The wired port: IPv4 **10.44.0.91** (px-ops-01: 10.44.0.191), subnet mask 255.255.255.0, no gateway, no DNS, IPv6 off, no automatic (DHCP) settings |
 | WinBox | MikroTik's WinBox 4 for Linux in /opt/winbox, in the Applications menu |
 | Browser | **Brave**, from Brave's official package repository (or Firefox ESR, or none) |
@@ -137,14 +137,14 @@ network) before you start, so the installer can join the update network.
 |---|---|
 | Primary network interface | The USB adapter on the update network (**wl...** for the USB Wi-Fi adapter, then its network name and password; **enx...** for a USB Ethernet adapter). Not the built-in port: it becomes the lab port (in the installer a USB adapter may instead show a name with **u** and a number near the end, such as **enp0s20f0u2**) |
 | Hostname | **ops-01** (or px-ops-01) |
-| Domain name | Your organization's lab domain (Parallax Labs uses **lab.parallax-labs.org**; without one, **home.arpa**) |
+| Domain name | **home.arpa**, or your organization's own lab domain if it has one |
 | Root password | Empty (so the next account gets administrator rights) |
-| Full name and username | **parallax** |
+| Full name and username | **labadmin** (or your own; then use it wherever this guide says labadmin) |
 | Password | A strong password. Record it |
 | Software selection | Tick **Debian desktop environment**, **Xfce**, **SSH server** and **standard system utilities**. Untick **GNOME** and every other box |
 
 **You should see:** ops-01 starts to the Xfce login screen. Log in as
-parallax.
+labadmin.
 
 If sudo whoami says you are not in the sudoers file, follow the box at
 the end of Part 3 of the Debian guide.
@@ -242,7 +242,7 @@ adapter's cable. The profile stays saved for the next update.
 
 > **Tip: work from another computer.** Every line below can be pasted
 > over ssh instead of typed at ops-01: from adm-01 or any computer on the
-> update network, run ssh parallax@ and ops-01's update-network address
+> update network, run ssh labadmin@ and ops-01's update-network address
 > (ip -br addr on ops-01 shows it).
 
 ### Step 4. Get the scripts and run the setup
@@ -321,11 +321,11 @@ is provisioned.**
 | Script step | Value | See it with |
 |---|---|---|
 | 1. Name | ops-01, also in /etc/hosts; asset name as the pretty hostname | hostnamectl |
-| 2. Account | parallax in the sudo group; ssh server on | groups parallax |
+| 2. Account | labadmin in the sudo group; ssh server on | groups labadmin |
 | 3. Lab address | NetworkManager profile **vela-lab** on the wired port: 10.44.0.91/24, no gateway, no DNS, IPv6 off; no other wired profile can start on that port | nmcli con show vela-lab |
 | 4. Safety | IP forwarding off | sysctl net.ipv4.ip_forward |
 | 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, openssh-client, iputils-ping, iputils-tracepath, bind9-dnsutils, netcat-openbsd, ethtool, nano, tcpdump, iperf3, wireshark, tshark, mtr-tiny, traceroute, unzip. Debian's own iperf3 server stays off | apt list --installed |
-| 6. Desktop applications | Brave from https://brave-browser-apt-release.s3.brave.com (keyring in /usr/share/keyrings, source in /etc/apt/sources.list.d/brave-browser-release.sources); WinBox from MikroTik's download page in /opt/winbox with a menu entry; parallax in the wireshark group | ls /opt/winbox |
+| 6. Desktop applications | Brave from https://brave-browser-apt-release.s3.brave.com (keyring in /usr/share/keyrings, source in /etc/apt/sources.list.d/brave-browser-release.sources); WinBox from MikroTik's download page in /opt/winbox with a menu entry; labadmin in the wireshark group | ls /opt/winbox |
 | 7. Record | /etc/vela/lab-role (with BROWSER); commands vela-setup and vela-check | cat /etc/vela/lab-role |
 
 </details>
@@ -352,7 +352,7 @@ sudo vela-check
 ```
 
 **You should see:** PASS lines, including **WinBox installed**,
-**Browser: Brave** and **parallax may capture with Wireshark**, and a last
+**Browser: Brave** and **labadmin may capture with Wireshark**, and a last
 line starting with **READY**. One WARN is expected until ops-01 joins the
 range: "Lab cable not connected".
 

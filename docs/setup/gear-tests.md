@@ -35,7 +35,7 @@ px-adm-01.
 Guide: [Back up and restore vela-01](backup-restore-vela-01.md).
 
 **1A. A backup on Jupiter.** ssh to Jupiter from px-adm-01
-(ssh parallax@10.44.0.110), then:
+(ssh labadmin@10.44.0.110), then:
 
 ```
 sudo vela-backup
@@ -103,7 +103,7 @@ Guide: [Provision sen-H1](provision-sen-h1.md).
 its update adapter. From px-adm-01:
 
 ```
-ssh -p 2222 parallax@10.44.0.145
+ssh -p 2222 labadmin@10.44.0.145
 sudo vela-check
 ```
 

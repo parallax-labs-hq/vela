@@ -532,7 +532,7 @@ words of their day.
 | Role `services` (`vela-setup --name srv-01` ... `srv-09`, .11 to .19) | The lab services server; its one job today is lab DNS |
 | Guide `docs/setup/provision-srv-01.md` "Provision srv-01 (lab DNS)" (site slug `#provision-srv-01`, DRAFT) | How to build it |
 | `/etc/dnsmasq.d/vela-lab.conf`, `/etc/vela/lab-hosts` (generated), `/etc/vela/lab-names` (yours) | The lab DNS settings and name lists on srv-01 |
-| Lab domain `lab.parallax-labs.org` for lab names (vela-01.lab.parallax-labs.org) | Same domain the Debian installs already use |
+| Lab domain for lab names (vela-01.home.arpa) | Since 2026-12-23: the domain the device was installed with, else home.arpa (was lab.parallax-labs.org) |
 | "Janus" | Example asset name in the srv-01 guide (Roman god of doorways; the server that answers "where is it?") |
 | `vela-setup --lab-dns` / `--no-lab-dns`, role record `LAB_DNS` | Lab DNS on vela-01 for a small range without srv-01 |
 | rsw-01 **sfp-sfpplus1** = srv-01's port (MikroTik S-RJ01 module), mirrored to ether7 | srv-01's place in the rsw-01 port map |
@@ -623,3 +623,12 @@ hostnames stay role names.
 | **Minerva** | px-srv-01, lab services. No longer a build name |
 | **Neptune** | The standby px-vela-01 (was Castor) |
 | **Capitolium** | The all-in-one build (was the Minerva build): `--build capitolium`, `capitolium-range.md`, boot-menu key `vela-capitolium`. `--build minerva`, old role records, old backups and old guide links still work |
+
+## Generic defaults for any school (2026-12-23, parallax asked)
+
+Guides should not use Parallax's own names as values a reader copies.
+
+| Name | What it is |
+|---|---|
+| **labadmin** | Default administrator account in every guide and script (was parallax). Scripts on existing devices keep the recorded account or the one that ran sudo; adm-setup/adm-check use the signed-in local account |
+| **home.arpa** | Default lab domain on the auto-install USB and in the guides (RFC 8375; was lab.parallax-labs.org) |

@@ -41,7 +41,7 @@ for the setup script.
 |---|---|
 | Name | ep-10 (demo device: px-ep-10) |
 | System | Debian 13 with no desktop (a server install), fully updated |
-| Account | **parallax**, an administrator (sudo), ssh with password |
+| Account | **labadmin**, an administrator (sudo), ssh with password |
 | Lab port | The built-in wired port: IPv4 **10.44.0.70** (px-ep-10: 10.44.0.170), subnet mask 255.255.255.0, no gateway, no DNS, no automatic (DHCP) settings |
 | Store | OWASP Juice Shop as **the G&G Shop** (default) or **WorstBuy**, at **http://10.44.0.70:3000** |
 | DVWA | At **http://10.44.0.70/**, security level **low** to start |
@@ -159,21 +159,21 @@ network leaves out, and step 3 shrinks to a ping.
 | Installer menu | **Graphical install** (not Advanced options) |
 | Primary network interface | The USB adapter: the name that starts with **enx**. Not the built-in port (in the installer a USB adapter may instead show a name with **u** and a number near the end, such as **enp0s20f0u2**) |
 | Hostname | **ep-10** (or px-ep-10) |
-| Domain name | Your organization's lab domain (Parallax Labs uses **lab.parallax-labs.org**; without one, **home.arpa**) |
+| Domain name | **home.arpa**, or your organization's own lab domain if it has one |
 | Root password | **Leave both boxes empty.** With a root password, Debian leaves sudo out and every later step fails |
-| Full name and username | **parallax** |
+| Full name and username | **labadmin** (or your own; then use it wherever this guide says labadmin) |
 | Password | A strong password. Record it |
 | Disk to partition | The **NVMe** drive. Leave the other SSD alone: step 2 uses it |
 | Software selection | Only **SSH server** and **standard system utilities**. No desktop and no **web server**: the targets bring their own web servers |
 | Use a network mirror? | **No** (the setup script updates everything in step 4) |
 | Force GRUB to EFI removable path? | **No** |
 
-**You should see:** ep-10 starts to a text login. Log in as parallax.
+**You should see:** ep-10 starts to a text login. Log in as labadmin.
 
 <details>
 <summary><b>sudo: command not found, or not in the sudoers file?</b> A root password was set during the install. One line fixes it.</summary>
 
-With a root password, the installer leaves sudo out (or leaves parallax
+With a root password, the installer leaves sudo out (or leaves labadmin
 out of it). Fix it from the install USB, which also gives ep-10 the DHCP
 client step 3 needs. Plug the install USB in, become root with the root
 password you set:
@@ -183,13 +183,13 @@ su -
 ```
 
 then paste this line. It installs sudo and dhcpcd-base from the USB, gives
-parallax administrator rights and tidies up:
+labadmin administrator rights and tidies up:
 
 ```
-D=$(lsblk -rpno NAME,FSTYPE | awk '$2=="iso9660"{print $1}' | tail -1); mkdir -p /mnt/usb && mount -o ro $D /mnt/usb && printf 'Types: deb\nURIs: file:/mnt/usb\nSuites: trixie\nComponents: main\nTrusted: yes\n' > /etc/apt/sources.list.d/usb-dvd.sources && sed -i 's/^deb cdrom:/# deb cdrom:/' /etc/apt/sources.list; apt update && apt install -y sudo dhcpcd-base && usermod -aG sudo parallax; rm -f /etc/apt/sources.list.d/usb-dvd.sources; umount /mnt/usb
+D=$(lsblk -rpno NAME,FSTYPE | awk '$2=="iso9660"{print $1}' | tail -1); mkdir -p /mnt/usb && mount -o ro $D /mnt/usb && printf 'Types: deb\nURIs: file:/mnt/usb\nSuites: trixie\nComponents: main\nTrusted: yes\n' > /etc/apt/sources.list.d/usb-dvd.sources && sed -i 's/^deb cdrom:/# deb cdrom:/' /etc/apt/sources.list; apt update && apt install -y sudo dhcpcd-base && usermod -aG sudo labadmin; rm -f /etc/apt/sources.list.d/usb-dvd.sources; umount /mnt/usb
 ```
 
-Type exit twice to log out completely, log back in as parallax, and check
+Type exit twice to log out completely, log back in as labadmin, and check
 that sudo whoami prints **root**. Step 3's part 2 is then already done.
 
 </details>
@@ -344,7 +344,7 @@ ping -c 3 deb.debian.org
 > and pasted:
 >
 > ```
-> ssh parallax@ADDRESS
+> ssh labadmin@ADDRESS
 > ```
 >
 > The ssh session ends when ep-10 restarts in step 5; do step 5's check at
@@ -443,7 +443,7 @@ then **Done. ep-10 is provisioned.** and the two target addresses.
 | Script step | Value | See it with |
 |---|---|---|
 | 1. Name | ep-10, also in /etc/hosts; asset name as the pretty hostname | hostnamectl |
-| 2. Account | parallax in the sudo group; ssh server on | groups parallax |
+| 2. Account | labadmin in the sudo group; ssh server on | groups labadmin |
 | 3. Lab address | /etc/network/interfaces.d/vela-lab on the lab port: 10.44.0.70/24, no gateway, no DNS | cat /etc/network/interfaces.d/vela-lab |
 | 4. Safety | IP forwarding off | sysctl net.ipv4.ip_forward |
 | 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, nano, tcpdump, iperf3, iputils-tracepath, docker.io, nftables | apt list --installed |

@@ -20,7 +20,7 @@ LIB=/usr/local/lib/vela
 API=https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts
 [[ $EUID -eq 0 ]] || { echo "vela-firstboot: run with sudo." >&2; exit 1; }
 [[ -f "$CONF" ]] || { echo "vela-firstboot: no $CONF (this device was not installed from the auto-install USB)." >&2; exit 1; }
-ACCOUNT=parallax OPTIONS=""
+ACCOUNT=labadmin OPTIONS=""
 # shellcheck source=/dev/null
 . "$CONF"
 NAME=$(hostname)

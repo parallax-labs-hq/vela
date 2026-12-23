@@ -159,7 +159,7 @@ later.
 | Wireless network and passphrase | Wi-Fi only: the update network's name and password |
 | Network autoconfiguration failed | Appears only when the port has no connection. Check the cable or the Wi-Fi password and choose **Retry**. With no update network at all, choose **Continue**, then **Do not configure the network at this time**: Debian still installs, but you then need the fixes in the box below this table |
 | Hostname | The device's name (see your lab guide for naming) |
-| Domain name | Your organization's lab domain. Parallax Labs uses **lab.parallax-labs.org**; without one, use **home.arpa** |
+| Domain name | **home.arpa**, or your organization's own lab domain if it has one |
 | Root password | **Leave BOTH boxes EMPTY** (the password box and the re-enter box), then choose Continue. Do not type a password here. With no root password, the user you create next gets administrator rights through sudo, which every command in this guide uses. |
 | Full name | The administrator's name |
 | Username | The administrator's username |
@@ -198,10 +198,10 @@ you created.
 > su -
 > ```
 >
-> 2. Give your user administrator rights. Replace parallax with your username:
+> 2. Give your user administrator rights. Replace labadmin with your username:
 >
 > ```bash
-> usermod -aG sudo parallax
+> usermod -aG sudo labadmin
 > ```
 >
 > 3. Leave root:

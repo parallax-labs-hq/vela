@@ -20,13 +20,13 @@ Two scripts do most of the work, and a third checks the backup USB:
 | Item | Value |
 |---|---|
 | Computer name | adm-01 (px-adm-01 for a demo device) |
-| Account | Local administrator account **parallax** (no Microsoft account) |
+| Account | Local administrator account **labadmin** (no Microsoft account) |
 | Lab adapter | Wired Ethernet, IPv4 **10.44.0.51** (px: 10.44.0.151), subnet mask 255.255.255.0, no gateway, no DNS |
 | Lab network profile | Private |
 | Wi-Fi | Setup, downloads and updates over the update network; stays set up beside the lab port, and is off while a lab runs |
 | Windows Firewall | On for Domain, Private and Public; inbound blocked by default; three narrow lab rules |
 | Lid and sleep | Plugged in: closing the lid does nothing, never sleeps |
-| Tools | Brave (the Parallax Labs standard browser), Microsoft Edge (built in), OpenSSH client (built in), WinBox, Wireshark |
+| Tools | Brave (the standard browser in these guides), Microsoft Edge (built in), OpenSSH client (built in), WinBox, Wireshark |
 
 <details>
 <summary><b>Choosing the hardware.</b> We use a Dell laptop (Core i7-9750H, 16 GB); any Windows 11 laptop with a wired port works.</summary>
@@ -93,13 +93,13 @@ setup needs internet, so join the update network over Wi-Fi when it asks.
    - **Windows 11 Pro:** at **How would you like to set up this device?**
      choose **Set up for work or school** and click **Next**. On the
      sign-in screen click **Sign-in options**, then **Domain join
-     instead**. At **Who's going to use this device?** type **parallax**
+     instead**. At **Who's going to use this device?** type **labadmin**
      and click **Next**. Type a strong password twice, then choose and
      answer three security questions. Record the password and answers.
    - **Windows 11 Home** (or Pro without **Domain join instead**): sign in
      with a Microsoft account the organization controls and set a PIN when
      asked. The setup script (step 5) creates the local administrator
-     account **parallax**, and step 6 removes the Microsoft account.
+     account **labadmin**, and step 6 removes the Microsoft account.
 7. **Choose privacy settings for your device.** Set every item to **No**
    (Location, Find my device, Inking and typing, Tailored experiences,
    Advertising ID) and **Diagnostic data** to **Required only**. Click
@@ -230,7 +230,7 @@ powershell -ExecutionPolicy Bypass -File .\adm-setup.ps1 -Name adm-01
    example -AssetName Juno): it becomes the Computer description, and the
    computer name stays adm-01.
 3. If setup used a Microsoft account, the script asks for a password for
-   the new local account **parallax**: type a strong one twice and record
+   the new local account **labadmin**: type a strong one twice and record
    it. It asks only when the account does not exist yet.
 
 **You should see:** eight sections, "== 1/8" to "== 8/8", each with OK
@@ -242,7 +242,7 @@ lines, then "Done. Restart now".
 | Script step | Where to see or set it by hand | Value |
 |---|---|---|
 | 1. Name | Settings → System → About → **Rename this PC** | adm-01 |
-| 2. Account | Settings → Accounts → Other users → **Add account** → **I don't have this person's sign-in information** → **Add a user without a Microsoft account**; then the account → **Change account type** | Name parallax; account type **Administrator** |
+| 2. Account | Settings → Accounts → Other users → **Add account** → **I don't have this person's sign-in information** → **Add a user without a Microsoft account**; then the account → **Change account type** | Name labadmin; account type **Administrator** |
 | 3. Lab address | Settings → Network & internet → Ethernet → **IP assignment** → **Edit** → **Manual**, **IPv4** On | IP address 10.44.0.51 (px: 10.44.0.151), Subnet mask 255.255.255.0, Gateway empty, Preferred DNS empty |
 | 3. DNS registration | Control Panel → Network and Sharing Center → Change adapter settings → the Ethernet adapter → Properties → Internet Protocol Version 4 → Properties → Advanced → DNS | **Register this connection's addresses in DNS:** off |
 | 4. Profile | Settings → Network & internet → Ethernet → **Network profile type** | **Private network**. Windows resets an "Unidentified network" (no gateway) to Public on each reconnect, so the script adds the scheduled task **Vela lab - keep lab network Private** to set it back |
@@ -260,7 +260,7 @@ lines, then "Done. Restart now".
 <details>
 <summary><b>Why these apps.</b> Brave as the standard browser, ssh, WinBox for the MikroTik gear, Wireshark to read saved captures only.</summary>
 
-- **Brave:** the Parallax Labs standard browser. Its Shields block ads and
+- **Brave:** the standard browser in these guides. Its Shields block ads and
   trackers by default on every site, with no private window needed. It is
   built on Chromium, so its developer tools match the Chrome DevTools
   steps in most web-security walkthroughs. **Microsoft Edge** stays
@@ -288,10 +288,10 @@ lines, then "Done. Restart now".
 > choose **Inspect**: it is the same tool as Chrome DevTools, so Chrome
 > walkthroughs apply step for step.
 
-### Step 6. Restart and sign in as parallax
+### Step 6. Restart and sign in as labadmin
 
 1. Restart the PC (Start → Power → **Restart**).
-2. Sign in as **parallax**.
+2. Sign in as **labadmin**.
 3. Only if setup used a Microsoft account: open **Settings → Accounts →
    Other users**, click that account, click **Remove**, then **Delete
    account and data**. Its files on this PC are deleted.
@@ -330,7 +330,7 @@ up by itself the first time the lab cable goes in.
 2. **Run the setup script again,** exactly as in [step 5](#step-5-run-the-setup-script)
    (PowerShell as administrator). It skips everything already done and
    fixes the rest. If it ends with "Restart now", restart and sign in as
-   **parallax**.
+   **labadmin**.
 3. **Run the check again** (the line above, in a normal PowerShell
    window).
 4. Any FAIL line still there: find it in

@@ -82,10 +82,9 @@ px-sen-N1 is 10.44.0.121, and so on); their provisioning guides set this
 from the name. Use the prefixed names and addresses everywhere this guide
 shows the plain ones.
 
-When the Debian installer on vela-01 asks for a **domain name**, use a
-subdomain of a domain your organization owns (we use
-lab.parallax-labs.org). If you don't own one, use home.arpa, which is
-reserved for home and lab networks (RFC 8375).
+When the Debian installer on vela-01 asks for a **domain name**, use
+**home.arpa** (reserved for home and lab networks, RFC 8375), or a
+subdomain of a domain your organization owns.
 
 </details>
 
@@ -154,7 +153,7 @@ adm-check.ps1 on adm-01).
 1. On adm-01, open **PowerShell** and log in to sen-N1:
 
 ```
-ssh parallax@10.44.0.21
+ssh labadmin@10.44.0.21
 ```
 
    Type **yes** if it asks about a fingerprint, then the password. Run:
@@ -169,7 +168,7 @@ sudo vela-check
 2. Open a **second** PowerShell window and do the same on ep-01:
 
 ```
-ssh parallax@10.44.0.61
+ssh labadmin@10.44.0.61
 ```
 
 ```
@@ -318,7 +317,7 @@ sudo systemctl restart vela
 
 ### Step 9. Point sen-N1 at vela-01
 
-From adm-01, log in to sen-N1 (ssh parallax@10.44.0.21) and open its
+From adm-01, log in to sen-N1 (ssh labadmin@10.44.0.21) and open its
 settings file:
 
 ```
@@ -350,7 +349,7 @@ sensor health within a few seconds.
 
 ### Step 11. The whole flow
 
-On ep-01 (ssh parallax@10.44.0.61), run the three lines from step 5
+On ep-01 (ssh labadmin@10.44.0.61), run the three lines from step 5
 again.
 
 **You should see on vela-01's dashboard:** the three alerts, with ep-01 as the
@@ -394,7 +393,7 @@ Background and options. You don't need this to finish the steps above.
 | The install stops with an error | Run the same install line again; it is safe to repeat |
 | Browser can't open 10.44.0.21:8040 | On sen-N1, run hostname -I: it should list 10.44.0.21. If not, run sudo nmcli con up vela-lab |
 | Sensor log starts with REFUSING | Read the message: it names the safety check. "eth0 carries the default route" means rsw-01 is still handing out a gateway; run rsw-01's check script, fix what it reports, then unplug and replug sen-N1's cable |
-| No alerts after step 5 | Check step 4's log says LIVE on eth0, and that you ran the curl lines on ep-01 (the prompt shows parallax@ep-01) |
+| No alerts after step 5 | Check step 4's log says LIVE on eth0, and that you ran the curl lines on ep-01 (the prompt shows labadmin@ep-01) |
 | Step 7: vela-01's vela-check says the lab cable is not connected | Check the cable from vela-01's LAB port into rsw-01 port 5. Both ends' lights should be on. If vela-01 was cabled on its other port, move the cable, or run sudo vela-setup --lab-iface with the port that is cabled |
 | vela-01 shows no sen-N1 after step 10 | On sen-N1, check the VELA_FORWARD_URL line reads http://10.44.0.10:8040/api/ingest, then sudo systemctl restart vela. From sen-N1, ping -c 2 10.44.0.10 should answer |
 | Lab addresses stop working while adm-01 is also on another network | That network probably uses 10.44.0.x too. Disconnect adm-01 from it and try again |

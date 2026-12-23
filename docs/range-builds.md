@@ -71,9 +71,8 @@ and the first three expansions are set by parallax (2026-12-12, renamed
   name only, kept with --asset / -AssetName (see the px Hack in each
   provisioning guide).
 - **Domain names.** When an installer asks for a domain (the Debian
-  installer on vela-01 does), use a subdomain of a domain your organization
-  owns; Parallax Labs uses lab.parallax-labs.org. If you don't own one, use
-  home.arpa, which is reserved for home and lab networks (RFC 8375).
+  installer on vela-01 does), use **home.arpa** (reserved for home and lab
+  networks, RFC 8375), or a subdomain of a domain your organization owns.
 - **Same address in every lab.** Each device role keeps one fixed lab
   address in every lab, set on the device itself, so moving from one lab
   to the next never means re-addressing gear that is already built

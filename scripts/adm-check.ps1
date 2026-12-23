@@ -13,10 +13,15 @@ param(
   [string]$Name = "",
   [string]$Address = "",
   [string]$Adapter = "",
-  [string]$Account = "parallax",
+  [string]$Account = "",
   [ValidateSet("Brave", "Firefox", "None")][string]$Browser = "Brave"
 )
 $ErrorActionPreference = "Continue"
+# Account: -Account, else the local account you are signed in as, else labadmin.
+if (-not $Account) {
+  $me = Get-LocalUser -Name $env:USERNAME -ErrorAction SilentlyContinue
+  if ($me -and "$($me.PrincipalSource)" -eq "Local" -and $env:USERNAME -ne "Administrator") { $Account = $env:USERNAME } else { $Account = "labadmin" }
+}
 # Version: change it in adm-setup.ps1, adm-check.ps1 and adm-usb-check.ps1
 # together on every change (tests/test_ps1_ascii.py checks they match).
 $VelaVersion = "2026-12-22.4"

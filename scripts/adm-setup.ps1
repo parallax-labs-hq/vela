@@ -4,7 +4,7 @@
 #
 # What it does (each step is safe to run again):
 #   1. Names the PC (adm-01, or px-adm-01 for a demo device).
-#   2. Creates a local administrator account (parallax) if it is missing.
+#   2. Creates a local administrator account (labadmin) if it is missing.
 #   3. Gives the wired lab adapter its fixed lab address: no gateway, no DNS.
 #   4. Keeps the lab network on the Private profile (scheduled task).
 #   5. Firewall: all profiles on, inbound blocked by default, sharing off,
@@ -23,7 +23,7 @@
 #                (adm-01 = 10.44.0.51, px-adm-01 = 10.44.0.151)
 #   -Adapter     name of the wired lab adapter, as Get-NetAdapter lists it;
 #                found automatically when the PC has exactly one wired adapter
-#   -Account     local administrator account name (default parallax)
+#   -Account     local administrator account name (default: the local account you are signed in as, or labadmin)
 #   -Browser     Brave (default, the Parallax Labs standard), Firefox or None
 #   -SkipApps    skip step 8 (no internet needed)
 #   -WinBoxZip   path to WinBox_Windows.zip, used when winget cannot install
@@ -36,13 +36,18 @@ param(
   [string]$Name = "",
   [string]$Address = "",
   [string]$Adapter = "",
-  [string]$Account = "parallax",
+  [string]$Account = "",
   [ValidateSet("Brave", "Firefox", "None")][string]$Browser = "Brave",
   [switch]$SkipApps,
   [string]$AssetName = "",
   [string]$WinBoxZip = ""
 )
 $ErrorActionPreference = "Stop"
+# Account: -Account, else the local account you are signed in as, else labadmin.
+if (-not $Account) {
+  $me = Get-LocalUser -Name $env:USERNAME -ErrorAction SilentlyContinue
+  if ($me -and "$($me.PrincipalSource)" -eq "Local" -and $env:USERNAME -ne "Administrator") { $Account = $env:USERNAME } else { $Account = "labadmin" }
+}
 # Version: change it in adm-setup.ps1, adm-check.ps1 and adm-usb-check.ps1
 # together on every change (tests/test_ps1_ascii.py checks they match).
 $VelaVersion = "2026-12-22.4"

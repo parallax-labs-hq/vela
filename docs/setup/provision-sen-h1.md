@@ -26,7 +26,7 @@ Two scripts do the work:
 | Hardware | Any 64-bit Debian 13 device with 2 GB or more: a Raspberry Pi 5 (2 GB is enough) or a mini PC |
 | Lab port | IPv4 **10.44.0.45** (px: 10.44.0.145; sen-H2 .46), no gateway, no DNS, IPv6 off |
 | Fake services | On the lab address only: **SSH** (port 22), **FTP** (21, the "file share"), **telnet** (23) and a **web sign-in page** for a storage box (80). Every sign-in is refused, and every attempt is recorded |
-| Admin ssh | **Port 2222** (ssh -p 2222 parallax@10.44.0.45), because the fake SSH has port 22 |
+| Admin ssh | **Port 2222** (ssh -p 2222 labadmin@10.44.0.45), because the fake SSH has port 22 |
 | Reports to | The Vela server at 10.44.0.10 (px: 10.44.0.110), port 8040. If the server is away, touches are held and sent when it is back |
 | Services | **vela-opencanary** (the fake services) and **vela-honeypot** (the reporter), both under their own account vela-honeypot, starting at boot |
 | Commands | **sudo vela-setup** (run the setup again) and **sudo vela-check** (check) |
@@ -112,7 +112,7 @@ sudo bash vela-setup.sh --name sen-H1
 
 For a demo device, use **--name px-sen-H1**. It takes 10 to 20 minutes.
 Admin ssh moves to port 2222 near the end: the session you are in stays
-open, and from now on you log in with **ssh -p 2222 parallax@sen-H1.local**.
+open, and from now on you log in with **ssh -p 2222 labadmin@sen-H1.local**.
 
 **You should see:** seven sections, "== 1/7" to "== 7/7", then **Done.
 sen-H1 is provisioned.** Step 6 shows "Honeypot on: fake SSH 22, FTP 21,
@@ -135,7 +135,7 @@ they wait for the lab address. That is expected.
 1. Plug sen-H1's lab port into rsw-01 (any lab port) or sw-01, and turn
    off the update network (unplug the USB Wi-Fi adapter on a PC, or
    **sudo nmcli radio wifi off** on a Pi).
-2. Run **sudo vela-check** again (ssh -p 2222 parallax@10.44.0.45 from
+2. Run **sudo vela-check** again (ssh -p 2222 labadmin@10.44.0.45 from
    adm-01). **You should see:** READY, with "Vela server answers at
    http://10.44.0.10:8040".
 3. Touch it from adm-01: open **http://10.44.0.45/** in a browser and sign
@@ -153,7 +153,7 @@ sign-in attempt on the honeypot" with the made-up name.
 |---|---|
 | vela-check: "Nothing on 10.44.0.45:22" | The lab cable is out or the lab address is not up. Plug it in; OpenCanary retries every 5 seconds |
 | No alerts on the Vela wall | vela-check's "Vela server answers" line. If it warns, check vela-01 is on and cabled. Touches are held (up to 5,000) and sent when it is back. journalctl -u vela-honeypot shows "cannot reach" and "server reached again" |
-| ssh to sen-H1 refused | Admin ssh is on port 2222: ssh -p 2222 parallax@10.44.0.45 |
+| ssh to sen-H1 refused | Admin ssh is on port 2222: ssh -p 2222 labadmin@10.44.0.45 |
 | You want to see the raw touches | sudo tail -f /var/log/vela-honeypot/opencanary.json |
 
 ### Files

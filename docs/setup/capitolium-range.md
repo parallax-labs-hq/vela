@@ -92,7 +92,8 @@ browser (the address steps show Windows).
 This guide uses role names (vela-01, adm-01). If
 you keep demo or model devices on the same network as student lab
 devices, add a short prefix to every name so the two sets never collide.
-Parallax Labs uses px: px-vela-01 and px-adm-01. Use the prefixed name
+For example px-vela-01 and px-adm-01 (px is the one prefix
+that also adds 100 to each address). Use the prefixed name
 everywhere the guide shows the plain one, including the hostname in
 step 2, the name in the setup line and the .local address in step 4.
 Prefixed devices also add 100 to their lab address, so px-vela-01 is
@@ -146,7 +147,7 @@ adm-01's card reader.
 | Localisation | Capital city | The organization's capital city (for the United States, **Washington**). This also sets the Wi-Fi country |
 | Localisation | Time zone | The organization's time zone (we use **America/Los_Angeles**) |
 | Localisation | Keyboard layout | **us** (or the organization's layout) |
-| User | Username | **parallax** |
+| User | Username | **labadmin** (or your own; then use it wherever this guide says labadmin) |
 | User | Password, and its confirmation | A strong password. Record it |
 | Wi-Fi | Network type | **Secure network** |
 | Wi-Fi | SSID | The update network's name |
@@ -195,7 +196,7 @@ network (on your router's list of connected devices).
 On adm-01, open **PowerShell** and run:
 
 ```
-ssh parallax@vela-01.local
+ssh labadmin@vela-01.local
 ```
 
 Type **yes** if it asks about a fingerprint, then the password from step 2.
@@ -203,7 +204,7 @@ Type **yes** if it asks about a fingerprint, then the password from step 2.
 **You should see:** a prompt ending in
 
 ```
-parallax@vela-01:~ $
+labadmin@vela-01:~ $
 ```
 
 ## Set up vela-01
@@ -257,7 +258,7 @@ not errors.
 | Script step | Value | See it with |
 |---|---|---|
 | 1. Name | vela-01, also in /etc/hosts; cloud-init switched off once finished | hostname |
-| 2. Account | parallax in the sudo group; ssh server on | groups parallax |
+| 2. Account | labadmin in the sudo group; ssh server on | groups labadmin |
 | 3. Lab address | NetworkManager profile **vela-lab** on eth0: manual 10.44.0.10/24, no gateway, no DNS, IPv6 disabled, starts by itself. No automatic wired profiles; any other wired profile on eth0 removed or stopped | nmcli con show vela-lab |
 | 4. Safety | IP forwarding off (/etc/sysctl.d/90-vela-lab.conf) | sysctl net.ipv4.ip_forward |
 | 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, tcpdump, nano. Pi 5: RTC battery charging on | apt list --installed |
@@ -298,12 +299,12 @@ more.
    log in over the cable:
 
 ```
-ssh parallax@10.44.0.10
+ssh labadmin@10.44.0.10
 ```
 
    Type **yes** if it asks about a fingerprint, then the password.
 
-**You should see:** the prompt ending in parallax@vela-01:~ $. In Brave
+**You should see:** the prompt ending in labadmin@vela-01:~ $. In Brave
 on adm-01, http://10.44.0.10:8040 opens the dashboard (step 10 looks at it
 properly).
 
@@ -373,7 +374,7 @@ sudo shutdown -h now
 
 | Problem | Fix |
 |---|---|
-| Step 4: ssh can't find vela-01.local | Wait 2 more minutes. Still failing: on your update network's list of connected devices, find the Pi's address and use ssh parallax@ followed by that address |
+| Step 4: ssh can't find vela-01.local | Wait 2 more minutes. Still failing: on your update network's list of connected devices, find the Pi's address and use ssh labadmin@ followed by that address |
 | Step 6 stops with an error | Run the same line again; it is safe to repeat. It picks up where it stopped |
 | Step 8: ssh to 10.44.0.10 times out | Check the cable is in both devices and that adm-01's Ethernet shows 10.44.0.51 (run adm-check on adm-01). On vela-01 (keyboard and screen), run sudo vela-check: it names the problem |
 | vela-check says Vela health is not ok | Vela is still starting. Wait 2 minutes and check again; then run sudo systemctl status vela and check it says "active" |

@@ -148,7 +148,7 @@ any USB Ethernet adapter up with no address, so it only listens.
 From adm-01, open PowerShell and sign in to sen-N1:
 
 ```
-ssh parallax@10.44.0.21
+ssh labadmin@10.44.0.21
 ```
 
 Find the adapter's name (it starts with **enx** or **eth1**):

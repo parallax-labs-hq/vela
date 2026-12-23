@@ -73,7 +73,7 @@ itself can reach. Step 7 removes every one of them.
 <summary><b>Choosing the hardware.</b> We use a Raspberry Pi 5 (4 GB) as the suspect; any 64-bit Debian-based machine you can wipe works.</summary>
 
 We use a Raspberry Pi 5 (4 GB) as ep-01, the
-same endpoint build Parallax Labs uses everywhere, so this ep-01 is ready
+same endpoint build every guide uses, so this ep-01 is ready
 for other labs without reflashing. Any 64-bit Debian-based Linux machine
 works if it has at least 4 GB of memory and a wired Ethernet port; Animus
 itself needs only about 300 MB. Use a machine that holds nothing
@@ -150,7 +150,7 @@ end of each check.
 2. On adm-01, open **PowerShell** and log in to ep-01 over the cable:
 
 ```
-ssh parallax@10.44.0.61
+ssh labadmin@10.44.0.61
 ```
 
    Type **yes** if it asks about a fingerprint, then your password.
@@ -161,7 +161,7 @@ ssh parallax@10.44.0.61
 sudo vela-check
 ```
 
-**You should see:** the prompt ending in parallax@ep-01:~ $, then a
+**You should see:** the prompt ending in labadmin@ep-01:~ $, then a
 last line starting with **READY**. ep-01's Wi-Fi is off and adm-01 and
 ep-01 talk only over the lab cable. If the check says NOT READY, fix the
 FAIL lines it lists (the provisioning guide's troubleshooting table

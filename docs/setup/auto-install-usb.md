@@ -50,7 +50,7 @@ wsl --install -d Debian
 
 2. Restart Windows when it asks.
 3. A **Debian** window opens (or open Debian from the Start menu). Type a
-   username (for example **parallax**) and a password twice. Remember the
+   username (for example **labadmin**) and a password twice. Remember the
    password: step 2 asks for it once.
 4. When you see a prompt ending in **$**, type this and press **Enter** to
    close the window. You don't type anything else into Debian.
@@ -89,7 +89,7 @@ git pull
 | Option | Fill in | What it does |
 |---|---|---|
 | **--out** | /mnt/c/Users/&lt;you&gt;/Downloads (required) | Where the image goes (your Downloads folder). A Debian 13 DVD 1 image already there is reused |
-| **--account** | parallax | The administrator username on every device |
+| **--account** | labadmin | The administrator username on every device. The guides say labadmin: if you pick another, use yours there |
 | **--timezone** | America/Los_Angeles | The devices' time zone |
 | **--prefix** | smith | Optional name prefix (smith-ep-01). Leave it out and the script asks; press Enter for none |
 | **--ask-password** | on or off | Don't store a password on the USB; each install asks for it |
@@ -103,7 +103,7 @@ wsl -d Debian -- bash scripts/make-auto-usb.sh --out /mnt/c/Users/<you>/Download
 4. Answer its questions:
    - **[sudo] password**: the Debian password from step 1 (first time only).
    - **Lab prefix**: press **Enter** for none, or type one such as **smith**.
-   - **Password** and **Again**: the **parallax** password for every device
+   - **Password** and **Again**: the **labadmin** password for every device
      this USB installs. Nothing shows while you type.
 
 **You should see:** **OK ... matches Debian's published SHA256**, then

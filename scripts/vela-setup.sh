@@ -38,7 +38,7 @@
 #
 # What it does (each step is safe to run again):
 #   1. Names the device (hostname and /etc/hosts).
-#   2. Checks the administrator account (parallax) can use sudo.
+#   2. Checks the administrator account can use sudo.
 #   3. Gives the wired lab port its fixed address: no gateway, no DNS, no
 #      IPv6, and no automatic (DHCP) profile left on that port.
 #   4. Network safety: IP forwarding off, Docker never turns it on, and a
@@ -55,7 +55,8 @@
 #   --address A        lab address; worked out from the name when left out
 #   --lab-iface IF     the wired lab port; eth0 on a Pi, found automatically
 #                      when a PC has exactly one wired port
-#   --account USER     administrator account (default parallax)
+#   --account USER     administrator account (default: the recorded one, or
+#                      the user who ran sudo, or labadmin)
 #   --asset NAME       optional asset name (the name on the device's sticker,
 #                      such as Juno). Set as the pretty hostname; the
 #                      hostname stays the role name
@@ -91,7 +92,7 @@
 # its own sign-off.
 set -euo pipefail
 
-STORE="" NAME="" ASSET="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="parallax" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no MSF="" TARGETS="" BROWSER="" LABDNS=""
+STORE="" NAME="" ASSET="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no MSF="" TARGETS="" BROWSER="" LABDNS=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --name) NAME="${2:-}"; shift 2 ;;
@@ -131,6 +132,11 @@ recorded() { [[ -f "$ROLEFILE" ]] && grep -E "^$1=" "$ROLEFILE" | tail -1 | cut 
 [[ -n "$NAME" ]] || die "--name is required on the first run (for example --name ep-01)."
 [[ -n "$IFACE" ]] || IFACE=$(recorded LAB_IFACE)
 [[ -n "$BUILD" ]] || BUILD=$(recorded BUILD)
+# Administrator account: --account, else the recorded one, else the user who
+# ran sudo, else labadmin.
+[[ -n "$ACCOUNT" ]] || ACCOUNT=$(recorded ACCOUNT)
+[[ -n "$ACCOUNT" || -z "${SUDO_USER:-}" || "${SUDO_USER:-}" == root ]] || ACCOUNT=$SUDO_USER
+[[ -n "$ACCOUNT" ]] || ACCOUNT=labadmin
 # The all-in-one build was called minerva until 2026-12-22. The old name is
 # still accepted, on the command line and in a role record.
 [[ "$BUILD" == minerva ]] && BUILD=capitolium
@@ -426,7 +432,10 @@ fi
 # (docs/range-builds.md section 2, short and under the lab domain) and the
 # lab's application names. It never forwards a question anywhere (the lab is
 # closed) and never hands out addresses (rsw-01 is the DHCP server).
-LAB_DOMAIN=lab.parallax-labs.org
+# The lab domain is the one this device was installed with (Debian installer
+# "Domain name"), else home.arpa (RFC 8375, for private networks).
+LAB_DOMAIN=$(dnsdomainname 2>/dev/null || true)
+[[ -n "$LAB_DOMAIN" && "$LAB_DOMAIN" != localdomain && "$LAB_DOMAIN" =~ ^[A-Za-z0-9.-]+$ ]] || LAB_DOMAIN=home.arpa
 LAB_NAMES=/etc/vela/lab-names
 write_lab_dns() {
   mkdir -p /etc/dnsmasq.d /etc/vela

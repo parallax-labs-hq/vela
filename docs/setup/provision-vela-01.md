@@ -28,7 +28,7 @@ build and every lab then uses it as it is.
 | Setting | Value |
 |---|---|
 | Name | vela-01 (demo device: px-vela-01) |
-| Account | parallax, with administrator (sudo) rights; ssh on |
+| Account | labadmin, with administrator (sudo) rights; ssh on |
 | Lab port | The wired port cabled to rsw-01: 10.44.0.10/24 (px-vela-01: 10.44.0.110), no gateway, no DNS |
 | Vela | Server role in /opt/vela, data on the second drive at /srv/vela, dashboard on port 8040 |
 | Other networks | The update network only through a USB adapter (Wi-Fi or Ethernet) plugged in for updates; IP forwarding blocked for anything but Vela's own containers |
@@ -147,7 +147,9 @@ hand: the drive does it.
 **You should see:** at the login prompt, **Vela: vela-01 is provisioned
 (first-start setup done)** (or px-vela-01).
 
-6. Optional: give it the name on its sticker. Log in as **parallax** (or
+6. Optional: give it the name on its sticker. Log in with the USB's
+   account (**labadmin** unless you set **--account**; USB drives built
+   before 2026-12-23 use **parallax**), at its keyboard (or
    ssh in from adm-01 as in [step 3](#step-3-check-the-update-network-and-move-to-adm-01))
    and run:
 
@@ -164,7 +166,7 @@ Then go to [step 7](#step-7-close-the-update-path-restart-and-check).
 <details>
 <summary><b>It says FAILED.</b> Read the record, fix, run it again.</summary>
 
-Log in as **parallax** and read the end of the record:
+Log in as **labadmin** and read the end of the record:
 
 ```
 sudo tail -30 /var/log/vela-firstboot.log
@@ -215,13 +217,13 @@ Way B only.
 |---|---|
 | Primary network interface | The USB adapter. USB Wi-Fi starts with **wl** (then its network name and password). USB Ethernet starts with **enx**, or has a **u** and a number near the end, such as **enp0s20f0u2**. Not the built-in port |
 | Hostname | **vela-01** (or px-vela-01) |
-| Domain name | Your organization's lab domain (Parallax Labs uses **lab.parallax-labs.org**; without one, **home.arpa**) |
+| Domain name | **home.arpa**, or your organization's own lab domain if it has one |
 | Root password | Leave both boxes **empty** (so the next account gets administrator rights) |
-| Full name and username | **parallax** |
+| Full name and username | **labadmin** (or your own; then use it wherever this guide says labadmin) |
 | Password | A strong password. Record it |
 | Software selection | Only **SSH server** and **standard system utilities** |
 
-**You should see:** vela-01 starts to a text login. Log in as parallax.
+**You should see:** vela-01 starts to a text login. Log in as labadmin.
 
 ### Step 3. Check the update network and move to adm-01
 
@@ -247,7 +249,7 @@ ip -br -4 addr
    with that address in place of ADDRESS:
 
 ```
-ssh parallax@ADDRESS
+ssh labadmin@ADDRESS
 ```
 
    Type **yes** at the fingerprint question, then the password. From here
@@ -392,7 +394,7 @@ information, not errors.
 | Script step | Value | See it with |
 |---|---|---|
 | 1. Name | vela-01, also in /etc/hosts | hostname |
-| 2. Account | parallax in the sudo group; ssh server on | groups parallax |
+| 2. Account | labadmin in the sudo group; ssh server on | groups labadmin |
 | 3. Lab address | /etc/network/interfaces.d/vela-lab: the lab port, static 10.44.0.10/24, no gateway, no DNS. Any installer lines for that port in /etc/network/interfaces are commented out with #vela# (the original is kept as /etc/network/interfaces.before-vela) | cat /etc/network/interfaces.d/vela-lab |
 | 4. Safety | Docker manages forwarding for Vela's own containers only, with the FORWARD policy DROP, so vela-01 never routes between networks | sudo iptables -S FORWARD |
 | 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, tcpdump, nano | apt list --installed |
@@ -412,7 +414,7 @@ sudo reboot
 2. Unplug the USB adapter (the update network) while it restarts. From here
    until it joins the range, vela-01 is on no network, so ssh cannot reach
    it. Use its keyboard and screen.
-3. Log in as parallax and run:
+3. Log in as labadmin and run:
 
 ```
 sudo vela-check
@@ -441,7 +443,7 @@ sensor and endpoint can come later.
    (10.44.0.110 for px-vela-01):
 
 ```
-ssh parallax@10.44.0.10
+ssh labadmin@10.44.0.10
 ```
 
 3. Check it again:

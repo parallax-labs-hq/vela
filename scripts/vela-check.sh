@@ -36,7 +36,8 @@ ROOT=no; [[ $EUID -eq 0 ]] && ROOT=yes
 [[ -n "$NAME" ]] || { echo "vela-check: give --name (for example --name ep-01), or run vela-setup first." >&2; exit 1; }
 [[ -n "$IFACE" ]] || IFACE=$(recorded LAB_IFACE)
 [[ -n "$ACCOUNT" ]] || ACCOUNT=$(recorded ACCOUNT)
-[[ -n "$ACCOUNT" ]] || ACCOUNT=parallax
+[[ -n "$ACCOUNT" || -z "${SUDO_USER:-}" || "${SUDO_USER:-}" == root ]] || ACCOUNT=$SUDO_USER
+[[ -n "$ACCOUNT" ]] || ACCOUNT=labadmin
 
 # Role and address from the name, as in vela-setup.sh.
 # A lab prefix in front of the role name (smith-ep-01): px- is Parallax Labs'

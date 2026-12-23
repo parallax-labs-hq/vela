@@ -36,7 +36,7 @@ the setup script.
 |---|---|
 | Name | sen-RT1 (demo device: px-sen-RT1) |
 | System | Debian 13 with the Xfce desktop, fully updated |
-| Account | **parallax**, an administrator (sudo), ssh with password; may capture with Wireshark without sudo |
+| Account | **labadmin**, an administrator (sudo), ssh with password; may capture with Wireshark without sudo |
 | Lab port | The wired port: IPv4 **10.44.0.48** (px-sen-RT1: 10.44.0.148), subnet mask 255.255.255.0, no gateway, no DNS, IPv6 off, no automatic (DHCP) settings |
 | Red-team guard | Service **vela-rt-guard**, on at every start: traffic out may go **only** to 10.44.0.0/16 on the lab port. The internet, the update network and any other network are dropped, and nothing is forwarded |
 | Wi-Fi | Built-in Wi-Fi off in the firmware (BIOS). Updates use a USB Wi-Fi adapter that is unplugged afterwards |
@@ -143,14 +143,14 @@ one.
 |---|---|
 | Primary network interface | The USB adapter on the update network (**wl...** for the USB Wi-Fi adapter, then its network name and password; **enx...** for a USB Ethernet adapter). Not the built-in port: it becomes the lab port (in the installer a USB adapter may instead show a name with **u** and a number near the end, such as **enp0s20f0u2**) |
 | Hostname | **sen-RT1** (or px-sen-RT1) |
-| Domain name | Your organization's lab domain (Parallax Labs uses **lab.parallax-labs.org**; without one, **home.arpa**) |
+| Domain name | **home.arpa**, or your organization's own lab domain if it has one |
 | Root password | Empty (so the next account gets administrator rights) |
-| Full name and username | **parallax** |
+| Full name and username | **labadmin** (or your own; then use it wherever this guide says labadmin) |
 | Password | A strong password. Record it |
 | Software selection | Tick **Debian desktop environment**, **Xfce**, **SSH server** and **standard system utilities**. Untick **GNOME** and every other box |
 
 **You should see:** sen-RT1 starts to the Xfce login screen. Log in as
-parallax.
+labadmin.
 
 If sudo whoami says you are not in the sudoers file, follow the box at
 the end of Part 3 of the Debian guide.
@@ -168,7 +168,7 @@ with **wl**.
 
 Skip this step if sen-RT1 has only one internal drive. A second SSD keeps
 packet captures, word lists and results off the system drive. This step
-mounts it at **/srv/redteam**, owned by parallax. These commands assume the
+mounts it at **/srv/redteam**, owned by labadmin. These commands assume the
 second drive is **nvme0n1**; step 1 proves it.
 
 1. List the drives:
@@ -219,7 +219,7 @@ sudo mkdir -p /srv/redteam
 echo "UUID=$(sudo blkid -s UUID -o value /dev/nvme0n1p1) /srv/redteam ext4 defaults,nofail 0 2" | sudo tee -a /etc/fstab
 ```
 
-7. Load the change, mount it now and give it to parallax:
+7. Load the change, mount it now and give it to labadmin:
 
 ```
 sudo systemctl daemon-reload
@@ -230,7 +230,7 @@ sudo mount /srv/redteam
 ```
 
 ```
-sudo chown parallax:parallax /srv/redteam
+sudo chown $USER:$USER /srv/redteam
 ```
 
 8. Check it:
@@ -406,11 +406,11 @@ information, not an error.
 | Script step | Value | See it with |
 |---|---|---|
 | 1. Name | sen-RT1, also in /etc/hosts; asset name as the pretty hostname | hostnamectl |
-| 2. Account | parallax in the sudo group; ssh server on | groups parallax |
+| 2. Account | labadmin in the sudo group; ssh server on | groups labadmin |
 | 3. Lab address | NetworkManager profile **vela-lab** on the wired port: 10.44.0.48/24, no gateway, no DNS, IPv6 off; no other wired profile can start on that port | nmcli con show vela-lab |
 | 4. Safety | IP forwarding off | sysctl net.ipv4.ip_forward |
 | 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, tcpdump, nano | apt list --installed |
-| 6. Red-team tools and guard | The tools below; parallax in the wireshark group; the guard rules in /etc/vela/rt-guard.nft and the service vela-rt-guard, enabled at boot | sudo nft list table inet vela_rt_guard |
+| 6. Red-team tools and guard | The tools below; labadmin in the wireshark group; the guard rules in /etc/vela/rt-guard.nft and the service vela-rt-guard, enabled at boot | sudo nft list table inet vela_rt_guard |
 | 7. Record | /etc/vela/lab-role; commands vela-setup and vela-check | cat /etc/vela/lab-role |
 
 </details>

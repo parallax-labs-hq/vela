@@ -22,9 +22,9 @@
 # Options:
 #   --out DIR        where the images go (default: the current folder)
 #   --iso FILE       use a DVD 1 image you already downloaded (checked too)
-#   --account USER   administrator account (default parallax)
+#   --account USER   administrator account (default labadmin)
 #   --timezone TZ    time zone (default America/Los_Angeles)
-#   --domain D       lab domain (default lab.parallax-labs.org)
+#   --domain D       lab domain (default home.arpa)
 #   --prefix P       lab prefix in front of every hostname (1-8 letters and
 #                    digits, for example smith: smith-ep-01). Only the name
 #                    changes; px is Parallax Labs' demo prefix and also adds
@@ -39,7 +39,7 @@
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-OUT="$PWD" ISO="" ACCOUNT=parallax TZONE=America/Los_Angeles DOMAIN=lab.parallax-labs.org ASKPW=no BROWSER=brave MSF=yes PREFIX="" PREFIX_SET=no
+OUT="$PWD" ISO="" ACCOUNT=labadmin TZONE=America/Los_Angeles DOMAIN=home.arpa ASKPW=no BROWSER=brave MSF=yes PREFIX="" PREFIX_SET=no
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --out) OUT="${2%/}"; shift 2 ;;
@@ -57,7 +57,7 @@ while [[ $# -gt 0 ]]; do
 done
 say() { printf '\n== %s\n' "$*"; }
 die() { printf '\nmake-auto-usb: %s\n' "$*" >&2; exit 1; }
-[[ "$ACCOUNT" =~ ^[a-z][a-z0-9-]{0,31}$ ]] || die "--account must be a Linux username (lower case, for example parallax)."
+[[ "$ACCOUNT" =~ ^[a-z][a-z0-9-]{0,31}$ ]] || die "--account must be a Linux username (lower case, for example labadmin)."
 [[ "$DOMAIN" =~ ^[A-Za-z0-9.-]+$ ]] || die "--domain looks wrong: $DOMAIN"
 [[ "$TZONE" =~ ^[A-Za-z0-9_+/-]+$ ]] || die "--timezone looks wrong: $TZONE (for example America/Los_Angeles)"
 [[ "$BROWSER" =~ ^(brave|firefox|none)$ ]] || die "--browser must be brave, firefox or none (got '$BROWSER')."
