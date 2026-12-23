@@ -10,8 +10,8 @@ happens on your Windows PC: you never install Debian by hand. One drive
 covers every PC role (vela-01, endpoints, sensors, workstations), and you
 build it once.
 
-When the drive is ready, use it with
-**[Install a device with the auto-install USB](auto-install-device.md)**.
+When the drive is ready, each PC's build guide shows how to install that
+device with it, in its part **Install with the auto-install USB**.
 
 Raspberry Pis do not use this drive. They start from an SD card flashed
 with Raspberry Pi Imager, as their device guides show.
@@ -151,7 +151,20 @@ format the drive. The drive is ready; label it
 > newer firmware.
 
 **Next:** take the drive to the computer you are setting up and follow
-[Install a device with the auto-install USB](auto-install-device.md).
+its build guide's **Install with the auto-install USB** part:
+
+| Boot menu entry | Build guide |
+|---|---|
+| vela-01 Vela server, Arx build | [Provision vela-01](provision-vela-01.md#install-with-the-auto-install-usb) |
+| ep-10 Practice target (Juice Shop, DVWA) | [Provision ep-10](provision-ep-10.md#install-with-the-auto-install-usb) |
+| sen-Hn Honeypot | [Provision sen-H1](provision-sen-h1.md#step-1-install-the-system) |
+| sen-RTn Red-team workstation | [Provision sen-RT1](provision-sen-rt1.md#install-with-the-auto-install-usb) |
+| ops-NN Ops workstation | [Provision ops-01](provision-ops-01.md#install-with-the-auto-install-usb) |
+| srv-NN Lab services server | [Provision srv-01](provision-srv-01.md#step-1-install-debian-13-and-run-the-setup) |
+
+The menu also has **vela-01 Capitolium build**, **ep-NN Endpoint** and
+**sen-NN Network sensor** for PCs; their guides build them on a Raspberry
+Pi, and the Pi steps after the install still apply.
 
 ## Good practice
 

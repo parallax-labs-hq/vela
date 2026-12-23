@@ -10,7 +10,7 @@
 #   sudo vela-firstboot
 #   sudo vela-firstboot --name ep-03            (also renames the device)
 #   sudo vela-firstboot --lab-iface enp2s0      (two built-in wired ports)
-# Guide: docs/setup/auto-install-device.md. Log: /var/log/vela-firstboot.log
+# Guide: docs/setup/auto-install-usb.md. Log: /var/log/vela-firstboot.log
 set -uo pipefail
 
 CONF=/etc/vela/firstboot.conf

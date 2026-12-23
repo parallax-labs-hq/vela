@@ -623,4 +623,3 @@ hostnames stay role names.
 | **Minerva** | px-srv-01, lab services. No longer a build name |
 | **Neptune** | The standby px-vela-01 (was Castor) |
 | **Capitolium** | The all-in-one build (was the Minerva build): `--build capitolium`, `capitolium-range.md`, boot-menu key `vela-capitolium`. `--build minerva`, old role records, old backups and old guide links still work |
-| "Install a device with the auto-install USB", guide `docs/setup/auto-install-device.md` (site slug `#auto-install-device`, DRAFT; 2026-12-23) | Steps 4 to 6 of the Auto-install USB guide, split out so that guide stays on the Windows PC that builds the drive (now titled "Auto-install USB: build the drive") |

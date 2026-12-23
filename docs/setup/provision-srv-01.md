@@ -55,12 +55,38 @@ instead of ep-01, then come back for step 3 here.
 
 Choose one way. The auto-install USB does steps 1 and 2 by itself.
 
-**A. With the auto-install USB (fastest).** With a drive
-already built ([Auto-install USB: build the drive](auto-install-usb.md)), follow
-[Install a device with the auto-install USB](auto-install-device.md) steps 1 and 2: in its boot menu
-choose **srv-NN Lab services server (lab DNS)** and keep the hostname
-**srv-01** (or type **px-srv-01** for a demo device). When the device says
-it is provisioned, go to **step 3** of this guide.
+**A. With the auto-install USB (fastest).**
+
+The quickest way: the **auto-install USB** installs Debian and runs this
+guide's install and setup steps by itself. No drive yet? Make it first on
+your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
+**erases srv-01's internal disk**. Doing it by hand instead? Use way B.
+
+1. Plug in the **USB adapter** for the update network (USB Ethernet cabled
+   to your router, or USB Wi-Fi). Leave the **built-in port empty**: it
+   becomes the lab port.
+2. Plug in the auto-install USB and turn srv-01 on. Open the one-time boot
+   menu (**F9** on HP business PCs) and choose the USB entry that starts
+   with **UEFI**.
+3. Choose **Vela auto-install (erases the disk) ...**, then
+   **srv-NN Lab services server (lab DNS)**.
+4. Answer the screens it shows:
+
+| Installer screen | Choose or type |
+|---|---|
+| Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
+| Hostname | Filled in: **srv-01** (or px-srv-01). Change only the number if needed, then **Continue** |
+| What should this computer do with its second drive? | Only with a second drive: press **Enter** on **Leave it alone** |
+| Write the changes to disks? | Check that it names srv-01's internal disk, then **Yes** (highlighted). Wrong disk? **No**, and turn it off |
+| Installation complete: take the USB drive out now | Pull the USB drive out, then **Continue** |
+
+5. After the restart, leave it on the update network. It sets itself up in
+   20 to 40 minutes.
+
+**You should see:** at the login prompt, **Vela: srv-01 is provisioned
+(first-start setup done)**. FAILED instead? See
+[It says FAILED](provision-vela-01.md#install-with-the-auto-install-usb)
+in Provision vela-01 (same fixes). Then go to [step 3](#step-3-close-the-update-path-restart-and-check).
 
 **B. By hand.** Install Debian 13 from the
 [Offline Debian install USB, Part 3](../offline-debian-usb.md#part-3-install-debian-on-the-new-computer)

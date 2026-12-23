@@ -64,12 +64,43 @@ a week. A 2 GB Pi 5 is plenty, so a spare 2 GB Pi is a good honeypot.
 
 ### Step 1. Install the system
 
-- **A mini PC:** use the auto-install USB ([build the drive](auto-install-usb.md), then [install a device](auto-install-device.md)) and pick
-  **sen-Hn Honeypot** in its menu. Type **sen-H1** (or px-sen-H1) as the
-  hostname. The first start runs the setup by itself; go to step 3.
+- **A mini PC:** use the auto-install USB, as below.
 - **A Raspberry Pi:** follow [Provision sen-N1](provision-sen-n1.md)
   steps 1 to 5 (kit, Imager, first boot on the update network, log in,
   get the scripts) with the hostname **sen-H1**, then come back for step 2.
+
+**Mini PC: install with the auto-install USB.**
+
+The quickest way: the **auto-install USB** installs Debian and runs this
+guide's install and setup steps by itself. No drive yet? Make it first on
+your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
+**erases sen-H1's internal disk**. 
+
+1. Plug in the **USB adapter** for the update network (USB Ethernet cabled
+   to your router, or USB Wi-Fi). Leave the **built-in port empty**: it
+   becomes the lab port.
+2. Plug in the auto-install USB and turn sen-H1 on. Open the one-time boot
+   menu (**F9** on HP business PCs) and choose the USB entry that starts
+   with **UEFI**.
+3. Choose **Vela auto-install (erases the disk) ...**, then
+   **sen-Hn Honeypot (fake file server, reports to Vela)**.
+4. Answer the screens it shows:
+
+| Installer screen | Choose or type |
+|---|---|
+| Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
+| Hostname | Filled in: **sen-H1** (or px-sen-H1). Change only the number if needed, then **Continue** |
+| What should this computer do with its second drive? | Only with a second drive: press **Enter** on **Leave it alone** |
+| Write the changes to disks? | Check that it names sen-H1's internal disk, then **Yes** (highlighted). Wrong disk? **No**, and turn it off |
+| Installation complete: take the USB drive out now | Pull the USB drive out, then **Continue** |
+
+5. After the restart, leave it on the update network. It sets itself up in
+   20 to 40 minutes.
+
+**You should see:** at the login prompt, **Vela: sen-H1 is provisioned
+(first-start setup done)**. FAILED instead? See
+[It says FAILED](provision-vela-01.md#install-with-the-auto-install-usb)
+in Provision vela-01 (same fixes). Then go to [step 3](#step-3-restart-and-check).
 
 ### Step 2. Run the setup script
 

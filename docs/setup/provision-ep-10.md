@@ -110,6 +110,39 @@ the name in step 4.
 > renames it, so the hostname you typed during the install does not
 > matter.
 
+### Install with the auto-install USB
+
+The quickest way: the **auto-install USB** installs Debian and runs this
+guide's install and setup steps by itself. No drive yet? Make it first on
+your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
+**erases ep-10's internal disk**. Doing it by hand instead? Skip to step 1.
+
+1. Plug in the **USB adapter** for the update network (USB Ethernet cabled
+   to your router, or USB Wi-Fi). Leave the **built-in port empty**: it
+   becomes the lab port.
+2. Plug in the auto-install USB and turn ep-10 on. Open the one-time boot
+   menu (**F9** on HP business PCs) and choose the USB entry that starts
+   with **UEFI**.
+3. Choose **Vela auto-install (erases the disk) ...**, then
+   **ep-10 Practice target (Juice Shop, DVWA)**.
+4. Answer the screens it shows:
+
+| Installer screen | Choose or type |
+|---|---|
+| Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
+| Hostname | Filled in: **ep-10** (or px-ep-10). Change only the number if needed, then **Continue** |
+| What should this computer do with its second drive? | Only with a second drive: press **Enter** on **Practice targets** (or **Keep** if it already holds them). It does step 2 for you |
+| Write the changes to disks? | Check that it names ep-10's internal disk, then **Yes** (highlighted). Wrong disk? **No**, and turn it off |
+| Installation complete: take the USB drive out now | Pull the USB drive out, then **Continue** |
+
+5. After the restart, leave it on the update network. It sets itself up in
+   20 to 40 minutes.
+
+**You should see:** at the login prompt, **Vela: ep-10 is provisioned
+(first-start setup done)**. FAILED instead? See
+[It says FAILED](provision-vela-01.md#install-with-the-auto-install-usb)
+in Provision vela-01 (same fixes). Then go to [step 5](#step-5-close-the-update-path-restart-and-check).
+
 ### Step 1. Install Debian 13 with no desktop
 
 Follow [Offline Debian install USB](../offline-debian-usb.md), **Part 3**,

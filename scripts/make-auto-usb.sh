@@ -3,8 +3,8 @@
 # Debian 13 DVD 1 image with a "Vela auto-install" boot menu added. Pick a
 # role in that menu and the computer installs Debian by itself, then
 # provisions the role (vela-setup) at its first start.
-# Guides: docs/setup/auto-install-usb.md (build the drive),
-# docs/setup/auto-install-device.md (install a device with it)
+# Guide: docs/setup/auto-install-usb.md (build the drive). Each PC build
+# guide (docs/setup/provision-*.md) has "Install with the auto-install USB".
 #
 #   bash scripts/make-auto-usb.sh --out /mnt/c/Users/<you>/Downloads
 #
@@ -35,8 +35,7 @@
 #                    firefox or none (vela-setup --browser)
 #   --no-metasploit  the red-team entry leaves out Metasploit (about 1 GB)
 # Per-device settings (--asset, --lab-iface) are not on the USB: after the
-# first start, run sudo vela-setup with them (docs/setup/auto-install-device.md,
-# step 3).
+# first start, run sudo vela-setup with them (the device's build guide).
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -198,7 +197,7 @@ adapter) by itself, then stops only for these screens:
   Write the changes to disks?  check the disk it names, Yes is highlighted
   Installation complete      pull the USB drive out, then Continue
 
-Guide: parallax-labs.org/guides/#auto-install-device
+Guide: your device's build guide at parallax-labs.org/guides
 Press Esc to go back to the roles.
 HELP
   echo "    sleep --interruptible 900"
@@ -244,7 +243,7 @@ ENTRY
       ERASES the first internal disk. Update network on a USB adapter
       (USB Ethernet or USB Wi-Fi); built-in port unplugged. Then:
       hostname (change the number), Write the changes to disks? (Yes),
-      Installation complete (pull the USB out). Guide: auto-install-device
+      Installation complete (pull the USB out). See the build guide
     endtext
 ENTRY
 done < "$HERE/auto-usb/roles.txt"
