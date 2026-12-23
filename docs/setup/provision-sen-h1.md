@@ -98,9 +98,35 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
    20 to 40 minutes.
 
 **You should see:** at the login prompt, **Vela: sen-H1 is provisioned
-(first-start setup done)**. FAILED instead? See
-[It says FAILED](provision-vela-01.md#install-with-the-auto-install-usb)
-in Provision vela-01 (same fixes). Then go to [step 3](#step-3-restart-and-check).
+(first-start setup done)**. Then go to [step 3](#step-3-restart-and-check).
+
+<details>
+<summary><b>It says FAILED.</b> Read the record, fix, run it again.</summary>
+
+Log in as **labadmin** and read the end of the record:
+
+```
+sudo tail -30 /var/log/vela-firstboot.log
+```
+
+| Last line says | Fix |
+|---|---|
+| the internet reaches this device through ... the port that becomes the lab port | The update network used the built-in port. Plug the USB adapter into the update network, unplug the built-in port, and restart |
+| more than one wired port | Run it again with **--lab-iface** and the built-in port's name (for example eno1) |
+| is not a role name this script provisions | The hostname was mistyped. Run it again with **--name sen-H1** (or px-sen-H1) |
+
+It also runs by itself at every start until it succeeds. To run it now:
+
+| Option | Fill in | What it does |
+|---|---|---|
+| **--name** | sen-H1 | Use this role name (and rename the server) |
+| **--lab-iface** | eno1 | The built-in wired port |
+
+```
+sudo vela-firstboot
+```
+
+</details>
 
 ### Step 2. Run the setup script
 

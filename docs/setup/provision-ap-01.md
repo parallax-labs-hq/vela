@@ -110,9 +110,8 @@ same version.
 ### Step 3. Connect ap-01 and reset it
 
 1. Plug rsw-01 into power. Cable adm-01's lab port to rsw-01 **port 2**.
-   First time adm-01 goes on a lab cable? Its lab address is already
-   saved; see [Join the lab](provision-adm-01.md#join-the-lab-later) in
-   the adm-01 guide.
+   First time adm-01 goes on a lab cable? Nothing on adm-01 changes:
+   its lab address is already saved.
 2. Cable ap-01's Ethernet port to rsw-01 **port 6**. rsw-01 powers ap-01
    through the cable. Wait 2 minutes, until ap-01's light stays on.
 3. On adm-01, open **WinBox** and click **Neighbors**. In the row for the

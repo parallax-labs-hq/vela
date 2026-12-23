@@ -84,19 +84,67 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
    20 to 40 minutes.
 
 **You should see:** at the login prompt, **Vela: srv-01 is provisioned
-(first-start setup done)**. FAILED instead? See
-[It says FAILED](provision-vela-01.md#install-with-the-auto-install-usb)
-in Provision vela-01 (same fixes). Then go to [step 3](#step-3-close-the-update-path-restart-and-check).
+(first-start setup done)**. Then go to [step 3](#step-3-close-the-update-path-restart-and-check).
 
-**B. By hand.** Install Debian 13 from the
-[Offline Debian install USB, Part 3](../offline-debian-usb.md#part-3-install-debian-on-the-new-computer)
-with these values, then come back here for step 2:
+<details>
+<summary><b>It says FAILED.</b> Read the record, fix, run it again.</summary>
+
+Log in as **labadmin** and read the end of the record:
+
+```
+sudo tail -30 /var/log/vela-firstboot.log
+```
+
+| Last line says | Fix |
+|---|---|
+| the internet reaches this device through ... the port that becomes the lab port | The update network used the built-in port. Plug the USB adapter into the update network, unplug the built-in port, and restart |
+| more than one wired port | Run it again with **--lab-iface** and the built-in port's name (for example eno1) |
+| is not a role name this script provisions | The hostname was mistyped. Run it again with **--name srv-01** (or px-srv-01) |
+
+It also runs by itself at every start until it succeeds. To run it now:
+
+| Option | Fill in | What it does |
+|---|---|---|
+| **--name** | srv-01 | Use this role name (and rename the server) |
+| **--lab-iface** | eno1 | The built-in wired port |
+
+```
+sudo vela-firstboot
+```
+
+</details>
+
+**B. By hand.** Connect the **update network** with a USB Ethernet
+adapter first (srv-01's built-in port becomes its lab port). Plug the install USB in and turn the computer on. Open the one-time boot
+menu (HP business PCs: press **F9** right after power-on) and choose the USB
+entry that starts with **UEFI**. Answer each installer screen, in this
+order (a screen that doesn't apply may not show):
 
 | Installer screen | Choose or type |
 |---|---|
-| Before you start | Connect the **update network** with a USB Ethernet adapter. srv-01's built-in port becomes its lab port |
+| Installer menu | **Graphical install** |
+| Language, Location, Keyboard | **English**, **United States**, **American English** |
+| Primary network interface | The USB adapter: the name that starts with **enx** (or a name with **u** and a number near the end, such as **enp0s20f0u2**). Not the built-in port |
+| Network autoconfiguration failed | Only with no connection: check the cable or Wi-Fi password and choose **Retry** |
 | Hostname | **srv-01** (demo device: **px-srv-01**) |
-| Software selection | Only **SSH server** and **standard system utilities**. No desktop and no **web server** |
+| Domain name | **home.arpa**, or your organization's own lab domain if it has one |
+| Root password | Leave **both** boxes **empty** (so the next account gets administrator rights) |
+| Full name and username | **labadmin** (or your own; then use it wherever this guide says labadmin) |
+| User password | A strong password, typed twice. Record it |
+| Time zone | Your time zone (for example **Pacific**) |
+| Partitioning method | **Guided - use entire disk** |
+| Disk to partition | The **internal** system disk. Not the USB drive |
+| Partitioning scheme | **All files in one partition** |
+| Partition overview | **Finish partitioning and write changes to disk** |
+| Write changes to disks? | **Yes** |
+| Scan extra installation media? | **No** |
+| Use a network mirror? | **No** |
+| Package usage survey | **No** |
+| Software selection | Untick **Debian desktop environment** and **GNOME**. Tick only **SSH server** and **standard system utilities**. No **web server** |
+| Force GRUB to EFI removable path? | **No** |
+| Installation complete | Take out the USB drive, then click **Continue** |
+
+Then go on to step 2.
 
 ## Step 2. Get the scripts and run the setup (by hand only)
 
@@ -104,9 +152,7 @@ Skip this step if you used the auto-install USB.
 
 1. **Prompt:** srv-01:~$ (its keyboard, or ssh from adm-01). Log in as
    **labadmin**. Give apt Debian's online package archive and
-   install curl, the download tool the next line uses. These lines are the
-   same as [Provision ep-10, step 4](provision-ep-10.md#step-4-get-the-scripts-and-run-the-setup),
-   items 1 and 2:
+   install curl, the download tool the next line uses.:
 
 ```
 printf 'Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie trixie-updates\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n\nTypes: deb\nURIs: http://security.debian.org/debian-security\nSuites: trixie-security\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n' | sudo tee /etc/apt/sources.list.d/debian.sources

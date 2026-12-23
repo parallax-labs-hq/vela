@@ -139,34 +139,70 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
    20 to 40 minutes.
 
 **You should see:** at the login prompt, **Vela: ep-10 is provisioned
-(first-start setup done)**. FAILED instead? See
-[It says FAILED](provision-vela-01.md#install-with-the-auto-install-usb)
-in Provision vela-01 (same fixes). Then go to [step 5](#step-5-close-the-update-path-restart-and-check).
+(first-start setup done)**. Then go to [step 5](#step-5-close-the-update-path-restart-and-check).
+
+<details>
+<summary><b>It says FAILED.</b> Read the record, fix, run it again.</summary>
+
+Log in as **labadmin** and read the end of the record:
+
+```
+sudo tail -30 /var/log/vela-firstboot.log
+```
+
+| Last line says | Fix |
+|---|---|
+| the internet reaches this device through ... the port that becomes the lab port | The update network used the built-in port. Plug the USB adapter into the update network, unplug the built-in port, and restart |
+| more than one wired port | Run it again with **--lab-iface** and the built-in port's name (for example eno1) |
+| is not a role name this script provisions | The hostname was mistyped. Run it again with **--name ep-10** (or px-ep-10) |
+
+It also runs by itself at every start until it succeeds. To run it now:
+
+| Option | Fill in | What it does |
+|---|---|---|
+| **--name** | ep-10 | Use this role name (and rename the server) |
+| **--lab-iface** | eno1 | The built-in wired port |
+
+```
+sudo vela-firstboot
+```
+
+</details>
 
 ### Step 1. Install Debian 13 with no desktop
 
-Follow [Offline Debian install USB](../offline-debian-usb.md), **Part 3**,
-with these values where it asks. They match that guide's defaults: no
-desktop, because ep-10 is a server that nobody sits at.
+Before you start, plug the USB Ethernet adapter (or hub) into ep-10 and
+cable it to your network with internet. The installer then sets up that
+port and installs a DHCP client, and step 3 shrinks to a ping.
 
-Before you start the installer, plug the USB Ethernet adapter (or hub)
-into ep-10 and cable it to your network with internet. The installer then
-sets up that port and installs a DHCP client, which an install with no
-network leaves out, and step 3 shrinks to a ping.
+Plug the install USB in and turn the computer on. Open the one-time boot
+menu (HP business PCs: press **F9** right after power-on) and choose the USB
+entry that starts with **UEFI**. Answer each installer screen, in this
+order (a screen that doesn't apply may not show):
 
-| Installer screen | Value |
+| Installer screen | Choose or type |
 |---|---|
-| Installer menu | **Graphical install** (not Advanced options) |
-| Primary network interface | The USB adapter: the name that starts with **enx**. Not the built-in port (in the installer a USB adapter may instead show a name with **u** and a number near the end, such as **enp0s20f0u2**) |
+| Installer menu | **Graphical install** |
+| Language, Location, Keyboard | **English**, **United States**, **American English** |
+| Primary network interface | The USB adapter: the name that starts with **enx** (or a name with **u** and a number near the end, such as **enp0s20f0u2**). Not the built-in port |
+| Network autoconfiguration failed | Only with no connection: check the cable or Wi-Fi password and choose **Retry** |
 | Hostname | **ep-10** (or px-ep-10) |
 | Domain name | **home.arpa**, or your organization's own lab domain if it has one |
-| Root password | **Leave both boxes empty.** With a root password, Debian leaves sudo out and every later step fails |
+| Root password | Leave **both** boxes **empty** (so the next account gets administrator rights) |
 | Full name and username | **labadmin** (or your own; then use it wherever this guide says labadmin) |
-| Password | A strong password. Record it |
+| User password | A strong password, typed twice. Record it |
+| Time zone | Your time zone (for example **Pacific**) |
+| Partitioning method | **Guided - use entire disk** |
 | Disk to partition | The **NVMe** drive. Leave the other SSD alone: step 2 uses it |
-| Software selection | Only **SSH server** and **standard system utilities**. No desktop and no **web server**: the targets bring their own web servers |
-| Use a network mirror? | **No** (the setup script updates everything in step 4) |
+| Partitioning scheme | **All files in one partition** |
+| Partition overview | **Finish partitioning and write changes to disk** |
+| Write changes to disks? | **Yes** |
+| Scan extra installation media? | **No** |
+| Use a network mirror? | **No** |
+| Package usage survey | **No** |
+| Software selection | Untick **Debian desktop environment** and **GNOME**. Tick only **SSH server** and **standard system utilities**. No **web server**: the targets bring their own |
 | Force GRUB to EFI removable path? | **No** |
+| Installation complete | Take out the USB drive, then click **Continue** |
 
 **You should see:** ep-10 starts to a text login. Log in as labadmin.
 

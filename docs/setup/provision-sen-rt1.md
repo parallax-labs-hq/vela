@@ -78,7 +78,7 @@ in step 1 and the name in step 4.
 
 - The **offline Debian install USB** from
   [Offline Debian install USB](../offline-debian-usb.md), Parts 1 and 2.
-- A **USB Wi-Fi adapter** that Debian supports (that guide's Part 8
+- A **USB Wi-Fi adapter** that Debian supports (step 2
   checks it), and the **update network** (a home or office network you control, by
   cable or Wi-Fi). See
   [Getting software into a closed lab](../closed-lab-updates.md), option A.
@@ -91,9 +91,7 @@ in step 1 and the name in step 4.
 ## Install Debian
 
 > **Already installed?** If sen-RT1 already runs Debian 13 with the Xfce
-> desktop (the same graphical install as a Capitolium mini PC, from
-> [Offline Debian install USB](../offline-debian-usb.md#part-3-install-debian-on-the-new-computer),
-> Part 3), skip step 1: check that sudo whoami prints **root**, then go on
+> desktop, skip step 1: check that sudo whoami prints **root**, then go on
 > with [step 2](#step-2-add-the-wi-fi-firmware). The setup script in step 4
 > renames it, so the hostname you typed during the install does not matter.
 > Already have the Wi-Fi firmware too? Jump to
@@ -128,38 +126,91 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
    20 to 40 minutes.
 
 **You should see:** at the login prompt, **Vela: sen-RT1 is provisioned
-(first-start setup done)**. FAILED instead? See
-[It says FAILED](provision-vela-01.md#install-with-the-auto-install-usb)
-in Provision vela-01 (same fixes). Then go to [step 5](#step-5-close-the-update-path-restart-and-check).
+(first-start setup done)**. Then go to [step 5](#step-5-close-the-update-path-restart-and-check).
+
+<details>
+<summary><b>It says FAILED.</b> Read the record, fix, run it again.</summary>
+
+Log in as **labadmin** and read the end of the record:
+
+```
+sudo tail -30 /var/log/vela-firstboot.log
+```
+
+| Last line says | Fix |
+|---|---|
+| the internet reaches this device through ... the port that becomes the lab port | The update network used the built-in port. Plug the USB adapter into the update network, unplug the built-in port, and restart |
+| more than one wired port | Run it again with **--lab-iface** and the built-in port's name (for example eno1) |
+| is not a role name this script provisions | The hostname was mistyped. Run it again with **--name sen-RT1** (or px-sen-RT1) |
+
+It also runs by itself at every start until it succeeds. To run it now:
+
+| Option | Fill in | What it does |
+|---|---|---|
+| **--name** | sen-RT1 | Use this role name (and rename the server) |
+| **--lab-iface** | eno1 | The built-in wired port |
+
+```
+sudo vela-firstboot
+```
+
+</details>
 
 ### Step 1. Install Debian 13 with the Xfce desktop
 
-Follow [Offline Debian install USB](../offline-debian-usb.md), **Part 3**,
-with these values where it asks. They differ from that guide in one row:
-sen-RT1 gets a desktop, because Wireshark and web testing are easier with
-one.
+sen-RT1 gets a desktop, because Wireshark and web testing are easier with one. Plug in the USB Wi-Fi adapter (or a USB Ethernet adapter on the update
+network) before you start, so the installer can join the update network.
 
-| Installer screen | Value |
+Plug the install USB in and turn the computer on. Open the one-time boot
+menu (HP business PCs: press **F9** right after power-on) and choose the USB
+entry that starts with **UEFI**. Answer each installer screen, in this
+order (a screen that doesn't apply may not show):
+
+| Installer screen | Choose or type |
 |---|---|
-| Primary network interface | The USB adapter on the update network (**wl...** for the USB Wi-Fi adapter, then its network name and password; **enx...** for a USB Ethernet adapter). Not the built-in port: it becomes the lab port (in the installer a USB adapter may instead show a name with **u** and a number near the end, such as **enp0s20f0u2**) |
+| Installer menu | **Graphical install** |
+| Language, Location, Keyboard | **English**, **United States**, **American English** |
+| Primary network interface | The USB adapter on the update network (**wl...** for USB Wi-Fi, then its network name and password; **enx...** for USB Ethernet, or a name with **u** and a number near the end, such as **enp0s20f0u2**). Not the built-in port: it becomes the lab port |
+| Network autoconfiguration failed | Only with no connection: check the cable or Wi-Fi password and choose **Retry** |
 | Hostname | **sen-RT1** (or px-sen-RT1) |
 | Domain name | **home.arpa**, or your organization's own lab domain if it has one |
-| Root password | Empty (so the next account gets administrator rights) |
+| Root password | Leave **both** boxes **empty** (so the next account gets administrator rights) |
 | Full name and username | **labadmin** (or your own; then use it wherever this guide says labadmin) |
-| Password | A strong password. Record it |
-| Software selection | Tick **Debian desktop environment**, **Xfce**, **SSH server** and **standard system utilities**. Untick **GNOME** and every other box |
+| User password | A strong password, typed twice. Record it |
+| Time zone | Your time zone (for example **Pacific**) |
+| Partitioning method | **Guided - use entire disk** |
+| Disk to partition | The **internal** system disk (the NVMe drive). Not the USB drive, and not a second drive |
+| Partitioning scheme | **All files in one partition** |
+| Partition overview | **Finish partitioning and write changes to disk** |
+| Write changes to disks? | **Yes** |
+| Scan extra installation media? | **No** |
+| Use a network mirror? | **No** |
+| Package usage survey | **No** |
+| Software selection | Untick **GNOME**. Tick **Debian desktop environment**, **Xfce**, **SSH server** and **standard system utilities**. Every other box unticked |
+| Force GRUB to EFI removable path? | **No** |
+| Installation complete | Take out the USB drive, then click **Continue** |
 
 **You should see:** sen-RT1 starts to the Xfce login screen. Log in as
 labadmin.
 
-If sudo whoami says you are not in the sudoers file, follow the box at
-the end of Part 3 of the Debian guide.
+If sudo says you are not in the sudoers file, a root password was set:
+install again with both root password boxes empty.
 
 ### Step 2. Add the Wi-Fi firmware
 
-Follow [Offline Debian install USB](../offline-debian-usb.md) **Part 5**
-(Wi-Fi firmware from the DVD), then **Part 8** to check the USB Wi-Fi
-adapter.
+Plug the install USB back in and paste this line. It installs the Wi-Fi
+firmware from the USB and tidies up:
+
+```
+D=$(lsblk -rpno NAME,FSTYPE | awk '$2=="iso9660"{print $1}' | tail -1); sudo mkdir -p /mnt/usb && sudo mount -o ro $D /mnt/usb && printf 'Types: deb\nURIs: file:/mnt/usb\nSuites: trixie\nComponents: main non-free-firmware\nTrusted: yes\n' | sudo tee /etc/apt/sources.list.d/usb-dvd.sources && sudo sed -i 's/^deb cdrom:/# deb cdrom:/' /etc/apt/sources.list; sudo apt update && sudo apt install -y firmware-linux firmware-misc-nonfree firmware-mediatek firmware-realtek firmware-atheros firmware-iwlwifi firmware-brcm80211 wpasupplicant iw wireless-regdb rfkill usbutils; sudo rm -f /etc/apt/sources.list.d/usb-dvd.sources; sudo umount /mnt/usb
+```
+
+Unplug the install USB and the Wi-Fi adapter, plug the adapter back in,
+then list the ports:
+
+```
+ip -br link
+```
 
 **You should see:** ip -br link lists the adapter with a name starting
 with **wl**.
@@ -537,7 +588,7 @@ do step 5 again and plug the lab cable back in. See
 
 | Problem | Fix |
 |---|---|
-| Step 3: "No Wi-Fi device found" | The adapter is not recognized or Wi-Fi is off: sudo nmcli radio wifi on, then Part 8 of [Offline Debian install USB](../offline-debian-usb.md) |
+| Step 3: "No Wi-Fi device found" | The adapter is not recognized or Wi-Fi is off: sudo nmcli radio wifi on, then step 2's firmware line |
 | Step 3: ping fails after joining | The guard was already on from an earlier run and setup has not paused it yet. Run step 4 anyway: the script pauses the guard before it checks the internet |
 | Step 4: "Package 'curl' has no installation candidate" | apt has not downloaded Debian's online list. Check ping -c 3 deb.debian.org (if it fails, redo step 3), check cat /etc/apt/sources.list.d/debian.sources shows the archive (if not, run part 1 again), then sudo apt update must end with no "Err" lines |
 | Step 4: "the internet reaches this device through" the lab port | The update network must not use the lab port: step 3 of the script gives it the lab address and cuts that connection. Unplug the cable, join the update network with the USB Wi-Fi adapter (step 3), and run the line again |

@@ -294,7 +294,7 @@ more.
 1. Plug the Ethernet cable into vela-01's Ethernet port and into adm-01's
    lab port. adm-01 is already provisioned
    ([Provision adm-01](provision-adm-01.md)), so its lab port has
-   10.44.0.51 ([Join the lab](provision-adm-01.md#join-the-lab-later)).
+   10.44.0.51.
 2. In PowerShell on adm-01, type **exit** to leave the Wi-Fi session, then
    log in over the cable:
 

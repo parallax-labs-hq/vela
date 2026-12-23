@@ -133,9 +133,8 @@ through GitHub's API, which always serves the newest version.
 1. Plug rsw-01 into power. Wait 1 minute.
 2. Plug the Ethernet cable into adm-01's lab port and into rsw-01
    **ether2**. Leave **ether1** (the internet port) **empty**.
-   First time adm-01 goes on a lab cable? Its lab address is already
-   saved; see [Join the lab](provision-adm-01.md#join-the-lab-later) in
-   the adm-01 guide.
+   First time adm-01 goes on a lab cable? Nothing on adm-01 changes:
+   its lab address is already saved.
 3. On adm-01, open **WinBox** and click the **Neighbors** tab. While Wi-Fi
    is on, the list can also show MikroTik gear on your home or office
    network. **Pick the row whose Board is RB5009** (RB5009UPr+S+IN), never
