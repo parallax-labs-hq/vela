@@ -65,9 +65,76 @@ a week. A 2 GB Pi 5 is plenty, so a spare 2 GB Pi is a good honeypot.
 ### Step 1. Install the system
 
 - **A mini PC:** use the auto-install USB, as below.
-- **A Raspberry Pi:** follow [Provision sen-N1](provision-sen-n1.md)
-  steps 1 to 5 (kit, Imager, first boot on the update network, log in,
-  get the scripts) with the hostname **sen-H1**, then come back for step 2.
+- **A Raspberry Pi:** open **Raspberry Pi: flash and first boot** below.
+
+<details>
+<summary><b>Raspberry Pi: flash and first boot.</b> Instead of the mini PC steps.</summary>
+
+**Assemble.** Fit the Active Cooler and the case. Leave the power supply unplugged.
+
+**Flash the card.** On adm-01, install **Raspberry Pi Imager** 2.0 or later from
+https://www.raspberrypi.com/software/ and open it. Put the microSD card in
+adm-01's card reader.
+
+1. Click **App Options** (bottom left) and set:
+   - **Play sound when finished:** Off
+   - **Eject media when finished:** On
+   - **Disable warnings:** Off
+   - **Content Repository:** Raspberry Pi (default)
+   - **Enable anonymous statistics (telemetry):** Off
+
+   Click **Save**.
+2. **Device:** **Raspberry Pi 5**. Click **Next**.
+3. **OS:** **Raspberry Pi OS (other)**, then **Raspberry Pi OS Lite
+   (64-bit)**. Click **Next**.
+4. **Storage:** the microSD card. Keep **Exclude system drives** ticked.
+   Click **Next**.
+5. **Customisation.** Fill in every tab, then click **Next**:
+
+| Tab | Field | Value |
+|---|---|---|
+| Hostname | Hostname | **sen-H1** (or px-sen-H1) |
+| Localisation | Capital city | The organization's capital city (for the United States, **Washington**). This also sets the Wi-Fi country |
+| Localisation | Time zone | The organization's time zone (we use **America/Los_Angeles**) |
+| Localisation | Keyboard layout | **us** (or the organization's layout) |
+| User | Username | **labadmin** (or your own; then use it wherever this guide says labadmin) |
+| User | Password, and its confirmation | A strong password. Record it |
+| Wi-Fi | Network type | **Secure network** |
+| Wi-Fi | SSID | The update network's name |
+| Wi-Fi | Password | The update network's password |
+| Wi-Fi | Hidden SSID | Unticked (ticked only if the update network is hidden) |
+| Remote access | Enable SSH | **On**, with **password authentication** |
+| Raspberry Pi Connect | Enable Raspberry Pi Connect | **Off** |
+| Interfaces & Features | I2C, SPI, 1-Wire, USB Gadget Mode | **Off** |
+| Interfaces & Features | Serial | **Disabled** |
+
+6. **Writing:** check the summary, click **Write**, then **I understand,
+   erase and write**. Wait for writing and verifying to finish (about 5
+   minutes).
+7. **Done:** click **Finish** and take the card out.
+
+**First boot.** Put the card in the Pi. **No Ethernet cable yet.** Turn on the update
+network, plug in the power and wait 5 minutes (it restarts once).
+
+**Log in.** On adm-01, on the same update network:
+
+**PowerShell**
+
+```
+ssh labadmin@sen-H1.local
+```
+
+Type **yes** at the fingerprint question, then the password.
+
+**Get the scripts.** Prompt: labadmin@sen-H1:~ $
+
+```
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done
+```
+
+Then go to [step 2](#step-2-run-the-setup-script).
+
+</details>
 
 **Mini PC: install with the auto-install USB.**
 
