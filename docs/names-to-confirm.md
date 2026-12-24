@@ -638,7 +638,8 @@ Guides should not use Parallax's own names as values a reader copies.
 | Name | What it is |
 |---|---|
 | **Network map** | The separate Packet Tracer style map app, and its panel in Vela (panel id `map-app`). The older panel stays "Class network" |
-| `ui/map/` | Where the app lives until it gets its own repository |
+| **vela-network-map** | The app's own repository (name chosen by parallax, 2026-12-24) |
+| `ui/map/`, `scripts/update-map.sh` | Vela's copy of the app, and the script that updates it |
 | **Map** | The new built-in view in Vela that shows it full size |
 | **Logical** / **Physical** | The map's two layouts |
 | "Run discovery", "Arrange", "Place the rest", "Not placed yet", "Worth checking" | Words on the map's screen |
