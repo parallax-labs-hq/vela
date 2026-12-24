@@ -154,7 +154,7 @@ fi
 echo "   Checking $(basename "$ISO") against Debian's SHA256SUMS ..."
 name=$(official "$ISO")
 [[ -n "$name" ]] || die "$(basename "$ISO") does NOT match any image in Debian's current SHA256SUMS ($CD/). Delete it and run again (or leave out --iso)."
-[[ "$name" == *amd64-DVD-1.iso ]] || die "$(basename "$ISO") is $name, not the DVD 1 image."
+[[ "$name" == *amd64-DVD-1.iso || -n "${VELA_DEBIAN_CD:-}" ]] || die "$(basename "$ISO") is $name, not the DVD 1 image."
 if [[ "$(basename "$ISO")" == "$name" ]]; then echo "   OK  $name matches Debian's published SHA256."
 else echo "   OK  $(basename "$ISO") is $name and matches Debian's published SHA256."; fi
 
@@ -296,15 +296,35 @@ xorriso -osirrox on -indev "$ISO" -extract /boot/grub/grub.cfg "$WORK/grub.cfg" 
   -extract /isolinux/menu.cfg "$WORK/menu.cfg" >/dev/null 2>&1 || true
 [[ -s "$WORK/grub.cfg" ]] || die "no /boot/grub/grub.cfg in $name. Is it the amd64 DVD 1 image?"
 chmod u+w "$WORK/grub.cfg" "$WORK/menu.cfg" 2>/dev/null || true
-cat "$grub_menu" >> "$WORK/grub.cfg"
+# The Vela menu goes FIRST and is highlighted, on both menus: Enter opens
+# the role list (which erases nothing by itself), never Debian's own
+# installer. Neither menu starts anything on a timer.
+awk -v f="$grub_menu" '!done && /^(menuentry|submenu)/ { while ((getline l < f) > 0) print l; print ""; done=1 } { print }' \
+  "$WORK/grub.cfg" > "$WORK/grub.new" && mv "$WORK/grub.new" "$WORK/grub.cfg"
+grep -q "^submenu --hotkey=v 'Vela" "$WORK/grub.cfg" || cat "$grub_menu" >> "$WORK/grub.cfg"
+grep -q '^set timeout' "$WORK/grub.cfg" && sed -i 's/^set timeout=.*/set timeout=-1/' "$WORK/grub.cfg"
 maps=(-map "$V" /vela -map "$WORK/grub.cfg" /boot/grub/grub.cfg)
 if [[ -s "$WORK/menu.cfg" ]]; then
-  if grep -q '^include txt.cfg' "$WORK/menu.cfg"; then
-    sed -i '0,/^include txt.cfg/s//&\ninclude vela.cfg/' "$WORK/menu.cfg"
+  if grep -q '^include gtk.cfg' "$WORK/menu.cfg"; then
+    sed -i '0,/^include gtk.cfg/s//include vela.cfg\n&/' "$WORK/menu.cfg"
   else
-    echo "include vela.cfg" >> "$WORK/menu.cfg"
+    sed -i '0,/^include stdmenu.cfg/s//&\ninclude vela.cfg/' "$WORK/menu.cfg"
   fi
+  grep -q '^include vela.cfg' "$WORK/menu.cfg" || echo "include vela.cfg" >> "$WORK/menu.cfg"
+  # Debian's speech menu (spkgtk.cfg) sets a 30 s timeout that starts an
+  # install: the last timeout line wins, and 0 means wait for a key.
+  echo "timeout 0" >> "$WORK/menu.cfg"
   maps+=(-map "$WORK/menu.cfg" /isolinux/menu.cfg -map "$sys_menu" /isolinux/vela.cfg)
+  # Graphical install marks itself "menu default"; take that off so the
+  # first entry (Vela) is highlighted.
+  for c in gtk.cfg txt.cfg; do
+    xorriso -osirrox on -indev "$ISO" -extract "/isolinux/$c" "$WORK/$c" >/dev/null 2>&1 || continue
+    chmod u+w "$WORK/$c"
+    if grep -q 'menu default' "$WORK/$c"; then
+      sed -i '/^[[:space:]]*menu default[[:space:]]*$/d' "$WORK/$c"
+      maps+=(-map "$WORK/$c" "/isolinux/$c")
+    fi
+  done
 fi
 
 NEW="$OUT/vela-auto-$name"

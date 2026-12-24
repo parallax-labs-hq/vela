@@ -123,7 +123,9 @@ hand: the drive does it.
 2. Plug in the auto-install USB and turn vela-01 on. Open the one-time boot
    menu (**F9** right after power-on on HP business PCs) and choose the USB
    entry that starts with **UEFI**.
-3. In the Debian menu choose **Vela auto-install (erases the disk) ...**,
+3. In the Debian menu, **Vela auto-install (erases the disk) ...** is the
+   first line (on a USB made before 2026-12-24 it is the **last** line:
+   don't press Enter on Graphical install). Choose it,
    then **vela-01 Vela server, Arx build**. (The first entry, **Read me
    first**, shows these steps on screen; **Esc** goes back.)
 4. Answer the few screens it shows. It may skip any of them:

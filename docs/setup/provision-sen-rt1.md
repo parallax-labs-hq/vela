@@ -110,7 +110,8 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
 2. Plug in the auto-install USB and turn sen-RT1 on. Open the one-time boot
    menu (**F9** on HP business PCs) and choose the USB entry that starts
    with **UEFI**.
-3. Choose **Vela auto-install (erases the disk) ...**, then
+3. Choose **Vela auto-install (erases the disk) ...** (the first line; the
+   last line on a USB made before 2026-12-24), then
    **sen-RTn Red-team workstation (Xfce, Metasploit)**.
 4. Answer the screens it shows:
 
