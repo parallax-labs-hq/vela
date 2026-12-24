@@ -131,6 +131,12 @@ recorded() { [[ -f "$ROLEFILE" ]] && grep -E "^$1=" "$ROLEFILE" | tail -1 | cut 
 [[ -n "$NAME" ]] || NAME=$(recorded NAME)
 [[ -n "$NAME" ]] || die "--name is required on the first run (for example --name ep-01)."
 [[ -n "$IFACE" ]] || IFACE=$(recorded LAB_IFACE)
+# Adding or removing a drive or card can rename the built-in port. A recorded
+# name that is gone is dropped here, and the port is found again below.
+if [[ -n "$IFACE" && "$IFACE" == "$(recorded LAB_IFACE)" && ! -e "/sys/class/net/$IFACE" ]]; then
+  echo "The lab port is no longer called $IFACE (a drive or card was added or removed); looking for it again."
+  IFACE=""
+fi
 [[ -n "$BUILD" ]] || BUILD=$(recorded BUILD)
 # Administrator account: --account, else the recorded one, else the user who
 # ran sudo, else labadmin.

@@ -113,7 +113,9 @@ hand: the drive does it.
 
 > **This erases vela-01's internal disk.** The installer stops once, on
 > **Write the changes to disks?**, and names the disk first. Rebuilding a
-> server that has Vela data? Make the backup at the top of this part first.
+> server that has Vela data? Make the backup at the top of this part first,
+> and make the USB drive again if it is older than 2026-12-24: an older one
+> can mix up two NVMe drives and offer to erase the one with the data.
 
 1. Plug in the **USB adapter** for the update network: USB Ethernet cabled
    to your home or office router, or USB Wi-Fi. Leave the **built-in port
