@@ -234,8 +234,10 @@ if [[ -z "$IFACE" ]]; then
     # wired port left, that one is the lab port.
     upd=$(ip route show default 2>/dev/null | sed -nE 's/.* dev ([^ ]+).*/\1/p' | head -1)
     builtin=(); for p in "${ports[@]}"; do [[ "$p" == "$upd" ]] || builtin+=("$p"); done
+    onboard=(); for p in "${ports[@]}"; do [[ "$(readlink -f "/sys/class/net/$p")" == */usb* ]] || onboard+=("$p"); done
     if [[ ${#ports[@]} -eq 1 ]]; then IFACE=${ports[0]}
     elif [[ -n "$upd" && ${#builtin[@]} -eq 1 && ${#ports[@]} -eq 2 ]]; then IFACE=${builtin[0]}; echo "Lab port: $IFACE (the other wired port; $upd carries the update network)."
+    elif [[ -z "$upd" && ${#onboard[@]} -eq 1 ]]; then IFACE=${onboard[0]}; echo "Lab port: $IFACE (the only built-in wired port; the rest are USB adapters)."
     elif [[ ${#ports[@]} -eq 0 ]]; then die "no wired Ethernet port found. Plug in the USB Ethernet adapter and run again."
     else die "more than one wired port: ${ports[*]}. Run again with --lab-iface and the one the lab cable uses (ip -br link lists them)."
     fi
@@ -258,6 +260,39 @@ cleanup() {
 trap cleanup EXIT
 if [[ "$ROLE" == redteam ]] && systemctl is-active --quiet vela-rt-guard 2>/dev/null; then
   systemctl stop vela-rt-guard && GUARD_PAUSED=yes && echo "Red-team guard paused while setup runs."
+fi
+
+# The update port under NetworkManager (a desktop, or a Pi): the lab settings in
+# step 3 turn off NetworkManager's automatic wired profiles, which would cut a
+# USB Ethernet update network in the middle of the setup. The port gets a saved
+# profile of its own, vela-update. A sensor's USB port is also its capture port,
+# so there the profile never starts by itself.
+save_update_port() {  # save_update_port PORT
+  local id file auto=yes
+  [[ -n "$1" && "$1" != "$IFACE" && -e "/sys/class/net/$1/device" && ! -e "/sys/class/net/$1/wireless" ]] || return 0
+  systemctl is-active --quiet NetworkManager || return 0
+  [[ "$(nmcli -t -g GENERAL.STATE device show "$1" 2>/dev/null)" != "10 "* ]] || return 0   # not NetworkManager's port
+  id=$(nmcli -t -g GENERAL.CONNECTION device show "$1" 2>/dev/null || true)
+  if [[ -n "$id" ]]; then
+    file=$(nmcli -t -f NAME,DEVICE,FILENAME con show --active | sed -nE "s#^.*:$1:(.*)\$#\1#p" | head -1)
+    [[ "$file" != /etc/* ]] || return 0   # a saved profile already
+  fi
+  [[ "$ROLE" == sensor ]] && auto=no
+  nmcli con delete vela-update >/dev/null 2>&1 || true
+  nmcli con add type ethernet ifname "$1" con-name vela-update connection.autoconnect "$auto" \
+    ipv4.method auto ipv6.method disabled >/dev/null \
+    && nmcli -w 45 con up vela-update >/dev/null 2>&1 \
+    && echo "Update port: $1 saved as the vela-update profile." \
+    || note "Could not start the update network on $1; check its cable"
+}
+# No way out yet, but one USB wired port has a cable in and no settings.
+if [[ -z "$(ip route show default 2>/dev/null)" ]] && systemctl is-active --quiet NetworkManager; then
+  spare=()
+  for d in /sys/class/net/*; do
+    [[ "$(readlink -f "$d")" == */usb* && ! -e "$d/wireless" && "${d##*/}" != "$IFACE" ]] || continue
+    [[ "$(cat "$d/carrier" 2>/dev/null)" == 1 && -z "$(ip -4 -o addr show dev "${d##*/}")" ]] && spare+=("${d##*/}")
+  done
+  [[ ${#spare[@]} -eq 1 && "$ROLE" != sensor ]] && save_update_port "${spare[0]}"
 fi
 
 ONLINE=no
@@ -342,6 +377,7 @@ fi
 step 3 "Lab address on $IFACE"
 ip link set "$IFACE" up 2>/dev/null || true   # an administratively disabled port stays dark otherwise
 if systemctl is-active --quiet NetworkManager; then
+  save_update_port "$(ip route show default 2>/dev/null | sed -nE 's/.* dev ([^ ]+).*/\1/p' | head -1)"
   # No automatic DHCP profiles ("Wired connection 1") on any wired port.
   mkdir -p /etc/NetworkManager/conf.d
   cat > /etc/NetworkManager/conf.d/90-vela-lab.conf <<'CONF'
