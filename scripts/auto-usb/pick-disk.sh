@@ -15,9 +15,13 @@ media_disk=$(echo "$media" | sed -E 's/p?[0-9]+$//')
 case "$media" in nvme*|mmcblk*) ;; *) media_disk=$(echo "$media" | sed -E 's/[0-9]+$//') ;; esac
 
 ROLE=${1:-}
+part_of() { case "$1" in nvme*|mmcblk*) echo "/dev/${1}p1" ;; *) echo "/dev/${1}1" ;; esac; }
+label_of() { blkid -o value -s LABEL "$(part_of "$1")" 2>/dev/null || true; }
 # Internal disks in order: NVMe, SATA/SAS, virtio, eMMC; never USB,
-# removable or the install media.
-internal_disks() {
+# removable or the install media. Within a kind they go by the slot they are
+# plugged into, not by name: Linux numbers two NVMe drives in the order they
+# answer, so nvme0n1 and nvme1n1 can swap from one start to the next.
+candidates() {
   for kind in nvme sd vd mmcblk; do
     for path in /sys/block/$kind*; do
       [ -e "$path" ] || continue
@@ -27,9 +31,18 @@ internal_disks() {
       [ "$(cat "$path/removable" 2>/dev/null)" = 1 ] && continue
       readlink -f "$path" | grep -q '/usb' && continue
       [ "$(cat "$path/size" 2>/dev/null || echo 0)" -gt 0 ] || continue
-      echo "$d"
-    done
+      echo "$(readlink -f "$path") $d"
+    done | sort | sed 's/.* //'
   done
+}
+# A drive that a Vela install set up as a data drive goes last, so a rebuild
+# never offers to put Debian on it while another disk is there.
+internal_disks() {
+  data=""
+  for d in $(candidates); do
+    case "$(label_of "$d")" in vela-*) data="$data $d" ;; *) echo "$d" ;; esac
+  done
+  for d in $data; do echo "$d"; done
 }
 pick=$(internal_disks | head -1)
 second=$(internal_disks | sed -n 2p)
@@ -50,8 +63,7 @@ sh "$(dirname "$0")/screens.sh" disk "/dev/$pick, ${pick_model:-disk} ${pick_gb}
 # ---------- The second internal disk: ask what to do with it ----------
 rm -f /tmp/vela-second-drive
 [ -n "$second" ] || exit 0
-part_of() { case "$1" in nvme*|mmcblk*) echo "/dev/${1}p1" ;; *) echo "/dev/${1}1" ;; esac; }
-label=$(blkid -o value -s LABEL "$(part_of "$second")" 2>/dev/null || true)
+label=$(label_of "$second")
 # Anything already on the drive (a file system on its first partition, or a
 # partition table): then an erase answer is never the highlighted one.
 fstype=$(blkid -o value -s TYPE "$(part_of "$second")" 2>/dev/null || true)

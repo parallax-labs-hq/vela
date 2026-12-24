@@ -40,7 +40,8 @@ ART=$(cat <<'EOF_ART'
    .        *      Parallax Labs lab range      .     *
 EOF_ART
 )
-banner() { mkdir -p "${ISSUE%/*}"; printf '%s\n\nVela: %s\n\n' "$ART" "$1" > "$ISSUE"; }
+banner() { mkdir -p "${ISSUE%/*}"; printf '%s\n\nVela: %s\n\n' "$ART" "$1" > "$ISSUE"
+  agetty --reload 2>/dev/null || true; }   # a login prompt already on the screen shows the new text
 say() { printf '\n== vela-firstboot: %s\n' "$*"; }
 say "$(date '+%Y-%m-%d %H:%M') provisioning $NAME (options: ${OPTIONS:-none}${*:+ $*})"
 banner "first-start setup is running for $NAME (log: /var/log/vela-firstboot.log)"

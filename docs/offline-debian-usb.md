@@ -69,16 +69,17 @@ cd $HOME\Downloads
 ```
 
 ```powershell
-Get-FileHash .\debian-13.7.0-amd64-DVD-1.iso -Algorithm SHA256
+Get-FileHash .\debian-13.8.0-amd64-DVD-1.iso -Algorithm SHA256
 ```
 
 ```powershell
-Select-String DVD-1 .\SHA256SUMS
+Select-String "DVD-1.iso" .\SHA256SUMS
 ```
 
 - The first line moves into your Downloads folder.
 - The second line prints the image's SHA256 checksum.
-- The third line prints the checksum Debian published for it.
+- The third line prints the checksum Debian published for it, then the
+  file name.
 
 The two long codes must match exactly (letter case does not matter). If they
 do not, delete the image and download it again. Debian's page on checking

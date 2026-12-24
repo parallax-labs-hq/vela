@@ -125,13 +125,21 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
 5. After the restart, leave it on the update network. It sets itself up in
    20 to 40 minutes.
 
-**You should see:** at the login prompt, **Vela: sen-RT1 is provisioned
-(first-start setup done)**. Then go to [step 5](#step-5-close-the-update-path-restart-and-check).
+The graphical login appears before the setup is finished. Log in as
+**labadmin**, open **Applications > Terminal Emulator** and run:
+
+```
+sudo tail -n 3 /var/log/vela-firstboot.log
+```
+
+**You should see:** **DONE: sen-RT1 is provisioned** on the last lines. Not
+there yet? Wait a few minutes and run it again. Then go to [step 5](#step-5-close-the-update-path-restart-and-check).
 
 <details>
 <summary><b>It says FAILED.</b> Read the record, fix, run it again.</summary>
 
-Log in as **labadmin** and read the end of the record:
+Log in as **labadmin** (**parallax** if the USB drive was built before
+2026-12-23) and read the end of the record:
 
 ```
 sudo tail -30 /var/log/vela-firstboot.log

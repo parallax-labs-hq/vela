@@ -111,7 +111,8 @@ wsl -d Debian -- bash scripts/make-auto-usb.sh --out /mnt/c/Users/<you>/Download
 
 **You should see:** **OK ... matches Debian's published SHA256**, then
 **Done** and the image name, for example
-**vela-auto-debian-13.2.0-amd64-DVD-1.iso**, in Downloads. Allow 10 to 30
+**vela-auto-debian-13.8.0-amd64-DVD-1.iso** (the number follows Debian's
+latest), in Downloads. Allow 10 to 30
 minutes. A dropped connection resumes by itself; if the run still stops,
 run the same line again and it continues.
 

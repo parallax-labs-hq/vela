@@ -55,11 +55,21 @@ install_osquery() {
     *) die "no osquery package for $(dpkg --print-architecture). See https://osquery.io/downloads/official" ;;
   esac
   say "Downloading osquery from its official GitHub releases (https://github.com/osquery/osquery/releases)"
-  url=$(curl -fsSL https://api.github.com/repos/osquery/osquery/releases/latest \
-        | python3 -c 'import json,re,sys; rx=sys.argv[1]; print(next(a["browser_download_url"] for a in json.load(sys.stdin)["assets"] if re.search(rx,a["name"])))' "$rx") \
+  # GitHub's API answers only 60 questions an hour per internet address, so a
+  # whole class behind one router can be refused. Then osquery's own package
+  # archive (the store behind pkg.osquery.io) has the same .deb files.
+  url=$(curl -fsSL --retry 2 https://api.github.com/repos/osquery/osquery/releases/latest 2>/dev/null \
+        | python3 -c 'import json,re,sys; rx=sys.argv[1]; print(next(a["browser_download_url"] for a in json.load(sys.stdin)["assets"] if re.search(rx,a["name"])))' "$rx" 2>/dev/null) || url=""
+  if [[ -z "$url" ]]; then
+    say "GitHub did not answer; using osquery's own package archive"
+    url=$(curl -fsSL --retry 2 "https://osquery-packages.s3.amazonaws.com/?prefix=deb/osquery_5" \
+          | grep -oE '<Key>deb/osquery_[0-9.]+-1\.linux[^<]*\.deb' | sed 's|<Key>||' | grep -E "$rx" | sort -V | tail -1) || url=""
+    [[ -z "$url" ]] || url="https://osquery-packages.s3.amazonaws.com/$url"
+  fi
+  [[ -n "$url" ]] \
     || die "could not find the osquery package. Download the .deb for this computer from https://osquery.io/downloads/official and run: sudo apt install ./<file>.deb"
   tmp=$(mktemp -d); trap 'rm -rf "$tmp"' RETURN
-  curl -fL -o "$tmp/osquery.deb" "$url"
+  curl -fL --retry 2 -o "$tmp/osquery.deb" "$url" || die "could not download $url. Check the update network and run again."
   apt-get install -y "$tmp/osquery.deb"
   # osqueryd (the always-on service) is not used; Vela asks questions with osqueryi.
   systemctl disable --now osqueryd >/dev/null 2>&1 || true

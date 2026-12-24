@@ -141,14 +141,10 @@ recorded() { [[ -f "$ROLEFILE" ]] && grep -E "^$1=" "$ROLEFILE" | tail -1 | cut 
 # still accepted, on the command line and in a role record.
 [[ "$BUILD" == minerva ]] && BUILD=capitolium
 [[ -n "$ASSET" ]] || ASSET=$(recorded ASSET)
-[[ -n "$MSF" ]] || MSF=$(recorded METASPLOIT)
-[[ -n "$TARGETS" ]] || TARGETS=$(recorded TARGETS)
 [[ -n "$STORE" ]] || STORE=$(recorded STORE)
 [[ -n "$STORE" ]] || STORE=gg
 [[ "$STORE" == gg || "$STORE" == worstbuy ]] || die "--store is gg (the G&G Shop) or worstbuy (WorstBuy's web store)."
 [[ "$STORE" == gg ]] && STORE_NAME="the G&G Shop" || STORE_NAME="WorstBuy's web store"
-[[ -n "$BROWSER" ]] || BROWSER=$(recorded BROWSER)
-[[ -n "$LABDNS" ]] || LABDNS=$(recorded LAB_DNS)
 
 # Role and address from the name (docs/range-builds.md section 2).
 # A lab prefix in front of the role name (smith-ep-01): px- is Parallax Labs'
@@ -189,6 +185,13 @@ shopt -u nocasematch
 [[ "$MSF" != yes || "$ROLE" == redteam ]] || die "--metasploit is for the red-team workstation (sen-RT1, sen-RT2) only."
 [[ "$TARGETS" != yes || "$ROLE" == endpoint ]] || die "--targets is for an endpoint (ep-01 ... ep-29) only. Practice targets never go on the red-team workstation or a Vela device."
 [[ "$LABDNS" != yes || "$ROLE" == server || "$ROLE" == capitolium ]] || die "--lab-dns is for vela-01 only (a small range without srv-01). srv-01 always runs lab DNS."
+# Options chosen on an earlier run stay on, as long as the device keeps its role.
+if [[ "$(recorded ROLE)" == "$ROLE" ]]; then
+  [[ -n "$MSF" ]] || MSF=$(recorded METASPLOIT)
+  [[ -n "$TARGETS" ]] || TARGETS=$(recorded TARGETS)
+  [[ -n "$BROWSER" ]] || BROWSER=$(recorded BROWSER)
+  [[ -n "$LABDNS" ]] || LABDNS=$(recorded LAB_DNS)
+fi
 [[ "$ROLE" == services ]] && LABDNS=yes
 if [[ "$ROLE" == ops ]]; then
   [[ -n "$BROWSER" ]] || BROWSER=brave
@@ -395,6 +398,7 @@ else
 allow-hotplug $IFACE
 iface $IFACE inet static
     address $ADDRESS/24
+    pre-up sysctl -q -w net.ipv6.conf.$IFACE.disable_ipv6=1 || true
 EOF
   ok "Wrote /etc/network/interfaces.d/vela-lab"
   ip -4 addr flush dev "$IFACE" 2>/dev/null || true
@@ -573,7 +577,9 @@ TMP=$(mktemp -d)
 get_vela() {  # sets SRC to a copy of the vela repo
   if [[ -n "$BUNDLE" && -d "$BUNDLE/vela/scripts" ]]; then SRC="$BUNDLE/vela"; return; fi
   [[ "$ONLINE" == yes ]] || die "no internet and no offline bundle. Join the update network (or give --bundle) and run again."
-  curl -fsSL "https://codeload.github.com/parallax-labs-hq/vela/tar.gz/refs/heads/${VELA_REF:-main}" | tar -xz -C "$TMP" --strip-components=1
+  curl -fsSL --retry 3 -o "$TMP/vela.tgz" "https://codeload.github.com/parallax-labs-hq/vela/tar.gz/refs/heads/${VELA_REF:-main}" \
+    && tar -xzf "$TMP/vela.tgz" -C "$TMP" --strip-components=1 \
+    || die "could not download Vela from GitHub. Check the update network and run the same line again."
   SRC="$TMP"
 }
 set_env() {  # set_env FILE KEY VALUE
@@ -625,9 +631,10 @@ install_targets() {
   fi
   if [[ "$ONLINE" == yes ]]; then
     for img in "$JS_IMAGE" "$DVWA_IMAGE" "$DB_IMAGE"; do
-      docker pull -q "$img" >/dev/null || die "could not download $img. Check the update network and run again."
+      if docker pull -q "$img" >/dev/null || { sleep 10; docker pull -q "$img" >/dev/null; }; then ok "Newest image: $img"
+      elif docker image inspect "$img" >/dev/null 2>&1; then note "Could not download the newest $img; keeping the copy already here"
+      else die "could not download $img. Check the update network and run the same line again."; fi
     done
-    ok "Target images up to date: Juice Shop, DVWA, MariaDB"
   fi
   for img in "$JS_IMAGE" "$DVWA_IMAGE" "$DB_IMAGE"; do
     docker image inspect "$img" >/dev/null 2>&1 || die "no copy of $img yet. Run vela-setup again on the update network."
@@ -773,11 +780,16 @@ install_browser() {
     brave)
       if [[ "$ARCH" != amd64 && "$ARCH" != arm64 ]]; then note "Brave has no $ARCH build: run again with --browser firefox"; return; fi
       if [[ "$ONLINE" == yes ]]; then
-        curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
-        curl -fsSLo /etc/apt/sources.list.d/brave-browser-release.sources https://brave-browser-apt-release.s3.brave.com/brave-browser.sources
-        apt-get update -q >/dev/null
-        apt-get -y -q install brave-browser >/dev/null
-        ok "Browser: Brave, from Brave's official package repository (updates with the system)"
+        # A download that fails here never stops the setup: the rest of the
+        # device still gets built, and vela-check says what is missing.
+        if curl -fsSL --retry 2 -o /usr/share/keyrings/brave-browser-archive-keyring.gpg https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg \
+           && curl -fsSL --retry 2 -o /etc/apt/sources.list.d/brave-browser-release.sources https://brave-browser-apt-release.s3.brave.com/brave-browser.sources \
+           && apt-get update -q >/dev/null && apt-get -y -q install brave-browser >/dev/null; then
+          ok "Browser: Brave, from Brave's official package repository (updates with the system)"
+        else
+          command -v brave-browser >/dev/null || rm -f /etc/apt/sources.list.d/brave-browser-release.sources
+          note "Brave did not install (lines above). Run sudo vela-setup again later, or sudo vela-setup --browser firefox"
+        fi
       else
         command -v brave-browser >/dev/null && ok "Browser: Brave already installed" || note "No internet: Brave not installed yet. Run vela-setup again on the update network."
       fi ;;
@@ -905,7 +917,10 @@ case "$ROLE" in
       usermod -aG wireshark "$ACCOUNT"
       ok "$ACCOUNT may capture with Wireshark without sudo (from the next log in)"
     fi
-    ok "ops workstation ready: WinBox, ${BROWSER/none/no browser}, Wireshark, iperf3, tcpdump, mtr, ssh"
+    have="Wireshark, iperf3, tcpdump, mtr, ssh"
+    { command -v brave-browser || command -v firefox-esr; } >/dev/null && have="the browser, $have"
+    [[ -x /opt/winbox/WinBox ]] && have="WinBox, $have"
+    ok "ops workstation has: $have"
     ;;
   endpoint)
     if ! command -v osqueryi >/dev/null && [[ -n "$BUNDLE" ]]; then
@@ -943,6 +958,16 @@ case "$ROLE" in
     if [[ "$vrole" == sensor ]]; then
       # Sensors use the host network only, so Docker never needs to forward.
       docker_no_forward
+    elif [[ "$ROLE" == server ]]; then
+      # Docker sets the FORWARD policy to DROP only when it is the one that
+      # turned forwarding on. Set it at every Docker start, so a server where
+      # forwarding was already on never routes between networks either.
+      mkdir -p /etc/systemd/system/docker.service.d
+      printf '%s\n' "# Vela (vela-setup.sh): drop all forwarded traffic except Docker's own." "[Service]" \
+        "ExecStartPost=/bin/sh -c 'iptables -P FORWARD DROP'" > /etc/systemd/system/docker.service.d/vela-forward.conf
+      systemctl daemon-reload
+      iptables -P FORWARD DROP && ok "Traffic between networks dropped (FORWARD policy DROP), at every start" \
+        || note "Could not set the FORWARD policy; vela-check shows it"
     fi
     systemctl restart vela >/dev/null 2>&1 || note "Vela did not restart; vela-check shows why"
     ok "Vela installed as $NAME ($( [[ $ROLE == capitolium ]] && echo 'Capitolium build' || echo "$vrole" ), TEST mode)"
@@ -980,14 +1005,19 @@ case "$ROLE" in
         else
           # Rapid7's official installer: adds apt.metasploit.com and installs metasploit-framework.
           msf_path=config/templates/metasploit-framework-wrappers/msfupdate.erb
-          curl -fsSL -H "Accept: application/vnd.github.raw" -o "$TMP/msfinstall" \
-            "https://api.github.com/repos/rapid7/metasploit-omnibus/contents/$msf_path" \
-            || curl -fsSL -o "$TMP/msfinstall" "https://raw.githubusercontent.com/rapid7/metasploit-omnibus/master/$msf_path"
-          chmod 755 "$TMP/msfinstall"
-          apt-get -y -q install gnupg >/dev/null
           rm -f /usr/share/keyrings/metasploit-framework.gpg   # the installer's gpg step asks before overwriting it
-          "$TMP/msfinstall" >/dev/null
-          ok "Metasploit Framework installed from Rapid7's repository"
+          # A download that fails here must not stop the setup before the
+          # red-team guard below is on.
+          if { curl -fsSL -H "Accept: application/vnd.github.raw" -o "$TMP/msfinstall" \
+                 "https://api.github.com/repos/rapid7/metasploit-omnibus/contents/$msf_path" 2>/dev/null \
+               || curl -fsSL -o "$TMP/msfinstall" "https://raw.githubusercontent.com/rapid7/metasploit-omnibus/master/$msf_path"; } \
+             && chmod 755 "$TMP/msfinstall" && apt-get -y -q install gnupg >/dev/null \
+             && "$TMP/msfinstall" >/dev/null && command -v msfconsole >/dev/null; then
+            ok "Metasploit Framework installed from Rapid7's repository"
+          else
+            command -v msfconsole >/dev/null || rm -f /etc/apt/sources.list.d/metasploit-framework.list
+            note "Metasploit did not install (lines above). Everything else goes on; run sudo vela-setup again later to add it"
+          fi
         fi
       fi
     else

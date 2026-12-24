@@ -76,7 +76,7 @@ command -v curl >/dev/null || need+=(curl ca-certificates)
 command -v openssl >/dev/null || need+=(openssl)
 if [[ ${#need[@]} -gt 0 ]]; then
   say "Installing ${need[*]} (sudo may ask for your Linux password)"
-  sudo apt-get -q update >/dev/null && sudo apt-get -y -q install "${need[@]}" >/dev/null
+  sudo apt-get -q update >/dev/null && sudo DEBIAN_FRONTEND=noninteractive apt-get -y -q install "${need[@]}" >/dev/null
 fi
 
 # The Vela banner, on a terminal only (logs and pipes stay plain).
@@ -234,7 +234,7 @@ adapter) by itself, then stops only for these screens:
   Wi-Fi name and password    USB Wi-Fi only
   Hostname                   filled in; change only the number
   Second drive               blank drive: press Enter. Used drive: choose
-                             the "erases the drive" answer to reuse it
+                             the answer that erases it to reuse it
   Write the changes to disks?  check the disk it names, Yes is highlighted
   Installation complete      pull the USB drive out, then Continue
 

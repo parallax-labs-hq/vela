@@ -89,7 +89,8 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
 <details>
 <summary><b>It says FAILED.</b> Read the record, fix, run it again.</summary>
 
-Log in as **labadmin** and read the end of the record:
+Log in as **labadmin** (**parallax** if the USB drive was built before
+2026-12-23) and read the end of the record:
 
 ```
 sudo tail -30 /var/log/vela-firstboot.log
