@@ -344,7 +344,7 @@ On adm-01, open **Brave** (or any current browser) and go to:
 http://10.44.0.10:8040
 ```
 
-**You should see:** the top bar says **ARX**, and sen-N1 appears in
+**You should see:** the top bar says **VELA-01 · CLASS WALL**, and sen-N1 appears in
 sensor health within a few seconds.
 
 ### Step 11. The whole flow

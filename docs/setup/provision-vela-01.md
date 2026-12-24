@@ -132,7 +132,7 @@ hand: the drive does it.
 | Hostname | Filled in: **vela-01**, or **px-vela-01** if the drive was built with the px prefix. Keep it and choose **Continue** |
 | What should this computer do with its second drive? | Only with a second drive. Press **Enter** on the highlighted answer: **Vela data** for a blank drive, **Keep** for a drive that already has Vela data. A drive with something else on it highlights **Leave it alone**; to use it for Vela data anyway, choose **Vela data (erases the drive)** |
 | Write the changes to disks? | The screen names the disk, for example **/dev/nvme0n1, Samsung SSD 980 500 GB**. If it is vela-01's internal disk, choose **Yes** (highlighted). If not, choose **No** and turn the PC off: nothing is erased yet |
-| Installation complete: take the USB drive out now | Pull the USB drive out, then **Continue** |
+| Installation complete: take the USB drive out now | Before it, **Running preseed** can stand still for several minutes: wait. Then pull the USB drive out and choose **Continue** |
 
    The network port is picked by itself (the USB adapter). If
    **Network autoconfiguration failed** appears instead, check the
@@ -146,6 +146,9 @@ hand: the drive does it.
 
 **You should see:** at the login prompt, **Vela: vela-01 is provisioned
 (first-start setup done)** (or px-vela-01).
+
+A USB drive built before 2026-12-24 stops at **DONE: vela-01 is provisioned**
+instead. That is finished too: press **Enter** for the login prompt.
 
 6. Optional: give it the name on its sticker. Log in with the USB's
    account (**labadmin** unless you set **--account**; USB drives built
@@ -457,7 +460,7 @@ sudo reboot
 2. Unplug the USB adapter (the update network) while it restarts. From here
    until it joins the range, vela-01 is on no network, so ssh cannot reach
    it. Use its keyboard and screen.
-3. Log in as labadmin and run:
+3. Log in as labadmin (or the account you logged in with above) and run:
 
 ```
 sudo vela-check
@@ -504,7 +507,7 @@ sudo vela-check
 http://10.44.0.10:8040
 ```
 
-   **You should see:** the Vela dashboard with **ARX** in the top bar. It
+   **You should see:** the Vela dashboard with **VELA-01 · CLASS WALL** in the top bar. It
    shows no live sensor yet; that is normal until sen-N1 is connected.
 
 The [Reference range](reference-range.md) guide adds the sensor and the

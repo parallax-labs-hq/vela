@@ -545,6 +545,7 @@ if [[ "$ONLINE" == yes ]]; then
   [[ "$LABDNS" == yes ]] && write_lab_dns
   apt-get update -q >/dev/null
   if [[ "$UPGRADE" == yes ]]; then
+    echo "   Updating Debian: a few minutes with nothing new on the screen ..."
     apt-get -y -q -o Dpkg::Options::=--force-confold full-upgrade >/dev/null
     ok "System up to date"
   fi

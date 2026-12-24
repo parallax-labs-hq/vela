@@ -120,7 +120,7 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
 | Hostname | Filled in: **sen-RT1** (or px-sen-RT1). Change only the number if needed, then **Continue** |
 | What should this computer do with its second drive? | Only with a second drive: press **Enter** on **Leave it alone**; set it up later with [step 2A](#step-2a-optional-a-second-drive-for-captures-and-word-lists) if you want it |
 | Write the changes to disks? | Check that it names sen-RT1's internal disk, then **Yes** (highlighted). Wrong disk? **No**, and turn it off |
-| Installation complete: take the USB drive out now | Pull the USB drive out, then **Continue** |
+| Installation complete: take the USB drive out now | Before it, **Running preseed** can stand still for several minutes: wait. Then pull the USB drive out and choose **Continue** |
 
 5. After the restart, leave it on the update network. It sets itself up in
    20 to 40 minutes.

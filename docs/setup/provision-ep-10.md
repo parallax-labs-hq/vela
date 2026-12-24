@@ -133,13 +133,16 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
 | Hostname | Filled in: **ep-10** (or px-ep-10). Change only the number if needed, then **Continue** |
 | What should this computer do with its second drive? | Only with a second drive: press **Enter** on **Practice targets** (or **Keep** if it already holds them). It does step 2 for you |
 | Write the changes to disks? | Check that it names ep-10's internal disk, then **Yes** (highlighted). Wrong disk? **No**, and turn it off |
-| Installation complete: take the USB drive out now | Pull the USB drive out, then **Continue** |
+| Installation complete: take the USB drive out now | Before it, **Running preseed** can stand still for several minutes: wait. Then pull the USB drive out and choose **Continue** |
 
 5. After the restart, leave it on the update network. It sets itself up in
    20 to 40 minutes.
 
 **You should see:** at the login prompt, **Vela: ep-10 is provisioned
 (first-start setup done)**. Then go to [step 5](#step-5-close-the-update-path-restart-and-check).
+
+A USB drive built before 2026-12-24 stops at **DONE: ep-10 is provisioned**
+instead. That is finished too: press **Enter** for the login prompt.
 
 <details>
 <summary><b>It says FAILED.</b> Read the record, fix, run it again.</summary>
