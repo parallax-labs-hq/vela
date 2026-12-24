@@ -100,20 +100,32 @@ at 10.44.0.101. Tell the setup script the name before you run it (step
 ### Step 1. Download the scripts on adm-01
 
 On adm-01, joined to the update network, open **PowerShell** and run
-these two lines:
+these lines:
 
-```
+**PowerShell**
+
+```powershell
 cd $env:USERPROFILE\Downloads
 ```
 
-```
+**PowerShell**
+
+```powershell
 foreach ($s in "rsw-setup.rsc","rsw-check.rsc") { Invoke-WebRequest "https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/routeros/$s" -Headers @{ Accept = "application/vnd.github.raw" } -OutFile $s }
 ```
 
 The second line downloads both scripts from the official Vela repository
 through GitHub's API, which always serves the newest version.
 
-**You should see:** both files listed when you run dir rsw-*.
+Check they are there:
+
+**PowerShell**
+
+```powershell
+dir rsw-*
+```
+
+**You should see:** rsw-check.rsc and rsw-setup.rsc.
 
 ### Step 2. Download RouterOS for rsw-01
 
@@ -156,6 +168,8 @@ default configuration. If the sticker password does not work, or rsw-01 was used
 hand in an earlier version of a guide), reset it: click **New Terminal**,
 run the line below, type **y**, and wait 2 minutes.
 
+**New Terminal (WinBox)**
+
 ```
 /system reset-configuration skip-backup=yes
 ```
@@ -171,15 +185,20 @@ shows.
 
 1. Click **Files** in the left menu. Drag the routeros-7...-arm64.npk file
    from Downloads into the Files window and wait for the upload to finish.
-2. Click **New Terminal** and run:
+2. Click **New Terminal** in the left menu and run:
+
+**New Terminal (WinBox)**
 
 ```
 /system reboot
 ```
 
-   Type **y**. rsw-01 installs the update while it restarts (about 3
-   minutes). Connect again as in step 3, parts 3 and 4.
-3. Update the firmware to match. In **New Terminal**, run:
+   Type **y**. rsw-01 installs the update while it restarts, and WinBox
+   disconnects. Wait 3 minutes and connect again as in step 3, parts 3
+   and 4.
+3. Update the firmware to match. Click **New Terminal** again and run:
+
+**New Terminal (WinBox)**
 
 ```
 /system routerboard upgrade
@@ -187,14 +206,22 @@ shows.
 
    Type **y**, then restart again:
 
+**New Terminal (WinBox)**
+
 ```
 /system reboot
 ```
 
    Type **y**, wait 2 minutes and connect again.
+4. Click **New Terminal** and check the version:
 
-**You should see:** in **New Terminal**, /system resource print shows
-**version** with the release you downloaded.
+**New Terminal (WinBox)**
+
+```
+/system resource print
+```
+
+**You should see:** the **version** line shows the release you downloaded.
 
 ### Step 5. Upload the scripts
 
@@ -205,14 +232,19 @@ Downloads into the Files window.
 
 ### Step 6. Run the setup script
 
-In **New Terminal**, for a demo device only, first run this line. The
-router then keeps the name, so you never need the line again:
+**Demo device (px-rsw-01) only:** run this line first. The router then
+keeps the name, so you never need the line again. For a normal rsw-01, skip
+it.
+
+**New Terminal (WinBox)**
 
 ```
 :global velaName "px-rsw-01"
 ```
 
-Then, for every router:
+**Every router:**
+
+**New Terminal (WinBox)**
 
 ```
 /import file-name=rsw-setup.rsc
@@ -243,7 +275,7 @@ are information, not errors.
 
 ### Step 7. Run the check script
 
-In **New Terminal**:
+**New Terminal (WinBox)**
 
 ```
 /import file-name=rsw-check.rsc
@@ -252,10 +284,12 @@ In **New Terminal**:
 **You should see:** PASS lines and a last line starting with **READY**.
 Nothing else has to be plugged in: the check looks at the settings, not at
 the empty ports. A WARN about firmware means step 4, part 3 was skipped.
+The NOTE that the **school guard is off** is normal: the guard is for a
+range with [classroom Wi-Fi](classroom-wifi.md).
 
 ### Step 8. Save a copy of the settings
 
-In **New Terminal**, run:
+**New Terminal (WinBox)**
 
 ```
 /export file=rsw-01-provisioned
@@ -265,8 +299,13 @@ It saves the settings (without passwords) as rsw-01-provisioned.rsc in
 **Files**. Drag it from the Files window to adm-01's Downloads and keep it
 with the range's records.
 
-rsw-01 is ready. Unplug its power to put it away; it keeps every setting.
-Next is usually [vela-01](provision-vela-01.md), which joins on ether5.
+rsw-01 is ready.
+
+- **vela-01 already built:** leave rsw-01 on and adm-01 in ether2, and go to
+  [Join the range](provision-vela-01.md#join-the-range).
+- **vela-01 not built yet:** unplug rsw-01's power to put it away; it keeps
+  every setting. Next is usually [vela-01](provision-vela-01.md).
+
 Run the check script whenever it joins a range.
 
 > **px Hack: Label the ports.** Print the port map and stick a label
@@ -290,8 +329,12 @@ Run the check script whenever it joins a range.
 | Step 6: "This router ... has no port ..., so it is not rsw-01" | WinBox is connected to a different MikroTik, such as one on your home network. Nothing was changed. Connect to the RB5009 (step 3, part 3) and upload the scripts there |
 | Step 6: "No bridge named 'bridge'" | The router is not on the factory default configuration. Do the "Router used before?" reset in step 3 |
 | Step 6: WinBox disconnects | You connected by IP address. In Neighbors, connect again by **MAC Address** and run step 6 again: it is safe to repeat |
+| Step 6: the name came out as rsw-01, but it is a demo device | The velaName line was skipped. Run it, then run the setup script again: the name and address change to px-rsw-01 and 10.44.0.101 |
+| Step 6: "velaName must be rsw-01 ..." | The name has a typing mistake. Nothing was changed. Run the velaName line again exactly as shown, then the setup script |
+| Step 6 or 7 stops at a line ending in **in:** | This RouterOS does not know a port mirror setting. Press **Enter** until the script goes on, then check step 4 was done and run step 6 again |
 | Step 6: a NOTE about the mirror | This router's switch chip did not take the mirror settings, or mirrors one port only. Set port mirroring by hand for that model (Switch chip features, below) |
 | Check: "ether8 is not mirrored to ether7" | rsw-01 was provisioned before the second switch was added to its mirror. Run step 6 again: it is safe to repeat and changes nothing else |
+| Check: "School guard is damaged" | Something changed ether6 after the guard was turned on (a lab profile, for example). Turn it on again: [classroom Wi-Fi](classroom-wifi.md#step-9-turn-on-the-school-guard) |
 | Check: "The router has other addresses" | The factory address is still there. Run step 6 again |
 | Check: "DHCP hands out the gateway" | Run step 6 again. Devices that already took a lease: unplug and replug their cables |
 | After setup, WinBox by IP fails | Use 10.44.0.1 (px-rsw-01: 10.44.0.101), not 192.168.88.1, and check adm-01's Ethernet shows 10.44.0.51 (px-adm-01: 10.44.0.151) |

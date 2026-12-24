@@ -640,7 +640,8 @@ off.
 Do this part once rsw-01 is provisioned. adm-01 and rsw-01 are enough; the
 sensor and endpoint can come later.
 
-1. Cable vela-01's **lab port** (the built-in one) to rsw-01 **ether5**, and
+1. Plug rsw-01 into power and wait 1 minute.
+   Cable vela-01's **lab port** (the built-in one) to rsw-01 **ether5**, and
    adm-01 to **ether2**. Nothing on adm-01 changes:
    the cable is the only new thing.
 2. On adm-01, open **PowerShell** and connect to vela-01's lab address

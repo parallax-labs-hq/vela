@@ -30,7 +30,7 @@ a phase, lab or decision changes state.
 | Animus endpoint guide | Guide published 2026-12-14 (suspect Pi ep-01 + adm-01); first real run next | [animus-endpoint.md](setup/animus-endpoint.md) |
 | Lab addressing plan | **Live in every guide** (2026-12-14) | [range-builds.md section 2](range-builds.md#2-lab-addresses) |
 | Animus (ADR 0005) | **Built** 2026-12-14 (osquery only): host sensor, This machine view, Linux and Windows runners, practice script, Animus endpoint guide; first real run next | [ADR 0005](decisions/0005-animus-host-sensor.md) |
-| Classroom Wi-Fi lab (ADR 0004) | Design **accepted 2026-12-16**; guide still a draft (not run on gear); waiting on school IT's written approvals (Q27) | [classroom-wifi.md](setup/classroom-wifi.md) |
+| Classroom Wi-Fi lab (ADR 0004) | Design **accepted 2026-12-16**; guide still a draft (not run on gear); **school guard** (school workstations reach only vela-01 and the practice target) built 2026-12-24 and tested on a virtual router; waiting on school IT's written approvals (Q27) | [classroom-wifi.md](setup/classroom-wifi.md) |
 | ADR 0001 Pi benchmarks (tests 1, 2, 6) | **On hold** until the classroom Wi-Fi lab exists (parallax, 2026-12-13) | `scripts/bench/vela-bench-run.sh` |
 | Website parallax-labs.org | Live, public, HTTPS; search indexing off on purpose | parallax-labs.org repo |
 | Naming | Claude picks, parallax can veto (2026-12-13). **2026-12-16:** "station" retired; per device it is **sensor** (code renamed, old names still accepted), the whole setup is a **range**; srv-01 and ops-NN confirmed | [names-to-confirm.md](names-to-confirm.md) |

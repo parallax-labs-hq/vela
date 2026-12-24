@@ -103,6 +103,10 @@ A lab says when it moves a cable for the day.
 | sw-01 ether4 | ep-03, or sen-RT1 when a lab uses it |
 | sw-01 ether5 | ep-10 |
 
+The school guard ([classroom Wi-Fi, step 9](setup/classroom-wifi.md#step-9-turn-on-the-school-guard))
+must be **off** for this bench: ep-04 is a lab device on the lab Wi-Fi, and some labs
+move another device to ether6. Turn it on again before school workstations join.
+
 rsw-01's provisioning copies ether8 as well as ether6 to the sensor. Traffic between two devices on
 sw-01 never crosses ether8, so the sensor can't see it: several labs use
 that blind spot on purpose.

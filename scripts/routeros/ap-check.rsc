@@ -8,7 +8,14 @@
 # last line READY or NOT READY.
 
 :global velaName
-:if ([:typeof $velaName] != "str" || [:len $velaName] = 0) do={ :set velaName "ap-01" }
+# No name given: an access point that already has a role name keeps it, so
+# px-ap-01 stays px-ap-01 (velaName is forgotten at every restart).
+:if ([:typeof $velaName] != "str" || [:len $velaName] = 0) do={
+  :set velaName "ap-01"
+  :local id [/system identity get name]
+  :local il [:len $id]
+  :if ($il > 6 && $il <= 14) do={ :if ([:pick $id ($il - 6) $il] = "-ap-01") do={ :set velaName $id } }
+}
 :local name $velaName
 :local last 3
 :if ($name = "px-ap-01") do={ :set last 103 }
@@ -60,6 +67,9 @@
 :do { :if (![/ip service get reverse-proxy disabled]) do={ :set svcOn ($svcOn + 1) } } on-error={}
 :if ($svcOn = 0) do={ :put "PASS  Only WinBox and ssh are on" } else={ :set warns ($warns + 1); :put "WARN  Telnet, FTP, web, API or reverse-proxy service is on" }
 :if ([/ip dns get allow-remote-requests] = false) do={ :put "PASS  Answers no DNS lookups" } else={ :set fails ($fails + 1); :put "FAIL  Answers DNS lookups (allow-remote-requests)" }
+
+# School guard (school-guard.rsc)
+:if ([:len [/interface bridge filter find comment~"vela school-guard"]] = 3 && [:len [/interface bridge filter find comment~"vela school-guard" disabled=yes]] = 0) do={ :put "PASS  School guard is on: nobody on the lab Wi-Fi can sign in to this access point" } else={ :put "NOTE  School guard is off: turn it on before school workstations join the lab Wi-Fi" }
 
 :put ""
 :if ($fails = 0) do={ :put ("READY: " . $name . " passed with " . $warns . " warning(s).") } else={ :put ("NOT READY: " . $fails . " FAIL line(s), " . $warns . " warning(s). Fix the FAIL lines and run again.") }

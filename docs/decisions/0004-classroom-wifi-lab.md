@@ -95,6 +95,14 @@ The guide is [docs/setup/classroom-wifi.md](../setup/classroom-wifi.md)
   sensor's management port (open item; not needed for the first run
   because those devices have no services students can use without
   credentials).
+- **Follow-up built 2026-12-24:** the rule set is
+  [school-guard.rsc](../../scripts/routeros/school-guard.rsc), turned on in
+  step 9 of the guide. Wi-Fi clients reach only vela-01 and the practice
+  target (not their ssh), and nothing else, sen-RT1 included, reaches them.
+  It is a switch, not part of provisioning, because some labs put other
+  devices on ether6. Tested on a virtual RouterOS 7.24.8 router; not yet run
+  on the RB5009 or cAP ax. Cost: ap-01's traffic goes through rsw-01's
+  processor instead of its switch chip; nothing runs on a Pi.
 - To verify on the bench (first run): that RouterOS sends no router option
   when the DHCP network's gateway is empty; that the RB5009 mirrors ap-01's
   port in both directions; that client isolation blocks Wi-Fi-to-Wi-Fi

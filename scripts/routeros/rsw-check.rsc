@@ -94,6 +94,17 @@
   :if ($po = "auto-on") do={ :put "PASS  PoE on ether6: auto-on" } else={ :set warns ($warns + 1); :put ("WARN  PoE on ether6 is " . $po . ": an access point there gets no power") }
 } on-error={ :put "PASS  No PoE on this model (an access point needs its own power supply)" }
 
+# School guard (school-guard.rsc): fine on or off, never half on. (Bridge filter
+# rules only match "disabled=yes"; "disabled=no" finds nothing on RouterOS 7.24.)
+:local sg [:len [/interface bridge filter find comment~"vela school-guard"]]
+:if ($sg = 0) do={ :put "NOTE  School guard is off: turn it on before school workstations join the lab Wi-Fi" } else={
+  :local sgOk true
+  :if ([:len [/interface bridge filter find comment~"vela school-guard: drop the rest"]] != 4) do={ :set sgOk false }
+  :if ([:len [/interface bridge filter find comment~"vela school-guard" disabled=yes]] > 0) do={ :set sgOk false }
+  :if ([:len [/interface bridge port find interface=ether6 hw=no]] != 1) do={ :set sgOk false }
+  :if ($sgOk) do={ :put "PASS  School guard is on: lab Wi-Fi reaches only vela-01 and the practice targets" } else={ :set fails ($fails + 1); :put "FAIL  School guard is damaged: turn it on again with school-guard.rsc" }
+}
+
 # Management
 :local svcOn 0
 :foreach s in={"telnet";"ftp";"www";"www-ssl";"api";"api-ssl"} do={ :if (![/ip service get $s disabled]) do={ :set svcOn ($svcOn + 1) } }

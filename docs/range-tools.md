@@ -19,6 +19,7 @@ The commands are installed by `vela-setup` for the roles that use them:
 | `vela-play` | endpoints and sen-RT | Runs range plays: setup steps on an endpoint, scope-checked red-team steps on sen-RT |
 | `rsw-fault.rsc` | rsw-01, sw-01, ap-01 | A RouterOS script that plants and clears router and access-point faults |
 | `rsw-lab.rsc` | rsw-01, sw-01, ap-01 | A RouterOS script that builds a lab's profile on top of provisioning (guest VLAN, zones, branch links, IPv6) and resets it |
+| `school-guard.rsc` | rsw-01, ap-01 | A RouterOS script that limits school workstations on the lab Wi-Fi to vela-01 and the practice target, and keeps sen-RT1 and everything else away from them. On or off: [classroom Wi-Fi, step 9](setup/classroom-wifi.md#step-9-turn-on-the-school-guard) |
 | `lab-read.rsc` | rsw-01, sw-01, ap-01 | A RouterOS script that adds and removes the read-only "lab-read" sign-in for students |
 | `vela-hunt` | ep-02 | Builds and removes the Campaign 10 command-line scavenger hunt (the analyst account, folders and clues) |
 | `vela-race` | endpoints and the ops seat | The key-length race: brute-forces toy keys and factors tiny RSA moduli, with timings (cyb-p12) |

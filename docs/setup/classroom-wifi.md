@@ -58,7 +58,7 @@ Ethernet cables added in this guide: 2, Cat 6, 1 to 3 m.
 | 1 to 4 | Reference range's cables | Ethernet | rsw-01 ports 2 to 5 | Already connected |
 | 5 | ap-01, Ethernet port (PoE in) | Ethernet | rsw-01 port 6 (ether6) | Step 2 |
 | 6 | sen-N1, USB Ethernet adapter | Ethernet | rsw-01 port 7 (ether7) | Step 5 |
-| 7 | Each student workstation | Wi-Fi | SSID **vela-lab** on ap-01 | Step 9 |
+| 7 | Each student workstation | Wi-Fi | SSID **vela-lab** on ap-01 | Step 10 |
 | none | Each student workstation, Ethernet | Ethernet | the school network, as today | not changed |
 | none | rsw-01 port 1 (ether1, internet port) | none | **stays empty** | |
 
@@ -72,7 +72,7 @@ Ethernet cables added in this guide: 2, Cat 6, 1 to 3 m.
 | sen-N1 | 10.44.0.21 | 255.255.255.0 (/24) | none | Reference range |
 | sen-N1 capture port | **no address** | | | Step 6 |
 | adm-01 | 10.44.0.51 | 255.255.255.0 (/24) | none | Reference range |
-| Student workstations | rsw-01 hands out 10.44.0.200 to .254 on the lab Wi-Fi | 255.255.255.0 (/24) | **none** | Steps 1 and 9 |
+| Student workstations | rsw-01 hands out 10.44.0.200 to .254 on the lab Wi-Fi | 255.255.255.0 (/24) | **none** | Steps 1 and 10 |
 
 55 automatic addresses cover a class of up to 55 workstations.
 
@@ -194,9 +194,102 @@ student workstation) to **vela-lab** and open the same address on it.
 **You should see:** events from the laptop's address (10.44.0.2xx) to
 10.44.0.10 in **Event stream**, in both directions.
 
-## Part D: student workstations
+## Part D: the school guard
 
-### Step 9. Join the lab Wi-Fi and run the two-network check
+### Step 9. Turn on the school guard
+
+The school guard is a set of rules on rsw-01 and ap-01. With it on, a
+workstation on the lab Wi-Fi reaches only the Vela server and the practice
+target (ep-10), and nothing else in the range reaches the workstation. That
+includes the red-team workstation, sen-RT1.
+
+1. On adm-01, joined to the update network, open **PowerShell** and run:
+
+**PowerShell**
+
+```powershell
+cd $env:USERPROFILE\Downloads
+```
+
+**PowerShell**
+
+```powershell
+Invoke-WebRequest "https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/routeros/school-guard.rsc" -Headers @{ Accept = "application/vnd.github.raw" } -OutFile school-guard.rsc
+```
+
+2. In WinBox, connect to **ap-01** first. Click **Files** and drag
+   **school-guard.rsc** from Downloads into the Files window. Click **New
+   Terminal** and run:
+
+**New Terminal (ap-01)**
+
+```
+:global velaGuard "on"
+```
+
+**New Terminal (ap-01)**
+
+```
+/import file-name=school-guard.rsc
+```
+
+   **You should see:** **School guard is ON on ap-01.**
+
+3. In WinBox, connect to **rsw-01**. Drag **school-guard.rsc** into its
+   Files window too, click **New Terminal** and run the same two lines:
+
+**New Terminal (rsw-01)**
+
+```
+:global velaGuard "on"
+```
+
+**New Terminal (rsw-01)**
+
+```
+/import file-name=school-guard.rsc
+```
+
+   **You should see:** **School guard is ON on rsw-01**, with the two
+   addresses workstations can reach.
+
+4. On the test laptop from step 8, still on vela-lab, open **PowerShell**
+   and run these two lines (px devices: 10.44.0.110 and 10.44.0.101):
+
+**PowerShell (test laptop)**
+
+```powershell
+Test-NetConnection 10.44.0.10 -Port 8040
+```
+
+**PowerShell (test laptop)**
+
+```powershell
+Test-NetConnection 10.44.0.1 -Port 8291
+```
+
+   **You should see:** **TcpTestSucceeded : True** for the first and
+   **False** for the second.
+
+5. Reload the dashboard on the test laptop. On adm-01, **Event stream**
+   still shows the laptop's address in both directions, so the sensor still
+   sees the lab Wi-Fi.
+
+The guard stays on after a restart. **Turn it off** for a lab that puts a
+lab device (such as ep-04) on the lab Wi-Fi, or anything other than ap-01 on
+rsw-01 port 6: run the same lines with "off" in place of "on". Turn it back
+on before school workstations join again.
+
+While the guard is on, WinBox **Neighbors** on adm-01 no longer lists ap-01.
+Type its address, **10.44.0.3** (px-ap-01: 10.44.0.103), in **Connect To**
+instead.
+
+## Part E: student workstations
+
+**Stop here if step 9 did not pass.** School workstations join only with the
+school guard on.
+
+### Step 10. Join the lab Wi-Fi and run the two-network check
 
 On each workstation, with its Ethernet still connected to the school
 network:
@@ -254,7 +347,18 @@ stays on vela-01 and never goes into a repository.
 
 | Problem | Fix |
 |---|---|
-| Workstation loses internet after joining vela-lab | Step 9's route check shows a default route on Wi-Fi. Disconnect from vela-lab, run rsw-check on rsw-01 (step 1) and fix what it reports, reconnect |
+| Workstations stopped reaching the dashboard after step 9 | vela-01 must be in rsw-01 **port 5**: the guard lets the Vela server through on that port only |
+| A workstation can't open a practice target other than ep-10 | Turn the guard on again with a list. On rsw-01, run :global velaTargets "10.44.0.70,10.44.0.71" (your addresses) before the two lines in step 9 |
+| "a lab profile is still on" in step 9 | Reset the lab's profile first ([range tools](../range-tools.md)), then turn the guard on |
+| Workstation loses internet after joining vela-lab | Step 10's route check shows a default route on Wi-Fi. Disconnect from vela-lab, run rsw-check on rsw-01 (step 1) and fix what it reports, reconnect |
 | No events from Wi-Fi clients | On rsw-01: run rsw-check (step 1); its mirror lines must PASS. On sen-N1: sudo vela-check; the capture adapter line must PASS |
 | Workstation can't open 10.44.0.10:8040 | ipconfig: Wi-Fi must show 10.44.0.2xx. If it shows 169.254.x.x, rsw-01's DHCP server didn't answer: check ap-01's cable is in port 6 |
-| ap-01 doesn't appear in Neighbors | Check the cable is in port 6 and ap-01's light is on. On rsw-01: /interface ethernet poe print should show ether6 powered-on |
+| ap-01 doesn't appear in Neighbors | With the school guard on this is normal: connect to 10.44.0.3 by address. Guard off: check the cable is in port 6 and ap-01's light is on. On rsw-01: /interface ethernet poe print should show ether6 powered-on |
+
+## What the school guard does not cover
+
+It goes by address and port. A device on another lab port that takes the
+practice target's address is let through to the workstations, so do not run
+the arp-path play against ep-10 while school workstations are joined. A
+device that pretends to be vela-01 is blocked, because the guard accepts
+vela-01 only on port 5.

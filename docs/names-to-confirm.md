@@ -677,3 +677,9 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 | `accounts.sqlite3` | Where they are kept, next to Vela's store |
 | `vela-setup --student NAME`, group `vela-student` | A limited Linux account for a device's own screen |
 | `ui/login.html`, `ui/session.js`, "Sign in", "Sign out", "view only" | The sign-in page and the words on screen |
+
+## School guard (2026-12-24)
+
+| Name | What it is |
+|---|---|
+| **school guard**, `school-guard.rsc`; globals `velaGuard`, `velaTargets`; rule comments `vela school-guard: ...` | The rules on rsw-01 and ap-01 that limit school workstations to vela-01 and the practice targets |

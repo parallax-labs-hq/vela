@@ -52,8 +52,8 @@ values in "What ap-01 ends up with" in its admin page.
 
 Access points use .3 ([Range builds, section 2](../range-builds.md#2-lab-addresses)).
 A demo access point that shares a network with participant devices is
-px-ap-01 at 10.44.0.103. Tell both scripts the name before you run them
-(steps 6 and 7). The SSID stays vela-lab on both.
+px-ap-01 at 10.44.0.103. Tell the setup script the name before you run it
+(step 6); the check script reads it from the access point. The SSID stays vela-lab on both.
 
 </details>
 
@@ -212,8 +212,7 @@ lines, then **Done. ap-01 is provisioned.** The prompt changes to
    5 GHz channel school IT approved, then **OK**. If school IT named a
    transmit power, set it on the **Configuration** tab, **Tx Power**
    field. On the bench before approval, leave the channel on automatic.
-2. In **New Terminal** (for a demo device, run the velaName line from
-   step 6 first):
+2. In **New Terminal**:
 
 ```
 /import file-name=ap-check.rsc

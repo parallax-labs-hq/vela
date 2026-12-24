@@ -23,7 +23,14 @@
 :global velaName
 :global velaTimeZone
 :global velaWifiKey
-:if ([:typeof $velaName] != "str" || [:len $velaName] = 0) do={ :set velaName "ap-01" }
+# No name given: an access point that already has a role name keeps it, so
+# px-ap-01 stays px-ap-01 (velaName is forgotten at every restart).
+:if ([:typeof $velaName] != "str" || [:len $velaName] = 0) do={
+  :set velaName "ap-01"
+  :local id [/system identity get name]
+  :local il [:len $id]
+  :if ($il > 6 && $il <= 14) do={ :if ([:pick $id ($il - 6) $il] = "-ap-01") do={ :set velaName $id } }
+}
 :if ([:typeof $velaTimeZone] != "str" || [:len $velaTimeZone] = 0) do={ :set velaTimeZone "America/Los_Angeles" }
 :local name $velaName
 :local role "ap-01"
