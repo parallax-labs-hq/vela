@@ -4,7 +4,7 @@
  *
  * "assets" has the same shape as Vela's GET /api/assets, plus id, type, mac and
  * vendor. "links" is what a switch neighbor table (LLDP) and MAC table would add:
- * Vela does not collect those yet, so on a real network the wiring is a guess.
+ * vela-wiring reads those on a Vela server; without it, the wiring is a guess.
  *
  * link.source: "lldp" (the switch named its neighbor), "mac-table" (the switch
  * learned the address on that port), "guess" (nobody has confirmed it).

@@ -284,6 +284,8 @@ class Store:
             # Passive discovery: every address seen in traffic, and what it serves.
             self.db.execute("""CREATE TABLE IF NOT EXISTS assets(
                 ip TEXT PRIMARY KEY, doc TEXT, last_seen REAL)""")
+            # The latest wiring from vela-wiring: which device is on which switch port.
+            self.db.execute("CREATE TABLE IF NOT EXISTS wiring(id INTEGER PRIMARY KEY CHECK(id=1), doc TEXT)")
             self.db.execute("CREATE INDEX IF NOT EXISTS ev_event_id ON events(json_extract(doc, '$.event.id'))")
 
     def add(self, events):
@@ -343,6 +345,15 @@ class Store:
     def load_assets(self):
         with self.lock:
             return {r[0]: json.loads(r[1]) for r in self.db.execute("SELECT ip, doc FROM assets")}
+
+    def save_wiring(self, doc):
+        with self.lock:
+            self.db.execute("INSERT OR REPLACE INTO wiring(id,doc) VALUES(1,?)", (json.dumps(doc, separators=(",", ":")),))
+
+    def wiring(self):
+        with self.lock:
+            row = self.db.execute("SELECT doc FROM wiring WHERE id=1").fetchone()
+        return json.loads(row[0]) if row else None
 
     def cap(self, max_events):
         """Delete the oldest events beyond max_events. Returns rows removed."""
@@ -553,6 +564,15 @@ def ingest(events, store, forward=True):
             publish("host", {"sensor": e["vela"]["sensor"], "host": HOST_FACTS[e["vela"]["sensor"]]})
             if forward and CFG["forward_url"]:
                 _forward(e)
+            continue
+        if ds == "vela.wiring":           # switch ports, from scripts/vela-wiring (latest only)
+            w = e["vela"].get("wiring")
+            if isinstance(w, dict) and all(isinstance(w.get(k), list) for k in ("links", "switches")) and isinstance(w.get("macs"), dict):
+                store.save_wiring(w)
+                if forward and CFG["forward_url"]:
+                    _forward(e)
+            else:
+                STATS["rejected"] += 1
             continue
         if ds == "vela.scenario":         # TEST scenario step from vela-replay
             STORY["now"] = e["vela"].get("story")
@@ -1147,6 +1167,8 @@ class Handler(BaseHTTPRequestHandler):
                                     "coverage": cov, "previous": prev})
         if path == "/api/assets":
             return self._send(200, {"mode": CFG["mode"], "assets": assets_view()})
+        if path == "/api/wiring":         # null until vela-wiring has read a switch
+            return self._send(200, {"wiring": self.store.wiring()})
         if self.blue("GET", path, args):
             return
         return self.static(path)

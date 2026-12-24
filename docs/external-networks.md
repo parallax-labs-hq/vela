@@ -73,6 +73,11 @@ Passive first, active only if the authorization allows it.
 | AP controller | Every AP, its clients and SSIDs | Read-only API | Controller APIs (MikroTik CAPsMAN, UniFi, Aruba, Meraki, Cisco), one adapter each |
 | Host scan | Which hosts are up, open ports, services, OS guess | **Yes** (rate-limited, in scope only) | Nmap |
 
+> **Built for the lab, 2026-12-24:** the switch neighbor tables row, for
+> MikroTik switches ([guide](setup/network-map-cables.md)). `vela-wiring`
+> refuses any switch outside `10.44.0.0/16`. External networks wait for the
+> scope file.
+
 The result is an **inventory** (every device, its type, vendor, ports) and a
 **map** (how they connect). Revelo's network map panel already draws
 devices and links; it has to accept any number of devices from the inventory

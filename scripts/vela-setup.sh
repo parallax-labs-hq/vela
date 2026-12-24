@@ -640,6 +640,7 @@ TOOLS=(curl ca-certificates python3 openssh-server iputils-ping bind9-dnsutils n
 [[ "$TARGETS" == yes ]] && TOOLS+=(docker.io nftables)
 [[ "$LABDNS" == yes ]] && TOOLS+=(dnsmasq)
 [[ "$ROLE" == honeypot ]] && TOOLS+=(python3-venv python3-pip)
+[[ "$ROLE" == server || "$ROLE" == capitolium ]] && TOOLS+=(snmp)   # vela-wiring reads the switches with it
 if [[ "$ONLINE" == yes ]]; then
   # An offline install (Debian DVD or USB, no network mirror) leaves apt with
   # no online archive, so updates and tools could not download. Add Debian's
@@ -1351,6 +1352,38 @@ UNIT
         # A first backup now, so vela-check has no "No backup yet" on a new server.
         if ! compgen -G '/var/backups/vela/vela-backup-*.tar.gz' >/dev/null; then FIRST_BACKUP=yes; fi
       fi
+      # vela-wiring: reads switch ports for the Network Map. Installed, not
+      # turned on: an administrator does that once (sudo vela-wiring on).
+      if [[ -f "$src_scripts/vela-wiring" ]]; then
+        install -m 755 "$src_scripts/vela-wiring" /usr/local/bin/vela-wiring
+        cat > /etc/systemd/system/vela-wiring.service <<'UNIT'
+[Unit]
+Description=Vela switch port reader (real cables on the Network Map)
+After=network-online.target vela.service
+[Service]
+ExecStart=/usr/local/bin/vela-wiring serve
+DynamicUser=yes
+StateDirectory=vela-wiring
+RuntimeDirectory=vela-wiring
+RuntimeDirectoryMode=0750
+# The service is its own user and can't open /etc/vela/wiring.key: hand it a copy in memory.
+ExecStartPre=+/bin/sh -c 'install -m 400 -o "$(stat -Lc %%u /run/vela-wiring)" /etc/vela/wiring.key /run/vela-wiring/key'
+EnvironmentFile=/etc/vela/wiring.env
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+MemoryMax=128M
+Restart=on-failure
+RestartSec=30
+[Install]
+WantedBy=multi-user.target
+UNIT
+        systemctl daemon-reload >/dev/null 2>&1 || true
+        systemctl try-restart vela-wiring >/dev/null 2>&1 || true
+      fi
       # vela-mail: the practice inbox for the phishing lab (cyb-p02), on vela-01.
       # The unit is installed and enabled but loads only a small sample until the
       # instructor play pack's message set is present; restart it to reload.
@@ -1397,6 +1430,7 @@ command -v vela-fault >/dev/null && cmds+=", vela-fault"; command -v vela-play >
 command -v vela-hunt >/dev/null && cmds+=", vela-hunt"
 command -v vela-backup >/dev/null && cmds+=", vela-backup, vela-restore"
 command -v vela-accounts >/dev/null && cmds+=", vela-accounts"
+command -v vela-wiring >/dev/null && cmds+=", vela-wiring"
 command -v vela-check >/dev/null && ok "Commands: sudo vela-setup (run again any time), $cmds" \
   || note "vela-check not installed: put vela-check.sh next to vela-setup.sh and run again"
 

@@ -4,7 +4,7 @@
 
 ## What this tool is
 
-Every device Vela has found, drawn as a map you can rearrange. The logical view shows how devices connect; the physical view shows which room or rack each one is in. A dashed link is a guess until someone confirms it.
+Every device Vela has found, drawn as a map you can rearrange. The logical view shows how devices connect; the physical view shows which room or rack each one is in. A dashed link is a guess until someone confirms it, or until Vela reads the switches and sees the real cable.
 
 The panel shows the [Network Map app](../../ui/map/README.md), which has its own releases and also opens on its own.
 
@@ -18,6 +18,7 @@ Analysts learn a tool from its manuals. Start here.
 
 **Vela runbooks and docs**
 
+- [Show the real cables on the Network Map](../setup/network-map-cables.md)
 - [Monitoring an external network: discover and map](../external-networks.md)
 
 ## Learning targets

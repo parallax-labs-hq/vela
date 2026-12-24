@@ -1,0 +1,650 @@
+#!/usr/bin/env python3
+"""vela-wiring: ask the lab's switches which device is on which port, so the
+Network Map shows the real cables instead of guesses. Runs on vela-01.
+
+  sudo vela-wiring on [ADDRESS ...]   turn it on (asks for the read key once);
+                                      default switches: 10.44.0.1 and 10.44.0.2
+  sudo vela-wiring off                turn it off and forget the key
+  sudo vela-wiring status             what each switch answered last
+  sudo vela-wiring show               every cable, as a table
+  vela-wiring serve                   the service itself (systemd runs this)
+
+Read-only, three sources, nothing is scanned:
+  1. The switches' own tables, over SNMPv3 (signed and encrypted): neighbor
+     names (LLDP), the MAC address table, port names and labels, ARP.
+     Turn that on per switch with scripts/routeros/snmp-read.rsc.
+  2. ARP questions devices broadcast to the whole lab anyway. Hearing them
+     tells Vela which address belongs to which MAC. Vela sends none itself.
+  3. What it saw before, so a device that is off keeps its cable on the map.
+
+Limits (hard rule 1): only switches in 10.44.0.0/16, the range Parallax Labs
+reserves for its labs; only after you confirm the network is yours; listening
+only on the port that holds a lab address and is not the way to the internet.
+
+Results go to vela-store as one vela.wiring record a minute. Addresses stay on
+this device. Pi 5 cost (estimate): 15 MB RAM, about 2 s of light work a minute.
+"""
+import getpass
+import ipaddress
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.request
+
+LAB = ipaddress.ip_network("10.44.0.0/16")
+USER = "vela-read"                    # the SNMPv3 name snmp-read.rsc creates
+ENV_FILE, KEY_FILE, VIEW_FILE = "/etc/vela/wiring.env", "/etc/vela/wiring.key", "/run/vela-wiring/view.json"
+ACK = "lab-network-only"
+EVERY = 60                            # seconds between rounds
+RECENT = 150                          # a neighbor name still counts if heard in the last two rounds
+SHARED = 3600                         # a port that had several devices at once counts as shared this long
+FORGET = 30 * 86400                   # Vela forgets a device it has not seen for 30 days
+
+OID = {
+    "sys": "1.3.6.1.2.1.1", "if_name": "1.3.6.1.2.1.31.1.1.1.1", "if_label": "1.3.6.1.2.1.31.1.1.1.18",
+    "if_mac": "1.3.6.1.2.1.2.2.1.6", "if_up": "1.3.6.1.2.1.2.2.1.8", "own_ip": "1.3.6.1.2.1.4.20.1.2",
+    "arp": "1.3.6.1.2.1.4.22.1.2", "base_port": "1.3.6.1.2.1.17.1.4.1.2", "fdb": "1.3.6.1.2.1.17.4.3.1.2",
+    "fdb_vlan": "1.3.6.1.2.1.17.7.1.2.2.1.2", "lldp_port": "1.0.8802.1.1.2.1.3.7.1.3",
+    "lldp": "1.0.8802.1.1.2.1.4.1.1", "lldp_ip": "1.0.8802.1.1.2.1.4.2.1.3",
+}
+
+
+class WiringError(Exception):
+    pass
+
+
+# ---------------------------------------------------------------- reading one switch
+def parse_walk(text, base):
+    """snmpbulkwalk -On -Oe -Ox output -> {index after base: int, bytes or str}."""
+    out, idx = {}, None
+    for line in text.splitlines():
+        m = re.match(r"\.([\d.]+) = (?:([A-Za-z0-9-]+): ?)?(.*)$", line)
+        if not m:                                     # long hex values wrap onto more lines
+            if idx is not None and isinstance(out.get(idx), bytes) and re.fullmatch(r"[0-9A-Fa-f ]+", line.strip() or "-"):
+                out[idx] += bytes.fromhex(line)
+            continue
+        oid, kind, val = m.groups()
+        idx = None
+        if not oid.startswith(base + ".") or val.startswith("No "):
+            continue
+        idx = oid[len(base) + 1:]
+        if kind == "Hex-STRING":
+            out[idx] = bytes.fromhex(val)
+        elif kind in ("INTEGER", "Gauge32", "Counter32"):
+            out[idx] = int(re.search(r"-?\d+", val).group())
+        else:
+            out[idx] = b"" if val == '""' else val.strip('"')
+    return out
+
+
+def text(v):
+    return (v.decode("utf-8", "replace") if isinstance(v, bytes) else str(v or "")).strip("\0 ")
+
+
+def mac_str(b):
+    if isinstance(b, (list, tuple, bytes)) and len(b) == 6:
+        return ":".join("%02x" % x for x in b)
+    s = text(b).lower().replace("-", ":")
+    return s if re.fullmatch(r"([0-9a-f]{2}:){5}[0-9a-f]{2}", s) else ""
+
+
+def tail(idx, n):
+    return [int(x) for x in idx.split(".")[-n:]]
+
+
+def snmp_walker(ip, conf_dir):
+    """Net-SNMP does the talking. The key is in a private config folder, never on the command line."""
+    env = dict(os.environ, SNMPCONFPATH=conf_dir, MIBS="", SNMP_PERSISTENT_DIR=conf_dir)
+
+    def walk(base):
+        r = subprocess.run(["snmpbulkwalk", "-On", "-Oe", "-Ox", "-t", "2", "-r", "1", ip, base], env=env,
+                           capture_output=True, text=True, timeout=60)
+        if r.returncode:
+            # The first run also reports the scratch folder it made; that is not the error.
+            err = [x for x in (r.stderr or r.stdout).splitlines() if x.strip() and not x.startswith("Created directory")]
+            raise WiringError(err[0] if err else "no answer")
+        return parse_walk(r.stdout, base)
+    return walk
+
+
+def read_switch(ip, walk):
+    """Everything Vela needs from one switch, as plain JSON-able data."""
+    sysinfo = walk(OID["sys"])
+    names, labels, up = walk(OID["if_name"]), walk(OID["if_label"]), walk(OID["if_up"])
+    if_mac = {i: mac_str(m) for i, m in walk(OID["if_mac"]).items()}
+    ports = {i: {"name": text(n), "label": text(labels.get(i, "")), "up": up.get(i) == 1, "mac": if_mac.get(i, "")}
+             for i, n in names.items()}
+    own_ips = [i for i in walk(OID["own_ip"]) if not i.startswith("127.")]
+    base = {k: str(v) for k, v in walk(OID["base_port"]).items()}
+    vlans = {}
+    for idx, _ in walk(OID["fdb_vlan"]).items():
+        vlan = int(idx.split(".")[0])
+        if vlan:
+            vlans[mac_str(tail(idx, 6))] = vlan
+    for i in base.values():
+        if i in ports:
+            ports[i]["switched"] = True                 # part of the switch, not a routed or mirror port
+    fdb = {}
+    for idx, port in walk(OID["fdb"]).items():
+        m = tail(idx, 6)
+        if str(port) in base and not m[0] & 1:
+            fdb[mac_str(m)] = {"port": base[str(port)], "vlan": vlans.get(mac_str(m), 0)}
+    arp = {".".join(idx.split(".")[-4:]): mac_str(m) for idx, m in walk(OID["arp"]).items() if mac_str(m)}
+    # LLDP numbers ports its own way on some makes, so go by the port's name first.
+    by_name = {p["name"]: i for i, p in ports.items()}
+    local = {i: by_name.get(text(n), i) for i, n in walk(OID["lldp_port"]).items()}
+    rem = {}
+    for idx, v in walk(OID["lldp"]).items():
+        col, _, row = idx.partition(".")
+        rem.setdefault(row, {})[col] = v
+    for idx in walk(OID["lldp_ip"]):
+        p = idx.split(".")                              # time.port.row.type.length.address...
+        if p[3:5] == ["1", "4"]:
+            rem.setdefault(".".join(p[:3]), {})["ip"] = ".".join(p[5:9])
+    neighbors = []
+    for row, r in rem.items():
+        num = row.split(".")[1]
+        caps = r.get("12") or r.get("11") or b""
+        caps = caps if isinstance(caps, bytes) else caps.encode("latin-1")
+        neighbors.append({"port": local.get(num, num), "mac": mac_str(r.get("5", "")) if r.get("4", 4) == 4 else "",
+                          # Type 3 is a MAC. Anything else is a name, and "ether1" is six bytes too.
+                          "their_port": mac_str(r.get("7", "")) if r.get("6") == 3 else text(r.get("7", "")),
+                          "name": text(r.get("9", "")), "ip": r.get("ip", ""), "caps": caps[0] if caps else 0})
+    return {"ip": ip, "name": text(sysinfo.get("5.0", "")) or ip, "about": text(sysinfo.get("1.0", ""))[:120], "ports": ports,
+            "ips": sorted(set(own_ips) | {ip}), "macs": sorted({m for m in if_mac.values() if m and m != "00:00:00:00:00:00"}),
+            "fdb": fdb, "arp": arp, "neighbors": [n for n in neighbors if n["port"] in ports]}
+
+
+# ---------------------------------------------------------------- from tables to cables
+def new_state():
+    return {"switches": {}, "places": {}, "ips": {}, "neighbors": {}, "shared": {}, "moved": {}}
+
+
+def remember_ip(state, ip, mac, now):
+    try:
+        ok = ipaddress.ip_address(ip) in LAB
+    except ValueError:
+        return
+    if ok and mac and mac != "00:00:00:00:00:00" and not int(mac[:2], 16) & 1:
+        state["ips"][ip] = {"mac": mac, "seen": now}
+
+
+def pick_port(sw, name):
+    """The switch's port that a neighbor calls NAME: a port name, bridge/port, or the port's MAC."""
+    for want in (name, name.rsplit("/", 1)[-1]):
+        for i, p in sw["ports"].items():
+            if want and want in (p["name"], p["mac"]):
+                return i
+    return None
+
+
+def switch_links(switches):
+    """Cables between switches Vela can read: [(ip, port, ip, port, source)]."""
+    owner = {m: ip for ip, s in switches.items() for m in s["macs"]}
+    owner.update({a: ip for ip, s in switches.items() for a in s["ips"]})
+    named = {}
+    for ip, s in switches.items():
+        named.setdefault(s["name"], []).append(ip)
+    links, done = {}, set()
+    for a, s in switches.items():
+        for n in s["neighbors"]:
+            b = owner.get(n["mac"]) or owner.get(n["ip"])
+            if not b and len(named.get(n["name"], [])) == 1:
+                b = named[n["name"]][0]
+            if not b or b == a:
+                continue
+            q = pick_port(switches[b], n["their_port"])
+            if q is None:                               # let the other end say which port it is
+                q = next((m["port"] for m in switches[b]["neighbors"] if m["mac"] in s["macs"] or m["ip"] in s["ips"]), None)
+            done.add(frozenset((a, b)))
+            ends = sorted([(a, n["port"]), (b, q)], key=lambda e: tuple(map(int, e[0].split("."))))
+            links[tuple(ends)] = ends[0] + ends[1] + ("lldp",)
+    # No LLDP between two switches: they are cabled directly if each learned the
+    # other on some port and no third switch sits on both of those ports.
+    def toward(x, y):
+        return next((switches[x]["fdb"][m]["port"] for m in switches[y]["macs"] if m in switches[x]["fdb"]), None)
+    ips = sorted(switches, key=lambda i: tuple(map(int, i.split("."))))
+    for i, a in enumerate(ips):
+        for b in ips[i + 1:]:
+            p, q = toward(a, b), toward(b, a)
+            if frozenset((a, b)) in done or p is None or q is None:
+                continue
+            if any(c not in (a, b) and toward(a, c) == p and toward(b, c) == q for c in ips):
+                continue
+            links[((a, p), (b, q))] = (a, p, b, q, "mac-table")
+    return list(links.values()), toward
+
+
+def is_ap(n):
+    return bool(n["caps"] & 0x10 or re.search(r"(^|-)ap-\d+$", n["name"]))
+
+
+def build(state, reads, now):
+    """Update what Vela remembers with this round's reads, and return the wiring view."""
+    for ip, r in reads.items():
+        if "error" in r:
+            state["switches"].setdefault(ip, {"ip": ip, "name": "", "read": 0})["error"] = r["error"]
+        else:
+            state["switches"][ip] = dict(r, read=now)
+            for a, m in r["arp"].items():
+                remember_ip(state, a, m, now)
+    for ip in [i for i in state["switches"] if i not in reads]:     # taken off the list
+        del state["switches"][ip]
+    sw = {ip: s for ip, s in state["switches"].items() if s.get("read")}
+    own = {m for s in sw.values() for m in s["macs"]}
+    own_ips = {a for s in sw.values() for a in s["ips"]}
+    cables, toward = switch_links(sw)
+    uplinks = {(a, p) for a, p, _, _, _ in cables} | {(b, q) for _, _, b, q, _ in cables}
+    uplinks |= {(a, toward(a, b)) for a in sw for b in sw if a != b}
+
+    for ip, s in sw.items():
+        if s["read"] != now:
+            continue
+        for n in s["neighbors"]:
+            if (ip, n["port"]) not in uplinks:
+                state["neighbors"]["%s|%s" % (ip, n["port"])] = dict(n, seen=now)
+        for mac, e in s["fdb"].items():
+            if mac in own or (ip, e["port"]) in uplinks:
+                continue
+            old = state["places"].get(mac) or {}
+            same = (old.get("switch"), old.get("port")) == (ip, e["port"])
+            state["places"][mac] = {"switch": ip, "port": e["port"], "vlan": e["vlan"], "since": old["since"] if same else now, "seen": now}
+    # A device moved from one switch to another can leave an old line in RouterOS's
+    # SNMP table (seen on 7.24.8): then each switch says "it is on the other one".
+    # Believe neither. Two rounds in a row, because the reads are not simultaneous.
+    lost = {}
+    for a, p, b, q, _ in cables:
+        if sw[a]["read"] == now == sw[b]["read"]:
+            for mac in sw[a]["fdb"].keys() & sw[b]["fdb"].keys():
+                if mac not in own and sw[a]["fdb"][mac]["port"] == p and sw[b]["fdb"][mac]["port"] == q:
+                    lost[mac] = {"switches": [a, b], "rounds": state["moved"].get(mac, {}).get("rounds", 0) + 1, "seen": now}
+    read_now = {ip for ip, s in sw.items() if s["read"] == now}
+    state["moved"] = dict({m: v for m, v in state["moved"].items() if not set(v["switches"]) <= read_now and now - v["seen"] < SHARED}, **lost)
+    for mac, v in state["moved"].items():
+        if v["rounds"] > 1:
+            state["places"].pop(mac, None)
+    for table in ("places", "ips", "neighbors"):
+        for k in [k for k, v in state[table].items() if now - v["seen"] > FORGET]:
+            del state[table][k]
+
+    heard = {v["mac"] for v in state["ips"].values()}   # no address in a day: likely a passing phone
+    for m in [m for m, v in state["places"].items() if m not in heard and now - v["seen"] > 86400]:
+        del state["places"][m]
+
+    ip_of = {}
+    for ip, v in sorted(state["ips"].items(), key=lambda kv: kv[1]["seen"]):
+        if ip not in own_ips:
+            ip_of[v["mac"]] = ip
+    def end(mac="", ip="", name=""):
+        return {k: v for k, v in (("mac", mac), ("ip", ip or ip_of.get(mac, "")), ("name", name)) if v}
+    def port(ip, i):
+        return sw[ip]["ports"].get(i or "", {}).get("name", "")
+
+    links = [{"a": end(ip=a, name=sw[a]["name"]), "a_port": port(a, p), "a_label": sw[a]["ports"].get(p, {}).get("label", ""),
+              "b": end(ip=b, name=sw[b]["name"]), "b_port": port(b, q), "kind": "ethernet", "source": src,
+              "seen": min(sw[a]["read"], sw[b]["read"])} for a, p, b, q, src in cables]
+    on_port = {}
+    for mac, p in state["places"].items():
+        if p["switch"] in sw and mac not in own and (p["switch"], p["port"]) not in uplinks:
+            on_port.setdefault((p["switch"], p["port"]), []).append((mac, p))
+    for key, n in state["neighbors"].items():
+        ip, _, i = key.partition("|")
+        if ip in sw and (ip, i) not in uplinks:
+            on_port.setdefault((ip, i), [])
+    for (ip, i), group in sorted(on_port.items()):
+        n = state["neighbors"].get("%s|%s" % (ip, i))
+        newest = max([p["seen"] for _, p in group] + [n["seen"] if n else 0])
+        if n and n["seen"] < newest - RECENT:
+            n = None
+        named = "lldp"
+        if not n:                                       # an access point that can't name itself: go by the lab plan (.3 and .4)
+            for m, p in group:
+                plan = re.fullmatch(r"10\.44\.0\.(10)?([34])", ip_of.get(m, ""))
+                if plan and len(group) > 1:
+                    n, named = {"port": i, "mac": m, "their_port": "", "ip": ip_of[m], "caps": 0x10, "seen": p["seen"],
+                                "name": "%sap-0%d" % ("px-" if plan.group(1) else "", int(plan.group(2)) - 2)}, "mac-table"
+        here = sw[ip]
+        first = {"a": end(ip=ip, name=here["name"]), "a_port": port(ip, i), "a_label": here["ports"].get(i, {}).get("label", "")}
+        wifi = bool(re.match(r"(wlan|wifi|cap)", port(ip, i), re.I))
+        def cable(a, b, source, seen, **more):
+            links.append(dict(a if "a" in a else {"a": a, "a_port": "", "a_label": ""}, b=b, **dict({"b_port": "", "kind": "ethernet", "source": source, "seen": seen}, **more)))
+        if wifi:                                        # an access point's own radio: everyone on it is a client
+            for mac, p in group:
+                cable(dict(first, a_port="Wi-Fi"), end(mac), "mac-table", p["seen"], kind="wifi", b_port="Wi-Fi", vlan=p["vlan"])
+            continue
+        if n:
+            nip = n["ip"]
+            nmac = next((m for m, _ in group if m == n["mac"] or (nip and ip_of.get(m) == nip)), n["mac"])
+            seen = max([n["seen"]] + [p["seen"] for m, p in group if m == nmac])
+            me = dict(end(nmac, nip, n["name"]), relay=bool(n["caps"] & 0x70) or is_ap(n))
+            cable(first, me, named, seen, b_port="" if mac_str(n["their_port"]) else n["their_port"].rsplit("/", 1)[-1])
+            # Other addresses of the same box (one maker's block, no IP of their own) are not devices.
+            group = [(m, p) for m, p in group if m != nmac and not (m[:14] == nmac[:14] and m not in ip_of)]
+            if me["relay"]:
+                for mac, p in group:
+                    ap = is_ap(n)
+                    cable(me, end(mac), "behind", p["seen"], kind="wifi" if ap else "ethernet", vlan=p["vlan"],
+                          **({"a_port": "Wi-Fi", "b_port": "Wi-Fi"} if ap else {}))
+                continue
+            if not any(p["seen"] >= newest - RECENT for _, p in group):
+                continue
+        # On the port now: seen in the latest read. The switch itself remembers a quiet device for 5 minutes.
+        fresh, spot = [g for g in group if g[1]["seen"] == max(p["seen"] for _, p in group)], "%s|%s" % (ip, i)
+        if len(fresh) + bool(n) > 1:
+            state["shared"][spot] = now
+        if now - state["shared"].get(spot, -SHARED) >= SHARED:                   # one device: that is the cable (an older one was unplugged)
+            for mac, p in fresh:
+                cable(first, end(mac), "mac-table", p["seen"], vlan=p["vlan"])
+        else:                                           # several on one port: something is splitting it
+            hub = {"hub": "%s %s" % (here["name"], port(ip, i))}
+            cable(first, hub, "shared", newest)
+            for mac, p in group:
+                cable(hub, end(mac), "shared", p["seen"], vlan=p["vlan"])
+    # The moved device is on a port that is up and has nothing else on it. If only
+    # one port fits, name it, but as a guess.
+    moved = [m for m, v in state["moved"].items() if v["rounds"] > 1]
+    for mac in moved:
+        fits = [(ip, i) for ip in state["moved"][mac]["switches"] for i, p in sw.get(ip, {}).get("ports", {}).items()
+                if p["up"] and p.get("switched") and (ip, i) not in uplinks and "%s|%s" % (ip, i) not in state["neighbors"]
+                and not any(e["port"] == i for m, e in sw[ip]["fdb"].items() if m not in own)]
+        if len(fits) == 1 and len(moved) == 1:
+            ip, i = fits[0]
+            links.append({"a": end(ip=ip, name=sw[ip]["name"]), "a_port": port(ip, i), "a_label": sw[ip]["ports"][i]["label"],
+                          "b": end(mac), "b_port": "", "kind": "ethernet", "source": "guess", "seen": now})
+    return {"updated": now, "links": links, "moved": moved, "macs": {ip: m for m, ip in ip_of.items() if m not in own},
+            # One device with an older or second address (it changed zones, say): old address -> the one in use.
+            "aliases": {ip: ip_of[v["mac"]] for ip, v in state["ips"].items() if ip not in own_ips and v["mac"] not in own and ip_of[v["mac"]] != ip},
+            "switches": [{"ip": ip, "name": s["name"], "ips": s.get("ips", [ip]), "about": s.get("about", ""), "read": s["read"],
+                          "error": s.get("error", ""), "ports": [{k: p[k] for k in ("name", "label", "up")} for p in s.get("ports", {}).values()]}
+                         for ip, s in sorted(state["switches"].items())]}
+
+
+# ---------------------------------------------------------------- listening for ARP
+def lab_port():
+    """(interface, address, mac) that holds a lab address, or a reason not to listen."""
+    r = subprocess.run(["ip", "-j", "addr", "show"], capture_output=True, text=True)
+    found = [(i["ifname"], a["local"], i.get("address", "")) for i in json.loads(r.stdout or "[]")
+             for a in i.get("addr_info", []) if a.get("family") == "inet" and ipaddress.ip_address(a["local"]) in LAB]
+    if not found:
+        raise WiringError("no port on this device has a lab address (10.44.x.x)")
+    routes = json.loads(subprocess.run(["ip", "-j", "route", "show", "default"], capture_output=True, text=True).stdout or "[]")
+    if found[0][0] in {x.get("dev") for x in routes}:
+        raise WiringError("%s is also the way to the internet, so Vela does not listen on it" % found[0][0])
+    return found[0]
+
+
+def arp_sender(frame):
+    """(ip, mac) of whoever sent this ARP frame, or None."""
+    if len(frame) < 42 or frame[12:14] != b"\x08\x06" or frame[14:20] != b"\x00\x01\x08\x00\x06\x04":
+        return None
+    ip = socket.inet_ntoa(frame[28:32])
+    return None if ip == "0.0.0.0" else (ip, mac_str(frame[22:28]))
+
+
+def listen(iface, heard, lock):
+    s = socket.socket(socket.AF_PACKET, socket.SOCK_RAW, socket.htons(0x0806))   # ARP only, no other traffic
+    s.bind((iface, 0x0806))
+    while True:
+        try:
+            got = arp_sender(s.recv(128))
+        except OSError:                                 # cable out: wait for the port to come back
+            time.sleep(5)
+            continue
+        if got:
+            with lock:
+                if len(heard) < 5000:
+                    heard[got[0]] = got[1]
+
+
+# ---------------------------------------------------------------- the service
+def settings():
+    cfg = {}
+    try:
+        with open(ENV_FILE) as f:
+            cfg = dict(line.strip().split("=", 1) for line in f if "=" in line and not line.startswith("#"))
+    except OSError:
+        pass
+    cfg.update({k: v for k, v in os.environ.items() if k.startswith(("VELA_WIRING_", "VELA_STORE_URL", "VELA_LIVE_ACK"))})
+    return cfg
+
+
+def check_switches(items):
+    out = []
+    for a in items:
+        try:
+            ok = ipaddress.ip_address(a) in LAB
+        except ValueError:
+            ok = False
+        if not ok:
+            raise WiringError("%s is not a lab address. Vela reads switches in 10.44.0.0/16 only (hard rule 1)." % a)
+        if a not in out:
+            out.append(a)
+    if not out:
+        raise WiringError("no switches listed. Turn it on with: sudo vela-wiring on")
+    return out
+
+
+def write_conf(folder, key):
+    path = os.path.join(folder, "snmp.conf")
+    with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+        f.write('defVersion 3\ndefSecurityName %s\ndefSecurityLevel authPriv\ndefAuthType SHA\ndefPrivType AES\n'
+                'defAuthPassphrase "%s"\ndefPrivPassphrase "%s"\n' % (USER, key, key))
+
+
+def good_key(key):
+    return bool(re.fullmatch(r"[A-Za-z0-9._-]{12,64}", key))
+
+
+def send(url, view):
+    e = {"event": {"kind": "state", "dataset": "vela.wiring"},
+         "vela": {"mode": "LIVE", "source": "vela-wiring", "sensor": socket.gethostname(), "wiring": view}}
+    urllib.request.urlopen(urllib.request.Request(url, data=json.dumps(e).encode(), headers={"Content-Type": "application/json"}), timeout=10).read()
+
+
+def read_all(switches, conf):
+    reads = {}
+    def one(ip):
+        try:
+            reads[ip] = read_switch(ip, snmp_walker(ip, conf))
+        except (WiringError, subprocess.TimeoutExpired, ValueError, OSError) as ex:
+            reads[ip] = {"error": str(ex)[:200]}
+    jobs = [threading.Thread(target=one, args=(ip,)) for ip in switches]
+    for j in jobs:
+        j.start()
+    for j in jobs:
+        j.join()
+    return reads
+
+
+def save(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(os.open(path + ".new", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+        json.dump(data, f)
+    os.replace(path + ".new", path)
+
+
+def serve(rounds=0):
+    cfg = settings()
+    if cfg.get("VELA_LIVE_ACK") != ACK:
+        raise WiringError("not confirmed as a lab network you control. Turn it on with: sudo vela-wiring on")
+    switches = check_switches(cfg.get("VELA_WIRING_SWITCHES", "").replace(",", " ").split())
+    url = cfg.get("VELA_STORE_URL", "http://127.0.0.1:8040/api/ingest")
+    with open(os.path.join(os.environ.get("RUNTIME_DIRECTORY", os.path.dirname(KEY_FILE)), "key" if "RUNTIME_DIRECTORY" in os.environ else "wiring.key")) as f:
+        key = f.read().strip()
+    if not good_key(key):
+        raise WiringError("the saved read key is not usable. Run: sudo vela-wiring on")
+    state_file = os.path.join(os.environ.get("STATE_DIRECTORY", "/var/lib/vela-wiring"), "wiring.json")
+    try:
+        with open(state_file) as f:
+            state = dict(new_state(), **json.load(f))
+    except (OSError, ValueError):
+        state = new_state()
+    heard, lock, me = {}, threading.Lock(), None
+    try:
+        me = lab_port()
+        threading.Thread(target=listen, args=(me[0], heard, lock), daemon=True).start()
+        print("vela-wiring: hearing ARP on %s" % me[0], flush=True)
+    except (WiringError, OSError) as ex:
+        print("vela-wiring: not listening for ARP: %s" % ex, flush=True)
+    said, n = {}, 0
+    with tempfile.TemporaryDirectory(prefix="vela-wiring-") as conf:
+        write_conf(conf, key)
+        while True:
+            start = time.time()
+            now = int(start)
+            with lock:
+                fresh, _ = dict(heard), heard.clear()
+            if me:
+                fresh[me[1]] = me[2]
+            for ip, mac in fresh.items():
+                remember_ip(state, ip, mac, now)
+            view = build(state, read_all(switches, conf), now)
+            for s in view["switches"]:                  # log changes only
+                msg = "%s: %s" % (s["ip"], s["error"] or "reading %s" % s["name"])
+                if said.get(s["ip"]) != msg:
+                    said[s["ip"]] = msg
+                    print("vela-wiring: " + msg, flush=True)
+            save(state_file, state)
+            try:
+                send(url, view)
+                said.pop("store", None)
+                view["sent"] = True
+            except OSError as ex:
+                if not said.get("store"):
+                    print("vela-wiring: vela-store did not answer (%s); trying again every minute" % ex, flush=True)
+                said["store"] = "down"
+            save(os.path.join(os.environ.get("RUNTIME_DIRECTORY", os.path.dirname(state_file)), "view.json"), view)
+            n += 1
+            if n == rounds:
+                return
+            time.sleep(max(5, EVERY - (time.time() - start)))
+
+
+# ---------------------------------------------------------------- the command
+def last_view():
+    """The last round, from the running service (root only: it lists every device)."""
+    try:
+        with open(VIEW_FILE) as f:
+            return json.load(f)
+    except PermissionError:
+        raise WiringError("run it with sudo")
+    except (OSError, ValueError):
+        return {}
+
+
+def who(e):
+    return e.get("hub") and "(shared port)" or e.get("name") or e.get("ip") or e.get("mac", "?")
+
+
+HINTS = [(r"timeout|no response", "no answer. Check its cable, then that snmp-read.rsc ran on it with the same read key"),
+         (r"unknown user|authentication|decrypt|passphrase", "it answered, but the key does not match. Run snmp-read.rsc again on it, then: sudo vela-wiring on"),
+         (r"snmpbulkwalk", "the snmp tools are missing. Run sudo vela-setup on the update network")]
+
+
+def explain(error):
+    return next((h for p, h in HINTS if re.search(p, error, re.I)), error)
+
+
+def status():
+    v = last_view()
+    if not v:
+        print("Off, or not finished its first read. Turn it on: sudo vela-wiring on\nLog: sudo journalctl -u vela-wiring -n 20")
+        return 1
+    for s in v["switches"]:
+        when = time.strftime("%H:%M:%S", time.localtime(s["read"])) if s["read"] else "never"
+        print("  %-5s %-12s %-14s last read %s%s" % ("OK" if not s["error"] else "FAIL", s["ip"], s["name"], when, ": " + explain(s["error"]) if s["error"] else ""))
+    print("  %d cables found" % len([l for l in v["links"] if l["source"] != "guess"]))
+    if not v.get("sent"):
+        print("  FAIL  Vela did not take them. Check it: sudo systemctl status vela")
+    if v.get("moved"):
+        print("  %d device(s) moved and the switches have not caught up. Unplug and plug in again: %s"
+              % (len(v["moved"]), ", ".join(next((i for i, m in v["macs"].items() if m == x), x) for x in v["moved"])))
+    return 1 if any(s["error"] for s in v["switches"]) or not v.get("sent") else 0
+
+
+def show():
+    v = last_view()
+    print("%-12s %-14s %-24s %-14s %s" % ("FROM", "PORT", "TO", "THEIR PORT", "HOW WE KNOW"))
+    how = {"lldp": "neighbor name", "mac-table": "MAC table", "behind": "behind a neighbor", "guess": "a guess: it moved", "shared": "shares the port"}
+    for l in v.get("links", []):
+        print("%-12s %-14s %-24s %-14s %s" % (who(l["a"]), l["a_port"] or "-", who(l["b"]), l["b_port"] or "-", how.get(l["source"], l["source"])))
+    return 0
+
+
+def turn_on(args):
+    if os.geteuid():
+        raise WiringError("run it with sudo")
+    if not shutil.which("snmpbulkwalk"):
+        raise WiringError("the snmp tools are missing. Run sudo vela-setup on the update network, then try again")
+    if not os.path.exists("/etc/systemd/system/vela-wiring.service"):
+        raise WiringError("the vela-wiring service is not installed. Run sudo vela-setup first")
+    switches = check_switches(args or ["10.44.0.1", "10.44.0.2"])
+    print("Vela will read the port tables of %s, and never change them.\nOnly do this on a lab network you control." % " and ".join(switches))
+    if input("Type yes to confirm it is yours: ").strip().lower() != "yes":
+        raise WiringError("not confirmed, nothing changed")
+    key = getpass.getpass("The read key you typed into snmp-read.rsc (not shown): ").strip()
+    if not good_key(key):
+        raise WiringError("the key is 12 to 64 letters, digits, dots, dashes or underscores")
+    with open(os.open(KEY_FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+        f.write(key + "\n")
+    os.chmod(KEY_FILE, 0o600)
+    port = "8040"
+    try:
+        with open("/etc/vela/vela.env") as f:
+            port = next((x.strip().split("=", 1)[1] for x in f if x.startswith("VELA_STORE_PORT=")), "") or port
+    except OSError:
+        pass
+    with open(ENV_FILE, "w") as f:
+        f.write("# Written by vela-wiring on. The switches Vela reads (read-only).\nVELA_WIRING_SWITCHES=%s\nVELA_LIVE_ACK=%s\nVELA_STORE_URL=http://127.0.0.1:%s/api/ingest\n"
+                % (",".join(switches), ACK, port))
+    subprocess.run(["systemctl", "enable", "--quiet", "vela-wiring"], check=True)
+    began = time.time()
+    subprocess.run(["systemctl", "restart", "vela-wiring"], check=True)
+    print("On. Reading the switches...")
+    while time.time() - began < 45:
+        time.sleep(2)
+        if last_view().get("updated", 0) >= int(began):
+            break
+    return status()
+
+
+def turn_off():
+    if os.geteuid():
+        raise WiringError("run it with sudo")
+    subprocess.run(["systemctl", "disable", "--quiet", "--now", "vela-wiring"])
+    for f in (KEY_FILE, ENV_FILE):
+        if os.path.exists(f):
+            os.remove(f)
+    print("Off. The key is deleted here; the map keeps the last cables it saw. To close the switches too, run snmp-read.rsc there with the remove action.")
+    return 0
+
+
+def main(argv):
+    cmd, args = (argv[0] if argv else "status"), argv[1:]
+    try:
+        if cmd == "on":
+            return turn_on(args)
+        if cmd == "off":
+            return turn_off()
+        if cmd == "status":
+            return status()
+        if cmd == "show":
+            return show()
+        if cmd == "serve":
+            return serve()
+    except WiringError as ex:
+        print("vela-wiring: %s" % ex, file=sys.stderr)
+        return 1
+    print(__doc__.split("\n\n")[1], file=sys.stderr)
+    return 0 if cmd in ("-h", "--help") else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

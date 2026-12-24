@@ -41,9 +41,23 @@
     [/sensor/i, "sensor"], [/admin/i, "admin"], [/server/i, "server"], [/endpoint/i, "computer"]];
   function typeFromRole(role) { for (var i = 0; i < ROLE_TYPE.length; i++) if (ROLE_TYPE[i][0].test(role || "")) return ROLE_TYPE[i][1]; return "unknown"; }
 
-  // assets = GET /api/assets, topology = VELA_CONFIG.topology. Vela has no wiring data yet, so every link is a guess.
-  Core.fromVela = function (assets, topology) {
-    var byIp = {}, out = [], outside = 0, nets = {}, links = [];
+  // A device that names itself in Vela's way (ap-01, px-sw-01) says what it is.
+  var NAME_TYPE = { rsw: "router-switch", rtr: "router", sw: "switch", fw: "firewall", ap: "access-point", sen: "sensor", srv: "server", vela: "server", ep: "computer", adm: "admin", ops: "computer", prn: "printer" };
+  function typeFromName(name) { var m = /(?:^|-)(rsw|rtr|sw|fw|ap|sen|srv|vela|ep|adm|ops|prn)-[A-Z]*\d+$/i.exec(name || ""); return m ? NAME_TYPE[m[1].toLowerCase()] : ""; }
+  // Vela's lab address plan (docs/range-builds.md section 2): each job keeps its last number, a px- demo device adds 100.
+  var PLAN = [[3, 4, "ap-0", 2], [10, 10, "vela-0", 9], [11, 19, "srv-0", 10], [21, 39, "sen-N", 20], [41, 42, "sen-S", 40], [45, 46, "sen-H", 44], [48, 49, "sen-RT", 47], [51, 59, "adm-0", 50], [61, 89, "ep-", 60], [91, 99, "ops-0", 90]];
+  Core.planName = function (ip) {
+    var m = /^10\.44\.(\d+)\.(\d+)$/.exec(ip || ""); if (!m || m[1] === "10" || m[1] === "254") return "";
+    var n = +m[2], px = n > 100 && n < 200; if (px) n -= 100;
+    var p = PLAN.filter(function (x) { return n >= x[0] && n <= x[1]; })[0]; if (!p) return "";
+    return (px ? "px-" : "") + p[2] + (p[2] === "ep-" && n - p[3] < 10 ? "0" : "") + (n - p[3]);
+  };
+
+  // assets = GET /api/assets, topology = VELA_CONFIG.topology, wiring = GET /api/wiring (null until Vela has read a switch).
+  // A device no switch has seen gets a guessed link, so nothing floats loose.
+  Core.fromVela = function (assets, topology, wiring) {
+    var byIp = {}, out = [], outside = 0, nets = {}, links = [], macs = (wiring && wiring.macs) || {};
+    var read = ((wiring && wiring.switches) || []).filter(function (s) { return s.read; });
     ((topology && topology.devices) || []).concat((topology && topology.sensors) || []).forEach(function (d) {
       var o = { id: d.id, type: typeFromRole(d.role), ip: d.ip || "", services: {}, names: [], sensors: [], configured: true };
       if (o.ip) byIp[o.ip] = o;
@@ -55,23 +69,90 @@
       var o = byIp[a.ip];
       if (o) { for (var k in a) if (k !== "role") o[k] = a[k]; o.role = a.role; return; }
       o = { type: typeFromRole(a.role) }; for (var j in a) o[j] = a[j];
-      o.id = a.ip; out.push(o);
+      o.id = a.ip; byIp[a.ip] = o; out.push(o);
     });
+    if (read.length) out = addWiring(out, byIp, wiring, read, macs, links);
     out.forEach(function (d) { if (d.ip) nets[net24(d.ip)] = 1; });
     var router = out.filter(function (d) { return Core.isRouter(d.type); })[0], sw = out.filter(function (d) { return d.type === "switch"; })[0];
-    var hub = sw || router;
+    if (read.length) sw = out.filter(function (d) { return d.isRead && d.type === "switch"; })[0] || out.filter(function (d) { return d.isRead; })[0];
+    var hub = sw || router, wired = {};
+    links.forEach(function (l) { wired[l.a] = wired[l.b] = 1; });
+    out.forEach(function (d) {
+      var name = !d.configured && !d.name && !d.isRead && Core.planName(d.ip);
+      if (name) { d.name = name; d.byPlan = true; d.type = typeFromName(name); }
+    });
     if (outside) {
       out.unshift({ id: "internet", type: "internet", ip: "", services: {}, names: [], sensors: [], outside: outside });
       if (router || hub) links.push({ a: "internet", b: (router || hub).id, kind: "ethernet", source: "guess" });
     }
     if (hub) out.forEach(function (d) {
-      if (d === hub || d.type === "internet") return;
+      if (d === hub || d.type === "internet" || wired[d.id]) return;
       links.push({ a: hub.id, b: d.id, kind: "ethernet", source: "guess" });
     });
-    return { site: "Vela network", live: true, assets: out, links: links,
-      networks: Object.keys(nets).sort().map(function (c) { return { cidr: c, name: "" }; }),
+    return { site: "Vela network", live: true, wiring: read.length > 0, assets: out, links: links,
+      networks: Object.keys(nets).sort().map(function (c) { return { cidr: c, name: "", vlan: (out.filter(function (d) { return d.vlan && net24(d.ip) === c; })[0] || {}).vlan }; }),
       rooms: [{ id: "closet", name: "Network closet", kind: "rack", x: 0, y: 0, w: 360, h: 640 }, { id: "room-1", name: "Room 1", kind: "room", x: 420, y: 0, w: 960, h: 640 }], places: {} };
   };
+
+  // Adds what the switches said: MACs, devices nobody had heard from, and the real cables.
+  function addWiring(out, byIp, wiring, read, macs, links) {
+    var byMac = {}, hubs = {};
+    // Vela's built-in example devices (documentation addresses) step aside for the real network.
+    out = out.filter(function (d) { return !(d.configured && !d.last_seen && /^(192\.0\.2|198\.51\.100|203\.0\.113)\./.test(d.ip)); });
+    function add(d) { d = Object.assign({ type: "unknown", ip: "", services: {}, names: [], sensors: [] }, d); out.push(d); if (d.ip) byIp[d.ip] = d; return d; }
+    function called(d, name) {
+      if (!name || d.configured) return;
+      if (name !== d.id) d.name = name;
+      var t = typeFromName(name); if (t) d.type = t;
+    }
+    // One switch answers on several addresses: one device on the map.
+    read.forEach(function (s) {
+      var ips = s.ips && s.ips.length ? s.ips : [s.ip], d = ips.map(function (i) { return byIp[i]; }).filter(function (x) { return x && out.indexOf(x) >= 0; })[0];
+      d = d || add({ id: s.ip, ip: s.ip, type: "switch" });
+      out = out.filter(function (x) { return x === d || ips.indexOf(x.ip) < 0; });
+      ips.forEach(function (i) { byIp[i] = d; });
+      if (d.type === "unknown" || d.type === "computer" || (d.type === "server" && !d.configured)) d.type = "switch";
+      called(d, s.name); d.isRead = true; d.readAt = s.read; d.readError = s.error || ""; d.about = s.about || "";
+    });
+    // Vela lists its sensors by name only; the plan says which address each one has.
+    out.forEach(function (d) {
+      if (d.ip || d.type !== "sensor") return;
+      var ip = Object.keys(byIp).concat(Object.keys(macs)).filter(function (x) { return Core.planName(x) === d.id; })[0], heard = ip && byIp[ip];
+      if (!ip) return;
+      if (heard) { for (var k in heard) if (k !== "id" && k !== "type" && k !== "configured") d[k] = heard[k]; heard.gone = true; }
+      d.ip = ip; byIp[ip] = d;
+    });
+    out = out.filter(function (d) { return !d.gone; });
+    // The same MAC on two addresses is one device: show the address in use, and keep the other in its details.
+    var alias = wiring.aliases || {};
+    Object.keys(alias).forEach(function (ip) {
+      var old = byIp[ip], d = byIp[alias[ip]];
+      if (!old || old.configured || old.isRead || old === d) return;
+      d = d || add({ id: alias[ip], ip: alias[ip], type: old.type });
+      d.names = (d.names || []).concat(ip); byIp[ip] = d;
+      out = out.filter(function (x) { return x !== old; });
+    });
+    Object.keys(macs).forEach(function (ip) {
+      var d = byIp[ip] || (isHost(ip) ? add({ id: ip, ip: ip }) : null);
+      if (d) { d.mac = macs[ip]; byMac[macs[ip]] = byMac[macs[ip]] || d; }
+    });
+    function find(e) {
+      if (e.hub) return hubs[e.hub] || (hubs[e.hub] = add({ id: "hub:" + e.hub, name: "Unknown switch", type: "switch", sharedPort: e.hub }));
+      var d = (e.ip && byIp[e.ip]) || (e.mac && byMac[e.mac]) || (e.name && out.filter(function (x) { return x.configured && x.id === e.name; })[0]);
+      if (!d) d = add({ id: e.ip || e.mac || e.name, ip: e.ip || "", mac: e.mac || "" });
+      if (e.mac) { byMac[e.mac] = byMac[e.mac] || d; d.mac = d.mac || e.mac; }
+      called(d, e.name);
+      return d;
+    }
+    (wiring.moved || []).forEach(function (m) { find({ mac: m }).moved = true; });
+    (wiring.links || []).forEach(function (l) {
+      var a = find(l.a), b = find(l.b);
+      if (a === b) return;
+      if (l.vlan) b.vlan = l.vlan;
+      links.push({ a: a.id, aPort: l.a_port || "", b: b.id, bPort: l.b_port || "", kind: l.kind === "wifi" ? "wifi" : "ethernet", source: l.source, seen: l.seen, note: l.a_label || "" });
+    });
+    return out;
+  }
 
   /* ---- Automatic layout: a tree from the internet or router down. Devices with nothing below them stack in blocks. ---- */
   var CW = 124, CH = 138, GAP = 40;

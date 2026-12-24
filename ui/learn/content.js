@@ -55,9 +55,9 @@
     },
 
     "map-app": {
-      docs: [["Vela: monitoring an external network (discover and map)", "https://github.com/parallax-labs-hq/vela/blob/main/docs/external-networks.md", "vela"], ["MikroTik RouterOS documentation", "https://help.mikrotik.com/docs/", "vendor"]],
+      docs: [["Vela: show the real cables on the Network Map", "https://github.com/parallax-labs-hq/vela/blob/main/docs/setup/network-map-cables.md", "vela"], ["Vela: monitoring an external network (discover and map)", "https://github.com/parallax-labs-hq/vela/blob/main/docs/external-networks.md", "vela"], ["MikroTik RouterOS documentation", "https://help.mikrotik.com/docs/", "vendor"]],
       targets: ["apnet:2.2", "apnet:3.2", "apnet:3.6", "apcyb:3.3", "netplus:1.2", "netplus:1.6", "netplus:1.7", "ccna:1.1", "ccna:1.2", "ccna:1.6"],
-      what: "Every device Vela has found, drawn as a map you can rearrange. The logical view shows how devices connect; the physical view shows which room or rack each one is in. A dashed link is a guess until someone confirms it.",
+      what: "Every device Vela has found, drawn as a map you can rearrange. The logical view shows how devices connect; the physical view shows which room or rack each one is in. A dashed link is a guess until someone confirms it, or until Vela reads the switches and sees the real cable.",
       terms: [["Logical map", "How devices connect and which network each is on, wherever they are."], ["Physical map", "Where each device really is: the room, desk or rack unit."],
         ["LLDP", "Link Layer Discovery Protocol: network devices announce their name and port to the device at the other end of the cable."], ["MAC address table", "A switch's list of which MAC address it has seen on which port."],
         ["Gateway", "The router a device sends to when the destination is on another network."]],

@@ -683,3 +683,14 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 | Name | What it is |
 |---|---|
 | **school guard**, `school-guard.rsc`; globals `velaGuard`, `velaTargets`; rule comments `vela school-guard: ...` | The rules on rsw-01 and ap-01 that limit school workstations to vela-01 and the practice targets |
+
+## Real cables on the Network Map (2026-12-24)
+
+| Name | What it is |
+|---|---|
+| `vela-wiring` (`on`, `off`, `status`, `show`) | The command and service on vela-01 that read which device is on which switch port |
+| `snmp-read.rsc`; globals `velaReadKey`, `velaReadAction` | The switch script that lets Vela read, and its two inputs |
+| `vela-read`, "read key" | The read-only SNMP user on each switch, and its password |
+| `/etc/vela/wiring.env`, `/etc/vela/wiring.key`, `VELA_WIRING_SWITCHES` | Where the settings and the key are kept |
+| `vela.wiring`, `/api/wiring` | The event, and the address the map reads |
+| "Unknown switch", "Ports read", "Named by", "How we know" | New words on the map |

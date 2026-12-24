@@ -14,7 +14,7 @@
   document.body.classList.toggle("live", LIVE);
 
   /* ---- State: discovery is "data"; everything a person changed is "st", saved in this browser ---- */
-  var data = LIVE ? Core.fromVela([], window.VELA_CONFIG.topology) : window.MAP_SAMPLE;
+  var data = LIVE ? Core.fromVela([], window.VELA_CONFIG.topology, null) : window.MAP_SAMPLE;
   function fresh() { return { v: 1, view: "logical", ports: false, pos: {}, places: clone(data.places), rooms: clone(data.rooms), names: {}, types: {}, notes: {}, expected: {}, confirmed: {}, hidden: {}, hiddenLinks: {}, added: [], addedLinks: [] }; }
   function read(text) {
     var o = JSON.parse(text), f = fresh();
@@ -47,9 +47,12 @@
   function collect() {
     devs = data.assets.concat(st.added.map(function (d) { return Object.assign({ services: {}, names: [], sensors: [], planned: true }, d); }))
       .filter(function (d) { return !st.hidden[d.id]; })
-      .map(function (d) { return Object.assign({}, d, { type: TYPES[st.types[d.id]] ? st.types[d.id] : d.type, label: st.names[d.id] || velaNames["device:" + d.id] || (d.id === "internet" ? "Internet" : d.id) }); });
+      .map(function (d) { return Object.assign({}, d, { type: TYPES[st.types[d.id]] ? st.types[d.id] : d.type, label: st.names[d.id] || velaNames["device:" + d.id] || (d.id === "internet" ? "Internet" : d.name || d.id) }); });
     by = {}; devs.forEach(function (d) { by[d.id] = d; });
-    links = data.links.concat(st.addedLinks).map(function (l) {
+    // Once a switch reports a cable, the one a person drew between the same two is no longer needed.
+    var known = {};
+    data.links.forEach(function (l) { if (l.source !== "guess" && l.kind !== "mirror") known[l.a + "|" + l.b] = known[l.b + "|" + l.a] = 1; });
+    links = data.links.concat(st.addedLinks.filter(function (l) { return !known[l.a + "|" + l.b]; })).map(function (l) {
       l = Object.assign({}, l); l.id = Core.linkId(l);
       if (l.source === "guess" && st.confirmed[l.id]) l.source = "confirmed";
       return l;
@@ -120,6 +123,9 @@
     if (!(st.ports || near || selLink === l.id)) return "";
     var a = XY[l.a], b = XY[l.b], len = Math.hypot(b.x - a.x, b.y - a.y) || 1, side = l.kind === "mirror" ? 26 : 0;
     function at(p, q, t, off) { var u = Math.min(0.46, off / len); return t && t !== "Wi-Fi" ? '<text class="port" text-anchor="middle" x="' + (p.x + (q.x - p.x) * u + side * (a.y - b.y) / len) + '" y="' + (p.y + (q.y - p.y) * u + 4 + side * (b.x - a.x) / len) + '">' + esc(t) + "</text>" : ""; }
+    // Only the switch's end is known (the usual case for a computer): its port goes above the device, where labels can't pile up.
+    var one = !l.aPort !== !l.bPort && l.kind !== "mirror" && (l.aPort ? l.b : l.a), end = one && XY[one];
+    if (one && !TYPES[by[one].type].relay && end.y > (one === l.b ? a : b).y + 40) return '<text class="port" text-anchor="middle" x="' + end.x + '" y="' + (end.y - 39) + '">' + esc(l.aPort || l.bPort) + "</text>";
     // Labels under a device clear its name; above it, only its tile.
     return at(a, b, l.aPort, b.y > a.y + 40 ? 92 : 62) + at(b, a, l.bPort, a.y > b.y + 40 ? 92 : 68);
   }
@@ -381,9 +387,13 @@
     }
   }
   function load(loud) {
-    fetch("../api/assets").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+    function get(path) { return fetch("../api/" + path).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+    // An older Vela has no wiring to give: the map still works, with guesses.
+    Promise.all([get("assets"), get("wiring").catch(function () { return {}; })]).then(function (both) {
+      var j = both[0];
       var first = !data.assets.some(function (a) { return a.last_seen; });
-      data = Core.fromVela(j.assets || [], window.VELA_CONFIG.topology);
+      data = Core.fromVela(j.assets || [], window.VELA_CONFIG.topology, both[1].wiring);
+      footer();
       if (act || shown) return;
       if (loud || !side.busy()) render(); else { collect(); paint(); }
       if (first || !touched) fit();
@@ -414,22 +424,26 @@
   function netPanel(c) { sel = selLink = trace = roomSel = null; netSel = c; render(); netSel = null; }
   function ago(t) { if (!t) return ""; var s = Math.max(0, Date.now() / 1000 - t); return s < 90 ? "just now" : s < 5400 ? Math.round(s / 60) + " min ago" : s < 129600 ? Math.round(s / 3600) + " h ago" : Math.round(s / 86400) + " days ago"; }
   function devBtn(d, small) { return '<button type="button" data-pick="' + esc(d.id) + '"><img src="' + Core.icon(d.type) + '" alt=""><span>' + esc(d.label) + "<small>" + esc(small) + "</small></span></button>"; }
-  var KNOWN = { lldp: "The switch named its neighbor (LLDP).", "mac-table": "The switch learned this device's MAC address on the port.", guess: "A guess. Nothing has confirmed where this device plugs in.", confirmed: "You confirmed this link.", you: "You added this link." };
+  var KNOWN = { lldp: "The switch named its neighbor (LLDP).", "mac-table": "The switch learned this device's MAC address on the port.", behind: "The switch sees this device through the one it is connected to here.", shared: "Several devices share one switch port, so a small switch or hub that Vela cannot read is probably in between.", guess: "A guess. Nothing has confirmed where this device plugs in.", confirmed: "You confirmed this link.", you: "You added this link." };
+  var STALE = "This switch did not answer the last time Vela asked, so its cables are as Vela last saw them.";
   var KIND = { ethernet: "Ethernet", wifi: "Wi-Fi", mirror: "Mirror port: a copy of the switch's traffic, for the sensor" };
   function side() {
     var el = $("side"), h = "", d = sel && by[sel], l = selLink && links.filter(function (x) { return x.id === selLink; })[0], r = roomSel && room(roomSel);
     var back = '<button type="button" class="back" data-do="back">Close</button>';
-    if (shown) h = "<h2>How discovery works</h2><p><b>Listening</b> finds addresses, names and services. Vela does this today.</p><p><b>Asking the switches</b> finds which device is on which port. Vela does not do this yet, so a real network starts with guessed links.</p><p><b>Rooms and racks</b> can't be discovered. A person places devices in the Physical view.</p>";
+    if (shown) h = "<h2>How discovery works</h2><p><b>Listening</b> finds addresses, names and services. Vela does this today.</p><p><b>Asking the switches</b> finds which device is on which port. Until an administrator turns this on, a real network starts with guessed links.</p><p><b>Rooms and racks</b> can't be discovered. A person places devices in the Physical view.</p>";
     else if (d) {
       var n = netOf(d), p = placed(d.id), mine = links.filter(function (x) { return x.a === d.id || x.b === d.id; }), svcs = Object.keys(d.services || {});
       h = back + '<div class="head"><img src="' + Core.icon(d.type) + '" alt=""><div><h2>' + esc(d.label) + '</h2><p class="dim">' + esc(TYPES[d.type].name) + (d.planned ? ", planned (you added it)" : "") + "</p></div></div>";
       if (d.isNew && !st.expected[d.id]) h += '<p class="warn">New since ' + ago(d.first_seen) + '. Is it supposed to be here?</p><div class="row"><button type="button" data-do="expected">Yes, it belongs here</button></div>';
-      h += "<dl>" + [["Address", d.ip && '<span class="mono">' + esc(d.ip) + "</span>"], ["Network", n && esc(netLabel(n) + (n.vlan ? ", VLAN " + n.vlan : ""))], ["MAC", d.mac && '<span class="mono">' + esc(d.mac) + "</span>"], ["Maker", esc(d.vendor)],
+      if (d.readError) h += '<p class="warn">' + STALE + "</p>";
+      if (d.moved) h += '<p class="warn">This device moved, and the switches still point at each other. Unplug its cable for a few seconds and plug it back in, and the map will show the right port.</p>';
+      if (d.sharedPort) h += '<p class="warn">Several devices were seen on ' + esc(d.sharedPort) + ". Look at that cable: a small switch or hub is probably there.</p>";
+      h += "<dl>" + [["Address", d.ip && '<span class="mono">' + esc(d.ip) + "</span>"], ["Named by", d.byPlan && !st.names[d.id] ? "The lab's address plan" : ""], ["Network", n && esc(netLabel(n) + (n.vlan ? ", VLAN " + n.vlan : ""))], ["MAC", d.mac && '<span class="mono">' + esc(d.mac) + "</span>"], ["Maker", esc(d.vendor)], ["Software", esc(d.about)], ["Ports read", d.isRead ? ago(d.readAt) : ""],
         ["Services", svcs.map(function (k) { return '<span class="mono">' + esc(k) + "</span> " + esc(d.services[k].name); }).join("<br>")], ["Also called", esc((d.names || []).join(", "))],
         ["Alerts", d.alerts ? '<span class="sev s' + (d.worst | 0) + '">' + SEV[d.worst | 0] + "</span> " + (d.alerts | 0) + (d.alerts === 1 ? " alert" : " alerts") : ""], ["First seen", ago(d.first_seen)], ["Last seen", ago(d.last_seen)], ["Seen by", esc((d.sensors || []).join(", "))],
         ["Outside", d.outside ? (d.outside | 0) + " addresses" : ""], ["Place", d.type === "internet" ? "" : esc(p ? room(p[0]).name : "Not placed yet")]]
         .map(function (x) { return x[1] ? "<dt>" + x[0] + "</dt><dd>" + x[1] + "</dd>" : ""; }).join("") + "</dl>";
-      h += '<h3>Connected to</h3><div class="list">' + (mine.map(function (x) { var o = by[x.a === d.id ? x.b : x.a], my = x.a === d.id ? x.aPort : x.bPort, their = x.a === d.id ? x.bPort : x.aPort; return devBtn(o, (x.kind === "mirror" ? "Mirror, " : x.kind === "wifi" ? "Wi-Fi" : "") + (x.kind === "wifi" ? "" : (my || "port unknown") + " to " + (their || "port unknown")) + (x.source === "guess" ? ", a guess" : "")); }).join("") || '<p class="dim">Nothing yet. Use Connect to add a link.</p>') + "</div>";
+      h += '<h3>Connected to</h3><div class="list">' + (mine.map(function (x) { var o = by[x.a === d.id ? x.b : x.a], my = x.a === d.id ? x.aPort : x.bPort, their = x.a === d.id ? x.bPort : x.aPort; return devBtn(o, (x.kind === "mirror" ? "Mirror, " : x.kind === "wifi" ? "Wi-Fi" : "") + (x.kind === "wifi" ? "" : (my && their ? my + " to " + their : my || their ? "Port " + (my || their) : "Port unknown")) + (x.source === "guess" ? ", a guess" : "")); }).join("") || '<p class="dim">Nothing yet. Use Connect to add a link.</p>') + "</div>";
       h += '<h3>Send a test packet to</h3><div class="row"><select id="trace-to" aria-label="Destination">' + devs.filter(function (o) { return o.id !== d.id; }).map(function (o) { return '<option value="' + esc(o.id) + '"' + (trace && trace.to === o.id ? " selected" : "") + ">" + esc(o.label) + "</option>"; }).join("") + '</select><button type="button" class="primary" data-do="trace">Send</button></div>';
       if (trace && trace.ok) h += '<ol class="hops">' + trace.hops.map(function (x) { return "<li><b>" + esc(by[x.id].label) + "</b> " + esc(x.why) + "</li>"; }).join("") + '</ol><p class="dim">' + (trace.guessed ? "Part of this path is a guess. " : "") + "The path follows the wiring only. Firewall rules could still block it.</p>";
       else if (trace) h += '<p class="warn">' + esc(trace.why) + "</p>";
@@ -438,6 +452,7 @@
         '<div class="row"><button type="button" data-do="' + (d.planned ? "delete" : "hide") + '">' + (d.planned ? "Delete this device" : "Hide from the map") + "</button></div>";
     } else if (l) {
       h = back + "<h2>" + esc(by[l.a].label + " to " + by[l.b].label) + '</h2><dl><dt>Type</dt><dd>' + KIND[l.kind] + "</dd>" + [l.a, l.b].map(function (id, i) { var q = i ? l.bPort : l.aPort; return "<dt>" + esc(by[id].label) + '</dt><dd class="mono">' + esc(q || "port unknown") + "</dd>"; }).join("") +
+        (l.note ? "<dt>Port label</dt><dd>" + esc(l.note) + "</dd>" : "") + (l.seen ? "<dt>Last seen</dt><dd>" + ago(l.seen) + "</dd>" : "") +
         "<dt>How we know</dt><dd" + (l.source === "guess" ? ' class="warn"' : "") + ">" + (KNOWN[l.source] || "") + "</dd></dl><div class=\"row\">" +
         (l.source === "guess" ? '<button type="button" class="primary" data-do="confirm">Confirm this link</button><button type="button" data-do="unlink">Wrong, remove it</button>' : l.source === "you" ? '<button type="button" data-do="unlink">Delete this link</button>' : "") + "</div>";
     } else if (r) {
@@ -450,9 +465,10 @@
       var fresh = devs.filter(function (x) { return x.isNew && !st.expected[x.id]; }), guess = links.filter(function (x) { return x.source === "guess"; }), away = devs.filter(toPlace), hid = Object.keys(st.hidden).length;
       h = "<h2>" + esc(data.site) + "</h2><p>" + devs.length + " devices on " + nets.length + (nets.length === 1 ? " network. " : " networks. ") + "Click one to see its details, or drag it to move it.</p>";
       if (st.view === "physical") h += '<div class="row"><button type="button" data-do="room-add">Add a room</button><button type="button" data-do="rack-add">Add a rack</button></div>';
-      h += '<h3>Worth checking</h3><div class="list">' + fresh.map(function (x) { return devBtn(x, "New device, first seen " + ago(x.first_seen)); }).join("") +
-        (guess.length > 3 ? '<p class="warn">' + guess.length + " links are guesses, because Vela does not read switch ports yet. Click a dashed link to confirm or remove it.</p>" : guess.map(function (x) { return '<button type="button" data-wire="' + esc(x.id) + '"><img src="icons/unknown.svg" alt=""><span>' + esc(by[x.a].label + " to " + by[x.b].label) + "<small>This link is a guess</small></span></button>"; }).join("")) +
-        (st.view === "physical" && away.length ? "<p>" + away.length + (away.length === 1 ? " device is" : " devices are") + " not placed in a room.</p>" : "") + (!fresh.length && !guess.length ? '<p class="dim">Nothing right now.</p>' : "") + "</div>";
+      var mute = devs.filter(function (x) { return x.readError; }), hubs = devs.filter(function (x) { return x.sharedPort; }), moved = devs.filter(function (x) { return x.moved; });
+      h += '<h3>Worth checking</h3><div class="list">' + mute.map(function (x) { return devBtn(x, "Did not answer. Its cables may be out of date"); }).join("") + hubs.map(function (x) { return devBtn(x, "Several devices share " + x.sharedPort); }).join("") + moved.map(function (x) { return devBtn(x, "Moved. Unplug it and plug it in again"); }).join("") + fresh.map(function (x) { return devBtn(x, "New device, first seen " + ago(x.first_seen)); }).join("") +
+        (guess.length > 3 ? '<p class="warn">' + guess.length + (data.wiring ? " links are guesses, because no switch has seen those devices." : " links are guesses, because Vela has not read a switch yet.") + " Click a dashed link to confirm or remove it.</p>" : guess.map(function (x) { return '<button type="button" data-wire="' + esc(x.id) + '"><img src="icons/unknown.svg" alt=""><span>' + esc(by[x.a].label + " to " + by[x.b].label) + "<small>This link is a guess</small></span></button>"; }).join("")) +
+        (st.view === "physical" && away.length ? "<p>" + away.length + (away.length === 1 ? " device is" : " devices are") + " not placed in a room.</p>" : "") + (!fresh.length && !guess.length && !mute.length && !hubs.length && !moved.length ? '<p class="dim">Nothing right now.</p>' : "") + "</div>";
       h += '<h3>Networks</h3><div class="list">' + nets.map(function (x) { return '<button type="button" data-net="' + esc(x.cidr) + '"><span class="swatch" style="border-color:' + x.color + ";background:" + x.color + '33"></span><span>' + esc(netLabel(x)) + "<small>" + esc(x.cidr + (x.vlan ? ", VLAN " + x.vlan : "")) + ", " + devs.filter(function (y) { return Core.net24(y.ip) === x.cidr; }).length + " devices</small></span></button>"; }).join("") + "</div>";
       if (hid) h += '<div class="row"><button type="button" data-do="unhide">Show ' + hid + " hidden</button></div>";
     }
@@ -591,7 +607,8 @@
   function sample(cls, text) { return '<span><svg viewBox="0 0 30 8" class="wire ' + cls + '"><path class="line" d="M1 4H29"/></svg>' + text + "</span>"; }
   $("key").innerHTML = sample("", "Cable") + sample("wifi", "Wi-Fi") + sample("mirror", "Mirror port") + sample("guess", "Guess");
   $("source").textContent = LIVE ? "VELA DATA" : "SAMPLE DATA";
-  $("foot-source").textContent = LIVE ? "Read from Vela's passive discovery. Nothing on the network was scanned." : "Made-up network for trying the map. Changes are saved in this browser only.";
+  function footer() { $("foot-source").textContent = !LIVE ? "Made-up network for trying the map. Changes are saved in this browser only." : data.wiring ? "Cables read from the switches. Nothing on the network was scanned." : "Read from Vela's passive discovery. Nothing on the network was scanned."; }
+  footer();
   render(); fit();
   if (LIVE) { load(); setInterval(load, 15000); }
 })();
