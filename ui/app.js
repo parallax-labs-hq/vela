@@ -5,9 +5,9 @@
 
   // Every panel, in library order. Each is mounted once and keeps collecting events even when not shown.
   var PANELS = ["threat-map", "scenario-steps", "alert-queue", "event-rate", "network-map",
-    "sensor-health", "top-talkers", "attack-techniques", "event-stream", "toolkit-panel", "case-board", "discovered-hosts", "lookup-panel", "packet-viewer", "detection-coverage", "map-app"];
+    "sensor-health", "top-talkers", "attack-techniques", "event-stream", "toolkit-panel", "missions-panel", "case-board", "discovered-hosts", "lookup-panel", "packet-viewer", "detection-coverage", "map-app"];
   var ICONS = { "threat-map": "◍", "scenario-steps": "▶", "alert-queue": "!", "event-rate": "▮", "network-map": "◇",
-    "sensor-health": "♥", "top-talkers": "≡", "attack-techniques": "⌗", "event-stream": "›", "toolkit-panel": "⚙", "case-board": "▤", "discovered-hosts": "⌖", "lookup-panel": "?", "packet-viewer": "≋", "detection-coverage": "◑", "this-machine": "◉", "map-app": "⛶" };
+    "sensor-health": "♥", "top-talkers": "≡", "attack-techniques": "⌗", "event-stream": "›", "toolkit-panel": "⚙", "missions-panel": "◎", "case-board": "▤", "discovered-hosts": "⌖", "lookup-panel": "?", "packet-viewer": "≋", "detection-coverage": "◑", "this-machine": "◉", "map-app": "⛶" };
   // ANIMUS (SPEC section 3) watches one computer, so it gets only the panels that make sense for one
   // computer, and no network panels at all. TEST and LIVE never show the This machine panel.
   var ANIMUS = feed.mode === "ANIMUS";
@@ -25,7 +25,7 @@
     { slug: "map", name: "Map", preset: L("map-app") },
     { slug: "analyst", name: "Analyst", preset: R(0.5, L("alert-queue"), C(0.58, L("case-board"), R(0.45, L("attack-techniques"), L("lookup-panel")))) },
     { slug: "tools", name: "Tools", preset: R(0.64, L("packet-viewer"), L("lookup-panel")) },
-    { slug: "admin", name: "Admin", preset: R(0.62, L("toolkit-panel"), L("sensor-health")) }
+    { slug: "admin", name: "Admin", preset: R(0.62, C(0.55, L("toolkit-panel"), L("missions-panel")), L("sensor-health")) }
   ];
   if (ANIMUS) BUILT_IN = [
     { slug: "machine", name: "This machine", preset: R(0.5, L("this-machine"), C(0.62, L("alert-queue"), L("attack-techniques"))) },

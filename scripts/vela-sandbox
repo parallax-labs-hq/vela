@@ -1,0 +1,381 @@
+#!/usr/bin/env python3
+"""
+vela-sandbox: run the RED sandbox safely (ADR 0006). The sandbox is a sealed
+Docker network with the five allowed tools and a practice target. This command
+is the only way it starts, and the only way a mission runs.
+
+  sudo vela-sandbox install        load the firewall fence and turn it on at boot
+  sudo vela-sandbox check          check the seal (fence, bridge, containers); changes nothing
+  sudo vela-sandbox on             check the seal, then start the sandbox and keep checking
+  sudo vela-sandbox off            stop the sandbox
+       vela-sandbox status         what is running
+       vela-sandbox missions       the missions you can run
+  sudo vela-sandbox mission <id> [--target NAME]   run one mission
+       vela-sandbox log            the last runs
+  sudo vela-sandbox isolation      the repeatable isolation test (ADR 0006)
+
+The seal (hard rule 2, by architecture, not by a setting):
+  1. The fence (sandbox/fence/vela-fence.nft) drops everything between the
+     sandbox bridge and anything else, in both directions.
+  2. The bridge vela-sbx0 has no address on the host, so nothing routes in.
+  3. The network is internal, so nothing routes out.
+  4. Every sandbox container runs as a normal user with no Linux capabilities.
+"on" refuses to start, and "mission" refuses to run, unless the seal holds; a
+watchdog stops the sandbox if the seal breaks while it is running.
+
+Missions are a fixed list (sandbox/missions.json). There is no free command
+line: vela-sandbox runs only a mission's listed command, against a listed
+target inside 203.0.113.0/28, and logs every run. The dashboard never controls
+Docker; it shows the mission list and the log.
+
+Status: written 2026-12-24, NOT yet run on lab gear. The isolation test must
+pass on a Pi 5 and a mini PC, for the online and the offline install, before
+any student uses the sandbox (ADR 0006).
+"""
+import argparse
+import ipaddress
+import json
+import os
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+# Installed layout puts the repo at /opt/vela; a checkout runs in place.
+for base in (ROOT, "/opt/vela"):
+    if os.path.exists(os.path.join(base, "deploy/sandbox/compose.yaml")):
+        ROOT = base
+        break
+COMPOSE = os.path.join(ROOT, "deploy/sandbox/compose.yaml")
+FENCE = os.path.join(ROOT, "sandbox/fence/vela-fence.nft")
+MISSIONS_FILE = os.path.join(ROOT, "sandbox/missions.json")
+BRIDGE = "vela-sbx0"
+NET = ipaddress.ip_network("203.0.113.0/28")
+RUNNER = "vela-red"            # the container that runs missions
+SANDBOX_CONTAINERS = ("vela-target", "vela-client", "vela-red", "vela-attacker")
+LOG = "/var/log/vela/sandbox.log"
+
+TTY = sys.stdout.isatty()
+G = "\033[32m" if TTY else ""
+R = "\033[31m" if TTY else ""
+Y = "\033[33m" if TTY else ""
+C = "\033[36m" if TTY else ""
+N = "\033[0m" if TTY else ""
+
+
+def run(cmd, **kw):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, **kw)
+    except FileNotFoundError:
+        return subprocess.CompletedProcess(cmd, 127, "", "%s: not found" % cmd[0])
+
+
+def have(cmd):
+    return run(["sh", "-c", "command -v " + cmd]).returncode == 0
+
+
+def need_root():
+    if os.geteuid() != 0:
+        sys.exit("vela-sandbox: run this with sudo.")
+
+
+def compose(*args, check=False):
+    launcher = ["docker", "compose"] if run(["docker", "compose", "version"]).returncode == 0 else ["docker-compose"]
+    return subprocess.run(launcher + ["-f", COMPOSE] + list(args), check=check)
+
+
+def log_run(line):
+    try:
+        os.makedirs(os.path.dirname(LOG), exist_ok=True)
+        with open(LOG, "a") as f:
+            f.write(time.strftime("%Y-%m-%dT%H:%M:%S%z") + " " + line + "\n")
+    except OSError:
+        pass
+
+
+# ---- the seal -------------------------------------------------------------
+
+def fence_loaded():
+    out = run(["nft", "list", "table", "inet", "vela_fence"]).returncode == 0
+    return out
+
+
+def bridge_exists():
+    return os.path.exists("/sys/class/net/" + BRIDGE)
+
+
+def bridge_has_host_address():
+    """True if the host has an IPv4 address on the sandbox bridge (it must not).
+    Pure stdlib (an ioctl), so it does not depend on the 'ip' tool."""
+    if not bridge_exists():
+        return False
+    import fcntl
+    import socket
+    import struct
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        fcntl.ioctl(s.fileno(), 0x8915, struct.pack("256s", BRIDGE.encode()[:15]))  # SIOCGIFADDR
+        return True
+    except OSError:
+        return False   # no IPv4 address on the bridge: good
+    finally:
+        s.close()
+
+
+def container_networks(name):
+    r = run(["docker", "inspect", "-f", "{{json .NetworkSettings.Networks}}", name])
+    if r.returncode != 0:
+        return None
+    try:
+        return list(json.loads(r.stdout).keys())
+    except ValueError:
+        return []
+
+
+def seal_problems():
+    """Return a list of reasons the sandbox is not sealed; empty means sealed."""
+    problems = []
+    if not have("nft"):
+        problems.append("nftables (nft) is not installed, so the fence cannot be loaded")
+    elif not fence_loaded():
+        problems.append("the fence is not loaded (run: sudo vela-sandbox install)")
+    if bridge_has_host_address():
+        problems.append("the bridge %s has an address on the host; it must have none (no way in)" % BRIDGE)
+    for c in SANDBOX_CONTAINERS:
+        nets = container_networks(c)
+        if nets is None:
+            continue   # not running; checked only for containers that exist
+        if nets != ["vela-sandbox"]:
+            problems.append("%s is on %s; a sandbox container must be on vela-sandbox and nothing else" % (c, ", ".join(nets) or "no network"))
+    return problems
+
+
+def ok(s):
+    print(G + "OK  " + N + s)
+
+
+def bad(s):
+    print(R + "BAD " + N + s)
+
+
+def cmd_check(_):
+    print(C + "Checking the seal" + N)
+    print(("fence loaded" if fence_loaded() else "fence NOT loaded"))
+    problems = seal_problems()
+    if problems:
+        for p in problems:
+            bad(p)
+        print(R + "NOT SEALED" + N)
+        return 1
+    ok("the fence is loaded")
+    ok("the bridge has no address on the host" if bridge_exists() else "the bridge is not up yet (it appears when the sandbox starts)")
+    ok("every sandbox container is on the sandbox network and no other")
+    print(G + "SEALED" + N)
+    return 0
+
+
+# ---- install, on, off, status --------------------------------------------
+
+def cmd_install(_):
+    need_root()
+    if not have("nft"):
+        sys.exit("vela-sandbox: nftables (nft) is not installed. Install it first (it ships with Vela's setup).")
+    r = run(["nft", "-f", FENCE])
+    if r.returncode != 0:
+        sys.exit("vela-sandbox: the fence did not load:\n" + r.stderr)
+    print("Fence loaded from " + FENCE)
+    # Turn it on at every boot, before Docker.
+    unit = "/etc/systemd/system/vela-fence.service"
+    content = (
+        "[Unit]\nDescription=Vela RED sandbox fence (nftables)\n"
+        "DefaultDependencies=no\nBefore=network-pre.target docker.service\n"
+        "Wants=network-pre.target\n\n"
+        "[Service]\nType=oneshot\nRemainAfterExit=yes\n"
+        "ExecStart=/usr/sbin/nft -f %s\n"
+        "ExecStop=/usr/sbin/nft delete table inet vela_fence\n\n"
+        "[Install]\nWantedBy=multi-user.target\n" % FENCE
+    )
+    try:
+        with open(unit, "w") as f:
+            f.write(content)
+        run(["systemctl", "daemon-reload"])
+        run(["systemctl", "enable", "vela-fence.service"])
+        print("Fence will load at every boot (vela-fence.service).")
+    except OSError as e:
+        print("Could not write %s (%s); the fence is loaded now but will not survive a reboot." % (unit, e))
+    return 0
+
+
+def watchdog():
+    """Stop the sandbox the moment the seal breaks."""
+    while True:
+        time.sleep(5)
+        problems = seal_problems()
+        if problems and any(container_networks(c) is not None for c in SANDBOX_CONTAINERS):
+            log_run("WATCHDOG stopping the sandbox: " + "; ".join(problems))
+            print(R + "\nvela-sandbox: the seal broke, stopping the sandbox:" + N)
+            for p in problems:
+                print("  " + p)
+            compose("down")
+            return
+
+
+def cmd_on(args):
+    need_root()
+    problems = seal_problems()
+    # The containers are not up yet, so ignore "not running" and check fence + bridge.
+    problems = [p for p in problems if "is on " not in p]
+    if problems:
+        print(R + "vela-sandbox: not starting, the seal is not ready:" + N)
+        for p in problems:
+            print("  " + p)
+        print("Fix the above (usually: sudo vela-sandbox install) and try again.")
+        return 1
+    print("Seal ready. Starting the sandbox...")
+    compose("up", "-d", "--remove-orphans")
+    time.sleep(2)
+    after = seal_problems()
+    if after:
+        print(R + "vela-sandbox: started but the seal is not right, stopping:" + N)
+        for p in after:
+            print("  " + p)
+        compose("down")
+        return 1
+    log_run("ON")
+    print(G + "The sandbox is up and sealed." + N)
+    print("Run a mission:  sudo vela-sandbox mission scan-ports")
+    if args.watch:
+        print("Watching the seal. Press Ctrl-C to stop watching (the sandbox keeps running).")
+        try:
+            watchdog()
+        except KeyboardInterrupt:
+            print("\nStopped watching. The sandbox is still running.")
+    return 0
+
+
+def cmd_off(_):
+    need_root()
+    compose("down")
+    log_run("OFF")
+    print("The sandbox is stopped.")
+    return 0
+
+
+def cmd_status(_):
+    running = [c for c in SANDBOX_CONTAINERS if container_networks(c) is not None]
+    if not running:
+        print("The sandbox is not running.")
+    else:
+        print("Running: " + ", ".join(running))
+        subprocess.run(["docker", "ps", "--filter", "name=vela-target", "--filter", "name=vela-red",
+                        "--filter", "name=vela-client", "--format", "  {{.Names}}  {{.Status}}"])
+    print()
+    return cmd_check(_)
+
+
+# ---- missions -------------------------------------------------------------
+
+def load_missions():
+    with open(MISSIONS_FILE) as f:
+        return json.load(f)
+
+
+def cmd_missions(_):
+    doc = load_missions()
+    print(C + "Missions (run one with: sudo vela-sandbox mission <id>)" + N)
+    for m in doc["missions"]:
+        print("  %-14s %s" % (m["id"], m["title"]))
+        print("                 %s%s%s  target %s" % (C, m["tool"], N, m["target"]))
+        print("                 %s" % m["learn"])
+    return 0
+
+
+def resolve_argv(mission, target):
+    """Put the chosen target into the mission's listed command. Nothing else changes."""
+    return [tok.replace("TARGET", target) for tok in mission["argv"]]
+
+
+def target_allowed(name):
+    """A target must be the mission default or an address inside the sandbox range."""
+    try:
+        return ipaddress.ip_address(name) in NET
+    except ValueError:
+        return False   # a name other than the mission default is not allowed
+
+
+def cmd_mission(args):
+    need_root()
+    doc = load_missions()
+    mission = next((m for m in doc["missions"] if m["id"] == args.id), None)
+    if not mission:
+        print("No mission '%s'. See: vela-sandbox missions" % args.id)
+        return 1
+    problems = seal_problems()
+    if problems:
+        print(R + "vela-sandbox: not running the mission, the seal is not right:" + N)
+        for p in problems:
+            print("  " + p)
+        return 1
+    if container_networks(RUNNER) is None:
+        print("The sandbox is not running. Start it first:  sudo vela-sandbox on")
+        return 1
+    target = mission["target"]
+    if args.target:
+        if args.target != mission["target"] and not target_allowed(args.target):
+            print(R + "vela-sandbox: --target must be an address inside %s." % NET + N)
+            return 1
+        target = args.target
+    argv = resolve_argv(mission, target)
+    print(C + "Mission %s: %s" % (mission["id"], mission["title"]) + N)
+    print("Running in the sandbox: " + " ".join(argv))
+    log_run("MISSION %s target=%s cmd=%s" % (mission["id"], target, " ".join(argv)))
+    # Run the listed command in the runner container. No shell: the argv is passed straight through.
+    rc = subprocess.run(["docker", "exec", RUNNER, "timeout", "180"] + argv).returncode
+    log_run("MISSION %s done rc=%d" % (mission["id"], rc))
+    return rc
+
+
+def cmd_log(_):
+    try:
+        with open(LOG) as f:
+            lines = f.read().splitlines()
+        print("\n".join(lines[-40:]) or "No runs yet.")
+    except OSError:
+        print("No log yet (%s)." % LOG)
+    return 0
+
+
+# ---- isolation test (ADR 0006 test table, repeatable) ---------------------
+
+def cmd_isolation(_):
+    need_root()
+    from importlib import util
+    path = os.path.join(ROOT, "sandbox/fence/isolation_test.py")
+    spec = util.spec_from_file_location("vela_isolation", path)
+    mod = util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.main(ROOT)
+
+
+def main():
+    p = argparse.ArgumentParser(prog="vela-sandbox", add_help=True, description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd")
+    sub.add_parser("install"); sub.add_parser("check"); sub.add_parser("off")
+    sub.add_parser("status"); sub.add_parser("missions"); sub.add_parser("log")
+    sub.add_parser("isolation")
+    on = sub.add_parser("on"); on.add_argument("--watch", action="store_true", help="keep checking the seal in the foreground")
+    m = sub.add_parser("mission"); m.add_argument("id"); m.add_argument("--target", default="")
+    args = p.parse_args()
+    fn = {"install": cmd_install, "check": cmd_check, "on": cmd_on, "off": cmd_off,
+          "status": cmd_status, "missions": cmd_missions, "mission": cmd_mission,
+          "log": cmd_log, "isolation": cmd_isolation}.get(args.cmd)
+    if not fn:
+        p.print_help()
+        return 0
+    return fn(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main() or 0)

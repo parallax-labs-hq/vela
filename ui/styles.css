@@ -241,6 +241,21 @@ body.locked .panel-head .grip { visibility: hidden; }
 .toolkit .note { font-size: 12px; color: var(--ink-dim); border-left: 2px dashed var(--test); padding: 6px 10px; margin-bottom: 14px; }
 .toolkit .audit { font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); margin-top: 8px; }
 
+/* RED missions (sandbox) */
+.missions .note { font-size: 12px; color: var(--ink-dim); border-left: 2px dashed var(--test); padding: 6px 10px; margin-bottom: 12px; }
+.missions .m-list { list-style: none; margin: 0; padding: 0; }
+.missions .m-list li { border-top: 1px solid var(--panel-edge); padding: 9px 2px; }
+.missions .m-top { display: flex; align-items: baseline; gap: 10px; }
+.missions .m-title { font-weight: 700; }
+.missions .m-tool { color: var(--vela-magenta); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; }
+.missions .m-tech { color: var(--ink-faint); font-size: 11px; margin-left: auto; }
+.missions .m-learn { font-size: 12px; color: var(--ink-dim); margin: 3px 0 4px; }
+.missions .m-run { font-size: 11px; color: var(--ink-faint); background: #0b0c18; border: 1px solid var(--panel-edge); border-radius: 5px; padding: 4px 8px; }
+.missions .m-target { color: var(--vela-cyan); }
+.missions .m-log { margin-top: 12px; border-top: 1px solid var(--panel-edge); padding-top: 8px; }
+.missions .m-log h3 { font-family: var(--font-head); font-size: 13px; margin: 0 0 6px; color: var(--ink); }
+.missions .m-log-body { font-size: 11px; }
+
 /* Phase 2: triage and explanations in the alert queue */
 .alerts .filters .sep { width: 1px; background: var(--panel-edge); margin: 0 4px; }
 .alerts .explain { font-size: 13.5px; line-height: 1.45; margin: 6px 0 10px; }

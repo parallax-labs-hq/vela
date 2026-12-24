@@ -4,17 +4,21 @@ Snapgram (sandbox target). A deliberately vulnerable practice web app for the
 TEST sandbox only. It runs on the sandbox network, which has no route to the
 lab, the host or the internet (hard rule 2). All data is synthetic.
 
-  :80  web app: /, /login (SQL injection on purpose), /search, /profile/<n>,
-       /admin/export (the scenario's objective)
-  :22  an SSH look-alike that sends a banner and refuses every login, so
-       password guessing is visible on the wire without a real SSH server
+  :80  web app: /, /login (SQL injection on purpose), /search (the same),
+       /profile/<n>, pages nobody linked to (/staff-notes.txt, /old-login),
+       and /admin/export (the scenario's objective)
+  :22  an SSH practice server. It checks real SSH logins against the same
+       made-up accounts, so Hydra works on it, but there is no shell behind it:
+       a correct login gets one line of text and is closed.
 
-Python standard library only. About 20 MB of RAM.
+Python standard library plus Paramiko (Debian's python3-paramiko). About 40 MB
+of RAM. Runs as a normal user with a read-only disk; everything is in memory.
 """
 import json
 import socket
 import sqlite3
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -30,7 +34,16 @@ INSERT INTO posts VALUES (1, 2, 'First sunset of the season'), (2, 3, 'New skate
 """)
 
 PAGE = """<!doctype html><title>Snapgram</title><h1>Snapgram</h1><p>%s</p>
-<form method=post action=/login><input name=username><input name=password type=password><button>Log in</button></form>"""
+<form method=post action=/login><input name=username><input name=password type=password><button>Log in</button></form>
+<p><a href=/profile/2>mira</a> <a href=/profile/3>jun</a> <a href="/search?q=sunset">search</a> <a href=/about>about</a></p>"""
+
+# Fixed pages. Only /about is linked from the front page; robots.txt gives one away.
+PAGES = {
+    "/about": ("text/html", "<!doctype html><title>About</title><p>Snapgram is a made-up company for practice."),
+    "/robots.txt": ("text/plain", "User-agent: *\nDisallow: /staff-notes.txt\n"),
+    "/staff-notes.txt": ("text/plain", "To do\n- take down /old-login\n- stop building the search query out of raw text\n- ask mira and jun to pick longer passwords\n"),
+    "/old-login": ("text/html", "<!doctype html><title>Old sign-in</title><p>This page has moved to /login."),
+}
 
 
 class Web(BaseHTTPRequestHandler):
@@ -52,6 +65,10 @@ class Web(BaseHTTPRequestHandler):
         q = parse_qs(u.query)
         if u.path == "/":
             return self.send(200, PAGE % "Share moments with friends.")
+        if u.path in PAGES:
+            return self.send(200, PAGES[u.path][1], PAGES[u.path][0])
+        if u.path == "/login":
+            return self.send(200, PAGE % "Log in to see your feed.")
         if u.path == "/search":
             term = q.get("q", [""])[0]
             with LOCK:
@@ -77,27 +94,78 @@ class Web(BaseHTTPRequestHandler):
                 row = DB.execute("SELECT username FROM users WHERE username='" + user + "' AND password='" + pw + "'").fetchone()
             except sqlite3.Error as e:
                 return self.send(500, "database error: %s" % e)
-        return self.send(200 if row else 401, PAGE % ("Welcome back, %s." % row[0] if row else "Wrong username or password."))
+        # 200 either way, like most sign-in forms: only the words on the page say whether it worked.
+        return self.send(200, PAGE % ("Welcome back, %s." % row[0] if row else "Wrong username or password."))
 
 
-def fake_ssh():
+def ssh_password_ok(user, password):
+    """The made-up accounts again. A normal query with parameters: SSH is not the injectable part."""
+    with LOCK:
+        return DB.execute("SELECT 1 FROM users WHERE username=? AND password=?", (user, password)).fetchone() is not None
+
+
+def ssh_server():
+    import paramiko   # here, so the web app and its tests do not need it
+    import logging
+    logging.getLogger("paramiko").setLevel(logging.CRITICAL)
+    host_key = paramiko.ECDSAKey.generate()   # new at every start, never stored
+
+    class Door(paramiko.ServerInterface):
+        def get_allowed_auths(self, username):
+            return "password"
+
+        def check_auth_password(self, username, password):
+            return paramiko.AUTH_SUCCESSFUL if ssh_password_ok(username, password) else paramiko.AUTH_FAILED
+
+        def check_channel_request(self, kind, chanid):
+            return paramiko.OPEN_SUCCEEDED if kind == "session" else paramiko.OPEN_FAILED_ADMINISTRATIVELY_PROHIBITED
+
+        def check_channel_pty_request(self, *a):
+            return True
+
+        def check_channel_shell_request(self, channel):
+            return True
+
+        def check_channel_exec_request(self, channel, command):
+            return True   # accepted, never run
+
+    def serve(conn):
+        t = None
+        try:
+            conn.settimeout(10)
+            t = paramiko.Transport(conn)
+            t.local_version = "SSH-2.0-OpenSSH_10.0"
+            t.add_server_key(host_key)
+            t.start_server(server=Door())
+            ch = t.accept(20)
+            if ch is not None:
+                time.sleep(0.3)
+                ch.sendall(b"Signed in to Snapgram. This practice server has no shell.\r\n")
+                ch.send_exit_status(0)
+                ch.close()
+        except (paramiko.SSHException, EOFError, OSError):
+            pass   # port scans and half-finished logins are expected here
+        finally:
+            if t is not None:
+                t.close()
+            conn.close()
+            SLOTS.release()
+
     srv = socket.socket()
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     srv.bind(("0.0.0.0", 22))
     srv.listen(64)
     while True:
         c, _ = srv.accept()
-        try:
-            c.sendall(b"SSH-2.0-OpenSSH_9.6\r\n")
-            c.settimeout(2)
-            c.recv(256)
-        except OSError:
-            pass
-        finally:
-            c.close()
+        if SLOTS.acquire(blocking=False):
+            threading.Thread(target=serve, args=(c,), daemon=True).start()
+        else:
+            c.close()   # full, like a busy real server
 
+
+SLOTS = threading.BoundedSemaphore(24)
 
 if __name__ == "__main__":
-    threading.Thread(target=fake_ssh, daemon=True).start()
-    print("snapgram: web on :80, ssh look-alike on :22 (sandbox only)", flush=True)
+    threading.Thread(target=ssh_server, daemon=True).start()
+    print("snapgram: web on :80, ssh on :22 (sandbox only)", flush=True)
     ThreadingHTTPServer(("0.0.0.0", 80), Web).serve_forever()

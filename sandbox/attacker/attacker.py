@@ -12,6 +12,10 @@ self-check is a second layer.
 Modes (VELA_SANDBOX_ROLE):
   attacker  run the scenario steps in a loop and write progress for vela-replay
   client    normal background browsing, so students see what normal looks like
+  missions  do nothing but wait; vela-sandbox runs one listed command at a time here
+
+It needs no Linux capability (ADR 0006): the ping sweep uses the kernel's own
+ping socket, and everything else is an ordinary connection.
 
 Python standard library only. The step names match the scenario file's
 generators (detego/replay/make_synthetic_pcap.py) so one scenario file drives
@@ -117,22 +121,14 @@ def tcp_probe(host, port, timeout=0.3):
         s.close()
 
 
-def icmp_echo(host):
-    try:
-        s = socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_ICMP)
-    except PermissionError:
+def icmp_echo(host, seq=1):
+    try:   # a ping socket: the kernel builds the packet, so no raw-network privilege is needed
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_ICMP)
+    except OSError:
         return False
     s.settimeout(0.3)
-    ident = random.randint(0, 0xFFFF)
-    hdr = struct.pack("!BBHHH", 8, 0, 0, ident, 1) + b"vela"
-    csum = 0
-    for i in range(0, len(hdr), 2):
-        csum += (hdr[i] << 8) + hdr[i + 1]
-    csum = (csum >> 16) + (csum & 0xFFFF)
-    csum = ~(csum + (csum >> 16)) & 0xFFFF
-    pkt = struct.pack("!BBHHH", 8, 0, csum, ident, 1) + b"vela"
     try:
-        s.sendto(pkt, (host, 0))
+        s.sendto(struct.pack("!BBHHH", 8, 0, 0, 0, seq) + b"vela", (host, 0))   # the kernel fills in id and checksum
         s.recv(64)
         return True
     except OSError:
@@ -149,6 +145,9 @@ def step_quiet():
 def step_recon():
     hosts = [str(h) for h in NET.hosts()]
     up = [h for h in hosts if icmp_echo(h)]
+    for seq in range(2, 8):   # a few more pings to each host that answered, like "ping -c"
+        for h in up:
+            icmp_echo(h, seq)
     print("vela-attacker: ping sweep found %d hosts" % len(up), flush=True)
     opened = [p for p in list(range(1, 1025)) + [3306, 8080] if tcp_probe(TARGET, p, 0.05)]
     print("vela-attacker: port scan of %s found open %s" % (TARGET, opened), flush=True)
@@ -208,6 +207,9 @@ def main():
     print("vela-attacker: sealed in the sandbox (%s), role %s" % (", ".join(my_addresses()), ROLE), flush=True)
     if ROLE == "client":
         return client_loop()
+    if ROLE == "missions":
+        while True:
+            time.sleep(3600)
     steps = load_steps()
     while True:
         for i, (label, gen) in enumerate(steps):

@@ -1,0 +1,48 @@
+#!/usr/sbin/nft -f
+# Vela fence: the firewall around the RED sandbox (ADR 0006, part 1).
+#
+# The sandbox is the bridge vela-sbx0. Traffic between containers on that
+# bridge is allowed. Everything else to or from it is dropped: this computer,
+# the lab, the uplink and every other Docker network, in both directions.
+#
+# Loaded at boot by vela-fence.service, before Docker starts. It matches the
+# bridge by name, so it works before the bridge exists, and it does not depend
+# on Docker's own firewall rules. A drop here is final: no other table can
+# allow the packet again. The sensors still see the traffic, because captures
+# read the bridge before these rules run.
+#
+# "vela-sandbox check" compares these rules with the ones the kernel is really
+# using, so edit this file only, then run: sudo vela-sandbox install
+
+table inet vela_fence
+delete table inet vela_fence
+table inet vela_fence {
+	chain to_host {
+		type filter hook input priority filter - 10; policy accept;
+		iifname "vela-sbx*" counter drop
+	}
+	chain through_host {
+		type filter hook forward priority filter - 10; policy accept;
+		iifname "vela-sbx0" oifname "vela-sbx0" accept
+		iifname "vela-sbx*" counter drop
+		oifname "vela-sbx*" counter drop
+	}
+	chain from_host {
+		type filter hook output priority filter - 10; policy accept;
+		oifname "vela-sbx*" counter drop
+	}
+}
+
+# Address lookups (ARP), so the sandbox cannot even learn that the host is there.
+table arp vela_fence
+delete table arp vela_fence
+table arp vela_fence {
+	chain to_host {
+		type filter hook input priority filter; policy accept;
+		iifname "vela-sbx*" counter drop
+	}
+	chain from_host {
+		type filter hook output priority filter; policy accept;
+		oifname "vela-sbx*" counter drop
+	}
+}

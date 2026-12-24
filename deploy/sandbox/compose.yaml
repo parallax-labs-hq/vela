@@ -1,0 +1,99 @@
+# The RED sandbox (TEST mode only, off by default; ADR 0006).
+#
+# Do not start this file by hand. Use:  sudo vela-sandbox on
+# That checks the seal first, keeps checking, and stops everything if the seal
+# breaks. For the same reason nothing here restarts by itself (restart: "no").
+#
+#   vela-target    203.0.113.5  Snapgram, the practice target (web :80, SSH :22)
+#   vela-client    203.0.113.3  a normal visitor, so students see what normal looks like
+#   vela-red       203.0.113.4  waits for missions (nmap, hydra, sqlmap, ffuf, curl)
+#   vela-attacker  203.0.113.2  the scripted scenario, only with VELA_SANDBOX_STORY=yes
+#
+# Hard rule 2 by architecture: the network is internal (no route out), its bridge
+# vela-sbx0 has no address on the host (no way in), sandbox/fence/vela-fence.nft
+# drops everything between that bridge and anything else, and every container runs
+# as a normal user with no Linux capabilities and a read-only disk.
+# Pi 5 cost (estimate): about 100 MB of memory at rest, up to 0.5 GB and one core
+# while a mission runs.
+name: vela-sandbox
+
+x-sealed: &sealed
+  restart: "no"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  dns: [203.0.113.5]              # nothing answers there, so no name lookup ever leaves the sandbox
+  extra_hosts: ["snapgram.example:203.0.113.5"]
+  logging: { driver: json-file, options: { max-size: 1m, max-file: "2" } }
+
+services:
+  vela-target:
+    <<: *sealed
+    build: { context: ../../sandbox/target }
+    image: vela-target:0.2
+    container_name: vela-target
+    networks: { vela-sandbox: { ipv4_address: 203.0.113.5 } }
+    user: "10002:10002"
+    sysctls: { net.ipv4.ip_unprivileged_port_start: "0" }   # ports 22 and 80 without a privilege
+    mem_limit: 128m
+    pids_limit: 128
+
+  vela-client:
+    <<: *sealed
+    image: vela-attacker:0.2
+    container_name: vela-client
+    networks: { vela-sandbox: { ipv4_address: 203.0.113.3 } }
+    user: "10001:10001"
+    environment: { VELA_SANDBOX_ROLE: client }
+    depends_on: [vela-target]
+    mem_limit: 64m
+    pids_limit: 32
+
+  vela-red:
+    <<: *sealed
+    build: { context: ../../sandbox/attacker }
+    image: vela-attacker:0.2
+    container_name: vela-red
+    networks: { vela-sandbox: { ipv4_address: 203.0.113.4 } }
+    user: "10001:10001"
+    init: true
+    environment: { VELA_SANDBOX_ROLE: missions }
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    depends_on: [vela-target]
+    mem_limit: 512m
+    pids_limit: 128
+    cpus: 1.0
+
+  vela-attacker:
+    <<: *sealed
+    profiles: [story]
+    image: vela-attacker:0.2
+    container_name: vela-attacker
+    networks: { vela-sandbox: { ipv4_address: 203.0.113.2 } }
+    user: "10001:10001"
+    sysctls: { net.ipv4.ping_group_range: "0 2147483647" }  # ping without a privilege
+    environment:
+      VELA_SANDBOX_ROLE: attacker
+      VELA_STEP_SECONDS: ${VELA_STEP_SECONDS:-40}
+      VELA_SCENARIO: ${VELA_SCENARIO:-001-snapgram-port-scan}
+      VELA_SCENARIO_DIR: /opt/vela/scenarios
+    volumes:
+      - ${VELA_DATA_ROOT:-/var/lib/vela}/sandbox:/var/lib/vela/sandbox
+      - ../../scenarios:/opt/vela/scenarios:ro
+    depends_on: [vela-target]
+    mem_limit: 64m
+    pids_limit: 32
+
+networks:
+  vela-sandbox:
+    name: vela-sandbox
+    internal: true
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: vela-sbx0
+      com.docker.network.bridge.inhibit_ipv4: "true"
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    enable_ipv6: false
+    ipam:
+      config:
+        - subnet: 203.0.113.0/28

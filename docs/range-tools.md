@@ -333,3 +333,45 @@ ingest on ep-10, and player, stream and crowd clients on the other
 endpoints) ships in this repo. The `net-event` and `net-incident` plays are
 project-specific and ship in the instructor pack, installed with
 `sudo vela-play install`.
+
+## vela-sandbox: the RED sandbox (ADR 0006)
+
+The RED sandbox is different from the range plays above. Plays run on the
+closed lab network; the sandbox is a **sealed Docker network inside the Vela
+box**, with a practice target and the five starting tools (Nmap, Hydra,
+sqlmap, ffuf, curl). It runs in TEST mode only and has no route out: hard
+rule 2 is kept by the network and a firewall fence, not by any switch on
+screen.
+
+> **First run.** The sandbox is built but has **not yet run on lab gear**
+> (2026-12-24). The isolation test below must pass on a Pi 5 and a mini PC,
+> for the online and the offline install, before any student uses it (ADR 0006).
+
+`vela-sandbox` lives in the repo copy on the Vela box at
+`/opt/vela/scripts/vela-sandbox`. (Installing it as a short command and
+loading the fence at boot is wired through the device setup script; until
+that lands, run it by its full path.)
+
+Debian prompt
+```
+sudo /opt/vela/scripts/vela-sandbox install     # load the firewall fence, turn it on at boot
+sudo /opt/vela/scripts/vela-sandbox check        # check the seal; changes nothing
+sudo /opt/vela/scripts/vela-sandbox on           # start the sandbox (only if sealed)
+sudo /opt/vela/scripts/vela-sandbox missions      # the missions you can run
+sudo /opt/vela/scripts/vela-sandbox mission scan-ports
+sudo /opt/vela/scripts/vela-sandbox isolation     # the full isolation test
+sudo /opt/vela/scripts/vela-sandbox off           # stop it
+```
+
+| Part of the seal | How it is kept |
+|---|---|
+| Nothing routes out | the sandbox network is internal (no gateway) |
+| Nothing routes in | the bridge `vela-sbx0` has no address on the host |
+| Nothing crosses in or out | the fence (`sandbox/fence/vela-fence.nft`) drops every packet between the sandbox and the rest of the machine, both directions |
+| The tools cannot make raw packets | each container runs as a normal user with no Linux capabilities and a read-only disk |
+| No free command line | missions are a fixed list (`sandbox/missions.json`); `vela-sandbox` runs only a listed command against a listed target, and logs every run |
+
+The missions and the panel that shows them are in
+[docs/panels/missions-panel.md](panels/missions-panel.md). The design, the
+tests and what is still to prove on real gear are in
+[ADR 0006](decisions/0006-red-sandbox.md).

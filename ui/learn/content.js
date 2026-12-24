@@ -180,6 +180,15 @@
         "Note the time, so you can find the traffic in the event stream.", "Switch it off when the exercise ends."] },
       notes: "Ties to the acceptable-use agreement. RED tooling never leaves the sandbox, enforced by the network design, not by this switch."
     },
+    "missions-panel": {
+      docs: [["Vela RED sandbox decision (ADR 0006)", "https://github.com/parallax-labs-hq/vela/blob/main/docs/decisions/0006-red-sandbox.md", "vela"], ["Nmap reference guide", "https://nmap.org/book/man.html", "vendor"], ["OWASP: SQL injection", "https://owasp.org/www-community/attacks/SQL_Injection", "standard"], ["MITRE ATT&CK: Enterprise techniques", "https://attack.mitre.org/techniques/enterprise/", "standard"]],
+      targets: ["apcyb:4.1", "apcyb:3.1.C", "apcyb:skill-2.B", "netplus:4.3"],
+      what: "The RED missions a class can run in the sealed sandbox: a fixed list, each one tool against the practice target. The sandbox has no route out, so the attacks reach nothing but the target.",
+      terms: [["Mission", "One listed attack: a named tool run against a listed sandbox target."], ["Sandbox", "A sealed practice network with no way in or out."], ["Scope", "The addresses an attack is allowed to touch. Here, only the sandbox."], ["Objective", "What the attacker is trying to reach, like the user table."]],
+      questions: ["What would a sensor see while this mission runs?", "Which mission would an attacker run first, and why?", "What on the target made this mission work, and how would you fix it?"],
+      deep: { title: "Why it is safe", steps: ["The sandbox network is internal: no route out.", "Its bridge has no address on the host: no way in.", "A firewall fence drops anything between the sandbox and the rest of the machine.", "The tools run as a normal user with no privileges.", "Missions are a fixed list; there is no free command line, and every run is logged."] },
+      notes: "RED runs in TEST only. A teacher starts a mission at the range console (sudo vela-sandbox mission <id>); the dashboard never controls it. Pair with the detection-coverage panel: run a mission, then check which steps BLUE caught."
+    },
     "case-board": {
       docs: [["NIST SP 800-61 Rev. 3: incident response", "https://csrc.nist.gov/pubs/sp/800/61/r3/final", "standard"], ["MITRE ATT&CK: Enterprise techniques", "https://attack.mitre.org/techniques/enterprise/", "standard"], ["Vela event schema", "https://github.com/parallax-labs-hq/vela/blob/main/docs/event-schema.md", "vela"]],
       targets: ["apcyb:skill-3.D", "apcyb:2.1.F", "apcyb:3.5", "apnet:4.1", "netplus:3.1", "ccna:5.2"],

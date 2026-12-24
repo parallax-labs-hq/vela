@@ -45,8 +45,11 @@ a phase, lab or decision changes state.
    answers Q21 (can a 4 GB Pi be a sensor?).
 4. **Phase 2 acceptance:** triage, cases and reports used on the Reference range data.
 5. **ADR for the real RED sandbox:** drafted 2026-12-22 as
-   [ADR 0006](decisions/0006-red-sandbox.md), **accepted 2026-12-22**. Next: build
-   it (fence, start check, mission runner), then test isolation on real gear.
+   [ADR 0006](decisions/0006-red-sandbox.md), **accepted 2026-12-22**. **Built
+   2026-12-24** (fence, start check, `vela-sandbox` mission runner, eight
+   missions, repeatable isolation test; all checks pass in the cloud sandbox).
+   Next: run the isolation test on a Pi 5 and a mini PC, online and offline,
+   before any student use.
 6. ~~**"module" → "panel"** in the remaining code and docs~~ (done
    2026-12-22; accepted decision records and old handoffs keep the old word).
 

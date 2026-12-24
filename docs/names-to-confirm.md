@@ -643,3 +643,18 @@ Guides should not use Parallax's own names as values a reader copies.
 | **Logical** / **Physical** | The map's two layouts |
 | "Run discovery", "Arrange", "Place the rest", "Not placed yet", "Worth checking" | Words on the map's screen |
 | `vela.map.v1.sample`, `vela.map.v1.live` | Where the browser saves a layout |
+## RED sandbox build (Phase 4, ADR 0006; 2026-12-24)
+
+Picked while building the accepted ADR 0006. Veto or rename any in one pass.
+
+| Name | What it is |
+|---|---|
+| `vela-sandbox` | The command that loads the fence, checks the seal, starts/stops the sandbox and runs missions (scripts/vela-sandbox). Installed on the Vela box and adm-01 |
+| `sandbox/fence/vela-fence.nft` | The nftables fence around the sandbox (ADR 0006 part 1) |
+| `vela-fence.service` | systemd unit that loads the fence at boot, before Docker |
+| bridge `vela-sbx0` | The sandbox bridge (already named in the prototype; kept) |
+| containers `vela-target`, `vela-client`, `vela-red`, `vela-attacker` | Snapgram target; a normal visitor; the mission runner; the scripted scenario (story profile) |
+| `sandbox/missions.json` | The fixed mission catalog the runner and the panel share |
+| Mission ids: `scan-hosts`, `scan-ports`, `scan-versions`, `read-site`, `find-pages`, `guess-ssh`, `guess-web`, `inject-web` | The eight starting missions (the five ADR tools) |
+| panel `missions-panel`, title **RED missions** | The dashboard panel that lists the missions and the run log |
+| `sandbox/fence/isolation_test.py` | The repeatable isolation test (ADR 0006) |
