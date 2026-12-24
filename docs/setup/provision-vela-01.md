@@ -134,7 +134,7 @@ hand: the drive does it.
 | Hostname | Filled in: **vela-01**, or **px-vela-01** if the drive was built with the px prefix. Keep it and choose **Continue** |
 | What should this computer do with its second drive? | Only with a second drive. Press **Enter** on the highlighted answer: **Vela data** for a blank drive, **Keep** for a drive that already has Vela data. A drive with something else on it highlights **Leave it alone**; to use it for Vela data anyway, choose **Vela data (erases the drive)** |
 | Write the changes to disks? | The screen names the disk, for example **/dev/nvme0n1, Samsung SSD 980 500 GB**. If it is vela-01's internal disk, choose **Yes** (highlighted). If not, choose **No** and turn the PC off: nothing is erased yet |
-| Installation complete: take the USB drive out now | Before it, **Running preseed** can stand still for several minutes: wait. Then pull the USB drive out and choose **Continue** |
+| Installation complete: take the USB drive out now | Before it, the bar can stand still for several minutes: wait. Then pull the USB drive out and choose **Continue** |
 
    The network port is picked by itself (the USB adapter). If
    **Network autoconfiguration failed** appears instead, check the

@@ -47,6 +47,13 @@ case "$STAGE" in
     . /usr/share/debconf/confmodule
     host=$(cat /target/etc/hostname 2>/dev/null)
     db_subst finish-install/reboot_in_progress VELAHOST "${host:-the device}"
+    # A desktop's graphical sign-in has no room for the Vela message.
+    if [ -x /target/usr/sbin/lightdm ]; then
+      done_text="The desktop appears before it is finished: your build guide has the line that shows when it is done."
+    else
+      done_text="It is done when the login screen says: Vela: ${host:-the device} is provisioned."
+    fi
+    db_subst finish-install/reboot_in_progress VELADONE "$done_text"
     log "last screen explained (${host:-no hostname})" ;;
 esac
 exit 0

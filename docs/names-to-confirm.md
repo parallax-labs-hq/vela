@@ -390,7 +390,7 @@ All rows below are Claude's picks.
 | `scripts/vela-setup.sh`, command `vela-setup` | Provisions a Linux lab device for its role from its name (ep-NN, sen-NN, vela-01, arx; px- prefix adds 100) |
 | `scripts/vela-check.sh`, command `vela-check` | Read-only check of a provisioned device; PASS / WARN / FAIL lines, then READY or NOT READY |
 | `/etc/vela/lab-role` | Record of the device's name, role, address, lab port and account |
-| NetworkManager profiles `vela-lab`, `vela-mirror` | Lab address with no gateway or DNS; capture adapter up with no address (sensors) |
+| NetworkManager profiles `vela-lab`, `vela-mirror`, `vela-update` | Lab address with no gateway or DNS; capture adapter up with no address (sensors); the USB port that carries the update network |
 | `/etc/NetworkManager/conf.d/90-vela-lab.conf`, `/etc/sysctl.d/90-vela-lab.conf` | No automatic wired profiles; no forwarding |
 | `scripts/routeros/rsw-setup.rsc`, `rsw-check.rsc` | RouterOS setup and READY check for rsw-01; `:global velaName`, `:global velaTimeZone` options |
 | `ap-01-provisioned` | Name of the export ap-01 keeps after provisioning |

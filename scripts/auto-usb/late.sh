@@ -19,6 +19,10 @@ mkdir -p /target/media/vela-usb
 if mount --bind /cdrom /target/media/vela-usb; then
   echo 'deb [trusted=yes] file:/media/vela-usb trixie main non-free-firmware' > /target/etc/apt/sources.list.d/vela-usb.list
   in-target apt-get -q update >/dev/null 2>&1
+  # All at once first: the start-up image is then rebuilt once, not after each
+  # firmware package (minutes on a slow disk). The loop then finds them already
+  # there, and gets the rest one by one if the first line failed.
+  in-target sh -c "have=; for p in $PKGS; do apt-get -s install \$p >/dev/null 2>&1 && have=\"\$have \$p\"; done; DEBIAN_FRONTEND=noninteractive apt-get -y -q install \$have" >/dev/null 2>&1
   for p in $PKGS; do
     in-target sh -c "DEBIAN_FRONTEND=noninteractive apt-get -y -q install $p" >/dev/null 2>&1 \
       && log "installed $p" || log "skipped $p (not on this USB)"
