@@ -425,6 +425,7 @@ guides site, fill in the options you need and the command updates to match:
 | **--asset** | Jupiter | The name on the server's sticker (see the asset-name tip below). Stored as the pretty hostname; the hostname stays vela-01 |
 | **--lab-iface** | eno1 | The built-in wired port, never the USB adapter. Only needed if the script stops and asks for it |
 | **--data** | /srv/vela | Where Vela keeps its data. Only needed for a folder other than the data drive from step 4 |
+| **--desktop** | on or off | Adds a desktop with a sign-in screen, for people who don't use the command line yet, or to present to a class. Leave it off for a normal server; you can [add it later](#optional-add-a-desktop) |
 | **--lab-dns** | on or off | Small range without srv-01 only: vela-01 also answers lab DNS ([Provision srv-01](provision-srv-01.md#lab-dns-on-vela-01-small-ranges)) |
 
 ```
@@ -480,6 +481,70 @@ last line starting with **READY**. These WARN lines are expected:
 vela-01 is ready. With no other lab gear yet, stop here: turn it off with
 sudo poweroff, and go on to the next device
 ([Provision rsw-01](provision-rsw-01.md) if you have not built it).
+
+## Optional: add a desktop
+
+vela-01 starts to a text login, and most servers stay that way. Add a
+desktop when a newer student will look around on the server itself, or when
+you present from it on a screen or projector. You can add it at any time
+after setup; nothing is reinstalled, and Vela keeps running.
+
+1. Put vela-01 on the **update network**: unplug the lab cable if it is in,
+   and plug in the USB adapter.
+2. Log in at its keyboard and run the line for the way you installed it. It
+   takes 5 to 15 minutes.
+
+   Installed with the **auto-install USB**:
+
+```
+sudo vela-firstboot --desktop
+```
+
+   Installed **by hand** (steps 2 to 6):
+
+```
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done; sudo bash vela-setup.sh --desktop
+```
+
+**You should see:** the sign-in screen, with the neon server racks behind it.
+
+3. Sign in with the same account as before (**labadmin**, unless you chose
+   another). **Applications** at the top left opens the menu; **File System**
+   on the desktop shows the server's folders. For the Vela dashboard, open
+   the browser and go to:
+
+```
+http://localhost:8040
+```
+
+4. Unplug the USB adapter, and plug the lab cable back in if vela-01 has
+   joined the range. Then open **Applications**, **Terminal Emulator** and run:
+
+```
+sudo vela-check
+```
+
+   **You should see:** **READY**, with a **Desktop** section.
+
+| Good to know | |
+|---|---|
+| Sleep and screen | The server never sleeps and the screen never turns itself off, so a projector or HDMI switch keeps its picture. **Log out** when you leave it |
+| The account | labadmin can change anything on the server with sudo. For students, make an account without it (next line) |
+| Another background | Right-click the desktop, **Desktop Settings** |
+| Memory | About 0.5 to 1 GB more while someone is signed in, most of it the browser |
+
+A student account that can look around but cannot change the server (it
+asks for a password for the account; the other questions can stay empty):
+
+```
+sudo adduser student
+```
+
+Back to the text login (the desktop stays installed, ready for next time):
+
+```
+sudo vela-setup --no-desktop
+```
 
 ## Join the range
 
@@ -546,6 +611,7 @@ endpoint.
 | Step 5: apt or curl cannot reach the internet | The update network dropped: repeat the ping in step 3 |
 | Step 6: "the internet reaches this device through ... the port that becomes the lab port" | The update network is on the built-in port. Move it to the USB adapter, unplug the built-in port and run the line again |
 | Step 6: "more than one wired port" | Run the line again with --lab-iface and the lab port's name |
+| Desktop: "unknown option --desktop" | The vela-setup on the server is older than the desktop option. Use the line for your server in [Add a desktop](#optional-add-a-desktop): it fetches the newest script first |
 | Step 6 stops with an error | Run the same line again; it is safe to repeat |
 | vela-check: "/srv/vela is not a separate disk" | The data drive is not mounted: findmnt /srv/vela, then step 4 |
 | vela-check: "vela-lab file has a gateway or DNS line" | Run sudo vela-setup again; it rewrites the lab port's settings |

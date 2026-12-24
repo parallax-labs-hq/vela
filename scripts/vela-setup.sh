@@ -82,9 +82,16 @@
 #   --lab-dns          vela-01 only: also answer lab DNS on this device (the
 #                      same service as srv-01, for a small range without
 #                      srv-01); later runs keep it. --no-lab-dns turns it off
-#   --browser B        ops workstation only: brave (default, from Brave's
-#                      official package repository), firefox (Firefox ESR
-#                      from Debian) or none; later runs reuse the recorded one
+#   --browser B        ops workstation, or with --desktop: brave (default, from
+#                      Brave's official package repository), firefox (Firefox
+#                      ESR from Debian) or none; later runs reuse the recorded one
+#   --desktop          devices that install without a desktop (vela-01 Arx
+#                      build, ep, sen-N, sen-H, srv): add a light Xfce desktop
+#                      with a sign-in screen, a browser and a Parallax Labs
+#                      background. The network settings stay as they are, and
+#                      the device never sleeps. Later runs keep it.
+#                      --no-desktop goes back to the text login (the packages
+#                      stay installed, so --desktop is quick the next time)
 #   --no-upgrade       skip the system update in step 5
 #   --firstboot        run unattended (no prompts); for automated builds such
 #                      as the auto-install USB (scripts/make-auto-usb.sh)
@@ -92,7 +99,7 @@
 # its own sign-off.
 set -euo pipefail
 
-STORE="" NAME="" ASSET="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no MSF="" TARGETS="" BROWSER="" LABDNS=""
+STORE="" NAME="" ASSET="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no MSF="" TARGETS="" BROWSER="" LABDNS="" DESKTOP=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --name) NAME="${2:-}"; shift 2 ;;
@@ -110,9 +117,11 @@ while [[ $# -gt 0 ]]; do
     --browser) BROWSER="${2,,}"; shift 2 ;;
     --lab-dns) LABDNS=yes; shift ;;
     --no-lab-dns) LABDNS=no; shift ;;
+    --desktop) DESKTOP=yes; shift ;;
+    --no-desktop) DESKTOP=no; shift ;;
     --no-upgrade) UPGRADE=no; shift ;;
     --firstboot) FIRSTBOOT=yes; shift ;;
-    -h|--help) sed -n 2,91p "$0"; exit 0 ;;
+    -h|--help) sed -n '2,/^set -/{/^set -/!p}' "$0"; exit 0 ;;
     *) echo "vela-setup: unknown option $1 (see --help)" >&2; exit 1 ;;
   esac
 done
@@ -191,19 +200,21 @@ shopt -u nocasematch
 [[ "$MSF" != yes || "$ROLE" == redteam ]] || die "--metasploit is for the red-team workstation (sen-RT1, sen-RT2) only."
 [[ "$TARGETS" != yes || "$ROLE" == endpoint ]] || die "--targets is for an endpoint (ep-01 ... ep-29) only. Practice targets never go on the red-team workstation or a Vela device."
 [[ "$LABDNS" != yes || "$ROLE" == server || "$ROLE" == capitolium ]] || die "--lab-dns is for vela-01 only (a small range without srv-01). srv-01 always runs lab DNS."
+[[ -z "$DESKTOP" || "$ROLE" != @(ops|redteam|capitolium) ]] || die "$NAME already installs with a desktop; --desktop and --no-desktop are for devices without one."
 # Options chosen on an earlier run stay on, as long as the device keeps its role.
 if [[ "$(recorded ROLE)" == "$ROLE" ]]; then
   [[ -n "$MSF" ]] || MSF=$(recorded METASPLOIT)
   [[ -n "$TARGETS" ]] || TARGETS=$(recorded TARGETS)
-  [[ -n "$BROWSER" ]] || BROWSER=$(recorded BROWSER)
+  [[ -n "$DESKTOP" ]] || DESKTOP=$(recorded DESKTOP)
+  [[ -n "$BROWSER" || ( "$ROLE" != ops && "$DESKTOP" != yes ) ]] || BROWSER=$(recorded BROWSER)
   [[ -n "$LABDNS" ]] || LABDNS=$(recorded LAB_DNS)
 fi
 [[ "$ROLE" == services ]] && LABDNS=yes
-if [[ "$ROLE" == ops ]]; then
+if [[ "$ROLE" == ops || "$DESKTOP" == yes ]]; then
   [[ -n "$BROWSER" ]] || BROWSER=brave
   [[ "$BROWSER" =~ ^(brave|firefox|none)$ ]] || die "--browser must be brave, firefox or none (got '$BROWSER')."
 else
-  [[ -z "$BROWSER" ]] || die "--browser is for an ops workstation (ops-01 ... ops-09) only."
+  [[ -z "$BROWSER" ]] || die "--browser is for an ops workstation (ops-01 ... ops-09) or a device with --desktop only."
 fi
 NAME=$([[ -n "$PREFIX" ]] && echo "$PREFIX-$base" || echo "$base")
 [[ -n "$ADDRESS" ]] || ADDRESS="$LAB_PREFIX.$((LAST + PX))"
@@ -946,6 +957,63 @@ ROT
     || note "The honeypot did not start yet (it needs the lab address up); vela-check shows why"
   ok "Every touch goes to the Vela server at $server as an alert (/etc/vela/honeypot.env)"
 }
+# The optional desktop (--desktop) on a device that installs without one. The
+# packages are named one by one, without Debian's recommended extras: its own
+# Xfce set brings NetworkManager, which would take over the update port, and a
+# power manager that can put the device to sleep.
+DESKTOP_PKGS=(xserver-xorg xfce4 xfce4-terminal lightdm lightdm-gtk-greeter mousepad ristretto thunar-volman
+  gvfs mate-polkit dbus-user-session at-spi2-core tango-icon-theme fonts-dejavu xdg-user-dirs)
+DESKTOP_BG=/usr/share/backgrounds/vela/vela-desktop-background.jpg
+DESKTOP_START=no
+install_desktop() {
+  local bg="" d
+  if [[ "$ONLINE" == yes ]]; then
+    echo "   Installing the Xfce desktop: a few minutes ..."
+    apt-get -y -q --no-install-recommends install "${DESKTOP_PKGS[@]}" >"$TMP/desktop.log" 2>&1 \
+      || { tail -5 "$TMP/desktop.log"; note "The desktop did not install (lines above). Run sudo vela-setup --desktop again"; return; }
+    ok "Xfce desktop installed"
+  elif ! dpkg -s xfce4-session lightdm >/dev/null 2>&1; then
+    note "No internet: the desktop is not installed yet. Run vela-setup again on the update network."; return
+  fi
+  # A server stays awake, whatever a menu or a key on the desktop asks for.
+  systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target >/dev/null 2>&1
+  mkdir -p /etc/lightdm/lightdm.conf.d /etc/lightdm/lightdm-gtk-greeter.conf.d "${DESKTOP_BG%/*}"
+  printf '%s\n' "# Vela (vela-setup.sh --desktop): the screen never turns itself off, so a" \
+    "# projector or HDMI switch keeps its picture." "[Seat:*]" "xserver-command=X -s 0 -dpms" \
+    > /etc/lightdm/lightdm.conf.d/90-vela-desktop.conf
+  ok "Never sleeps; the screen stays on"
+  # The background, from the copy of Vela at hand or from GitHub.
+  for d in "$(dirname "$(readlink -f "$0")")" "${SRC:+$SRC/scripts}" /opt/vela/scripts; do
+    [[ -n "$d" && -f "$d/desktop/${DESKTOP_BG##*/}" ]] && { bg="$d/desktop/${DESKTOP_BG##*/}"; break; }
+  done
+  if [[ -z "$bg" && "$ONLINE" == yes ]]; then
+    d="scripts/desktop/${DESKTOP_BG##*/}"
+    { curl -fsSL -H "Accept: application/vnd.github.raw" -o "$TMP/bg.jpg" "https://api.github.com/repos/parallax-labs-hq/vela/contents/$d" 2>/dev/null \
+        || curl -fsSL -o "$TMP/bg.jpg" "https://raw.githubusercontent.com/parallax-labs-hq/vela/main/$d"; } && bg="$TMP/bg.jpg"
+  fi
+  [[ -z "$bg" ]] || install -m 644 "$bg" "$DESKTOP_BG"
+  if [[ -f "$DESKTOP_BG" ]]; then
+    # Xfce starts every account and every newly plugged-in screen with this one
+    # built-in picture, so ours stands in for it (the diversion keeps updates
+    # from putting it back). A picture an account picks for itself is kept.
+    d=/usr/share/backgrounds/xfce/xfce-x.svg
+    dpkg-divert --local --rename --divert "$d.distrib" --add "$d" >/dev/null
+    ln -sfn "$DESKTOP_BG" "$d"
+    printf '%s\n' "# Vela (vela-setup.sh --desktop)" "[greeter]" "background=$DESKTOP_BG" \
+      > /etc/lightdm/lightdm-gtk-greeter.conf.d/90-vela-desktop.conf
+    ok "Background set for the sign-in screen and the desktop"
+  else
+    note "Could not get the background picture; run sudo vela-setup again later"
+  fi
+  install_browser
+  systemctl set-default graphical.target >/dev/null 2>&1
+  DESKTOP_START=yes   # started at the very end: it takes over the screen
+}
+desktop_off() {
+  systemctl set-default multi-user.target >/dev/null 2>&1
+  systemctl stop lightdm >/dev/null 2>&1 || true
+  ok "Desktop off (--no-desktop): text login from now on"
+}
 case "$ROLE" in
   services)
     start_lab_dns
@@ -1119,6 +1187,8 @@ UNIT
     systemctl is-active --quiet docker 2>/dev/null && note "Docker is running here. Targets belong on their own devices, not on the red-team workstation"
     ;;
 esac
+if [[ "$DESKTOP" == yes ]]; then install_desktop
+elif [[ "$DESKTOP" == no ]] && dpkg -s lightdm >/dev/null 2>&1; then desktop_off; fi
 
 # ---------- 7. Record the role and install the commands ----------
 step 7 "Role record and commands"
@@ -1137,6 +1207,7 @@ TARGETS=$TARGETS
 STORE=$STORE
 BROWSER=$BROWSER
 LAB_DNS=$LABDNS
+DESKTOP=$DESKTOP
 SET_UP=$(date -u +%Y-%m-%dT%H:%MZ)
 EOF
 self="$(readlink -f "$0" 2>/dev/null || true)"
@@ -1262,4 +1333,11 @@ echo "Done. $NAME is provisioned. Check it:  sudo vela-check"
 [[ "$ROLE" == redteam ]] && echo "Red-team guard on: $NAME reaches the lab network only. Update it later with sudo vela-setup on the update network."
 [[ "$ROLE" == redteam ]] && echo "Range plays: install the instructor pack (sudo vela-play install FILE), then load a lab scope (sudo vela-play scope cyb-p05)."
 [[ "$(hostname)" != "$NAME" || -f /var/run/reboot-required ]] && echo "A restart finishes the update or rename:  sudo reboot"
+if [[ "$DESKTOP_START" == yes ]]; then
+  if systemctl is-active --quiet lightdm; then echo "Desktop: on. Sign in on the screen as $ACCOUNT."
+  else
+    echo "Desktop: the sign-in screen opens on this device's screen now. Sign in as $ACCOUNT."
+    systemctl start lightdm || note "The sign-in screen did not start; restart the device (sudo reboot), then sudo vela-check"
+  fi
+fi
 exit 0

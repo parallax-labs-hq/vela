@@ -659,3 +659,10 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 | Mission ids: `scan-hosts`, `scan-ports`, `scan-versions`, `read-site`, `find-pages`, `guess-ssh`, `guess-web`, `inject-web` | The eight starting missions (the five ADR tools) |
 | panel `missions-panel`, title **RED missions** | The dashboard panel that lists the missions and the run log |
 | `sandbox/fence/isolation_test.py` | The repeatable isolation test (ADR 0006) |
+
+## Optional desktop on servers (2026-12-24)
+
+| Name | What it is |
+|---|---|
+| `--desktop`, `--no-desktop` | vela-setup options: add a light Xfce desktop to a device that installs without one, or go back to the text login |
+| `scripts/desktop/vela-desktop-background.jpg` | Its background (the neon server racks from the art library) |

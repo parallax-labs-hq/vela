@@ -458,6 +458,17 @@ if [[ "$ROLE" == server || "$ROLE" == capitolium ]] && [[ "$(recorded LAB_DNS)" 
   check_lab_dns
 fi
 
+if [[ "$(recorded DESKTOP)" == yes ]]; then
+  section "Desktop (--desktop)"
+  dpkg -s xfce4-session lightdm >/dev/null 2>&1 && pass "Xfce desktop installed" || fail "Desktop not installed. Run on the update network: sudo vela-setup --desktop"
+  [[ "$(systemctl get-default)" == graphical.target ]] && systemctl is-active --quiet lightdm && pass "Sign-in screen on, at every start" || fail "Sign-in screen not running. Run: sudo vela-setup --desktop"
+  [[ "$(systemctl is-enabled sleep.target 2>/dev/null)" == masked && "$(systemctl is-enabled suspend.target 2>/dev/null)" == masked ]] && pass "Never sleeps" || fail "This device could go to sleep. Run: sudo vela-setup --desktop"
+  case "$(recorded BROWSER)" in
+    brave) command -v brave-browser >/dev/null && pass "Browser: Brave" || warn "Brave not installed. On the update network: sudo vela-setup, or sudo vela-setup --browser firefox" ;;
+    firefox) command -v firefox-esr >/dev/null && pass "Browser: Firefox ESR" || warn "Firefox not installed. Run sudo vela-setup on the update network" ;;
+  esac
+fi
+
 echo ""
 if (( FAILS == 0 )); then printf '%sREADY: %s passed with %d warning(s).%s\n' "$G" "$NAME" "$WARNS" "$N"
 else printf '%sNOT READY: %d FAIL line(s), %d warning(s). Fix the FAIL lines and run again.%s\n' "$R" "$FAILS" "$WARNS" "$N"; fi
