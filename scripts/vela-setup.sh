@@ -962,9 +962,9 @@ ROT
 # Xfce set brings NetworkManager, which would take over the update port, and a
 # power manager that can put the device to sleep.
 DESKTOP_PKGS=(xserver-xorg xfce4 xfce4-terminal lightdm lightdm-gtk-greeter mousepad ristretto thunar-volman
-  gvfs mate-polkit dbus-user-session at-spi2-core tango-icon-theme fonts-dejavu xdg-user-dirs)
+  gvfs mate-polkit kbd dbus-user-session at-spi2-core tango-icon-theme fonts-dejavu xdg-user-dirs)
 DESKTOP_BG=/usr/share/backgrounds/vela/vela-desktop-background.jpg
-DESKTOP_START=no
+DESKTOP_START=no DESKTOP_STOP=no
 install_desktop() {
   local bg="" d
   if [[ "$ONLINE" == yes ]]; then
@@ -1011,7 +1011,7 @@ install_desktop() {
 }
 desktop_off() {
   systemctl set-default multi-user.target >/dev/null 2>&1
-  systemctl stop lightdm >/dev/null 2>&1 || true
+  DESKTOP_STOP=yes   # stopped at the very end: it may hold the window this runs in
   ok "Desktop off (--no-desktop): text login from now on"
 }
 case "$ROLE" in
@@ -1339,5 +1339,8 @@ if [[ "$DESKTOP_START" == yes ]]; then
     echo "Desktop: the sign-in screen opens on this device's screen now. Sign in as $ACCOUNT."
     systemctl start lightdm || note "The sign-in screen did not start; restart the device (sudo reboot), then sudo vela-check"
   fi
+elif [[ "$DESKTOP_STOP" == yes ]] && systemctl is-active --quiet lightdm; then
+  echo "Desktop: closing now. Log in at the text login."
+  systemd-run --quiet --collect sh -c 'sleep 2; systemctl stop lightdm; chvt 1'
 fi
 exit 0
