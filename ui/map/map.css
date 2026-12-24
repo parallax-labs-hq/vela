@@ -1,4 +1,4 @@
-/* Network map. Palette and fonts from docs/brand.md, same tokens as Vela's styles.css. */
+/* Network Map. Palette and fonts from docs/brand.md, same tokens as Vela's styles.css. */
 :root {
   color-scheme: dark;
   --cyan: #22d3ee; --purple: #a78bfa; --magenta: #f472d0; --night: #0f1020;

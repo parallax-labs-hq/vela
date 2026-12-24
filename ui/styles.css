@@ -154,7 +154,7 @@ body.locked .panel-head .grip { visibility: hidden; }
 .mono { font-family: var(--font-mono); }
 .dim { color: var(--ink-dim); }
 
-/* Network map app (ui/map/) inside a panel */
+/* Network Map app (ui/map/) inside a panel */
 .panel-body.map-app { padding: 0; overflow: hidden; }
 .map-app iframe { display: block; width: 100%; height: 100%; border: 0; }
 .dragging iframe, .resizing iframe { pointer-events: none; }

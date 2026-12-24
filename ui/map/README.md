@@ -1,7 +1,7 @@
-# Network map (copy)
+# Network Map (copy)
 
-This is the copy of the Network map app that Vela shows in its Map view and
-Network map panel. `VERSION` says which one. **Don't change it here:** the app
+This is the copy of the Network Map app that Vela shows in its Map view and
+Network Map panel. `VERSION` says which one. **Don't change it here:** the app
 lives in its own repository, vela-network-map, and this folder is replaced by
 
 ```

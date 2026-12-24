@@ -1,9 +1,9 @@
-/* Panel: network map. Shows the Network map app (ui/map/), which has its own releases and also opens on its own. */
+/* Panel: network map. Shows the Network Map app (ui/map/), which has its own releases and also opens on its own. */
 (function () {
   "use strict";
   var Vela = window.Vela;
   Vela.panels["map-app"] = {
-    title: "Network map",
+    title: "Network Map",
     caption: "Every device found, arranged for you. Drag devices to change the logical or physical layout.",
     mount: function (body, feed, head) {
       body.classList.add("map-app");
@@ -15,7 +15,7 @@
         if (!list.some(function (x) { return x.isIntersecting; })) return;
         seen.disconnect();
         var f = document.createElement("iframe");
-        f.src = "map/index.html#panel"; f.title = "Network map";
+        f.src = "map/index.html#panel"; f.title = "Network Map";
         body.appendChild(f);
       });
       seen.observe(body);

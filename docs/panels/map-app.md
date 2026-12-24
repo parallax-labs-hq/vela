@@ -1,4 +1,4 @@
-# Network map
+# Network Map
 
 > Panel id: map-app. The name is a default a lab can rename in Vela.
 
@@ -6,7 +6,7 @@
 
 Every device Vela has found, drawn as a map you can rearrange. The logical view shows how devices connect; the physical view shows which room or rack each one is in. A dashed link is a guess until someone confirms it.
 
-The panel shows the [Network map app](../../ui/map/README.md), which has its own releases and also opens on its own.
+The panel shows the [Network Map app](../../ui/map/README.md), which has its own releases and also opens on its own.
 
 ## Manuals and references
 

@@ -1,4 +1,4 @@
-/* Network map: drawing, dragging, views, details. Discovery data comes from Vela (vela-store) or the sample. */
+/* Network Map: drawing, dragging, views, details. Discovery data comes from Vela (vela-store) or the sample. */
 (function () {
   "use strict";
   var Core = window.MapCore, TYPES = Core.TYPES, NS = "http://www.w3.org/2000/svg";
