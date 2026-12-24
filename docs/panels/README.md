@@ -6,6 +6,7 @@ Every panel in Vela, what it shows, and how it ties to course and certification 
 |---|---|
 | [Alert queue](alert-queue.md) | Every alert a sensor raised, newest first. |
 | [Class network](network-map.md) | The devices on the lab network and how they connect. |
+| [Network map](map-app.md) | Every device Vela has found, drawn as a map you can rearrange, by connection or by room. |
 | [Threat map](threat-map.md) | Where alerted traffic appears to come from. |
 | [Event rate](event-rate.md) | How many events and alerts the sensors record each second. |
 | [Top talkers](top-talkers.md) | The devices sending and receiving the most traffic, with the ports and protocols they use. |

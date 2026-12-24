@@ -24,6 +24,7 @@ Connected mode: see [docs/runbooks/phase-1-bring-up.md](../docs/runbooks/phase-1
 | Tour | Slides that explain Vela to an admin |
 | Wall | Threat map, scenario steps, event rate, alert queue |
 | Network | Class network map, sensor health, top talkers, event stream |
+| Map | The Network map app: every device found, in a layout you can drag ([map/](map/README.md)) |
 | Analyst | Alert queue, ATT&CK techniques, top talkers |
 | Admin | Instruo toolkit switches, sensor health |
 

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Network map</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="map.css">
+</head>
+<body>
+  <header class="top">
+    <h1><img src="mark.svg" alt="" width="22" height="22">Network map</h1>
+    <span class="source" id="source"></span>
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" id="v-logical" aria-pressed="true">Logical</button><button type="button" id="v-physical" aria-pressed="false">Physical</button>
+    </div>
+    <button type="button" id="discover" class="primary">Run discovery</button>
+    <button type="button" id="arrange">Arrange</button>
+    <button type="button" id="connect" aria-pressed="false">Connect</button>
+    <button type="button" id="ports" aria-pressed="false">Port labels</button>
+    <button type="button" id="undo" aria-label="Undo">↶ Undo</button>
+    <button type="button" id="redo" aria-label="Redo">↷ Redo</button>
+    <input type="search" id="find" placeholder="Find a name or address" aria-label="Find a device" list="find-list" autocomplete="off">
+    <datalist id="find-list"></datalist>
+    <button type="button" id="layout">Layout file</button>
+  </header>
+  <main>
+    <nav class="palette" id="palette" aria-label="Add a device"></nav>
+    <section class="stage" id="stage">
+      <svg id="svg" tabindex="-1" aria-label="Network map"><g id="world"><g id="back"></g><g id="wires"></g><g id="nodes"></g><g id="over"></g></g></svg>
+      <div class="notice" id="notice" role="status" hidden></div>
+      <div class="key" id="key"></div>
+      <div class="zoom"><button type="button" id="z-in" aria-label="Zoom in">+</button><button type="button" id="z-out" aria-label="Zoom out">−</button><button type="button" id="z-fit">Fit</button></div>
+    </section>
+    <aside class="side" id="side" aria-label="Details"></aside>
+  </main>
+  <footer>
+    <span id="foot-source"></span>
+    <span>Parallax Labs, an independent project. Built with <a href="https://www.anthropic.com/claude">Claude (Anthropic)</a> as an AI assistant.</span>
+  </footer>
+  <dialog id="file">
+    <h2>Layout file</h2>
+    <p>Your arrangement, names, notes and added devices as text. Copy it to keep it, or paste one here and load it.</p>
+    <textarea id="file-text" spellcheck="false" aria-label="Layout as text"></textarea>
+    <p id="file-msg" role="status"></p>
+    <div class="row"><button type="button" id="file-copy" class="primary">Copy</button><button type="button" id="file-load">Load this text</button><button type="button" id="file-reset">Reset the map</button><button type="button" id="file-close">Close</button></div>
+  </dialog>
+  <!-- Classic scripts (no modules), so the page also opens by double-clicking it, offline. -->
+  <!-- Served by vela-store, this sets window.VELA_CONFIG and the map reads Vela's own discovery. Missing otherwise: sample data. -->
+  <script src="../api/config.js" onerror="void 0"></script>
+  <script src="sample-data.js"></script>
+  <script src="map-core.js"></script>
+  <script src="map.js"></script>
+</body>
+</html>

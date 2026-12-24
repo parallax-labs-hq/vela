@@ -5,9 +5,9 @@
 
   // Every panel, in library order. Each is mounted once and keeps collecting events even when not shown.
   var PANELS = ["threat-map", "scenario-steps", "alert-queue", "event-rate", "network-map",
-    "sensor-health", "top-talkers", "attack-techniques", "event-stream", "toolkit-panel", "case-board", "discovered-hosts", "lookup-panel", "packet-viewer", "detection-coverage"];
+    "sensor-health", "top-talkers", "attack-techniques", "event-stream", "toolkit-panel", "case-board", "discovered-hosts", "lookup-panel", "packet-viewer", "detection-coverage", "map-app"];
   var ICONS = { "threat-map": "◍", "scenario-steps": "▶", "alert-queue": "!", "event-rate": "▮", "network-map": "◇",
-    "sensor-health": "♥", "top-talkers": "≡", "attack-techniques": "⌗", "event-stream": "›", "toolkit-panel": "⚙", "case-board": "▤", "discovered-hosts": "⌖", "lookup-panel": "?", "packet-viewer": "≋", "detection-coverage": "◑", "this-machine": "◉" };
+    "sensor-health": "♥", "top-talkers": "≡", "attack-techniques": "⌗", "event-stream": "›", "toolkit-panel": "⚙", "case-board": "▤", "discovered-hosts": "⌖", "lookup-panel": "?", "packet-viewer": "≋", "detection-coverage": "◑", "this-machine": "◉", "map-app": "⛶" };
   // ANIMUS (SPEC section 3) watches one computer, so it gets only the panels that make sense for one
   // computer, and no network panels at all. TEST and LIVE never show the This machine panel.
   var ANIMUS = feed.mode === "ANIMUS";
@@ -22,6 +22,7 @@
     { slug: "tour", name: "Tour", tour: true },
     { slug: "wall", name: "Wall", preset: R(0.62, C(0.7, L("threat-map"), L("event-rate")), C(0.4, L("scenario-steps"), C(0.48, L("detection-coverage"), L("alert-queue")))) },
     { slug: "network", name: "Network", preset: R(0.6, C(0.55, L("network-map"), L("discovered-hosts")), C(0.5, L("event-stream"), C(0.5, L("sensor-health"), L("top-talkers")))) },
+    { slug: "map", name: "Map", preset: L("map-app") },
     { slug: "analyst", name: "Analyst", preset: R(0.5, L("alert-queue"), C(0.58, L("case-board"), R(0.45, L("attack-techniques"), L("lookup-panel")))) },
     { slug: "tools", name: "Tools", preset: R(0.64, L("packet-viewer"), L("lookup-panel")) },
     { slug: "admin", name: "Admin", preset: R(0.62, L("toolkit-panel"), L("sensor-health")) }

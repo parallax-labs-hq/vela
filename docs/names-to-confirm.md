@@ -632,3 +632,14 @@ Guides should not use Parallax's own names as values a reader copies.
 |---|---|
 | **labadmin** | Default administrator account in every guide and script (was parallax). Scripts on existing devices keep the recorded account or the one that ran sudo; adm-setup/adm-check use the signed-in local account |
 | **home.arpa** | Default lab domain on the auto-install USB and in the guides (RFC 8375; was lab.parallax-labs.org) |
+
+## Network map app (2026-12-24)
+
+| Name | What it is |
+|---|---|
+| **Network map** | The separate Packet Tracer style map app, and its panel in Vela (panel id `map-app`). The older panel stays "Class network" |
+| `ui/map/` | Where the app lives until it gets its own repository |
+| **Map** | The new built-in view in Vela that shows it full size |
+| **Logical** / **Physical** | The map's two layouts |
+| "Run discovery", "Arrange", "Place the rest", "Not placed yet", "Worth checking" | Words on the map's screen |
+| `vela.map.v1.sample`, `vela.map.v1.live` | Where the browser saves a layout |

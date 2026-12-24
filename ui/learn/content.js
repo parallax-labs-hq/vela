@@ -54,6 +54,20 @@
       notes: "Ask students to redraw the map with the home router split into its parts (router, switch, access point). This is the endpoint versus appliance distinction the lab series builds on."
     },
 
+    "map-app": {
+      docs: [["Vela: monitoring an external network (discover and map)", "https://github.com/parallax-labs-hq/vela/blob/main/docs/external-networks.md", "vela"], ["MikroTik RouterOS documentation", "https://help.mikrotik.com/docs/", "vendor"]],
+      targets: ["apnet:2.2", "apnet:3.2", "apnet:3.6", "apcyb:3.3", "netplus:1.2", "netplus:1.6", "netplus:1.7", "ccna:1.1", "ccna:1.2", "ccna:1.6"],
+      what: "Every device Vela has found, drawn as a map you can rearrange. The logical view shows how devices connect; the physical view shows which room or rack each one is in. A dashed link is a guess until someone confirms it.",
+      terms: [["Logical map", "How devices connect and which network each is on, wherever they are."], ["Physical map", "Where each device really is: the room, desk or rack unit."],
+        ["LLDP", "Link Layer Discovery Protocol: network devices announce their name and port to the device at the other end of the cable."], ["MAC address table", "A switch's list of which MAC address it has seen on which port."],
+        ["Gateway", "The router a device sends to when the destination is on another network."]],
+      questions: ["Is every device on the map supposed to be there?", "Which links are guesses, and how would you confirm one?",
+        "Which one device would cut off the most others if it failed?", "Send a test packet to another network: which device routes it?"],
+      deep: { title: "How a map gets made", steps: ["Listen: note every address the sensors hear.", "Sort: group addresses by network and guess each device's job from its traffic.",
+        "Trace the cables: check which switch port each device is on.", "Walk the room: put each device where it really is.", "Check: anything on the map that nobody can find, or in the room but not on the map?"] },
+      notes: "Have students map a small network by hand first, then compare with this map. The differences (guessed links, devices nobody recognizes) are the lesson."
+    },
+
     "threat-map": {
       docs: [["RFC 5737: IPv4 documentation address blocks", "https://www.rfc-editor.org/rfc/rfc5737", "standard"], ["MITRE ATT&CK: Enterprise techniques", "https://attack.mitre.org/techniques/enterprise/", "standard"]],
       targets: ["apcyb:3.1", "apcyb:3.1.A", "apcyb:3.5", "apnet:4.5", "netplus:4.2", "ccna:5.1"],
