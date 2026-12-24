@@ -38,6 +38,8 @@
       var ul = body.querySelector("ul"), detail = body.querySelector(".case-detail"), who = body.querySelector(".who");
       var current = null, list = [];
       who.value = blue.analyst();
+      if (Vela.user) { who.readOnly = true; who.title = "Your sign-in name"; }
+      var viewOnly = !Vela.can("analyst");   // hides the add buttons (styles.css) and locks the fields below
       who.addEventListener("change", function () { blue.setAnalyst(who.value.trim()); });
 
       function renderList() {
@@ -70,6 +72,7 @@
           "<h4>Analyst notes</h4><ul class=\"notes\">" + c.notes.map(function (n) {
             return '<li><span class="when">' + when(n.ts) + "</span> <b>" + esc(n.analyst || "analyst") + "</b>: " + esc(n.text) + "</li>"; }).join("") + "</ul>" +
           '<div class="note-add"><input type="text" class="note" placeholder="Add a note: what you checked, what you found" maxlength="4000"><button type="button" data-act="note">Add note</button></div>';
+        if (viewOnly) detail.querySelectorAll("input, select, textarea").forEach(function (x) { x.disabled = true; });
         renderList();
       }
       function open(id) { blue.getCase(id).then(renderCase).catch(function () {}); }

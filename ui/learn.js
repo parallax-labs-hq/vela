@@ -42,7 +42,7 @@
   function docLink(id, h) { return DOCS + id + ".md" + (h ? "#" + slug(h) : ""); }
   var paneOpen = {};
   var fwOn = get(KEY_FW, S.frameworks.map(function (f) { return f.id; }));
-  var teacher = get(KEY_T, false), on = false;
+  var teacher = Vela.can("admin") && get(KEY_T, false), on = false;
   var FW = {}; S.frameworks.forEach(function (f) { FW[f.id] = f; });
   function title(id) { return Vela.panels[id] ? Vela.panels[id].title : id; }
 
@@ -63,7 +63,7 @@
   function fwFilter() {
     return '<div class="learn-fw" role="group" aria-label="Frameworks to show">' + S.frameworks.map(function (f) {
       return '<button type="button" class="std-' + f.id + '" data-fw="' + f.id + '" aria-pressed="' + (fwOn.indexOf(f.id) >= 0) + '" title="' + esc(f.name + " " + f.version) + '">' + esc(f.short) + "</button>";
-    }).join("") + '<label class="learn-teacher"><input type="checkbox"' + (teacher ? " checked" : "") + "> Instructor notes</label></div>";
+    }).join("") + (Vela.can("admin") ? '<label class="learn-teacher"><input type="checkbox"' + (teacher ? " checked" : "") + "> Instructor notes</label>" : "") + "</div>";
   }
   // Manuals first: link the official docs, grouped the way an analyst's bookmarks would be.
   var KINDS = [["vendor", "Tool manuals"], ["standard", "Standards and references"], ["vela", "Vela runbooks and docs"]];

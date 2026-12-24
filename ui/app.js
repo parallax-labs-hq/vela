@@ -13,6 +13,9 @@
   var ANIMUS = feed.mode === "ANIMUS";
   if (ANIMUS) PANELS = ["this-machine", "alert-queue", "case-board", "attack-techniques", "lookup-panel"];
 
+  // The toolkit's switches are for the admin (SPEC section 4, ADR 0003).
+  if (!Vela.can("admin")) PANELS = PANELS.filter(function (id) { return id !== "toolkit-panel"; });
+
   function L(id) { return { leaf: id }; }
   function R(r, a, b) { return { split: "row", ratio: r, a: a, b: b }; }
   function C(r, a, b) { return { split: "col", ratio: r, a: a, b: b }; }
@@ -31,6 +34,7 @@
     { slug: "machine", name: "This machine", preset: R(0.5, L("this-machine"), C(0.62, L("alert-queue"), L("attack-techniques"))) },
     { slug: "analyst", name: "Analyst", preset: R(0.5, L("alert-queue"), C(0.58, L("case-board"), L("lookup-panel"))) }
   ];
+  if (!Vela.can("admin")) BUILT_IN = BUILT_IN.filter(function (v) { return v.slug !== "admin"; });
   var CUSTOM_KEY = ANIMUS ? "vela.views.custom.animus.v1" : "vela.views.custom.v1";
   function loadCustom() { try { return JSON.parse(localStorage.getItem(CUSTOM_KEY) || "[]"); } catch (e) { return []; } }
   function saveCustom(list) { try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(list)); } catch (e) {} }

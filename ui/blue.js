@@ -16,7 +16,7 @@
   var CASE_STATUSES = { open: "Open", investigating: "Investigating", closed: "Closed" };
 
   function changed(kind, data) { listeners.forEach(function (cb) { try { cb(kind, data); } catch (e) { console.error(e); } }); }
-  function analyst() { try { return localStorage.getItem("vela.analyst") || ""; } catch (e) { return ""; } }
+  function analyst() { if (Vela.user) return Vela.user.name; try { return localStorage.getItem("vela.analyst") || ""; } catch (e) { return ""; } }
 
   function http(method, path, body) {
     return fetch(path, { method: method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })

@@ -92,6 +92,12 @@
 #                      the device never sleeps. Later runs keep it.
 #                      --no-desktop goes back to the text login (the packages
 #                      stay installed, so --desktop is quick the next time)
+#   --student NAME     add a limited account that can sign in at this device's
+#                      own screen and look around: no sudo, no Docker, no ssh,
+#                      cannot restart or turn off the device or change its
+#                      network. Asks for its password. Give the option more
+#                      than once for more accounts; later runs leave them as
+#                      they are. Delete one with: sudo deluser --remove-home NAME
 #   --no-upgrade       skip the system update in step 5
 #   --firstboot        run unattended (no prompts); for automated builds such
 #                      as the auto-install USB (scripts/make-auto-usb.sh)
@@ -99,7 +105,7 @@
 # its own sign-off.
 set -euo pipefail
 
-STORE="" NAME="" ASSET="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no MSF="" TARGETS="" BROWSER="" LABDNS="" DESKTOP=""
+STORE="" NAME="" ASSET="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no MSF="" TARGETS="" BROWSER="" LABDNS="" DESKTOP="" STUDENTS=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --name) NAME="${2:-}"; shift 2 ;;
@@ -119,6 +125,7 @@ while [[ $# -gt 0 ]]; do
     --no-lab-dns) LABDNS=no; shift ;;
     --desktop) DESKTOP=yes; shift ;;
     --no-desktop) DESKTOP=no; shift ;;
+    --student) STUDENTS+=("${2:-}"); shift; shift || true ;;
     --no-upgrade) UPGRADE=no; shift ;;
     --firstboot) FIRSTBOOT=yes; shift ;;
     -h|--help) sed -n '2,/^set -/{/^set -/!p}' "$0"; exit 0 ;;
@@ -152,6 +159,18 @@ fi
 [[ -n "$ACCOUNT" ]] || ACCOUNT=$(recorded ACCOUNT)
 [[ -n "$ACCOUNT" || -z "${SUDO_USER:-}" || "${SUDO_USER:-}" == root ]] || ACCOUNT=$SUDO_USER
 [[ -n "$ACCOUNT" ]] || ACCOUNT=labadmin
+# Student accounts: never the administrator's, and never one with extra rights
+# (this script does not take rights away from an account that has them).
+STUDENT_GROUP=vela-student
+for s in "${STUDENTS[@]}"; do
+  [[ "$s" =~ ^[a-z][a-z0-9-]{0,30}$ ]] || die "--student needs a name of small letters, digits and dashes, such as student (got '$s')."
+  [[ "$s" != "$ACCOUNT" ]] || die "$s is this device's administrator account. Pick another name for --student."
+  if id "$s" >/dev/null 2>&1; then
+    (( $(id -u "$s") >= 1000 )) || die "$s is a system account. Pick another name for --student."
+    extra=$(id -nG "$s" | tr ' ' '\n' | grep -xE 'root|sudo|adm|docker|disk|shadow|lxd|incus-admin|libvirt' | xargs || true)
+    [[ -z "$extra" ]] || die "the account $s already has extra rights (group $extra). Pick another name for --student."
+  fi
+done
 # The all-in-one build was called minerva until 2026-12-22. The old name is
 # still accepted, on the command line and in a role record.
 [[ "$BUILD" == minerva ]] && BUILD=capitolium
@@ -383,6 +402,53 @@ if systemctl cat ssh.service >/dev/null 2>&1; then
 else
   note "No ssh server installed; step 5 installs it when online"
 fi
+
+# Student accounts (--student): sign in on this device's own screen, look
+# around, change nothing outside their own folder.
+add_students() {
+  local s p1 p2
+  getent group "$STUDENT_GROUP" >/dev/null || groupadd --system "$STUDENT_GROUP"
+  # At the screen only: the administrator's ssh is not touched.
+  mkdir -p /etc/ssh/sshd_config.d /etc/polkit-1/rules.d
+  printf '%s\n' "# Vela (vela-setup.sh --student): student accounts sign in at the device itself, not over ssh." \
+    "DenyGroups $STUDENT_GROUP" > /etc/ssh/sshd_config.d/60-vela-student.conf
+  if command -v sshd >/dev/null && systemctl is-active --quiet ssh; then
+    if sshd -t 2>/dev/null; then systemctl reload ssh
+    else rm -f /etc/ssh/sshd_config.d/60-vela-student.conf; note "The ssh settings did not pass their check; student accounts can still use ssh"; fi
+  fi
+  # Whoever sits at the screen may normally restart the device and change its network.
+  cat > /etc/polkit-1/rules.d/10-vela-student.rules <<RULES
+// Vela (vela-setup.sh --student): student accounts cannot turn off, restart
+// or suspend this device, or change its network.
+polkit.addRule(function (action, subject) {
+  if (subject.isInGroup("$STUDENT_GROUP") &&
+      (/^org\\.freedesktop\\.login1\\.(power-off|reboot|halt|suspend|hibernate|set-)/.test(action.id) ||
+       action.id.indexOf("org.freedesktop.NetworkManager.") === 0))
+    return polkit.Result.NO;
+});
+RULES
+  chmod 644 /etc/polkit-1/rules.d/10-vela-student.rules
+  for s in "${STUDENTS[@]}"; do
+    if id "$s" >/dev/null 2>&1; then
+      usermod -aG "$STUDENT_GROUP" "$s"; ok "Account $s kept, now a student account"
+    else
+      useradd --create-home --shell /bin/bash --groups "$STUDENT_GROUP" "$s"
+      ok "Added student account $s"
+    fi
+    chmod 700 "$(getent passwd "$s" | cut -d: -f6)"
+    [[ "$(passwd -S "$s" | awk '{print $2}')" == P ]] && continue   # has a password already
+    if [[ ! -t 0 ]]; then note "$s has no password yet, so nobody can use it. Set one: sudo passwd $s"; continue; fi
+    while :; do
+      read -rsp "   Password for $s (8 or more characters; nothing shows while you type): " p1; echo
+      (( ${#p1} >= 8 )) || { echo "   At least 8 characters. Try again."; continue; }
+      read -rsp "   Type it again: " p2; echo
+      [[ "$p1" == "$p2" ]] && break; echo "   The two did not match. Try again."
+    done
+    chpasswd <<<"$s:$p1"; ok "Password set for $s"
+  done
+  ok "Student accounts: no sudo, no ssh, cannot restart this device or change its network"
+}
+[[ ${#STUDENTS[@]} -eq 0 ]] || add_students
 
 # ---------- 3. Lab address ----------
 step 3 "Lab address on $IFACE"
@@ -1314,6 +1380,13 @@ UNIT
     chown -R root:root /usr/local/share/vela/range; chmod -R go-w /usr/local/share/vela/range
   fi
 fi
+# vela-accounts: who may sign in to the dashboard. It comes with Vela, so it
+# always matches the Vela that is running here.
+if [[ "$ROLE" == @(server|capitolium|sensor) && -f /opt/vela/detego/store/vela_accounts.py ]]; then
+  printf '%s\n' '#!/bin/sh' '# Vela dashboard sign-ins (vela-setup.sh installs this).' \
+    'exec python3 /opt/vela/detego/store/vela_accounts.py "$@"' > /usr/local/sbin/vela-accounts
+  chmod 755 /usr/local/sbin/vela-accounts
+fi
 ok "Role recorded in $ROLEFILE"
 if [[ "${FIRST_BACKUP:-no}" == yes ]]; then
   /usr/local/sbin/vela-backup --quiet >/dev/null 2>&1 && ok "First backup made (/var/backups/vela)" \
@@ -1323,6 +1396,7 @@ cmds="vela-check"; command -v vela-zone >/dev/null && cmds+=", vela-zone"
 command -v vela-fault >/dev/null && cmds+=", vela-fault"; command -v vela-play >/dev/null && cmds+=", vela-play"
 command -v vela-hunt >/dev/null && cmds+=", vela-hunt"
 command -v vela-backup >/dev/null && cmds+=", vela-backup, vela-restore"
+command -v vela-accounts >/dev/null && cmds+=", vela-accounts"
 command -v vela-check >/dev/null && ok "Commands: sudo vela-setup (run again any time), $cmds" \
   || note "vela-check not installed: put vela-check.sh next to vela-setup.sh and run again"
 

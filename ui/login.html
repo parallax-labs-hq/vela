@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vela · Sign in</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="signin">
+  <main>
+    <form id="signin">
+      <h1 class="wordmark">VELA</h1>
+      <p class="dim">Sign in to open the dashboard.</p>
+      <label>Name<input name="name" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required autofocus></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
+      <p class="signin-error" role="alert"></p>
+      <button type="submit">Sign in</button>
+      <p class="dim small">No sign-in, or forgot the password? Ask your lab administrator.</p>
+    </form>
+  </main>
+  <script>
+  (function () {
+    "use strict";
+    var form = document.getElementById("signin"), err = form.querySelector(".signin-error"), btn = form.querySelector("button");
+    function open() { location.replace("./" + location.hash); }   // back to the view that was asked for
+    fetch("api/me").then(function (r) { return r.json(); }).then(function (m) { if (!m.sign_in || m.user) open(); }).catch(function () {});
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      err.textContent = ""; btn.disabled = true;
+      fetch("api/login", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: form.name.value, password: form.password.value }) })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error); open(); }); })
+        .catch(function (x) {
+          err.textContent = x instanceof TypeError ? "Vela does not answer. Is the server on?" : x.message;
+          btn.disabled = false; form.password.value = ""; form.password.focus();
+        });
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -458,6 +458,32 @@ if [[ "$ROLE" == server || "$ROLE" == capitolium ]] && [[ "$(recorded LAB_DNS)" 
   check_lab_dns
 fi
 
+if [[ "$ROOT" == yes ]] && command -v vela-accounts >/dev/null; then
+  section "Dashboard sign-in"
+  if ! out=$(vela-accounts list 2>&1); then fail "${out//$'\n'/ }"
+  elif [[ "$out" == "Sign-in is ON"* ]]; then
+    pass "Vela asks for a sign-in ($(($(wc -l <<<"$out") - 1)) sign-in(s); sudo vela-accounts list)"
+    code=$(curl -s -m 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:8040/api/alerts 2>/dev/null || true)
+    if [[ "$code" == 401 ]]; then pass "The dashboard is closed without one"
+    elif [[ "$code" == 200 ]]; then fail "The dashboard opens without a sign-in. Run: sudo systemctl restart vela"; fi
+  else pass "Off: anyone on the lab network can open the dashboard (turn it on: sudo vela-accounts add NAME --level admin)"; fi
+fi
+
+students=$(getent group vela-student | cut -d: -f4 | tr ',' ' ')
+if [[ -n "$students" ]]; then
+  section "Student accounts"
+  for s in $students; do
+    extra=$(id -nG "$s" 2>/dev/null | tr ' ' '\n' | grep -xE 'root|sudo|adm|docker|disk|shadow|lxd|incus-admin|libvirt' | xargs || true)
+    [[ -z "$extra" ]] && pass "$s has no extra rights" || fail "$s has extra rights (group $extra). Take them away: sudo gpasswd -d $s ${extra%% *}"
+  done
+  if [[ "$ROOT" == yes ]] && command -v sshd >/dev/null; then
+    grep -qix "denygroups vela-student" <<<"$(sshd -T 2>/dev/null)" && pass "Student accounts cannot use ssh" || fail "Student accounts can use ssh. Run: sudo vela-setup --student ${students%% *}"
+  fi
+  if [[ "$ROOT" == yes ]]; then
+    [[ -f /etc/polkit-1/rules.d/10-vela-student.rules ]] && pass "Student accounts cannot restart this device" || fail "Student accounts can restart this device. Run: sudo vela-setup --student ${students%% *}"
+  fi
+fi
+
 if [[ "$(recorded DESKTOP)" == yes ]]; then
   section "Desktop (--desktop)"
   dpkg -s xfce4-session lightdm >/dev/null 2>&1 && pass "Xfce desktop installed" || fail "Desktop not installed. Run on the update network: sudo vela-setup --desktop"

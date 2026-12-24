@@ -130,5 +130,9 @@ up=no
 for _ in $(seq 1 60); do curl -fsS -m 3 "http://127.0.0.1:$PORT/api/health" >/dev/null 2>&1 && { up=yes; break; }; sleep 3; done
 [[ "$up" == yes ]] && ok "Vela answers on port $PORT" || note "Vela did not answer within 3 minutes; vela-check shows why"
 echo ""
+if command -v vela-accounts >/dev/null; then
+  signin=$(vela-accounts list 2>&1 | head -1) || true
+  note "Dashboard sign-ins came with the backup. $signin"
+fi
 echo "Done: $NAME now holds $B_NAME's settings and data (TEST mode)."
 if command -v vela-check >/dev/null; then echo ""; vela-check || true; fi

@@ -666,3 +666,14 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 |---|---|
 | `--desktop`, `--no-desktop` | vela-setup options: add a light Xfce desktop to a device that installs without one, or go back to the text login |
 | `scripts/desktop/vela-desktop-background.jpg` | Its background (the neon server racks from the art library) |
+
+## Dashboard sign-in and student accounts (2026-12-24)
+
+| Name | What it is |
+|---|---|
+| `vela-accounts`, `detego/store/vela_accounts.py` | The command that adds and removes dashboard sign-ins, and the code vela-store checks them with |
+| Levels **viewer**, **analyst**, **admin** | What a sign-in may do: look; also triage, cases and captures; everything |
+| `student-01` ... (`vela-accounts seats 30`) | Ready-made seat sign-ins, so no student names are stored |
+| `accounts.sqlite3` | Where they are kept, next to Vela's store |
+| `vela-setup --student NAME`, group `vela-student` | A limited Linux account for a device's own screen |
+| `ui/login.html`, `ui/session.js`, "Sign in", "Sign out", "view only" | The sign-in page and the words on screen |

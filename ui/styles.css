@@ -700,3 +700,20 @@ body.learn-hidden .panel.learn-split { display: flex; }
 .mc-actions .cov-dl { margin-top: 0; }
 .mc-check { font: 600 12px var(--font-mono); color: var(--ink); background: transparent; border: 1px solid var(--vela-purple); border-radius: 4px; padding: 3px 10px; cursor: pointer; }
 .mc-check:disabled { opacity: 0.6; cursor: wait; }
+
+/* Sign-in page, and who is signed in (top bar) */
+body.signin { display: grid; grid-template-rows: 1fr; place-items: center; overflow: auto; }
+.signin form { width: min(360px, 92vw); display: grid; gap: 14px; padding: 32px; background: var(--panel); border: 1px solid var(--panel-edge); border-radius: 12px; }
+.signin h1, .signin p { margin: 0; }
+.signin .wordmark { font-size: 34px; }
+.signin label { display: grid; gap: 6px; font-size: 14px; color: var(--ink-dim); }
+.signin input { font: inherit; font-size: 16px; color: var(--ink); background: var(--vela-night); border: 1px solid var(--panel-edge); border-radius: 6px; padding: 10px 12px; }
+.signin input:focus-visible { outline: 2px solid var(--vela-cyan); outline-offset: 1px; }
+.signin button { font: 700 16px var(--font-body); color: #120d1f; border: 0; border-radius: 6px; padding: 11px; cursor: pointer; background: linear-gradient(90deg, var(--vela-purple), var(--vela-magenta)); }
+.signin button:disabled { opacity: 0.6; cursor: default; }
+.signin-error { min-height: 1.3em; color: var(--sev-crit); }
+.signin .small { font-size: 13px; }
+.who-box { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; color: var(--ink-dim); white-space: nowrap; }
+.who-box button { font: inherit; color: var(--ink-dim); background: transparent; border: 1px solid var(--panel-edge); border-radius: 6px; padding: 5px 9px; cursor: pointer; }
+.who-box button:hover { color: var(--ink); }
+.view-only .case-tools, .view-only .note-add, .view-only .pv-tools [data-act=keep] { display: none; }

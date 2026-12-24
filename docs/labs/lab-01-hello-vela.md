@@ -72,8 +72,8 @@ as chips):
    later labs.
 2. **Student access.** Lab seats on the lab network, or student
    workstations on classroom Wi-Fi (ADR 0004, still proposed)?
-3. **Logging in.** Vela has no student accounts yet, so "logging in"
-   today means opening the dashboard. Do you want per-student sign-in
-   before Lab 1 runs?
+3. **Logging in.** Vela can now ask for a sign-in (2026-12-24, off until an
+   admin turns it on): one view-only sign-in for the class, or one per seat.
+   Which should Lab 1 use?
 4. **Standards.** Which CTE pathway standards to cite (the learning layer
    already lists standards per panel).

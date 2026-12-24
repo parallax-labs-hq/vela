@@ -11,7 +11,11 @@
 - Bench built, cabled and checked in **TEST** mode; every device labeled with
   its role name.
 - One sign-in per student on ops-01 and a read-only Vela account each
-  (see the project's open question 1).
+  (see the project's open question 1). On ops-01, on the update network:
+  sudo vela-firstboot --student student-01 (repeat --student for each seat;
+  a device installed by hand runs the newest vela-setup.sh with it instead). On
+  vela-01: sudo vela-accounts seats 30, once an admin sign-in exists
+  ([the steps](../../../setup/provision-vela-01.md#optional-ask-for-a-sign-in-on-the-dashboard)).
 - Print: the data cards below (one set per crew, cut apart), the charter
   page (one per team), one acceptable-use agreement per student.
 

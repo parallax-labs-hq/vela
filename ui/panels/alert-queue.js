@@ -76,13 +76,14 @@
         return '<div class="triage" data-id="' + esc(a.event.id) + '">' +
           '<div class="tri-now">Triage: <span class="tri tri-' + t.state + '">' + esc(blue.STATES[t.state] || t.state) + "</span>" +
           (t.disposition ? " · " + esc(D[t.disposition] || t.disposition) : "") + (t.analyst ? " · " + esc(t.analyst) : "") + "</div>" +
+          (!Vela.can("analyst") ? (t.note ? "<p>" + esc(t.note) + "</p>" : "") + "</div>" :
           '<div class="tri-btns"><button data-t="investigating">Investigate</button>' +
           '<button data-t="resolved" data-d="true_positive">Resolve: true positive</button>' +
           '<button data-t="resolved" data-d="false_positive">Resolve: false positive</button>' +
           '<button data-t="resolved" data-d="benign">Resolve: benign</button>' +
           '<button data-t="new">Reopen</button></div>' +
           '<textarea rows="2" placeholder="Analyst note (optional): what you checked and why">' + esc(t.note || "") + "</textarea>" +
-          '<div class="tri-btns"><button data-c="new">+ New case from this alert</button><select aria-label="Add to case"><option value="">Add to case…</option></select></div></div>';
+          '<div class="tri-btns"><button data-c="new">+ New case from this alert</button><select aria-label="Add to case"><option value="">Add to case…</option></select></div></div>');
       }
       function fillCases(sel) {
         if (!blue || !sel) return;

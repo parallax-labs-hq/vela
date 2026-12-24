@@ -343,7 +343,9 @@ practice attack, one step about every 40 seconds: **Quiet**, **Recon**,
 **Password guessing**, **Web attack**, **Objective reached**. Alerts appear
 as each step plays. Then the story starts again.
 
-**Vela works.**
+**Vela works.** Anyone on the lab network can open it. To ask for a sign-in,
+with view-only ones for students, see
+[Ask for a sign-in](provision-vela-01.md#optional-ask-for-a-sign-in-on-the-dashboard).
 
 ### Step 11. First exercise: read the story
 

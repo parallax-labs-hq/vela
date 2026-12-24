@@ -6,6 +6,8 @@ vela-store: Detego's light event store and API. Python standard library only.
 - Keeps them in SQLite with a retention window
 - Streams them to Revelo (the UI) as Server-Sent Events:  GET  /api/stream
 - Serves the UI itself, and tells it which mode it's in:  GET  /api/config.js
+- Asks for a sign-in once an admin has made one (vela_accounts.py); events
+  from sensors come in without one, so they never stop
 - On a sensor, forwards everything to vela-01 (Arx build) when VELA_FORWARD_URL is set.
   On the Arx build server (VELA_ROLE=server) the same program is the class aggregator.
 
@@ -20,6 +22,7 @@ import threading
 import time
 import uuid
 import urllib.request
+from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -42,6 +45,9 @@ try:
     import vela_pcap
 except ImportError:   # pragma: no cover
     vela_pcap = None
+
+
+import vela_accounts   # next to this file
 
 
 def env(name, default=""):
@@ -864,14 +870,82 @@ def public_config():
             "topology": topology()}
 
 
+COOKIE = "vela_session"
+# Answered without a sign-in: what sensors and checks use, and signing in itself.
+# Everything else under / that is not listed needs a sign-in once sign-in is on.
+OPEN_GET = ("/api/health", "/api/host/check", "/api/me")
+OPEN_POST = ("/api/ingest", "/api/login", "/api/logout")
+STREAM_RECHECK = 15   # seconds between sign-in checks on an open live stream
+OPEN_USER = {"name": "", "level": "admin"}   # sign-in off: everyone may do everything, as before
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "vela-store/0.1"
     store = None
+    accounts = None      # vela_accounts.Accounts, set by main(); None = no sign-in (tests)
+    user = OPEN_USER
+
+    # ---- sign-in ----
+    def who(self):
+        """The signed-in user, OPEN_USER while sign-in is off, or None. An accounts
+        file that can't be read counts as None: refuse rather than open up."""
+        try:
+            if self.accounts is None or not self.accounts.sign_in_on():
+                return OPEN_USER
+            return self.accounts.session(self._token())
+        except sqlite3.Error as ex:
+            print("vela-store: accounts file not readable, refusing: %s" % ex, flush=True)
+            return None
+
+    def _token(self):
+        try:
+            c = SimpleCookie(self.headers.get("Cookie", "")).get(COOKIE)
+        except CookieError:
+            return ""
+        return c.value if c else ""
+
+    def _own_page(self):
+        """A browser names the page a POST comes from; another site's page may not post here."""
+        origin = self.headers.get("Origin")
+        return not origin or origin.split("://", 1)[-1] == self.headers.get("Host", "")
+
+    def _refuse(self, code, why):
+        try:
+            self._json_body()   # read what was sent, so the browser sees the answer
+        except ValueError:
+            pass
+        self._send(code, {"error": why})
+
+    def login(self):
+        try:
+            body = self._json_body(64 * 1024)
+            name, password = str(body.get("name", ""))[:64], str(body.get("password", ""))[:256]
+        except (ValueError, AttributeError):
+            return self._send(400, {"error": "bad json"})
+        try:
+            if self.accounts is None or not self.accounts.sign_in_on():
+                return self._send(200, {"sign_in": False})
+            token = self.accounts.sign_in(name, password, self.client_address[0])
+        except vela_accounts.TooManyTries:
+            return self._send(429, {"error": "Too many wrong passwords. Wait a minute, then try again."})
+        except sqlite3.Error:
+            return self._send(503, {"error": "Vela can't read its accounts. On the server, run: sudo vela-accounts list"})
+        if not token:
+            return self._send(401, {"error": "That name and password don't match."})
+        self._send(200, {"sign_in": True}, cookie="%s=%s; Path=/; HttpOnly; SameSite=Lax" % (COOKIE, token))
+
+    def logout(self):
+        try:
+            if self.accounts is not None and self._token() and self.accounts.sign_in_on():
+                self.accounts.sign_out(self._token())
+        except sqlite3.Error:
+            pass
+        self._send(200, {"ok": True}, cookie="%s=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax" % COOKIE)
 
     def log_message(self, fmt, *args):  # keep container logs quiet
         pass
 
-    def _send(self, code, body, ctype="application/json"):
+    def _send(self, code, body, ctype="application/json", cookie=None):
         if isinstance(body, (dict, list)):
             body = json.dumps(body).encode()
         elif isinstance(body, str):
@@ -880,6 +954,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        if cookie:
+            self.send_header("Set-Cookie", cookie)
         self.end_headers()
         self.wfile.write(body)
 
@@ -900,7 +976,7 @@ class Handler(BaseHTTPRequestHandler):
             body = self._json_body() if method == "POST" else {}
         except ValueError:
             self._send(400, {"error": "bad json"}); return True
-        analyst = str(body.get("analyst", ""))[:40]
+        analyst = self.user["name"] or str(body.get("analyst", ""))[:40]   # signed in: always your own name
         if parts == ["alerts"] and method == "GET":
             state = args.get("state") or None
             self._send(200, st.alerts(state, min(int(args.get("limit", "200")), 2000))); return True
@@ -953,6 +1029,18 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?")[0]
+        if path in ("/api/login", "/api/logout"):
+            if not self._own_page():
+                return self._refuse(403, "not from this page")
+            return self.login() if path == "/api/login" else self.logout()
+        if path not in OPEN_POST:
+            self.user = self.who()
+            if self.user is None:
+                return self._refuse(401, "sign in first")
+            if self.user is not OPEN_USER and not self._own_page():
+                return self._refuse(403, "not from this page")
+            if not vela_accounts.at_least(self.user["level"], "analyst"):
+                return self._refuse(403, "view only: this sign-in can't change anything")
         if path == "/api/pcaps/keep":
             try:
                 name = str(self._json_body().get("name", ""))
@@ -991,13 +1079,23 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path, _, query = self.path.partition("?")
         args = dict(p.split("=", 1) for p in query.split("&") if "=" in p)
-        if path == "/api/config.js":
-            return self._send(200, "window.VELA_CONFIG = %s;\n" % json.dumps(public_config()), TYPES[".js"])
-        if path == "/api/config":
-            return self._send(200, public_config())
+        self.user = self.who()
+        if path == "/api/me":
+            signed_in = self.user is not None and self.user is not OPEN_USER
+            return self._send(200, {"sign_in": self.user is not OPEN_USER, "user": self.user if signed_in else None})
+        if self.user is None and path not in OPEN_GET:
+            # Only the program's own files (no data in them); static() sends pages to the sign-in page.
+            return self._send(401, {"error": "sign in first"}) if path.startswith("/api") else self.static(path)
+        if path in ("/api/config", "/api/config.js"):
+            cfg = dict(public_config(), user=None if self.user is OPEN_USER else self.user)
+            if path == "/api/config":
+                return self._send(200, cfg)
+            return self._send(200, "window.VELA_CONFIG = %s;\n" % json.dumps(cfg), TYPES[".js"])
         if path == "/api/health":
             with HEALTH_LOCK:
                 h = dict(HEALTH)
+            if self.user is None and self.client_address[0] != "127.0.0.1":
+                return self._send(200, {"ok": True, "role": CFG["role"], "mode": CFG["mode"]})
             return self._send(200, {"ok": True, "role": CFG["role"], "mode": CFG["mode"], "events_stored": self.store.count(),
                                     "stats": STATS, "sensors": h})
         if path == "/api/host/check":
@@ -1121,11 +1219,16 @@ class Handler(BaseHTTPRequestHandler):
             if STORY["now"]:
                 self.wfile.write(("event: story\ndata: %s\n\n" % json.dumps(STORY["now"])).encode())
             self.wfile.flush()
+            checked = time.monotonic()
             while True:
                 try:
                     msg = q.get(timeout=15)
                 except queue.Empty:
                     msg = ": keep-alive\n\n"
+                if time.monotonic() - checked > STREAM_RECHECK:   # signed out, removed, or sign-in turned on
+                    checked = time.monotonic()
+                    if self.who() is None:
+                        return
                 self.wfile.write(msg.encode())
                 self.wfile.flush()
         except (BrokenPipeError, ConnectionResetError, OSError):
@@ -1144,12 +1247,20 @@ class Handler(BaseHTTPRequestHandler):
             target = target / "index.html"
         if not target.is_file():
             return self._send(404, {"error": "not found"})
+        if self.user is None and target.suffix == ".html" and target != root / "login.html":
+            self.send_response(302)
+            self.send_header("Location", "/login.html")   # the browser keeps #view, so sign-in returns to it
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         self._send(200, target.read_bytes(), TYPES.get(target.suffix, "application/octet-stream"))
 
 
 def main():
     store = Store(os.path.join(CFG["data_dir"], "vela.sqlite3"))
     Handler.store = store
+    Handler.accounts = vela_accounts.Accounts(CFG["data_dir"])
     ASSETS.update(store.load_assets())
     threading.Thread(target=assets_loop, args=(store,), daemon=True).start()
     for fn, a in ((health_loop, ()) if CFG["role"] == "sensor" else (None, ()), (ticker_loop, ()), (prune_loop, (store,))):

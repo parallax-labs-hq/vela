@@ -426,6 +426,7 @@ guides site, fill in the options you need and the command updates to match:
 | **--lab-iface** | eno1 | The built-in wired port, never the USB adapter. Only needed if the script stops and asks for it |
 | **--data** | /srv/vela | Where Vela keeps its data. Only needed for a folder other than the data drive from step 4 |
 | **--desktop** | on or off | Adds a desktop with a sign-in screen, for people who don't use the command line yet, or to present to a class. Leave it off for a normal server; you can [add it later](#optional-add-a-desktop) |
+| **--student** | student | Adds a limited account for signing in at the server's own screen: no administrator rights. It asks for the password. You can [add it later](#optional-add-a-desktop) |
 | **--lab-dns** | on or off | Small range without srv-01 only: vela-01 also answers lab DNS ([Provision srv-01](provision-srv-01.md#lab-dns-on-vela-01-small-ranges)) |
 
 ```
@@ -529,22 +530,110 @@ sudo vela-check
 | Good to know | |
 |---|---|
 | Sleep and screen | The server never sleeps and the screen never turns itself off, so a projector or HDMI switch keeps its picture. **Log out** when you leave it |
-| The account | labadmin can change anything on the server with sudo. For students, make an account without it (next line) |
+| The account | labadmin can change anything on the server with sudo. Give students their own account (below) |
 | Another background | Right-click the desktop, **Desktop Settings** |
 | Memory | About 0.5 to 1 GB more while someone is signed in, most of it the browser |
 
-A student account that can look around but cannot change the server (it
-asks for a password for the account; the other questions can stay empty):
+**A student account.** It signs in at the server's screen and can look
+around. It cannot use sudo or ssh, restart the server or change its network.
+Run the line for the way you installed the server; it asks for the new
+account's password near the start.
+
+   Installed with the **auto-install USB**:
 
 ```
-sudo adduser student
+sudo vela-firstboot --student student
 ```
+
+   Installed **by hand**:
+
+```
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done; sudo bash vela-setup.sh --student student
+```
+
+   **You should see:** **Added student account student**, and later **Done.**
+   To delete it: sudo deluser --remove-home student
 
 Back to the text login (the desktop stays installed, ready for next time):
 
 ```
 sudo vela-setup --no-desktop
 ```
+
+## Optional: ask for a sign-in on the dashboard
+
+Vela's dashboard is open to anyone on the lab network until you add the
+first sign-in. After that, everyone signs in, and each sign-in has a level:
+
+| Level | Can do |
+|---|---|
+| **viewer** | Look at everything, change nothing. For newer students and the class wall |
+| **analyst** | Also triage alerts, work cases and keep captures. For labs that use them |
+| **admin** | Also the Admin view and the instructor notes. For you |
+
+Sensors keep reporting without a sign-in. These sign-ins are for the
+dashboard only; they are separate from the accounts on the server itself.
+
+1. Add yourself first, with your own name in place of **admin1**. It asks for
+   a password (8 or more characters). Use one you use nowhere else: the lab
+   dashboard is not encrypted (http).
+
+```
+sudo vela-accounts add admin1 --level admin
+```
+
+   **You should see:** **Vela now asks everyone to sign in.**
+   "Command not found" means Vela is older than this option: put
+   vela-01 on the update network and run the line for the way you installed
+   it, then try again. Your events, cases and settings stay.
+
+   Installed with the **auto-install USB**:
+
+```
+sudo vela-firstboot --update
+```
+
+   Installed **by hand**:
+
+```
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done; sudo bash vela-setup.sh --update
+```
+
+2. Add the students, one of two ways. **One view-only sign-in for the class:**
+
+```
+sudo vela-accounts add class
+```
+
+   **Or one per student:** this makes student-01 to student-30 and shows
+   their passwords once, so copy them before you clear the screen. Use seat
+   numbers like these, not students' names.
+
+| Option | Fill in | What it does |
+|---|---|---|
+| **--level** | analyst | What they may do: viewer (the default) or analyst |
+
+```
+sudo vela-accounts seats 30
+```
+
+3. Open the dashboard and sign in. Your name and **Sign out** are at the top
+   right.
+
+| To do this | Run |
+|---|---|
+| See every sign-in | sudo vela-accounts list |
+| Set a new password | sudo vela-accounts password class |
+| Let a student triage and work cases | sudo vela-accounts level student-01 analyst |
+| Delete a sign-in | sudo vela-accounts remove student-01 |
+| Stop asking for a sign-in | sudo vela-accounts off |
+
+**Locked out?** These commands work at the server's own keyboard or over
+ssh, whatever happens to the dashboard: set a new password, or turn sign-in
+off.
+
+> **Sensors have a dashboard too.** sen-N1 serves its own at port 8040, with
+> its own sign-ins. To close it as well, run step 1 on sen-N1.
 
 ## Join the range
 
