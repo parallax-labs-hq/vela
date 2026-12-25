@@ -1,6 +1,6 @@
 # 0007. Dashboard sign-in: three levels, off until an admin turns it on
 
-- **Status:** Proposed (built 2026-12-24 and off by default; waiting for parallax)
+- **Status:** Accepted by parallax 2026-12-25 (built 2026-12-24, off by default; not run on real gear yet)
 - **Date:** 2026-12-24
 - **Phase:** 6 (started early)
 - **Decided by:** parallax
