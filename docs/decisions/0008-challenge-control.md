@@ -51,8 +51,9 @@ you create an *assignment*: pick a flaw that already exists and add your own
 story, hints and points. For CTFd and the command-line game you can create
 the whole challenge.
 
-**Of the 118 Juice Shop challenges, 94 work on ep-10 as it is set up now.**
-Tested with our own WorstBuy store settings:
+**24 of the 118 Juice Shop challenges can't be used with ep-10's setup.**
+Found by running our WorstBuy store settings in the cloud test; the other 94
+were not each played through:
 
 | Challenges | Why they don't work | What the panel does |
 |---|---|---|
