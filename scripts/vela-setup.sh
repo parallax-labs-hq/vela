@@ -632,7 +632,7 @@ stop_lab_dns() {
 # ---------- 5. System update and tools ----------
 step 5 "System update and lab tools"
 export DEBIAN_FRONTEND=noninteractive
-TOOLS=(curl ca-certificates python3 openssh-server iputils-ping bind9-dnsutils netcat-openbsd ethtool nano tcpdump smartmontools)
+TOOLS=(curl ca-certificates python3 openssh-server iputils-ping bind9-dnsutils netcat-openbsd ethtool nano tcpdump smartmontools gnupg)
 # Lab tools: the speed test (iperf3) on endpoints and the ops workstation;
 # the ops workstation also gets the network engineer's kit.
 [[ "$ROLE" == endpoint || "$ROLE" == ops ]] && TOOLS+=(iperf3 iputils-tracepath)
@@ -1291,11 +1291,12 @@ done
 #   vela-hardware  every provisioned device (checks its drives, memory,
 #              temperature, space and network ports, daily and at each start)
 #   vela-zone  every provisioned device (moves it into a lab zone and back)
+#   vela-backup, vela-restore  every provisioned device
 #   vela-fault endpoints (plants and clears troubleshooting faults)
 #   vela-hunt  endpoints (builds the Campaign 10 scavenger hunt on ep-02)
 #   vela-play  endpoints (setup plays) and sen-RT (red-team plays), plus the
 #              setup plays and scope files under /usr/local/share/vela/range
-src_scripts=""; for d in "$here" "${SRC:+$SRC/scripts}" /opt/vela/scripts; do [[ -n "$d" && -f "$d/vela-zone.sh" ]] && { src_scripts="$d"; break; }; done
+src_scripts=""; for d in "$here" "${SRC:+$SRC/scripts}" "${BUNDLE:+$BUNDLE/vela/scripts}" /opt/vela/scripts; do [[ -n "$d" && -f "$d/vela-zone.sh" ]] && { src_scripts="$d"; break; }; done
 # Roles whose software does not come from the Vela repository get a copy here.
 if [[ -z "$src_scripts" && "$ONLINE" == yes ]]; then
   fetch_vela && src_scripts="$SRC/scripts" || note "Could not download the range tools. Run sudo vela-setup again later"
@@ -1326,7 +1327,19 @@ UNIT
   systemctl enable --now vela-hardware.timer >/dev/null 2>&1 || note "Could not turn on the daily hardware check (systemctl status vela-hardware.timer)"
   HARDWARE=yes
 fi
+# --update from the installed command brings the command itself up to date too.
+if [[ "$UPDATE" == yes && "$self" == /usr/local/sbin/vela-setup && -n "$SRC" && "$src_scripts" == "$SRC/scripts" ]] \
+   && bash -n "$src_scripts/vela-setup.sh" 2>/dev/null && ! cmp -s "$src_scripts/vela-setup.sh" "$self"; then
+  install -m 755 "$src_scripts/vela-setup.sh" "$self"
+  note "vela-setup itself was older and is now updated. Run sudo vela-setup once more to finish"
+fi
 if [[ -n "$src_scripts" ]]; then
+  # Backup and restore, on every device (docs/setup/backup-restore-vela-01.md).
+  if [[ -f "$src_scripts/vela-usb.sh" ]]; then
+    install -m 755 "$src_scripts/vela-backup.sh" /usr/local/sbin/vela-backup
+    install -m 755 "$src_scripts/vela-restore.sh" /usr/local/sbin/vela-restore
+    install -D -m 644 "$src_scripts/vela-usb.sh" /usr/local/lib/vela/vela-usb.sh
+  fi
   install -m 755 "$src_scripts/vela-zone.sh" /usr/local/bin/vela-zone
   case "$ROLE" in
     endpoint) install -m 755 "$src_scripts/vela-fault.sh" /usr/local/bin/vela-fault
@@ -1357,12 +1370,10 @@ UNIT
     redteam)  install -m 755 "$src_scripts/vela-play.sh" /usr/local/bin/vela-play ;;
     ops)      [[ -f "$src_scripts/vela-race" ]] && install -m 755 "$src_scripts/vela-race" /usr/local/bin/vela-race ;;
     server|capitolium)
-      # Backup and restore (docs/setup/backup-restore-vela-01.md): a nightly
-      # backup to /var/backups/vela (system disk, newest 7 kept); copy one to
-      # a USB drive with sudo vela-backup --to /media/<drive>.
-      if [[ -f "$src_scripts/vela-backup.sh" ]]; then
-        install -m 755 "$src_scripts/vela-backup.sh" /usr/local/sbin/vela-backup
-        install -m 755 "$src_scripts/vela-restore.sh" /usr/local/sbin/vela-restore
+      # A nightly backup to /var/backups/vela (system disk, newest 7 kept).
+      # That disk is erased by a rebuild: sudo vela-backup --usb makes the copy
+      # that survives one.
+      if [[ -x /usr/local/sbin/vela-backup ]]; then
         cat > /etc/systemd/system/vela-backup.service <<'UNIT'
 [Unit]
 Description=Vela nightly backup (vela-backup to /var/backups/vela)

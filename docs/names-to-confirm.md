@@ -729,3 +729,14 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 | **Hardware check**, id `hardware-check`, icon ⛭ | The panel with each device's latest result |
 | "HARDWARE: ..." | The warning at the top of every view, for admins |
 | `vela.hardware`, `/api/hardware` | The event, and the address the panel reads |
+
+## Backup and restore for every device (2026-12-25)
+
+| Name | What it is |
+|---|---|
+| `vela-backup --usb`, `vela-restore --usb` (`--from`, `--check`, `--no-accounts`, `--password-file`) | The one-command way to save a device to a USB drive and put it back; now on every Linux device |
+| `vela-backups` | The folder on the USB drive |
+| `vela-backup-<name>-<UTC time>.tar.gz.gpg` | An encrypted backup file (the nightly ones stay .tar.gz) |
+| "backup password" | The password that opens a USB backup |
+| `scripts/vela-usb.sh` | The part both commands share: finds and opens the USB drive |
+| "Back up and restore a lab device" | New title of `docs/setup/backup-restore-vela-01.md` (the file keeps its name so links work) |

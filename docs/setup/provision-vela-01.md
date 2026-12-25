@@ -82,9 +82,8 @@ a demo router (px-rsw-01) is 10.44.0.101 instead of 10.44.0.1.
 > **The PC ran something before?** Installing erases its system drive. An
 > older Vela server's events, cases and settings go with it. To keep them,
 > first make a copy on a USB drive:
-> [Make a backup](backup-restore-vela-01.md#make-a-backup). (No vela-backup
-> command on it? Run **sudo vela-setup --update** there first, on the update
-> network.)
+> [Make a backup](backup-restore-vela-01.md#make-a-backup). It covers what to
+> do on an older server that does not have the command yet.
 
 ### Step 1. Choose an install USB and set the BIOS
 
@@ -209,7 +208,7 @@ drive, but Vela's settings (/etc/vela) and the nightly backups
 (/var/backups/vela) live on the first drive, which the install erases. Make
 the backup at the top of this part before you rebuild; after the
 first-start setup finishes, put the settings back with
-[vela-restore](backup-restore-vela-01.md#restore-onto-the-standby-castor-takes-over).
+[vela-restore](backup-restore-vela-01.md#restore-after-a-rebuild).
 
 </details>
 
@@ -724,9 +723,10 @@ vela-check. See [Getting software into a closed lab](../closed-lab-updates.md).
 
 ### Backups and a standby server
 
-vela-setup also installs **vela-backup** (a nightly copy runs by itself)
-and **vela-restore**, so a standby server can take over in minutes. See
-[Back up and restore vela-01](backup-restore-vela-01.md).
+vela-01 backs itself up every night, onto its own disk. For a copy that
+survives a rebuild, plug in a USB drive and run **sudo vela-backup --usb**.
+**sudo vela-restore --usb** puts it back, on this server or on a standby. See
+[Back up and restore a lab device](backup-restore-vela-01.md).
 
 ### Why vela-01 has no gateway and no DNS
 

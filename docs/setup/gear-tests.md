@@ -32,7 +32,7 @@ px-adm-01.
 
 ## Test 1. Backup and restore (vela-01)
 
-Guide: [Back up and restore vela-01](backup-restore-vela-01.md).
+Guide: [Back up and restore a lab device](backup-restore-vela-01.md).
 
 **1A. A backup on Jupiter.** ssh to Jupiter from px-adm-01
 (ssh labadmin@10.44.0.110), then:
@@ -44,7 +44,7 @@ sudo vela-check
 
 | You should see | Result |
 |---|---|
-| Three **OK** lines (Settings, Store, the file written) and the file's path in /var/backups/vela | ☐ |
+| Four **OK** lines (Settings, Accounts, Vela's data, the file written) and the file's path in /var/backups/vela | ☐ |
 | vela-check: **PASS Nightly backup on (vela-backup.timer)** and **PASS Newest backup 0 h old** | ☐ |
 
 **1B. Mark the data, then copy it to the USB drive.** On the wall, open
@@ -52,32 +52,27 @@ any event and add a case or note named **gear-test-1** (so you can find it
 on Neptune). Then on Jupiter, with the USB drive plugged in:
 
 ```
-lsblk -o NAME,SIZE,LABEL,MOUNTPOINT
-sudo mount /dev/sdX1 /mnt
-sudo vela-backup --to /mnt
-sudo umount /mnt
+sudo vela-backup --usb
 sudo poweroff
 ```
 
-Use the USB drive's name from the lsblk list in place of sdX1. Unplug
+Choose a backup password of 12 or more characters. Unplug the USB drive and
 Jupiter's lab cable.
 
 | You should see | Result |
 |---|---|
-| The backup written to /mnt with its .sha256 file | ☐ |
+| "written, encrypted and read back correctly", then "You can unplug the USB drive now" | ☐ |
 
 **1C. Neptune takes over.** Plug Neptune's lab cable into Jupiter's port,
-start it, ssh in (same address, 10.44.0.110; accept the new host key
-warning by removing the old line:
-ssh-keygen -R 10.44.0.110 on px-adm-01), plug in the USB drive:
+start it, sign in at its own keyboard and screen (ssh from px-adm-01 warns
+about a changed device until the restore is done), plug in the USB drive:
 
 ```
-sudo mount /dev/sdX1 /mnt
-sudo vela-restore --check /mnt/vela-backup-px-vela-01-<time>.tar.gz
-sudo vela-restore /mnt/vela-backup-px-vela-01-<time>.tar.gz
+sudo vela-restore --usb --check
+sudo vela-restore --usb
 ```
 
-Type **yes** when it asks. Start a timer when Jupiter went off.
+Type the backup's password, and **yes** when it asks. Start a timer when Jupiter went off.
 
 | You should see | Result |
 |---|---|
@@ -85,6 +80,7 @@ Type **yes** when it asks. Start a timer when Jupiter went off.
 | Restore: "== 1/4" to "== 4/4", "Vela answers on port 8040", **Done**, then vela-check **READY** | ☐ |
 | The wall at http://10.44.0.110:8040 shows the same events and the **gear-test-1** case | ☐ |
 | Mode is **TEST** (even if Jupiter was LIVE) | ☐ |
+| Jupiter's password signs in on Neptune, and px-adm-01 connects over ssh with no new host key warning | ☐ |
 | px-sen-N1's new events arrive on Neptune (no change on the sensor) | ☐ |
 | Minutes from Jupiter off to Neptune READY: ____ (target: about 5) | ☐ |
 
