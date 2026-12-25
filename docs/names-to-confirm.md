@@ -694,3 +694,12 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 | `/etc/vela/wiring.env`, `/etc/vela/wiring.key`, `VELA_WIRING_SWITCHES` | Where the settings and the key are kept |
 | `vela.wiring`, `/api/wiring` | The event, and the address the map reads |
 | "Unknown switch", "Ports read", "Named by", "How we know" | New words on the map |
+
+## Challenge control (proposed in ADR 0008, 2026-12-25; nothing built yet)
+
+| Name | What it is |
+|---|---|
+| **Challenges** | The proposed admin-only view with one panel per challenge tool |
+| **Ferry Terminal** | Our own command-line game, in the place of a Bandit copy; named after Kestrel Bay's Old Ferry Terminal |
+| `vela-instances` | The proposed helper and command that starts, stops and resets challenge tools on the machine that runs them |
+| parallax-labs.org/vela-challenges | The clickable mockup |
