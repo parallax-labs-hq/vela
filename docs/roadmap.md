@@ -59,6 +59,7 @@ a phase, lab or decision changes state.
 | Item | Needed for |
 |---|---|
 | School IT's written approvals (Q27; request drafted 2026-12-22, kept private, not sent) | Any student use of the lab Wi-Fi |
+| Review of [ADR 0008](decisions/0008-challenge-control.md), challenge admin panels (proposed 2026-12-25) | Building a Juice Shop per team, the panels and the command-line game |
 | Student acceptable-use agreement final text (Q10; drafted 2026-12-22, kept private, needs review) | Any LIVE classroom use |
 
 ## Gear status
