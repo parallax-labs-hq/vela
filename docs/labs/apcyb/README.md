@@ -48,6 +48,9 @@ are kept in [archive/](archive/) as review material: each still has its
 own Briefing, Mission questions and Debrief, so a student can revisit one
 topic on its own. Teams run the campaigns.
 
+**New to the practice store?** [Store warm-up](juice-shop-warm-up.md) is a
+five-day first week with Juice Shop, before Campaign 14.
+
 Campaigns follow the course's units in order and start after
 [Lab 1: Hello, Vela!](../lab-01-hello-vela.md), which every course shares.
 

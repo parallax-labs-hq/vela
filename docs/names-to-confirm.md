@@ -703,3 +703,10 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 | **Ferry Terminal** | Our own command-line game, in the place of a Bandit copy; named after Kestrel Bay's Old Ferry Terminal |
 | `vela-instances` | The proposed helper and command that starts, stops and resets challenge tools on the machine that runs them |
 | parallax-labs.org/vela-challenges | The clickable mockup |
+
+## Store warm-up (2026-12-25)
+
+| Name | What it is |
+|---|---|
+| **Store warm-up**, `juice-shop-warm-up.md` | The five-day first week with Juice Shop for AP Cybersecurity |
+| Driver, Navigator, Watcher, Explainer; "question board" | The four team jobs and the list of open questions in the warm-up |
