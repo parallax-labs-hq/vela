@@ -22,6 +22,7 @@ The commands are installed by `vela-setup` for the roles that use them:
 | `school-guard.rsc` | rsw-01, ap-01 | A RouterOS script that limits school workstations on the lab Wi-Fi to vela-01 and the practice target, and keeps sen-RT1 and everything else away from them. On or off: [classroom Wi-Fi, step 9](setup/classroom-wifi.md#step-9-turn-on-the-school-guard) |
 | `snmp-read.rsc` | rsw-01, sw-01, ap-01 | A RouterOS script that lets vela-01, and nothing else, read the switch's port tables for the Network Map (read-only SNMPv3). On or off: [real cables on the Network Map](setup/network-map-cables.md) |
 | `vela-wiring` | vela-01 | Reads those port tables every minute, so the Network Map shows the real cables: on, off, status, show. Same guide |
+| `vela-ready` | vela-01 | Checks the whole lab before class: missing devices, wrong or duplicate addresses, stray routers, internet leaks, slow links, blind sensors. LIVE mode, on the confirmed lab network only. Guide: [is the lab ready?](setup/lab-ready-check.md) |
 | `lab-read.rsc` | rsw-01, sw-01, ap-01 | A RouterOS script that adds and removes the read-only "lab-read" sign-in for students |
 | `vela-hunt` | ep-02 | Builds and removes the Campaign 10 command-line scavenger hunt (the analyst account, folders and clues) |
 | `vela-race` | endpoints and the ops seat | The key-length race: brute-forces toy keys and factors tiny RSA moduli, with timings (cyb-p12) |

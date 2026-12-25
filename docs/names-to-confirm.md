@@ -710,3 +710,12 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 |---|---|
 | **Store warm-up**, `juice-shop-warm-up.md` | The five-day first week with Juice Shop for AP Cybersecurity |
 | Driver, Navigator, Watcher, Explainer; "question board" | The four team jobs and the list of open questions in the warm-up |
+
+## Lab readiness check (2026-12-25)
+
+| Name | What it is |
+|---|---|
+| `vela-ready` (`save`, `list`, `forget`, `confirm`, `--server-only`) | The command on vela-01 that checks the whole lab before class |
+| "READY FOR CLASS", "NOT READY" | Its last line |
+| `/etc/vela/ready.json` | The confirmed router and the devices class needs (stays on vela-01) |
+| `docs/setup/lab-ready-check.md` | Its guide |

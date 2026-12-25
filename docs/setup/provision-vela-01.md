@@ -670,7 +670,8 @@ http://10.44.0.10:8040
    shows no live sensor yet; that is normal until sen-N1 is connected.
 
 The [Reference range](reference-range.md) guide adds the sensor and the
-endpoint.
+endpoint. Once the range is complete, one command checks the whole lab before
+class: [Is the lab ready?](lab-ready-check.md)
 
 > **px Hack: Label both ports.** vela-01 has two kinds of network port and
 > only one of them may ever touch the lab. Put a "LAB" label next to the

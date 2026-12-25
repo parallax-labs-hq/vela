@@ -1,0 +1,987 @@
+#!/usr/bin/env python3
+"""vela-ready: is the lab ready for class? Runs on vela-01, takes about a minute.
+
+  sudo vela-ready                check this server, then the lab network
+  sudo vela-ready save           the devices that are on now are the ones class needs
+  sudo vela-ready list           show the saved devices
+  sudo vela-ready forget NAME    take one device off the list
+  sudo vela-ready confirm        a new router: confirm again that this is your lab
+  sudo vela-ready --server-only  check only this server (any mode, asks the network nothing)
+
+It looks for missing devices, wrong or duplicate addresses, a stray router
+handing out addresses, a way out to the internet, slow or faulty links, and
+sensors that do not see traffic. It changes nothing on any device. Each line
+reads PASS, WARN (works, but look at it) or FAIL (fix it before class).
+Exit code: 0 ready, 1 not ready, 2 the network was not checked.
+
+When it asks the network anything (hard rule 1):
+  - only in LIVE mode, and only out of the lab port with its 10.44.0.x address;
+  - never when that port leads to the internet;
+  - only while the router is the one you confirmed as your lab's. Until that
+    router answers, ARP questions for its address are all that is sent.
+    So on a home or school network it stops there.
+
+What it sends: ARP questions for 10.44.0.x and a few factory router addresses,
+one DHCP question, 20 pings per device, a DNS question with a made-up name to
+each device (the sensors must report it), and per device one ping and one
+connection attempt to each of two public addresses, which a closed lab
+swallows. Pi 5 cost (estimate): 20 MB RAM and a few seconds of one core.
+"""
+import collections
+import importlib.machinery
+import importlib.util
+import ipaddress
+import json
+import os
+import re
+import secrets
+import shutil
+import socket
+import sqlite3
+import struct
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.request
+
+LAB = ipaddress.ip_network("10.44.0.0/16")
+FLAT = ipaddress.ip_network("10.44.0.0/24")
+ROLE_FILE, ENV_FILE, SAVED_FILE = "/etc/vela/lab-role", "/etc/vela/vela.env", "/etc/vela/ready.json"
+ROUTERS = ("10.44.0.1", "10.44.0.101")
+# Where a router fresh out of its box, or one from home, usually sits.
+FACTORY = ("192.168.88.1", "192.168.0.1", "192.168.1.1", "192.168.1.254", "192.168.50.1", "10.0.0.1")
+OUTSIDE = ("1.1.1.1", "9.9.9.9")      # public addresses that nearly always answer
+BROADCAST, NOBODY = "ff:ff:ff:ff:ff:ff", "00:00:00:00:00:00"
+PINGS, SENSOR_WAIT = 20, 30
+UPDATE_PATH = "Unplug the update network's cable or USB adapter from vela-01"
+
+
+class NotChecked(Exception):
+    """Why the network was left alone, and what to do about it."""
+    def __init__(self, why, fix=""):
+        super().__init__(why)
+        self.fix = fix
+
+
+Line = collections.namedtuple("Line", "level text fix", defaults=("",))
+
+
+# ---------------------------------------------------------------- the lab plan
+def plan_name(ip):
+    """The role name that belongs to a lab address (docs/range-builds.md section 2)."""
+    n = int(ip.rsplit(".", 1)[1])
+    if n >= 200:
+        return "a guest at " + ip
+    px, n = ("px-", n - 100) if n >= 100 else ("", n)
+    for first, last, form, less in ((1, 1, "rsw-%02d", 0), (2, 2, "sw-%02d", 1), (3, 4, "ap-%02d", 2), (10, 10, "vela-%02d", 9),
+                                    (11, 19, "srv-%02d", 10), (21, 39, "sen-N%d", 20), (41, 42, "sen-S%d", 40), (45, 46, "sen-H%d", 44),
+                                    (48, 49, "sen-RT%d", 47), (51, 59, "adm-%02d", 50), (61, 89, "ep-%02d", 60), (91, 99, "ops-%02d", 90)):
+        if first <= n <= last:
+            return px + form % (n - less)
+    return "the device at " + ip
+
+
+def last(ip):
+    return int(ip.rsplit(".", 1)[1])
+
+
+# ---------------------------------------------------------------- frames
+def mac_bytes(m):
+    return bytes.fromhex(m.replace(":", ""))
+
+
+def mac_text(b):
+    return ":".join("%02x" % x for x in b)
+
+
+def arp_question(my_mac, my_ip, ip):
+    """Who has IP? Asked from 0.0.0.0 it is a probe, which changes nobody's address table."""
+    return (mac_bytes(BROADCAST) + mac_bytes(my_mac) + b"\x08\x06" + struct.pack("!HHBBH", 1, 0x0800, 6, 4, 1)
+            + mac_bytes(my_mac) + socket.inet_aton(my_ip) + b"\0" * 6 + socket.inet_aton(ip)).ljust(60, b"\0")
+
+
+def arp_sender(frame):
+    """(ip, mac) of whoever sent this ARP frame, or None."""
+    if len(frame) < 42 or frame[12:14] != b"\x08\x06" or frame[14:20] != b"\x00\x01\x08\x00\x06\x04":
+        return None
+    ip = socket.inet_ntoa(frame[28:32])
+    return None if ip == "0.0.0.0" else (ip, mac_text(frame[22:28]))
+
+
+def checksum(data):
+    data += b"\0" * (len(data) % 2)
+    s = sum(struct.unpack("!%dH" % (len(data) // 2), data))
+    s = (s >> 16) + (s & 0xFFFF)
+    return ~(s + (s >> 16)) & 0xFFFF
+
+
+def ip_frame(src_mac, dst_mac, src, dst, proto, body):
+    head = struct.pack("!BBHHHBBH4s4s", 0x45, 0, 20 + len(body), secrets.randbelow(65536), 0, 64, proto, 0, socket.inet_aton(src), socket.inet_aton(dst))
+    head = head[:10] + struct.pack("!H", checksum(head)) + head[12:]
+    return (mac_bytes(dst_mac) + mac_bytes(src_mac) + b"\x08\x00" + head + body).ljust(60, b"\0")
+
+
+def dhcp_question(my_mac, xid):
+    boot = struct.pack("!BBBBIHH16x16s64x128x", 1, 1, 6, 0, xid, 0, 0x8000, mac_bytes(my_mac))
+    body = boot + b"\x63\x82\x53\x63" + b"\x35\x01\x01" + b"\x37\x03\x01\x03\x06" + b"\xff"
+    body = body.ljust(300, b"\0")
+    return ip_frame(my_mac, BROADCAST, "0.0.0.0", "255.255.255.255", 17, struct.pack("!HHHH", 68, 67, 8 + len(body), 0) + body)
+
+
+def echo_question(my_mac, mac, src, dst, ident, seq):
+    body = struct.pack("!BBHHH", 8, 0, 0, ident, seq) + b"vela-ready"
+    return ip_frame(my_mac, mac, src, dst, 1, body[:2] + struct.pack("!H", checksum(body)) + body[4:])
+
+
+def knock(my_mac, mac, src, dst, port, seq):
+    """A TCP connection attempt to dst:443. Networks that drop pings often still allow this."""
+    tcp = struct.pack("!HHIIBBHHH", port, 443, seq, 0, 0x50, 2, 1024, 0, 0)
+    fake = socket.inet_aton(src) + socket.inet_aton(dst) + struct.pack("!BBH", 0, 6, len(tcp))
+    return ip_frame(my_mac, mac, src, dst, 6, tcp[:16] + struct.pack("!H", checksum(fake + tcp)) + tcp[18:])
+
+
+def ip_parts(frame):
+    """(protocol, source, destination, payload) of an IPv4 frame, or None."""
+    if len(frame) < 34 or frame[12:14] != b"\x08\x00" or frame[14] >> 4 != 4:
+        return None
+    head = (frame[14] & 15) * 4
+    return frame[23], socket.inet_ntoa(frame[26:30]), socket.inet_ntoa(frame[30:34]), frame[14 + head:14 + struct.unpack("!H", frame[16:18])[0]]
+
+
+def dhcp_offer(frame, xid):
+    """What a DHCP server offers in answer to our question, or None."""
+    p = ip_parts(frame)
+    if not p or p[0] != 17 or len(p[3]) < 8 + 240 or struct.unpack("!HH", p[3][:4]) != (67, 68):
+        return None
+    d = p[3][8:]
+    if d[0] != 2 or struct.unpack("!I", d[4:8])[0] != xid or d[236:240] != b"\x63\x82\x53\x63":
+        return None
+    opts, i = {}, 240
+    while i + 1 < len(d) and d[i] != 255:
+        if d[i] == 0:
+            i += 1
+            continue
+        opts[d[i]] = d[i + 2:i + 2 + d[i + 1]]
+        i += 2 + d[i + 1]
+    def ips(b):
+        return [socket.inet_ntoa(b[k:k + 4]) for k in range(0, len(b) - 3, 4)]
+    if opts.get(53) != b"\x02":
+        return None
+    return {"mac": mac_text(frame[6:12]), "server": (ips(opts.get(54, b"")) or [p[1]])[0], "address": socket.inet_ntoa(d[16:20]),
+            "gateway": [x for x in ips(opts.get(3, b"")) if x != "0.0.0.0"], "dns": [x for x in ips(opts.get(6, b"")) if x != "0.0.0.0"]}
+
+
+def outside_answer(frame, my_ip, ident, port, seq):
+    """The number of the question that a public address answered, or None."""
+    p = ip_parts(frame)
+    if not p or p[1] not in OUTSIDE or p[2] != my_ip:
+        return None
+    if p[0] == 1 and len(p[3]) >= 8 and p[3][0] == 0 and struct.unpack("!H", p[3][4:6])[0] == ident:
+        return struct.unpack("!H", p[3][6:8])[0]
+    if p[0] == 6 and len(p[3]) >= 14:
+        sport, dport, _, ack = struct.unpack("!HHII", p[3][:12])
+        if sport == 443 and dport >= port and ack == (seq + 1) & 0xFFFFFFFF:
+            return dport - port
+    return None
+
+
+class Wire:
+    """The lab port: sends whole frames and remembers what comes back."""
+    def __init__(self, iface, mac, ip):
+        self.iface, self.mac, self.ip = iface, mac, ip
+        self.sock = socket.socket(socket.AF_PACKET, socket.SOCK_RAW, socket.htons(3))
+        self.sock.bind((iface, 0))
+        self.sock.settimeout(0.5)
+        self.heard = {}                                 # ip -> {mac: how often}
+        self.offers, self.leaks, self.open = [], set(), True
+        self.xid, self.ident = secrets.randbits(32), secrets.randbelow(65536)
+        self.port, self.seq = 40000 + secrets.randbelow(20000), secrets.randbits(32)
+        threading.Thread(target=self._listen, daemon=True).start()
+
+    def _listen(self):
+        while self.open:
+            try:
+                frame, where = self.sock.recvfrom(2048)
+            except socket.timeout:
+                continue
+            except OSError:
+                time.sleep(0.2)
+                continue
+            if where[2] == 4 or frame[6:12] == mac_bytes(self.mac):    # our own
+                continue
+            got = arp_sender(frame)
+            if got:
+                macs = self.heard.setdefault(got[0], {})
+                macs[got[1]] = macs.get(got[1], 0) + 1
+                continue
+            offer = dhcp_offer(frame, self.xid)
+            if offer and offer not in self.offers:
+                self.offers.append(offer)
+            n = outside_answer(frame, self.ip, self.ident, self.port, self.seq)
+            if n is not None:
+                self.leaks.add(n)
+
+    def send(self, frame):
+        try:
+            self.sock.send(frame)
+        except OSError:                                 # the cable just came out: the checks will say so
+            time.sleep(0.05)
+
+    def ask(self, ips, source=None):
+        for ip in ips:
+            self.send(arp_question(self.mac, self.ip if source is None else source, ip))
+            time.sleep(0.003)
+
+    def so_far(self):
+        return {ip: set(macs) for ip, macs in list(self.heard.items())}
+
+    def close(self):
+        self.open = False
+
+
+# ---------------------------------------------------------------- judging what came back (no network in here)
+def split_heard(heard, me):
+    """ARP senders -> ({lab address: {macs}}, {any other address: {macs}}, {mac: how many addresses it answers for})."""
+    by_mac = {}
+    for ip, macs in heard.items():
+        for m in macs:
+            if ipaddress.ip_address(ip) in FLAT:
+                by_mac.setdefault(m, set()).add(ip)
+    greedy = {m: ips for m, ips in by_mac.items() if len(ips) > 4}      # answers for everyone (proxy ARP)
+    lab, other = {}, {}
+    for ip, macs in heard.items():
+        if ipaddress.ip_address(ip) in FLAT:
+            real = {m for m in macs if m not in greedy or (ip in ROUTERS and len(macs) == 1)}
+            if real:
+                lab[ip] = real
+        else:
+            other[ip] = set(macs)
+    return lab, other, {m: len(ips) for m, ips in greedy.items() if me not in ips or len(ips) > 5}
+
+
+def called(ip, mac, saved):
+    """A device's name: the saved one if this MAC is on the list, else the plan's name for its address."""
+    return next((n for n, d in saved.items() if d["mac"] == mac), None) or plan_name(ip)
+
+
+def tag(mac, saved):
+    """A MAC address, with the device's name when it is on the list."""
+    return next(("%s, %s" % (n, mac) for n, d in saved.items() if d["mac"] == mac), mac)
+
+
+def judge_devices(lab, saved, me, other=()):
+    """other: addresses outside the lab's, which judge_strays reports."""
+    out, here = [], {ip: m for ip, m in lab.items() if ip != me}
+    at = {m: ip for ip, macs in here.items() for m in macs}
+    if me in lab:
+        out.append(Line("FAIL", "Another device also uses this server's address, %s (%s)" % (me, "; ".join(tag(m, saved) for m in sorted(lab[me]))),
+                        "Find it by its MAC address (sudo vela-wiring show lists the port) and unplug it. A standby server must stay off"))
+    for ip in sorted(here, key=last):
+        if len(here[ip]) > 1:
+            out.append(Line("FAIL", "%s (%s) is used twice: %s" % (ip, plan_name(ip), " and ".join(tag(m, saved) for m in sorted(here[ip]))),
+                            "Two devices: unplug one, then run sudo vela-setup on it with its own --name. One device on both cable and Wi-Fi: turn its Wi-Fi off. Planted by a lab: clear that lab first"))
+    if not saved:
+        names = ", ".join(plan_name(ip) for ip in sorted(here, key=last)) or "none"
+        out.append(Line("WARN", "No device list saved yet, so a missing device can't be noticed. On now: %s" % names,
+                        "Turn on everything class needs, then run: sudo vela-ready save"))
+        return out
+    fine, elsewhere = 0, {m for macs in dict(other).values() for m in macs} | lab.get(me, set())
+    for name, d in sorted(saved.items(), key=lambda kv: last(kv[1]["ip"])):
+        macs = here.get(d["ip"], set())
+        if d["mac"] in macs:
+            fine += 1
+        elif d["mac"] in at:
+            out.append(Line("FAIL", "%s is at the wrong address: %s instead of %s" % (name, at[d["mac"]], d["ip"]),
+                            "On %s, run: sudo vela-setup --name %s (network gear and Windows: run its setup script again)" % (name, name)))
+        elif macs:
+            out.append(Line("WARN", "A different device now has %s's address, %s" % (name, d["ip"]),
+                            "If you replaced %s on purpose, run: sudo vela-ready save" % name))
+        elif d["mac"] not in elsewhere:                 # else: its own line says where it is
+            out.append(Line("FAIL", "%s is missing (%s does not answer)" % (name, d["ip"]),
+                            "Check that it is on and its cable clicks in at both ends. Left in a lab zone: sudo vela-zone 0 on it. Not needed any more: sudo vela-ready forget %s" % name))
+    if fine:
+        out.insert(0, Line("PASS", "%d of %d saved devices are on, at the right address" % (fine, len(saved))))
+    known = {d["ip"] for d in saved.values()} | {ip for m, ip in at.items() if any(d["mac"] == m for d in saved.values())}
+    extra = [ip for ip in here if ip not in known and last(ip) < 200]
+    if extra:
+        out.append(Line("WARN", "On the network but not on your list: %s" % ", ".join("%s (%s)" % (plan_name(ip), ip) for ip in sorted(extra, key=last)),
+                        "If it belongs there, run: sudo vela-ready save. If you don't know it, find it and unplug it"))
+    guests = [ip for ip in here if last(ip) >= 200 and ip not in known]
+    if guests:
+        out.append(Line("NOTE", "%d guest device(s) with an address from the router" % len(guests)))
+    return out
+
+
+def judge_strays(other, greedy, saved=()):
+    out = []
+    for ip in sorted(other):
+        a, macs = ipaddress.ip_address(ip), "; ".join(tag(m, dict(saved)) for m in sorted(other[ip]))
+        if a in LAB:
+            z = ip.split(".")[2]
+            out.append(Line("WARN", "A device is still in lab zone %s: %s (%s)" % (z, ip, macs), "On that device, run: sudo vela-zone 0"))
+        elif a.is_link_local:
+            out.append(Line("WARN", "A device got no address and made one up: %s (%s)" % (ip, macs), "Unplug its cable and plug it in again. On a lab device, run: sudo vela-setup"))
+        elif ip in FACTORY:
+            out.append(Line("FAIL", "A router with a factory address is on the lab network: %s (%s)" % (ip, macs),
+                            "Unplug it. If it is lab gear, run its setup script first"))
+        else:
+            out.append(Line("FAIL", "A device uses an address from another network: %s (%s)" % (ip, macs),
+                            "Unplug it. If it is a lab device, run sudo vela-setup on it"))
+    for m, n in sorted(greedy.items()):
+        out.append(Line("WARN", "One device (%s) answers for %d addresses that are not its own" % (m, n),
+                        "On a router, turn proxy ARP off on the lab bridge. On a computer, stop the program that does it"))
+    return out or [Line("PASS", "No device with an address from another network")]
+
+
+def judge_dhcp(offers, router):
+    out, ours = [], [o for o in offers if o["mac"] == router["mac"]]
+    for o in offers:
+        if o["mac"] != router["mac"]:
+            out.append(Line("FAIL", "A stray router or server is handing out addresses: %s (%s)" % (o["server"], o["mac"]),
+                            "Unplug it now: devices that ask it for an address leave the lab. Look for a home router, or a laptop sharing its internet"))
+    if not ours:
+        out.append(Line("FAIL", "The lab router hands out no addresses, so a new device can't join", "In WinBox on the router, run: /import file-name=rsw-check.rsc"))
+    for o in ours:
+        n = len(out)
+        if o["gateway"]:
+            out.append(Line("FAIL", "The lab router tells devices to use a gateway (%s). The lab must have none" % ", ".join(o["gateway"]),
+                            "In WinBox on the router, run: /import file-name=rsw-setup.rsc"))
+        bad = [d for d in o["dns"] if not (ipaddress.ip_address(d) in FLAT and 10 <= last(d) % 100 <= 19)]
+        if bad:
+            out.append(Line("FAIL", "The lab router tells devices to use a DNS server outside the lab plan (%s)" % ", ".join(bad),
+                            "In WinBox on the router, run: /import file-name=rsw-setup.rsc"))
+        if ipaddress.ip_address(o["address"]) not in FLAT or last(o["address"]) < 200:
+            out.append(Line("FAIL", "The lab router offers %s, which is outside its range (10.44.0.200 to .254)" % o["address"],
+                            "In WinBox on the router, run: /import file-name=rsw-setup.rsc"))
+        if len(out) == n:
+            out.append(Line("PASS", "The lab router hands out addresses, with no way out of the lab"))
+    if len(offers) == len(ours) and ours:
+        out.append(Line("PASS", "No stray router is handing out addresses"))
+    return out
+
+
+def judge_leaks(leaky):
+    """leaky: names of the devices that carried a question out to the internet and back."""
+    if not leaky:
+        return [Line("PASS", "No device leads to the internet")]
+    return [Line("FAIL", "The internet is reachable through %s" % n,
+                 "Unplug the cable in its internet port, ether1" if re.search(r"(rsw|rtr|sw|ap)-\d+$", n) else
+                 "Disconnect %s from its other network and turn internet sharing off" % n)
+            for n in leaky]
+
+
+def parse_ping(text):
+    """ping's summary -> (percent lost, average ms or None), or None if it said nothing useful."""
+    lost = re.search(r"([\d.]+)% packet loss", text)
+    avg = re.search(r"= [\d.]+/([\d.]+)/", text)
+    return (float(lost.group(1)), float(avg.group(1)) if avg else None) if lost else None
+
+
+def judge_pings(results):
+    """results: {name: (lost, avg) or None}."""
+    out, good = [], []
+    for name, r in results.items():
+        if r is None or r[0] >= 100:
+            out.append(Line("NOTE", "%s is on but does not answer pings, so its link was not tested" % name))
+        elif r[0] > 5:
+            out.append(Line("FAIL" if r[0] >= 25 else "WARN", "%s loses %d%% of its traffic" % (name, r[0]),
+                            "Swap its cable, then try another switch port. On Wi-Fi: move it closer to the access point"))
+        elif r[1] is not None and r[1] > 50:
+            out.append(Line("WARN", "%s is slow to answer (%d ms; a wired lab takes under 5)" % (name, r[1]),
+                            "Swap its cable. If a lab planted a slow link there, clear it: sudo vela-fault clear all"))
+        else:
+            good.append(name)
+    if good:
+        out.insert(0, Line("PASS", "%d device(s) answer quickly, with nothing lost" % len(good)))
+    return out
+
+
+def judge_speed(where, mbps):
+    if mbps >= 1000 or mbps <= 0:                       # 0 or less: the port does not say
+        return None
+    return Line("WARN" if mbps >= 100 else "FAIL", "Slow link: %s runs at %d Mbps, not 1000" % (where, mbps),
+                "Swap the cable (use Cat 5e or better, all 8 wires), then try another port")
+
+
+def judge_ports(switches):
+    """switches: [{name, error, ports: [{name, label, up, mbps, errors, who}]}]."""
+    out, checked = [], 0
+    for s in switches:
+        if s.get("error"):
+            out.append(Line("WARN", "%s did not give its port list: %s" % (s["name"], s["error"]), "Run: sudo vela-wiring status"))
+            continue
+        for p in s["ports"]:
+            if not p["up"]:
+                continue
+            where = "%s %s%s" % (s["name"], p["name"], " (%s)" % p["who"] if p["who"] else "")
+            if p["label"].lower().startswith("internet port"):
+                out.append(Line("FAIL", "%s has a cable in its internet port, %s" % (s["name"], p["name"]), "Unplug it: the lab is closed. Then run rsw-setup.rsc again on the router"))
+                continue
+            checked += 1
+            slow = judge_speed(where, p["mbps"])
+            if slow:
+                out.append(slow)
+            if p["errors"] > 0:
+                out.append(Line("WARN", "Faulty link: %s got %d damaged frames during this check" % (where, p["errors"]), "Swap the cable, then try another port"))
+    if checked and not any(line.level != "PASS" for line in out):
+        out.append(Line("PASS", "All %d switch ports in use run at full speed, without errors" % checked))
+    return out
+
+
+def judge_sensors(sensors, seen, asked):
+    """sensors: {name: {ip, on, mode, recent}}; seen: {name: {"to": {lab address}, "late": seconds its clock is off}}."""
+    if not sensors:
+        return [Line("WARN", "No network sensor is on, so Vela sees no traffic", "Turn on sen-N1. If class needs no sensor, ignore this")]
+    out = []
+    for name, s in sensors.items():
+        got = seen.get(name.lower())
+        if got:
+            others = sorted((ip for ip in got["to"] if ip != s["ip"]), key=last)
+            if others:
+                out.append(Line("PASS", "%s sees lab traffic, and Vela gets its reports (test traffic to %s)" % (name, ", ".join(plan_name(ip) for ip in others))))
+            else:
+                out.append(Line("WARN", "%s reports to Vela, but saw only the test traffic sent to itself, not to the %d other device(s)" % (name, max(0, asked - 1)),
+                                "Expected if it listens on its own lab port, as in the Reference range guide. If it has a capture adapter: check the cable from it to rsw-01 ether7"))
+            if abs(got["late"]) > 60:
+                out.append(Line("WARN", "%s's clock is %d minute(s) %s, so its alerts show the wrong time" % (name, max(1, round(abs(got["late"]) / 60)), "ahead" if got["late"] > 0 else "behind"),
+                                "Set its clock: sudo date -s \"YYYY-MM-DD HH:MM\""))
+        elif not s["on"]:
+            out.append(Line("FAIL", "%s is not on the network" % name, "Check its power and its lab cable"))
+        elif not s["mode"]:
+            out.append(Line("FAIL", "%s is on, but Vela is not running on it" % name, "On %s, run: sudo systemctl restart vela. Wait 2 minutes and check again" % name))
+        elif s["mode"] != "LIVE":
+            out.append(Line("FAIL", "%s is in %s mode, so it watches no lab traffic" % (name, s["mode"]), "Switch it to LIVE: Reference range guide, step 4"))
+        elif s["recent"]:
+            out.append(Line("FAIL", "%s reports to Vela, but does not see the test traffic" % name, "Check the cable from its capture adapter to rsw-01 ether7, then run rsw-setup.rsc again on rsw-01"))
+        elif s["recent"] is None:
+            out.append(Line("FAIL", "%s is in LIVE mode, but its report of the test traffic did not arrive" % name,
+                            "First check the cable from its capture adapter to rsw-01 ether7. Then check VELA_FORWARD_URL in /etc/vela/vela.env on %s (Reference range guide, step 9)" % name))
+        else:
+            out.append(Line("FAIL", "%s is in LIVE mode, but nothing from it reaches this server" % name,
+                            "On %s, set VELA_FORWARD_URL in /etc/vela/vela.env (Reference range guide, step 9), then: sudo systemctl restart vela" % name))
+    return out
+
+
+# ---------------------------------------------------------------- this server
+def read_env(path):
+    try:
+        with open(path) as f:
+            return dict(x.strip().split("=", 1) for x in f if "=" in x and not x.startswith("#"))
+    except OSError:
+        return {}
+
+
+def run(*cmd, timeout=60):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired) as ex:
+        return subprocess.CompletedProcess(cmd, 127, "", str(ex))
+
+
+def sysnet(iface, what):
+    try:
+        with open("/sys/class/net/%s/%s" % (iface, what)) as f:
+            return f.read().strip()
+    except OSError:                                     # also what a port without a cable answers
+        return ""
+
+
+def health(ip, port="8040"):
+    """Vela's own health answer at this address, or {}."""
+    try:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open("http://%s:%s/api/health" % (ip, port), timeout=4) as r:
+            d = json.load(r)
+            return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def this_server():
+    """Facts about vela-01 itself. Asks the network nothing."""
+    role, env = read_env(ROLE_FILE), read_env(ENV_FILE)
+    if role.get("ROLE") not in ("server", "capitolium") or not role.get("LAB_IFACE"):
+        raise SystemExit("vela-ready: this runs on the Vela server, vela-01, after sudo vela-setup. On any other device run: sudo vela-check")
+    iface = role["LAB_IFACE"]
+    r = json.loads(run("ip", "-j", "-4", "addr", "show", "dev", iface).stdout or "[]")
+    routes = json.loads(run("ip", "-j", "route", "show", "default").stdout or "[]")
+    port = env.get("VELA_STORE_PORT") or "8040"
+    h = health("127.0.0.1", port)
+    return {"name": role.get("NAME") or "vela-01", "iface": iface, "want": role.get("ADDRESS", ""), "role": role["ROLE"], "env": env,
+            "addresses": [a["local"] for i in r for a in i.get("addr_info", []) if a.get("local")], "mac": sysnet(iface, "address"),
+            "cable": sysnet(iface, "carrier") == "1", "speed": sysnet(iface, "speed"), "exits": [x.get("dev", "") for x in routes],
+            "health": h, "mode": h.get("mode") or env.get("VELA_MODE") or "TEST"}
+
+
+def judge_server(me, check):
+    """check: (exit code, output) of vela-check, or None when it isn't installed."""
+    out = []
+    if check is None:
+        out.append(Line("WARN", "vela-check is not installed", "Run sudo vela-setup on the update network"))
+    else:
+        bad = [x.strip()[4:].strip() for x in check[1].splitlines() if x.startswith("FAIL")]
+        for b in bad:                                   # these lines carry their own fix
+            out.append(Line("FAIL", b, "To see only this server's check again: sudo vela-check" if b is bad[-1] else ""))
+        if not bad:
+            out.append(Line("PASS", "%s itself is in order (vela-check)" % me["name"]) if check[0] == 0 else
+                       Line("FAIL", "vela-check did not finish", "Run it to see why: sudo vela-check"))
+    if not me["health"] and not any("8040" in x.text for x in out):
+        out.append(Line("FAIL", "Vela does not answer on this server", "Run: sudo systemctl restart vela. Wait 2 minutes and check again"))
+    if not me["cable"]:
+        out.append(Line("FAIL", "No cable in the lab port, %s" % me["iface"], "Plug the lab cable from %s into rsw-01 ether5" % me["iface"]))
+    else:
+        slow = judge_speed("this server's lab port", int(me["speed"]) if me["speed"].lstrip("-").isdigit() else 0)
+        out.append(slow or Line("PASS", "Lab cable connected" + (" at %s Mbps" % me["speed"] if me["speed"].isdigit() else "")))
+    other = sorted({d for d in me["exits"] if d != me["iface"]})
+    if other:
+        out.append(Line("FAIL", "This server is also connected to the internet (%s)" % ", ".join(other), UPDATE_PATH))
+    return out
+
+
+def may_ask(me):
+    """Hard rule 1. Raises NotChecked unless this is LIVE, on the lab port, with a lab address, and no way out."""
+    if me["mode"] != "LIVE":
+        raise NotChecked("Vela is in %s mode here. The lab network is checked in LIVE mode only" % me["mode"],
+                         "To switch: in /etc/vela/vela.env set VELA_MODE=LIVE, then run: sudo systemctl restart vela")
+    if not me["cable"]:
+        raise NotChecked("the lab cable is not connected")
+    lab = [a for a in me["addresses"] if ipaddress.ip_address(a) in FLAT]
+    if not lab or lab != me["addresses"] or (me["want"] and me["want"] not in lab):
+        raise NotChecked("%s has the address %s, not the lab address %s" % (me["iface"], ", ".join(me["addresses"]) or "none", me["want"]), "Run: sudo vela-setup")
+    if me["iface"] in me["exits"]:
+        raise NotChecked("the lab port, %s, leads to the internet, so this looks like a home or school network" % me["iface"],
+                         "Move the cable to rsw-01, then run: sudo vela-setup")
+    return me["want"] or lab[0]
+
+
+# ---------------------------------------------------------------- the saved list
+def load_saved():
+    try:
+        with open(SAVED_FILE) as f:
+            d = json.load(f)
+        return {"router": d.get("router"), "devices": d.get("devices") or {}}
+    except FileNotFoundError:
+        return {"router": None, "devices": {}}
+    except (OSError, ValueError, AttributeError):
+        raise SystemExit("vela-ready: %s can't be read. Delete it and run sudo vela-ready save again" % SAVED_FILE)
+
+
+def store_saved(saved):
+    with open(os.open(SAVED_FILE + ".new", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+        json.dump(saved, f, indent=1)
+    os.replace(SAVED_FILE + ".new", SAVED_FILE)
+
+
+def find_router(wire, saved, again=False):
+    """Make sure this is the lab: its router is the one confirmed earlier, or a person confirms it now."""
+    first = ROUTERS[::-1] if last(wire.ip) >= 100 else ROUTERS
+    known = saved["router"]
+    for _ in range(3):
+        wire.ask([known["ip"]] if known and not again else first)
+        time.sleep(0.5)
+    if known and not again:
+        macs = wire.heard.get(known["ip"], {})
+        if known["mac"] in macs:
+            return known
+        if macs:
+            raise NotChecked("the router here is not the one you confirmed as your lab's, so this may be another network",
+                             "Is the cable in your own lab? If you replaced or reset the router, run: sudo vela-ready confirm")
+        raise NotChecked("the lab router does not answer at %s, so this can't be told apart from another network" % known["ip"],
+                         "Check that rsw-01 is on and that this server's cable is in ether5")
+    ip = next((r for r in first if wire.heard.get(r)), None)
+    if not ip:
+        raise NotChecked("no lab router answers at %s" % " or ".join(first), "Check that rsw-01 is on and that this server's cable is in ether5")
+    if len(wire.heard[ip]) > 1:
+        raise NotChecked("two devices answer at the router's address, %s" % ip, "Unplug the one that is not rsw-01, then run this again")
+    if not sys.stdin.isatty():
+        raise NotChecked("nobody has confirmed yet that this is your lab network", "Run at a keyboard: sudo vela-ready confirm")
+    print("\nA router answers at %s. This check asks every device on that network a few questions.\n"
+          "Only do this on a lab network you control, never on a school or home network." % ip)
+    if input("Type yes to confirm it is your lab: ").strip().lower() != "yes":
+        raise NotChecked("not confirmed, so nothing was asked")
+    saved["router"] = {"ip": ip, "mac": next(iter(wire.heard[ip]))}
+    store_saved(saved)
+    return saved["router"]
+
+
+# ---------------------------------------------------------------- asking the network
+def sweep(wire):
+    everyone = ["10.44.0.%d" % n for n in range(1, 255)]
+    for _ in range(3):
+        wire.ask([ip for ip in everyone if ip != wire.ip and ip not in wire.heard])
+        wire.ask([wire.ip], source="0.0.0.0")
+        wire.ask(FACTORY, source="0.0.0.0")
+        time.sleep(0.7)
+    wire.ask([ip for ip in list(wire.heard) if ipaddress.ip_address(ip) in FLAT and ip != wire.ip])   # a second device on one address answers too
+    time.sleep(0.7)
+
+
+def ask_dhcp(wire):
+    for _ in range(2):
+        wire.send(dhcp_question(wire.mac, wire.xid))
+        time.sleep(2.5)
+
+
+def ask_outside(wire, macs):
+    macs = sorted(macs)[:250]
+    for _ in range(2):
+        for n, m in enumerate(macs):
+            for ip in OUTSIDE:
+                wire.send(echo_question(wire.mac, m, wire.ip, ip, wire.ident, n))
+                wire.send(knock(wire.mac, m, wire.ip, ip, wire.port + n, wire.seq))
+            time.sleep(0.005)
+        time.sleep(1.5)
+    return [macs[n] for n in sorted(wire.leaks) if n < len(macs)]
+
+
+def ping_all(iface, ips):
+    jobs = {ip: subprocess.Popen(["ping", "-n", "-q", "-I", iface, "-c", str(PINGS), "-i", "0.2", "-W", "1", "-s", "1400", ip],
+                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True) for ip in ips}
+    out = {}
+    for ip, p in jobs.items():
+        try:
+            out[ip] = parse_ping(p.communicate(timeout=30)[0])
+        except subprocess.TimeoutExpired:
+            p.kill()
+            out[ip] = None
+    return out
+
+
+def dns_question(name):
+    return struct.pack("!HHHHHH", secrets.randbelow(65536), 0x0100, 1, 0, 0, 0) + b"".join(
+        bytes([len(x)]) + x.encode() for x in name.split(".")) + b"\0" + struct.pack("!HH", 1, 1)
+
+
+def query_store(db, sql, args):
+    try:
+        con = sqlite3.connect("file:%s?mode=ro" % db, uri=True, timeout=5)
+        try:
+            return con.execute(sql, args).fetchall()
+        finally:
+            con.close()
+    except sqlite3.Error:
+        return []
+
+
+def stamp(ts):
+    """A sensor's timestamp -> seconds, or None. Zeek and Suricata write the zone differently."""
+    import datetime
+    t = re.sub(r"([+-]\d\d)(\d\d)$", r"\1:\2", str(ts or "").replace("Z", "+00:00"))
+    try:
+        return datetime.datetime.fromisoformat(t).timestamp()
+    except ValueError:
+        return None
+
+
+def ask_sensors(iface, my_ip, ips, db, names):
+    """Send each device a DNS question with a name nobody else uses, and wait for the sensors to report it."""
+    token = "vela-ready-" + secrets.token_hex(5)
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_BINDTODEVICE, iface.encode())
+    s.bind((my_ip, 0))
+    began, seen, rounds, done_at = time.time(), {}, 0, None
+    while time.time() - began < SENSOR_WAIT:
+        if time.time() - began >= rounds * 5 and rounds < 4:
+            for ip in ips:
+                try:
+                    s.sendto(dns_question("%s-%d.home.arpa" % (token, last(ip))), (ip, 53))
+                except OSError:                         # "nobody listens on that port" from an earlier question
+                    pass
+            rounds += 1
+        time.sleep(1)
+        for sensor, received, doc in query_store(db, "SELECT sensor, received, doc FROM events WHERE received >= ? AND dataset IN ('suricata.dns','zeek.dns') "
+                                                     "AND doc LIKE ? LIMIT 2000", (began - 5, "%" + token + "%")):
+            d = json.loads(doc)
+            hit = re.search(token + r"-(\d+)", doc)
+            when = stamp(d.get("@timestamp"))
+            one = seen.setdefault(sensor.lower(), {"to": set(), "late": 0})
+            one["to"].add("10.44.0." + hit.group(1) if hit else "")
+            # Vela got it a few seconds after the packet, so only a clear gap means a wrong clock.
+            one["late"] = when - received if when else 0
+        if names and all(n.lower() in seen for n in names):
+            done_at = done_at or time.time()
+            if time.time() - done_at > 6:               # a last look for traffic to the other devices
+                break
+    s.close()
+    return seen
+
+
+def load_wiring():
+    here = os.path.dirname(os.path.realpath(__file__))
+    for path in (os.path.join(here, "vela-wiring"), "/usr/local/bin/vela-wiring"):
+        if os.path.exists(path):
+            loader = importlib.machinery.SourceFileLoader("vela_wiring", path)
+            mod = importlib.util.module_from_spec(importlib.util.spec_from_loader("vela_wiring", loader))
+            dont, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+            loader.exec_module(mod)
+            sys.dont_write_bytecode = dont
+            return mod
+    return None
+
+
+class Ports:
+    """The switches' port tables, read with the key vela-wiring already has. None of it if that is off."""
+    SPEED, SPEED_LOW, ERRORS = "1.3.6.1.2.1.31.1.1.1.15", "1.3.6.1.2.1.2.2.1.5", "1.3.6.1.2.1.2.2.1.14"
+
+    def __init__(self):
+        self.vw, self.switches, self.key = load_wiring(), [], ""
+        try:
+            with open(self.vw.KEY_FILE) as f:
+                self.key = f.read().strip()
+            self.switches = self.vw.check_switches(self.vw.settings().get("VELA_WIRING_SWITCHES", "").replace(",", " ").split())
+        except Exception:                               # not installed, not turned on, or no key
+            self.switches = []
+        self.on = bool(self.switches and shutil.which("snmpbulkwalk"))
+        self.before = self._each(self._errors) if self.on else {}
+
+    def _each(self, read):
+        out = {}
+        with tempfile.TemporaryDirectory(prefix="vela-ready-") as conf:
+            self.vw.write_conf(conf, self.key)
+            def one(ip):
+                try:
+                    out[ip] = read(self.vw.snmp_walker(ip, conf))
+                except (self.vw.WiringError, subprocess.TimeoutExpired, ValueError, OSError) as ex:
+                    out[ip] = {"error": self.vw.explain(str(ex))}
+            jobs = [threading.Thread(target=one, args=(ip,)) for ip in self.switches]
+            for j in jobs:
+                j.start()
+            for j in jobs:
+                j.join()
+        return out
+
+    def _errors(self, walk):
+        return walk(self.ERRORS)
+
+    def _all(self, walk):
+        o = self.vw.OID
+        return {k: walk(b) for k, b in (("sys", o["sys"]), ("name", o["if_name"]), ("label", o["if_label"]), ("up", o["if_up"]),
+                                        ("speed", self.SPEED), ("low", self.SPEED_LOW), ("errors", self.ERRORS))}
+
+    def read(self):
+        """The input for judge_ports, with damaged frames counted since this object was made."""
+        who = {}
+        try:
+            for l in self.vw.last_view().get("links", []):
+                for end, far in (("a", "b"), ("b", "a")):
+                    ip = l[far].get("ip", "")
+                    if l[end].get("name") and l[end + "_port"] and l["source"] in ("lldp", "mac-table"):
+                        who[(l[end]["name"], l[end + "_port"])] = l[far].get("name") or (plan_name(ip) if ip.startswith("10.44.0.") else ip)
+        except (self.vw.WiringError, KeyError):
+            pass
+        out = []
+        for ip, r in sorted(self._each(self._all).items(), key=lambda kv: last(kv[0])):
+            if "error" in r:
+                out.append({"name": plan_name(ip), "error": r["error"], "ports": []})
+                continue
+            t = self.vw.text
+            name, old, ports = t(r["sys"].get("5.0", "")) or plan_name(ip), self.before.get(ip, {}), []
+            for i, n in r["name"].items():
+                n = t(n)
+                if not re.match(r"(ether|sfp|combo)", n):           # cables only, not the bridge or Wi-Fi
+                    continue
+                now = r["errors"].get(i, 0)
+                ports.append({"name": n, "label": t(r["label"].get(i, "")), "up": r["up"].get(i) == 1, "mbps": r["speed"].get(i) or r["low"].get(i, 0) // 1000000,
+                              "errors": now - old.get(i, now), "who": who.get((name, n), "")})
+            out.append({"name": name, "error": "", "ports": ports})
+        return out
+
+
+# ---------------------------------------------------------------- the command
+class Report:
+    def __init__(self):
+        tty = sys.stdout.isatty()
+        self.color = dict(zip(("PASS", "WARN", "FAIL", "NOTE"), ("\033[32m", "\033[33m", "\033[31m", "\033[36m"))) if tty else {}
+        self.end, self.count = "\033[0m" if tty else "", collections.Counter()
+
+    def section(self, title):
+        print("\n%s%s%s" % (self.color.get("NOTE", ""), title, self.end), flush=True)
+
+    def add(self, lines):
+        for line in lines:
+            self.count[line.level] += 1
+            print("%s%s%s  %s" % (self.color.get(line.level, ""), line.level, self.end, line.text), flush=True)
+            if line.fix:
+                print("      Fix: %s." % line.fix.rstrip("."), flush=True)
+
+
+def check_network(me, my_ip, saved, wire, rep):
+    router = find_router(wire, saved)
+    print("\nAsking the lab network. This takes about a minute.", flush=True)
+    ports = Ports()
+    sweep(wire)
+    ask_dhcp(wire)
+
+    rep.section("Devices")
+    lab, other, greedy = split_heard(wire.so_far(), my_ip)
+    rep.add(judge_devices(lab, saved["devices"], my_ip, other))
+    rep.add(judge_strays(other, greedy, saved["devices"]))
+    names = {m: called(ip, m, saved["devices"]) for ip, macs in lab.items() for m in macs}
+    names.update({m: "the device at %s" % ip for ip, macs in other.items() for m in macs if m not in names})
+
+    rep.section("Addresses and the way out")
+    rep.add(judge_dhcp(wire.offers, router))
+    leaky = ask_outside(wire, set(names) | {o["mac"] for o in wire.offers})
+    rep.add(judge_leaks([names.get(m, m) for m in leaky]))
+
+    # Pings and the sensor test share the wait.
+    here = sorted((ip for ip in lab if ip != my_ip), key=last)
+    pings = {}
+    job = threading.Thread(target=lambda: pings.update(ping_all(me["iface"], here)))
+    job.start()
+    sensors = {}
+    for ip in here:
+        name = plan_name(ip)
+        if re.fullmatch(r"(px-)?sen-N\d+", name):
+            sensors[name] = ip
+    for name, d in saved["devices"].items():
+        if re.fullmatch(r"(px-)?sen-N\d+", name):
+            sensors.setdefault(name, d["ip"])
+    if me["role"] == "capitolium":
+        sensors[me["env"].get("VELA_SENSOR") or me["name"]] = my_ip
+    began = time.time()
+    db = os.path.join(me["env"].get("VELA_DATA_ROOT") or "/var/lib/vela", "store", "vela.sqlite3")
+    on = [n for n, ip in sensors.items() if ip in here or ip == my_ip]
+    seen = ask_sensors(me["iface"], my_ip, here, db, on) if on and me["health"] else {}
+    job.join()
+
+    rep.section("Links")
+    rep.add(judge_pings({called(ip, next(iter(lab[ip])), saved["devices"]): pings.get(ip) for ip in here}))
+    if ports.on:
+        rep.add(judge_ports(ports.read()))
+    else:
+        rep.add([Line("NOTE", "Port speeds on the switches were not checked. To add them, turn on real cables: guide Show the real cables on the Network Map")])
+
+    rep.section("Sensors")
+    if not me["health"]:
+        rep.add([Line("NOTE", "Not tested, because Vela does not answer on this server")])
+        return
+    facts, silent = {}, [n for n in on if n.lower() not in seen]
+    def sent(name):                                     # a sensor sends its health every 2 seconds, so this number climbs
+        return (health(sensors[name]).get("stats") or {}).get("forwarded")
+    first = {n: sent(n) for n in silent}
+    if silent:
+        time.sleep(5)
+    for n, ip in sensors.items():
+        recent = bool(query_store(db, "SELECT 1 FROM events WHERE received >= ? AND lower(sensor) = ? LIMIT 1", (began - 300, n.lower())))
+        if n in silent and not recent:                  # None: the sensor asks for a sign-in, so it doesn't say
+            now = sent(n)
+            recent = None if first[n] is None or now is None else now > first[n]
+        port = (me["env"].get("VELA_STORE_PORT") or "8040") if ip == my_ip else "8040"
+        facts[n] = {"ip": ip, "on": n in on, "recent": recent, "mode": health(ip, port).get("mode", "") if n in silent else ""}
+    rep.add(judge_sensors(facts, seen, len(here)))
+
+
+def check(server_only=False):
+    rep, me = Report(), this_server()
+    print("Is the lab ready? Checking from %s (%s mode)." % (me["name"], me["mode"]))
+    rep.section("This server")
+    vc = run("vela-check", timeout=120) if shutil.which("vela-check") else None
+    rep.add(judge_server(me, (vc.returncode, vc.stdout) if vc else None))
+    asked = False
+    if not server_only:
+        wire = None
+        try:
+            my_ip, saved = may_ask(me), load_saved()
+            wire = Wire(me["iface"], me["mac"], my_ip)
+            check_network(me, my_ip, saved, wire, rep)
+            asked = True
+        except NotChecked as ex:
+            rep.section("Lab network")
+            print("Not checked: %s." % ex)
+            if ex.fix:
+                print("      Fix: %s." % ex.fix)
+        finally:
+            if wire:
+                wire.close()
+    bad, looks = rep.count["FAIL"], rep.count["WARN"]
+    end = "%d to fix, %d to look at" % (bad, looks)
+    print("")
+    if bad:
+        print("%sNOT READY: %s. Fix the FAIL lines and run it again.%s" % (rep.color.get("FAIL", ""), end, rep.end))
+        return 1
+    if not asked:
+        print("%sThis server is in order. The lab network was not checked.%s" % (rep.color.get("WARN", ""), rep.end))
+        return 0 if server_only else 2
+    print("%sREADY FOR CLASS: %s.%s" % (rep.color.get("PASS", ""), end, rep.end))
+    return 0
+
+
+def with_network(work):
+    """Run work(wire, my address, saved list) if the network may be asked, else say why not."""
+    me, saved = this_server(), load_saved()
+    try:
+        my_ip = may_ask(me)
+        wire = Wire(me["iface"], me["mac"], my_ip)
+        try:
+            return work(wire, my_ip, saved)
+        finally:
+            wire.close()
+    except NotChecked as ex:
+        print("vela-ready: %s.%s" % (ex, "\n  Fix: %s." % ex.fix if ex.fix else ""), file=sys.stderr)
+        return 2
+
+
+def save(wire, my_ip, saved):
+    find_router(wire, saved)
+    sweep(wire)
+    lab, _, _ = split_heard(wire.so_far(), my_ip)
+    twice = [ip for ip, m in lab.items() if len(m) > 1]
+    if twice or my_ip in lab:
+        print("vela-ready: nothing saved. Two devices share an address (%s). Run sudo vela-ready to see them." % ", ".join(sorted(set(twice) | ({my_ip} & set(lab)))), file=sys.stderr)
+        return 1
+    new = {plan_name(ip): {"ip": ip, "mac": next(iter(lab[ip]))} for ip in sorted(lab, key=last) if last(ip) < 200}
+    gone = [n for n in saved["devices"] if n not in new]
+    saved["devices"] = new
+    store_saved(saved)
+    print("Saved %d devices: %s" % (len(new), ", ".join(new)))
+    if gone:
+        print("No longer on the list, because they are off now: %s\nIf class needs them, turn them on and run sudo vela-ready save again." % ", ".join(gone))
+    return 0
+
+
+def main(argv):
+    if argv and argv[0] in ("-h", "--help", "help"):
+        print(__doc__.split("\n\nWhen it asks")[0])
+        return 0
+    cmd = argv[0] if argv else "check"
+    if cmd not in ("check", "--server-only", "save", "list", "forget", "confirm") or len(argv) > (2 if cmd == "forget" else 1) or (cmd == "forget" and len(argv) != 2):
+        print("vela-ready: I don't know that option. See: vela-ready --help", file=sys.stderr)
+        return 1
+    if os.geteuid():
+        print("vela-ready: run it with sudo", file=sys.stderr)
+        return 1
+    if cmd == "save":
+        return with_network(save)
+    if cmd == "confirm":
+        def again(wire, my_ip, saved):
+            r = find_router(wire, saved, again=True)
+            print("Confirmed: the lab whose router is at %s." % r["ip"])
+            return 0
+        return with_network(again)
+    if cmd in ("list", "forget"):
+        saved = load_saved()
+        if cmd == "forget":
+            name = next((n for n in saved["devices"] if n.lower() == argv[1].lower()), None)
+            if not name:
+                print("vela-ready: %s is not on the list. See: sudo vela-ready list" % argv[1], file=sys.stderr)
+                return 1
+            del saved["devices"][name]
+            store_saved(saved)
+            print("%s is off the list." % name)
+        for n, d in saved["devices"].items():
+            print("  %-12s %-14s %s" % (n, d["ip"], d["mac"]))
+        if not saved["devices"]:
+            print("The list is empty. Turn on everything class needs, then run: sudo vela-ready save")
+        return 0
+    return check(server_only=cmd == "--server-only")
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except (KeyboardInterrupt, EOFError):
+        print("\nvela-ready: stopped")
+        sys.exit(1)

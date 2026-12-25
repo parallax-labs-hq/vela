@@ -1384,6 +1384,8 @@ UNIT
         systemctl daemon-reload >/dev/null 2>&1 || true
         systemctl try-restart vela-wiring >/dev/null 2>&1 || true
       fi
+      # vela-ready: is the whole lab ready for class? Runs only when asked.
+      [[ -f "$src_scripts/vela-ready" ]] && install -m 755 "$src_scripts/vela-ready" /usr/local/bin/vela-ready
       # vela-mail: the practice inbox for the phishing lab (cyb-p02), on vela-01.
       # The unit is installed and enabled but loads only a small sample until the
       # instructor play pack's message set is present; restart it to reload.
@@ -1431,6 +1433,7 @@ command -v vela-hunt >/dev/null && cmds+=", vela-hunt"
 command -v vela-backup >/dev/null && cmds+=", vela-backup, vela-restore"
 command -v vela-accounts >/dev/null && cmds+=", vela-accounts"
 command -v vela-wiring >/dev/null && cmds+=", vela-wiring"
+command -v vela-ready >/dev/null && cmds+=", vela-ready"
 command -v vela-check >/dev/null && ok "Commands: sudo vela-setup (run again any time), $cmds" \
   || note "vela-check not installed: put vela-check.sh next to vela-setup.sh and run again"
 
