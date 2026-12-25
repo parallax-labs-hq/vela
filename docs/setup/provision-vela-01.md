@@ -135,8 +135,10 @@ hand: the drive does it.
 | Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
 | Hostname | Filled in: **vela-01**, or **px-vela-01** if the drive was built with the px prefix. Keep it and choose **Continue** |
 | What should this computer do with its second drive? | Only with a second drive. Press **Enter** on the highlighted answer: **Vela data** for a blank drive, **Keep** for a drive that already has Vela data. A drive with something else on it highlights **Leave it alone**; to use it for Vela data anyway, choose **Vela data (erases the drive)** |
+| This computer has a hardware problem | Only if the check before the install finds one: a loose or failing drive, or bad memory. Nothing is erased yet. Choose **Turn the computer off to fix it**, do what the screen says, and start again from the USB drive |
 | Write the changes to disks? | The screen names the disk, for example **/dev/nvme0n1, Samsung SSD 980 500 GB**. If it is vela-01's internal disk, choose **Yes** (highlighted). If not, choose **No** and turn the PC off: nothing is erased yet |
 | Installation complete: take the USB drive out now | Before it, the bar can stand still for several minutes: wait. Then pull the USB drive out and choose **Continue** |
+| VELA: this computer's drive is not answering | Only if the drive drops out during the install. Turn the computer off, unplug it, push the drive back in firmly, and start again from the USB drive |
 
    The network port is picked by itself (the USB adapter). If
    **Network autoconfiguration failed** appears instead, check the
@@ -451,7 +453,7 @@ information, not errors.
 | 4. Safety | Docker manages forwarding for Vela's own containers only, with the FORWARD policy DROP, so vela-01 never routes between networks | sudo iptables -S FORWARD |
 | 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, tcpdump, nano | apt list --installed |
 | 6. Vela | Docker from Debian, Vela server in /opt/vela, data in /srv/vela, service vela starting at boot, settings /etc/vela/vela.env | systemctl status vela |
-| 7. Record | /etc/vela/lab-role; commands vela-setup, vela-check, vela-backup and vela-restore; a first backup in /var/backups/vela | cat /etc/vela/lab-role |
+| 7. Record | /etc/vela/lab-role; commands vela-setup, vela-check, vela-hardware, vela-backup and vela-restore; the daily hardware check; a first backup in /var/backups/vela | cat /etc/vela/lab-role |
 
 </details>
 
@@ -697,6 +699,7 @@ class: [Is the lab ready?](lab-ready-check.md)
 
 | Problem | Fix |
 |---|---|
+| Vela shows **HARDWARE** at the top, or vela-check has a line that starts with **Hardware:** | The line says which part and what to do. See every check: sudo vela-hardware. After the repair, clear the old errors: sudo vela-hardware fixed |
 | Step 3: ifup says "no such device" | The name is wrong or the adapter is not recognized: run ip -br link with the adapter plugged in; for USB Wi-Fi with no **wl** name, use the firmware line in step 3's **The update network is not up** |
 | Step 3: still no ping replies | USB Wi-Fi: check the network's name and password in /etc/network/interfaces.d/vela-update (or /etc/network/interfaces, where the installer puts them), then sudo ifdown and sudo ifup with the adapter's name |
 | Step 5: apt or curl cannot reach the internet | The update network dropped: repeat the ping in step 3 |

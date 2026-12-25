@@ -227,7 +227,7 @@ not errors.
 | 4. Safety | IP forwarding off (/etc/sysctl.d/90-vela-lab.conf). Profile **vela-mirror**: any adapter named eth1 to eth3 or enx... comes up with IPv4 and IPv6 disabled | nmcli con show vela-mirror |
 | 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, tcpdump, nano. Pi 5: RTC battery charging on (dtparam=rtc_bbat_vchg=3000000 in /boot/firmware/config.txt) | apt list --installed |
 | 6. Vela | Docker from Debian, Vela in /opt/vela, containers built, service vela starting at boot, settings /etc/vela/vela.env (name sen-N1, TEST mode). Docker set never to turn forwarding on (/etc/docker/daemon.json) | systemctl status vela |
-| 7. Record | /etc/vela/lab-role; commands vela-setup and vela-check | cat /etc/vela/lab-role |
+| 7. Record | /etc/vela/lab-role; commands vela-setup, vela-check and vela-hardware; the daily hardware check | cat /etc/vela/lab-role |
 
 </details>
 
@@ -322,6 +322,7 @@ whenever sen-N1 joins a range, to confirm nothing has changed.
 
 | Problem | Fix |
 |---|---|
+| Vela shows **HARDWARE** at the top, or vela-check has a line that starts with **Hardware:** | The line says which part and what to do. See every check: sudo vela-hardware. After the repair, clear the old errors: sudo vela-hardware fixed |
 | Step 4: ssh can't find sen-N1.local | Wait 2 more minutes. Still failing: on the update network's list of connected devices, find the Pi's address and use ssh labadmin@ followed by that address |
 | Step 4: "REMOTE HOST IDENTIFICATION HAS CHANGED" | The card was reflashed. On adm-01 run ssh-keygen -R sen-N1.local (or -R 10.44.0.21), then log in again |
 | Step 5: curl says 403 or "rate limit" | GitHub allows 60 downloads an hour per network. Wait 10 minutes and run it again |

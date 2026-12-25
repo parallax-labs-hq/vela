@@ -159,8 +159,10 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
 | Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
 | Hostname | Filled in: **sen-H1** (or px-sen-H1). Change only the number if needed, then **Continue** |
 | What should this computer do with its second drive? | Only with a second drive: press **Enter** on **Leave it alone** |
+| This computer has a hardware problem | Only if the check before the install finds one: a loose or failing drive, or bad memory. Nothing is erased yet. Choose **Turn the computer off to fix it**, do what the screen says, and start again from the USB drive |
 | Write the changes to disks? | Check that it names sen-H1's internal disk, then **Yes** (highlighted). Wrong disk? **No**, and turn it off |
 | Installation complete: take the USB drive out now | Before it, the bar can stand still for several minutes: wait. Then pull the USB drive out and choose **Continue** |
+| VELA: this computer's drive is not answering | Only if the drive drops out during the install. Turn the computer off, unplug it, push the drive back in firmly, and start again from the USB drive |
 
 5. After the restart, leave it on the update network. It sets itself up in
    20 to 40 minutes.
@@ -249,6 +251,7 @@ sign-in attempt on the honeypot" with the made-up name.
 
 | Symptom | Fix |
 |---|---|
+| Vela shows **HARDWARE** at the top, or vela-check has a line that starts with **Hardware:** | The line says which part and what to do. See every check: sudo vela-hardware. After the repair, clear the old errors: sudo vela-hardware fixed |
 | vela-check: "Nothing on 10.44.0.45:22" | The lab cable is out or the lab address is not up. Plug it in; OpenCanary retries every 5 seconds |
 | No alerts on the Vela wall | vela-check's "Vela server answers" line. If it warns, check vela-01 is on and cabled. Touches are held (up to 5,000) and sent when it is back. journalctl -u vela-honeypot shows "cannot reach" and "server reached again" |
 | ssh to sen-H1 refused | Admin ssh is on port 2222: ssh -p 2222 labadmin@10.44.0.45 |

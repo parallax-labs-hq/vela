@@ -56,6 +56,7 @@ metadata so every alert can link to ATT&CK.
 | `vela.scenario` | `vela.scenario_id`, `vela.story.{step, steps, label, text, hint, all[]}` | vela-replay (TEST only) |
 | `suricata.stats` | `suricata.stats.capture.{kernel_packets, kernel_drops}` | Suricata, every 8 s; feeds the drop % |
 | `vela.wiring` | `vela.wiring.{updated, links[], switches[], macs, aliases, moved[]}`; each link has `{a, a_port, a_label, b, b_port, kind, source, seen, vlan}` and `source` is `lldp`, `mac-table`, `behind`, `shared` or `guess` | vela-wiring on vela-01, every minute (LIVE only). Only the latest is kept; read it with `GET /api/wiring` |
+| `vela.hardware` | `vela.hardware.{checked, result, items[]}`; each item has `{area, level, what, fix}` and `level` is `ok`, `warn` or `fail` | vela-hardware on every Linux device, once a day and at every start. Only the latest per device is kept, 30 days; read it with `GET /api/hardware` |
 
 ## Added on the phase-2 branch (proposed, schema 0.2.0)
 

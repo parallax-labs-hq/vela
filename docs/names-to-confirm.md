@@ -719,3 +719,13 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 | "READY FOR CLASS", "NOT READY" | Its last line |
 | `/etc/vela/ready.json` | The confirmed router and the devices class needs (stays on vela-01) |
 | `docs/setup/lab-ready-check.md` | Its guide |
+
+## Hardware check (2026-12-25)
+
+| Name | What it is |
+|---|---|
+| `vela-hardware` (`fixed`, `--look`), `vela-hardware.timer` | The command and daily timer on every Linux device that check its own parts |
+| `scripts/auto-usb/check-hardware.sh` | The shorter check on the auto-install USB, before and during an install |
+| **Hardware check**, id `hardware-check`, icon ⛭ | The panel with each device's latest result |
+| "HARDWARE: ..." | The warning at the top of every view, for admins |
+| `vela.hardware`, `/api/hardware` | The event, and the address the panel reads |

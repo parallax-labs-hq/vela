@@ -14,7 +14,7 @@ OPTS="$*"
 log() { logger -t vela-late "$*" 2>/dev/null; echo "vela-late: $*" >&2; }
 
 # ---- 1. Firmware and wireless tools from the DVD part of the USB ----
-PKGS="firmware-linux firmware-misc-nonfree firmware-mediatek firmware-realtek firmware-atheros firmware-iwlwifi firmware-brcm80211 firmware-libertas firmware-ti-connectivity firmware-intel-misc firmware-intel-sound wpasupplicant iw wireless-regdb rfkill usbutils curl ca-certificates sudo dhcpcd-base"
+PKGS="firmware-linux firmware-misc-nonfree firmware-mediatek firmware-realtek firmware-atheros firmware-iwlwifi firmware-brcm80211 firmware-libertas firmware-ti-connectivity firmware-intel-misc firmware-intel-sound wpasupplicant iw wireless-regdb rfkill usbutils smartmontools curl ca-certificates sudo dhcpcd-base"
 mkdir -p /target/media/vela-usb
 if mount --bind /cdrom /target/media/vela-usb; then
   echo 'deb [trusted=yes] file:/media/vela-usb trixie main non-free-firmware' > /target/etc/apt/sources.list.d/vela-usb.list

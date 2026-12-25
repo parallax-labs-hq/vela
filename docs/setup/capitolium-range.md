@@ -263,7 +263,7 @@ not errors.
 | 4. Safety | IP forwarding off (/etc/sysctl.d/90-vela-lab.conf) | sysctl net.ipv4.ip_forward |
 | 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, tcpdump, nano. Pi 5: RTC battery charging on | apt list --installed |
 | 6. Vela | Docker from Debian, the whole Vela stack (sensor, event store, dashboard) in /opt/vela, service vela starting at boot, settings /etc/vela/vela.env (name vela-01, TEST mode). Docker set never to turn forwarding on | systemctl status vela |
-| 7. Record | /etc/vela/lab-role; commands vela-setup and vela-check | cat /etc/vela/lab-role |
+| 7. Record | /etc/vela/lab-role; commands vela-setup, vela-check and vela-hardware; the daily hardware check | cat /etc/vela/lab-role |
 
 </details>
 
@@ -376,6 +376,7 @@ sudo shutdown -h now
 
 | Problem | Fix |
 |---|---|
+| Vela shows **HARDWARE** at the top, or vela-check has a line that starts with **Hardware:** | The line says which part and what to do. See every check: sudo vela-hardware. After the repair, clear the old errors: sudo vela-hardware fixed |
 | Step 4: ssh can't find vela-01.local | Wait 2 more minutes. Still failing: on your update network's list of connected devices, find the Pi's address and use ssh labadmin@ followed by that address |
 | Step 6 stops with an error | Run the same line again; it is safe to repeat. It picks up where it stopped |
 | Step 8: ssh to 10.44.0.10 times out | Check the cable is in both devices and that adm-01's Ethernet shows 10.44.0.51 (run adm-check on adm-01). On vela-01 (keyboard and screen), run sudo vela-check: it names the problem |

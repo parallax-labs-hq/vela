@@ -47,11 +47,26 @@ internal_disks() {
 pick=$(internal_disks | head -1)
 second=$(internal_disks | sed -n 2p)
 
+
+# Is this computer healthy enough to install on? check-hardware.sh shows a
+# screen only when it is not. "Check again" starts over: a drive may be back.
+hw=$(dirname "$0")/check-hardware.sh
+if [ -f "$hw" ]; then
+  # shellcheck disable=SC2086  # no drive = no argument
+  sh "$hw" ask $pick $second; [ $? -eq 3 ] && exec sh "$0" "$ROLE"
+fi
+
 if [ -z "$pick" ]; then
   log "no internal disk found; the installer will ask which disk to use"
   exit 0
 fi
 log "installing on /dev/$pick (install media: ${media:-unknown})"
+# From here on, tell the person if the drive stops answering. Closed off from
+# this script's input and output, which belong to the installer's questions.
+if [ -f "$hw" ]; then
+  setsid=""; command -v setsid >/dev/null 2>&1 && setsid=setsid
+  $setsid sh /tmp/vela-hw/check-hardware.sh watch "$pick" </dev/null >/dev/null 2>&1 3>&- 4>&- 5>&- 6>&- &
+fi
 debconf-set partman-auto/disk "/dev/$pick"
 debconf-set grub-installer/bootdev "/dev/$pick"
 # "Write the changes to disks?" names this disk, with Yes highlighted

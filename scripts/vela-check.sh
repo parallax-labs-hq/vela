@@ -133,6 +133,18 @@ if [[ -r /sys/class/thermal/thermal_zone0/temp ]]; then
   c=$(( $(cat /sys/class/thermal/thermal_zone0/temp) / 1000 ))
   if (( c < 75 )); then pass "Temperature ${c} C"; elif (( c < 85 )); then warn "Temperature ${c} C: check the cooler"; else fail "Temperature ${c} C: too hot"; fi
 fi
+if [[ "$ROOT" == yes ]] && command -v vela-hardware >/dev/null; then
+  hw=$(vela-hardware --look --plain 2>/dev/null)
+  while IFS= read -r l; do
+    case "$l" in FAIL*) fail "Hardware: ${l#FAIL  }" ;; WARN*) warn "Hardware: ${l#WARN  }" ;; esac
+  done <<<"$hw"
+  if ! grep -qE '^(FAIL|WARN)' <<<"$hw"; then
+    grep -q '^PASS' <<<"$hw" && pass "Hardware is healthy ($(grep -c '^PASS' <<<"$hw") checks; sudo vela-hardware lists them)" || warn "The hardware check did not run. Try: sudo vela-hardware"
+  fi
+  systemctl is-active --quiet vela-hardware.timer && pass "Daily hardware check on" || warn "Daily hardware check off. Run: sudo vela-setup"
+elif [[ "$ROOT" == yes ]]; then
+  warn "No hardware check on this device. Run on the update network: sudo vela-setup --update"
+fi
 year=$(date +%Y)
 if (( year >= 2026 )); then pass "Clock: $(date '+%Y-%m-%d %H:%M %Z')"; else warn "Clock reads $(date '+%Y-%m-%d'): alert times will be wrong. Set it: sudo date -s \"YYYY-MM-DD HH:MM\""; fi
 

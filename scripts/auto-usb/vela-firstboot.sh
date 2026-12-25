@@ -128,7 +128,8 @@ rc=$?
 if [[ $rc -eq 0 ]]; then
   systemctl disable vela-firstboot.service >/dev/null 2>&1
   say "DONE: $NAME is provisioned. Check it with: sudo vela-check"
-  banner "$NAME is provisioned (first-start setup done). Check it with: sudo vela-check"
+  hw=""; grep -qs '"result": "fail"' /var/lib/vela-hardware/state.json && hw=" HARDWARE PROBLEM found, see: sudo vela-hardware"
+  banner "$NAME is provisioned (first-start setup done). Check it with: sudo vela-check$hw"
 else
   say "FAILED (vela-setup exit $rc). Read the lines above, fix the cause, then run: sudo vela-firstboot (it also runs again at the next start)"
   banner "first-start setup FAILED for $NAME. Read /var/log/vela-firstboot.log, fix the cause, then run: sudo vela-firstboot"

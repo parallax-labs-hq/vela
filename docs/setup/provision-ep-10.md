@@ -133,8 +133,10 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
 | Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
 | Hostname | Filled in: **ep-10** (or px-ep-10). Change only the number if needed, then **Continue** |
 | What should this computer do with its second drive? | Only with a second drive: press **Enter** on **Practice targets** (or **Keep** if it already holds them). It does step 2 for you |
+| This computer has a hardware problem | Only if the check before the install finds one: a loose or failing drive, or bad memory. Nothing is erased yet. Choose **Turn the computer off to fix it**, do what the screen says, and start again from the USB drive |
 | Write the changes to disks? | Check that it names ep-10's internal disk, then **Yes** (highlighted). Wrong disk? **No**, and turn it off |
 | Installation complete: take the USB drive out now | Before it, the bar can stand still for several minutes: wait. Then pull the USB drive out and choose **Continue** |
+| VELA: this computer's drive is not answering | Only if the drive drops out during the install. Turn the computer off, unplug it, push the drive back in firmly, and start again from the USB drive |
 
 5. After the restart, leave it on the update network. It sets itself up in
    20 to 40 minutes.
@@ -489,7 +491,7 @@ then **Done. ep-10 is provisioned.** and the two target addresses.
 | 4. Safety | IP forwarding off | sysctl net.ipv4.ip_forward |
 | 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, nano, tcpdump, iperf3, iputils-tracepath, docker.io, nftables | apt list --installed |
 | 6. Endpoint and targets | osquery and Vela Animus (not started); Docker set never to forward; branding in /etc/vela/targets; the target guard in /etc/vela/target-guard.nft and the service vela-target-guard; containers **vela-juice-shop**, **vela-dvwa** and **vela-dvwa-db**, all on the host network and restarted at every start; the speed test server, service **vela-iperf3** (iperf3 on port 5201, no rights of its own) | sudo docker ps; systemctl status vela-iperf3 |
-| 7. Record | /etc/vela/lab-role (with TARGETS=yes); commands vela-setup and vela-check | cat /etc/vela/lab-role |
+| 7. Record | /etc/vela/lab-role (with TARGETS=yes); commands vela-setup, vela-check and vela-hardware; the daily hardware check | cat /etc/vela/lab-role |
 
 </details>
 
@@ -650,6 +652,7 @@ sudo vela-setup
 
 | Problem | Fix |
 |---|---|
+| Vela shows **HARDWARE** at the top, or vela-check has a line that starts with **Hardware:** | The line says which part and what to do. See every check: sudo vela-hardware. After the repair, clear the old errors: sudo vela-hardware fixed |
 | Step 3: ifup says "no such device" or prints its usage | No enx port was found, or two were: run ip -br link, plug in exactly one USB adapter, and run the line again |
 | Step 3: ifup says no DHCP client is installed | Part 2 did not finish: check the install USB is plugged in (lsblk lists it with type iso9660), run part 2 again, then part 3 |
 | Step 3: no ping replies | Check the cable goes to a network with internet, then sudo ifdown $P and sudo ifup $P (in a new terminal, run the step 3 line again) |

@@ -286,6 +286,8 @@ class Store:
                 ip TEXT PRIMARY KEY, doc TEXT, last_seen REAL)""")
             # The latest wiring from vela-wiring: which device is on which switch port.
             self.db.execute("CREATE TABLE IF NOT EXISTS wiring(id INTEGER PRIMARY KEY CHECK(id=1), doc TEXT)")
+            # The latest hardware check of each device, from vela-hardware.
+            self.db.execute("CREATE TABLE IF NOT EXISTS hardware(device TEXT PRIMARY KEY, checked REAL, doc TEXT)")
             self.db.execute("CREATE INDEX IF NOT EXISTS ev_event_id ON events(json_extract(doc, '$.event.id'))")
 
     def add(self, events):
@@ -354,6 +356,19 @@ class Store:
         with self.lock:
             row = self.db.execute("SELECT doc FROM wiring WHERE id=1").fetchone()
         return json.loads(row[0]) if row else None
+
+    def save_hardware(self, device, doc):
+        with self.lock:
+            self.db.execute("DELETE FROM hardware WHERE checked < ?", (time.time() - HARDWARE_KEEP,))
+            known = self.db.execute("SELECT COUNT(*) FROM hardware WHERE device<>?", (device,)).fetchone()[0]
+            if known < HARDWARE_DEVICES:
+                self.db.execute("INSERT OR REPLACE INTO hardware(device,checked,doc) VALUES(?,?,?)",
+                                (device, doc["checked"], json.dumps(doc, separators=(",", ":"))))
+
+    def hardware(self):
+        with self.lock:
+            rows = self.db.execute("SELECT device, doc FROM hardware WHERE checked >= ? ORDER BY device", (time.time() - HARDWARE_KEEP,)).fetchall()
+        return [dict(json.loads(d), device=n) for n, d in rows]
 
     def cap(self, max_events):
         """Delete the oldest events beyond max_events. Returns rows removed."""
@@ -541,6 +556,21 @@ def normalize(e):
     return e
 
 
+HARDWARE_KEEP = 30 * 86400     # a device that has not reported for 30 days leaves the list
+HARDWARE_DEVICES = 200
+HARDWARE_LEVELS = ("ok", "warn", "fail")
+
+
+def hardware_doc(h):
+    """A vela-hardware report with nothing in it but what the panel shows, or None if it is not one."""
+    if not isinstance(h, dict) or not isinstance(h.get("items"), list) or not isinstance(h.get("checked"), (int, float)):
+        return None
+    items = [{"area": str(i.get("area", ""))[:20], "level": i["level"], "what": str(i.get("what", ""))[:200], "fix": str(i.get("fix", ""))[:300]}
+             for i in h["items"][:40] if isinstance(i, dict) and i.get("level") in HARDWARE_LEVELS]
+    # The device's own clock may be wrong: a closed lab has no time server.
+    return {"checked": min(h["checked"], time.time()), "result": max((i["level"] for i in items), key=HARDWARE_LEVELS.index, default="ok"), "items": items}
+
+
 FLOW_BUDGET = {"sec": 0, "used": 0}
 HOST_FACTS = {}   # ANIMUS: sensor -> latest vela.host_facts from detego/host/vela_host.py
 HOST_CHECK = {"requested": 0.0}   # ANIMUS "Check now": vela-host asks osquery at once when this is newer than its last round
@@ -569,6 +599,16 @@ def ingest(events, store, forward=True):
             w = e["vela"].get("wiring")
             if isinstance(w, dict) and all(isinstance(w.get(k), list) for k in ("links", "switches")) and isinstance(w.get("macs"), dict):
                 store.save_wiring(w)
+                if forward and CFG["forward_url"]:
+                    _forward(e)
+            else:
+                STATS["rejected"] += 1
+            continue
+        if ds == "vela.hardware":         # a device's daily hardware check, from scripts/vela-hardware (latest only)
+            h = hardware_doc(e["vela"].get("hardware"))
+            if h and e["vela"]["sensor"]:
+                store.save_hardware(str(e["vela"]["sensor"])[:40], h)
+                publish("hardware", store.hardware())
                 if forward and CFG["forward_url"]:
                     _forward(e)
             else:
@@ -1169,6 +1209,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {"mode": CFG["mode"], "assets": assets_view()})
         if path == "/api/wiring":         # null until vela-wiring has read a switch
             return self._send(200, {"wiring": self.store.wiring()})
+        if path == "/api/hardware":       # latest hardware check per device, from vela-hardware
+            return self._send(200, {"devices": self.store.hardware()})
         if self.blue("GET", path, args):
             return
         return self.static(path)

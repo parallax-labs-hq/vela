@@ -163,6 +163,20 @@ The menu also has **vela-01 Capitolium build**, **ep-NN Endpoint** and
 **sen-NN Network sensor** for PCs; their guides build them on a Raspberry
 Pi, and the Pi steps after the install still apply.
 
+## What the drive checks first
+
+Before it erases anything, the drive tests the computer's memory and reads
+its internal drives, their own health reports and Linux's log. A healthy
+computer shows nothing extra, except a black screen for some seconds at the
+start. A loose or failing drive, or bad memory, stops on a screen that names
+the part and says how to fix it.
+
+It keeps watching during the install. If the drive drops out halfway, a
+screen says so, instead of a bar that stands still.
+
+A USB drive made before 2026-12-25 does not have this check: repeat steps 2
+and 3 to add it.
+
 ## Good practice
 
 - **Rebuild** (steps 2 and 3) when Debian has a new point release or

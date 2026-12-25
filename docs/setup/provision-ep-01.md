@@ -215,7 +215,7 @@ not errors.
 | 4. Safety | IP forwarding off (/etc/sysctl.d/90-vela-lab.conf) | sysctl net.ipv4.ip_forward |
 | 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, nano, tcpdump, iperf3, iputils-tracepath (Debian's own iperf3 server stays off). Pi 5: RTC battery charging on (dtparam=rtc_bbat_vchg=3000000 in /boot/firmware/config.txt) | apt list --installed |
 | 6. Animus | osquery from its official GitHub releases, Vela in /opt/vela, services vela-animus-store and vela-animus-host installed and **off**, settings /etc/vela/animus.env (name ep-01, dashboard address 10.44.0.61) | sudo vela-animus status |
-| 7. Record | /etc/vela/lab-role; commands vela-setup and vela-check | cat /etc/vela/lab-role |
+| 7. Record | /etc/vela/lab-role; commands vela-setup, vela-check and vela-hardware; the daily hardware check | cat /etc/vela/lab-role |
 
 </details>
 
@@ -302,6 +302,7 @@ whenever ep-01 joins a range, to confirm nothing has changed.
 
 | Problem | Fix |
 |---|---|
+| Vela shows **HARDWARE** at the top, or vela-check has a line that starts with **Hardware:** | The line says which part and what to do. See every check: sudo vela-hardware. After the repair, clear the old errors: sudo vela-hardware fixed |
 | Step 4: ssh can't find ep-01.local | Wait 2 more minutes. Still failing: on the update network's list of connected devices, find the Pi's address and use ssh labadmin@ followed by that address |
 | Step 4: "REMOTE HOST IDENTIFICATION HAS CHANGED" | The card was reflashed. On adm-01 run ssh-keygen -R ep-01.local (or -R 10.44.0.61), then log in again |
 | Step 5: curl says 403 or "rate limit" | GitHub allows 60 downloads an hour per network. Wait 10 minutes and run it again |

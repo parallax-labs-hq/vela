@@ -64,7 +64,7 @@ die() { printf '\nmake-auto-usb: %s\n' "$*" >&2; exit 1; }
 [[ "$BROWSER" =~ ^(brave|firefox|none)$ ]] || die "--browser must be brave, firefox or none (got '$BROWSER')."
 for f in vela-setup.sh vela-check.sh auto-usb/preseed-common.cfg auto-usb/pick-disk.sh auto-usb/late.sh \
          auto-usb/vela-firstboot.sh auto-usb/vela-firstboot.service auto-usb/roles.txt auto-usb/vela.templates \
-         auto-usb/screens.sh auto-usb/screens.templates; do
+         auto-usb/screens.sh auto-usb/screens.templates auto-usb/check-hardware.sh; do
   [[ -f "$HERE/$f" ]] || die "missing $HERE/$f. Run this from your copy of the vela repository (git pull first)."
 done
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
@@ -203,13 +203,38 @@ awk -v acct="$ACCOUNT" -v tz="$TZONE" -v dom="$DOMAIN" -v pw="$PWLINES" '
   { print }' "$HERE/auto-usb/preseed-common.cfg" > "$V/common.cfg"
 cp "$HERE/vela-setup.sh" "$HERE/vela-check.sh" "$HERE/auto-usb/pick-disk.sh" "$HERE/auto-usb/late.sh" \
    "$HERE/auto-usb/vela-firstboot.sh" "$HERE/auto-usb/vela-firstboot.service" "$HERE/auto-usb/vela.templates" \
-   "$HERE/auto-usb/screens.sh" "$HERE/auto-usb/screens.templates" "$V/"
+   "$HERE/auto-usb/screens.sh" "$HERE/auto-usb/screens.templates" "$HERE/auto-usb/check-hardware.sh" "$V/"
+# The hardware check before the install (check-hardware.sh) reads the drives'
+# own health reports with smartctl, which the installer does not have. It and
+# the libraries it needs come from the image itself (checked above).
+SMART_PKGS="smartmontools kbd libc6 libstdc++6 libgcc-s1 libcap-ng0 libselinux1 libpcre2-8-0"
+add_smart() {
+  local list p deb x="$WORK/debs"
+  mkdir -p "$x/root" "$V/smart"
+  list=$(xorriso -osirrox on -indev "$ISO" -find /pool -name '*_amd64.deb' -exec echo -- 2>/dev/null | tr -d "'")
+  for p in $SMART_PKGS; do
+    deb=$(grep -F "/${p}_" <<<"$list" | head -1)
+    [[ -n "$deb" ]] || { echo "   Note: no $p on this image."; return 1; }
+    xorriso -osirrox on -indev "$ISO" -extract "$deb" "$x/$p.deb" >/dev/null 2>&1 && dpkg-deb -x "$x/$p.deb" "$x/root" || return 1
+  done
+  for p in smartctl chvt 'libc.so.6' 'libm.so.6' 'libstdc++.so.6' 'libgcc_s.so.1' 'libcap-ng.so.0' 'libselinux.so.1' 'libpcre2-8.so.0'; do
+    p=$(find "$x/root" -name "$p" | head -1); [[ -n "$p" ]] || return 1
+    install -m 755 "$(readlink -f "$p")" "$V/smart/$(basename "$p")"
+  done
+  install -m 755 "$(readlink -f "$(find "$x/root" -name 'ld-linux-x86-64.so.2' | head -1)")" "$V/smart/ld.so"
+  # Prove it runs before it goes on the USB.
+  "$V/smart/ld.so" --library-path "$V/smart" "$V/smart/smartctl" --version >/dev/null 2>&1
+}
+if add_smart; then echo "   OK  The installer can read a drive's own health report (smartctl)."
+else rm -rf "$V/smart"; echo "   Note: the installer will check drives without their own health report."; fi
 echo "$ACCOUNT" > "$V/account"
 commit=$(git -C "$HERE" rev-parse --short HEAD 2>/dev/null || echo unknown)
 echo "built $(date -u '+%Y-%m-%d %H:%MZ') from vela $commit, $name; ops browser $BROWSER, Metasploit $MSF, prefix ${PREFIX:-none}" > "$V/built"
 
 # Role files and menu entries, one per line of roles.txt.
-BOOT="auto=true priority=high locale=en_US.UTF-8 keymap=us"
+# memtest=4: Linux tests all memory with 4 patterns as it starts (some seconds
+# with a black screen) and check-hardware.sh reads the result.
+BOOT="auto=true priority=high locale=en_US.UTF-8 keymap=us memtest=4"
 grub_menu="$WORK/grub-vela.cfg" sys_menu="$WORK/vela.cfg"
 {
   echo ""
@@ -232,6 +257,7 @@ Before you pick a role:
 The installer picks the network port with a cable plugged in (your USB
 adapter) by itself, then stops only for these screens:
   Wi-Fi name and password    USB Wi-Fi only
+  Hardware problem           only if the check finds one. It says how to fix it
   Hostname                   filled in; change only the number
   Second drive               blank drive: press Enter. Used drive: choose
                              the answer that erases it to reuse it

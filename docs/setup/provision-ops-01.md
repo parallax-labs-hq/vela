@@ -113,8 +113,10 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
 | Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
 | Hostname | Filled in: **ops-01** (or px-ops-01). Change only the number if needed, then **Continue** |
 | What should this computer do with its second drive? | Only with a second drive: press **Enter** on **Leave it alone** |
+| This computer has a hardware problem | Only if the check before the install finds one: a loose or failing drive, or bad memory. Nothing is erased yet. Choose **Turn the computer off to fix it**, do what the screen says, and start again from the USB drive |
 | Write the changes to disks? | Check that it names ops-01's internal disk, then **Yes** (highlighted). Wrong disk? **No**, and turn it off |
 | Installation complete: take the USB drive out now | Before it, the bar can stand still for several minutes: wait. Then pull the USB drive out and choose **Continue** |
+| VELA: this computer's drive is not answering | Only if the drive drops out during the install. Turn the computer off, unplug it, push the drive back in firmly, and start again from the USB drive |
 
 5. After the restart, leave it on the update network. It sets itself up in
    20 to 40 minutes.
@@ -387,7 +389,7 @@ is provisioned.**
 | 4. Safety | IP forwarding off | sysctl net.ipv4.ip_forward |
 | 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, openssh-client, iputils-ping, iputils-tracepath, bind9-dnsutils, netcat-openbsd, ethtool, nano, tcpdump, iperf3, wireshark, tshark, mtr-tiny, traceroute, unzip. Debian's own iperf3 server stays off | apt list --installed |
 | 6. Desktop applications | Brave from https://brave-browser-apt-release.s3.brave.com (keyring in /usr/share/keyrings, source in /etc/apt/sources.list.d/brave-browser-release.sources); WinBox from MikroTik's download page in /opt/winbox with a menu entry; labadmin in the wireshark group | ls /opt/winbox |
-| 7. Record | /etc/vela/lab-role (with BROWSER); commands vela-setup and vela-check | cat /etc/vela/lab-role |
+| 7. Record | /etc/vela/lab-role (with BROWSER); commands vela-setup, vela-check and vela-hardware; the daily hardware check | cat /etc/vela/lab-role |
 
 </details>
 
@@ -489,6 +491,7 @@ WinBox. Then do step 5 again and plug the lab cable back in. See
 
 | Problem | Fix |
 |---|---|
+| Vela shows **HARDWARE** at the top, or vela-check has a line that starts with **Hardware:** | The line says which part and what to do. See every check: sudo vela-hardware. After the repair, clear the old errors: sudo vela-hardware fixed |
 | Step 3: "No Wi-Fi device found" | The adapter is not recognized or Wi-Fi is off: sudo nmcli radio wifi on, then step 2's firmware line |
 | Step 4: "Package 'curl' has no installation candidate" | apt has not downloaded Debian's online list. Check ping -c 3 deb.debian.org (if it fails, redo step 3), check cat /etc/apt/sources.list.d/debian.sources shows the archive (if not, run part 1 again), then sudo apt update must end with no "Err" lines |
 | Step 4: "the internet reaches this device through" the lab port | The update network must not use the lab port: step 3 of the script gives it the lab address and cuts that connection. Unplug the cable, join the update network with the USB adapter (step 3), and run the line again |

@@ -5,9 +5,9 @@
 
   // Every panel, in library order. Each is mounted once and keeps collecting events even when not shown.
   var PANELS = ["threat-map", "scenario-steps", "alert-queue", "event-rate", "network-map",
-    "sensor-health", "top-talkers", "attack-techniques", "event-stream", "toolkit-panel", "missions-panel", "case-board", "discovered-hosts", "lookup-panel", "packet-viewer", "detection-coverage", "map-app"];
+    "sensor-health", "hardware-check", "top-talkers", "attack-techniques", "event-stream", "toolkit-panel", "missions-panel", "case-board", "discovered-hosts", "lookup-panel", "packet-viewer", "detection-coverage", "map-app"];
   var ICONS = { "threat-map": "◍", "scenario-steps": "▶", "alert-queue": "!", "event-rate": "▮", "network-map": "◇",
-    "sensor-health": "♥", "top-talkers": "≡", "attack-techniques": "⌗", "event-stream": "›", "toolkit-panel": "⚙", "missions-panel": "◎", "case-board": "▤", "discovered-hosts": "⌖", "lookup-panel": "?", "packet-viewer": "≋", "detection-coverage": "◑", "this-machine": "◉", "map-app": "⛶" };
+    "sensor-health": "♥", "hardware-check": "⛭", "top-talkers": "≡", "attack-techniques": "⌗", "event-stream": "›", "toolkit-panel": "⚙", "missions-panel": "◎", "case-board": "▤", "discovered-hosts": "⌖", "lookup-panel": "?", "packet-viewer": "≋", "detection-coverage": "◑", "this-machine": "◉", "map-app": "⛶" };
   // ANIMUS (SPEC section 3) watches one computer, so it gets only the panels that make sense for one
   // computer, and no network panels at all. TEST and LIVE never show the This machine panel.
   var ANIMUS = feed.mode === "ANIMUS";
@@ -28,7 +28,7 @@
     { slug: "map", name: "Map", preset: L("map-app") },
     { slug: "analyst", name: "Analyst", preset: R(0.5, L("alert-queue"), C(0.58, L("case-board"), R(0.45, L("attack-techniques"), L("lookup-panel")))) },
     { slug: "tools", name: "Tools", preset: R(0.64, L("packet-viewer"), L("lookup-panel")) },
-    { slug: "admin", name: "Admin", preset: R(0.62, C(0.55, L("toolkit-panel"), L("missions-panel")), L("sensor-health")) }
+    { slug: "admin", name: "Admin", preset: R(0.62, C(0.55, L("toolkit-panel"), L("missions-panel")), C(0.4, L("sensor-health"), L("hardware-check"))) }
   ];
   if (ANIMUS) BUILT_IN = [
     { slug: "machine", name: "This machine", preset: R(0.5, L("this-machine"), C(0.62, L("alert-queue"), L("attack-techniques"))) },
@@ -145,6 +145,12 @@
     var dock = Vela.Dock({ workspace: ws, rail: rail, panels: panels, preset: view.preset || null,
       storageKey: "vela.layout.v2." + view.slug });
 
+    // The hardware warning in the top bar opens the panel that explains it.
+    if (location.hash === "#admin" && sessionStorage.getItem("vela.hw.open")) {
+      sessionStorage.removeItem("vela.hw.open");
+      if (!dock.isOpen("hardware-check")) dock.open("hardware-check");
+    }
+
     // Panel library: add or remove panels on this view
     var lib = document.getElementById("library"), libGrid = lib.querySelector(".lib-grid");
     function renderLib() {
@@ -210,6 +216,24 @@
     story.querySelector(".text").textContent = st.text;
     story.classList.toggle("attack", !!st.sensor);
   });
+
+  // A device with hardware trouble: say so on every view, to whoever can fix it. Only real reports, never the demo's.
+  var chip = document.getElementById("hw-chip");
+  if (live && !ANIMUS && Vela.can("admin")) {
+    feed.on("hardware", function (list) {
+      var bad = list.filter(function (d) { return d.result === "fail"; }), soon = list.filter(function (d) { return d.result === "warn"; });
+      var show = bad.length ? bad : soon;
+      chip.hidden = !show.length;
+      chip.className = "hw-chip " + (bad.length ? "fail" : "warn");
+      chip.textContent = (bad.length ? "✕ HARDWARE: " : "▲ HARDWARE: ") + (show.length === 1 ? Vela.label(show[0].device) : show.length + " DEVICES");
+      chip.title = show.map(function (d) { return d.device + ": " + ((d.items.filter(function (i) { return i.level === d.result; })[0] || {}).what || ""); }).join("\n");
+    });
+    chip.addEventListener("click", function () {
+      if (view.slug === "admin") { if (!dock.isOpen("hardware-check")) dock.open("hardware-check"); return; }
+      try { sessionStorage.setItem("vela.hw.open", "1"); } catch (e) {}
+      location.hash = "#admin";
+    });
+  }
 
   var clock = document.getElementById("clock");
   setInterval(function () { var t = new Date(); clock.textContent = [t.getHours(), t.getMinutes(), t.getSeconds()].map(feed.pad).join(":"); }, 1000);

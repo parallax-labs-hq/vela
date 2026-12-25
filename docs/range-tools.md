@@ -14,6 +14,7 @@ The commands are installed by `vela-setup` for the roles that use them:
 
 | Command | On | What it does |
 |---|---|---|
+| `vela-hardware` | every provisioned device | Checks the device's own drives, memory, temperature, space and network ports, once a day and at every start, and shows a warning in Vela |
 | `vela-zone` | every provisioned device | Moves the device into a lab zone (a VLAN subnet) and back to zone 0 |
 | `vela-fault` | endpoints (ep-01 … ep-29) | Plants and clears named, harmless faults for troubleshooting labs |
 | `vela-play` | endpoints and sen-RT | Runs range plays: setup steps on an endpoint, scope-checked red-team steps on sen-RT |
@@ -28,6 +29,44 @@ The commands are installed by `vela-setup` for the roles that use them:
 | `vela-race` | endpoints and the ops seat | The key-length race: brute-forces toy keys and factors tiny RSA moduli, with timings (cyb-p12) |
 | `vela-mail` | vela-01 | A local-only practice inbox for the phishing lab (cyb-p02); the unit `vela-mail`, web inbox on port 8025 |
 | `vela-door` | the endpoint with the sensor kit (ep-03) | A door-contact and motion sensor service that sends events to vela-01 (cyb-p04); the unit `vela-door` |
+
+---
+
+## vela-hardware: catch hardware trouble early
+
+Every Linux device checks itself once a day and at every start. Trouble shows
+in Vela as **HARDWARE** at the top of the screen, and in the **Hardware check**
+panel (Admin view) with what to do about it. The device keeps the report and
+sends it when the lab network is back.
+
+    sudo vela-hardware           check now, and update Vela
+    sudo vela-hardware fixed     after a repair: forget the old errors, check again
+    sudo vela-hardware --look    check now, change and send nothing
+
+| It checks | It warns about |
+|---|---|
+| Drives | The drive's own health report, a read test, errors in the system log, a drive that dropped out or is gone, a loose slot, a second drive that is not in use |
+| Memory | Less memory than before, errors the computer reported |
+| Temperature | Processor at 85 °C or more (Raspberry Pi 75 °C), NVMe drives at 70 °C, SATA drives at 60 °C |
+| Space | Less than 5% or 4 GB free on a Vela disk |
+| Network ports | A lab port that is gone, a slow link, damaged packets, a plug that keeps dropping |
+| Power | A power supply that is too weak (Raspberry Pi) |
+
+**What leaves the device:** the lines you see, sent to vela-01 over the lab
+network only. No serial numbers and no addresses. **What it cannot see:**
+MikroTik gear and the Windows admin console, and a part that fails without
+any sign. It does not replace a backup.
+
+It never writes to the drives it tests. Pi 5 cost (estimate): about 5 seconds
+of light work a day. The timer also looks once an hour whether a report still
+has to be delivered.
+
+The auto-install USB runs a shorter check before it erases a disk, and
+watches the drive during the install
+([what the drive checks first](setup/auto-install-usb.md#what-the-drive-checks-first)).
+
+> Tested on virtual machines with made-up faults (2026-12-25). Not yet run on
+> real drives, a Raspberry Pi or real network ports.
 
 ---
 

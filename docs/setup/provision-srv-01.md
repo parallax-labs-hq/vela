@@ -78,8 +78,10 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
 | Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
 | Hostname | Filled in: **srv-01** (or px-srv-01). Change only the number if needed, then **Continue** |
 | What should this computer do with its second drive? | Only with a second drive: press **Enter** on **Leave it alone** |
+| This computer has a hardware problem | Only if the check before the install finds one: a loose or failing drive, or bad memory. Nothing is erased yet. Choose **Turn the computer off to fix it**, do what the screen says, and start again from the USB drive |
 | Write the changes to disks? | Check that it names srv-01's internal disk, then **Yes** (highlighted). Wrong disk? **No**, and turn it off |
 | Installation complete: take the USB drive out now | Before it, the bar can stand still for several minutes: wait. Then pull the USB drive out and choose **Continue** |
+| VELA: this computer's drive is not answering | Only if the drive drops out during the install. Turn the computer off, unplug it, push the drive back in firmly, and start again from the USB drive |
 
 5. After the restart, leave it on the update network. It sets itself up in
    20 to 40 minutes.
@@ -219,6 +221,10 @@ DNS settings: lab port ... only, never forwards questions**, and a last
 line starting with **READY**. Until srv-01 is cabled to the range, one
 WARN is expected: **Lab cable not connected**. A second one, **Lab DNS not
 tested**, can appear too while the lab address waits for the cable.
+
+A line that starts with **Hardware:** names a part that needs attention and
+what to do. See every check with sudo vela-hardware. After the repair, clear
+the old errors with sudo vela-hardware fixed.
 
 ## Join the range
 

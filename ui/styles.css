@@ -717,3 +717,20 @@ body.signin { display: grid; grid-template-rows: 1fr; place-items: center; overf
 .who-box button { font: inherit; color: var(--ink-dim); background: transparent; border: 1px solid var(--panel-edge); border-radius: 6px; padding: 5px 9px; cursor: pointer; }
 .who-box button:hover { color: var(--ink); }
 .view-only .case-tools, .view-only .note-add, .view-only .pv-tools [data-act=keep] { display: none; }
+
+/* Hardware check: the panel, and the warning in the top bar. A word and a sign go with every color. */
+.hw { overflow: auto; }
+.hw-dev { padding: 8px 0; border-top: 1px solid var(--panel-edge); }
+.hw-dev:first-child { border-top: 0; padding-top: 0; }
+.hw-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-family: var(--font-mono); font-size: 13.5px; }
+.hw-state { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+.hw-state.ok::before { content: "● "; color: var(--vela-cyan); }
+.hw-state.warn::before { content: "▲ "; color: var(--sev-med); }
+.hw-state.fail::before { content: "✕ "; color: var(--sev-crit); }
+.hw-item { margin: 5px 0 0; font-size: 13.5px; line-height: 1.45; }
+.hw-fix { color: var(--ink-dim); }
+.hw details { margin-top: 5px; font-size: 12px; color: var(--ink-dim); }
+.hw summary { cursor: pointer; }
+.hw-chip { font-family: var(--font-mono); font-weight: 700; font-size: 12px; letter-spacing: 0.06em; padding: 4px 10px; border-radius: 4px; border: 0; color: #1a1400; background: var(--sev-med); cursor: pointer; white-space: nowrap; }
+.hw-chip.fail { background: var(--sev-crit); }
+.hw-chip[hidden] { display: none; }

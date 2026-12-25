@@ -1,0 +1,552 @@
+#!/usr/bin/env python3
+"""vela-hardware: catch hardware trouble on this device before it breaks a class.
+
+  sudo vela-hardware           check now, and show the result in Vela
+  sudo vela-hardware --look    check now, change and send nothing
+  sudo vela-hardware fixed     "I repaired it": forget the old errors and any
+                               drive that was taken out, then check again
+
+vela-setup installs it with a timer (vela-hardware.timer), so it also runs once
+a day and at every start. The auto-install USB does its own, shorter check
+before it installs anything (scripts/auto-usb/check-hardware.sh).
+
+What it looks at, on this device only:
+  Drives       the drive's own health report (SMART), a short read test, errors
+               in the system log, a loose or half-working slot, a drive that
+               was here before and is gone
+  Memory       size compared with before, and errors the computer reported
+  Temperature  processor and drives
+  Space        free space on every Vela disk
+  Network      ports that are gone, slow, damaged or keep dropping
+  Power        a weak power supply (Raspberry Pi)
+
+Each line reads PASS, WARN (look at it soon) or FAIL (fix it). The exit code is
+the number of FAIL lines. It never writes to a drive it tests. The result goes
+to the Vela server over the lab network only, without serial numbers or
+addresses. Pi 5 cost (estimate): about 5 s of light work a day, nothing between.
+"""
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+
+ROOT = os.environ.get("VELA_HW_ROOT", "")              # tests only: a folder that stands in for /
+STATE_FILE = "/var/lib/vela-hardware/state.json"
+ROLE_FILE, ZONE_LAB = "/etc/vela/lab-role", "10.44."
+LOG_DAYS = 7                                           # how far back the system log counts
+DAILY = 20 * 3600
+OK, WARN, FAIL = "ok", "warn", "fail"
+WORD = {OK: "PASS", WARN: "WARN", FAIL: "FAIL"}
+RESEAT = ("Turn it off, pull the power cable, take the drive out and push it back in firmly. "
+          "If this comes back, try another slot, then replace the drive")
+
+# System log lines that mean trouble, the same ones check-hardware.sh looks for
+# before an install. (?P<dev>) names the drive when the line does.
+DRIVE_GONE = [
+    r"nvme (?P<dev>nvme\d+): (?:controller is down|Device not ready|Disabling device after reset failure|Removing after probe failure)",
+    r"nvme (?P<dev>nvme\d+): I/O .*timeout",
+    r"pcieport (?P<dev>[0-9a-f:.]+): pciehp: Slot\(.*\): (?:Link Down|Card not present)",
+    r"(?P<dev>ata\d+)(?:\.\d+)?: (?:disabled|SError|exception Emask|failed command)",
+    r"(?P<dev>mmc\d+): .*(?:[Tt]imeout waiting|error -110)",
+]
+DRIVE_ERROR = [
+    r"(?:I/O|critical medium|critical target) error, dev (?P<dev>[a-z0-9]+)",
+    r"EXT4-fs error \(device (?P<dev>[a-z0-9-]+)\)",
+    r"EXT4-fs \((?P<dev>[a-z0-9-]+)\): Remounting filesystem read-only",
+]
+SLOT = [r"PCIe Bus Error: severity=Uncorrect"]
+MEMORY = [r"EDAC .*\b[CU]E\b", r"mce: .*Hardware Error", r"Machine check events logged", r"Memory failure: 0x"]
+
+
+# ---------------------------------------------------------------- reading the device
+def p(path):
+    return ROOT + path
+
+
+def read(path, default=""):
+    try:
+        with open(p(path), errors="replace") as f:
+            return f.read().strip().strip("\0")
+    except OSError:
+        return default
+
+
+def number(path, default=None):
+    try:
+        return int(read(path))
+    except ValueError:
+        return default
+
+
+def ls(path):
+    try:
+        return sorted(os.listdir(p(path)))
+    except OSError:
+        return []
+
+
+def run(cmd, wait=30):
+    """Output of a command, "" if it is missing, None if it hung. A drive that stopped answering can
+    leave its reader stuck in the kernel, where even kill does nothing: walk away then."""
+    try:
+        proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+    except OSError:
+        return ""
+    try:
+        return proc.communicate(timeout=wait)[0]
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        return None
+
+
+def role():
+    return dict(l.split("=", 1) for l in read(ROLE_FILE).splitlines() if "=" in l and not l.startswith("#"))
+
+
+def parent(dev):
+    """sda1 -> sda, nvme0n1p2 -> nvme0n1, nvme0 -> nvme0"""
+    m = re.match(r"((?:nvme\d+n\d+|mmcblk\d+)(?=p\d)|nvme\d+(?:n\d+)?|mmcblk\d+|[a-z]+)", dev)
+    return m.group(1) if m else dev
+
+
+def root_disk():
+    for line in read("/proc/mounts").splitlines():
+        w = line.split()
+        if w[1] == "/" and w[0].startswith("/dev/"):
+            return parent(os.path.basename(os.path.realpath(p(w[0])) if not ROOT else w[0]))
+    return ""
+
+
+def drives():
+    """Every internal drive, and the one the system runs from (a Pi may start from USB)."""
+    out, boot = [], root_disk()
+    for d in ls("/sys/block"):
+        if not re.match(r"(nvme\d+n\d+|sd[a-z]+|mmcblk\d+|vd[a-z]+)$", d) or not number("/sys/block/%s/size" % d):
+            continue
+        where = os.path.realpath(p("/sys/block/" + d))
+        if d != boot and ("/usb" in where or number("/sys/block/%s/removable" % d)):
+            continue
+        base = "/sys/block/%s/device/" % d
+        kind = "nvme" if d.startswith("nvme") else "card" if d.startswith("mmc") else "disk"
+        names = {d}
+        if kind == "nvme":
+            names.add(re.match(r"nvme\d+", d).group())
+        # The names the log uses for the way to this drive: its cable port, card reader or PCIe slot.
+        names |= set(re.findall(r"/(ata\d+|mmc\d+|[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.\d)(?=/)", where + "/"))
+        serial = read(base + "serial") or read("/sys/block/%s/serial" % d) or read(base + "wwid") or read(base + "cid")
+        gb = round(number("/sys/block/%s/size" % d) * 512 / 1e9)
+        model = re.sub(r"\s+", " ", read(base + "model") or read(base + "name") or "drive")
+        out.append({"dev": d, "kind": kind, "names": names, "model": model, "gb": gb, "boot": d == boot,
+                    "id": serial or "%s-%s" % (model, gb), "name": "%s (%s, %d GB)" % (d, model, gb), "path": where})
+    return out
+
+
+# ---------------------------------------------------------------- the checks
+class Report:
+    def __init__(self):
+        self.items = []
+
+    def add(self, area, level, what, fix=""):
+        self.items.append({"area": area, "level": level, "what": what, "fix": fix})
+
+    def worst(self):
+        return max((i["level"] for i in self.items), key=[OK, WARN, FAIL].index, default=OK)
+
+
+def smart(d):
+    """The drive's own report as numbers, {} when it has none (a memory card, a virtual disk), None if it hung."""
+    text = run(["smartctl", "-j", "-i", "-H", "-A", "/dev/" + d["dev"]], 40)
+    if text is None:
+        return None
+    try:
+        j = json.loads(text)
+    except ValueError:
+        return {}
+    if j.get("smart_support", {}).get("available") is False or not ("nvme_smart_health_information_log" in j or "ata_smart_attributes" in j or "smart_status" in j):
+        return {}
+    out = {"passed": j.get("smart_status", {}).get("passed"), "temp": j.get("temperature", {}).get("current")}
+    n = j.get("nvme_smart_health_information_log")
+    if n:
+        spare, limit = n.get("available_spare", 100), n.get("available_spare_threshold", 0)
+        out.update(critical=n.get("critical_warning", 0), errors=n.get("media_errors", 0), worn=n.get("percentage_used", 0),
+                   spare_low=spare < limit)
+    raw = {a["id"]: a.get("raw", {}).get("value", 0) for a in j.get("ata_smart_attributes", {}).get("table", [])}
+    # Some makers pack more numbers into the upper bytes; the count is the low 32 bits.
+    for key, n in (("moved", 5), ("pending", 197), ("unreadable", 198), ("cable", 199)):
+        if n in raw:
+            out[key] = raw[n] & 0xFFFFFFFF
+    return out
+
+
+READ_TEST = r"""
+import errno, mmap, os, sys
+try:
+    fd = os.open(sys.argv[1], os.O_RDONLY | os.O_DIRECT)
+    size, step, buf = os.lseek(fd, 0, 2), 1 << 20, mmap.mmap(-1, 1 << 20)
+    for i in range(64):
+        os.lseek(fd, max(0, size - step) // 63 * i // 4096 * 4096, 0)
+        os.readv(fd, [buf])
+except OSError as ex:   # anything else (not allowed, no direct reads) says nothing about the drive
+    if ex.errno in (errno.EIO, errno.ENXIO, errno.ENODEV, errno.ENODATA, errno.EREMOTEIO, errno.ETIMEDOUT, errno.EILSEQ):
+        print("BAD " + ex.strerror)
+"""
+
+
+def read_test(d):
+    """64 MB from places spread over the whole drive. "" = fine, else what went wrong."""
+    if ROOT:
+        return read("/test/read-" + d["dev"])
+    if os.geteuid():
+        return ""
+    text = run([sys.executable, "-I", "-c", READ_TEST, "/dev/" + d["dev"]], 60)
+    if text is None:
+        return "stopped answering during a read test"
+    return "could not be read (%s)" % text[4:].strip() if text.startswith("BAD ") else ""
+
+
+def lanes(d):
+    """(now, possible) PCIe lanes of an NVMe drive in its slot, or None."""
+    m = re.match(r"(.*/[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.\d)/", d["path"])
+    if not m:
+        return None
+    here = m.group(1)[len(ROOT):]
+    now, most = number(here + "/current_link_width"), number(here + "/max_link_width")
+    slot = number(os.path.dirname(here) + "/max_link_width") or most
+    return (now, min(most, slot)) if now and most else None
+
+
+def log_lines(since):
+    """[(time, text)] kernel messages since then, from every start the log still holds."""
+    if ROOT:
+        text = read("/test/kernel.log")
+    else:
+        text = run(["journalctl", "-q", "--no-pager", "-o", "short-unix", "--since", "@%d" % since, "_TRANSPORT=kernel"], 60) or ""
+    out = []
+    for line in text.splitlines():
+        m = re.match(r"(\d+)(?:\.\d+)? \S+ kernel: (.*)", line)
+        if m and int(m.group(1)) >= since:
+            out.append((int(m.group(1)), m.group(2)))
+    return out
+
+
+def find(lines, patterns):
+    """[(time, device or None, text)]"""
+    out = []
+    for t, text in lines:
+        for pat in patterns:
+            m = re.search(pat, text)
+            if m:
+                out.append((t, m.groupdict().get("dev"), text))
+                break
+    return out
+
+
+def when(hits):
+    n, last = len(hits), time.strftime("%b %d, %H:%M", time.localtime(max(h[0] for h in hits)))
+    return "%s, last on %s" % ("once" if n == 1 else "%d times" % n, last)
+
+
+def check_drives(rep, state, lines):
+    found = drives()
+    known = state.setdefault("drives", {})
+    here = {d["id"] for d in found}
+    for key, old in known.items():
+        if key not in here:
+            rep.add("Drive", FAIL, "%s is gone. It was last seen on %s" % (old["name"], time.strftime("%b %d", time.localtime(old["seen"]))),
+                    RESEAT + ". Taken out on purpose? Run: sudo vela-hardware fixed")
+    gone, errors = find(lines, DRIVE_GONE), find(lines, DRIVE_ERROR)
+    for d in found:
+        old = known.get(d["id"], {})
+        start = dict(old.get("start", {}))
+        before = len(rep.items)
+        s = smart(d)
+        if s is None:
+            rep.add("Drive", FAIL, "%s did not answer when asked for its health" % d["name"], RESEAT)
+            s = {}
+        # Counters only ever go up. Some count old, repaired trouble, so those are compared with the first check.
+        for k in ("cable", "errors"):
+            if k in s:
+                start.setdefault(k, s[k] if k == "cable" else 0)
+        backup = "Copy anything you need off it and replace the drive"
+        if s.get("passed") is False or s.get("critical", 0) & ~2 or s.get("spare_low"):   # bit 2 is "too warm now": see Temperature
+            rep.add("Drive", FAIL, "%s says it is failing" % d["name"], backup)
+        elif s.get("pending") or s.get("unreadable"):
+            rep.add("Drive", FAIL, "%s has %d spots it cannot read" % (d["name"], max(s.get("pending", 0), s.get("unreadable", 0))), backup)
+        elif s.get("errors", 0) > start.get("errors", 0):
+            rep.add("Drive", WARN, "%s lost data %d times (its own count)" % (d["name"], s["errors"] - start["errors"]), backup)
+        elif s.get("moved", 0) > start.get("moved", 0):
+            rep.add("Drive", WARN, "%s has worn spots: %d replaced from its spares" % (d["name"], s["moved"]), "Plan to replace it. If the number grows, replace it now")
+        if s.get("worn", 0) >= 90:
+            rep.add("Drive", WARN, "%s has used %d%% of the writing it was built for" % (d["name"], s["worn"]), "Plan to replace it")
+        if s.get("cable", 0) > start.get("cable", 0) + 5:
+            rep.add("Drive", WARN, "%s: %d damaged transfers between drive and computer" % (d["name"], s["cable"] - start["cable"]),
+                    "Push the drive and its cable in firmly, then run: sudo vela-hardware fixed")
+        bad = read_test(d)
+        if bad:
+            rep.add("Drive", FAIL, "%s %s" % (d["name"], bad), RESEAT)
+        mine = [h for h in gone if h[1] in d["names"]]
+        if mine:
+            rep.add("Drive", FAIL if len(mine) > 1 else WARN, "%s stopped answering (%s)" % (d["name"], when(mine)), RESEAT)
+        mine = [h for h in errors if parent(h[1]) == d["dev"]]
+        if mine:
+            rep.add("Drive", FAIL if len(mine) > 2 else WARN, "%s had read or write errors (%s)" % (d["name"], when(mine)), RESEAT)
+        w = lanes(d) if d["kind"] == "nvme" else None
+        if w and w[0] < w[1]:
+            rep.add("Drive", WARN, "%s runs on %d of its slot's %d data lanes" % (d["name"], w[0], w[1]), "It may be loose. " + RESEAT)
+        if s.get("temp"):
+            limits = (70, 80) if d["kind"] == "nvme" else (60, 70)
+            level = FAIL if s["temp"] >= limits[1] else WARN if s["temp"] >= limits[0] else OK
+            rep.add("Temperature", level, "%s: %d °C" % (d["dev"], s["temp"]), "Clear the dust and give it more air" if level != OK else "")
+        if not [i for i in rep.items[before:] if i["area"] == "Drive"]:
+            rep.add("Drive", OK, d["name"] + (": healthy" if s else ": reads fine (it keeps no health report)"))
+        known[d["id"]] = {"name": d["name"], "seen": int(time.time()), "start": start, "now": {k: s[k] for k in ("cable", "errors", "moved") if k in s}}
+    hits = find(lines, SLOT)
+    if hits:
+        rep.add("Drive", WARN, "A card or drive slot reported errors (%s)" % when(hits), "Push the drives and cards in firmly")
+
+
+def check_space(rep):
+    mounts = {}
+    for line in read("/proc/mounts").splitlines():
+        w = line.split()
+        if len(w) > 3:
+            mounts[w[1]] = (w[0], w[3].split(","))
+    want = ["/", "/srv/vela", "/var/lib/docker", "/srv/data"]
+    for line in read("/etc/fstab").splitlines():
+        w = line.split()
+        if len(w) > 2 and w[0].startswith("LABEL=vela-") and w[1] not in mounts:
+            rep.add("Drive", FAIL, "The second drive is not in use: nothing is mounted at %s, so Vela writes to the system drive" % w[1],
+                    RESEAT + ", then restart")
+    if "ro" in mounts.get("/", ("", []))[1]:
+        rep.add("Drive", FAIL, "The system drive can only be read. Linux does this after drive errors", "Restart. If it comes back, replace the drive")
+    for m in want:
+        if m not in mounts:
+            continue
+        try:
+            v = os.statvfs(p(m))
+        except OSError as ex:
+            rep.add("Space", FAIL, "%s cannot be read (%s)" % (m, ex.strerror), RESEAT)
+            continue
+        free, size = v.f_bavail * v.f_frsize / 1e9, max(1, v.f_blocks * v.f_frsize) / 1e9
+        level = FAIL if free < 1 else WARN if free < 4 or free / size < 0.05 else OK
+        if level == OK and v.f_files and v.f_favail / v.f_files < 0.05:
+            rep.add("Space", WARN, "%s has almost no room for more files" % m, "Find folders with very many small files and clear them")
+            continue
+        rep.add("Space", level, "%s: %.0f of %.0f GB free" % (m, free, size), "" if level == OK else "See what fills it: sudo du -xhd2 %s | sort -h | tail" % m)
+
+
+def check_memory(rep, state, lines):
+    m = re.search(r"MemTotal:\s+(\d+)", read("/proc/meminfo"))
+    mb = int(m.group(1)) // 1024 if m else 0
+    most = state.get("memory_mb", 0)
+    def gb(x):
+        return "%.0f GB" % (x / 1000)
+    fix = "Turn it off, pull the power cable, take the memory out and push it back in until it clicks"
+    if mb < most * 0.8:
+        rep.add("Memory", FAIL, "Only %s left of %s" % (gb(mb), gb(most)), fix + ". Taken out on purpose? Run: sudo vela-hardware fixed")
+    state["memory_mb"] = max(mb, most)
+    ce = sum(number("/sys/devices/system/edac/mc/%s/ce_count" % x, 0) for x in ls("/sys/devices/system/edac/mc"))
+    ue = sum(number("/sys/devices/system/edac/mc/%s/ue_count" % x, 0) for x in ls("/sys/devices/system/edac/mc"))
+    hits = find(lines, MEMORY)
+    if ue:
+        rep.add("Memory", FAIL, "%d memory errors that could not be repaired" % ue, fix + ". If it comes back, replace the memory")
+    elif ce or hits:
+        rep.add("Memory", WARN, "The computer reported memory or processor errors (%s)" % (when(hits) if hits else "%d repaired" % ce), fix)
+    elif mb >= most * 0.8:
+        rep.add("Memory", OK, gb(mb))
+
+
+def check_temperature(rep):
+    hottest = None
+    for h in ls("/sys/class/hwmon"):
+        if read("/sys/class/hwmon/%s/name" % h) in ("coretemp", "k10temp", "zenpower", "cpu_thermal"):
+            for f in ls("/sys/class/hwmon/" + h):
+                if re.match(r"temp\d+_input$", f):
+                    hottest = max(hottest or 0, number("/sys/class/hwmon/%s/%s" % (h, f), 0) / 1000)
+    pi = "raspberry" in read("/proc/device-tree/model").lower()
+    if hottest is None and pi:
+        hottest = number("/sys/class/thermal/thermal_zone0/temp", 0) / 1000 or None
+    if hottest is None:
+        return
+    warn, fail = (75, 85) if pi else (85, 95)
+    level = FAIL if hottest >= fail else WARN if hottest >= warn else OK
+    rep.add("Temperature", level, "Processor: %.0f °C" % hottest,
+            "" if level == OK else "Check that the fan turns, clear the dust and give it more air")
+
+
+def check_power(rep):
+    m = re.search(r"throttled=(0x[0-9a-f]+)", run(["vcgencmd", "get_throttled"], 5) or "")
+    if m:
+        v = int(m.group(1), 16)
+        level = FAIL if v & 1 else WARN if v & 0x10000 else OK
+        rep.add("Power", level, {OK: "Power supply is strong enough", WARN: "The power supply was too weak at some point since the last start",
+                                 FAIL: "The power supply is too weak right now"}[level], "" if level == OK else "Use the official 27 W USB-C power supply")
+
+
+def check_network(rep, lab):
+    ports = []
+    for n in ls("/sys/class/net"):
+        base = "/sys/class/net/%s/" % n
+        if os.path.exists(p(base + "device")) and not os.path.exists(p(base + "wireless")) and number(base + "type") == 1:
+            ports.append(n)
+    if lab and not os.path.exists(p("/sys/class/net/" + lab)):
+        rep.add("Network", FAIL, "The lab port %s is gone" % lab, "Added or removed a drive or card? Run: sudo vela-setup. If not, the port may be broken")
+    for n in ports:
+        base, name = "/sys/class/net/%s/" % n, n + (" (lab port)" if n == lab else "")
+        before = len(rep.items)
+        if read(base + "carrier") != "1":
+            if n == lab:
+                rep.add("Network", OK, name + ": no cable in it now")
+            continue
+        speed, tool = number(base + "speed", 0), run(["ethtool", n], 10) or ""
+        def modes(title):
+            m = re.search(title + r":\s*((?:.*\n?)(?:\t {8,}.*\n?)*)", tool)
+            return max([int(x) for x in re.findall(r"(\d+)base", m.group(1))] or [0]) if m else 0
+        mine, theirs = modes("Supported link modes"), modes("Link partner advertised link modes")
+        if 0 < speed < 1000 <= mine and (theirs >= 1000 or not theirs):
+            rep.add("Network", WARN, "%s runs at %d Mb/s and could do %d" % (name, speed, min(mine, theirs or mine)),
+                    "Try another cable first" + ("" if theirs else ". This is normal if the other end is a slower port"))
+        if read(base + "duplex") == "half":
+            rep.add("Network", WARN, "%s can only send or receive, not both at once" % name, "Try another cable, then another switch port")
+        stat = base + "statistics/"
+        bad, all_ = number(stat + "rx_crc_errors", 0) + number(stat + "rx_frame_errors", 0), number(stat + "rx_packets", 0)
+        if bad > 100 and bad > all_ / 1000:
+            rep.add("Network", WARN, "%s received %d damaged packets" % (name, bad), "Try another cable")
+        drops = number(base + "carrier_down_count", 0)
+        if drops >= 20:
+            rep.add("Network", WARN, "%s lost its connection %d times since the last start" % (name, drops), "Push both plugs in until they click, or try another cable")
+        if len(rep.items) == before:
+            rep.add("Network", OK, name + (": %d Mb/s" % speed if speed > 0 else ": connected"))
+
+
+def check(state):
+    rep, now = Report(), int(time.time())
+    lines = log_lines(max(now - LOG_DAYS * 86400, state.get("fixed", 0)))
+    check_drives(rep, state, lines)
+    check_space(rep)
+    check_memory(rep, state, lines)
+    check_temperature(rep)
+    check_network(rep, role().get("LAB_IFACE", ""))
+    check_power(rep)
+    rep.items.sort(key=lambda i: [FAIL, WARN, OK].index(i["level"]))
+    return {"checked": now, "result": rep.worst(), "items": rep.items}
+
+
+# ---------------------------------------------------------------- remember and send
+def load():
+    try:
+        with open(p(STATE_FILE)) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def save(state):
+    path = p(STATE_FILE)
+    os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
+    with open(os.open(path + ".new", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+        json.dump(state, f)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(path + ".new", path)
+
+
+def store_url():
+    """This device's own Vela when it has one, else the Vela server, and only over the lab network: "" if that is not up."""
+    r = role()
+    if r.get("ROLE") in ("server", "capitolium", "sensor"):
+        m = re.search(r"^VELA_STORE_PORT=(\d+)", read("/etc/vela/vela.env"), re.M)
+        return "http://127.0.0.1:%s/api/ingest" % (m.group(1) if m else "8040")
+    server = ZONE_LAB + ("0.110" if int((r.get("ADDRESS") or "0").rsplit(".", 1)[-1]) > 100 else "0.10")
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect((server, 9))                         # sends nothing: asks Linux which address it would use
+        return "http://%s:8040/api/ingest" % server if s.getsockname()[0].startswith(ZONE_LAB) else ""
+    except OSError:
+        return ""
+    finally:
+        s.close()
+
+
+def send(report):
+    url = store_url()
+    if not url:
+        return False
+    name = role().get("NAME") or socket.gethostname()
+    e = {"event": {"kind": "state", "dataset": "vela.hardware"}, "vela": {"source": "vela-hardware", "sensor": name, "hardware": report}}
+    try:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        r = opener.open(urllib.request.Request(url, data=json.dumps(e).encode(), headers={"Content-Type": "application/json"}), timeout=10)
+        return r.status == 200
+    except (OSError, ValueError):
+        return False
+
+
+def show(report, plain=False):
+    tty = sys.stdout.isatty() and not plain
+    color = {OK: "\033[32m", WARN: "\033[33m", FAIL: "\033[31m"}
+    for i in report["items"]:
+        word = color[i["level"]] + WORD[i["level"]] + "\033[0m" if tty else WORD[i["level"]]
+        print("%s  %s: %s%s" % (word, i["area"], i["what"], ". " + i["fix"] if i["fix"] else ""))
+
+
+def forget(state):
+    """After a repair: old log lines, missing drives and old counters no longer count."""
+    for key in list(state.get("drives", {})):
+        state["drives"][key]["start"] = state["drives"][key].get("now", {})
+    here = {d["id"] for d in drives()}
+    state["drives"] = {k: v for k, v in state.get("drives", {}).items() if k in here}
+    state["fixed"] = int(time.time())
+    state.pop("memory_mb", None)
+
+
+def main(args):
+    if "-h" in args or "--help" in args:
+        print(__doc__.strip())
+        return 0
+    look, plain = "--look" in args, "--plain" in args
+    word = [a for a in args if a not in ("--look", "--plain")]
+    if word not in ([], ["fixed"], ["daily"]):
+        print("vela-hardware: unknown option %s (see --help)" % " ".join(word), file=sys.stderr)
+        return 1
+    if os.geteuid() and not ROOT:
+        print("vela-hardware: run it with sudo", file=sys.stderr)
+        return 1
+    state = load()
+    boot = read("/proc/sys/kernel/random/boot_id")
+    if word == ["daily"]:
+        # The timer calls this every hour. Check once a day and once per start; in between, only
+        # deliver a report that has not reached Vela yet (the lab cable was out, Vela was still starting).
+        last = state.get("last")
+        if last and state.get("boot") == boot and 0 <= time.time() - last["checked"] < DAILY:
+            if not state.get("sent") and send(last):
+                state["sent"] = True
+                save(state)
+            return 0
+    if word == ["fixed"]:
+        forget(state)
+    report = check(state)
+    if not look:
+        state.update(last=report, boot=boot, sent=False)
+        try:
+            save(state)
+        except OSError as ex:
+            print("vela-hardware: could not save the result (%s)" % ex, file=sys.stderr)
+        state["sent"] = send(report)
+        if state["sent"]:
+            save(state)
+    show(report, plain)
+    fails, warns = (sum(i["level"] == x for i in report["items"]) for x in (FAIL, WARN))
+    if not plain:
+        print("\n" + ("Hardware is healthy." if not fails + warns else "%d to fix, %d to look at. After a repair, run: sudo vela-hardware fixed" % (fails, warns)))
+        if not look and not state["sent"]:
+            print("Not shown in Vela yet: the Vela server did not answer over the lab network. It is sent again every hour.")
+    return 0 if word == ["daily"] else min(fails, 100)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

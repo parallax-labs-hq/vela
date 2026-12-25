@@ -632,7 +632,7 @@ stop_lab_dns() {
 # ---------- 5. System update and tools ----------
 step 5 "System update and lab tools"
 export DEBIAN_FRONTEND=noninteractive
-TOOLS=(curl ca-certificates python3 openssh-server iputils-ping bind9-dnsutils netcat-openbsd ethtool nano tcpdump)
+TOOLS=(curl ca-certificates python3 openssh-server iputils-ping bind9-dnsutils netcat-openbsd ethtool nano tcpdump smartmontools)
 # Lab tools: the speed test (iperf3) on endpoints and the ops workstation;
 # the ops workstation also gets the network engineer's kit.
 [[ "$ROLE" == endpoint || "$ROLE" == ops ]] && TOOLS+=(iperf3 iputils-tracepath)
@@ -671,6 +671,9 @@ if [[ "$ONLINE" == yes ]]; then
   fi
   apt-get -y -q install "${TOOLS[@]}" >/dev/null
   ok "Tools: ${TOOLS[*]}"
+  # vela-hardware asks the drives itself once a day; Debian's background watcher
+  # (smartd), which only reports by mail, stays off.
+  systemctl disable --now smartmontools >/dev/null 2>&1 || true
   # Debian's own iperf3 service stays off: only the practice target's
   # vela-iperf3 service (--targets) answers speed tests.
   if systemctl is-enabled --quiet iperf3 2>/dev/null || systemctl is-active --quiet iperf3 2>/dev/null; then
@@ -695,13 +698,14 @@ fi
 step 6 "Vela for the $ROLE role"
 SRC=""
 TMP=$(mktemp -d)
+fetch_vela() {
+  curl -fsSL --retry 3 -o "$TMP/vela.tgz" "https://codeload.github.com/parallax-labs-hq/vela/tar.gz/refs/heads/${VELA_REF:-main}" \
+    && tar -xzf "$TMP/vela.tgz" -C "$TMP" --strip-components=1 && SRC="$TMP"
+}
 get_vela() {  # sets SRC to a copy of the vela repo
   if [[ -n "$BUNDLE" && -d "$BUNDLE/vela/scripts" ]]; then SRC="$BUNDLE/vela"; return; fi
   [[ "$ONLINE" == yes ]] || die "no internet and no offline bundle. Join the update network (or give --bundle) and run again."
-  curl -fsSL --retry 3 -o "$TMP/vela.tgz" "https://codeload.github.com/parallax-labs-hq/vela/tar.gz/refs/heads/${VELA_REF:-main}" \
-    && tar -xzf "$TMP/vela.tgz" -C "$TMP" --strip-components=1 \
-    || die "could not download Vela from GitHub. Check the update network and run the same line again."
-  SRC="$TMP"
+  fetch_vela || die "could not download Vela from GitHub. Check the update network and run the same line again."
 }
 set_env() {  # set_env FILE KEY VALUE
   if grep -qE "^$2=" "$1"; then sed -i "s|^$2=.*|$2=$3|" "$1"; else echo "$2=$3" >> "$1"; fi
@@ -1284,12 +1288,44 @@ for c in "$here/vela-check.sh" "${SRC:+$SRC/scripts/vela-check.sh}"; do
   [[ -n "$c" && -f "$c" ]] && { install -m 755 "$c" /usr/local/bin/vela-check; break; }
 done
 # The range tools, installed where their labs use them (docs/range-tools.md):
+#   vela-hardware  every provisioned device (checks its drives, memory,
+#              temperature, space and network ports, daily and at each start)
 #   vela-zone  every provisioned device (moves it into a lab zone and back)
 #   vela-fault endpoints (plants and clears troubleshooting faults)
 #   vela-hunt  endpoints (builds the Campaign 10 scavenger hunt on ep-02)
 #   vela-play  endpoints (setup plays) and sen-RT (red-team plays), plus the
 #              setup plays and scope files under /usr/local/share/vela/range
 src_scripts=""; for d in "$here" "${SRC:+$SRC/scripts}" /opt/vela/scripts; do [[ -n "$d" && -f "$d/vela-zone.sh" ]] && { src_scripts="$d"; break; }; done
+# Roles whose software does not come from the Vela repository get a copy here.
+if [[ -z "$src_scripts" && "$ONLINE" == yes ]]; then
+  fetch_vela && src_scripts="$SRC/scripts" || note "Could not download the range tools. Run sudo vela-setup again later"
+fi
+if [[ -n "$src_scripts" && -f "$src_scripts/vela-hardware" ]]; then
+  install -m 755 "$src_scripts/vela-hardware" /usr/local/sbin/vela-hardware
+  cat > /etc/systemd/system/vela-hardware.service <<'UNIT'
+[Unit]
+Description=Vela hardware check (drives, memory, temperature, space, network ports)
+After=network.target vela.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/vela-hardware daily
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=10min
+UNIT
+  cat > /etc/systemd/system/vela-hardware.timer <<'UNIT'
+[Unit]
+Description=Vela hardware check: once a day and at every start (an hourly run only delivers a report Vela has not got yet)
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=1h
+[Install]
+WantedBy=timers.target
+UNIT
+  systemctl daemon-reload
+  systemctl enable --now vela-hardware.timer >/dev/null 2>&1 || note "Could not turn on the daily hardware check (systemctl status vela-hardware.timer)"
+  HARDWARE=yes
+fi
 if [[ -n "$src_scripts" ]]; then
   install -m 755 "$src_scripts/vela-zone.sh" /usr/local/bin/vela-zone
   case "$ROLE" in
@@ -1427,7 +1463,16 @@ if [[ "${FIRST_BACKUP:-no}" == yes ]]; then
   /usr/local/sbin/vela-backup --quiet >/dev/null 2>&1 && ok "First backup made (/var/backups/vela)" \
     || note "The first backup did not run; make one with: sudo vela-backup"
 fi
-cmds="vela-check"; command -v vela-zone >/dev/null && cmds+=", vela-zone"
+if [[ "${HARDWARE:-no}" == yes ]]; then
+  ok "Daily hardware check on; checking now"
+  # Only what needs a look is printed. It never stops the setup.
+  hw=$(/usr/local/sbin/vela-hardware --plain 2>&1 || true)
+  bad=$(grep -E '^(FAIL|WARN)' <<<"$hw" || true)
+  if [[ -n "$bad" ]]; then while IFS= read -r l; do note "HARDWARE $l"; done <<<"$bad"
+  elif grep -q '^PASS' <<<"$hw"; then ok "Hardware is healthy (sudo vela-hardware shows every line)"
+  else note "The hardware check did not run: sudo vela-hardware"; fi
+fi
+cmds="vela-check"; command -v vela-hardware >/dev/null && cmds+=", vela-hardware"; command -v vela-zone >/dev/null && cmds+=", vela-zone"
 command -v vela-fault >/dev/null && cmds+=", vela-fault"; command -v vela-play >/dev/null && cmds+=", vela-play"
 command -v vela-hunt >/dev/null && cmds+=", vela-hunt"
 command -v vela-backup >/dev/null && cmds+=", vela-backup, vela-restore"

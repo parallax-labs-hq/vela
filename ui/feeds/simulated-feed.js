@@ -209,6 +209,15 @@
       var a = makeAlert(k, pick(TOPOLOGY.sensors)); history.push(a); emit("alert", a);
     });
     emit("story", storyNow());
+    // Made-up hardware checks, so the panel shows what a warning looks like.
+    var now = Date.now() / 1000;
+    emit("hardware", [
+      { device: "vela-01", checked: now - 7200, result: "warn", items: [
+        { area: "Space", level: "warn", what: "/srv/vela: 9 of 256 GB free", fix: "See what fills it: sudo du -xhd2 /srv/vela | sort -h | tail" },
+        { area: "Drive", level: "ok", what: "nvme0n1 (Example SSD, 256 GB): healthy", fix: "" }, { area: "Memory", level: "ok", what: "16 GB", fix: "" }] },
+      { device: "sen-N1", checked: now - 7200, result: "ok", items: [
+        { area: "Drive", level: "ok", what: "nvme0n1 (Example SSD, 256 GB): healthy", fix: "" }, { area: "Temperature", level: "ok", what: "Processor: 51 °C", fix: "" }] }
+    ]);
     tick();
     timer = setInterval(tick, 1000);
   }

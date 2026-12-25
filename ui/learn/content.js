@@ -169,6 +169,17 @@
       notes: "Links to the Pi benchmarks: a Raspberry Pi 5 has a ceiling, and students can see it here."
     },
 
+    "hardware-check": {
+      docs: [["smartmontools (reads a drive's own health report)", "https://www.smartmontools.org/", "vendor"], ["Vela range tools: vela-hardware", "https://github.com/parallax-labs-hq/vela/blob/main/docs/range-tools.md", "vela"]],
+      targets: ["apnet:1.1", "apnet:1.1.B", "netplus:5.1", "netplus:5.2"],
+      what: "Whether each device's own parts are healthy: drives, memory, temperature, free space and network ports. Every device checks itself once a day and at every start.",
+      terms: [["SMART", "The health report a drive keeps about itself."], ["PCIe slot", "The slot a fast drive or a card plugs into. A drive that sits loose in it drops out and comes back."],
+        ["Preventive maintenance", "Fixing a part when it starts to fail, before it stops the work."], ["Link speed", "How fast a network port and the other end agreed to talk. A damaged cable makes them agree on less."]],
+      questions: ["Which device needs attention first, and why?", "Is this a part that is broken, or one that may only be loose?", "What would stop working in the lab if this device failed today?"],
+      deep: { title: "What the words mean", rows: [["PASS", "Healthy"], ["WARN", "Works today: look at it soon"], ["FAIL", "Fix it before the next class"], ["OLD", "No check for two days: the device is off, or not on the lab network"]] },
+      notes: "After a repair, run sudo vela-hardware fixed on the device. It forgets the old errors, checks again and clears the warning."
+    },
+
     "toolkit-panel": {
       docs: [["Vela tools inventory", "https://github.com/parallax-labs-hq/vela/blob/main/docs/tools-inventory.md", "vela"], ["Nmap reference guide", "https://nmap.org/book/man.html", "vendor"], ["Wireshark user guide", "https://www.wireshark.org/docs/wsug_html_chunked/", "vendor"], ["Vela classroom use and acceptable use", "https://github.com/parallax-labs-hq/vela/blob/main/docs/classroom-use.md", "vela"]],
       targets: ["apnet:4.3", "apcyb:3.1.C", "netplus:5.5", "netplus:4.3"],
