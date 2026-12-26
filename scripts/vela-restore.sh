@@ -255,6 +255,8 @@ chown -R root:root /etc/vela
 chmod -R go-w /etc/vela; chmod 755 /etc/vela
 for f in vela.env animus.env; do [[ ! -f "/etc/vela/$f" ]] || chmod 640 "/etc/vela/$f"; done
 [[ ! -f /etc/vela/wiring.key ]] || chmod 600 /etc/vela/wiring.key
+[[ ! -d /etc/vela/tls ]] || chmod 755 /etc/vela/tls
+for f in tls/vela.key orders.json; do [[ ! -f "/etc/vela/$f" ]] || chmod 600 "/etc/vela/$f"; done
 ok "Settings from $B_NAME in /etc/vela"
 
 # Accounts. Passwords are put back as the hashes they were saved as; nothing

@@ -39,13 +39,17 @@ from contextlib import contextmanager
 LEVELS = ("viewer", "analyst", "admin")
 FILE = "accounts.sqlite3"
 NAME_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,31}")
+MACHINE_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,39}")
 MIN_PASSWORD = 8
 SESSION_HOURS = 12
+PAIR_MINUTES = 10
 MAX_TRIES, TRY_WINDOW = 5, 60          # wrong passwords per name and address, then wait (seconds)
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS accounts(name TEXT PRIMARY KEY, level TEXT NOT NULL, hash TEXT NOT NULL, created REAL);
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, name TEXT NOT NULL, expires REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS machines(name TEXT PRIMARY KEY, key TEXT NOT NULL, paired REAL);
+CREATE TABLE IF NOT EXISTS pairing(name TEXT PRIMARY KEY, secret TEXT NOT NULL, expires REAL NOT NULL, tries INTEGER NOT NULL);
 """
 _HASH_LOCK = threading.Lock()          # one scrypt at a time: 30 students signing in together stay within the memory limit
 
@@ -149,6 +153,70 @@ class Accounts:
     def sign_out(self, token):
         with self._db() as db:
             db.execute("DELETE FROM sessions WHERE token=?", (self._digest(token),))
+
+    # ---- machines that take orders (ADR 0009): paired with a one-time code, then a key of their own ----
+    def _machines_db(self):
+        """Do the tables for machines exist? An accounts file from before them, or none at all, means nothing is paired."""
+        if not os.path.exists(self.path):
+            return False
+        with self._db() as db:
+            return bool(db.execute("SELECT 1 FROM sqlite_master WHERE name='machines'").fetchone())
+
+    def start_pairing(self, name):
+        if not MACHINE_RE.fullmatch(name):
+            raise ValueError("give the device's role name, for example ep-10")
+        secret = "".join(secrets.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567") for _ in range(12))
+        with self._db(create=True) as db:
+            db.execute("INSERT OR REPLACE INTO pairing VALUES(?,?,?,0)", (name, self._digest(secret), time.time() + PAIR_MINUTES * 60))
+        return secret
+
+    def finish_pairing(self, name, secret):
+        """The machine's new key, or None. A code works once, for ten minutes and five tries."""
+        if not self._machines_db():
+            return None
+        with self._db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            r = db.execute("SELECT secret, expires, tries FROM pairing WHERE name=?", (name,)).fetchone()
+            if not r or r[1] < time.time() or r[2] >= MAX_TRIES:
+                return None
+            if not hmac.compare_digest(r[0], self._digest(secret)):
+                db.execute("UPDATE pairing SET tries=tries+1 WHERE name=?", (name,))
+                return None
+            key = secrets.token_urlsafe(32)
+            db.execute("DELETE FROM pairing WHERE name=?", (name,))
+            db.execute("INSERT OR REPLACE INTO machines VALUES(?,?,?)", (name, self._digest(key), time.time()))
+        return key
+
+    def machine(self, name, key):
+        """Is this the key that machine was given?"""
+        if not name or not key or not self._machines_db():
+            return False
+        with self._db() as db:
+            r = db.execute("SELECT key FROM machines WHERE name=?", (name,)).fetchone()
+        return bool(r) and hmac.compare_digest(r[0], self._digest(key))
+
+    def machines(self):
+        if not self._machines_db():
+            return []
+        with self._db() as db:
+            return [r[0] for r in db.execute("SELECT name FROM machines ORDER BY name")]
+
+    def unpair(self, name):
+        if not self._machines_db():
+            return False
+        with self._db() as db:
+            db.execute("DELETE FROM pairing WHERE name=?", (name,))
+            return db.execute("DELETE FROM machines WHERE name=?", (name,)).rowcount > 0
+
+    def sign_out_all(self):
+        """Used when https is turned on: sign-ins made over plain http may have been seen."""
+        if os.path.exists(self.path):
+            with self._db() as db:
+                db.execute("DELETE FROM sessions")
+
+    def forget_machines(self):
+        for name in self.machines():
+            self.unpair(name)
 
     # ---- used by the command ----
     def list(self):

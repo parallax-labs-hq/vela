@@ -188,7 +188,7 @@
         ["Score Board", "The page inside the store that lists its challenges and marks the solved ones."], ["Reset", "Replace the store with a clean one. The team's progress is saved first."]],
       questions: ["Which team has gone longest without solving anything?", "Why does each team get its own store instead of sharing one?", "What would Vela's sensors show while a team works on its store?"],
       deep: { title: "What the words mean", rows: [["UP", "The store answers"], ["STARTING", "Running, not answering yet: give it a minute"], ["STOPPED", "Turned off on ep-10"], ["NO REPORT", "ep-10 has been silent for over a minute: it is off, or not on the lab network"]] },
-      notes: "Resets are typed on ep-10 for now: sudo vela-instances reset team-2. A wrong reset can be undone: sudo vela-instances undo team-2. A store counts any solve, whoever made it, so a team that opens another team's address can solve challenges there."
+      notes: "A signed-in admin gets Reset, Undo, Start and Stop buttons over https. The same works on ep-10 by hand: sudo vela-instances reset team-2. A store counts any solve, whoever made it, so a team that opens another team's address can solve challenges there."
     },
 
     "dvwa": {

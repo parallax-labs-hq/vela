@@ -46,4 +46,4 @@ The practice web stores on ep-10: which are running, and how many challenges eac
 
 ## Instructor notes
 
-Resets are typed on ep-10 for now: sudo vela-instances reset team-2. A wrong reset can be undone: sudo vela-instances undo team-2. A store counts any solve, whoever made it, so a team that opens another team's address can solve challenges there.
+A signed-in admin gets Reset, Undo, Start and Stop buttons over https. The same works on ep-10 by hand: sudo vela-instances reset team-2. A store counts any solve, whoever made it, so a team that opens another team's address can solve challenges there.

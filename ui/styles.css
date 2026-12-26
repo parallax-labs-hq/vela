@@ -743,3 +743,10 @@ body.signin { display: grid; grid-template-rows: 1fr; place-items: center; overf
 .ct-how { margin: 14px 0 6px; font-size: 13px; line-height: 1.45; color: var(--ink-dim); }
 .ct pre { margin: 0; padding: 8px 10px; font-family: var(--font-mono); font-size: 12.5px; white-space: pre-wrap; border: 1px solid var(--panel-edge); border-radius: 6px; }
 .views a[hidden], .rail-list button[hidden] { display: none; }
+.ct .mc-actions { gap: 8px; flex-wrap: wrap; }
+.ct .ct-all { margin-top: 14px; }
+.ct .ct-sure { border-color: var(--sev-crit); }
+.ct-busy { color: var(--vela-cyan); }
+.ct-failed { color: var(--ink); }
+.ct a { color: var(--vela-cyan); }
+.ct .ct-how pre { margin: 8px 0; color: var(--ink); }

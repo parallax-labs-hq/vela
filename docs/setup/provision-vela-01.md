@@ -30,7 +30,7 @@ build and every lab then uses it as it is.
 | Name | vela-01 (demo device: px-vela-01) |
 | Account | labadmin, with administrator (sudo) rights; ssh on |
 | Lab port | The wired port cabled to rsw-01: 10.44.0.10/24 (px-vela-01: 10.44.0.110), no gateway, no DNS |
-| Vela | Server role in /opt/vela, data on the second drive at /srv/vela, dashboard on port 8040 |
+| Vela | Server role in /opt/vela, data on the second drive at /srv/vela, dashboard on port 8040, and over https on port 8443 |
 | Other networks | The update network only through a USB adapter (Wi-Fi or Ethernet) plugged in for updates; IP forwarding blocked for anything but Vela's own containers |
 
 <details>
@@ -576,8 +576,8 @@ Sensors keep reporting without a sign-in. These sign-ins are for the
 dashboard only; they are separate from the accounts on the server itself.
 
 1. Add yourself first, with your own name in place of **admin1**. It asks for
-   a password (8 or more characters). Use one you use nowhere else: the lab
-   dashboard is not encrypted (http).
+   a password (8 or more characters). It is sent over https, so nobody on the
+   lab network can read it.
 
 ```
 sudo vela-accounts add admin1 --level admin
@@ -618,8 +618,9 @@ sudo vela-accounts add class
 sudo vela-accounts seats 30
 ```
 
-3. Open the dashboard and sign in. Your name and **Sign out** are at the top
-   right.
+3. Open the dashboard. The browser moves to an https address by itself and warns
+   you the first time: [trust the certificate](#trust-the-certificate). Then
+   sign in. Your name and **Sign out** are at the top right.
 
 | To do this | Run |
 |---|---|
@@ -633,8 +634,61 @@ sudo vela-accounts seats 30
 ssh, whatever happens to the dashboard: set a new password, or turn sign-in
 off.
 
+### Trust the certificate
+
+Browsers trust websites that a public authority vouches for. A closed lab has
+none, so vela-01 vouches for itself, and each computer must be told once that
+this is really vela-01. The certificate works for vela-01 only.
+
+**On adm-01 (Windows).** Open **PowerShell** and copy the certificate from vela-01
+over ssh (10.44.0.110 for px-vela-01):
+
+```
+scp labadmin@10.44.0.10:/etc/vela/tls/vela.crt $HOME\vela.crt
+```
+
+Then trust it, for your Windows account only. Windows asks if you are sure:
+select **Yes**.
+
+```
+Import-Certificate -FilePath $HOME\vela.crt -CertStoreLocation Cert:\CurrentUser\Root
+```
+
+Close every browser window and open Vela again:
+
+```
+https://10.44.0.10:8443
+```
+
+**You should see:** the sign-in page, with no warning.
+
+**On a computer where you can't change settings,** such as a school computer:
+
+1. On vela-01, show the certificate's fingerprint:
+
+```
+sudo vela-https
+```
+
+2. In the browser, select **Not secure** next to the address, then the
+   certificate details, and find the SHA-256 fingerprint of the certificate.
+3. If the two match, select **Advanced**, then **Proceed**. If they don't, stop:
+   something else is answering as vela-01.
+
+> **px Hack: Make the warning a lesson.** Have students compare the fingerprint
+> before they go on. Clicking past a warning without checking is how a fake
+> site wins.
+
+| To do this | Run on vela-01 |
+|---|---|
+| See if https is on, and the fingerprint | sudo vela-https |
+| Make a new certificate, if the old key may have been copied | sudo vela-https new |
+| Turn https off. Passwords can then be read on the network | sudo vela-https off |
+| Turn it back on | sudo vela-https on |
+
 > **Sensors have a dashboard too.** sen-N1 serves its own at port 8040, with
-> its own sign-ins. To close it as well, run step 1 on sen-N1.
+> its own sign-ins. To close it as well, turn https on there with sudo vela-https on,
+> then run step 1 on sen-N1.
 
 ## Join the range
 

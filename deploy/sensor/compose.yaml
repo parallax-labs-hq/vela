@@ -24,8 +24,10 @@ services:
       VELA_RETENTION_HOURS: ${VELA_RETENTION_HOURS:-72}
       VELA_DEVICES_JSON: ${VELA_DEVICES_JSON:-}
       VELA_THERMAL_PATH: /host/thermal/thermal_zone0/temp
+      VELA_TLS_DIR: /etc/vela/tls   # https (sudo vela-https); no certificate there = http only
     volumes:
       - ${VELA_DATA_ROOT:-/var/lib/vela}/store:/var/lib/vela
+      - /etc/vela/tls:/etc/vela/tls:ro
       - ${VELA_DATA_ROOT:-/var/lib/vela}/pcap-inbox:/var/lib/vela-pcaps/inbox:ro
       - /sys/class/thermal:/host/thermal:ro
     mem_limit: 256m

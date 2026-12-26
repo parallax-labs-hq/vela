@@ -55,10 +55,9 @@ Option A, with these rules:
 - Labs with triage or cases need analyst sign-ins, not viewer.
 - Backups carry the sign-ins; restoring one brings its sign-ins back.
 - Each sensor's own dashboard has its own sign-ins.
-- **Not covered: http is not encrypted.** Someone capturing traffic on the
-  path between a browser and vela-01 could read a password. Until Vela has
-  https, use a password you use nowhere else, or sign in as admin on the
-  server's own screen.
+- **http is not encrypted.** Solved 2026-12-26 by [ADR 0009](0009-https.md):
+  sign-ins on vela-01 now use https. A sensor's own dashboard still uses http
+  unless you turn https on there.
 - **Not covered: anyone on the lab network can still send made-up events** to
   the server, as before. A key per sensor would close that.
 - Today only the Admin view and the instructor notes separate admin from

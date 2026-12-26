@@ -8,7 +8,7 @@ services:
     build: { context: ../.., dockerfile: detego/store/Dockerfile }
     image: vela-store:0.1
     restart: unless-stopped
-    ports: ["${VELA_STORE_PORT:-8040}:8040"]
+    ports: ["${VELA_STORE_PORT:-8040}:8040", "8443:8443"]
     environment:
       VELA_ROLE: server
       VELA_MODE: ${VELA_MODE:-TEST}
@@ -16,6 +16,8 @@ services:
       VELA_SENSORS: ${VELA_SENSORS:-sen-N1}
       VELA_RETENTION_HOURS: ${VELA_RETENTION_HOURS:-168}
       VELA_DEVICES_JSON: ${VELA_DEVICES_JSON:-}
+      VELA_TLS_DIR: /etc/vela/tls   # https (sudo vela-https); no certificate there = http only
     volumes:
       - ${VELA_DATA_ROOT:-/var/lib/vela}/store:/var/lib/vela
+      - /etc/vela/tls:/etc/vela/tls:ro
     mem_limit: 1g

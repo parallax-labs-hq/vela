@@ -705,6 +705,9 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 | `store`, `team-1` to `team-12`, `dvwa` | The targets' names in that command; containers `vela-juice-shop-team-1` and so on |
 | **Juice Shop** (id `juice-shop`, icon ▣), **DVWA** (id `dvwa`, icon ▢) | The two panels in the Challenges view |
 | "WorstBuy, Team 1" | What a team's store calls itself on its own pages |
+| `vela-https` (`on`, `off`, `new`, `pair`, `unpair`), port 8443, `/etc/vela/tls` | The command on vela-01 for https and pairing, its port, and where the certificate is kept |
+| `vela-instances pair`, `unpair`; `/etc/vela/orders.json` | Lets ep-10 take orders from Vela; where its key is kept |
+| Reset, Undo last reset, Start, Stop, Reset every team | The buttons in the Challenges view |
 | `vela.instances`, `/api/instances`, `/etc/vela/instances.json` | The event, the address the panels read, and the settings file |
 | parallax-labs.org/vela-challenges | The clickable mockup |
 

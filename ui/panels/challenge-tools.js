@@ -1,4 +1,5 @@
-/* Panels: Juice Shop and DVWA (ADR 0008), view only. What vela-instances on ep-10 last reported. */
+/* Panels: Juice Shop and DVWA (ADR 0008): what vela-instances on ep-10 last reported, and for a
+   signed-in admin over https the buttons that send it an order (ADR 0009). vela-store checks every order itself. */
 (function () {
   "use strict";
   var Vela = window.Vela, QUIET = 70;   // seconds without a report (one comes every 20 s)
@@ -10,13 +11,38 @@
   }
   function title(name) { return name === "store" ? "Class store" : name === "dvwa" ? "DVWA" : name.replace("team-", "Team "); }
 
+  /* Why there are no buttons here, or "" when there are. */
+  function blocked(device) {
+    var cfg = window.VELA_CONFIG;
+    if (!cfg) return "This is a demo, so it has no buttons.";
+    if (!cfg.user) return "To get buttons here, turn on sign-in. On the Vela server, type:<pre>sudo vela-accounts add admin1 --level admin</pre>";
+    if (!cfg.private) return cfg.https ? 'To get buttons here, <a href="' + esc(cfg.https) + '#challenges">open Vela over https</a>.' : "To get buttons here, turn on https. On the Vela server, type:<pre>sudo vela-https on</pre>";
+    if (!device.orders_on) return esc(Vela.label(device.device)) + " is not taking orders from Vela. To pair it, type this on the Vela server and follow what it says:<pre>sudo vela-https pair " + esc(device.device) + "</pre>";
+    return "";
+  }
+  function button(r, order, label, again) {
+    return '<button type="button" class="mc-check" data-device="' + esc(r.device) + '" data-order="' + order + '" data-target="' + esc(r.name) + '"' + (again ? " data-again" : "") + ">" + label + "</button>";
+  }
+  var DOING = { reset: "Resetting", undo: "Putting progress back", start: "Starting", stop: "Stopping" };
+  function lastOrder(r) { return (r.orders || []).filter(function (o) { return o.target === r.name || (o.target === "teams" && /^team-/.test(r.name)); }).pop(); }
+  function busy(r) { var o = lastOrder(r); return o && (o.state === "waiting" || o.state === "running") ? o : null; }
+  function buttons(r) {
+    if (r.why) return "";
+    var o = busy(r), on = r.state !== "stopped";
+    if (o) return '<p class="hw-item ct-busy" role="status">' + DOING[o.order] + "…</p>";
+    var failed = lastOrder(r);
+    return '<div class="mc-actions">' + (r.tool === "juice-shop" ? button(r, "reset", "Reset") + (r.saved && on ? button(r, "undo", "Undo last reset") : "") : "") +
+      (on ? button(r, "stop", "Stop") : button(r, "start", "Start")) + "</div>" +
+      (failed && failed.state === "failed" && r.now - failed.at < 300 ? '<p class="hw-item ct-failed">✕ ' + esc(failed.text || "That did not work.") + "</p>" : "");
+  }
+
   /* Everything on the network that runs this tool: [{device, store, state, now, ...instance}] */
   function rows(devices, got, tool) {
     var out = [], since = (Date.now() - got) / 1000;
     devices.forEach(function (d) {
       var now = d.now + since, quiet = now - (d.received || d.now) > QUIET && Vela.feed.name === "live";
       d.instances.forEach(function (i) {
-        if (i.tool === tool) out.push(Object.assign({}, i, { device: d.device, store: d.store, now: now, state: quiet ? "quiet" : i.state }));
+        if (i.tool === tool) out.push(Object.assign({}, i, { device: d.device, store: d.store, now: now, orders: d.orders, why: blocked(d), state: quiet ? "quiet" : i.state }));
       });
     });
     return out;
@@ -27,9 +53,26 @@
     return {
       title: tool === "dvwa" ? "DVWA" : "Juice Shop", caption: caption,
       mount: function (body, feed, head) {
-        var devices = [], got = Date.now();
+        var devices = [], got = Date.now(), asking = 0;
         body.classList.add("hw", "ct");
+        body.addEventListener("click", function (e) {
+          var b = e.target.closest("button[data-order]"); if (!b) return;
+          if (b.hasAttribute("data-again")) {            // the whole class: ask once more, in place
+            b.removeAttribute("data-again"); b.textContent = "Yes, reset every team"; b.classList.add("ct-sure");
+            asking = Date.now(); return;
+          }
+          asking = 0; b.disabled = true;
+          fetch("api/orders", { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ device: b.dataset.device, order: b.dataset.order, target: b.dataset.target }) })
+            .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error); }); })
+            .catch(function (x) {
+              var p = document.createElement("p"); p.className = "hw-item ct-failed"; p.setAttribute("role", "alert");
+              p.textContent = "✕ " + (x instanceof TypeError ? "Vela does not answer." : x.message);
+              b.disabled = false; b.parentNode.insertAdjacentElement("afterend", p);
+            });
+        });
         function show() {
+          if (Date.now() - asking < 8000) return;       // don't redraw under a question
           var list = rows(devices, got, tool), up = list.filter(function (r) { return r.state === "up"; }).length;
           body.innerHTML = list.length ? draw(list) : '<p class="dim">' + empty + "</p>";
           head.querySelector(".count").textContent = list.length ? up + " of " + list.length + " up" : "";
@@ -42,7 +85,7 @@
   }
 
   Vela.panels["juice-shop"] = panel("juice-shop",
-    "The practice stores: which are running, and how far each team has got. View only: resets are typed on the device that runs them.",
+    "The practice stores: which are running, and how far each team has got. A reset saves the team's progress first.",
     "No practice store has reported yet. On ep-10, <b>sudo vela-instances</b> lists the stores there.",
     function (list) {
       return list.map(function (r) {
@@ -51,10 +94,12 @@
           (known ? '<div class="ct-bar"><span class="ct-track" aria-hidden="true"><i style="width:' + Math.min(100, 100 * r.solved / Math.max(1, r.usable)) + '%"></i></span><span>' + r.solved + " of " + r.usable + " solved</span></div>" : "") +
           (known || r.reset ? '<p class="hw-item dim">' + [
             last ? "Last solved: " + esc(last.name) + ", " + ago(r.now - last.at) : known ? "Nothing solved yet" : "",
-            r.reset ? "Reset " + ago(r.now - r.reset) : ""].filter(Boolean).join(" · ") + "</p>" : "") + "</div>";
-      }).join("") +
+            r.reset ? "Reset " + ago(r.now - r.reset) : ""].filter(Boolean).join(" · ") + "</p>" : "") + buttons(r) + "</div>";
+      }).join("") + (!list[0].why ? (list.some(function (r) { return /^team-/.test(r.name); })
+        ? '<div class="mc-actions ct-all">' + button({ device: list[0].device, name: "teams" }, "reset", "Reset every team", true) + "</div>" : "") :
+        '<div class="ct-how">' + list[0].why + "</div>" +
         '<p class="ct-how">To give a team a clean store, type this on ' + esc(Vela.label(list[0].device)) + ". Its progress is saved first, and <b>undo</b> puts it back.</p>" +
-        "<pre>sudo vela-instances reset team-1</pre>";
+        "<pre>sudo vela-instances reset team-1</pre>");
     });
 
   Vela.panels["dvwa"] = panel("dvwa",
@@ -62,7 +107,7 @@
     "No DVWA has reported yet. On ep-10, <b>sudo vela-instances</b> shows whether it is running.",
     function (list) {
       return list.map(function (r) {
-        return '<div class="hw-dev"><div class="hw-line"><b>DVWA</b>' + state(r) + '<span class="dim">' + esc(Vela.label(r.device)) + " port " + r.port + "</span></div></div>";
+        return '<div class="hw-dev"><div class="hw-line"><b>DVWA</b>' + state(r) + '<span class="dim">' + esc(Vela.label(r.device)) + " port " + r.port + "</span></div>" + buttons(r) + "</div>";
       }).join("") + '<p class="ct-how">To clean it, open DVWA, go to <b>Setup / Reset DB</b> and select <b>Create / Reset Database</b>.</p>';
     });
 })();

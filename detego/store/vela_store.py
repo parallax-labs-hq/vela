@@ -19,6 +19,7 @@ import os
 import queue
 import re
 import sqlite3
+import ssl
 import threading
 import time
 import uuid
@@ -66,6 +67,9 @@ CFG = {
     # ANIMUS serves only the watched computer itself unless the owner opens it up on purpose.
     "bind": env("VELA_STORE_BIND") or ("127.0.0.1" if env("VELA_MODE", "TEST").upper() == "ANIMUS" else "0.0.0.0"),
     "data_dir": env("VELA_DATA_DIR", "/var/lib/vela"),
+    # Https (ADR 0009): on while this folder holds vela.crt and vela.key (sudo vela-https). Empty = never.
+    "tls_dir": env("VELA_TLS_DIR"),
+    "https_port": int(env("VELA_HTTPS_PORT", "8443")),
     "ui_dir": env("VELA_UI_DIR", str(Path(__file__).resolve().parent.parent.parent / "ui")),
     "retention_hours": float(env("VELA_RETENTION_HOURS", "72")),
     "forward_url": env("VELA_FORWARD_URL"),
@@ -591,6 +595,7 @@ def instances_doc(d):
             continue
         r = {"name": i["name"], "tool": "dvwa" if i["name"] == "dvwa" else "juice-shop", "port": int(num(i.get("port"), 65535)), "state": i["state"]}
         if r["tool"] == "juice-shop":
+            r["saved"] = i.get("saved") is True
             r["reset"] = num(i.get("reset")) + off if num(i.get("reset")) else 0
             if isinstance(i.get("solved"), int):
                 recent = [x for x in i.get("recent") or [] if isinstance(x, dict)] if isinstance(i.get("recent"), list) else []
@@ -601,8 +606,12 @@ def instances_doc(d):
 
 
 def instances_view():
+    with ORDERS_CV:
+        order_sweep()
+        orders = [dict(o) for o in ORDERS]
     with HEALTH_LOCK:
-        return [dict(d, device=n, now=time.time()) for n, d in sorted(INSTANCES.items())]
+        return [dict(d, device=n, now=time.time(), orders_on=machine_here(n), orders=[o for o in orders if o["device"] == n][-8:])
+                for n, d in sorted(INSTANCES.items())]
 
 
 FLOW_BUDGET = {"sec": 0, "used": 0}
@@ -982,8 +991,137 @@ COOKIE = "vela_session"
 # Everything else under / that is not listed needs a sign-in once sign-in is on.
 OPEN_GET = ("/api/health", "/api/host/check", "/api/me")
 OPEN_POST = ("/api/ingest", "/api/login", "/api/logout")
+MACHINE_POST = ("/api/pair", "/api/orders/next", "/api/orders/result")   # paired machines: https and a key of their own
 STREAM_RECHECK = 15   # seconds between sign-in checks on an open live stream
 OPEN_USER = {"name": "", "level": "admin"}   # sign-in off: everyone may do everything, as before
+
+
+class Tls:
+    """The https side: reads the certificate vela-https made, again whenever it changes, so nothing needs a restart."""
+    lock, ctx, seen = threading.Lock(), None, None
+
+    @classmethod
+    def context(cls):
+        """An SSLContext, or None while https is off."""
+        if not CFG["tls_dir"]:
+            return None
+        crt, key, off = (os.path.join(CFG["tls_dir"], n) for n in ("vela.crt", "vela.key", "off"))
+        try:
+            now = None if os.path.exists(off) else (os.stat(crt).st_mtime_ns, os.stat(key).st_mtime_ns)
+        except OSError:
+            now = None
+        with cls.lock:
+            if now != cls.seen:
+                cls.ctx = None
+                if now:
+                    try:
+                        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+                        ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+                        ctx.load_cert_chain(crt, key)
+                        cls.ctx = ctx
+                    except (OSError, ssl.SSLError) as ex:   # caught halfway through a change: look again next time
+                        print("vela-store: https certificate not readable: %s" % ex, flush=True)
+                        return None
+                cls.seen = now
+            return cls.ctx
+
+
+class HttpsServer(ThreadingHTTPServer):
+    daemon_threads = True
+    secure = True
+
+    def process_request_thread(self, request, client_address):
+        """The handshake runs in the connection's own thread, so one slow browser never holds up the rest."""
+        ctx = Tls.context()
+        try:
+            if ctx is None:
+                raise OSError("https is off")
+            request.settimeout(10)
+            request = ctx.wrap_socket(request, server_side=True)
+            request.settimeout(None)
+        except (OSError, ValueError):              # off, not https, or a browser that does not trust us yet
+            self.close_request(request)
+            return
+        super().process_request_thread(request, client_address)
+
+    def handle_error(self, request, client_address):
+        """A browser that closes a page mid-answer is not worth a page of log."""
+        if not isinstance(_sys.exc_info()[1], OSError):
+            super().handle_error(request, client_address)
+
+
+# ---- orders for paired machines (ADR 0009): what the Challenges view's buttons send ----
+# Vela never connects to the machine. The machine asks for its next order over https.
+ORDER_WAIT, ORDER_RUN, MACHINE_HERE = 30, 300, 45   # seconds: to be picked up, to finish, and since a machine last asked
+ORDER_KINDS = ("reset", "undo", "start", "stop")
+ORDERS, ORDERS_CV, MACHINES_SEEN, MACHINE_ASKING = [], threading.Condition(), {}, {}
+
+
+def order_sweep():
+    """Give up on orders nobody picked up, so a reset never happens long after the click. Call with ORDERS_CV held."""
+    now = time.time()
+    for o in ORDERS:
+        if o["state"] == "waiting" and now - o["at"] > ORDER_WAIT:
+            o.update(state="failed", text="%s did not pick this up. Nothing was changed." % o["device"])
+        elif o["state"] == "running" and now - o["at"] > ORDER_RUN:
+            o.update(state="failed", text="%s did not say how it went. Look there: sudo vela-instances log" % o["device"])
+    del ORDERS[:-40]
+
+
+def machine_here(device):
+    return time.monotonic() - MACHINES_SEEN.get(device, -1e9) < MACHINE_HERE
+
+
+def order_new(device, order, target, by):
+    """Returns (order, None) or (None, why not)."""
+    with HEALTH_LOCK:
+        known = {i["name"] for i in INSTANCES.get(device, {}).get("instances", [])}
+    if order not in ORDER_KINDS or not (target in known or (target == "teams" and order == "reset" and any(n.startswith("team-") for n in known))):
+        return None, "that device has no such target"
+    if target == "dvwa" and order in ("reset", "undo"):
+        return None, "DVWA resets from its own Setup page"
+    with ORDERS_CV:
+        order_sweep()
+        if not machine_here(device):
+            return None, "%s is not connected for orders" % device
+        if any(o["device"] == device and o["state"] in ("waiting", "running") and (o["target"] == target or "teams" in (o["target"], target)) for o in ORDERS):
+            return None, "still busy with the last order for that target"
+        o = {"id": uuid.uuid4().hex[:12], "device": device, "order": order, "target": target, "by": by, "at": time.time(), "state": "waiting", "text": ""}
+        ORDERS.append(o)
+        ORDERS_CV.notify_all()
+    print("vela-store: order %s %s on %s by %s" % (order, target, device, by), flush=True)
+    return o, None
+
+
+def order_next(device, wait=20):
+    """The next order for this machine, or None after a while without one."""
+    end, me = time.monotonic() + wait, object()
+    with ORDERS_CV:
+        MACHINE_ASKING[device] = me
+        ORDERS_CV.notify_all()
+        while True:
+            if MACHINE_ASKING[device] is not me:       # it asked again: this connection is dead, and must not take the order
+                return None
+            MACHINES_SEEN[device] = time.monotonic()
+            order_sweep()
+            o = next((o for o in ORDERS if o["device"] == device and o["state"] == "waiting"), None)
+            if o:
+                o["state"] = "running"
+                return {k: o[k] for k in ("id", "order", "target", "by")}
+            left = end - time.monotonic()
+            if left <= 0:
+                return None
+            ORDERS_CV.wait(left)
+
+
+def order_done(device, oid, ok, text):
+    with ORDERS_CV:
+        MACHINES_SEEN[device] = time.monotonic()
+        for o in ORDERS:
+            if o["id"] == oid and o["device"] == device and o["state"] == "running":
+                o.update(state="done" if ok else "failed", text=str(text)[:400])
+                return True
+    return False
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -999,10 +1137,20 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if self.accounts is None or not self.accounts.sign_in_on():
                 return OPEN_USER
+            if self.must_move():
+                return None
             return self.accounts.session(self._token())
         except sqlite3.Error as ex:
             print("vela-store: accounts file not readable, refusing: %s" % ex, flush=True)
             return None
+
+    def private(self):
+        """Can nobody on the network read this? Https, or a browser on this server itself."""
+        return getattr(self.server, "secure", False) or self.headers.get("Host", "").rsplit(":", 1)[0] in ("localhost", "127.0.0.1")
+
+    def must_move(self):
+        """Once people sign in, a browser on plain http is sent to https: no password or sign-in crosses the network in the clear."""
+        return not self.private() and Tls.context() is not None
 
     def _token(self):
         try:
@@ -1032,6 +1180,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if self.accounts is None or not self.accounts.sign_in_on():
                 return self._send(200, {"sign_in": False})
+            if self.must_move():
+                return self._send(403, {"error": "Sign in over https: https://%s/" % self.https_host()})
             token = self.accounts.sign_in(name, password, self.client_address[0])
         except vela_accounts.TooManyTries:
             return self._send(429, {"error": "Too many wrong passwords. Wait a minute, then try again."})
@@ -1039,7 +1189,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(503, {"error": "Vela can't read its accounts. On the server, run: sudo vela-accounts list"})
         if not token:
             return self._send(401, {"error": "That name and password don't match."})
-        self._send(200, {"sign_in": True}, cookie="%s=%s; Path=/; HttpOnly; SameSite=Lax" % (COOKIE, token))
+        self._send(200, {"sign_in": True}, cookie="%s=%s; Path=/; HttpOnly; SameSite=Lax%s" % (COOKIE, token, "; Secure" if getattr(self.server, "secure", False) else ""))
 
     def logout(self):
         try:
@@ -1048,6 +1198,10 @@ class Handler(BaseHTTPRequestHandler):
         except sqlite3.Error:
             pass
         self._send(200, {"ok": True}, cookie="%s=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax" % COOKIE)
+
+    def https_host(self):
+        host = self.headers.get("Host", "").rsplit(":", 1)[0]
+        return "%s:%d" % (host if re.fullmatch(r"[A-Za-z0-9.-]{1,253}", host) else CFG["sensor"], CFG["https_port"])
 
     def log_message(self, fmt, *args):  # keep container logs quiet
         pass
@@ -1134,8 +1288,57 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, c); return True
         self._send(404, {"error": "not found"}); return True
 
+    def machine_post(self, path):
+        """A paired machine (vela-instances on ep-10) asks for its orders and says how they went."""
+        if not getattr(self.server, "secure", False) or self.accounts is None:
+            return self._refuse(403, "https only")
+        try:
+            body = self._json_body(64 * 1024)
+            name = str(body.get("name", ""))[:40]
+            if path == "/api/pair":
+                key = self.accounts.finish_pairing(name, str(body.get("secret", ""))[:64])
+                return self._send(200, {"key": key}) if key else self._send(403, {"error": "that code is wrong, used or too old"})
+            if not self.accounts.machine(name, str(body.get("key", ""))[:128]):
+                return self._send(403, {"error": "not paired"})
+        except (ValueError, AttributeError):
+            return self._send(400, {"error": "bad json"})
+        except sqlite3.Error:
+            return self._send(503, {"error": "accounts not readable"})
+        if path == "/api/orders/next":
+            new = not machine_here(name)
+            if new:
+                MACHINES_SEEN[name] = time.monotonic()
+                publish("instances", instances_view())
+            o = order_next(name)
+            if o:
+                publish("instances", instances_view())
+            return self._send(200, {"order": o})
+        ok = order_done(name, str(body.get("id", "")), bool(body.get("ok")), body.get("text", ""))
+        publish("instances", instances_view())
+        return self._send(200, {"ok": ok})
+
+    def order(self):
+        """A button in the Challenges view. Admins only, signed in, and never over plain http."""
+        if self.user is OPEN_USER:
+            return self._refuse(403, "turn on sign-in first: on the server, run sudo vela-accounts add NAME --level admin")
+        if not self.private():
+            return self._refuse(403, "https only")
+        if not vela_accounts.at_least(self.user["level"], "admin"):
+            return self._refuse(403, "admins only")
+        try:
+            body = self._json_body(64 * 1024)
+            o, why = order_new(str(body.get("device", "")), str(body.get("order", "")), str(body.get("target", "")), self.user["name"])
+        except (ValueError, AttributeError):
+            return self._send(400, {"error": "bad json"})
+        if not o:
+            return self._send(409, {"error": why})
+        publish("instances", instances_view())
+        return self._send(202, o)
+
     def do_POST(self):
         path = self.path.split("?")[0]
+        if path in MACHINE_POST:
+            return self.machine_post(path)
         if path in ("/api/login", "/api/logout"):
             if not self._own_page():
                 return self._refuse(403, "not from this page")
@@ -1148,6 +1351,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._refuse(403, "not from this page")
             if not vela_accounts.at_least(self.user["level"], "analyst"):
                 return self._refuse(403, "view only: this sign-in can't change anything")
+        if path == "/api/orders":
+            return self.order()
         if path == "/api/pcaps/keep":
             try:
                 name = str(self._json_body().get("name", ""))
@@ -1194,7 +1399,8 @@ class Handler(BaseHTTPRequestHandler):
             # Only the program's own files (no data in them); static() sends pages to the sign-in page.
             return self._send(401, {"error": "sign in first"}) if path.startswith("/api") else self.static(path)
         if path in ("/api/config", "/api/config.js"):
-            cfg = dict(public_config(), user=None if self.user is OPEN_USER else self.user)
+            cfg = dict(public_config(), user=None if self.user is OPEN_USER else self.user,
+                       private=self.private(), https="https://%s/" % self.https_host() if Tls.context() else "")
             if path == "/api/config":
                 return self._send(200, cfg)
             return self._send(200, "window.VELA_CONFIG = %s;\n" % json.dumps(cfg), TYPES[".js"])
@@ -1360,9 +1566,10 @@ class Handler(BaseHTTPRequestHandler):
             target = target / "index.html"
         if not target.is_file():
             return self._send(404, {"error": "not found"})
-        if self.user is None and target.suffix == ".html" and target != root / "login.html":
+        if self.user is None and target.suffix == ".html" and (target != root / "login.html" or self.must_move()):
             self.send_response(302)
-            self.send_header("Location", "/login.html")   # the browser keeps #view, so sign-in returns to it
+            # The browser keeps #view through both, so sign-in returns to it.
+            self.send_header("Location", "https://%s/" % self.https_host() if self.must_move() else "/login.html")
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", "0")
             self.end_headers()
@@ -1383,6 +1590,9 @@ def main():
         threading.Thread(target=forward_loop, daemon=True).start()
     srv = ThreadingHTTPServer((CFG["bind"], CFG["port"]), Handler)
     srv.daemon_threads = True
+    if CFG["tls_dir"]:
+        https = HttpsServer((CFG["bind"], CFG["https_port"]), Handler)
+        threading.Thread(target=https.serve_forever, daemon=True).start()
     print("vela-store %s role=%s mode=%s sensor=%s listen=%s:%d ui=%s forward=%s" % (
         SCHEMA_VERSION, CFG["role"], CFG["mode"], CFG["sensor"], CFG["bind"], CFG["port"], CFG["ui_dir"], CFG["forward_url"] or "-"), flush=True)
     srv.serve_forever()

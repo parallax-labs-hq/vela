@@ -16,6 +16,7 @@ The commands are installed by `vela-setup` for the roles that use them:
 |---|---|---|
 | `vela-hardware` | every provisioned device | Checks the device's own drives, memory, temperature, space and network ports, once a day and at every start, and shows a warning in Vela |
 | `vela-instances` | ep-10 (the practice target) | Runs a Juice Shop for every team: start, stop, reset and undo, and shows each team's progress in Vela |
+| `vela-https` | vela-01 | Encrypts the dashboard, shows its certificate's fingerprint, and pairs ep-10 so Vela's buttons work: [trust the certificate](setup/provision-vela-01.md#trust-the-certificate) |
 | `vela-zone` | every provisioned device | Moves the device into a lab zone (a VLAN subnet) and back to zone 0 |
 | `vela-fault` | endpoints (ep-01 … ep-29) | Plants and clears named, harmless faults for troubleshooting labs |
 | `vela-play` | endpoints and sen-RT | Runs range plays: setup steps on an endpoint, scope-checked red-team steps on sen-RT |
@@ -122,6 +123,51 @@ the store open in their browsers; they only need to reload the page.
 sudo vela-instances undo team-2
 ```
 
+### Reset from Vela, with buttons
+
+Admins can reset, undo, start and stop stores from Vela's **Challenges** view.
+Set it up once.
+
+1. **vela-01:** if nobody signs in to Vela yet, add yourself, with your own name
+   in place of admin1. From then on everyone needs a sign-in
+   ([student sign-ins](setup/provision-vela-01.md#optional-ask-for-a-sign-in-on-the-dashboard)):
+
+```
+sudo vela-accounts add admin1 --level admin
+```
+
+2. **vela-01:** get a code for ep-10 (px-ep-10 on the demo cart):
+
+```
+sudo vela-https pair ep-10
+```
+
+   **You should see:** a line that starts with sudo vela-instances pair.
+
+3. **ep-10:** type that line within 10 minutes. It looks like this:
+
+```
+sudo vela-instances pair XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
+```
+
+   **You should see:** "ep-10 takes orders from Vela's Challenges view".
+
+4. **Your browser:** open Vela, sign in and select **Challenges** (demo cart:
+   https://10.44.0.110:8443):
+
+```
+https://10.44.0.10:8443
+```
+
+   **You should see:** **Reset** and **Stop** under each store. A browser warning
+   first? [Trust vela-01's certificate](setup/provision-vela-01.md#trust-the-certificate).
+
+To stop taking orders, on ep-10:
+
+```
+sudo vela-instances unpair
+```
+
 ### The other commands
 
 See every store, its state and how many challenges are solved:
@@ -151,7 +197,7 @@ sudo vela-instances log
 ### Good to know
 
 - **Progress lasts** from one class to the next, even if ep-10 is turned off. Only a reset clears it.
-- **In Vela,** admins get a **Challenges** view with a Juice Shop panel and a DVWA panel. They are view only: resets are typed on ep-10 until the dashboard has https.
+- **In Vela,** admins get a **Challenges** view with a Juice Shop panel and a DVWA panel. Students don't see it.
 - **One team per computer.** A browser keeps one sign-in for all of ep-10's stores, so two teams should not share a computer without signing out.
 - **Nothing locks a store.** A team that types another team's address can open that store.
 - **"94" is the number of challenges that can work here.** Juice Shop has 118: 18 are switched off for safety, and 6 need an AI model or the internet.

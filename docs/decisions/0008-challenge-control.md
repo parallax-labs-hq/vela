@@ -1,6 +1,6 @@
 # 0008. Challenge control: one admin panel per challenge tool
 
-- **Status:** Accepted by parallax (2026-12-26). Steps 1 and 2 are built; the rest is not
+- **Status:** Accepted by parallax (2026-12-26). Steps 1 to 3 are built; the rest is not
 - **Date:** 2026-12-25
 - **Phase:** 6 (classroom tools)
 - **Decided by:** parallax
@@ -188,9 +188,12 @@ from it, not depend on it.
 
 **Steps 1 and 2 built 2026-12-26** ([vela-instances](../range-tools.md#vela-instances-a-juice-shop-for-every-team)),
 tested with real Juice Shop copies in the cloud, not on ep-10 yet. Differences
-from the design: orders are typed on ep-10 only (nothing listens for them on
-the network), and the helper asks each store for its progress every 20 seconds
+from the design: the helper asks each store for its progress every 20 seconds
 instead of waiting for Juice Shop to announce it.
+
+**Step 3 built 2026-12-26** ([ADR 0009](0009-https.md)): https, and Reset, Undo,
+Start and Stop buttons. ep-10 asks vela-01 for orders, so nothing listens on
+ep-10.
 
 | Step | What you get | Needs |
 |---|---|---|

@@ -1489,6 +1489,17 @@ if [[ "$ROLE" == @(server|capitolium|sensor) && -f /opt/vela/detego/store/vela_a
     'exec python3 /opt/vela/detego/store/vela_accounts.py "$@"' > /usr/local/sbin/vela-accounts
   chmod 755 /usr/local/sbin/vela-accounts
 fi
+# vela-https: the dashboard over an encrypted connection (ADR 0009). On for the
+# Vela server; a sensor's own dashboard can turn it on by hand.
+if [[ "$ROLE" == @(server|capitolium|sensor) && -f /opt/vela/detego/store/vela_https.py ]]; then
+  printf '%s\n' '#!/bin/sh' '# Https for the Vela dashboard (vela-setup.sh installs this).' \
+    'exec python3 /opt/vela/detego/store/vela_https.py "$@"' > /usr/local/sbin/vela-https
+  chmod 755 /usr/local/sbin/vela-https
+  if [[ "$ROLE" != sensor ]] && ! [[ -f /etc/vela/tls/off ]]; then
+    if out=$(vela-https on 2>&1); then ok "Https on: https://$ADDRESS:8443 (fingerprint: sudo vela-https)"
+    else note "Https is not on: ${out//$'\n'/ }"; fi
+  fi
+fi
 ok "Role recorded in $ROLEFILE"
 if [[ "${FIRST_BACKUP:-no}" == yes ]]; then
   /usr/local/sbin/vela-backup --quiet >/dev/null 2>&1 && ok "First backup made (/var/backups/vela)" \
@@ -1508,6 +1519,7 @@ command -v vela-fault >/dev/null && cmds+=", vela-fault"; command -v vela-play >
 command -v vela-hunt >/dev/null && cmds+=", vela-hunt"
 command -v vela-backup >/dev/null && cmds+=", vela-backup, vela-restore"
 command -v vela-accounts >/dev/null && cmds+=", vela-accounts"
+command -v vela-https >/dev/null && cmds+=", vela-https"
 command -v vela-wiring >/dev/null && cmds+=", vela-wiring"
 command -v vela-ready >/dev/null && cmds+=", vela-ready"
 [[ "$TARGETS" == yes && -x "$INSTANCES" ]] && cmds+=", vela-instances"

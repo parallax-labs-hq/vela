@@ -489,6 +489,14 @@ if [[ "$ROOT" == yes ]] && command -v vela-accounts >/dev/null; then
   else pass "Off: anyone on the lab network can open the dashboard (turn it on: sudo vela-accounts add NAME --level admin)"; fi
 fi
 
+if [[ "$ROOT" == yes ]] && command -v vela-https >/dev/null && [[ "$ROLE" != sensor || -f /etc/vela/tls/vela.crt ]]; then
+  section "Https"
+  if [[ -f /etc/vela/tls/off || ! -f /etc/vela/tls/vela.crt ]]; then warn "Https is off: passwords cross the lab network unprotected (turn it on: sudo vela-https on)"
+  elif curl -fsS -m 5 --cacert /etc/vela/tls/vela.crt -o /dev/null https://localhost:8443/api/health 2>/dev/null; then pass "Vela answers over https on port 8443"
+  else fail "Vela does not answer over https (sudo systemctl restart vela, wait 1 minute, check again)"; fi
+  out=$(vela-https 2>&1); [[ "$out" != *NOTE* ]] || warn "${out##*NOTE  }"
+fi
+
 students=$(getent group vela-student | cut -d: -f4 | tr ',' ' ')
 if [[ -n "$students" ]]; then
   section "Student accounts"
