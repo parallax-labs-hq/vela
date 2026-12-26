@@ -2,21 +2,24 @@
 # Kestrel Bay gaming café the AP Networking campaigns work for (vela-setup --store gg).
 # Juice Shop reads this file when NODE_ENV=parallax (vela-setup.sh --store picks this file and mounts it as
 # /juice-shop/config/parallax.yml) and merges it over its own default.yml, so
-# only the keys below change. Everything stays offline: the logo and favicon
-# are files, never URLs (a URL would make Juice Shop download it at start,
-# and the lab has no internet).
+# only the keys below change. Everything stays offline: the logo, icon and
+# pictures are files, never URLs (a URL would make Juice Shop download it at
+# start, and the lab has no internet).
 # Customization reference: https://pwning.owasp-juice.shop/companion-guide/latest/part4/customization.html
 server:
   port: 3000
 application:
   name: 'G&G Shop'
-  logo: store-logo.svg
-  favicon: parallax-favicon.png
-  # Juice Shop offers only built-in themes. bluegrey-lightgreen is a dark one
-  # that reads as a gaming café, not as Parallax.
+  logo: ../look/gg/logo.svg
+  favicon: look/gg/favicon.png
+  # The built-in theme underneath. The look folder paints over it; this is what
+  # shows if the look cannot load.
   theme: bluegrey-lightgreen
   showVersionNumber: true
   showGitHubLinks: false
+  recyclePage:
+    topProductImage: ../../look/gg/recycle-top.svg
+    bottomProductImage: ../../look/gg/recycle-bottom.svg
   welcomeBanner:
     showOnFirstStart: true
     title: 'Welcome to the G&G Shop'
@@ -26,3 +29,86 @@ application:
     dismissText: 'Got it'
     linkText: 'Learn more'
     linkUrl: 'https://owasp.org/www-project-juice-shop/'
+hackingInstructor:
+  avatarImage: ../look/gg/helper.png
+
+# Pictures and page look: the look folder (see docs/range-tools.md). To swap a picture, put the
+# new file in the products folder there and change its name on the image line. Every product line below
+# replaces Juice Shop's own list as a whole, which needs items 9 to 12 to work.
+products:
+  - name: 'Harbor Cup Jersey'
+    description: 'Teal, lime and a wave across the front, for players and for people who only watch. Limited drop. <em>From: Wearables</em>'
+    price: 44.99
+    image: ../../look/gg/products/jersey.svg
+    quantity: 5
+    limitPerUser: 1
+    reviews:
+      - { text: 'I wore it to the final. We lost, but I looked fast.', author: jim }
+  - name: 'Respawn Roast Coffee'
+    description: 'Whole beans, dark roast. Brings you back at the last checkpoint. <em>From: the Coffee Bar</em>'
+    price: 13.99
+    image: ../../look/gg/products/coffee.svg
+    deluxePrice: 11.99
+    reviews:
+      - { text: 'I can hear colors now.', author: bender }
+      - { text: 'Best beans on the bay.', author: admin }
+  - name: 'Lag Latte (canned)'
+    description: 'Kicks in about four seconds after you need it. <em>From: the Coffee Bar</em>'
+    price: 3.49
+    image: ../../look/gg/products/can.svg
+    reviews:
+      - { text: 'Tasted great. Eventually.', author: uvogin }
+  - name: 'Pixel Mug'
+    description: 'Holds 12 ounces and exactly 256 colors. <em>From: the Coffee Bar</em>'
+    price: 14.99
+    image: ../../look/gg/products/mug.svg
+    deluxePrice: 12.99
+  - name: 'Rage-Quit Stress Ball'
+    description: 'Shaped like a controller, so the real one survives. <em>From: Game Gear</em>'
+    price: 7.99
+    image: ../../look/gg/products/stress-ball.svg
+    reviews:
+      - { text: 'It bounced back and won the argument.', author: jim }
+  - name: 'Desk Mat, Harbor Map'
+    description: 'The whole harbor under your mouse hand, one small X for the café. <em>From: Game Gear</em>'
+    price: 24.99
+    image: ../../look/gg/products/desk-mat.svg
+  - name: 'Boss Fight Brownie'
+    description: 'Three phases. Bring milk. <em>From: Snacks</em>'
+    price: 4.49
+    image: ../../look/gg/products/brownie.svg
+    reviews:
+      - { text: 'Defeated on the second attempt.', author: admin }
+  - name: 'Café Hoodie'
+    description: 'Black, warm and quiet about where it has been all night. <em>From: Wearables</em>'
+    price: 39.99
+    image: ../../look/gg/products/hoodie.svg
+    limitPerUser: 5
+    reviews:
+      - { text: 'Smells like espresso. Not returning it.', author: bender }
+  # Items 9 to 12 are Juice Shop's own: challenges look for these exact names and texts,
+  # and the official guide counts on 9, 10 and 11 staying in these places.
+  - name: 'OWASP SSL Advanced Forensic Tool (O-Saft)'
+    description: 'O-Saft is an easy to use tool to show information about SSL certificate and tests the SSL connection according given list of ciphers and various SSL configurations.'
+    price: 0.01
+    image: ../../look/gg/recycle-bottom.svg
+    urlForProductTamperingChallenge: 'https://www.owasp.org/index.php/O-Saft'
+  - name: 'Christmas Super-Surprise-Box (2014 Edition)'
+    description: 'Contains a random selection of 10 bottles (each 500ml) of our tastiest juices and an extra fan shirt for an unbeatable price!'
+    price: 29.99
+    image: undefined.jpg
+    useForChristmasSpecialChallenge: true
+  - name: 'Rippertuer Special Juice'
+    description: 'Contains a magical collection of the rarest fruits gathered from all around the world, like Cherymoya Annona cherimola, Jabuticaba Myrciaria cauliflora, Bael Aegle marmelos... and others, at an unbelievable price! <br/><span style="color:red;">This item has been made unavailable because of lack of safety standards.</span>'
+    price: 16.99
+    image: undefined.jpg
+    keywordsForPastebinDataLeakChallenge:
+      - hueteroneel
+      - eurogium edule
+  - name: 'OWASP Juice Shop Logo (3D-printed)'
+    description: 'This rare item was designed and handcrafted in Sweden. This is why it is so incredibly expensive despite its complete lack of purpose.'
+    price: 99.99
+    image: 3d_keychain.jpg
+    fileForRetrieveBlueprintChallenge: JuiceShop.stl
+    exifForBlueprintChallenge:
+      - OpenSCAD

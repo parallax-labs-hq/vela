@@ -2,21 +2,24 @@
 # chain the AP Cybersecurity campaigns defend (vela-setup --store worstbuy).
 # Juice Shop reads this file when NODE_ENV=parallax (vela-setup.sh --store picks this file and mounts it as
 # /juice-shop/config/parallax.yml) and merges it over its own default.yml, so
-# only the keys below change. Everything stays offline: the logo and favicon
-# are files, never URLs (a URL would make Juice Shop download it at start,
-# and the lab has no internet).
+# only the keys below change. Everything stays offline: the logo, icon and
+# pictures are files, never URLs (a URL would make Juice Shop download it at
+# start, and the lab has no internet).
 # Customization reference: https://pwning.owasp-juice.shop/companion-guide/latest/part4/customization.html
 server:
   port: 3000
 application:
   name: 'WorstBuy'
-  logo: store-logo.svg
-  favicon: parallax-favicon.png
-  # Juice Shop offers only built-in themes. deeporange-indigo is the dark one
-  # in a store-flyer orange, our own look and nobody else's.
+  logo: ../look/worstbuy/logo.svg
+  favicon: look/worstbuy/favicon.png
+  # The built-in theme underneath. The look folder paints over it; this is what
+  # shows if the look cannot load.
   theme: deeporange-indigo
   showVersionNumber: true
   showGitHubLinks: false
+  recyclePage:
+    topProductImage: ../../look/worstbuy/recycle-top.svg
+    bottomProductImage: ../../look/worstbuy/recycle-bottom.svg
   welcomeBanner:
     showOnFirstStart: true
     title: 'Welcome to WorstBuy'
@@ -26,3 +29,110 @@ application:
     dismissText: 'Got it'
     linkText: 'Learn more'
     linkUrl: 'https://owasp.org/www-project-juice-shop/'
+hackingInstructor:
+  avatarImage: ../look/worstbuy/helper.png
+
+# Pictures and page look: the look folder (see docs/range-tools.md). To swap a picture, put the
+# new file in the products folder there and change its name on the image line. Every product line below
+# replaces Juice Shop's own list as a whole, which needs items 9 to 12 to work.
+products:
+  - name: 'Toaster With Wi-Fi'
+    description: 'Texts you when your toast is burnt. It is always burnt. <em>Department: Smart Home</em>'
+    price: 49.99
+    image: ../../look/worstbuy/products/toaster.svg
+    reviews:
+      - { text: 'It joined my network before I plugged it in.', author: jim }
+      - { text: 'I asked for light brown. It asked for my birthday.', author: bender }
+  - name: 'Smart Mug (needs an update)'
+    description: 'Keeps coffee hot, right after it restarts. Do not drink during the update. <em>Department: Smart Home</em>'
+    price: 24.99
+    image: ../../look/worstbuy/products/mug.svg
+    deluxePrice: 19.99
+    reviews:
+      - { text: 'Stuck at 87 percent since Tuesday.', author: admin }
+  - name: 'Mystery Cable Bundle'
+    description: 'Nine cables. One of them is the one you need. No returns, no hints. <em>Department: Leftovers</em>'
+    price: 9.99
+    image: ../../look/worstbuy/products/cables.svg
+    reviews:
+      - { text: 'I found a cable for a phone I owned in 2009. Five stars.', author: uvogin }
+  - name: 'Open-Box Headphones (left side only)'
+    description: 'Half the sound, half the price. The right side is sold separately, by someone else. <em>Department: Audio</em>'
+    price: 19.99
+    image: ../../look/worstbuy/products/headphones.svg
+    quantity: 3
+    reviews:
+      - { text: 'Great for people who only listen to one side of an argument.', author: bender }
+  - name: 'Gaming Chair, 3 Wheels'
+    description: 'Leans into every turn, whether you do or not. <em>Department: Leftovers</em>'
+    price: 89.99
+    image: ../../look/worstbuy/products/chair.svg
+    deluxePrice: 79.99
+  - name: 'Ultra-Thin Laptop'
+    description: 'So thin it was shipped in an envelope. Please do not fold it again. <em>Department: Computers</em>'
+    price: 899.99
+    image: ../../look/worstbuy/products/laptop.svg
+    quantity: 1
+    limitPerUser: 1
+    reviews:
+      - { text: 'Lost it between two magazines.', author: jim }
+  - name: 'Glowly Smart Bulb'
+    description: 'Three colors at once, none of them the one you picked. <em>Department: Smart Home</em>'
+    price: 14.99
+    image: ../../look/worstbuy/products/bulb.svg
+  - name: 'Keyboard, No Space Bar'
+    description: 'Typesjustlikethis. Every other key works most days. <em>Department: Computers</em>'
+    price: 29.99
+    image: ../../look/worstbuy/products/keyboard.svg
+    reviews:
+      - { text: 'Ilovethiskeyboard.', author: admin }
+  # Items 9 to 12 are Juice Shop's own: challenges look for these exact names and texts,
+  # and the official guide counts on 9, 10 and 11 staying in these places.
+  - name: 'OWASP SSL Advanced Forensic Tool (O-Saft)'
+    description: 'O-Saft is an easy to use tool to show information about SSL certificate and tests the SSL connection according given list of ciphers and various SSL configurations.'
+    price: 0.01
+    image: ../../look/worstbuy/recycle-bottom.svg
+    urlForProductTamperingChallenge: 'https://www.owasp.org/index.php/O-Saft'
+  - name: 'Christmas Super-Surprise-Box (2014 Edition)'
+    description: 'Contains a random selection of 10 bottles (each 500ml) of our tastiest juices and an extra fan shirt for an unbeatable price!'
+    price: 29.99
+    image: undefined.jpg
+    useForChristmasSpecialChallenge: true
+  - name: 'Rippertuer Special Juice'
+    description: 'Contains a magical collection of the rarest fruits gathered from all around the world, like Cherymoya Annona cherimola, Jabuticaba Myrciaria cauliflora, Bael Aegle marmelos... and others, at an unbelievable price! <br/><span style="color:red;">This item has been made unavailable because of lack of safety standards.</span>'
+    price: 16.99
+    image: undefined.jpg
+    keywordsForPastebinDataLeakChallenge:
+      - hueteroneel
+      - eurogium edule
+  - name: 'OWASP Juice Shop Logo (3D-printed)'
+    description: 'This rare item was designed and handcrafted in Sweden. This is why it is so incredibly expensive despite its complete lack of purpose.'
+    price: 99.99
+    image: 3d_keychain.jpg
+    fileForRetrieveBlueprintChallenge: JuiceShop.stl
+    exifForBlueprintChallenge:
+      - OpenSCAD
+  - name: 'Router With 14 Antennas'
+    description: 'Two of them do something. We are not allowed to say which. <em>Department: Computers</em>'
+    price: 129.99
+    image: ../../look/worstbuy/products/router.svg
+    deluxePrice: 109.99
+    reviews:
+      - { text: 'The dog will not go near it.', author: jim }
+  - name: 'Printer (it knows)'
+    description: 'Prints when it feels like it. It can tell when you are in a hurry. <em>Department: Computers</em>'
+    price: 59.99
+    image: ../../look/worstbuy/products/printer.svg
+    reviews:
+      - { text: 'It printed my name. I never told it my name.', author: bender }
+  - name: 'Extended Warranty Umbrella'
+    description: 'Covers everything except rain, wind, holes and umbrellas. <em>Department: Regret Protection</em>'
+    price: 39.99
+    image: ../../look/worstbuy/products/umbrella.svg
+  - name: 'Staff Hoodie'
+    description: 'Wear it into any WorstBuy and customers will ask you where the printers are. <em>Department: Leftovers</em>'
+    price: 34.99
+    image: ../../look/worstbuy/products/hoodie.svg
+    limitPerUser: 5
+    reviews:
+      - { text: 'Now I work here, apparently.', author: uvogin }

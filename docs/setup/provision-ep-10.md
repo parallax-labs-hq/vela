@@ -587,6 +587,13 @@ container registry (ghcr.io/digininja/dvwa), and DVWA's database from
 the official MariaDB image. The branding files are
 [deploy/targets/juice-shop-gg.yml](../../deploy/targets/juice-shop-gg.yml) and
 [deploy/targets/juice-shop-worstbuy.yml](../../deploy/targets/juice-shop-worstbuy.yml).
+They hold each store's name, products and prices. The page look and the
+pictures are in the
+[deploy/targets/look](../../deploy/targets/look) folder, which each store
+opens read-only. The look adds two style sheets and one script to the page,
+all from that folder, so it needs no internet. It adds about 0.4 MB of
+files on ep-10 and no extra program. The four products that challenges
+depend on keep their names and places.
 
 ### How the target guard works
 
@@ -602,14 +609,22 @@ forwarding stays off.
 ### Updating ep-10 later
 
 Updates use the update path, never the lab cable: unplug the lab cable,
-cable the USB adapter to your network with internet, then run:
+cable the USB adapter to your network with internet. Download the newest
+setup script:
 
 ```
-sudo vela-setup
+curl -fsSL -H "Accept: application/vnd.github.raw" -o vela-setup.sh https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/vela-setup.sh
 ```
 
-It updates the system, downloads the newest DVWA and MariaDB
-images and restarts the targets. The stores keep their progress.
+Then run it:
+
+```
+sudo bash vela-setup.sh
+```
+
+It remembers this device's name and store. It updates the system, downloads
+the newest store look and the newest DVWA and MariaDB
+images, and restarts the targets. The stores keep their progress.
 Then do step 5 again and plug the lab cable back in. See
 [Getting software into a closed lab](../closed-lab-updates.md).
 

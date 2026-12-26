@@ -761,3 +761,17 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 | Boiled Coral, Low Tide, Sea Glass, Gull, Deep Water, Red Kelp, Paywall Gold | Snapgram's colors |
 
 **Trademark note:** SNAPGRAM is a live US registration (4406661) for a photo-sharing website, owned by someone else. Keep the name off anything sold unless a trademark lawyer clears it.
+
+## The stores' new look (2026-12-26)
+
+| Name | What it is |
+|---|---|
+| Glitch & Grind | **Kept by parallax 2026-12-26** after seeing it beside nine other names; the logo is the glitching mug. Colors still to be picked |
+| WorstBuy | **Locked by parallax 2026-12-26** |
+| `deploy/targets/look` (`common`, `gg`, `worstbuy`, `start.js`), `VELA_STORE` | The stores' page look and pictures, and the setting that says which look a store wears |
+| WorstBuy departments: Smart Home, Computers, Audio, Leftovers, Regret Protection | Links on the WorstBuy home page |
+| WorstBuy products: Toaster With Wi-Fi, Smart Mug (needs an update), Mystery Cable Bundle, Open-Box Headphones (left side only), Gaming Chair, 3 Wheels, Ultra-Thin Laptop, Glowly Smart Bulb, Keyboard, No Space Bar, Router With 14 Antennas, Printer (it knows), Extended Warranty Umbrella, Staff Hoodie | The store's twelve products |
+| "Prices so low, we forgot to finish the products." | WorstBuy's headline |
+| G&G Shop departments: Coffee Bar, Snacks, Game Gear, Wearables | Links on the G&G Shop home page |
+| G&G Shop products: Harbor Cup Jersey, Respawn Roast Coffee, Lag Latte (canned), Pixel Mug, Rage-Quit Stress Ball, Desk Mat, Harbor Map, Boss Fight Brownie, Café Hoodie | The shop's eight products |
+| "Good coffee. Bad ping." | The G&G Shop's headline |

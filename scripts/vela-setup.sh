@@ -746,13 +746,19 @@ install_targets() {
     || note "/var/lib/docker is on the system drive (fine with one drive; see the guide's second-drive step)"
   # The store branding files (the G&G Shop and WorstBuy, made-up Kestrel Bay
   # stores) come with the Vela repository.
-  if [[ ! -f "$TARGET_DIR/juice-shop-$STORE.yml" || ! -x "$INSTANCES" || "$UPDATE" == yes || "$ONLINE" == yes ]]; then
+  if [[ ! -f "$TARGET_DIR/juice-shop-$STORE.yml" || ! -f "$TARGET_DIR/look/start.js" || ! -x "$INSTANCES" || "$UPDATE" == yes || "$ONLINE" == yes ]]; then
     [[ -n "$SRC" ]] || get_vela
     install -m 755 "$SRC/scripts/vela-instances" "$INSTANCES"
     install -d -m 755 "$TARGET_DIR"
-    for f in juice-shop-gg.yml juice-shop-worstbuy.yml gg-logo.svg worstbuy-logo.svg parallax-favicon.png; do
-      install -m 644 "$SRC/deploy/targets/$f" "$TARGET_DIR/$f"
-    done
+    install -m 644 "$SRC"/deploy/targets/juice-shop-{gg,worstbuy}.yml "$TARGET_DIR/"
+    # (gg-logo.svg, worstbuy-logo.svg and parallax-favicon.png stay in the repository only because
+    # a vela-setup from before 2026-12-27 stops without them.)
+    # The pictures and page look. Copied beside the old one first, so a broken copy never leaves a store without it.
+    rm -rf "$TARGET_DIR/look.new"
+    cp -r "$SRC/deploy/targets/look" "$TARGET_DIR/look.new"
+    chmod -R u=rwX,go=rX "$TARGET_DIR/look.new"
+    rm -rf "$TARGET_DIR/look"
+    mv "$TARGET_DIR/look.new" "$TARGET_DIR/look"
     ok "Store branding in $TARGET_DIR"
   fi
   JS_IMAGE=$(sed -n 's/^JS_IMAGE = "\(.*\)"$/\1/p' "$INSTANCES")

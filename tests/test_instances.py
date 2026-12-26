@@ -106,6 +106,37 @@ class Instances(unittest.TestCase):
         self.assertEqual(self.run_it("setup", "worstbuy")[0], 0)
         self.assertEqual(self.run_it("teams", str(n))[0], 0)
 
+    def test_every_store_starts_with_its_look(self):
+        self.ready(1)
+        for call in [a for a in self.lab.calls if a[0] == "run"]:
+            self.assertIn("VELA_STORE=worstbuy", call)
+            self.assertIn("%s/look:/juice-shop/frontend/dist/frontend/assets/public/look:ro" % vi.TARGETS, call)
+            self.assertEqual(call[-2:], (vi.JS_IMAGE, "/juice-shop/frontend/dist/frontend/assets/public/look/start.js"))
+
+    def test_without_the_look_the_old_store_is_left_running(self):
+        self.ready(1)
+        self.solve("store", 3)
+        shutil.rmtree(vi.TARGETS + "/look")
+        code, out = self.run_it("setup", "worstbuy")
+        self.assertEqual((code, self.has("store")), (1, {3}))
+        self.assertIn("nothing was changed", out)
+
+    def test_store_files_name_only_pictures_that_exist(self):
+        targets = os.path.join(ROOT, "deploy", "targets")
+        for store in vi.STORES:
+            text = text_of("%s/juice-shop-%s.yml" % (targets, store))
+            pictures = re.findall(r"[ /](look/%s/\S+)" % store, text)
+            self.assertGreater(len(pictures), 10)
+            pictures += ["look/%s/%s" % (store, f) for f in ("brand.css", "brand.js")]
+            pictures += ["look/%s/%s" % (store, u) for u in re.findall(r"url\((\S+?)\)", text_of("%s/look/%s/brand.css" % (targets, store)))]
+            for f in pictures:
+                self.assertTrue(os.path.isfile(os.path.join(targets, f)), f)
+            # Challenges need these, in these places (the official guide counts from the top).
+            names = re.findall(r"(?m)^  - name: '(.+)'$", text)
+            self.assertEqual(names[8:11], ["OWASP SSL Advanced Forensic Tool (O-Saft)", "Christmas Super-Surprise-Box (2014 Edition)", "Rippertuer Special Juice"])
+            for key in ("urlForProductTamperingChallenge", "useForChristmasSpecialChallenge", "keywordsForPastebinDataLeakChallenge", "fileForRetrieveBlueprintChallenge"):
+                self.assertEqual(text.count("    %s:" % key), 1, key)
+
     def test_reset_touches_one_team_and_can_be_undone(self):
         self.ready()
         self.solve("team-1", 1); self.solve("team-2", 2, 3)

@@ -1,0 +1,33 @@
+/* Glitch & Grind's merch store, the G&G Shop: a gaming café after dark, in
+   square pixels. The café's name and logo may still change; the look is built so
+   only logo.svg, favicon.png and brand.js need to follow. */
+html[data-store="gg"] {
+  --ink: #0a2c2e; --quiet: #3f5f58; --ground: #0a2c2e; --ground-ink: #fbeccb; --card: #fbeccb; --soft: #f3dba6; --line: #e4cd98; --edge: #5c6f5f;
+  --bar: #06201f; --bar-ink: #fbeccb; --bar-edge: 4px solid #bdf03f;
+  --act: #17635f; --act-ink: #ffffff; --link: #17635f; --focus: #ff6f52; --pop: #bdf03f; --pop-ink: #0a2c2e;
+  --hero: #17635f; --hero-ink: #fbeccb; --dept: #0a2c2e; --dept-ink: #fbeccb; --foot: #06201f; --foot-ink: #fbeccb;
+  --head: "Jersey 10", "Courier New", monospace; --head-weight: 400; --head-space: .01em; --text: "Rubik", Arial, sans-serif;
+  --name-font: "Jersey 10", "Courier New", monospace; --name-weight: 400; --name-size: 27px;
+  --round: 0; --btn-round: 0; --card-edge: 0;
+  /* Pixel corners: two square steps cut out of each corner. */
+  --cut: 6px;
+  --card-cut: polygon(0 calc(var(--cut) * 2), var(--cut) calc(var(--cut) * 2), var(--cut) var(--cut), calc(var(--cut) * 2) var(--cut), calc(var(--cut) * 2) 0, calc(100% - var(--cut) * 2) 0, calc(100% - var(--cut) * 2) var(--cut), calc(100% - var(--cut)) var(--cut), calc(100% - var(--cut)) calc(var(--cut) * 2), 100% calc(var(--cut) * 2), 100% calc(100% - var(--cut) * 2), calc(100% - var(--cut)) calc(100% - var(--cut) * 2), calc(100% - var(--cut)) calc(100% - var(--cut)), calc(100% - var(--cut) * 2) calc(100% - var(--cut)), calc(100% - var(--cut) * 2) 100%, calc(var(--cut) * 2) 100%, calc(var(--cut) * 2) calc(100% - var(--cut)), var(--cut) calc(100% - var(--cut)), var(--cut) calc(100% - var(--cut) * 2), 0 calc(100% - var(--cut) * 2));
+  --hero-cut: var(--card-cut);
+  --btn-cut: polygon(0 5px, 5px 5px, 5px 0, calc(100% - 5px) 0, calc(100% - 5px) 5px, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 5px calc(100% - 5px), 0 calc(100% - 5px));
+}
+html[data-store="gg"][data-store] {
+  /* Picture slots. To use a finished picture, put it in this folder and change its name here. */
+  & .store-art { background-image: url(hero.svg); }   /* 1600 x 1200, see-through background */
+  & app-search-result .noResult { content: url(empty.svg); }   /* 1200 x 720 */
+  & .store-hero h1 { font-size: clamp(50px, 6vw, 124px); line-height: .86; }
+  & .store-depts a, & app-product .btn-basket { font-size: 17px; }
+  & app-product { --act: #bdf03f; --act-ink: #0a2c2e; }
+  & app-product .price { font-size: 34px; line-height: 1; margin-bottom: 10px; color: #0a2c2e; }
+  & app-product .ribbon { background: #ff6f52; color: #0a2c2e; }
+  & :is(h1, h2, .mat-headline-medium, .mat-headline-small) { font-size: 38px; }
+  & h3 { font-size: 30px; }
+  & h4 { font-size: 26px; }
+  & app-product-details .item-price { font-size: 44px; }
+  & app-navbar .app-name { font-size: 36px; }
+  & .store-foot strong { font-size: 28px; }
+}

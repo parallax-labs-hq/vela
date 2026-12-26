@@ -204,6 +204,7 @@ sudo vela-instances log
 - **DVWA** can be started and stopped (use the name dvwa). To clean it, open DVWA, go to **Setup / Reset DB** and select **Create / Reset Database**.
 - **The Juice Shop version is fixed** (20.5.0), so challenges don't change in the middle of a unit.
 - **Memory:** 95 to 130 MB per store when idle in the test, and never more than 512 MB for a team store. Made for ep-10, not for a Raspberry Pi.
+- **To change a store's look,** edit its folder in [deploy/targets/look](../deploy/targets/look) (colors and pictures) or its settings file next to it (products and prices), then update ep-10.
 
 ---
 

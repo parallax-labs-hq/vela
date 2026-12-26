@@ -1,0 +1,141 @@
+/* The shared skeleton of the practice stores. Colors, fonts and pictures come
+   from each store's own brand.css. Everything sits under html[data-store], twice,
+   so it wins over Juice Shop's own styles without touching them. Nothing here
+   hides or renames a part that a challenge or tutorial uses. */
+@font-face { font-family: "Archivo"; src: url(../fonts/archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Jersey 10"; src: url(../fonts/jersey-10.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Rubik"; src: url(../fonts/rubik.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+
+html[data-store][data-store] {
+  /* ---- Juice Shop's own color names, pointed at the store's ---- */
+  & body {
+    --mat-sys-background: var(--ground); --mat-sys-surface: var(--ground); --mat-sys-on-surface: var(--ink); --mat-sys-on-background: var(--ink);
+    --mat-sys-on-surface-variant: var(--quiet); --mat-sys-surface-variant: var(--soft);
+    --mat-sys-surface-container: var(--card); --mat-sys-surface-container-low: var(--card); --mat-sys-surface-container-lowest: var(--card);
+    --mat-sys-surface-container-high: var(--card); --mat-sys-surface-container-highest: var(--soft);
+    --mat-sys-primary: var(--act); --mat-sys-on-primary: var(--act-ink); --mat-sys-tertiary: var(--link); --mat-sys-on-tertiary: var(--card);
+    --mat-sys-secondary-container: var(--soft); --mat-sys-on-secondary-container: var(--ink);
+    --mat-sys-outline: var(--edge); --mat-sys-outline-variant: var(--line);
+    --theme-background: var(--card); --theme-background-lighter: var(--card); --theme-background-light: var(--soft);
+    --theme-background-darker: var(--ground); --theme-background-dark: var(--soft); --theme-background-darkest: var(--soft);
+    --theme-text: var(--ink); --theme-text-lighter: var(--ink); --theme-text-light: var(--ink); --theme-text-darker: var(--quiet); --theme-text-dark: var(--quiet);
+    --theme-text-fade-10: var(--ink); --theme-text-fade-20: var(--quiet); --theme-text-fade-30: var(--quiet); --theme-text-fade-40: var(--quiet); --theme-text-fade-50: var(--quiet);
+    --theme-primary: var(--act); --theme-primary-dark: var(--act); --theme-primary-darker: var(--act); --theme-primary-light: var(--act); --theme-primary-lighter: var(--act);
+    --theme-accent: var(--link); --theme-thumbnail-border: 0;
+    --mat-form-field-outlined-outline-color: var(--edge); --mat-form-field-outlined-focus-outline-color: var(--link);
+    --mat-sidenav-content-background-color: var(--ground); --mat-sidenav-container-background-color: var(--card); --mat-sidenav-container-text-color: var(--ink);
+    --mat-menu-container-color: var(--card); --mat-menu-item-label-text-color: var(--ink); --mat-menu-item-icon-color: var(--ink);
+    font-family: var(--text); color: var(--ink); background: var(--ground);
+  }
+  & .mat-drawer-container { background: var(--ground) var(--pattern, none); color: var(--ink); }
+  & :is(button, input, textarea, select, .mat-mdc-button-base, .mat-mdc-menu-item-text, .mat-mdc-form-field, .mat-mdc-card, .mat-mdc-dialog-container, .mat-mdc-table, .mat-mdc-cell, .mat-mdc-header-cell, .mat-mdc-paginator, .mat-expansion-panel-header, .mat-mdc-snack-bar-container, .mdc-list-item__primary-text) { font-family: var(--text); }
+  & mat-icon { font-family: "Material Icons"; }
+  & :is(h1, h2, h3, h4, .mat-headline-medium, .mat-headline-small, .mat-mdc-card-title) { font-family: var(--head); font-weight: var(--head-weight); font-stretch: var(--head-width, 100%); letter-spacing: var(--head-space, 0); color: var(--ink); line-height: 1.1; }
+  & a:is(:link, :visited) { color: var(--link); }
+  & a.mat-mdc-list-item, & a.mat-mdc-button-base { color: inherit; }
+  & :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  /* ---- Top bar ---- */
+  & app-navbar mat-toolbar { background: var(--bar); color: var(--bar-ink); --mat-toolbar-container-background-color: var(--bar); --mat-toolbar-container-text-color: var(--bar-ink); box-shadow: none; border-bottom: var(--bar-edge); margin: 0 0 clamp(16px, 2vw, 32px); padding: 10px 0; }
+  & app-navbar .navbar-row { padding: 0 clamp(8px, 2.5vw, 64px); }
+  & app-navbar :is(button, mat-icon, .mat-mdc-button, span) { color: var(--bar-ink); --mat-button-text-label-text-color: var(--bar-ink); --mat-icon-button-icon-color: var(--bar-ink); }
+  & app-navbar .logo { height: 58px; max-height: 58px; }
+  & app-navbar .nav-home-button { height: 64px; }
+  & app-navbar .app-name { font-family: var(--head); font-weight: var(--head-weight); font-stretch: var(--head-width, 100%); letter-spacing: var(--head-space, 0); font-size: clamp(22px, 1.6vw, 34px); padding-left: 14px; }
+  & app-navbar .warn-notification { background: var(--pop) !important; color: var(--pop-ink) !important; font-family: var(--text); font-weight: 700; }
+  & sidenav mat-toolbar { background: var(--bar); color: var(--bar-ink); --mat-toolbar-container-text-color: var(--bar-ink); box-shadow: none; }
+  & sidenav mat-toolbar h2 { color: var(--bar-ink) !important; padding-left: 16px; }
+  & .mat-drawer { background: var(--card); color: var(--ink); border: 0; }
+  & sidenav :is(a, mat-icon, .menu-text, h3, .mdc-list-item__primary-text) { color: var(--ink); }
+
+  /* ---- Buttons, fields, cards ---- */
+  & :is(.mat-mdc-raised-button, .mat-mdc-unelevated-button):not(:disabled) { background: var(--act); color: var(--act-ink); --mat-button-protected-label-text-color: var(--act-ink); box-shadow: var(--btn-shadow, none); }
+  & :is(.mat-mdc-raised-button, .mat-mdc-unelevated-button, .mat-mdc-outlined-button) { border-radius: var(--btn-round); font-weight: 700; font-size: 16px; min-height: 42px; }
+  & :is(.mat-mdc-raised-button, .mat-mdc-unelevated-button) { clip-path: var(--btn-cut, none); }
+  & :is(.mat-mdc-raised-button, .mat-mdc-unelevated-button):not(:disabled) :is(mat-icon, i) { color: inherit; }
+  & :is(.mat-mdc-raised-button, .mat-mdc-unelevated-button):disabled { background: var(--soft); color: var(--quiet) !important; box-shadow: none; }
+  & .mat-mdc-outlined-button:not(:disabled) { color: var(--ink); border: 2px solid var(--ink); }
+  & .mat-mdc-card, & .mat-expansion-panel { background: var(--card); color: var(--ink); border: var(--card-edge); border-radius: var(--round); box-shadow: none; }
+  & .mat-mdc-dialog-container .mdc-dialog__surface { background: var(--card); color: var(--ink); border: var(--card-edge); border-radius: var(--round); }
+  & :is(.mat-elevation-z6, .mat-elevation-z8) { box-shadow: none; }
+  & :is(.mat-mdc-form-field-hint, .mat-mdc-form-field-counter) { color: var(--quiet); }
+  & score-board .filter-row > button mat-icon, & score-board .options-group mat-icon { color: var(--ground-ink); }
+  & .mat-mdc-form-field { --mdc-outlined-text-field-container-color: transparent; }
+  & :is(.mat-mdc-table, .mat-mdc-paginator) { background: var(--card); color: var(--ink); }
+  & .mat-mdc-chip { background: var(--soft) !important; color: var(--ink) !important; border: 0; }
+  & .mat-mdc-chip .mdc-evolution-chip__text-label { color: var(--ink); }
+  & .mat-mdc-snack-bar-container .mdc-snackbar__surface { background: var(--bar); color: var(--bar-ink); }
+  & .mat-mdc-snack-bar-container .mat-mdc-snack-bar-label { color: var(--bar-ink); }
+  & .mat-mdc-snack-bar-container button { color: var(--pop) !important; }
+  & .cc-window { background: var(--bar) !important; color: var(--bar-ink) !important; font-family: var(--text); border-radius: var(--round); }
+  & .cc-window .cc-link { color: var(--bar-ink); opacity: 1; }
+  & .cc-window .cc-btn { background: var(--pop) !important; color: var(--pop-ink) !important; border-radius: var(--btn-round); }
+
+  /* ---- Shop window ---- */
+  & app-search-result .container { width: auto; max-width: none; margin: 0; padding: 0 clamp(16px, 2.5vw, 64px) 32px; }
+  & app-search-result .heading { background: none; padding: 0; margin: 30px 0 16px; border: 0; }
+  & app-search-result .heading, & app-search-result .heading > div { font-family: var(--head); font-weight: var(--head-weight); font-stretch: var(--head-width, 100%); letter-spacing: var(--head-space, 0); font-size: clamp(26px, 2.2vw, 40px); line-height: 1.1; color: var(--ground-ink); }
+  & app-search-result .products-grid { grid-template-columns: repeat(auto-fill, minmax(min(clamp(240px, 11vw, 380px), 100%), 1fr)); gap: clamp(16px, 1.4vw, 28px); }
+  & app-search-result .paginator { background: none; color: var(--ground-ink); --mat-paginator-container-text-color: var(--ground-ink); --mat-paginator-enabled-icon-color: var(--ground-ink); }
+  & app-search-result .paginator :is(.mat-mdc-select-value, .mat-mdc-select-arrow) { color: var(--ground-ink); }
+  & app-search-result .emptyState { width: min(720px, 100%); padding: 24px; }
+  & app-search-result .noResult { width: 100%; }
+  & app-search-result .noResultText { font-size: 20px; }
+
+  & app-product .mat-card { border: var(--card-edge); border-radius: var(--round); overflow: hidden; clip-path: var(--card-cut, none); transition: transform .18s; }
+  & app-product .mat-card:hover { transform: translateY(-4px); }
+  & app-product .image-container { border: 0; aspect-ratio: .9; }
+  & app-product .image-container::before { content: none; }
+  & app-product .img-thumbnail { max-height: none; object-fit: cover; border-radius: 0; }
+  & app-product .info-box { text-align: left; }
+  & app-product .name { font-family: var(--name-font, var(--text)); font-weight: var(--name-weight, 700); font-size: var(--name-size, 19px); line-height: 1.2; margin: 16px 0 0; color: var(--ink); }
+  & app-product .footer { padding: 14px 16px 16px; }
+  & app-product .btn-basket { height: 46px; box-shadow: none; }
+  & app-product .btn-basket::before { content: none; }
+  & app-product .icon-basket { position: static; margin-right: 6px; }
+  & app-product .price { font-family: var(--head); font-weight: var(--head-weight); margin: 0; }
+  & app-product .expired { color: inherit; opacity: 1; }
+  & app-product .ribbon { background: var(--pop); color: var(--pop-ink); font: 700 15px/1 var(--text); text-shadow: none; box-shadow: none; padding: 11px 0; }
+  & app-product .ribbon-sold { background: var(--ink); color: var(--card); }
+
+  & .cdk-overlay-pane:has(app-product-details) { width: min(820px, 94vw) !important; max-width: 94vw !important; }
+  & app-product-details .img-thumbnail { width: min(300px, 70vw); border-radius: calc(var(--round) * .6); padding: 0; }
+  & app-product-details h1 { font-size: 30px; margin: 0 0 12px; overflow-wrap: break-word; }
+  & app-product-details .item-price { font-family: var(--head); font-weight: var(--head-weight); font-size: 34px; margin-top: 6px; word-break: normal; }
+
+  /* ---- Score board and the "you solved it" bar ---- */
+  & challenge-card { background: var(--card); color: var(--ink); }
+  & challenge-card .description-row code:hover { background: var(--soft); }
+  & challenge-card :is(.badge.completed, .badge.partially-completed, .badge.not-completable), & challenge-card :is(.badge.completed, .badge.partially-completed, .badge.not-completable) mat-icon { background-color: var(--link); color: var(--card) !important; }
+  & challenge-card .badge .badge-status { background: var(--card); color: var(--ink); }
+  & .pill { background: var(--soft) !important; color: var(--ink) !important; }
+  & .pill:is(.selected, .active) { background: var(--pop) !important; color: var(--pop-ink) !important; }
+  & app-challenge-solved-notification .accent-notification { background: var(--act) !important; border-radius: var(--round); border: 2px solid var(--ground-ink); }
+  & app-challenge-solved-notification .accent-notification button { border: 2px solid currentColor; }
+
+  /* ---- What store.js adds: the window display and the footer ---- */
+  & .store-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 24px clamp(24px, 4vw, 96px); background: var(--hero) var(--hero-pattern, none); color: var(--hero-ink); border-radius: var(--round); clip-path: var(--hero-cut, none); padding: clamp(24px, 3vw, 64px) clamp(20px, 4vw, 88px); overflow: hidden; }
+  & .store-hero h1 { color: inherit; font-size: clamp(38px, 4.6vw, 92px); line-height: .98; margin: 0; text-wrap: balance; }
+  & .store-hero p { font-size: clamp(18px, 1.3vw, 24px); line-height: 1.45; margin: 18px 0 0; max-width: 34em; }
+  & .store-art { aspect-ratio: 16 / 12; background: center / contain no-repeat; max-height: 460px; width: 100%; }
+  & .store-depts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  & .store-depts a { background: var(--dept); color: var(--dept-ink); font-weight: 700; font-size: 17px; padding: 10px 18px; border-radius: var(--btn-round); clip-path: var(--btn-cut, none); text-decoration: none; }
+  & .store-depts a:hover { background: var(--pop); color: var(--pop-ink); text-decoration: none; }
+  & .store-foot { background: var(--foot); color: var(--foot-ink); margin-top: auto; padding: 36px clamp(16px, 2.5vw, 64px) 96px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 24px clamp(24px, 4vw, 80px); font-size: 16px; line-height: 1.5; }
+  & mat-sidenav-content { display: flex; flex-direction: column; }
+  & mat-sidenav-content > :nth-last-child(2) { margin-bottom: 56px; }
+  & mat-sidenav-content > * { flex: none; }
+  & .store-foot p { margin: 0; max-width: 46ch; }
+  & .store-foot strong { display: block; font-family: var(--head); font-weight: var(--head-weight); font-stretch: var(--head-width, 100%); font-size: 22px; margin-bottom: 6px; }
+
+  @media (max-width: 760px) {
+    & .store-hero { grid-template-columns: 1fr; }
+    & .store-art { order: -1; aspect-ratio: 16 / 9; }
+    & app-navbar .logo { height: 46px; }
+    & app-search-result .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    & app-product .name { font-size: 16px; padding: 0 12px; }
+    & app-product .footer { padding: 12px; }
+    & app-product .btn-basket { font-size: 14px; padding: 0 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) { & * { transition: none !important; } }
+}
