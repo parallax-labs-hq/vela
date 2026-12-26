@@ -1125,7 +1125,8 @@ case "$ROLE" in
     ;;
   endpoint)
     if ! command -v osqueryi >/dev/null && [[ -n "$BUNDLE" ]]; then
-      deb=$(ls "$BUNDLE"/osquery/osquery_*_"$ARCH".deb "$BUNDLE"/osquery/*"$ARCH"*.deb 2>/dev/null | head -1 || true)
+      # osquery_ only: osquery-dbgsym_ (debugging extras) does not install alone.
+      deb=$(ls "$BUNDLE"/osquery/osquery_*"$ARCH"*.deb 2>/dev/null | head -1 || true)
       [[ -n "$deb" ]] && apt-get install -y -q "$deb" >/dev/null && systemctl disable --now osqueryd >/dev/null 2>&1 || true
     fi
     if [[ -f /etc/vela/animus.env && -x /usr/local/bin/vela-animus && "$UPDATE" == no ]] && command -v osqueryi >/dev/null; then

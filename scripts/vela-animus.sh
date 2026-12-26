@@ -49,9 +49,11 @@ put() {  # put KEY VALUE into the settings file
 install_osquery() {
   if command -v osqueryi >/dev/null; then say "osquery already installed: $(osqueryi --version)"; return; fi
   local arch rx url tmp
+  # Only the program itself, osquery_<version>: each release also has an
+  # osquery-dbgsym package (debugging extras), which does not install alone.
   case "$(dpkg --print-architecture)" in
-    arm64) rx='linux[._-](arm64|aarch64)\.deb$' ;;
-    amd64) rx='linux[._-](amd64|x86_64)\.deb$' ;;
+    arm64) rx='(^|/)osquery_[^/]*linux[._-](arm64|aarch64)\.deb$' ;;
+    amd64) rx='(^|/)osquery_[^/]*linux[._-](amd64|x86_64)\.deb$' ;;
     *) die "no osquery package for $(dpkg --print-architecture). See https://osquery.io/downloads/official" ;;
   esac
   say "Downloading osquery from its official GitHub releases (https://github.com/osquery/osquery/releases)"
