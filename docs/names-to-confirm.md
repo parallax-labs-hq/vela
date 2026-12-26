@@ -772,6 +772,10 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 | WorstBuy departments: Smart Home, Computers, Audio, Leftovers, Regret Protection | Links on the WorstBuy home page |
 | WorstBuy products: Toaster With Wi-Fi, Smart Mug (needs an update), Mystery Cable Bundle, Open-Box Headphones (left side only), Gaming Chair, 3 Wheels, Ultra-Thin Laptop, Glowly Smart Bulb, Keyboard, No Space Bar, Router With 14 Antennas, Printer (it knows), Extended Warranty Umbrella, Staff Hoodie | The store's twelve products |
 | "Prices so low, we forgot to finish the products." | WorstBuy's headline |
+| As-Is | WorstBuy's helper robot |
+| Final Sale Orange, Clearance Ink, Name Tag Indigo, Packing Peach, Shelf Lilac, Open Box Mint, Receipt | WorstBuy's colors, in the [style guide](https://parallax-labs.org/brands/worstbuy/) |
+| The falling y | WorstBuy's wordmark: the last letter has come loose |
+| Arcade Carpet | **Chosen by parallax 2026-12-26** for all company art on Parallax Labs sites and branding |
 | G&G Shop departments: Coffee Bar, Snacks, Game Gear, Wearables | Links on the G&G Shop home page |
 | G&G Shop products: Harbor Cup Jersey, Respawn Roast Coffee, Lag Latte (canned), Pixel Mug, Rage-Quit Stress Ball, Desk Mat, Harbor Map, Boss Fight Brownie, Café Hoodie | The shop's eight products |
 | "Good coffee. Bad ping." | The G&G Shop's headline |
