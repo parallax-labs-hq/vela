@@ -155,7 +155,11 @@ dir rsw-*
    MAC address keeps WinBox connected while the router's address changes.
 4. **Login:** admin. **Password:** the one on the sticker. Click
    **Connect**.
-5. If it asks, set a new admin password and record it.
+5. A **RouterOS Default Configuration** window opens. Click **OK**, not
+   **Remove Configuration**. The setup script needs the default
+   configuration and turns it into the lab setup itself. (No window? The
+   router was opened before: go on.)
+6. If it asks, set a new admin password and record it.
 
 **You should see:** the WinBox window for the router. The title bar shows
 its identity, **MikroTik** on a new router.
@@ -174,7 +178,7 @@ run the line below, type **y**, and wait 2 minutes.
 /system reset-configuration skip-backup=yes
 ```
 
-Then connect again as in step 3, parts 3 to 5. The password is the
+Then connect again as in step 3, parts 3 to 6. The password is the
 sticker one again. Cannot log in at all? Reset it with its reset button, as
 the [user manual](https://help.mikrotik.com/docs/spaces/UM/pages/141197359/RB5009UPr+S+IN)
 shows.
@@ -327,7 +331,8 @@ Run the check script whenever it joins a range.
 | Step 3: "wrong username or password" | Use the sticker password. If it was changed and lost, reset the router with its reset button as the user manual shows |
 | Step 4: the version did not change | The .npk was for another architecture. Download the **ARM64** main package and repeat step 4 |
 | Step 6: "This router ... has no port ..., so it is not rsw-01" | WinBox is connected to a different MikroTik, such as one on your home network. Nothing was changed. Connect to the RB5009 (step 3, part 3) and upload the scripts there |
-| Step 6: "No bridge named 'bridge'" | The router is not on the factory default configuration. Do the "Router used before?" reset in step 3 |
+| Step 3: you clicked **Remove Configuration** | Nothing is broken, but the router has no address or settings now. In **Neighbors**, connect by its **MAC Address** (password: the one you set, else the sticker one, else empty). Do the "Router used before?" reset in step 3, connect again and click **OK** this time |
+| Step 6: "No bridge named 'bridge'" | The router is not on the factory default configuration (**Remove Configuration** was clicked, or it was set up by hand). Do the "Router used before?" reset in step 3 |
 | Step 6: WinBox disconnects | You connected by IP address. In Neighbors, connect again by **MAC Address** and run step 6 again: it is safe to repeat |
 | Step 6: the name came out as rsw-01, but it is a demo device | The velaName line was skipped. Run it, then run the setup script again: the name and address change to px-rsw-01 and 10.44.0.101 |
 | Step 6: "velaName must be rsw-01 ..." | The name has a typing mistake. Nothing was changed. Run the velaName line again exactly as shown, then the setup script |

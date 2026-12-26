@@ -118,7 +118,9 @@ same version.
    cAP ax (Identity **MikroTik**, Board **cAP ax**), click its **MAC
    Address**, not its IP address.
 4. **Login:** admin. **Password:** the one on ap-01's sticker. Click
-   **Connect**. If it asks, set a new admin password and record it.
+   **Connect**. If a **RouterOS Default Configuration** window opens, click
+   **OK**: the next part clears the settings. If it asks, set a new admin
+   password and record it.
 5. Click **New Terminal** and run:
 
 ```

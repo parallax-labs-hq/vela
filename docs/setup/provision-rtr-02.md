@@ -139,7 +139,11 @@ through GitHub's API, which always serves the newest version.
    MAC address keeps WinBox connected while the router's addresses change.
 4. **Login:** admin. **Password:** the one on the sticker (empty on a
    hEX S with no sticker). Click **Connect**.
-5. If it asks, set a new admin password and record it.
+5. A **RouterOS Default Configuration** window opens. Click **OK**, not
+   **Remove Configuration**. The setup script needs the default
+   configuration and turns it into the lab setup itself. (No window? The
+   router was opened before: go on.)
+6. If it asks, set a new admin password and record it.
 
 **You should see:** the WinBox window for the router. The title bar shows
 its identity, **MikroTik** on a new router.
@@ -155,7 +159,7 @@ Terminal**, run the line below, type **y**, and wait 2 minutes.
 /system reset-configuration skip-backup=yes
 ```
 
-Then connect again as in step 3, parts 3 to 5. The password is the
+Then connect again as in step 3, parts 3 to 6. The password is the
 sticker one (or empty) again.
 
 </details>
@@ -298,7 +302,8 @@ is the same.
 | Step 3: the router is not in Neighbors | Check the cable is in ether3 and the lights are on. Wait 1 more minute and click **Refresh** |
 | Step 3: "wrong username or password" | Use the sticker password, or an empty password on a hEX S with no sticker. If it was changed and lost, reset it with its reset button as the user manual shows |
 | Step 4: the version did not change | The .npk was for another architecture. Download the **MMIPS** main package and repeat step 4 |
-| Step 6: "No bridge named 'bridge'" | The router is not on the factory default configuration. Do the "Router used before?" reset in step 3 |
+| Step 3: you clicked **Remove Configuration** | Nothing is broken, but the router has no address or settings now. In **Neighbors**, connect by its **MAC Address** (password: the one you set, else the sticker one, else empty). Do the "Router used before?" reset in step 3, connect again and click **OK** this time |
+| Step 6: "No bridge named 'bridge'" | The router is not on the factory default configuration (**Remove Configuration** was clicked, or it was set up by hand). Do the "Router used before?" reset in step 3 |
 | Step 6: WinBox disconnects | You are on ether1 or ether2. Move the cable to ether3, connect by **MAC Address** in Neighbors, and run step 6 again: it is safe to repeat |
 | Check: "Static routes are present" | A lab's routes are still on rtr-02. Put the provisioned settings back (above) |
 | Check: "A link is not in the LAN list" | Run step 6 again. Without it the factory firewall refuses WinBox and ssh across the links |
