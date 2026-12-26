@@ -695,13 +695,17 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 | `vela.wiring`, `/api/wiring` | The event, and the address the map reads |
 | "Unknown switch", "Ports read", "Named by", "How we know" | New words on the map |
 
-## Challenge control (proposed in ADR 0008, 2026-12-25; nothing built yet)
+## Challenge control (ADR 0008, accepted 2026-12-26)
 
 | Name | What it is |
 |---|---|
-| **Challenges** | The proposed admin-only view with one panel per challenge tool |
+| **Challenges** | The admin-only view with one panel per challenge tool |
 | **Ferry Terminal** | Our own command-line game, in the place of a Bandit copy; named after Kestrel Bay's Old Ferry Terminal |
-| `vela-instances` | The proposed helper and command that starts, stops and resets challenge tools on the machine that runs them |
+| `vela-instances` (`teams`, `reset`, `undo`, `start`, `stop`, `log`), service `vela-instances` | The command on ep-10 that runs the practice targets, and the service that keeps progress and reports to Vela |
+| `store`, `team-1` to `team-12`, `dvwa` | The targets' names in that command; containers `vela-juice-shop-team-1` and so on |
+| **Juice Shop** (id `juice-shop`, icon ▣), **DVWA** (id `dvwa`, icon ▢) | The two panels in the Challenges view |
+| "WorstBuy, Team 1" | What a team's store calls itself on its own pages |
+| `vela.instances`, `/api/instances`, `/etc/vela/instances.json` | The event, the address the panels read, and the settings file |
 | parallax-labs.org/vela-challenges | The clickable mockup |
 
 ## Store warm-up (2026-12-25)

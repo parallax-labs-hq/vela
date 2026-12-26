@@ -17,6 +17,7 @@ Pi 5 cost (estimate, confirm with benchmarks): ~30-60 MB RAM, well under
 import json
 import os
 import queue
+import re
 import sqlite3
 import threading
 import time
@@ -571,6 +572,39 @@ def hardware_doc(h):
     return {"checked": min(h["checked"], time.time()), "result": max((i["level"] for i in items), key=HARDWARE_LEVELS.index, default="ok"), "items": items}
 
 
+INSTANCES = {}                 # device -> latest report from vela-instances: its practice targets, newest only
+INSTANCE_NAMES = re.compile(r"store|dvwa|team-([1-9]|1[0-2])")
+INSTANCE_STATES = ("up", "starting", "stopped")
+
+
+def instances_doc(d):
+    """A vela-instances report with nothing in it but what the panels show, or None if it is not one."""
+    if not isinstance(d, dict) or not isinstance(d.get("instances"), list):
+        return None
+
+    def num(x, top=1e11):
+        return max(0, min(x, top)) if isinstance(x, (int, float)) and x == x else 0
+    # Times come from ep-10's own clock, which a closed lab never corrects: turn them into ours.
+    rows, off = [], time.time() - num(d["now"]) if num(d.get("now")) else 0
+    for i in d["instances"][:20]:
+        if not isinstance(i, dict) or not INSTANCE_NAMES.fullmatch(str(i.get("name"))) or i.get("state") not in INSTANCE_STATES:
+            continue
+        r = {"name": i["name"], "tool": "dvwa" if i["name"] == "dvwa" else "juice-shop", "port": int(num(i.get("port"), 65535)), "state": i["state"]}
+        if r["tool"] == "juice-shop":
+            r["reset"] = num(i.get("reset")) + off if num(i.get("reset")) else 0
+            if isinstance(i.get("solved"), int):
+                recent = [x for x in i.get("recent") or [] if isinstance(x, dict)] if isinstance(i.get("recent"), list) else []
+                r.update(solved=num(i["solved"], 999), usable=num(i.get("usable"), 999),
+                         recent=[{"name": str(x.get("name", ""))[:80], "stars": int(num(x.get("stars"), 6)), "at": num(x.get("at")) + off} for x in recent[:5]])
+        rows.append(r)
+    return {"store": str(d.get("store", ""))[:40], "received": time.time(), "instances": rows}
+
+
+def instances_view():
+    with HEALTH_LOCK:
+        return [dict(d, device=n, now=time.time()) for n, d in sorted(INSTANCES.items())]
+
+
 FLOW_BUDGET = {"sec": 0, "used": 0}
 HOST_FACTS = {}   # ANIMUS: sensor -> latest vela.host_facts from detego/host/vela_host.py
 HOST_CHECK = {"requested": 0.0}   # ANIMUS "Check now": vela-host asks osquery at once when this is newer than its last round
@@ -609,6 +643,19 @@ def ingest(events, store, forward=True):
             if h and e["vela"]["sensor"]:
                 store.save_hardware(str(e["vela"]["sensor"])[:40], h)
                 publish("hardware", store.hardware())
+                if forward and CFG["forward_url"]:
+                    _forward(e)
+            else:
+                STATS["rejected"] += 1
+            continue
+        if ds == "vela.instances":        # practice targets on ep-10, from scripts/vela-instances (latest only, not stored)
+            d, name = instances_doc(e["vela"].get("instances")), str(e["vela"]["sensor"] or "")[:40]
+            with HEALTH_LOCK:
+                keep_it = bool(d and name and (name in INSTANCES or len(INSTANCES) < 20))
+                if keep_it:
+                    INSTANCES[name] = d
+            if keep_it:
+                publish("instances", instances_view())
                 if forward and CFG["forward_url"]:
                     _forward(e)
             else:
@@ -1211,6 +1258,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {"wiring": self.store.wiring()})
         if path == "/api/hardware":       # latest hardware check per device, from vela-hardware
             return self._send(200, {"devices": self.store.hardware()})
+        if path == "/api/instances":      # practice targets and each team's progress, from vela-instances
+            return self._send(200, {"devices": instances_view()})
         if self.blue("GET", path, args):
             return
         return self.static(path)

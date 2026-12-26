@@ -18,7 +18,8 @@ evidence sheets and the questions to answer.
 | Leads into | [Campaign 14: Secure the store](project-14-secure-the-store.md) |
 
 > **Authorization, isolation, consent.** The only target is the practice
-> store at http://10.44.0.70:3000/, used only from sen-RT1, on the closed lab
+> store at http://10.44.0.70:3000/ (or your team's own store, at the address
+> your instructor gives you), used only from sen-RT1, on the closed lab
 > network, with a supervising adult in the room. Trying any of this on
 > another website, including your school's, is illegal and breaks your lab
 > agreement. Every person and record in the store is made up.
@@ -134,7 +135,7 @@ You don't need to know Juice Shop first. Stay one day ahead of the class.
 | Check | How |
 |---|---|
 | ep-10 and sen-RT1 are ready | Run the check below on each. It ends in **READY** |
-| The store starts clean | Close every browser window that has the store open **first**, then run the reset on ep-10. An open window can put old progress back |
+| Day 1 only: the store starts clean | Run the reset on ep-10. After that, progress is kept from day to day |
 | sen-RT1 has its scope | Run the scope line on sen-RT1 |
 | Paperwork | LIVE sign-off and lab agreements on file ([classroom use](../../classroom-use.md)) |
 
@@ -158,7 +159,7 @@ sudo vela-play scope cyb-p14
 
 ### Good to know
 
-- **One store has one Score Board.** Everyone who opens it sees the same solved challenges. With several teams, give each its own day or reset between them.
+- **One store has one Score Board.** Everyone who opens it sees the same solved challenges. With several teams, [give each team its own store](../../range-tools.md#vela-instances-a-juice-shop-for-every-team).
 - **Skip these:** the chatbot and Web3 challenges need outside services, Bonus Payload plays a clip from the internet, and the Score Board marks 18 others as unavailable on Docker.
 - **The store sells juice.** Only its name, colors and welcome message are WorstBuy's.
 - **Not checked yet:** we opened the first tutorial in the WorstBuy version. Your day-before run is the first check of the others.

@@ -15,6 +15,7 @@ The commands are installed by `vela-setup` for the roles that use them:
 | Command | On | What it does |
 |---|---|---|
 | `vela-hardware` | every provisioned device | Checks the device's own drives, memory, temperature, space and network ports, once a day and at every start, and shows a warning in Vela |
+| `vela-instances` | ep-10 (the practice target) | Runs a Juice Shop for every team: start, stop, reset and undo, and shows each team's progress in Vela |
 | `vela-zone` | every provisioned device | Moves the device into a lab zone (a VLAN subnet) and back to zone 0 |
 | `vela-fault` | endpoints (ep-01 … ep-29) | Plants and clears named, harmless faults for troubleshooting labs |
 | `vela-play` | endpoints and sen-RT | Runs range plays: setup steps on an endpoint, scope-checked red-team steps on sen-RT |
@@ -67,6 +68,96 @@ watches the drive during the install
 
 > Tested on virtual machines with made-up faults (2026-12-25). Not yet run on
 > real drives, a Raspberry Pi or real network ports.
+
+---
+
+## vela-instances: a Juice Shop for every team
+
+ep-10 runs one **class store** and, when you want them, a store for each team.
+Teams can't change each other's stores by accident, and you can clean one
+without touching the rest.
+
+> **First run.** Tested with real Juice Shop copies in the cloud (2026-12-26).
+> Not yet run on ep-10.
+
+### Give every team a store
+
+On ep-10, with your number of teams in place of 4:
+
+| Option | Fill in | What it does |
+|---|---|---|
+| **teams** | 4 | How many team stores run: 1 to 12. 0 removes them all |
+
+```
+sudo vela-instances teams 4
+```
+
+**You should see:** one line for each store, with **up** next to it.
+
+| Store | Address |
+|---|---|
+| Class store | http://10.44.0.70:3000 |
+| Team 1 | http://10.44.0.70:3001 |
+| Team 2 | http://10.44.0.70:3002 |
+| ... | One number higher for each team, up to Team 12 at 3012 |
+
+Each team's store shows its team number in its name, such as "WorstBuy, Team 2".
+
+### Reset a store
+
+| Option | Fill in | What it does |
+|---|---|---|
+| **reset** | team-2 | Which store to clean: store (the class store), team-1 to team-12, or teams for every team store (it asks first) |
+
+```
+sudo vela-instances reset team-2
+```
+
+**You should see:** "team-2 is clean" within a few seconds. Students can leave
+the store open in their browsers; they only need to reload the page.
+
+**Reset the wrong one?** The progress was saved first. Put it back:
+
+```
+sudo vela-instances undo team-2
+```
+
+### The other commands
+
+See every store, its state and how many challenges are solved:
+
+```
+sudo vela-instances
+```
+
+Turn one store off:
+
+```
+sudo vela-instances stop team-2
+```
+
+Turn it back on, with its progress:
+
+```
+sudo vela-instances start team-2
+```
+
+See who reset what, and when:
+
+```
+sudo vela-instances log
+```
+
+### Good to know
+
+- **Progress lasts** from one class to the next, even if ep-10 is turned off. Only a reset clears it.
+- **In Vela,** admins get a **Challenges** view with a Juice Shop panel and a DVWA panel. They are view only: resets are typed on ep-10 until the dashboard has https.
+- **One team per computer.** A browser keeps one sign-in for all of ep-10's stores, so two teams should not share a computer without signing out.
+- **Nothing locks a store.** A team that types another team's address can open that store.
+- **"94" is the number of challenges that can work here.** Juice Shop has 118: 18 are switched off for safety, and 6 need an AI model or the internet.
+- **DVWA** can be started and stopped (use the name dvwa). To clean it, open DVWA, go to **Setup / Reset DB** and select **Create / Reset Database**.
+- **The Juice Shop version is fixed** (20.5.0), so challenges don't change in the middle of a unit.
+- **Memory:** 95 to 130 MB per store when idle in the test, and never more than 512 MB for a team store. Made for ep-10, not for a Raspberry Pi.
 
 ---
 

@@ -56,6 +56,23 @@ class StoreAPI(unittest.TestCase):
         except urllib.error.HTTPError as e:
             return e.code, json.loads(e.read().decode() or "{}")
 
+    def test_instances_report(self):
+        def rep(doc, sensor="ep-10"):
+            return self.ingest({"event": {"kind": "state", "dataset": "vela.instances"}, "vela": {"source": "vela-instances", "sensor": sensor, "instances": doc}})
+        old = time.time() - 86400                      # ep-10's clock is a day behind
+        rep({"store": "WorstBuy", "now": old, "extra": "x", "instances": [
+            {"name": "team-2", "tool": "juice-shop", "port": 3002, "state": "up", "solved": 2, "usable": 94, "reset": 0, "flag": "secret",
+             "recent": [{"name": "Privacy Policy", "stars": 1, "at": old - 60, "flag": "secret"}, "junk"]},
+            {"name": "dvwa", "tool": "dvwa", "port": 80, "state": "up"},
+            {"name": "team-13", "state": "up"}, {"name": "<b>", "state": "up"}, {"name": "team-1", "state": "??"}, 7]})
+        code, d = self.call("GET", "/api/instances")
+        self.assertEqual((code, [d["devices"][0]["device"], [i["name"] for i in d["devices"][0]["instances"]]]), (200, ["ep-10", ["team-2", "dvwa"]]))
+        self.assertAlmostEqual(d["devices"][0]["instances"][0]["recent"][0]["at"], time.time() - 60, delta=5)
+        self.assertNotIn("secret", json.dumps(d))
+        for bad in (None, [], {"instances": 4}, "x"):
+            rep(bad, "ep-11")
+        self.assertEqual(len(self.call("GET", "/api/instances")[1]["devices"]), 1)
+
     def ingest(self, *events):
         return self.call("POST", "/api/ingest", "\n".join(json.dumps(e) for e in events).encode())
 

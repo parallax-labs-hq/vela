@@ -39,7 +39,7 @@ body {
 
 /* Top bar */
 .topbar {
-  display: flex; align-items: center; gap: 24px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px;   /* a narrow screen gets a second line, never a cut-off mode banner */
   padding: 8px 16px;
 }
 .brand { display: flex; align-items: baseline; gap: 14px; }
@@ -48,8 +48,8 @@ body {
   background: var(--vela-gradient); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .where { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.12em; color: var(--ink-dim); }
-.views { display: flex; gap: 6px; flex: 0 0 auto; }
-.story { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: baseline; white-space: nowrap; overflow: hidden; font-size: 14px; color: var(--ink-dim); }
+.views { display: flex; flex-wrap: wrap; gap: 6px; flex: 0 1 auto; }
+.story { flex: 1 1 240px; min-width: 0; display: flex; gap: 10px; align-items: baseline; white-space: nowrap; overflow: hidden; font-size: 14px; color: var(--ink-dim); }
 .story .step { font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); }
 .story strong { color: var(--ink); font-family: var(--font-head); }
 .story.attack strong { color: var(--vela-magenta); }
@@ -70,7 +70,7 @@ body {
 .clock { font-family: var(--font-mono); font-size: 13px; color: var(--ink-dim); }
 
 /* Fixed screen: the page never scrolls; panels scroll inside. */
-body { height: 100vh; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+body { height: 100vh; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
 body.dragging, body.dragging * { user-select: none; cursor: grabbing !important; }
 
 /* Mode shows in the top bar only (banner + a 2px rule), so the workspace keeps every pixel. */
@@ -734,3 +734,12 @@ body.signin { display: grid; grid-template-rows: 1fr; place-items: center; overf
 .hw-chip { font-family: var(--font-mono); font-weight: 700; font-size: 12px; letter-spacing: 0.06em; padding: 4px 10px; border-radius: 4px; border: 0; color: #1a1400; background: var(--sev-med); cursor: pointer; white-space: nowrap; }
 .hw-chip.fail { background: var(--sev-crit); }
 .hw-chip[hidden] { display: none; }
+
+/* Challenge tools (Juice Shop, DVWA): the hardware check's rows, plus a progress bar with the number next to it. */
+.hw-state.off::before { content: "■ "; color: var(--ink-dim); }
+.ct-bar { display: flex; align-items: center; gap: 12px; margin-top: 6px; font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+.ct-track { flex: 1; max-width: 320px; height: 6px; border-radius: 3px; background: var(--panel-edge); overflow: hidden; }
+.ct-track i { display: block; height: 100%; background: linear-gradient(90deg, var(--vela-cyan), var(--vela-purple)); }
+.ct-how { margin: 14px 0 6px; font-size: 13px; line-height: 1.45; color: var(--ink-dim); }
+.ct pre { margin: 0; padding: 8px 10px; font-family: var(--font-mono); font-size: 12.5px; white-space: pre-wrap; border: 1px solid var(--panel-edge); border-radius: 6px; }
+.views a[hidden], .rail-list button[hidden] { display: none; }

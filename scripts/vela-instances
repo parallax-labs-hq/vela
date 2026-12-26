@@ -1,0 +1,561 @@
+#!/usr/bin/env python3
+"""vela-instances: start, stop and reset the practice targets on ep-10, one store per team.
+
+  sudo vela-instances                  list every target: up or down, address, challenges solved
+  sudo vela-instances teams 4          run four team stores (0 to 12; 0 removes them all)
+  sudo vela-instances reset team-2     a clean store for team 2. Its progress is saved first
+  sudo vela-instances undo team-2      put back the progress saved by the last reset
+  sudo vela-instances reset teams      reset every team store (asks first)
+  sudo vela-instances stop team-2      stop one target; "start" brings it back
+  sudo vela-instances log              who was reset, started or stopped, and when
+
+Targets: store (the class store, port 3000), team-1 to team-12 (ports 3001 to
+3012) and dvwa (port 80). The list is fixed: this command touches nothing else.
+Progress is kept through a restart of the device, and only a reset clears it.
+The vela-instances service saves it and tells Vela which targets are up.
+Guide: docs/range-tools.md. Design: docs/decisions/0008-challenge-control.md
+"""
+import fcntl
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime
+
+ROOT = os.environ.get("VELA_INSTANCES_ROOT", "")       # tests point this at a scratch folder
+CONF, TARGETS = ROOT + "/etc/vela/instances.json", ROOT + "/etc/vela/targets"
+STATE_DIR, LOG = ROOT + "/var/lib/vela-instances", ROOT + "/var/log/vela/instances.log"
+ROLE_FILE, ZONE_LAB = ROOT + "/etc/vela/lab-role", "10.44."
+
+# A fixed version: a newer one can change challenges in the middle of a unit.
+# Change it here on purpose, then run the setup again (vela-setup reads this line).
+JS_IMAGE = "docker.io/bkimminich/juice-shop:v20.5.0"
+MAX_TEAMS, FIRST_PORT = 12, 3000                       # the target guard covers ports 3000 to 3012
+STORES = {"gg": "the G&G Shop", "worstbuy": "WorstBuy"}
+DVWA = ["vela-dvwa-db", "vela-dvwa"]
+# Need an AI model or the internet, which a closed lab does not have.
+OUTSIDE = {"chatbotPromptInjectionChallenge", "chatbotGreedyInjectionChallenge", "aiDebuggingChallenge",
+           "systemPromptExtractionChallenge", "nftMintChallenge", "web3WalletChallenge"}
+CODES = ("continue-code", "continue-code-findIt", "continue-code-fixIt")
+SAVES, EVERY = 10, 20                                  # saves kept per store; seconds between reports
+WEB = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+class Problem(Exception):
+    pass
+
+
+def read_json(path, default):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def write_json(path, doc, mode=0o600):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".new", "w") as f:
+        json.dump(doc, f, indent=1)
+        f.flush()
+        os.fsync(f.fileno())
+    os.chmod(path + ".new", mode)
+    os.replace(path + ".new", path)
+
+
+def role():
+    try:
+        with open(ROLE_FILE) as f:
+            return dict(line.strip().split("=", 1) for line in f if "=" in line and not line.startswith("#"))
+    except OSError:
+        return {}
+
+
+def conf():
+    c = read_json(CONF, {})
+    if c.get("store") not in STORES:
+        raise Problem("no practice targets on this device yet. Run: sudo vela-setup --targets")
+    return c
+
+
+def state():
+    return read_json(STATE_DIR + "/state.json", {})
+
+
+def save_state(s):
+    write_json(STATE_DIR + "/state.json", s)
+
+
+def of(s, name):
+    """What we remember about one store."""
+    return s.setdefault(name, {"latest": None, "saves": [], "seen": {}, "boot": "", "restarts": 0, "reset": 0})
+
+
+def boot_id():
+    with open("/proc/sys/kernel/random/boot_id") as f:
+        return f.read().strip()
+
+
+def note(text):
+    os.makedirs(os.path.dirname(LOG), exist_ok=True)
+    with open(LOG, "a") as f:
+        f.write("%s  %s  (%s)\n" % (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), text, os.environ.get("SUDO_USER") or "root"))
+
+
+# ---------- Docker, with fixed names only ----------
+def docker(*args, check=True):
+    r = subprocess.run(["docker", *args], capture_output=True, text=True, timeout=180)
+    if check and r.returncode:
+        raise Problem("Docker said: " + (r.stderr.strip().splitlines() or ["nothing"])[-1])
+    return r
+
+
+def container(name):
+    return "vela-juice-shop" + ("" if name == "store" else "-" + name)
+
+
+def port(name):
+    return FIRST_PORT if name == "store" else FIRST_PORT + int(name.split("-")[1])
+
+
+def inspect(cont):
+    """(running, restarts by Docker itself), or None when there is no such container."""
+    r = docker("inspect", "-f", "{{.State.Running}} {{.RestartCount}}", cont, check=False)
+    if r.returncode:
+        return None
+    running, restarts = r.stdout.split()
+    return running == "true", int(restarts)
+
+
+def store_file(name, store):
+    """The store's settings file. A team's store carries its team name, so nobody works in the wrong one."""
+    base = "%s/juice-shop-%s.yml" % (TARGETS, store)
+    if name == "store":
+        return base
+    with open(base) as f:
+        text = f.read()
+    text, n = re.subn(r"(?m)^(  name: ')([^'\n]*)'", lambda m: "%s%s, Team %s'" % (m.group(1), m.group(2), name.split("-")[1]), text, count=1)
+    if not n:
+        raise Problem("no store name found in %s. Run: sudo vela-setup" % base)
+    path = "%s/juice-shop-%s-%s.yml" % (TARGETS, store, name)
+    with open(path, "w") as f:
+        f.write(text)
+    os.chmod(path, 0o644)
+    return path
+
+
+def create(name, store):
+    """A new, clean store container in place of the old one."""
+    path = store_file(name, store)
+    public = "/juice-shop/frontend/dist/frontend/assets/public"
+    docker("rm", "-f", container(name), check=False)
+    docker("run", "-d", "--name", container(name), "--restart", "unless-stopped", "--network", "host",
+           "--memory", "1g" if name == "store" else "512m", "--security-opt", "no-new-privileges",
+           "-e", "NODE_ENV=parallax", "-e", "PORT=%d" % port(name),
+           "-v", path + ":/juice-shop/config/parallax.yml:ro",
+           "-v", "%s/%s-logo.svg:%s/images/store-logo.svg:ro" % (TARGETS, store, public),
+           "-v", "%s/parallax-favicon.png:%s/parallax-favicon.png:ro" % (TARGETS, public), JS_IMAGE)
+
+
+# ---------- Talking to a store ----------
+def web(name, path, method="GET", data=None, timeout=5):
+    req = urllib.request.Request("http://127.0.0.1:%d%s" % (port(name), path), method=method, data=data)
+    if data is not None:
+        req.add_header("Content-Type", "text/plain;charset=UTF-8")
+    with WEB.open(req, timeout=timeout) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def progress(name):
+    """The store's own three progress codes: challenges, and both halves of its coding challenges."""
+    out = {}
+    for c in CODES:
+        code = json.loads(web(name, "/rest/" + c)).get("continueCode")
+        if code:
+            out[c] = code
+    return out
+
+
+def put_back(name, codes):
+    for c in CODES:
+        if re.fullmatch(r"[A-Za-z0-9]+", codes.get(c) or ""):
+            web(name, "/rest/%s/apply/%s" % (c, codes[c]), "PUT", b"")
+
+
+def challenges(name):
+    return json.loads(web(name, "/api/Challenges/"))["data"]
+
+
+def wait_clean(name, seconds=90):
+    """Wait for a new store to answer, and be the first to connect to it.
+
+    A new store tells the first browser that connects to load its old progress
+    back in. A page a team left open would undo the reset, so we go first."""
+    end = time.time() + seconds
+    while time.time() < end:
+        try:
+            io = "/socket.io/?EIO=4&transport=polling"
+            sid = json.loads(web(name, io, timeout=2)[1:])["sid"]
+            web(name, io + "&sid=" + sid, "POST", b"40", 2)
+            got = web(name, io + "&sid=" + sid, timeout=3)
+            if "server started" not in got:
+                got += web(name, io + "&sid=" + sid, timeout=3)
+            web(name, io + "&sid=" + sid, "POST", b"41", 2)
+            web(name, "/rest/continue-code")
+            return "server started" in got
+        except (OSError, ValueError, KeyError):
+            time.sleep(0.05)
+    raise Problem("%s was started but does not answer yet. Look again in a minute: sudo vela-instances" % name)
+
+
+# ---------- What the orders do ----------
+def stores(c):
+    return ["store"] + ["team-%d" % i for i in range(1, c.get("teams", 0) + 1)]
+
+
+def pick(c, word, group=False):
+    """Turn what was typed into names from the fixed list, or stop."""
+    if group and word == "teams":
+        if not c.get("teams"):
+            raise Problem("there are no team stores yet. Make some, for example four: sudo vela-instances teams 4")
+        return stores(c)[1:]
+    if word in stores(c) or word == "dvwa":
+        return [word]
+    raise Problem("no target called %s. On this device: %s, dvwa" % (word, ", ".join(stores(c))))
+
+
+def keep(name, s):
+    """Save a store's progress before it is cleared. Returns how many challenges that is, or None if it could not be read."""
+    me, codes = of(s, name), None
+    if (inspect(container(name)) or (False,))[0]:
+        try:
+            codes = progress(name)
+        except (OSError, ValueError):
+            pass
+    if codes is None:                                  # stopped or stuck: the service's last look is the best there is
+        codes = (me["latest"] or {}).get("codes")
+        if codes is None:
+            return None
+    if codes:                                          # an empty store never pushes out a real save
+        me["saves"] = (me["saves"] + [{"at": time.time(), "codes": codes, "seen": me["seen"]}])[-SAVES:]
+    return len(me["seen"]) if codes else 0
+
+
+def look(name, s):
+    """One store's report for Vela, noting when each challenge was first seen solved."""
+    me, now, data = of(s, name), time.time(), challenges(name)
+    solved = {c["name"]: c for c in data if c.get("solved")}
+    me["seen"] = {n: me["seen"].get(n, now) for n in solved}
+    stars = {n: int(c.get("difficulty") or 0) for n, c in solved.items()}
+    usable = [c for c in data if not c.get("disabledEnv") and c.get("key") not in OUTSIDE]
+    recent = sorted(me["seen"].items(), key=lambda x: -x[1])[:5]
+    return {"solved": len(solved), "usable": len(usable),
+            "recent": [{"name": n, "stars": stars[n], "at": t} for n, t in recent]}
+
+
+def reset(name, c, s):
+    if name == "dvwa":
+        raise Problem("DVWA resets from its own page: open Setup / Reset DB and select Create / Reset Database")
+    try:
+        look(name, s)                                  # so solves from the last few seconds are counted too
+    except (OSError, ValueError, KeyError):
+        pass
+    saved = keep(name, s)
+    me = of(s, name)
+    me.update(latest=None, seen={}, reset=time.time(), boot=boot_id(), restarts=0)
+    save_state(s)                                      # the save is on disk before anything is cleared
+    create(name, c["store"])
+    first = wait_clean(name)
+    note("reset %s (%s)" % (name, "progress could not be read" if saved is None else "%d solved, saved" % saved if saved else "nothing solved"))
+    print("OK    %s is clean: %s" % (name, address(name)))
+    if saved:
+        print("      %d solved challenge%s saved first. To put them back: sudo vela-instances undo %s" % (saved, "s were" if saved > 1 else " was", name))
+    elif saved is None:
+        print("NOTE  Its progress could not be read, so there is nothing new to put back")
+    if not first:
+        print("NOTE  A browser reached the store first and may have put old progress back. Close the team's store pages, then reset again")
+
+
+def undo(name, s):
+    if name == "dvwa":
+        raise Problem("DVWA has no saved progress")
+    me = of(s, name)
+    if not me["saves"]:
+        raise Problem("nothing saved for %s yet" % name)
+    last = me["saves"][-1]
+    try:
+        put_back(name, last["codes"])
+    except (OSError, ValueError):
+        raise Problem("%s does not answer, so nothing was put back. Start it first: sudo vela-instances start %s" % (name, name))
+    me["seen"] = {**last["seen"], **me["seen"]}
+    n = look(name, s)["solved"]
+    me["latest"] = {"codes": progress(name)}
+    me["saves"].pop()
+    save_state(s)
+    note("undo %s (%d solved)" % (name, n))
+    print("OK    %s has its progress from %s back: %d solved" % (name, datetime.fromtimestamp(last["at"]).strftime("%d %b %H:%M"), n))
+
+
+def guard_ok():
+    """The firewall that keeps the stores off every network but the lab must cover the team ports before any is opened."""
+    r = subprocess.run(["nft", "list", "chain", "inet", "vela_target_guard", "input"], capture_output=True, text=True)
+    return r.returncode == 0 and "%d-%d" % (FIRST_PORT, FIRST_PORT + MAX_TEAMS) in r.stdout
+
+
+def make(names, c, s, back):
+    """New containers for these stores, with their progress put back when asked."""
+    held = {}
+    for n in names:
+        try:
+            held[n] = progress(n)
+        except (OSError, ValueError):
+            held[n] = (of(s, n)["latest"] or {}).get("codes") or {}
+        of(s, n).update(boot=boot_id(), restarts=0)
+        create(n, c["store"])
+    for n in names:
+        wait_clean(n)
+        if back and held[n]:
+            put_back(n, held[n])
+
+
+def teams(count, c, s):
+    if not 0 <= count <= MAX_TEAMS:
+        raise Problem("give a number from 0 to %d" % MAX_TEAMS)
+    if count and not guard_ok():
+        raise Problem("the target guard is off or older than the team stores, so they could answer on other networks. Run: sudo vela-setup")
+    had = c.get("teams", 0)
+    for i in range(count + 1, had + 1):
+        n = "team-%d" % i
+        keep(n, s)
+        of(s, n).update(latest=None, seen={})
+        docker("rm", "-f", container(n), check=False)
+    save_state(s)
+    c["teams"] = count
+    write_json(CONF, c, 0o644)
+    new = ["team-%d" % i for i in range(1, count + 1) if inspect(container("team-%d" % i)) is None]
+    make(new, c, s, back=True)
+    save_state(s)
+    note("teams %d (was %d)" % (count, had))
+    print("OK    %d team store%s" % (count, "" if count == 1 else "s"))
+    show(c, s)
+
+
+def setup(store):
+    """Called by vela-setup: (re)make every store with the current image and look, keeping progress."""
+    c = read_json(CONF, {})
+    same = c.get("store") in (store, None)
+    c = {"store": store, "teams": min(int(c.get("teams") or 0), MAX_TEAMS)}
+    if not guard_ok():
+        raise Problem("the target guard is not on. Run: sudo vela-setup")
+    write_json(CONF, c, 0o644)
+    s = state()
+    if not same:                                       # another store is another unit: start clean, but keep a save
+        for n in stores(c):
+            keep(n, s)
+            of(s, n).update(latest=None, seen={})
+    make(stores(c), c, s, back=same)
+    save_state(s)
+    note("setup: %s, %d team stores" % (store, c["teams"]))
+    print("OK    %s and %d team store%s" % (STORES[store], c["teams"], "" if c["teams"] == 1 else "s"))
+
+
+def switch(name, on):
+    for cont in (DVWA if on else DVWA[::-1]) if name == "dvwa" else [container(name)]:
+        docker("start" if on else "stop", *([] if on else ["-t", "5"]), cont)
+    note("%s %s" % ("start" if on else "stop", name))
+
+
+def start(name, s):
+    was = name != "dvwa" and (inspect(container(name)) or (False,))[0]
+    switch(name, True)
+    if name != "dvwa" and not was:
+        wait_clean(name)
+        held = (of(s, name)["latest"] or {}).get("codes")
+        if held:
+            put_back(name, held)
+    print("OK    %s is running: %s" % (name, address(name)))
+
+
+def stop(name, s):
+    if name != "dvwa":
+        try:
+            look(name, s)
+            of(s, name)["latest"] = {"codes": progress(name)}
+            save_state(s)
+        except (OSError, ValueError, KeyError):
+            pass
+    switch(name, False)
+    print("OK    %s is stopped. To bring it back: sudo vela-instances start %s" % (name, name))
+
+
+# ---------- Reports ----------
+def address(name):
+    return "http://%s%s" % (role().get("ADDRESS") or "127.0.0.1", "/" if name == "dvwa" else ":%d" % port(name))
+
+
+def report(c, s):
+    out = []
+    for n in stores(c):
+        row = {"name": n, "tool": "juice-shop", "port": port(n), "reset": of(s, n)["reset"], "state": "stopped"}
+        if (inspect(container(n)) or (False,))[0]:
+            try:
+                row.update(look(n, s), state="up")
+            except (OSError, ValueError, KeyError):
+                row["state"] = "starting"
+        out.append(row)
+    if inspect("vela-dvwa"):
+        up = all((inspect(x) or (False,))[0] for x in DVWA)
+        if up:
+            try:
+                with WEB.open("http://127.0.0.1/login.php", timeout=5) as r:
+                    up = b"DVWA" in r.read()
+            except OSError:
+                up = False
+            out.append({"name": "dvwa", "tool": "dvwa", "port": 80, "state": "up" if up else "starting"})
+        else:
+            out.append({"name": "dvwa", "tool": "dvwa", "port": 80, "state": "stopped"})
+    return {"store": STORES[c["store"]], "now": time.time(), "instances": out}
+
+
+def look_after(c, s):
+    """Keep each running store's progress, and put it back after a power cut or a crash (never after a reset)."""
+    boot = boot_id()
+    for n in stores(c):
+        me, box = of(s, n), inspect(container(n))
+        if not box or not box[0]:
+            continue
+        try:
+            codes = progress(n)
+        except (OSError, ValueError):
+            continue
+        held = (me["latest"] or {}).get("codes")
+        if held and (me["boot"] != boot or box[1] > me["restarts"]):
+            put_back(n, held)
+            codes = progress(n)
+            note("%s started again by itself: its progress was put back" % n)
+        elif held and not codes:                       # someone restarted the container by hand: clean, but undo still works
+            me["saves"] = (me["saves"] + [{"at": time.time(), "codes": held, "seen": me["seen"]}])[-SAVES:]
+        me.update(boot=boot, restarts=box[1], latest={"codes": codes})
+
+
+def vela_url():
+    server = ZONE_LAB + ("0.110" if int((role().get("ADDRESS") or "0").rsplit(".", 1)[-1]) > 100 else "0.10")
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect((server, 9))                         # sends nothing: asks Linux which address it would use
+        return "http://%s:8040/api/ingest" % server if s.getsockname()[0].startswith(ZONE_LAB) else ""
+    except OSError:
+        return ""
+    finally:
+        s.close()
+
+
+def send(doc):
+    url = os.environ.get("VELA_INSTANCES_URL") or vela_url()
+    if not url:
+        return
+    e = {"event": {"kind": "state", "dataset": "vela.instances"},
+         "vela": {"source": "vela-instances", "sensor": role().get("NAME") or socket.gethostname(), "instances": doc}}
+    try:
+        WEB.open(urllib.request.Request(url, data=json.dumps(e).encode(), headers={"Content-Type": "application/json"}), timeout=5).close()
+    except OSError:
+        pass                                           # Vela is off or away: the next report is seconds away
+
+
+def serve():
+    while True:
+        try:
+            with Lock():
+                c, s = conf(), state()
+                look_after(c, s)
+                doc = report(c, s)
+                save_state(s)
+            send(doc)
+        except (Problem, OSError, ValueError, subprocess.SubprocessError) as e:
+            print("vela-instances: %s" % e, file=sys.stderr, flush=True)
+        time.sleep(EVERY)
+
+
+def show(c, s):
+    rows = report(c, s)["instances"]
+    print("%-9s %-9s %-26s %-9s %s" % ("TARGET", "STATE", "ADDRESS", "SOLVED", "LAST RESET"))
+    for r in rows:
+        at = datetime.fromtimestamp(r["reset"]).strftime("%d %b %H:%M") if r.get("reset") else "-"
+        print("%-9s %-9s %-26s %-9s %s" % (r["name"], r["state"], address(r["name"]),
+              "%d of %d" % (r["solved"], r["usable"]) if "solved" in r else "-", at))
+
+
+class Lock:
+    """One order at a time, so a report never sees a store halfway through a reset."""
+    def __enter__(self):
+        os.makedirs(STATE_DIR, mode=0o700, exist_ok=True)
+        self.f = open(STATE_DIR + "/lock", "w")
+        fcntl.flock(self.f, fcntl.LOCK_EX)
+
+    def __exit__(self, *_):
+        self.f.close()
+
+
+def main(args):
+    if args and args[0] in ("-h", "--help", "help"):
+        print(__doc__.strip())
+        return 0
+    if os.geteuid():
+        print("Run it with sudo: sudo vela-instances %s" % " ".join(args), file=sys.stderr)
+        return 1
+    order, rest = (args[0], args[1:]) if args else ("list", [])
+    try:
+        if order == "serve":
+            serve()
+        if order == "log":
+            try:
+                with open(LOG) as f:
+                    print("".join(f.readlines()[-30:]), end="")
+            except OSError:
+                print("Nothing in the log yet")
+            return 0
+        if order not in ("list", "teams", "reset", "undo", "start", "stop", "setup") or len(rest) != (0 if order == "list" else 1):
+            print(__doc__.strip(), file=sys.stderr)
+            return 1
+        if order == "reset" and rest == ["teams"]:
+            n = len(pick(conf(), "teams", group=True))
+            if input("Reset all %d team stores? Their progress is saved first. Type yes: " % n).strip().lower() != "yes":
+                print("Nothing was reset")
+                return 1
+        with Lock():
+            if order == "setup":
+                if rest[0] not in STORES:
+                    raise Problem("the store is gg or worstbuy")
+                setup(rest[0])
+                return 0
+            c, s = conf(), state()
+            if order == "list":
+                show(c, s)
+            elif order == "teams":
+                if not rest[0].isdigit():
+                    raise Problem("give a number from 0 to %d" % MAX_TEAMS)
+                teams(int(rest[0]), c, s)
+            else:
+                for n in pick(c, rest[0], group=order != "undo"):
+                    {"reset": lambda: reset(n, c, s), "undo": lambda: undo(n, s),
+                     "start": lambda: start(n, s), "stop": lambda: stop(n, s)}[order]()
+        return 0
+    except EOFError:
+        print("\nNothing was reset")
+    except Problem as e:
+        print("STOP  %s" % (str(e)[0].upper() + str(e)[1:]), file=sys.stderr)
+    except (OSError, subprocess.SubprocessError) as e:
+        print("STOP  %s" % e, file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        sys.exit(130)

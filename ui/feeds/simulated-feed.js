@@ -218,6 +218,17 @@
       { device: "sen-N1", checked: now - 7200, result: "ok", items: [
         { area: "Drive", level: "ok", what: "nvme0n1 (Example SSD, 256 GB): healthy", fix: "" }, { area: "Temperature", level: "ok", what: "Processor: 51 °C", fix: "" }] }
     ]);
+    // Made-up practice stores: one team ahead, one stuck, one stopped.
+    function demoStore(name, port, state, solved, last, ago, reset) {
+      return { name: name, tool: "juice-shop", port: port, state: state, reset: reset ? now - reset : 0, solved: solved, usable: 94,
+        recent: last ? [{ name: last, stars: 1, at: now - ago }] : [] };
+    }
+    var demoTools = [{ device: "ep-10", store: "WorstBuy", now: now, instances: [
+      demoStore("store", 3000, "up", 0, "", 0, 0), demoStore("team-1", 3001, "up", 7, "Login Admin", 240, 90000),
+      demoStore("team-2", 3002, "up", 2, "Privacy Policy", 2700, 90000), demoStore("team-3", 3003, "up", 0, "", 0, 600),
+      { name: "team-4", tool: "juice-shop", port: 3004, state: "stopped", reset: now - 90000 },
+      { name: "dvwa", tool: "dvwa", port: 80, state: "up" }] }];
+    emit("instances", demoTools);
     tick();
     timer = setInterval(tick, 1000);
   }

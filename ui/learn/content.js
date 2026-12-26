@@ -180,6 +180,27 @@
       notes: "After a repair, run sudo vela-hardware fixed on the device. It forgets the old errors, checks again and clears the warning."
     },
 
+    "juice-shop": {
+      docs: [["OWASP Juice Shop", "https://owasp.org/www-project-juice-shop/", "vendor"], ["Vela range tools: vela-instances", "https://github.com/parallax-labs-hq/vela/blob/main/docs/range-tools.md", "vela"]],
+      targets: ["apcyb:5.6", "apcyb:5.2.B", "netplus:4.3"],
+      what: "The practice web stores on ep-10: which are running, and how many challenges each team has solved. Each team has a store of its own, so one team's work never changes another's.",
+      terms: [["Juice Shop", "A free training store from OWASP, built with security flaws on purpose."], ["Instance", "One running copy of a program. Each team's store is an instance."],
+        ["Score Board", "The page inside the store that lists its challenges and marks the solved ones."], ["Reset", "Replace the store with a clean one. The team's progress is saved first."]],
+      questions: ["Which team has gone longest without solving anything?", "Why does each team get its own store instead of sharing one?", "What would Vela's sensors show while a team works on its store?"],
+      deep: { title: "What the words mean", rows: [["UP", "The store answers"], ["STARTING", "Running, not answering yet: give it a minute"], ["STOPPED", "Turned off on ep-10"], ["NO REPORT", "ep-10 has been silent for over a minute: it is off, or not on the lab network"]] },
+      notes: "Resets are typed on ep-10 for now: sudo vela-instances reset team-2. A wrong reset can be undone: sudo vela-instances undo team-2. A store counts any solve, whoever made it, so a team that opens another team's address can solve challenges there."
+    },
+
+    "dvwa": {
+      docs: [["DVWA", "https://github.com/digininja/DVWA", "vendor"], ["Vela range tools: vela-instances", "https://github.com/parallax-labs-hq/vela/blob/main/docs/range-tools.md", "vela"]],
+      targets: ["apcyb:5.6", "apcyb:5.2.B", "netplus:4.3"],
+      what: "Whether the class's DVWA (Damn Vulnerable Web Application) on ep-10 is running. DVWA keeps no score, so there is no progress to show.",
+      terms: [["DVWA", "A free practice site with short exercises, each at four security levels."], ["Security level", "How well DVWA defends itself: low, medium, high or impossible. Each browser picks its own."]],
+      questions: ["What changes in the page's code between low and impossible?", "How could you show that you finished an exercise, when the site keeps no score?"],
+      deep: { title: "What the words mean", rows: [["UP", "The site answers"], ["STARTING", "Running, not answering yet: give it a minute"], ["STOPPED", "Turned off on ep-10"], ["NO REPORT", "ep-10 has been silent for over a minute: it is off, or not on the lab network"]] },
+      notes: "The whole class shares one DVWA. To clean it, open Setup / Reset DB in DVWA and select Create / Reset Database."
+    },
+
     "toolkit-panel": {
       docs: [["Vela tools inventory", "https://github.com/parallax-labs-hq/vela/blob/main/docs/tools-inventory.md", "vela"], ["Nmap reference guide", "https://nmap.org/book/man.html", "vendor"], ["Wireshark user guide", "https://www.wireshark.org/docs/wsug_html_chunked/", "vendor"], ["Vela classroom use and acceptable use", "https://github.com/parallax-labs-hq/vela/blob/main/docs/classroom-use.md", "vela"]],
       targets: ["apnet:4.3", "apcyb:3.1.C", "netplus:5.5", "netplus:4.3"],

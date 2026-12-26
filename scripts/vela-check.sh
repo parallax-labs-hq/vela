@@ -317,6 +317,14 @@ case "$ROLE" in
         grep -qsE '"ip-forward":[[:space:]]*false' /etc/docker/daemon.json && pass "Docker never turns forwarding on" || fail "Docker may turn IP forwarding on. Run: sudo vela-setup"
         rules=$(nft list chain inet vela_target_guard input 2>/dev/null || true)
         [[ "$rules" == *5201* ]] && pass "Target guard covers the speed test port 5201" || fail "Target guard does not cover port 5201. Run: sudo vela-setup"
+        [[ "$rules" == *3000-3012* ]] && pass "Target guard covers the team stores (ports 3000 to 3012)" || fail "Target guard does not cover the team stores. Run: sudo vela-setup"
+        teams=$(python3 -c 'import json;print(int(json.load(open("/etc/vela/instances.json")).get("teams",0)))' 2>/dev/null || echo 0)
+        for ((i = 1; i <= teams; i++)); do
+          if [[ "$(docker inspect -f '{{.State.Running}}' "vela-juice-shop-team-$i" 2>/dev/null)" != true ]]; then warn "Store team-$i is stopped. Start it: sudo vela-instances start team-$i"
+          elif curl -fsS -m 5 -o /dev/null "http://127.0.0.1:$((3000 + i))/" 2>/dev/null; then pass "Store team-$i answers on port $((3000 + i))"
+          else fail "Store team-$i does not answer on port $((3000 + i)). Reset it: sudo vela-instances reset team-$i"; fi
+        done
+        systemctl is-active --quiet vela-instances && pass "Store progress is kept and reported (vela-instances)" || fail "vela-instances is not running: progress is lost at a restart. Run: sudo vela-setup"
         for c in vela-juice-shop vela-dvwa vela-dvwa-db; do
           [[ "$(docker inspect -f '{{.State.Running}}' "$c" 2>/dev/null)" == true ]] && pass "Container $c running" || fail "Container $c not running. Run: sudo vela-setup"
         done

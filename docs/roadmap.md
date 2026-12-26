@@ -27,6 +27,7 @@ a phase, lab or decision changes state.
 | Dashboard sign-in and student accounts | **Built 2026-12-24**, off until an admin adds the first sign-in: viewer, analyst and admin levels, checked by the server (`vela-accounts`), and a limited account for a device's own screen (`vela-setup --student`). ADR 0007 accepted 2026-12-25; not run on real gear yet | [ADR 0007](decisions/0007-dashboard-sign-in.md), [provision-vela-01.md](setup/provision-vela-01.md) |
 | Hardware check | **Built 2026-12-25:** the auto-install USB checks memory and drives before it erases anything and watches the drive during the install; every Linux device then checks itself daily (`vela-hardware`), with a warning in Vela. Tested on virtual machines with made-up faults; not run on real gear yet | [range-tools.md](range-tools.md#vela-hardware-catch-hardware-trouble-early) |
 | Backup and restore | **Extended 2026-12-25** from vela-01 to every Linux device: `vela-backup --usb` saves settings, accounts and Vela data to a USB drive, encrypted; `vela-restore --usb` puts them back after a rebuild. Tested on virtual machines with real rebuilds. Next: Test 1 on the real-gear sheet | [backup-restore-vela-01.md](setup/backup-restore-vela-01.md) |
+| Challenge admin panels (ADR 0008) | **Accepted 2026-12-26; steps 1 and 2 built the same day:** a Juice Shop per team on ep-10 with reset and undo (`vela-instances`), and view-only Juice Shop and DVWA panels. Tested with real Juice Shop copies in the cloud; not run on ep-10 yet, and DVWA not tried. Next: https on vela-01, so the panels can have buttons | [ADR 0008](decisions/0008-challenge-control.md), [range-tools.md](range-tools.md#vela-instances-a-juice-shop-for-every-team) |
 | Student labs | "Lab" means student labs only (2026-12-14). Lab 1, Hello, Vela! is an outline, tagged with course and cert objectives | [student-labs.md](student-labs.md), [labs.json](labs/labs.json) |
 | Capitolium range guide | **Done** on a mini PC (2026-12-13); Pi run pending | [capitolium-range.md](setup/capitolium-range.md) |
 | Reference range guide | Guide published; real-gear run next | [reference-range.md](setup/reference-range.md) |
@@ -62,7 +63,6 @@ a phase, lab or decision changes state.
 | Item | Needed for |
 |---|---|
 | School IT's written approvals (Q27; request drafted 2026-12-22, kept private, not sent) | Any student use of the lab Wi-Fi |
-| Review of [ADR 0008](decisions/0008-challenge-control.md), challenge admin panels (proposed 2026-12-25) | Building a Juice Shop per team, the panels and the command-line game |
 | Student acceptable-use agreement final text (Q10; drafted 2026-12-22, kept private, needs review) | Any LIVE classroom use |
 
 ## Gear status

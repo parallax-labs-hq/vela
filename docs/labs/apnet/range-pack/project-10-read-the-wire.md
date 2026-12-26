@@ -8,7 +8,7 @@
 
 **Before class:** bench in **LIVE** mode, Wireshark on ops-01 with the
 team's account in the wireshark group, the store reset
-(sudo docker restart vela-juice-shop on ep-10), a read-only RouterOS user
+(sudo vela-instances reset store on ep-10), a read-only RouterOS user
 on rsw-01 for the team.
 
 ### Fault cards for Part 3

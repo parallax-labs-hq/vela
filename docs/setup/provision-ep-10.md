@@ -44,9 +44,10 @@ for the setup script.
 | Account | **labadmin**, an administrator (sudo), ssh with password |
 | Lab port | The built-in wired port: IPv4 **10.44.0.70** (px-ep-10: 10.44.0.170), subnet mask 255.255.255.0, no gateway, no DNS, no automatic (DHCP) settings |
 | Store | OWASP Juice Shop as **the G&G Shop** (default) or **WorstBuy**, at **http://10.44.0.70:3000** |
+| Team stores (optional) | Up to 12 more stores, one per team, on ports 3001 to 3012: [a Juice Shop for every team](../range-tools.md#vela-instances-a-juice-shop-for-every-team) |
 | DVWA | At **http://10.44.0.70/**, security level **low** to start |
 | Speed test server | iperf3 at **10.44.0.70**, port 5201 (service vela-iperf3): every lab device with iperf3 measures its speed to ep-10 |
-| Target guard | Service **vela-target-guard**, on at every start: ports 80, 3000, 3306 and 5201 answer **only** on the lab port |
+| Target guard | Service **vela-target-guard**, on at every start: ports 80, 3000 to 3012, 3306 and 5201 answer **only** on the lab port |
 | Vela endpoint | osquery and Vela Animus installed, not started (the [Animus endpoint](animus-endpoint.md) guide starts it) |
 | Target drive (optional) | A second SSD, if ep-10 has one, holds the targets' containers and data at **/var/lib/docker** (step 2). With one drive they live on the system drive |
 | Update path | A USB Ethernet adapter (or a USB hub with an Ethernet port) on a network you control, plugged in only to update |
@@ -453,8 +454,8 @@ for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.
    **--targets** adds the practice targets and is what makes this endpoint
    the target. **--store** picks which made-up store Juice Shop plays:
    gg (the G&G Shop) for AP Networking, worstbuy for AP Cybersecurity.
-   To switch later, run the setup again with the other one; the store
-   resets when it switches. The script picks the built-in port as the lab port by
+   To switch later, run the setup again with the other one; every store
+   starts clean when it switches. The script picks the built-in port as the lab port by
    itself, because the USB adapter carries the update network; give
    **--lab-iface** only if it stops and asks for it. To store
    the name on the device's sticker, add **--asset** and that name. On the
@@ -542,11 +543,11 @@ For px-ep-10, use 10.44.0.170 in both addresses.
 
 ### Resetting the targets between classes
 
-- **The store** starts fresh, with every challenge unsolved, each
-  time its container restarts:
+- **The store** keeps its progress until you reset it. The reset saves the
+  progress first, so a wrong one can be undone:
 
 ```
-sudo docker restart vela-juice-shop
+sudo vela-instances reset store
 ```
 
 - **DVWA** keeps its database. In DVWA, open **Setup / Reset DB** and click
@@ -592,7 +593,8 @@ the official MariaDB image. The branding files are
 The guard is a firewall table (nftables) on ep-10 itself. Its rule, in
 /etc/vela/target-guard.nft, drops connections to ports 80 (DVWA), 3000
 (Juice Shop), 3306 (DVWA's database) and 5201 (the speed test server)
-that arrive on any port other than the lab port. DVWA's database also listens only inside ep-10. Everything
+that arrive on any port other than the lab port. It also covers 3001 to
+3012, the team stores. DVWA's database also listens only inside ep-10. Everything
 else, such as ssh, works as on any endpoint. The containers use ep-10's
 own network (host networking), so Docker never forwards traffic and IP
 forwarding stays off.
@@ -606,8 +608,8 @@ cable the USB adapter to your network with internet, then run:
 sudo vela-setup
 ```
 
-It updates the system, downloads the newest Juice Shop, DVWA and MariaDB
-images and restarts the targets (which also resets the store).
+It updates the system, downloads the newest DVWA and MariaDB
+images and restarts the targets. The stores keep their progress.
 Then do step 5 again and plug the lab cable back in. See
 [Getting software into a closed lab](../closed-lab-updates.md).
 
@@ -615,8 +617,8 @@ Then do step 5 again and plug the lab cable back in. See
 
 ep-10 built with one drive can take a second SSD at any time. Moving the
 targets onto it takes about 15 minutes and one setup run on the update
-network, which downloads the targets again. The store and DVWA
-start fresh afterwards, as after any reset.
+network, which downloads the targets again. DVWA starts
+fresh afterwards; the stores keep their progress.
 
 1. Shut ep-10 down (sudo poweroff), fit the second SSD and start it again.
 2. Stop Docker, so nothing writes to its folder while it moves:

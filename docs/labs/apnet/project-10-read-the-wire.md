@@ -79,7 +79,7 @@ packet and say which layer each part belongs to and why it's there.
 |---|---|
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode |
 | ops-01 | Provisioned with Wireshark, and the team's account in the wireshark group so it can capture ([Provision ops-01](../../setup/provision-ops-01.md)) |
-| Web store | Reset before class (sudo docker restart vela-juice-shop on ep-10) |
+| Web store | Reset before class (sudo vela-instances reset store on ep-10) |
 | Access | A read-only RouterOS user on rsw-01 for the team |
 
 ### What you learn

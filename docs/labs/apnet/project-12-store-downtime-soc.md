@@ -334,7 +334,7 @@ integrity, availability), and report the impact to management.
 | Item | Ready when |
 |---|---|
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench) runs in LIVE mode, except: ap-01 is unplugged and ep-10 takes its port, rsw-01 ether6, which the sensor already watches. sen-RT1 on sw-01 ether4 |
-| Store | Reset just before class (sudo docker restart vela-juice-shop on ep-10) |
+| Store | Reset just before class (sudo vela-instances reset store on ep-10) |
 | The incident | The instructor packet's incident script (net-incident.play), run from sen-RT1, with its timeline. It includes one unrelated event planted as a decoy |
 | Staff reports | The instructor packet's store-staff report cards, handed out at the times the script gives |
 | Authorization | sen-RT1 runs only from adm-01's instructions, only against ep-10, inside the closed lab ([classroom use](../../classroom-use.md)) |

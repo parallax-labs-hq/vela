@@ -14,6 +14,8 @@ Every panel in Vela, what it shows, and how it ties to course and certification 
 | [ATT&CK techniques](attack-techniques.md) | Alerts grouped by MITRE ATT&CK technique: what the attacker was trying to do, not just what traffic was seen. |
 | [Scenario steps](scenario-steps.md) | The steps of the current practice scenario. |
 | [Hardware check](hardware-check.md) | Whether each device's own parts are healthy, and what to do when one is not. |
+| [Juice Shop](juice-shop.md) | The practice web stores: which are running, and how many challenges each team has solved. |
+| [DVWA](dvwa.md) | Whether the class's DVWA is running. |
 | [Sensor health](sensor-health.md) | Whether each sensor is up, and how hard it is working. |
 | [Action toolkit](toolkit-panel.md) | The Instruo toolkit: tools the class can switch on, each with its purpose and the network it is allowed to touch. |
 | [RED missions](missions-panel.md) | The RED missions a class can run in the sealed sandbox: a fixed list, each one tool against the practice target. |

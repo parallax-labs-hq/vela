@@ -5,16 +5,19 @@
 
   // Every panel, in library order. Each is mounted once and keeps collecting events even when not shown.
   var PANELS = ["threat-map", "scenario-steps", "alert-queue", "event-rate", "network-map",
-    "sensor-health", "hardware-check", "top-talkers", "attack-techniques", "event-stream", "toolkit-panel", "missions-panel", "case-board", "discovered-hosts", "lookup-panel", "packet-viewer", "detection-coverage", "map-app"];
+    "sensor-health", "hardware-check", "top-talkers", "attack-techniques", "event-stream", "toolkit-panel", "missions-panel", "case-board", "discovered-hosts", "lookup-panel", "packet-viewer", "detection-coverage", "map-app", "juice-shop", "dvwa"];
   var ICONS = { "threat-map": "◍", "scenario-steps": "▶", "alert-queue": "!", "event-rate": "▮", "network-map": "◇",
-    "sensor-health": "♥", "hardware-check": "⛭", "top-talkers": "≡", "attack-techniques": "⌗", "event-stream": "›", "toolkit-panel": "⚙", "missions-panel": "◎", "case-board": "▤", "discovered-hosts": "⌖", "lookup-panel": "?", "packet-viewer": "≋", "detection-coverage": "◑", "this-machine": "◉", "map-app": "⛶" };
+    "sensor-health": "♥", "hardware-check": "⛭", "top-talkers": "≡", "attack-techniques": "⌗", "event-stream": "›", "toolkit-panel": "⚙", "missions-panel": "◎", "case-board": "▤", "discovered-hosts": "⌖", "lookup-panel": "?", "packet-viewer": "≋", "detection-coverage": "◑", "this-machine": "◉", "map-app": "⛶", "juice-shop": "▣", "dvwa": "▢" };
+  // One panel per challenge tool (ADR 0008): offered only when a device on the network runs that tool.
+  var TOOL = { "juice-shop": true, "dvwa": true }, toolsHere = {};
+  function offered(id) { return !TOOL[id] || toolsHere[id]; }
   // ANIMUS (SPEC section 3) watches one computer, so it gets only the panels that make sense for one
   // computer, and no network panels at all. TEST and LIVE never show the This machine panel.
   var ANIMUS = feed.mode === "ANIMUS";
   if (ANIMUS) PANELS = ["this-machine", "alert-queue", "case-board", "attack-techniques", "lookup-panel"];
 
   // The toolkit's switches are for the admin (SPEC section 4, ADR 0003).
-  if (!Vela.can("admin")) PANELS = PANELS.filter(function (id) { return id !== "toolkit-panel"; });
+  if (!Vela.can("admin")) PANELS = PANELS.filter(function (id) { return id !== "toolkit-panel" && !TOOL[id]; });
 
   function L(id) { return { leaf: id }; }
   function R(r, a, b) { return { split: "row", ratio: r, a: a, b: b }; }
@@ -28,13 +31,14 @@
     { slug: "map", name: "Map", preset: L("map-app") },
     { slug: "analyst", name: "Analyst", preset: R(0.5, L("alert-queue"), C(0.58, L("case-board"), R(0.45, L("attack-techniques"), L("lookup-panel")))) },
     { slug: "tools", name: "Tools", preset: R(0.64, L("packet-viewer"), L("lookup-panel")) },
-    { slug: "admin", name: "Admin", preset: R(0.62, C(0.55, L("toolkit-panel"), L("missions-panel")), C(0.4, L("sensor-health"), L("hardware-check"))) }
+    { slug: "admin", name: "Admin", preset: R(0.62, C(0.55, L("toolkit-panel"), L("missions-panel")), C(0.4, L("sensor-health"), L("hardware-check"))) },
+    { slug: "challenges", name: "Challenges", preset: R(0.68, L("juice-shop"), L("dvwa")), tools: true }
   ];
   if (ANIMUS) BUILT_IN = [
     { slug: "machine", name: "This machine", preset: R(0.5, L("this-machine"), C(0.62, L("alert-queue"), L("attack-techniques"))) },
     { slug: "analyst", name: "Analyst", preset: R(0.5, L("alert-queue"), C(0.58, L("case-board"), L("lookup-panel"))) }
   ];
-  if (!Vela.can("admin")) BUILT_IN = BUILT_IN.filter(function (v) { return v.slug !== "admin"; });
+  if (!Vela.can("admin")) BUILT_IN = BUILT_IN.filter(function (v) { return v.slug !== "admin" && !v.tools; });
   var CUSTOM_KEY = ANIMUS ? "vela.views.custom.animus.v1" : "vela.views.custom.v1";
   function loadCustom() { try { return JSON.parse(localStorage.getItem(CUSTOM_KEY) || "[]"); } catch (e) { return []; } }
   function saveCustom(list) { try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(list)); } catch (e) {} }
@@ -71,11 +75,12 @@
   document.title = "Vela · " + view.name + " · " + (ANIMUS ? "ANIMUS" : feed.mode === "LIVE" ? "LIVE" : "TEST · SANDBOX");
 
   // View tabs along the top
-  var tabs = document.getElementById("view-tabs");
+  var tabs = document.getElementById("view-tabs"), toolTab = null;
   VIEWS.forEach(function (v, i) {
     var a = document.createElement("a");
     a.href = "#" + v.slug; a.textContent = (v.tour ? "▶ " : "") + v.name;
     if (i === vi) a.setAttribute("aria-current", "page");
+    if (v.tools) { toolTab = a; a.hidden = i !== vi; }
     if (v.custom) {
       a.className = "custom"; a.title = "Double-click to rename";
       a.addEventListener("dblclick", function (e) {
@@ -134,6 +139,7 @@
     var b = document.createElement("button");
     b.type = "button"; b.dataset.mod = id;
     b.innerHTML = '<span class="ico" aria-hidden="true">' + ICONS[id] + "</span><span>" + mod.title + "</span>";
+    b.hidden = !offered(id);
     list.appendChild(b);
   });
 
@@ -154,7 +160,7 @@
     // Panel library: add or remove panels on this view
     var lib = document.getElementById("library"), libGrid = lib.querySelector(".lib-grid");
     function renderLib() {
-      libGrid.innerHTML = PANELS.map(function (id) {
+      libGrid.innerHTML = PANELS.filter(offered).map(function (id) {
         var on = dock.isOpen(id), m = Vela.panels[id];
         return '<div class="lib-card' + (on ? " on" : "") + '"><div class="lib-title"><span class="ico">' + ICONS[id] + "</span>" + m.title + "</div>" +
           '<p>' + m.caption + '</p><button type="button" data-id="' + id + '">' + (on ? "✓ In this view · Remove" : "+ Add to view") + "</button></div>";
@@ -215,6 +221,19 @@
     story.querySelector("strong").textContent = st.label;
     story.querySelector(".text").textContent = st.text;
     story.classList.toggle("attack", !!st.sensor);
+  });
+
+  // A challenge tool showed up on the network: offer its panel and the Challenges view.
+  feed.on("instances", function (devices) {
+    devices.forEach(function (d) {
+      d.instances.forEach(function (i) {
+        if (toolsHere[i.tool]) return;
+        toolsHere[i.tool] = true;
+        if (toolTab) toolTab.hidden = false;
+        var b = list.querySelector('button[data-mod="' + i.tool + '"]');
+        if (b) b.hidden = false;
+      });
+    });
   });
 
   // A device with hardware trouble: say so on every view, to whoever can fix it. Only real reports, never the demo's.

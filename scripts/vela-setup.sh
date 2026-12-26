@@ -735,7 +735,7 @@ PY
 # network, so nothing is forwarded, and the target guard (nftables) lets the
 # target ports answer on the lab port only, never on the update network.
 TARGET_DIR=/etc/vela/targets
-JS_IMAGE=docker.io/bkimminich/juice-shop:latest
+INSTANCES=/usr/local/sbin/vela-instances   # runs the stores; its JS_IMAGE line is the one place that names the Juice Shop version
 DVWA_IMAGE=ghcr.io/digininja/dvwa:latest
 DB_IMAGE=docker.io/library/mariadb:10
 install_targets() {
@@ -746,25 +746,29 @@ install_targets() {
     || note "/var/lib/docker is on the system drive (fine with one drive; see the guide's second-drive step)"
   # The store branding files (the G&G Shop and WorstBuy, made-up Kestrel Bay
   # stores) come with the Vela repository.
-  if [[ ! -f "$TARGET_DIR/juice-shop-$STORE.yml" || "$UPDATE" == yes || "$ONLINE" == yes ]]; then
+  if [[ ! -f "$TARGET_DIR/juice-shop-$STORE.yml" || ! -x "$INSTANCES" || "$UPDATE" == yes || "$ONLINE" == yes ]]; then
     [[ -n "$SRC" ]] || get_vela
+    install -m 755 "$SRC/scripts/vela-instances" "$INSTANCES"
     install -d -m 755 "$TARGET_DIR"
     for f in juice-shop-gg.yml juice-shop-worstbuy.yml gg-logo.svg worstbuy-logo.svg parallax-favicon.png; do
       install -m 644 "$SRC/deploy/targets/$f" "$TARGET_DIR/$f"
     done
     ok "Store branding in $TARGET_DIR"
   fi
+  JS_IMAGE=$(sed -n 's/^JS_IMAGE = "\(.*\)"$/\1/p' "$INSTANCES")
+  [[ -n "$JS_IMAGE" ]] || die "$INSTANCES names no Juice Shop version. Run vela-setup again on the update network."
   if [[ "$ONLINE" == yes ]]; then
     for img in "$JS_IMAGE" "$DVWA_IMAGE" "$DB_IMAGE"; do
-      if docker pull -q "$img" >/dev/null || { sleep 10; docker pull -q "$img" >/dev/null; }; then ok "Newest image: $img"
-      elif docker image inspect "$img" >/dev/null 2>&1; then note "Could not download the newest $img; keeping the copy already here"
+      if docker pull -q "$img" >/dev/null || { sleep 10; docker pull -q "$img" >/dev/null; }; then ok "Image ready: $img"
+      elif docker image inspect "$img" >/dev/null 2>&1; then note "Could not download $img; keeping the copy already here"
       else die "could not download $img. Check the update network and run the same line again."; fi
     done
   fi
   for img in "$JS_IMAGE" "$DVWA_IMAGE" "$DB_IMAGE"; do
     docker image inspect "$img" >/dev/null 2>&1 || die "no copy of $img yet. Run vela-setup again on the update network."
   done
-  # The target guard: ports 80 (DVWA), 3000 (Juice Shop), 3306 (DVWA's
+  # The target guard: ports 80 (DVWA), 3000 (Juice Shop), 3001 to 3012 (a
+  # Juice Shop per team, whether or not they run yet), 3306 (DVWA's
   # database) and 5201 (the speed test server) answer only on the lab port.
   # Written before the targets start.
   cat > /etc/vela/target-guard.nft <<GUARD
@@ -779,7 +783,7 @@ table inet vela_target_guard {
   chain input {
     type filter hook input priority 0; policy accept;
     iif "lo" accept
-    iifname != "$IFACE" tcp dport { 80, 3000, 3306, 5201, 8088 } drop
+    iifname != "$IFACE" tcp dport { 80, 3000-3012, 3306, 5201, 8088 } drop
     iifname != "$IFACE" udp dport { 5201, 7777 } drop
   }
 }
@@ -803,20 +807,35 @@ UNIT
   systemctl daemon-reload
   systemctl enable vela-target-guard >/dev/null 2>&1
   systemctl restart vela-target-guard
-  ok "Target guard on: ports 80, 3000, 3306, 5201, 7777 and 8088 answer on $IFACE only"
+  ok "Target guard on: ports 80, 3000 to 3012, 3306, 5201, 7777 and 8088 answer on $IFACE only"
   # (Re)create the containers, so a new image or new branding takes effect.
-  # Juice Shop starts fresh every time; DVWA keeps its database in a volume.
-  docker rm -f vela-juice-shop vela-dvwa vela-dvwa-db >/dev/null 2>&1 || true
+  # DVWA keeps its database in a volume. vela-instances makes the stores (the
+  # class store and any team stores) and keeps their progress.
+  docker rm -f vela-dvwa vela-dvwa-db >/dev/null 2>&1 || true
   docker run -d --name vela-dvwa-db --restart unless-stopped --network host \
     -e MARIADB_ROOT_PASSWORD=dvwa -e MARIADB_DATABASE=dvwa -e MARIADB_USER=dvwa -e 'MARIADB_PASSWORD=p@ssw0rd' \
     -v vela-dvwa-db:/var/lib/mysql "$DB_IMAGE" --bind-address=127.0.0.1 >/dev/null
   docker run -d --name vela-dvwa --restart unless-stopped --network host \
     -e DB_SERVER=127.0.0.1 -e DEFAULT_SECURITY_LEVEL=low "$DVWA_IMAGE" >/dev/null
-  docker run -d --name vela-juice-shop --restart unless-stopped --network host -e NODE_ENV=parallax \
-    -v "$TARGET_DIR/juice-shop-$STORE.yml:/juice-shop/config/parallax.yml:ro" \
-    -v "$TARGET_DIR/$STORE-logo.svg:/juice-shop/frontend/dist/frontend/assets/public/images/store-logo.svg:ro" \
-    -v "$TARGET_DIR/parallax-favicon.png:/juice-shop/frontend/dist/frontend/assets/public/parallax-favicon.png:ro" \
-    "$JS_IMAGE" >/dev/null
+  systemctl stop vela-instances 2>/dev/null || true
+  local made
+  made=$("$INSTANCES" setup "$STORE" 2>&1) || note "Stores: ${made#STOP  }"
+  cat > /etc/systemd/system/vela-instances.service <<'UNIT'
+[Unit]
+Description=Vela practice targets: keeps each store's progress and tells Vela which are up
+After=docker.service vela-target-guard.service
+Wants=docker.service
+
+[Service]
+ExecStart=/usr/local/sbin/vela-instances serve
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+  systemctl daemon-reload
+  systemctl enable --now vela-instances >/dev/null 2>&1 || note "Could not start the vela-instances service (systemctl status vela-instances)"
   ok "Targets started: $STORE_NAME (Juice Shop) on http://$ADDRESS:3000, DVWA on http://$ADDRESS/"
   # The speed test server for the lab tools: iperf3 on TCP and UDP 5201, as a
   # service with no rights of its own, restarted if it ever stops.
@@ -1490,6 +1509,7 @@ command -v vela-backup >/dev/null && cmds+=", vela-backup, vela-restore"
 command -v vela-accounts >/dev/null && cmds+=", vela-accounts"
 command -v vela-wiring >/dev/null && cmds+=", vela-wiring"
 command -v vela-ready >/dev/null && cmds+=", vela-ready"
+[[ "$TARGETS" == yes && -x "$INSTANCES" ]] && cmds+=", vela-instances"
 command -v vela-check >/dev/null && ok "Commands: sudo vela-setup (run again any time), $cmds" \
   || note "vela-check not installed: put vela-check.sh next to vela-setup.sh and run again"
 

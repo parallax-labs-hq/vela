@@ -1,6 +1,6 @@
 # 0008. Challenge control: one admin panel per challenge tool
 
-- **Status:** Proposed (design only, nothing here is built)
+- **Status:** Accepted by parallax (2026-12-26). Steps 1 and 2 are built; the rest is not
 - **Date:** 2026-12-25
 - **Phase:** 6 (classroom tools)
 - **Decided by:** parallax
@@ -89,7 +89,7 @@ were not each played through:
   README credits OverTheWire as the inspiration and links to it.
 - Students with internet can still play the real Bandit.
 
-**Proposed name: Ferry Terminal**, after the Old Ferry Terminal in
+**Name: Ferry Terminal**, after the Old Ferry Terminal in
 [Kestrel Bay](../labs/kestrel-bay.md). Students sign in to a forgotten
 terminal at the ferry terminal and dig up what happened on the last night
 boat. Each level's answer is the password for the next one.
@@ -135,7 +135,7 @@ from it, not depend on it.
 
 ## Decision
 
-**Option C** (proposed), with these parts:
+**Option C**, with these parts:
 
 1. **One panel per tool,** in an admin-only **Challenges** view. A panel shows
    only when a machine on the network runs that tool. Each has the same three
@@ -185,6 +185,12 @@ from it, not depend on it.
   show the panels without running CTFd.
 
 ### Build order
+
+**Steps 1 and 2 built 2026-12-26** ([vela-instances](../range-tools.md#vela-instances-a-juice-shop-for-every-team)),
+tested with real Juice Shop copies in the cloud, not on ep-10 yet. Differences
+from the design: orders are typed on ep-10 only (nothing listens for them on
+the network), and the helper asks each store for its progress every 20 seconds
+instead of waiting for Juice Shop to announce it.
 
 | Step | What you get | Needs |
 |---|---|---|
