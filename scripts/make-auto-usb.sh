@@ -90,7 +90,7 @@ vela_banner() {
       | | / / __/ / /   / /| |    +
       | |/ / /___/ /___/ ___ |          .
       |___/_____/_____/_/  |_|   *               +
-   .        *      Parallax Labs lab range      .     *
+   .        *      Parallax Labs Lab Range      .     *
 
 ART
 }
@@ -258,7 +258,8 @@ The installer picks the network port with a cable plugged in (your USB
 adapter) by itself, then stops only for these screens:
   Wi-Fi name and password    USB Wi-Fi only
   Hardware problem           only if the check finds one. It says how to fix it
-  Hostname                   filled in; change only the number
+  Hostname                   filled in from the role you picked; change it
+                             if needed (ep-02, px-ep-10)
   Second drive               blank drive: press Enter. Used drive: choose
                              the answer that erases it to reuse it
   Write the changes to disks?  check the disk it names, Yes is highlighted
@@ -286,7 +287,10 @@ while IFS='|' read -r key host desktop opts label; do
   cat > "$V/role-$key.cfg" <<ROLE
 # role-$key.cfg: $label (made by make-auto-usb.sh from roles.txt)
 d-i preseed/include string common.cfg
-# The hostname is the role name: shown with this default, change the number.
+# The hostname is the role name: shown with this default, change it if needed.
+# netcfg/hostname keeps that default even when the home router (DHCP or DNS)
+# remembers another name for the USB network adapter from an earlier install.
+d-i netcfg/hostname string ${PREFIX:+$PREFIX-}$host
 d-i netcfg/get_hostname string ${PREFIX:+$PREFIX-}$host
 d-i netcfg/get_hostname seen false
 tasksel tasksel/first multiselect $tasks

@@ -132,7 +132,7 @@ hand: the drive does it.
 | Installer screen | Choose or type |
 |---|---|
 | Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
-| Hostname | Filled in: **vela-01**, or **px-vela-01** if the drive was built with the px prefix. Keep it and choose **Continue** |
+| Hostname | Filled in from the menu line you picked: **vela-01**. Demo device? Type **px-vela-01**. A USB drive made before 2026-12-27 can show another device's name here: type the right one. Then **Continue** |
 | What should this computer do with its second drive? | Only with a second drive. Press **Enter** on the highlighted answer: **Vela data** for a blank drive, **Keep** for a drive that already has Vela data. A drive with something else on it highlights **Leave it alone**; to use it for Vela data anyway, choose **Vela data (erases the drive)** |
 | This computer has a hardware problem | Only if the check before the install finds one: a loose or failing drive, or bad memory. Nothing is erased yet. Choose **Turn the computer off to fix it**, do what the screen says, and start again from the USB drive |
 | Write the changes to disks? | The screen names the disk, for example **/dev/nvme0n1, Samsung SSD 980 500 GB**. If it is vela-01's internal disk, choose **Yes** (highlighted). If not, choose **No** and turn the PC off: nothing is erased yet |

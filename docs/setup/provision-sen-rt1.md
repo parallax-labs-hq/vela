@@ -118,7 +118,7 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
 | Installer screen | Choose or type |
 |---|---|
 | Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
-| Hostname | Filled in: **sen-RT1** (or px-sen-RT1). Change only the number if needed, then **Continue** |
+| Hostname | Filled in from the menu line you picked: **sen-RT1**. Demo device or another number? Type it (for example **px-sen-RT1**). A USB drive made before 2026-12-27 can show another device's name here: type the right one. Then **Continue** |
 | What should this computer do with its second drive? | Only with a second drive: press **Enter** on **Leave it alone**; set it up later with [step 2A](#step-2a-optional-a-second-drive-for-captures-and-word-lists) if you want it |
 | This computer has a hardware problem | Only if the check before the install finds one: a loose or failing drive, or bad memory. Nothing is erased yet. Choose **Turn the computer off to fix it**, do what the screen says, and start again from the USB drive |
 | Write the changes to disks? | Check that it names sen-RT1's internal disk, then **Yes** (highlighted). Wrong disk? **No**, and turn it off |

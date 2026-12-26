@@ -37,7 +37,7 @@ ART=$(cat <<'EOF_ART'
       | | / / __/ / /   / /| |    +
       | |/ / /___/ /___/ ___ |          .
       |___/_____/_____/_/  |_|   *               +
-   .        *      Parallax Labs lab range      .     *
+   .        *      Parallax Labs Lab Range      .     *
 EOF_ART
 )
 banner() { mkdir -p "${ISSUE%/*}"; printf '%s\n\nVela: %s\n\n' "$ART" "$1" > "$ISSUE"

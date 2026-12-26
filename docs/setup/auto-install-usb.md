@@ -177,6 +177,16 @@ screen says so, instead of a bar that stands still.
 A USB drive made before 2026-12-25 does not have this check: repeat steps 2
 and 3 to add it.
 
+## The hostname it suggests
+
+Each boot menu entry fills in its own name (**ep-10** for the practice
+target, plus your lab prefix if you set one). You can type another name on
+the hostname screen, for example **px-ep-10**.
+
+A USB drive made before 2026-12-27 can show the name of a device you
+installed earlier, because the home router remembers the USB network adapter.
+Type the right name, or repeat steps 2 and 3 to fix it.
+
 ## Good practice
 
 - **Rebuild** (steps 2 and 3) when Debian has a new point release or

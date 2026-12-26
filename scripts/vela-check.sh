@@ -94,7 +94,7 @@ vela_banner() {
       | | / / __/ / /   / /| |    +
       | |/ / /___/ /___/ ___ |          .
       |___/_____/_____/_/  |_|   *               +
-   .        *      Parallax Labs lab range      .     *
+   .        *      Parallax Labs Lab Range      .     *
 
 ART
 }
