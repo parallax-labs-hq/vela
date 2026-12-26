@@ -43,6 +43,8 @@ Two problems: AP Networking has no named client at all, and Parallax Supply Co. 
 
 Other options for the AP NET client: **Bao Down** (dumpling food-truck fleet with online ordering) or **Sole Patrol** (sneaker resale shop). Glitch & Grind is the recommendation because guests on café Wi-Fi, smart lights, consoles and the Harbor Cup fit Campaigns 6 and 9 with no stretching.
 
+Style guides (drafts) show how each company looks and talks: [Snapgram](https://parallax-labs.org/brands/snapgram/).
+
 ## The practice store on the range
 
 The practice store on ep-10 is OWASP Juice Shop dressed as one of two Kestrel Bay stores, picked when ep-10 is set up: **the G&G Shop** for AP Networking (vela-setup --store gg) or **WorstBuy's web store** for AP Cybersecurity (vela-setup --store worstbuy). Lab DNS answers shop.glitchandgrind.example and store.worstbuy.example for it.

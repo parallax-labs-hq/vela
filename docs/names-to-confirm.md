@@ -744,3 +744,17 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 | "backup password" | The password that opens a USB backup |
 | `scripts/vela-usb.sh` | The part both commands share: finds and opens the USB drive |
 | "Back up and restore a lab device" | New title of `docs/setup/backup-restore-vela-01.md` (the file keeps its name so links work) |
+
+## Picked 2026-12-26: Snapgram style guide (veto any)
+
+| Name | What it is |
+|---|---|
+| `parallax-labs.org/brands/snapgram/` | The Snapgram style guide page (draft); each lab-world company gets `/brands/<company>/` |
+| "the claw", "the catch" | Snapgram's logo, and the round dot it holds |
+| Pinch | Snapgram's mascot, a fiddler crab |
+| "Caught it." | Snapgram's tagline |
+| The crab that stole a phone | Snapgram's origin story: the clip that started the company |
+| "Catch" a post | What Snapgram users do instead of liking a post |
+| Boiled Coral, Low Tide, Sea Glass, Gull, Deep Water, Red Kelp, Paywall Gold | Snapgram's colors |
+
+**Trademark note:** SNAPGRAM is a live US registration (4406661) for a photo-sharing website, owned by someone else. Keep the name off anything sold unless a trademark lawyer clears it.
