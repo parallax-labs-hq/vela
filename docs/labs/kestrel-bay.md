@@ -43,7 +43,7 @@ Two problems: AP Networking has no named client at all, and Parallax Supply Co. 
 
 Other options for the AP NET client: **Bao Down** (dumpling food-truck fleet with online ordering) or **Sole Patrol** (sneaker resale shop). Glitch & Grind is the recommendation because guests on café Wi-Fi, smart lights, consoles and the Harbor Cup fit Campaigns 6 and 9 with no stretching.
 
-Style guides (drafts) show how each company looks and talks: [Snapgram](https://parallax-labs.org/brands/snapgram/) and [WorstBuy](https://parallax-labs.org/brands/worstbuy/). Each company keeps its own colors in its store, apps and gear. When Parallax Labs sites or branding show a company, its art is drawn in the **Arcade Carpet** colors: background `#1B0F3B`, main `#FF5FA2`, accent `#3DE8E0` (parallax, 2026-12-26).
+Style guides (drafts) show how each company looks and talks: [Snapgram](https://parallax-labs.org/brands/snapgram/), [WorstBuy](https://parallax-labs.org/brands/worstbuy/) and [Glitch & Grind](https://parallax-labs.org/brands/glitch-and-grind/). Each company keeps its own colors in its store, apps and gear. When Parallax Labs sites or branding show a company, its art is drawn in the **Arcade Carpet** colors: background `#1B0F3B`, main `#FF5FA2`, accent `#3DE8E0` (parallax, 2026-12-26).
 
 ## The practice store on the range
 

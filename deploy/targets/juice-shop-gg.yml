@@ -37,7 +37,7 @@ hackingInstructor:
 # replaces Juice Shop's own list as a whole, which needs items 9 to 12 to work.
 products:
   - name: 'Harbor Cup Jersey'
-    description: 'Teal, lime and a wave across the front, for players and for people who only watch. Limited drop. <em>From: Wearables</em>'
+    description: 'Two blues and a wave across the front, for players and for people who only watch. Limited drop. <em>From: Wearables</em>'
     price: 44.99
     image: ../../look/gg/products/jersey.svg
     quantity: 5
@@ -112,3 +112,76 @@ products:
     fileForRetrieveBlueprintChallenge: JuiceShop.stl
     exifForBlueprintChallenge:
       - OpenSCAD
+  # The Color Drop: the café's other 55 colorways, on things to buy. Kept after items 9 to 12
+  # so those stay in place. Every colorway is a file in the style guide's downloads.
+  - name: 'Glitch Tee, Gradient'
+    description: 'Black cotton, mug in full color. The one everybody asks about. <em>From: the Color Drop</em>'
+    price: 21.99
+    image: ../../look/gg/products/tee-gradient.svg
+    quantity: 9
+    reviews:
+      - { text: 'Three strangers asked me where I got it.', author: jim }
+  - name: 'Glitch Tee, Cold Brew'
+    description: 'Navy, ice white and one good blue. Best served early. <em>From: the Color Drop</em>'
+    price: 19.99
+    image: ../../look/gg/products/tee-cold-brew.svg
+  - name: 'Glitch Tee, Arcade Carpet'
+    description: 'Pink and teal on purple. Hides soda stains. Honors them, too. <em>From: the Color Drop</em>'
+    price: 19.99
+    image: ../../look/gg/products/tee-arcade-carpet.svg
+    reviews:
+      - { text: 'Matches the floor at the old arcade exactly.', author: bender }
+  - name: 'Long Sleeve, Ice Level'
+    description: 'For the seat right under the air conditioner. <em>From: the Color Drop</em>'
+    price: 27.99
+    image: ../../look/gg/products/long-sleeve-ice-level.svg
+  - name: 'Dad Cap, Mint Chip'
+    description: 'Brown crown, mint brim. No dad required. <em>From: the Color Drop</em>'
+    price: 17.99
+    image: ../../look/gg/products/cap-mint-chip.svg
+  - name: 'Beanie, Cherry Cola'
+    description: 'Warm ears, cold drink. Fits over most headsets. <em>From: the Color Drop</em>'
+    price: 15.99
+    image: ../../look/gg/products/beanie-cherry-cola.svg
+    reviews:
+      - { text: 'Does not fit over my headset.', author: uvogin }
+  - name: 'Tote, Kraft Cup'
+    description: 'Carries a keyboard, two controllers and regret. <em>From: the Color Drop</em>'
+    price: 12.99
+    image: ../../look/gg/products/tote-kraft-cup.svg
+  - name: 'Tumbler, Blue Roast'
+    description: 'Keeps cold brew cold for one full ranked season. <em>From: the Color Drop</em>'
+    price: 22.99
+    image: ../../look/gg/products/tumbler-blue-roast.svg
+    deluxePrice: 19.99
+  - name: 'Phone Case, Bubblegum'
+    description: 'Survives drops. Does not survive jokes about it. <em>From: the Color Drop</em>'
+    price: 16.99
+    image: ../../look/gg/products/phone-case-bubblegum.svg
+  - name: 'Enamel Pin, High Score'
+    description: 'Small, shiny and earned. Or bought, for 6.99. <em>From: the Color Drop</em>'
+    price: 6.99
+    image: ../../look/gg/products/pin-high-score.svg
+    reviews:
+      - { text: 'I tell people I earned it.', author: admin }
+  - name: 'Socks, Lime Crush'
+    description: 'Impossible to lose in the laundry. We tested it. <em>From: the Color Drop</em>'
+    price: 9.99
+    image: ../../look/gg/products/socks-lime-crush.svg
+  - name: 'Desk Sign, Aurora'
+    description: 'Glows green when plugged in. Also glows green when unplugged, a little. <em>From: the Color Drop</em>'
+    price: 34.99
+    image: ../../look/gg/products/desk-sign-aurora.svg
+    quantity: 4
+  - name: 'Sticker Pack, Four Flavors'
+    description: 'Lava Level, Sunset Pier, Caramel Drip and Cyan Sky. Laptop not included. <em>From: the Color Drop</em>'
+    price: 4.99
+    image: ../../look/gg/products/sticker-pack.svg
+    reviews:
+      - { text: 'Laptop now 40 percent stickers.', author: jim }
+  - name: 'Poster, All 56 Flavors'
+    description: 'Every color the mug has ever been. Yes, we counted. <em>From: the Color Drop</em>'
+    price: 18.99
+    image: ../../look/gg/products/poster-all-56.svg
+    reviews:
+      - { text: 'My favorite is number 21.', author: admin }

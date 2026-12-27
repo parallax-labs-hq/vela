@@ -766,7 +766,7 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 
 | Name | What it is |
 |---|---|
-| Glitch & Grind | **Kept by parallax 2026-12-26** after seeing it beside nine other names; the logo is the glitching mug. Colors still to be picked |
+| Glitch & Grind | **Kept by parallax 2026-12-26** after seeing it beside nine other names; the logo is the glitching mug. Colors: **21, Mocha Blue, picked by parallax 2026-12-27**; 51, Parallax Gradient, is for the real T-shirt; all 56 colorways stay as designs for things the shop sells |
 | WorstBuy | **Locked by parallax 2026-12-26** |
 | `deploy/targets/look` (`common`, `gg`, `worstbuy`, `start.js`), `VELA_STORE` | The stores' page look and pictures, and the setting that says which look a store wears |
 | WorstBuy departments: Smart Home, Computers, Audio, Leftovers, Regret Protection | Links on the WorstBuy home page |
@@ -776,6 +776,10 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 | Final Sale Orange, Clearance Ink, Name Tag Indigo, Packing Peach, Shelf Lilac, Open Box Mint, Receipt | WorstBuy's colors, in the [style guide](https://parallax-labs.org/brands/worstbuy/) |
 | The falling y | WorstBuy's wordmark: the last letter has come loose |
 | Arcade Carpet | **Chosen by parallax 2026-12-26** for all company art on Parallax Labs sites and branding |
-| G&G Shop departments: Coffee Bar, Snacks, Game Gear, Wearables | Links on the G&G Shop home page |
+| G&G Shop departments: Coffee Bar, Snacks, Game Gear, Wearables, Color Drop | Links on the G&G Shop home page |
 | G&G Shop products: Harbor Cup Jersey, Respawn Roast Coffee, Lag Latte (canned), Pixel Mug, Rage-Quit Stress Ball, Desk Mat, Harbor Map, Boss Fight Brownie, Café Hoodie | The shop's eight products |
 | "Good coffee. Bad ping." | The G&G Shop's headline |
+| The Color Drop: Glitch Tee (Gradient, Cold Brew, Arcade Carpet), Long Sleeve, Ice Level, Dad Cap, Mint Chip, Beanie, Cherry Cola, Tote, Kraft Cup, Tumbler, Blue Roast, Phone Case, Bubblegum, Enamel Pin, High Score, Socks, Lime Crush, Desk Sign, Aurora, Sticker Pack, Four Flavors, Poster, All 56 Flavors | Fourteen things the G&G Shop sells in the other colorways |
+| The 56 colorway names | Listed at [Glitch & Grind in 56 colorways](https://parallax-labs.org/brands/glitch-and-grind-colors/) |
+| Mocha, Mug Blue, Steam, Late Blue, Save Blue, Caramel, Crema, Grounds | Glitch & Grind's colors, in the [style guide](https://parallax-labs.org/brands/glitch-and-grind/) |
+| Refill | Glitch & Grind's mascot and the shop's helper, a mug in a headset |

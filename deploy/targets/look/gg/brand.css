@@ -1,11 +1,11 @@
-/* Glitch & Grind's merch store, the G&G Shop: a gaming café after dark, in
-   square pixels. The café's name and logo may still change; the look is built so
-   only logo.svg, favicon.png and brand.js need to follow. */
+/* Glitch & Grind's merch store, the G&G Shop: a gaming café in square pixels,
+   in the Mocha Blue colors (light blue on coffee brown).
+   Style guide: https://parallax-labs.org/brands/glitch-and-grind/ */
 html[data-store="gg"] {
-  --ink: #0a2c2e; --quiet: #3f5f58; --ground: #0a2c2e; --ground-ink: #fbeccb; --card: #fbeccb; --soft: #f3dba6; --line: #e4cd98; --edge: #5c6f5f;
-  --bar: #06201f; --bar-ink: #fbeccb; --bar-edge: 4px solid #bdf03f;
-  --act: #17635f; --act-ink: #ffffff; --link: #17635f; --focus: #ff6f52; --pop: #bdf03f; --pop-ink: #0a2c2e;
-  --hero: #17635f; --hero-ink: #fbeccb; --dept: #0a2c2e; --dept-ink: #fbeccb; --foot: #06201f; --foot-ink: #fbeccb;
+  --ink: #3a2317; --quiet: #75543f; --ground: #3a2317; --ground-ink: #fff1dc; --card: #fff1dc; --soft: #f3dcb9; --line: #e6c9a0; --edge: #8a6a52;
+  --bar: #26150d; --bar-ink: #fff1dc; --bar-edge: 4px solid #a9dcf7;
+  --act: #1f5c85; --act-ink: #ffffff; --link: #1f5c85; --focus: #e8a05a; --pop: #a9dcf7; --pop-ink: #3a2317;
+  --hero: #a9dcf7; --hero-ink: #3a2317; --dept: #3a2317; --dept-ink: #fff1dc; --foot: #26150d; --foot-ink: #fff1dc;
   --head: "Jersey 10", "Courier New", monospace; --head-weight: 400; --head-space: .01em; --text: "Rubik", Arial, sans-serif;
   --name-font: "Jersey 10", "Courier New", monospace; --name-weight: 400; --name-size: 27px;
   --round: 0; --btn-round: 0; --card-edge: 0;
@@ -21,9 +21,10 @@ html[data-store="gg"][data-store] {
   & app-search-result .noResult { content: url(empty.svg); }   /* 1200 x 720 */
   & .store-hero h1 { font-size: clamp(50px, 6vw, 124px); line-height: .86; }
   & .store-depts a, & app-product .btn-basket { font-size: 17px; }
-  & app-product { --act: #bdf03f; --act-ink: #0a2c2e; }
-  & app-product .price { font-size: 34px; line-height: 1; margin-bottom: 10px; color: #0a2c2e; }
-  & app-product .ribbon { background: #ff6f52; color: #0a2c2e; }
+  & .store-hero .store-depts a:hover { background: #fff1dc; color: #3a2317; }
+  & app-product { --act: #a9dcf7; --act-ink: #3a2317; }
+  & app-product .price { font-size: 34px; line-height: 1; margin-bottom: 10px; color: #3a2317; }
+  & app-product .ribbon { background: #3a2317; color: #fff1dc; }
   & :is(h1, h2, .mat-headline-medium, .mat-headline-small) { font-size: 38px; }
   & h3 { font-size: 30px; }
   & h4 { font-size: 26px; }
