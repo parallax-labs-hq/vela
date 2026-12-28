@@ -118,6 +118,19 @@ products:
     fileForRetrieveBlueprintChallenge: JuiceShop.stl
     exifForBlueprintChallenge:
       - OpenSCAD
+  - name: 'Sticker Pile Deck'
+    description: 'We ran out of places to put stickers. Then we found a deck. Deck only, 8.25 inches. Good First Board. <em>Department: Skateboards</em>'
+    price: 62
+    image: ../../look/leftcoast/products/deck-logo-pile.webp
+    reviews:
+      - { text: 'Added one more sticker. Nobody has noticed.', author: jim }
+  - name: 'Sticker Pile Snowboard'
+    description: 'Every sticker we had, plus our name on top so it finds its way home. 156 cm. <em>Department: Snowboards</em>'
+    price: 380
+    image: ../../look/leftcoast/products/snow-logo-pile.webp
+    deluxePrice: 345
+    reviews:
+      - { text: 'Fell off the lift. Three people read it to me on the way down.', author: bender }
   - name: 'Neon Canyon Deck'
     description: 'Forty floors of windows and nobody is asleep. Deck only, 8.25 inches. <em>Department: Skateboards</em>'
     price: 62
