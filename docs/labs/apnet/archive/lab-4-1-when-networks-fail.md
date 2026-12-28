@@ -46,7 +46,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | rsw-01 | **The office router**: its log and its settings | 10.44.0.1 |
 | ep-02 | **A staff computer with a file** that matters (sw-01 ether3) | 10.44.0.62 |
 | ep-03 | **Another computer** (sw-01 ether4) | 10.44.0.63 |
-| ep-10 | **The online store** (Parallax Supply Co.) | 10.44.0.70 |
+| ep-10 | **The online store** (the G&G Shop) | 10.44.0.70 |
 | sen-N1, vela-01 | The monitoring: your main evidence | 10.44.0.21, 10.44.0.10 |
 | ops-01 | **Your seat**: Vela, WinBox (read only), ssh | 10.44.0.91 |
 

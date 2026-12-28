@@ -8,7 +8,7 @@
 Inspired by the College Board's AP Networking Scenario 4A ([course page](https://apcentral.collegeboard.org/courses/ap-networking/about)). The scenario itself stays with the College Board; this is our own hands-on version.
 In the course scenario, students read a made-up evidence packet. Here
 the incident **happens on the lab network while you watch**. The store's
-online shop (Parallax Supply Co., on ep-10) starts acting strangely:
+online shop (the G&G Shop, on ep-10) starts acting strangely:
 some things are slow, some things look wrong, and the manager fears a
 security incident. Your team is the store's IT and security crew.
 Collect the evidence as it happens, work out what was hit (confidentiality,
@@ -45,7 +45,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Device | Job in this lab | Address |
 |---|---|---|
-| ep-10 | **The store server**: Parallax Supply Co., the online shop and inventory | 10.44.0.70 |
+| ep-10 | **The store server**: the G&G Shop, the online shop and inventory | 10.44.0.70 |
 | ep-01 | **The back-office PC**: runs the store's nightly jobs | 10.44.0.61 |
 | sen-RT1 | **The attacker**, run only by range control from a script | 10.44.0.48 |
 | sen-N1 | **The sensor**: watches ep-10's port through the mirror | 10.44.0.21 |

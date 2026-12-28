@@ -43,7 +43,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | Device | Job in this lab | Address |
 |---|---|---|
 | ops-01 | **Your analyst seat**: the CLI and Wireshark | 10.44.0.91 |
-| ep-10 | **The web store** (Parallax Supply Co., TCP 3000) | 10.44.0.70 |
+| ep-10 | **The web store** (the G&G Shop, TCP 3000) | 10.44.0.70 |
 | ep-01 | A second host to talk to | 10.44.0.61 |
 | rsw-01 | The router: its own CLI is part of the lab | 10.44.0.1 |
 | sen-N1, vela-01 | The range's view of the same traffic | 10.44.0.21, 10.44.0.10 |

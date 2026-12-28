@@ -73,7 +73,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 | ep-02 | **Player station A** | 1 | 10.44.1.62 | sw-01 ether3 |
 | ep-03 | **Player station B** | 1 | 10.44.1.63 | sw-01 ether4 |
 | ep-04 | **Staff tablet** on Wi-Fi; also used to test the guest network | 3 (4 when testing guest) | 10.44.3.64 | ap-01, Wi-Fi |
-| ep-10 | **Event server**: match server, scoreboard, stream ingest and the merch store (Parallax Supply Co.) | 2 | 10.44.2.70 | sw-01 ether5 |
+| ep-10 | **Event server**: match server, scoreboard, stream ingest and the merch store (the G&G Shop) | 2 | 10.44.2.70 | sw-01 ether5 |
 | sen-RT1 | **Red cell**: run by range control only, on game day | 1, when it appears | (range control's choice) | (a player port) |
 | adm-01 | **Range control's console**; never part of the exercise | 0 | 10.44.0.51 | rsw-01 ether2 |
 
@@ -242,7 +242,7 @@ Open Unit 3 on the [AP Networking course site](https://ap-networking.parallax-la
    | Match server | ep-10 | UDP 7777 |
    | Scoreboard (web) | ep-10 | TCP 8088 |
    | Stream ingest | ep-10 | TCP 5201 |
-   | Merch store, Parallax Supply Co. | ep-10 | TCP 3000 |
+   | Merch store, the G&G Shop | ep-10 | TCP 3000 |
    | Vela dashboard | vela-01 | TCP 8040 |
    | Router management (WinBox, ssh) | rsw-01, sw-01, ap-01 | TCP 8291, TCP 22 |
 

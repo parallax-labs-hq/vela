@@ -5,7 +5,7 @@
 > **Status: DRAFT for review (2026-12-15).** Items marked **(to build)**
 > do not exist yet. Open questions are at the end.
 
-A small online store, Parallax Supply Co., runs on one server and a few
+A small online store, the G&G Shop, runs on one server and a few
 office computers. The owner asks your team: "What could actually happen
 to us?" You'll try the four classic weak spots yourselves, on the lab's
 practice store and computers: a default password, a convincing email, a
@@ -45,7 +45,7 @@ Your team must be able to answer these by the end. Keep them in front of you whi
 
 | Device | Job in this lab | Address |
 |---|---|---|
-| ep-10 | **The store's server**: the practice web apps (Parallax Supply Co. on port 3000, the admin practice site on port 80) | 10.44.0.70 |
+| ep-10 | **The store's server**: the practice web apps (the G&G Shop on port 3000, the admin practice site on port 80) | 10.44.0.70 |
 | ep-02 | **An office computer** with antimalware (sw-01 ether3) | 10.44.0.62 |
 | ops-01 | **Your seat**: Brave, ssh and Vela | 10.44.0.91 |
 | vela-01 | Watches the store's traffic | 10.44.0.10 |
@@ -178,7 +178,7 @@ Answer on your own. Questions 1 to 3 answer the mission questions; use your evid
 |---|---|---|
 | ClamAV | Antimalware with definitions on ep-02, added by vela-setup | **to build** |
 | Range pack | Practice emails, EICAR card, passphrase card | **to build** |
-| ep-10 practice apps | Parallax Supply Co. and the admin practice site | built ([provision ep-10](../../../setup/provision-ep-10.md)) |
+| ep-10 practice apps | the G&G Shop and the admin practice site | built ([provision ep-10](../../../setup/provision-ep-10.md)) |
 
 ## Open questions for parallax
 
