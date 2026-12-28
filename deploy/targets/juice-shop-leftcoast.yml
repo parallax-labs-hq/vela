@@ -11,7 +11,7 @@ server:
   port: 3000
 application:
   name: 'Left Coast Boardshop'
-  # The main logo is not final. To change it, replace look/leftcoast/logo.webp (keep the name).
+  # The main logo (picked 2026-12-28). To change it, replace look/leftcoast/logo.webp (keep the name).
   logo: ../look/leftcoast/logo.webp
   favicon: look/leftcoast/favicon.png
   # The built-in theme underneath. The look folder paints over it; this is what
