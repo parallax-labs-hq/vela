@@ -1,6 +1,6 @@
 # Left Coast Boardshop's web store: OWASP Juice Shop as the made-up Kestrel Bay
-# skate and snowboard company (vela-setup --store leftcoast). DRAFT: the shop's
-# art and words are for parallax to review; no lab uses this store yet.
+# skate and snowboard company (vela-setup --store leftcoast). No campaign needs
+# this store yet.
 # Juice Shop reads this file when NODE_ENV=parallax (vela-setup.sh --store picks this file and mounts it as
 # /juice-shop/config/parallax.yml) and merges it over its own default.yml, so
 # only the keys below change. Everything stays offline: the logo, icon and

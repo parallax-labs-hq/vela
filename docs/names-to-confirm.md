@@ -787,7 +787,7 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 
 ## Left Coast Boardshop style guide (2026-12-28, draft, veto any)
 
-Used in the [style guide](https://parallax-labs.org/brands/left-coast-boardshop/) and the draft practice store (vela-setup --store leftcoast). The labs use these names since 2026-12-28 (see the section below).
+Used in the [style guide](https://parallax-labs.org/brands/left-coast-boardshop/) and the practice store (vela-setup --store leftcoast). The labs use these names since 2026-12-28 (see the section below).
 
 | Name | What it is |
 |---|---|
@@ -800,7 +800,7 @@ Used in the [style guide](https://parallax-labs.org/brands/left-coast-boardshop/
 | Long Exposure, Block Party, Fresh Drip, Bubble Wrap, Palm Coast, Neon Canyon, Neon Street, Paint Alley, Data Tunnel | Skateboard and snowboard designs |
 | leftcoastboardshop.example | The store's address |
 | leftcoast; Skateboards, Snowboards, Shirts, Stickers, Prints, Good First Board | The store's setting name and its departments |
-| Hot Pink Switch, Midnight Switch; Switch Skate Tee, Switch Snow Tee, Badge Tee, Shop Tee, the One-Ink and Two-Ink shirts; Block, Drip, Bubble and Wide stickers | Gear in the draft store. All 44 names, prices and jokes are in deploy/targets/juice-shop-leftcoast.yml |
+| Hot Pink Switch, Midnight Switch; Switch Skate Tee, Switch Snow Tee, Badge Tee, Shop Tee, the One-Ink and Two-Ink shirts; Block, Drip, Bubble and Wide stickers | Gear in the store. All 44 names, prices and jokes are in deploy/targets/juice-shop-leftcoast.yml |
 | Wes Okada | Shipping lead, on the sample staff badge |
 
 ## Snapgram replaced by Left Coast Boardshop in the labs (2026-12-28, veto any)
