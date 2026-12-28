@@ -87,7 +87,7 @@ Kept in [labs.json](../../labs.json): AP Cybersecurity 2.1.D, 2.1.E, 2.1.F, 2.1.
 5. **Rate likelihood and severity** on a 3 by 3 grid and place each risk
    on a printed matrix. Write one sentence of evidence for each rating.
 6. **Try it with numbers** for two risks: a yearly chance and a cost (made
-   up but reasonable). Compare with the grid. Which way would Snapgram's
+   up but reasonable). Compare with the grid. Which way would Left Coast Boardshop's
    leaders understand better?
 
 ## Part C: Choose strategies and controls (60 minutes)

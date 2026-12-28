@@ -49,7 +49,7 @@ STORY = [
      "Look for one address touching many ports in a few seconds (ATT&CK T1046).", gen.step_recon),
     ("Password guessing", "The attacker on {ST} is opening SSH connections over and over.",
      "Look for many connections to port 22 from one address (ATT&CK T1110).", gen.step_ssh),
-    ("Web attack", "The attacker on {ST} is sending SQL injection to snapgram.example.",
+    ("Web attack", "The attacker on {ST} is sending SQL injection to leftcoastboardshop.example.",
      "Look for strange characters like ' OR 1=1 in web requests (ATT&CK T1190).", gen.step_web),
     ("Objective reached", "RED exported data on {ST}. Did BLUE catch the earlier steps?",
      "If BLUE spotted steps 2 to 4, this could have been stopped earlier.", gen.step_objective),
@@ -57,7 +57,7 @@ STORY = [
 
 
 SCENARIO_DIR = os.environ.get("VELA_SCENARIO_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "scenarios"))
-SCENARIO_ID = os.environ.get("VELA_SCENARIO", "001-snapgram-port-scan")
+SCENARIO_ID = os.environ.get("VELA_SCENARIO", "001-left-coast-port-scan")
 
 
 def load_scenario(scenario_id=None, folder=None):
@@ -72,7 +72,7 @@ def load_scenario(scenario_id=None, folder=None):
             doc = yaml.safe_load(f)
     except (ImportError, OSError) as e:
         print("vela-replay: using built-in scenario 001 (%s)" % e, flush=True)
-        return "001-snapgram-port-scan", [s + ({},) for s in STORY]
+        return "001-left-coast-port-scan", [s + ({},) for s in STORY]
     if not isinstance(doc, dict) or not isinstance(doc.get("steps"), list) or not doc["steps"]:
         raise ValueError("%s: needs a list of steps" % path)
     steps = []

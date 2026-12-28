@@ -1,4 +1,4 @@
-# Scenario 001: Snapgram. An attacker in the sandbox scans, guesses SSH
+# Scenario 001: Left Coast Boardshop. An attacker in the sandbox scans, guesses SSH
 # passwords, attacks the web app with SQL injection, then exports data.
 # Synthetic only: documentation addresses (RFC 5737), .example domains.
 #
@@ -7,9 +7,9 @@
 #   steps[].expect     what a working detection setup should alert on during
 #                      the step; the detection-coverage report compares it with
 #                      the alerts that actually arrived (PURPLE).
-id: 001-snapgram-port-scan
-title: "Snapgram: scan, guess, inject, export"
-target: snapgram.example
+id: 001-left-coast-port-scan
+title: "Left Coast Boardshop: scan, guess, inject, export"
+target: leftcoastboardshop.example
 steps:
   - label: Quiet
     text: "Normal background traffic in {ST}'s sandbox. A few LOW alerts are expected."
@@ -29,7 +29,7 @@ steps:
     expect:
       techniques: [T1110]
   - label: Web attack
-    text: "The attacker on {ST} is sending SQL injection to snapgram.example."
+    text: "The attacker on {ST} is sending SQL injection to leftcoastboardshop.example."
     hint: "Look for strange characters like ' OR 1=1 in web requests (ATT&CK T1190)."
     generator: step_web
     expect:

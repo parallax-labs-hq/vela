@@ -6,7 +6,7 @@
 > Part C uses auditd now; Animus file watch *(to build)* would put the
 > same alert in Vela.
 
-Snapgram's hardware team keeps its prototype research on a computer with
+Left Coast Boardshop's board design team keeps its prototype research on a computer with
 **no network connection to the rest of the company**. Researchers,
 reviewers and a summer intern all share it. Students set the folder
 permissions so each person gets **exactly** the access their job needs,
@@ -15,7 +15,7 @@ tells them when someone goes looking where they shouldn't. Allow three
 class periods (about 150 minutes).
 
 Leans on College Board Scenario 5A, Protecting Sensitive Data (set at
-Snapgram's hardware lab).
+Left Coast Labs, the shop's design workshop).
 
 | | |
 |---|---|
@@ -69,7 +69,7 @@ sen-RT1 runs ([classroom use](../../../classroom-use.md)).
 
 | Folder | Holds | Classification |
 |---|---|---|
-| /srv/research/prototypes | Designs for unreleased devices | Confidential |
+| /srv/research/prototypes | Designs for unreleased boards | Confidential |
 | /srv/research/patents | Patent drafts | Confidential |
 | /srv/research/handbook | Lab safety handbook | Internal |
 | /srv/research/intern-projects | Intern work | Internal |

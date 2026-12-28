@@ -5,7 +5,7 @@
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > Uses range play arp-path and a Vela ARP rule *(to build)*.
 
-A Snapgram staff computer copies files from the office file server every
+A Left Coast Boardshop staff computer copies files from the office file server every
 few minutes. Today a device on the same network **places itself between
 them** by lying about addresses (ARP poisoning). Students find the lie in
 the address tables and the capture, read what the attacker could see,
@@ -13,7 +13,7 @@ and then make the lie stop working. Allow two class periods (about 100
 minutes).
 
 Leans on College Board topics 3.1 (network attacks) and 3.5 (detecting
-network attacks), with Snapgram's office as the setting.
+network attacks), with Left Coast's office as the setting.
 
 | | |
 |---|---|

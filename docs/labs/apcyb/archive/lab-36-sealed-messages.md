@@ -5,7 +5,7 @@
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > The shared drop server is range play drop-server *(to build)*.
 
-Snapgram's security engineers need to send each other incident notes
+Left Coast Boardshop's security engineers need to send each other incident notes
 across a network they don't fully trust. Students work in pairs to
 **generate key pairs, swap public keys, and send encrypted files** over
 the lab network, watch what an eavesdropper sees, and then catch a file
@@ -160,7 +160,7 @@ Official manual for every command below:
 
 ## Part E: The engineer's note (30 minutes)
 
-15. Write a half-page note for Snapgram's engineers: which key to use for
+15. Write a half-page note for Left Coast Boardshop's engineers: which key to use for
     encrypting and for signing, why AES and RSA work together, how to
     share public keys safely (and why reading the hash aloud helped), and
     how to protect private keys.

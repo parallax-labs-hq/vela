@@ -287,14 +287,14 @@ tests:
       - insert_at: to_vela
         type: log
         log_fields:
-          message: '{"timestamp":"2026-12-11T08:00:01.000000+0000","event_type":"dns","src_ip":"203.0.113.3","src_port":40000,"dest_ip":"203.0.113.7","dest_port":53,"proto":"UDP","dns":{"type":"request","queries":[{"rrname":"snapgram.example","rrtype":"A"}]}}'
+          message: '{"timestamp":"2026-12-11T08:00:01.000000+0000","event_type":"dns","src_ip":"203.0.113.3","src_port":40000,"dest_ip":"203.0.113.7","dest_port":53,"proto":"UDP","dns":{"type":"request","queries":[{"rrname":"leftcoastboardshop.example","rrtype":"A"}]}}'
     outputs:
       - extract_from: to_vela
         conditions:
           - type: vrl
             source: |
               assert_eq!(.event.kind, "event")
-              assert_eq!(.dns.question.name, "snapgram.example")
+              assert_eq!(.dns.question.name, "leftcoastboardshop.example")
   - name: noisy types are dropped
     inputs:
       - insert_at: to_vela

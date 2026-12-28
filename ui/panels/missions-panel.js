@@ -18,13 +18,13 @@
   // Mirror of sandbox/missions.json (the runner's catalog). id/title/tool/target/learn/technique.
   var MISSIONS = [
     { id: "scan-hosts",    title: "Find the machines",                 tool: "nmap",   target: "203.0.113.0/28", technique: "T1018", learn: "Which addresses are alive on the network. The first thing an attacker does." },
-    { id: "scan-ports",    title: "Find the open doors",               tool: "nmap",   target: "snapgram.example", technique: "T1046", learn: "Which services a machine is running. Nmap makes ordinary connections only (no half-open scan)." },
-    { id: "scan-versions", title: "Name the services",                 tool: "nmap",   target: "snapgram.example", technique: "T1046", learn: "What software answers on each open port, and its version." },
-    { id: "read-site",     title: "Read the site by hand",             tool: "curl",   target: "snapgram.example", technique: "T1592", learn: "What a web request and its answer really look like, one at a time." },
-    { id: "find-pages",    title: "Find pages nobody linked to",       tool: "ffuf",   target: "snapgram.example", technique: "T1595", learn: "Pages a site never links to are still there. A short word list finds them." },
+    { id: "scan-ports",    title: "Find the open doors",               tool: "nmap",   target: "leftcoastboardshop.example", technique: "T1046", learn: "Which services a machine is running. Nmap makes ordinary connections only (no half-open scan)." },
+    { id: "scan-versions", title: "Name the services",                 tool: "nmap",   target: "leftcoastboardshop.example", technique: "T1046", learn: "What software answers on each open port, and its version." },
+    { id: "read-site",     title: "Read the site by hand",             tool: "curl",   target: "leftcoastboardshop.example", technique: "T1592", learn: "What a web request and its answer really look like, one at a time." },
+    { id: "find-pages",    title: "Find pages nobody linked to",       tool: "ffuf",   target: "leftcoastboardshop.example", technique: "T1595", learn: "Pages a site never links to are still there. A short word list finds them." },
     { id: "guess-ssh",     title: "Guess an SSH password",             tool: "hydra",  target: "203.0.113.5", technique: "T1110", learn: "Why weak passwords fail. A short made-up list, against the practice SSH server." },
-    { id: "guess-web",     title: "Guess a web login",                 tool: "hydra",  target: "snapgram.example", technique: "T1110", learn: "The same guessing, against a web sign-in form instead of SSH." },
-    { id: "inject-web",    title: "Read the database through the search box", tool: "sqlmap", target: "snapgram.example", technique: "T1190", learn: "What SQL injection exposes: the search box builds a query out of raw text, so it can be made to return the user table." }
+    { id: "guess-web",     title: "Guess a web login",                 tool: "hydra",  target: "leftcoastboardshop.example", technique: "T1110", learn: "The same guessing, against a web sign-in form instead of SSH." },
+    { id: "inject-web",    title: "Read the database through the search box", tool: "sqlmap", target: "leftcoastboardshop.example", technique: "T1190", learn: "What SQL injection exposes: the search box builds a query out of raw text, so it can be made to return the user table." }
   ];
   var TOOLS = { nmap: "Nmap", hydra: "Hydra", sqlmap: "sqlmap", ffuf: "ffuf", curl: "curl" };
 

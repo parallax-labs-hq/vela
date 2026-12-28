@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Passwords are the most attacked control there is, and Snapgram, the photo and video app in [Kestrel Bay](../kestrel-bay.md), wants proof that its accounts can survive Velvet Raccoon. Your team reads how ep-02 stores passwords, sets the password and lockout policy the written policy asks for, and lets the red cell guess online and crack offline. Then you add a time-based one-time code as a second factor, hand the red cell a real stolen password, and watch it fail.
+Passwords are the most attacked control there is, and Left Coast Boardshop, the online skate and snowboard company in [Kestrel Bay](../kestrel-bay.md), wants proof that its accounts can survive Velvet Raccoon. Your team reads how ep-02 stores passwords, sets the password and lockout policy the written policy asks for, and lets the red cell guess online and crack offline. Then you add a time-based one-time code as a second factor, hand the red cell a real stolen password, and watch it fail.
 
 | | |
 |---|---|
@@ -53,10 +53,10 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | ep-02 | The made-up accounts (visitor1 to visitor8, two of them with the same made-up password) exist: on ep-02, **sudo vela-play scope cyb-p10** then **sudo vela-play accounts --start** (from the instructor play pack). Then save the PAM baseline: **sudo cp -a /etc/pam.d /etc/pam.d.vela-bak** |
 | Admin access | Each pair signs in to ep-02 as **sysadmin** (sudo allowed) from ops-01 |
-| Policy | Snapgram's made-up "Workstation sign-in policy" handed out (below) |
+| Policy | Left Coast Boardshop's made-up "Workstation sign-in policy" handed out (below) |
 | Paperwork | LIVE sign-off and lab agreements on file |
 
-### Snapgram workstation sign-in policy (made up)
+### Left Coast Boardshop workstation sign-in policy (made up)
 
 | Setting | Value |
 |---|---|
@@ -106,9 +106,9 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 4.2.A, 4.2.B, 4.2.C, 4.2.D, 
 
 ## Mission A: Lock the door (3 days)
 
-Snapgram is setting up a **drop-in office computer** for visiting staff.
+Left Coast Boardshop is setting up a **drop-in office computer** for visiting staff.
 Students are the junior system administrators: they configure its
-password and lockout settings to match Snapgram's written policy, look
+password and lockout settings to match Left Coast's written policy, look
 at how the computer stores passwords, and then let the red team try to
 get in, online and offline. Allow three class periods (about 150
 minutes).
@@ -231,7 +231,7 @@ Official manuals: [pam_pwquality](https://manpages.debian.org/trixie/libpam-pwqu
 11. **MFA.** The policy has no second factor. Name the factor types
     (knowledge, possession, biometric, location), say which two you
     would combine for the drop-in computer, and why.
-12. **Write the configuration record** for Snapgram: every setting, its
+12. **Write the configuration record** for Left Coast: every setting, its
     value, the proof it works, and one policy line you would change
     (for example, maximum age) with your reason.
 

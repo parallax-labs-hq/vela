@@ -1954,9 +1954,9 @@
       "course": "apcyb",
       "kind": "campaign",
       "number": "P2",
-      "title": "Campaign 2: Snapgram's bad week",
-      "slug": "apcyb-p02-snapgrams-bad-week",
-      "path": "docs/labs/apcyb/project-02-snapgrams-bad-week.md",
+      "title": "Campaign 2: Left Coast's bad week",
+      "slug": "apcyb-p02-left-coasts-bad-week",
+      "path": "docs/labs/apcyb/project-02-left-coasts-bad-week.md",
       "status": "draft",
       "unit": 1,
       "days": 6,
@@ -1975,7 +1975,7 @@
         "ap-01",
         "ap-02"
       ],
-      "summary": "One week of attacks on Snapgram staff: a phishing lure, password guessing and an evil-twin Wi-Fi network, each found in Vela and stopped",
+      "summary": "One week of attacks on Left Coast Boardshop staff: a phishing lure, password guessing and an evil-twin Wi-Fi network, each found in Vela and stopped",
       "tags": [
         "apcyb:1.1.A",
         "apcyb:1.1.B",
@@ -2622,7 +2622,7 @@
       "course": "apcyb",
       "kind": "campaign",
       "number": "P16",
-      "title": "Campaign 16: Red vs Blue: Defend Snapgram",
+      "title": "Campaign 16: Red vs Blue: Defend Left Coast Boardshop",
       "slug": "apcyb-p16-red-vs-blue",
       "path": "docs/labs/apcyb/project-16-red-vs-blue.md",
       "status": "draft",
@@ -3200,7 +3200,7 @@
         "sen-RT1",
         "vela-01"
       ],
-      "summary": "Write Snapgram's network device policies, audit the lab gear against them and fix the gaps",
+      "summary": "Write Left Coast Boardshop's network device policies, audit the lab gear against them and fix the gaps",
       "tags": [
         "apcyb:3.2.A",
         "apcyb:3.1.B",
@@ -4023,7 +4023,7 @@
       "id": "cyb-43",
       "course": "apcyb",
       "number": 43,
-      "title": "Lab 43: Red vs Blue: Defend Snapgram",
+      "title": "Lab 43: Red vs Blue: Defend Left Coast Boardshop",
       "slug": "apcyb-43-red-vs-blue",
       "path": "docs/labs/apcyb/archive/lab-43-red-vs-blue.md",
       "status": "archived",

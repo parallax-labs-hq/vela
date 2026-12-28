@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Snapgram, the photo and video app in [Kestrel Bay](../kestrel-bay.md), has bought **Brightloom Research** and renamed it **Snapgram Labs**, home of the secret **Snapgram Lens** camera glasses. The best firewall doesn't help if someone can walk in and plug in a device. Your team owns the physical security of the lab room for two weeks: run a consented tailgating drill, find the rogue device someone planted, build and place detective controls (a door sensor and motion sensor that report to Vela), train the class to spot physical attacks, and finally investigate a week of badge, door and camera logs to find who got in who shouldn't have.
+Left Coast Boardshop, the online skate and snowboard company in [Kestrel Bay](../kestrel-bay.md), has bought **Brightloom Research** and renamed it **Left Coast Labs**, home of the secret **Crossover**, one board that takes wheels in summer and bindings in winter. The best firewall doesn't help if someone can walk in and plug in a device. Your team owns the physical security of the lab room for two weeks: run a consented tailgating drill, find the rogue device someone planted, build and place detective controls (a door sensor and motion sensor that report to Vela), train the class to spot physical attacks, and finally investigate a week of badge, door and camera logs to find who got in who shouldn't have.
 
 | | |
 |---|---|
@@ -62,7 +62,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Range | rsw-01, sw-01, vela-01, sen-N1, ep-01 and ep-02 end their checks in **READY**; Vela in **LIVE** mode |
 | The drop box | ep-03, renamed for this mission to **printer-2f** (sudo hostnamectl set-hostname printer-2f) and set to take a DHCP address (sudo vela-fault plant dhcp-no-answer, which switches its lab profile to automatic), is hidden near the rack, unplugged |
 | Free port | One unused, **enabled** port on sw-01 (the weakness students will find), mirrored to sen-N1 |
-| Floor plan | The made-up Snapgram Labs floor plan with the lab area marked, one per team, and the made-up badge log and camera notes for today |
+| Floor plan | The made-up Left Coast Labs floor plan with the lab area marked, one per team, and the made-up badge log and camera notes for today |
 | The plant | Halfway through Part A, while teams are at the far end of the room, plug the drop box into the free port. Note the exact time |
 | Paperwork | LIVE sign-off and lab agreements on file |
 
@@ -81,7 +81,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 |---|---|
 | Range | vela-01 ends vela-check in **READY**; Vela in **TEST** mode |
 | The week *(to build)* | Range play **badge-week** creates a random week (badge.csv, door.csv, camera-notes.csv) on the team share and loads the same events into Vela. Each run hides a different set of incidents |
-| Staff list | The made-up Snapgram Labs staff list with badge numbers, teams and normal hours |
+| Staff list | The made-up Left Coast Labs staff list with badge numbers, teams and normal hours |
 
 ## What you learn
 
@@ -135,7 +135,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 2.1.A, 2.1.F, 2.1.G, 2.2.A, 
 
 Physical attacks rarely need tools: a held door, a glance at a screen, a
 document in the recycling. The team turns a corner of the lab room into
-Snapgram's **"server room"** and runs a **consented drill**: the red cell
+Left Coast Boardshop's **"server room"** and runs a **consented drill**: the red cell
 tries a set of physical attacks from cards, the blue cell guards with
 controls it chose, and everyone scores which control caught which
 attempt. Then the sides swap. Allow three class periods (about 150
@@ -184,11 +184,11 @@ and the Unit 2 scenario.
 
 8. **Rate the physical risk** of each successful attempt (high, moderate,
    low) with the reason, using the server room's contents.
-9. **Recommend layered controls** for Snapgram's real server room:
+9. **Recommend layered controls** for Left Coast's real server room:
    physical (locks, mantraps, cameras), technical (badge readers that
    flag a badge used twice, screen locks) and managerial (training,
    visitor policy, clean desk). Say which attack each stops.
-10. **Write a half-page awareness note** for Snapgram staff on the three
+10. **Write a half-page awareness note** for Left Coast staff on the three
     habits that let the most attempts through.
 
 ### Evidence from Mission A
@@ -201,8 +201,8 @@ Review material: the archived lab [Tailgate drill](archive/lab-09-tailgate-drill
 
 ## Mission B: The drop box (2 days)
 
-Snapgram is buying a small research company, Brightloom Research, and moving its team into
-**Snapgram Labs**. Students are the physical security team. First they
+Left Coast Boardshop is buying Brightloom Research, a small company that designs boards, and moving its team into
+**Left Coast Labs**. Students are the physical security team. First they
 walk a real space, the lab itself, the way an assessor walks a building.
 Then they find out that while they were looking, **someone plugged a
 small computer into the network**: a drop box. Students catch it with
@@ -211,7 +211,7 @@ controls that would have stopped it. Allow two class periods (about 100
 minutes).
 
 Leans on College Board Scenario 2A, Securing Xtensr Labs (set at
-Snapgram Labs in this course).
+Left Coast Labs in this course).
 
 **Roles for this mission:** Groups of three or four.
 
@@ -223,7 +223,7 @@ Snapgram Labs in this course).
 
 ### Part A: Walk the space (30 minutes)
 
-1. **Mark the assets.** On your floor plan, circle what Snapgram Labs
+1. **Mark the assets.** On your floor plan, circle what Left Coast Labs
    must protect in the lab area: the network rack, vela-01, the admin
    console, the endpoints, any spare cables or devices.
 2. **Walk and record.** Walk the marked area and fill one row per
@@ -357,7 +357,7 @@ Leans on College Board topics 2.3 (protecting physical spaces) and 2.4
 
 8. **Rate each control**: what it detects, how fast, false alarms you saw
    (a teammate walking by for a normal reason), and its privacy cost.
-9. **Write the recommendation** for Snapgram Labs: where each detective
+9. **Write the recommendation** for Left Coast Labs: where each detective
    control goes and why, the policies that back them up, and what stays
    uncovered.
 10. **Deliver the training** to the class (or another team).
@@ -372,7 +372,7 @@ Review material: the archived lab [Guard the room](archive/lab-11-guard-the-room
 
 ## Mission D: Badge trail (3 days)
 
-Snapgram Labs discovered that a Snapgram Lens prototype went missing last week, and the trail leads toward **Copperhand**. The
+Left Coast Labs discovered that a prototype of the Crossover went missing last week, and the trail leads toward **Copperhand**. The
 team gets a week of **made-up badge reader, door sensor and camera
 logs** and has to find what happened: a tailgater, a cloned badge used in
 two places at once, and an after-hours visit, hidden among hundreds of
@@ -496,7 +496,7 @@ events in Vela.
 - Works on a range without sw-01 if rsw-01 has one free port: plug the
   drop box into the mirrored port instead.
 - The made-up floor plan, badge log and camera notes can reuse the
-  Scenario 2A student pack (Snapgram Labs).
+  Scenario 2A student pack (Left Coast Labs).
 - Optional: add sen-H1 ([Provision sen-H1](../../setup/provision-sen-h1.md), draft) so the drop box's first scan trips a
   honeypot alert too.
 

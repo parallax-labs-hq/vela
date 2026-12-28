@@ -25,7 +25,7 @@ class Pcap(unittest.TestCase):
         wrpcap(cls.path, [
             Ether(**MAC) / IP(src="203.0.113.2", dst="203.0.113.5") / TCP(sport=40000, dport=80, flags="S"),
             Ether(**MAC) / IP(src="203.0.113.2", dst="203.0.113.5") / TCP(sport=40000, dport=80, flags="PA") /
-            Raw(b"GET /login HTTP/1.1\r\nHost: snapgram.example\r\n\r\n"),
+            Raw(b"GET /login HTTP/1.1\r\nHost: leftcoastboardshop.example\r\n\r\n"),
             Ether(**MAC) / IP(src="203.0.113.3", dst="203.0.113.7") / UDP(sport=5353, dport=53) / DNS(rd=1, qd=DNSQR(qname="worstbuy.example")),
             Ether(**MAC) / IP(src="203.0.113.2", dst="203.0.113.9") / ICMP(type=8),
         ])
@@ -34,7 +34,7 @@ class Pcap(unittest.TestCase):
         rows = vp.summary(self.path)
         self.assertEqual([r["proto"] for r in rows], ["TCP", "HTTP", "DNS", "ICMP"])
         self.assertEqual(rows[0]["info"], "[SYN] seq=0")
-        self.assertEqual(rows[1]["info"], "GET /login HTTP/1.1 (snapgram.example)")
+        self.assertEqual(rows[1]["info"], "GET /login HTTP/1.1 (leftcoastboardshop.example)")
         self.assertEqual(rows[2]["info"], "query worstbuy.example")
         self.assertEqual(rows[3]["info"], "echo request")
         self.assertEqual(rows[2]["src"], "203.0.113.3:5353")

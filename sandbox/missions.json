@@ -1,7 +1,7 @@
 {
   "_comment": "The RED sandbox missions (ADR 0006, part 4: fixed missions, no free command line). Each mission is one listed tool run against one listed sandbox target. vela-sandbox runs these and nothing else; the Missions panel (ui/panels/missions-panel.js) shows the same list and must match (tests/test_sandbox.py checks it). Targets are names the sandbox resolves to 203.0.113.x; a mission's --target, when allowed, must stay inside 203.0.113.0/28. Adding or changing a mission is a decision (CLAUDE.md section 1).",
   "net": "203.0.113.0/28",
-  "default_target": "snapgram.example",
+  "default_target": "leftcoastboardshop.example",
   "missions": [
     {
       "id": "scan-hosts",
@@ -18,7 +18,7 @@
       "tool": "nmap",
       "learn": "Which services a machine is running. Nmap makes ordinary connections only (no half-open scan).",
       "technique": "T1046",
-      "target": "snapgram.example",
+      "target": "leftcoastboardshop.example",
       "argv": ["nmap", "-sT", "-Pn", "-n", "-p", "1-1024", "TARGET"]
     },
     {
@@ -27,7 +27,7 @@
       "tool": "nmap",
       "learn": "What software answers on each open port, and its version.",
       "technique": "T1046",
-      "target": "snapgram.example",
+      "target": "leftcoastboardshop.example",
       "argv": ["nmap", "-sT", "-sV", "--version-light", "-Pn", "-n", "-p", "22,80", "TARGET"]
     },
     {
@@ -36,7 +36,7 @@
       "tool": "curl",
       "learn": "What a web request and its answer really look like, one at a time.",
       "technique": "T1592",
-      "target": "snapgram.example",
+      "target": "leftcoastboardshop.example",
       "argv": ["curl", "-sS", "-i", "http://TARGET/"]
     },
     {
@@ -45,7 +45,7 @@
       "tool": "ffuf",
       "learn": "Pages a site never links to are still there. A short word list finds them.",
       "technique": "T1595",
-      "target": "snapgram.example",
+      "target": "leftcoastboardshop.example",
       "argv": ["ffuf", "-noninteractive", "-w", "/opt/words/paths.txt", "-u", "http://TARGET/FUZZ"]
     },
     {
@@ -63,7 +63,7 @@
       "tool": "hydra",
       "learn": "The same guessing, against a web sign-in form instead of SSH.",
       "technique": "T1110",
-      "target": "snapgram.example",
+      "target": "leftcoastboardshop.example",
       "argv": ["hydra", "-I", "-t", "4", "-L", "/opt/words/users.txt", "-P", "/opt/words/passwords.txt", "TARGET", "http-post-form", "/login:username=^USER^&password=^PASS^:F=Wrong username"]
     },
     {
@@ -72,7 +72,7 @@
       "tool": "sqlmap",
       "learn": "What SQL injection exposes: the search box builds a query out of raw text, so it can be made to return the user table.",
       "technique": "T1190",
-      "target": "snapgram.example",
+      "target": "leftcoastboardshop.example",
       "argv": ["sqlmap", "-u", "http://TARGET/search?q=sunset", "--batch", "--dbms", "sqlite", "-T", "users", "--dump"]
     }
   ]

@@ -116,7 +116,7 @@ Kept in [labs.json](../../labs.json): AP Cybersecurity 2.3.A, 2.3.B, 2.4.A, 2.4.
 
 8. **Rate each control**: what it detects, how fast, false alarms you saw
    (a teammate walking by for a normal reason), and its privacy cost.
-9. **Write the recommendation** for Snapgram Labs: where each detective
+9. **Write the recommendation** for Left Coast Labs: where each detective
    control goes and why, the policies that back them up, and what stays
    uncovered.
 10. **Deliver the training** to the class (or another team).

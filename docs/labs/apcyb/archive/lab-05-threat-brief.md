@@ -6,7 +6,7 @@
 > The three campaign replays come from range play threat-brief *(to
 > build)*.
 
-Snapgram's leaders want to know **who** is coming after them, not just
+Left Coast Boardshop's leaders want to know **who** is coming after them, not just
 what happened. Three made-up attack campaigns replay in Vela, each with a
 case file of extra clues (forum posts, a ransom note, a leaked chat). The
 team profiles each adversary by **skill level and motive**, ties the
@@ -95,7 +95,7 @@ Kept in [labs.json](../../labs.json): AP Cybersecurity 1.3.A, 2.1.B, 2.1.C, skil
    challenge one claim with "what's the evidence?"
 5. **Rank the threats together**: which adversary is most likely to
    come back, which could do the most harm, and why.
-6. **Write the one-page threat brief** for Snapgram: the three
+6. **Write the one-page threat brief** for Left Coast Boardshop: the three
    adversaries, what each wants, and the top defense against each.
 
 ## Evidence of learning

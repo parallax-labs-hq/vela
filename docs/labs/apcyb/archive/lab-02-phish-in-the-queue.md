@@ -1,11 +1,11 @@
 # Lab 2: Phish in the queue
 
-> **Archived 2026-12-15: review material.** Now part of [Campaign 2: Snapgram's bad week](../project-02-snapgrams-bad-week.md). Use this page to review one topic on its own; teams run the project.
+> **Archived 2026-12-15: review material.** Now part of [Campaign 2: Left Coast's bad week](../project-02-left-coasts-bad-week.md). Use this page to review one topic on its own; teams run the project.
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > Needs the practice inbox and the lure page *(to build)*.
 
-Snapgram's help desk forwards a pile of messages staff reported as
+Left Coast Boardshop's help desk forwards a pile of messages staff reported as
 suspicious. Students work the **phishing queue** like a security
 operations center (SOC) analyst: sort real from fake by the evidence in
 each message, then use Vela to answer the question that matters most:
@@ -51,8 +51,8 @@ sen-RT1 runs ([classroom use](../../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | vela-01, sen-N1, ep-01, ep-02 and ep-10 each end vela-check in **READY**; Vela is in **LIVE** mode on the lab network |
-| Practice inbox *(to build)* | vela-mail on vela-01 shows the Lab 2 message set (12 made-up messages to staff at snapgram.example) at http://10.44.0.10:8025 |
-| Lure page *(to build)* | The made-up Snapgram sign-in page answers at http://10.44.0.70:8081 and is listed as a lure in the message set |
+| Practice inbox *(to build)* | vela-mail on vela-01 shows the Lab 2 message set (12 made-up messages to staff at leftcoastboardshop.example) at http://10.44.0.10:8025 |
+| Lure page *(to build)* | The made-up Left Coast Boardshop sign-in page answers at http://10.44.0.70:8081 and is listed as a lure in the message set |
 | The click | During Part B, from ep-02, open the lure link once (the "staff member who clicked"); ep-01 opens only the real staff page. Students must not know which endpoint clicked |
 | Paperwork | LIVE sign-off and every student's lab agreement on file ([classroom use](../../../classroom-use.md)) |
 
@@ -74,7 +74,7 @@ AP Cybersecurity 1.1.A, 1.1.B, 1.1.C, 2.1.A, skill 3.D; Security+ 2.2,
 ## Part A: Work the queue (40 minutes)
 
 1. **Open the practice inbox.** In Brave, go to
-   http://10.44.0.10:8025. You see the Snapgram help desk's "Reported"
+   http://10.44.0.10:8025. You see the Left Coast Boardshop help desk's "Reported"
    folder.
 2. **Read one message like an analyst.** Open the first message and find
    four pieces of evidence, writing each in your log:
@@ -127,7 +127,7 @@ out whether anyone on the network opened it."
     password, check for other sign-ins, block the lure address at the
     router). Say which are **preventive**, **detective** or
     **corrective**.
-11. **Write a staff guide.** Half a page for Snapgram staff: the three
+11. **Write a staff guide.** Half a page for Left Coast Boardshop staff: the three
     signs that caught the most phish in your queue, and what to do with
     a suspicious message (report it, never forward it to friends).
 

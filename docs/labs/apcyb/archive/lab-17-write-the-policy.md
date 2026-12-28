@@ -5,7 +5,7 @@
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 
 A network is only as good as the rules its administrators follow.
-Snapgram has no written policy for its routers, switches, VPN and
+Left Coast Boardshop has no written policy for its routers, switches, VPN and
 Wi-Fi. The team **writes the policies**, then **audits the lab's own
 gear** against them line by line, fixes every gap it finds, and proves
 each fix. Allow two class periods (about 100 minutes).

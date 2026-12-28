@@ -85,7 +85,7 @@ Read each made-up case, decide as a team, and write your reasoning.
 | Case | What happened | Your questions |
 |---|---|---|
 | 1. The helpful hacker | A student finds that the school's lunch-payment page shows other students' balances by changing a number in the address. They try 50 numbers "to prove it" and post a screenshot | Legal? Ethical? What should they have done instead? |
-| 2. The contractor | Snapgram hires a firm to test its web store. The contract lists the store, two weekends and "no denial of service". A tester also scans Snapgram's email server "because it was right there" | Which part was authorized? What is the harm in the rest? |
+| 2. The contractor | Left Coast Boardshop hires a firm to test its web store. The contract lists the store, two weekends and "no denial of service". A tester also scans Left Coast's email server "because it was right there" | Which part was authorized? What is the harm in the rest? |
 | 3. The curious admin | An IT administrator at WorstBuy can read every customer's loyalty record and looks up a neighbor's purchases | Is having access the same as being allowed? Which laws or policies apply? |
 
 3. **For each case** write: what was authorized, what wasn't, who could

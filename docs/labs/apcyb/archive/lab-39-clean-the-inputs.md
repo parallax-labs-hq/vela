@@ -4,7 +4,7 @@
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 
-Snapgram's web team is reviewing an old internal web app before it goes
+Left Coast Boardshop's web team is reviewing an old internal web app before it goes
 back online. Students attack it the way an attacker would, **from the
 red-team workstation, against the lab copy only**, then read the same
 attacks in the **web server's logs** and in Vela, switch the app to its
@@ -126,8 +126,8 @@ Kept in [labs.json](../../labs.json): AP Cybersecurity 5.1.B, 5.1.C, 5.5.A,
 ## Part D: Risk and recommendation (20 minutes)
 
 11. **Rate each vulnerability** (at low security) as high, moderate or
-    low risk for Snapgram, given what data the app could expose.
-12. **Recommend** in five lines how Snapgram's web team should build apps
+    low risk for Left Coast Boardshop, given what data the app could expose.
+12. **Recommend** in five lines how Left Coast's web team should build apps
     from now on: secure by design (security in every phase), secure by
     default (safe settings out of the box), input validation, code
     review, and logging that an analyst can use.

@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.join(ROOT, "instruo", "lookup"))
 import vela_lookup as vl  # noqa: E402
 
 KEV = {"catalogVersion": "2026.12.11", "vulnerabilities": [
-    {"cveID": "CVE-2099-0001", "vendorProject": "Snapgram", "product": "Web App", "vulnerabilityName": "Snapgram Web App SQL Injection",
+    {"cveID": "CVE-2099-0001", "vendorProject": "Left Coast Boardshop", "product": "Web App", "vulnerabilityName": "Left Coast Boardshop Web App SQL Injection",
      "dateAdded": "2099-01-02", "shortDescription": "SQL injection.", "requiredAction": "Apply updates.", "dueDate": "2099-01-23",
      "knownRansomwareCampaignUse": "Known"}]}
 ATTACK = {"objects": [
@@ -19,11 +19,11 @@ ATTACK = {"objects": [
      "external_references": [{"source_name": "mitre-attack", "external_id": "T1046", "url": "https://attack.mitre.org/techniques/T1046"}]},
     {"type": "attack-pattern", "name": "Old", "revoked": True, "external_references": [{"source_name": "mitre-attack", "external_id": "T9999"}]}]}
 CVE = {"cveMetadata": {"cveId": "CVE-2099-0001", "state": "PUBLISHED", "datePublished": "2099-01-01T00:00:00"},
-       "containers": {"cna": {"title": "SQL injection in Snapgram login", "descriptions": [{"lang": "en", "value": "A crafted login lets attackers read the database."}],
+       "containers": {"cna": {"title": "SQL injection in Left Coast Boardshop login", "descriptions": [{"lang": "en", "value": "A crafted login lets attackers read the database."}],
                               "metrics": [{"cvssV3_1": {"baseScore": 9.8, "baseSeverity": "CRITICAL"}}],
-                              "affected": [{"vendor": "Snapgram", "product": "Web App"}],
+                              "affected": [{"vendor": "Left Coast Boardshop", "product": "Web App"}],
                               "problemTypes": [{"descriptions": [{"cweId": "CWE-89"}]}],
-                              "references": [{"url": "https://snapgram.example/advisory"}]}}}
+                              "references": [{"url": "https://leftcoastboardshop.example/advisory"}]}}}
 
 
 class Lookup(unittest.TestCase):
@@ -53,7 +53,7 @@ class Lookup(unittest.TestCase):
         t = self.lk.search("T1046")[0]
         self.assertEqual(t["record"]["tactics"], ["discovery"])
         self.assertNotIn("Citation", t["record"]["description"])
-        ids = [r["id"] for r in self.lk.search("snapgram")]
+        ids = [r["id"] for r in self.lk.search("left coast")]
         self.assertEqual(ids, ["CVE-2099-0001"], "found once (KEV), not duplicated from CVE table")
         self.assertEqual(self.lk.search("CVE-2000-0000"), [])
         self.assertEqual(self.lk.meta()["kev_version"], "2026.12.11")

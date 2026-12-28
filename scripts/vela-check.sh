@@ -286,8 +286,8 @@ check_lab_dns() {
     q=vela-01; ((PX)) && q=px-vela-01
     a=$(dig +short +time=2 +tries=1 "@$ADDRESS" "$q" 2>/dev/null | head -1)
     [[ "$a" == "10.44.0.$((10 + PX))" ]] && pass "Lab DNS answers: $q is $a" || fail "Lab DNS did not answer $q (got '${a:-nothing}'): sudo journalctl -u dnsmasq -n 20"
-    a=$(dig +short +time=2 +tries=1 "@$ADDRESS" store.snapgram.example 2>/dev/null | head -1)
-    [[ -n "$a" ]] && pass "Lab DNS answers: store.snapgram.example is $a" || fail "Lab DNS did not answer store.snapgram.example"
+    a=$(dig +short +time=2 +tries=1 "@$ADDRESS" leftcoastboardshop.example 2>/dev/null | head -1)
+    [[ -n "$a" ]] && pass "Lab DNS answers: leftcoastboardshop.example is $a" || fail "Lab DNS did not answer leftcoastboardshop.example. Run: sudo vela-setup"
   else
     warn "Lab DNS not tested: the lab address $ADDRESS is not up yet (lab cable) or dig is missing"
   fi

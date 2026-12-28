@@ -79,7 +79,7 @@
 #                      gg (the G&G Shop, Glitch & Grind's merch store; AP
 #                      Networking, the default), worstbuy (WorstBuy's web
 #                      store; AP Cybersecurity) or leftcoast (Left Coast
-#                      Boardshop, draft). Later runs reuse the recorded one
+#                      Boardshop). Later runs reuse the recorded one
 #   --lab-dns          vela-01 only: also answer lab DNS on this device (the
 #                      same service as srv-01, for a small range without
 #                      srv-01); later runs keep it. --no-lab-dns turns it off
@@ -583,7 +583,7 @@ write_lab_dns() {
       [[ -n "$PREFIX" && "$PREFIX" != px ]] && echo "$LAB_PREFIX.$n $(sed "s/[^ ]*/$PREFIX-&/g" <<<"$names")"
     done
     echo "# Lab application names: the practice store on $( ((PX)) && echo px-ep-10 || echo ep-10)."
-    echo "$LAB_PREFIX.$((70 + PX)) store.snapgram.example store.lab.example store.worstbuy.example shop.glitchandgrind.example leftcoastboardshop.example"
+    echo "$LAB_PREFIX.$((70 + PX)) leftcoastboardshop.example store.lab.example store.worstbuy.example shop.glitchandgrind.example"
   } > /etc/vela/lab-hosts
   [[ -f "$LAB_NAMES" ]] || cat > "$LAB_NAMES" <<'NAMES'
 # Your own lab names, one per line: address, then one or more names.

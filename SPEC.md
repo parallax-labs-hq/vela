@@ -237,15 +237,15 @@ server, on sensors and vela-01) and `vela-replay` (TEST traffic); proposed in
 | `vela.mode` | `TEST` / `LIVE` | Which mode produced the event |
 | `vela.source` | `suricata`, `zeek`, `scenario`, `pcap-replay` | Which sensor/adapter produced it |
 | `vela.sensor` | `sen-N1` | Sensor that produced it (a renamable default; field name open, Q24) |
-| `vela.scenario_id` | `001-snapgram-port-scan` | TEST only |
+| `vela.scenario_id` | `001-left-coast-port-scan` | TEST only |
 
 Standard ECS fields (`@timestamp`, `event.*`, `source.*`, `destination.*`,
 `network.*`, `rule.*`, `threat.*` for ATT&CK) carry the rest.
 
 ## 7. Scenarios
 
-- Data files named `NNN-kebab-name.yaml`, e.g. `001-snapgram-port-scan.yaml`.
-- Fictional organizations: **Snapgram** (tech company) and **WorstBuy** (store).
+- Data files named `NNN-kebab-name.yaml`, e.g. `001-left-coast-port-scan.yaml`.
+- Fictional organizations: **Left Coast Boardshop** (online skate and snowboard company) and **WorstBuy** (store).
 - Scenario format is designed in Phase 3.
 
 ## 8. Brand summary
@@ -327,7 +327,7 @@ Status, next steps and estimated dates are kept in one place:
   plain-language explanations. *Status 2026-12-14:* built on the `phase-2`
   branch and merged to `main` (see [handoffs/phase-2.md](handoffs/phase-2.md)).
 - **Phase 3:** isolated sandbox network, pcap replay, scenario file format,
-  first Snapgram/WorstBuy scenarios.
+  first Left Coast Boardshop/WorstBuy scenarios.
 - **Phase 4:** attacker/victim containers, RED objectives, isolation tests.
 - **Phase 5:** PURPLE exercises, detection-gap reports, rule tuning.
 - **Phase 6:** multiple ranges, teacher console, assignments, grading.

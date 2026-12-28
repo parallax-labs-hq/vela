@@ -142,7 +142,7 @@
       questions: ["Which step are we on, and what should the sensors show right now?", "Did your team detect this step, or only see it afterwards?",
         "What would you write in the case for this step?"],
       deep: { title: "Incident response cycle", steps: ["Prepare", "Detect and analyze", "Contain", "Eradicate and recover", "Review the lessons learned"] },
-      notes: "Hints are released by the Teacher role (planned). Fictional organizations only: Snapgram and WorstBuy."
+      notes: "Hints are released by the Teacher role (planned). Fictional organizations only: Left Coast Boardshop and WorstBuy."
     },
 
     "this-machine": {
@@ -272,7 +272,7 @@
 
     "detection-coverage": {
       docs: [["Suricata user guide: rules", "https://docs.suricata.io/en/latest/rules/index.html", "vendor"], ["MITRE ATT&CK: Enterprise techniques", "https://attack.mitre.org/techniques/enterprise/", "standard"],
-        ["Vela scenario 001: Snapgram port scan", "https://github.com/parallax-labs-hq/vela/blob/main/scenarios/001-snapgram-port-scan.yaml", "vela"]],
+        ["Vela scenario 001: Left Coast Boardshop port scan", "https://github.com/parallax-labs-hq/vela/blob/main/scenarios/001-left-coast-port-scan.yaml", "vela"]],
       targets: ["apcyb:3.5", "apcyb:skill-3.D", "netplus:4.3", "ccna:5.1"],
       what: "The PURPLE check: did each attack step raise the alert it should have? A gap is a step with no matching alert.",
       terms: [["Detection gap", "An attack step that raised no alert."], ["Rule tuning", "Changing a rule so it catches the attack without flooding false positives."],

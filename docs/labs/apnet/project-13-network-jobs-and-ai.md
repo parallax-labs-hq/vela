@@ -6,7 +6,7 @@
 
 You've spent the year as Tidewire's junior crew in [Kestrel Bay](../kestrel-bay.md), doing the
 work of real network jobs: at an IT shop like Tidewire, an ISP like
-Kestrel Fiber, a tech company like Snapgram or a store chain like
+Kestrel Fiber, an online shop like Left Coast Boardshop or a store chain like
 WorstBuy. Now find
 out what those jobs look like today and how AI is changing them, with
 current, dated sources, checked against what you did on the bench.

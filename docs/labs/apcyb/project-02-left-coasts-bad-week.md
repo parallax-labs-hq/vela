@@ -1,11 +1,11 @@
-# Project 2: Snapgram's bad week
+# Project 2: Left Coast's bad week
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > Built from the single-topic labs listed below, now archived as
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-**Snapgram** is the photo and video app headquartered in [Kestrel Bay](../kestrel-bay.md), and its week goes badly. Monday **Velvet Raccoon**'s phishing message, "You won a Snapgram Gold badge!", lands in Snapgram staff inboxes, and Mr. Gary Pendergast, a Foundry Tech High teacher and loyal Snapgram user, forwards it to the whole faculty "to be safe". Wednesday someone starts guessing passwords on a staff computer. Friday a second Wi-Fi network with Snapgram's name appears in Glitch & Grind, the gaming café downstairs. Your team runs the SOC for the whole week on the same range: find each attack in Vela, prove what it reached, and put the control in place that stops it next time.
+**Left Coast Boardshop** is the online skate and snowboard company headquartered in [Kestrel Bay](../kestrel-bay.md), and its week goes badly. Monday **Velvet Raccoon**'s phishing message, "You won a free board!", lands in Left Coast staff inboxes, and Mr. Gary Pendergast, a Foundry Tech High teacher and loyal Left Coast customer who has never stood on a board, forwards it to the whole faculty "to be safe". Wednesday someone starts guessing passwords on a staff computer. Friday a second Wi-Fi network with Left Coast's name appears in Glitch & Grind, the gaming café downstairs. Your team runs the SOC for the whole week on the same range: find each attack in Vela, prove what it reached, and put the control in place that stops it next time.
 
 | | |
 |---|---|
@@ -37,7 +37,7 @@ them in view while you work: each mission adds evidence.
 
 1. How do attackers trick people instead of breaking machines, and what evidence does each trick leave in Vela?
 2. Which controls stop phishing, password guessing and a fake network, and how do you prove each one works?
-3. What should every Snapgram employee know by Monday, in one page?
+3. What should every Left Coast Boardshop employee know by Monday, in one page?
 
 ## Range setup: before you start
 
@@ -51,8 +51,8 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | vela-01, sen-N1, ep-01, ep-02 and ep-10 each end vela-check in **READY**; Vela is in **LIVE** mode on the lab network |
-| Practice inbox | vela-mail on vela-01 shows the Mission A message set (12 made-up messages to staff at snapgram.example) at http://10.44.0.10:8025 |
-| Lure page *(to build)* | The made-up Snapgram sign-in page answers at http://10.44.0.70:8081 and is listed as a lure in the message set |
+| Practice inbox | vela-mail on vela-01 shows the Mission A message set (12 made-up messages to staff at leftcoastboardshop.example) at http://10.44.0.10:8025 |
+| Lure page *(to build)* | The made-up Left Coast Boardshop sign-in page answers at http://10.44.0.70:8081 and is listed as a lure in the message set |
 | The click | During Part B, from ep-02, open the lure link once (the "staff member who clicked"); ep-01 opens only the real staff page. Students must not know which endpoint clicked |
 | Paperwork | LIVE sign-off and every student's lab agreement on file ([classroom use](../../classroom-use.md)) |
 
@@ -71,8 +71,8 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | vela-01, sen-N1, ep-02 and ep-10 each end vela-check in **READY**; Vela in **LIVE** mode |
-| Real guest network | ap-01 adds a second SSID **Snapgram-Guest**, WPA2/WPA3 with the passphrase on the "guest card", transmit power at its lowest |
-| The twin | ap-02 (any spare access point, reset to factory first) broadcasts **Snapgram-Guest** with **no password**, lowest power, on a different channel; its LAN port goes to a mirrored port on sw-01. It hands out no gateway and no DNS |
+| Real guest network | ap-01 adds a second SSID **LeftCoast-Guest**, WPA2/WPA3 with the passphrase on the "guest card", transmit power at its lowest |
+| The twin | ap-02 (any spare access point, reset to factory first) broadcasts **LeftCoast-Guest** with **no password**, lowest power, on a different channel; its LAN port goes to a mirrored port on sw-01. It hands out no gateway and no DNS |
 | ep-02 | Wi-Fi switched on for this mission only (sudo nmcli radio wifi on); keyboard and screen attached as the survey range |
 | HTTPS site | WorstBuy's web store also answers on https://10.44.0.70:3443 with a lab certificate that ep-02 trusts |
 | Paperwork | LIVE sign-off and lab agreements on file |
@@ -115,7 +115,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 1.1.A, 1.1.B, 1.1.C, 1.2.A, 
 
 ## Mission A: Phish in the queue (2 days)
 
-Snapgram's help desk forwards a pile of messages staff reported as
+Left Coast Boardshop's help desk forwards a pile of messages staff reported as
 suspicious. Students work the **phishing queue** like a security
 operations center (SOC) analyst: sort real from fake by the evidence in
 each message, then use Vela to answer the question that matters most:
@@ -135,7 +135,7 @@ Leans on College Board Scenario 1A, Detecting Phishing Messages.
 ### Part A: Work the queue (40 minutes)
 
 1. **Open the practice inbox.** In Brave, go to
-   http://10.44.0.10:8025. You see the Snapgram help desk's "Reported"
+   http://10.44.0.10:8025. You see the Left Coast help desk's "Reported"
    folder.
 2. **Read one message like an analyst.** Open the first message and find
    four pieces of evidence, writing each in your log:
@@ -188,7 +188,7 @@ out whether anyone on the network opened it."
     password, check for other sign-ins, block the lure address at the
     router). Say which are **preventive**, **detective** or
     **corrective**.
-11. **Write a staff guide.** Half a page for Snapgram staff: the three
+11. **Write a staff guide.** Half a page for Left Coast staff: the three
     signs that caught the most phish in your queue, and what to do with
     a suspicious message (report it, never forward it to friends).
 
@@ -202,7 +202,7 @@ Review material: the archived lab [Phish in the queue](archive/lab-02-phish-in-t
 
 ## Mission B: Who's guessing? (2 days)
 
-Someone is trying to sign in to Snapgram's staff server over and over.
+Someone is trying to sign in to Left Coast Boardshop's staff server over and over.
 Students watch a **password-guessing attack** happen live, read the
 evidence it leaves on the network and on the server, and then find out
 which of their own made-up passwords would have survived. Allow two class
@@ -271,7 +271,7 @@ Leans on College Board Scenario 1B, Detecting Unauthorized Logins.
 10. **Estimate the math.** A word list of 10,000 words and a four-word
     passphrase: how many combinations? At the play's rate per minute,
     about how long would a full search take?
-11. **Recommend three controls** for Snapgram's staff server (for
+11. **Recommend three controls** for Left Coast's staff server (for
     example: lock an account after several failures, require MFA, allow
     SSH only from the admin network). For each, say which part of the
     evidence table it would have changed.
@@ -286,8 +286,8 @@ Review material: the archived lab [Who's guessing?](archive/lab-03-whos-guessing
 
 ## Mission C: Twin networks (2 days)
 
-Snapgram staff work from cafés and airports. Today the lab has **two
-Wi-Fi networks with the same name**: one is Snapgram's guest network, the
+Left Coast Boardshop staff work from cafés and airports. Today the lab has **two
+Wi-Fi networks with the same name**: one is Left Coast's guest network, the
 other is an **evil twin** someone set up nearby. Students survey the air
 to tell them apart, then watch from the eavesdropper's seat what an open
 network gives away, and what encryption hides. Allow two class periods
@@ -313,10 +313,10 @@ authenticity.
    nmcli -f SSID,BSSID,CHAN,SIGNAL,SECURITY dev wifi list
    ```
 
-   **You should see:** two rows named Snapgram-Guest.
+   **You should see:** two rows named LeftCoast-Guest.
 2. **Compare the twins** in a table: BSSID, channel, signal, security.
    Which differences would a normal user never notice?
-3. **Check against the guest card.** Snapgram's guest card lists the
+3. **Check against the guest card.** Left Coast's guest card lists the
    network name, that it uses a password, and the first half of the
    real access point's BSSID. Which network is real? Write the evidence.
 
@@ -325,7 +325,7 @@ authenticity.
 4. **The user joins the twin.** At ep-02:
 
    ```
-   sudo nmcli dev wifi connect Snapgram-Guest bssid TWIN-BSSID
+   sudo nmcli dev wifi connect LeftCoast-Guest bssid TWIN-BSSID
    ```
 
    Replace TWIN-BSSID with the twin's BSSID from step 2.
@@ -362,12 +362,12 @@ authenticity.
 11. **Disconnect and forget the twin:**
 
     ```
-    sudo nmcli con delete Snapgram-Guest
+    sudo nmcli con delete LeftCoast-Guest
     ```
 
 ### Part D: The public Wi-Fi guide (15 minutes)
 
-12. Write a half-page guide for Snapgram staff traveling for work: how to
+12. Write a half-page guide for Left Coast staff traveling for work: how to
     check a network's name, what never to do on untrusted Wi-Fi, when a
     VPN helps (it encrypts traffic to the company) and what it does not
     fix (a fake login page is still fake).
@@ -397,7 +397,7 @@ campaign (name the mission it came from), then the last question.
 
 1. **Mission question 1.** How do attackers trick people instead of breaking machines, and what evidence does each trick leave in Vela? Cite the evidence that proves your answer.
 2. **Mission question 2.** Which controls stop phishing, password guessing and a fake network, and how do you prove each one works? Cite the evidence that proves your answer.
-3. **Mission question 3.** What should every Snapgram employee know by Monday, in one page? Cite the evidence that proves your answer.
+3. **Mission question 3.** What should every Left Coast Boardshop employee know by Monday, in one page? Cite the evidence that proves your answer.
 4. Look back: in Campaign 1 you profiled adversaries by motive and skill. Which profile fits each of this week's attacks, and what evidence decides it?
 
 ## Reset
@@ -414,7 +414,7 @@ accounts and stop the team page, and shred the password slips.
 
 ### After Mission C
 
-Power off ap-02. On ap-01, remove the Snapgram-Guest SSID. On ep-02,
+Power off ap-02. On ap-01, remove the LeftCoast-Guest SSID. On ep-02,
 switch Wi-Fi off again:
 
 ```

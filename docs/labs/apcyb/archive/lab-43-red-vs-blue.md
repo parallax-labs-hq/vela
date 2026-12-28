@@ -1,12 +1,12 @@
-# Lab 43: Red vs Blue: Defend Snapgram
+# Lab 43: Red vs Blue: Defend Left Coast Boardshop
 
-> **Archived 2026-12-15: review material.** Now part of [Campaign 16: Red vs Blue: Defend Snapgram](../project-16-red-vs-blue.md). Use this page to review one topic on its own; teams run the project.
+> **Archived 2026-12-15: review material.** Now part of [Campaign 16: Red vs Blue: Defend Left Coast Boardshop](../project-16-red-vs-blue.md). Use this page to review one topic on its own; teams run the project.
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > Scoring uses the detection-coverage panel; a per-team scoreboard is
 > *(to build)*.
 
-The whole year in one exercise. Snapgram's network runs on the full
+The whole year in one exercise. Left Coast Boardshop's network runs on the full
 range: staff computers, a file server, the web store, a Wi-Fi network
 and Vela watching it all. The **blue team** has one period to harden and
 watch it. Then a **red team** of classmates gets a **time-boxed,
@@ -55,8 +55,8 @@ sen-RT1 runs ([classroom use](../../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| Baselines | rsw-01, sw-01 and ap-01 configurations saved as **baseline-lab43**; range play **snapgram-day** restores every endpoint to its starting state |
-| Starting weaknesses | snapgram-day leaves known weaknesses for the blue team to find: weak made-up passwords on ep-01, an open file listing on ep-02, DVWA at **low** on ep-10, no firewall rules between staff and servers, an unused switch port enabled |
+| Baselines | rsw-01, sw-01 and ap-01 configurations saved as **baseline-lab43**; range play **leftcoast-day** restores every endpoint to its starting state |
+| Starting weaknesses | leftcoast-day leaves known weaknesses for the blue team to find: weak made-up passwords on ep-01, an open file listing on ep-02, DVWA at **low** on ep-10, no firewall rules between staff and servers, an unused switch port enabled |
 | Honeypot | sen-H1 *(to build)* running fake services on the lab network |
 | Scoreboard | The detection-coverage panel set to this exercise's objectives (below); the per-team scoreboard *(to build)* if available |
 | Rules of engagement | Printed and signed by every red cell member and the white team |
@@ -119,7 +119,7 @@ no traffic sent.
    attack). A response the white team judges disproportionate (cutting
    off a whole zone of users) costs points.
 7. **The white team closes the round** with "freeze", restores
-   snapgram-day if needed, and a new red cell takes sen-RT1 for round 2.
+   leftcoast-day if needed, and a new red cell takes sen-RT1 for round 2.
 
 ## Part C: Score and report (60 minutes)
 
@@ -135,7 +135,7 @@ no traffic sent.
 9. **Write the joint report** (red and blue together), in the shape of a
    real penetration-test report: scope and rules, what red tried and
    achieved, what blue detected and when, the gaps, and the top five
-   fixes for Snapgram in priority order with the space each protects
+   fixes for Left Coast Boardshop in priority order with the space each protects
    (physical, network, device, application and data).
 10. **Present** in five minutes per team: one control that worked, one
     gap, and the fix.
@@ -157,14 +157,14 @@ What you learned. Answer each mission question with evidence from this lab, then
 ## Reset
 
 Restore **baseline-lab43** on rsw-01, sw-01 and ap-01, run range play
-**snapgram-day --reset**, clear the exercise's alerts, and file the
+**leftcoast-day --reset**, clear the exercise's alerts, and file the
 signed rules of engagement.
 
 ## Notes for parallax (draft only)
 
 - Needs most of the range: sw-01 (ports and mirror), sen-H1 and the
   scoreboard are the open items.
-- Range play snapgram-day *(to build)*: restores endpoints and plants the
+- Range play leftcoast-day *(to build)*: restores endpoints and plants the
   starting weaknesses; the list and a scoring key go on the instructor
   site.
 - For a class with several blue teams on one range, teams take turns

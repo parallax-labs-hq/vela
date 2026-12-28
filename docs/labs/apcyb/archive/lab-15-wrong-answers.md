@@ -8,7 +8,7 @@
 
 Every device that joins a network asks two questions it rarely checks:
 "what are my settings?" (DHCP) and "where is this name?" (DNS). Today a
-device on Snapgram's office network starts **answering those questions
+device on Left Coast Boardshop's office network starts **answering those questions
 with lies**. The team catches the rogue DHCP server and the forged DNS
 answers in the evidence, sees where a victim's traffic went, and then
 switches on the switch feature that only lets the real server answer.
@@ -57,9 +57,9 @@ off LIVE mode and is in the room while sen-RT1 runs.
 | Item | Ready when |
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| Lab DNS *(to build)* | srv-01 (10.44.0.11, the lab services server) answers lab names (store.snapgram.example → 10.44.0.70) on port 53 for the lab network only, and rsw-01's DHCP hands it out as the DNS server. A small range can run the same service on vela-01 instead |
+| Lab DNS *(to build)* | srv-01 (10.44.0.11, the lab services server) answers lab names (leftcoastboardshop.example → 10.44.0.70) on port 53 for the lab network only, and rsw-01's DHCP hands it out as the DNS server. A small range can run the same service on vela-01 instead |
 | ep-02 | Set to DHCP for this lab (range play **dhcp-client ep-02**), so it asks for its settings |
-| Red cell | Range play **rogue-dhcp** ready on sen-RT1: answers ep-02's DHCP requests faster than rsw-01, naming sen-RT1 as the DNS server, and answers store.snapgram.example with sen-RT1's own address |
+| Red cell | Range play **rogue-dhcp** ready on sen-RT1: answers ep-02's DHCP requests faster than rsw-01, naming sen-RT1 as the DNS server, and answers leftcoastboardshop.example with sen-RT1's own address |
 | Baseline | sw-01's configuration saved as **baseline-lab15** |
 
 ## What you learn
@@ -83,11 +83,11 @@ Kept in [labs.json](../../labs.json): AP Cybersecurity 3.1.A, 3.1.B, 3.2.A, 3.5.
    ```
    sudo nmcli con down vela-lab; sudo nmcli con up vela-lab
    nmcli dev show eth0 | grep -E 'IP4.ADDRESS|IP4.DNS'
-   getent hosts store.snapgram.example
+   getent hosts leftcoastboardshop.example
    ```
 
    **You should see:** an address from rsw-01's pool, srv-01
-   (10.44.0.11) as DNS, and store.snapgram.example at 10.44.0.70.
+   (10.44.0.11) as DNS, and leftcoastboardshop.example at 10.44.0.70.
 
 ## Part B: The lie (30 minutes)
 
@@ -98,13 +98,13 @@ Kept in [labs.json](../../labs.json): AP Cybersecurity 3.1.A, 3.1.B, 3.2.A, 3.5.
    ```
 
 3. **Renew ep-02 again** with the same three lines. What changed?
-4. **Open the store** from ep-02's browser at http://store.snapgram.example:3000.
+4. **Open the store** from ep-02's browser at http://leftcoastboardshop.example:3000.
    Where did it go? The red cell shows the request arriving on sen-RT1.
 5. **Find the evidence in Vela** at http://10.44.0.10:8040: in the Event
    stream, filter for DHCP and DNS.
 
    **You should see:** DHCP offers from two different servers for the
-   same request, and a DNS answer for store.snapgram.example that came
+   same request, and a DNS answer for leftcoastboardshop.example that came
    from 10.44.0.48.
 6. **Fill the evidence table**: the real server and the rogue, their
    MACs and switch ports, the time of each offer, and the forged answer.

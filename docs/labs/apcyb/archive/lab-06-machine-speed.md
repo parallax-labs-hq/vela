@@ -115,7 +115,7 @@ Kept in [labs.json](../../labs.json): AP Cybersecurity 1.4.A, 1.5, 1.5.A,
     time between steps, how many targets at once, how it reacted when a
     login failed).
 12. **Where the person stays in the loop.** Write two decisions at
-    Snapgram the helper should never make alone, and why.
+    Left Coast Boardshop the helper should never make alone, and why.
 
 ## Evidence of learning
 
@@ -129,7 +129,7 @@ What you learned. Answer each mission question with evidence from this lab, then
 
 1. **Mission question 1.** How is an automated attack different from one a person runs by hand, and what in the evidence shows it? Cite the evidence that proves your answer.
 2. **Mission question 2.** How can AI help analysts keep up, and what must a person still check? Cite the evidence that proves your answer.
-3. Think ahead: the helper scores alerts with a confidence. If Snapgram raised or lowered the confidence it needs before it alerts, what would happen to missed attacks and to false alarms?
+3. Think ahead: the helper scores alerts with a confidence. If Left Coast Boardshop raised or lowered the confidence it needs before it alerts, what would happen to missed attacks and to false alarms?
 
 ## Reset
 

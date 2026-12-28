@@ -5,9 +5,9 @@
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > The red-team test uses range play guess-ssh *(to build)*.
 
-Snapgram is setting up a **drop-in office computer** for visiting staff.
+Left Coast Boardshop is setting up a **drop-in office computer** for visiting staff.
 Students are the junior system administrators: they configure its
-password and lockout settings to match Snapgram's written policy, look
+password and lockout settings to match Left Coast's written policy, look
 at how the computer stores passwords, and then let the red team try to
 get in, online and offline. Allow three class periods (about 150
 minutes).
@@ -54,10 +54,10 @@ sen-RT1 runs ([classroom use](../../../classroom-use.md)).
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | ep-02 | Range play **accounts-lab28** creates the made-up accounts (visitor1 to visitor8, two of them with the same made-up password) and saves ep-02's PAM files as a baseline |
 | Admin access | Each pair signs in to ep-02 as **sysadmin** (sudo allowed) from ops-01 |
-| Policy | Snapgram's made-up "Workstation sign-in policy" handed out (below) |
+| Policy | Left Coast Boardshop's made-up "Workstation sign-in policy" handed out (below) |
 | Paperwork | LIVE sign-off and lab agreements on file |
 
-### Snapgram workstation sign-in policy (made up)
+### Left Coast Boardshop workstation sign-in policy (made up)
 
 | Setting | Value |
 |---|---|
@@ -177,7 +177,7 @@ Official manuals: [pam_pwquality](https://manpages.debian.org/trixie/libpam-pwqu
 11. **MFA.** The policy has no second factor. Name the factor types
     (knowledge, possession, biometric, location), say which two you
     would combine for the drop-in computer, and why.
-12. **Write the configuration record** for Snapgram: every setting, its
+12. **Write the configuration record** for Left Coast Boardshop: every setting, its
     value, the proof it works, and one policy line you would change
     (for example, maximum age) with your reason.
 

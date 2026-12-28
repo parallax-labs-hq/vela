@@ -20,7 +20,7 @@ Analysts learn a tool from its manuals. Start here.
 
 **Vela runbooks and docs**
 
-- [Vela scenario 001: Snapgram port scan](https://github.com/parallax-labs-hq/vela/blob/main/scenarios/001-snapgram-port-scan.yaml)
+- [Vela scenario 001: Left Coast Boardshop port scan](https://github.com/parallax-labs-hq/vela/blob/main/scenarios/001-left-coast-port-scan.yaml)
 
 ## Learning targets
 

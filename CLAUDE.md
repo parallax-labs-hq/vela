@@ -71,7 +71,7 @@ Vela-specific applications:
 | Env vars | `VELA_UPPER_SNAKE` | `VELA_MODE=LIVE` |
 | Website | `vela.parallax-labs.org` | |
 | Event fields (Vela-specific) | `vela.snake_case` | `vela.mode` |
-| Scenarios | `scenarios/NNN-kebab-name.yaml` | `001-snapgram-port-scan.yaml` |
+| Scenarios | `scenarios/NNN-kebab-name.yaml` | `001-left-coast-port-scan.yaml` |
 
 **Fixed vs default names.** Only "Vela", the three layer names (**Revelo**,
 **Detego**, **Instruo**; see SPEC section 5) and the mode names (**TEST**,
@@ -104,7 +104,7 @@ On screen, one dashboard box is a **panel** (approved 2026-12-13; replaces
 - In docs and examples, use documentation-only addresses:
   IPv4 `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24` (RFC 5737),
   IPv6 `2001:db8::/32` (RFC 3849), and domains under `.example` (RFC 2606),
-  e.g. `snapgram.example`, `worstbuy.example`.
+  e.g. `leftcoastboardshop.example`, `worstbuy.example`.
   **Exception (parallax, 2026-12-12; range changed 2026-12-13):** a lab
   guide's own addressing plan for a closed lab may use the private block
   `10.44.0.0/16` (RFC 1918) that Parallax Labs reserves for its labs (see

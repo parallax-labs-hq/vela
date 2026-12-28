@@ -6,7 +6,7 @@
 
 srv-01 is the range's **lab services server**. Its one job today is **lab
 DNS**: it answers "where is this name?" for the lab network, so a device can
-reach **vela-01** or **store.snapgram.example** by name instead of by
+reach **vela-01** or **leftcoastboardshop.example** by name instead of by
 address. Labs about name lookups (and attacks that fake the answers) need a
 real DNS server to compare against. A big range gives srv-01 its own box,
 because every box has one job; a small range may skip it.
@@ -31,7 +31,7 @@ setup script.
 | System | Debian 13 with no desktop (a server install), fully updated |
 | Lab address | **10.44.0.11**, subnet mask 255.255.255.0, no gateway, no DNS (demo device: 10.44.0.111) |
 | Lab DNS | **dnsmasq** from Debian, on the lab port only, port 53. It never forwards a question to the internet (the lab is closed) and never hands out addresses (rsw-01 does that) |
-| Names it answers | Every role name in the [address plan](../range-builds.md), short and under the lab domain (**vela-01** and **vela-01.home.arpa** (your lab domain) are 10.44.0.10; **px-** names are 100 higher), and **store.snapgram.example**, **store.lab.example**, **store.worstbuy.example**, **shop.glitchandgrind.example** and **leftcoastboardshop.example** for the practice store on ep-10 (10.44.0.70) |
+| Names it answers | Every role name in the [address plan](../range-builds.md), short and under the lab domain (**vela-01** and **vela-01.home.arpa** (your lab domain) are 10.44.0.10; **px-** names are 100 higher), and **leftcoastboardshop.example**, **store.lab.example**, **store.worstbuy.example** and **shop.glitchandgrind.example** for the practice store on ep-10 (10.44.0.70) |
 | Your own names | **/etc/vela/lab-names**: one line per name, which the setup script never changes |
 | Other names | Refused or "no such name". srv-01 knows lab names only |
 

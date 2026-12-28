@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Priya Hale, security chief at **Snapgram**, the photo and video app headquartered in the Foundry district of [Kestrel Bay](../kestrel-bay.md), is opening the company's security operations center (SOC), and Mr. Theo Lindgren of Foundry Tech High has placed your team there as interns. Before anyone touches an attack, the team sets its rules: who does what, what the law allows and what every member signs. Then the team learns who it is up against by profiling three made-up attacker groups (**Velvet Raccoon**, **Static Gulls** and **Copperhand**) from evidence, and finishes by triaging an automated attack, first by hand and then with an AI triage helper that has to show its evidence for every call.
+Priya Hale, security chief at **Left Coast Boardshop**, the online skate and snowboard company headquartered in the Foundry district of [Kestrel Bay](../kestrel-bay.md), is opening the company's security operations center (SOC), and Mr. Theo Lindgren of Foundry Tech High has placed your team there as interns. Before anyone touches an attack, the team sets its rules: who does what, what the law allows and what every member signs. Then the team learns who it is up against by profiling three made-up attacker groups (**Velvet Raccoon**, **Static Gulls** and **Copperhand**) from evidence, and finishes by triaging an automated attack, first by hand and then with an AI triage helper that has to show its evidence for every call.
 
 | | |
 |---|---|
@@ -138,7 +138,7 @@ Read each made-up case, decide as a team, and write your reasoning.
 | Case | What happened | Your questions |
 |---|---|---|
 | 1. The helpful hacker | A student finds that the school's lunch-payment page shows other students' balances by changing a number in the address. They try 50 numbers "to prove it" and post a screenshot | Legal? Ethical? What should they have done instead? |
-| 2. The contractor | Snapgram hires a firm to test its web store. The contract lists the store, two weekends and "no denial of service". A tester also scans Snapgram's email server "because it was right there" | Which part was authorized? What is the harm in the rest? |
+| 2. The contractor | Left Coast Boardshop hires a firm to test its web store. The contract lists the store, two weekends and "no denial of service". A tester also scans Left Coast's email server "because it was right there" | Which part was authorized? What is the harm in the rest? |
 | 3. The curious admin | An IT administrator at WorstBuy can read every customer's loyalty record and looks up a neighbor's purchases | Is having access the same as being allowed? Which laws or policies apply? |
 
 3. **For each case** write: what was authorized, what wasn't, who could
@@ -175,12 +175,12 @@ Review material: the archived lab [Rules of engagement](archive/lab-01-rules-of-
 
 ## Mission B: Threat brief (2 days)
 
-Snapgram's leaders want to know **who** is coming after them, not just
+Left Coast Boardshop's leaders want to know **who** is coming after them, not just
 what happened. Three made-up attacks replay in Vela: A is
 **Velvet Raccoon**, a criminal crew after money; B is the **Static
-Gulls**, hacktivists angry that Snapgram moved photo filters behind the
-Snapgram Gold paywall; C is **Copperhand**, a quiet insider after
-Snapgram's source code. Each comes with a
+Gulls**, hacktivists angry that Left Coast now sells its limited boards to paying
+**First Chair** members first; C is **Copperhand**, a quiet insider after
+Left Coast's secret board designs. Each comes with a
 case file of extra clues (forum posts, a ransom note, a leaked chat). The
 team profiles each adversary by **skill level and motive**, ties the
 profile to evidence, and briefs leadership on which one worries them
@@ -218,7 +218,7 @@ scenarios.
    challenge one claim with "what's the evidence?"
 5. **Rank the threats together**: which adversary is most likely to
    come back, which could do the most harm, and why.
-6. **Write the one-page threat brief** for Snapgram: the three
+6. **Write the one-page threat brief** for Left Coast: the three
    adversaries, what each wants, and the top defense against each.
 
 ### Evidence from Mission B
@@ -290,7 +290,7 @@ AI-Powered Cyber Defense.
     time between steps, how many targets at once, how it reacted when a
     login failed).
 12. **Where the person stays in the loop.** Write two decisions at
-    Snapgram the helper should never make alone, and why.
+    Left Coast Boardshop the helper should never make alone, and why.
 
 ### Evidence from Mission C
 

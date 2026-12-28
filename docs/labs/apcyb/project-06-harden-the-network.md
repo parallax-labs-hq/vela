@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Ms. Zara Quill, a Foundry Tech High engineering teacher and Snapgram's most opinionated user, has sent in a password policy that needs 32 characters, changed daily. Nobody can log in. Fixing settings once isn't enough; Snapgram, the photo and video app in [Kestrel Bay](../kestrel-bay.md), needs rules people will actually follow. Your team writes Snapgram's network device policies and audits the lab gear against them, then applies the policy to the hardest parts of the network: a guest Wi-Fi network that has to welcome strangers safely, and a VPN for an employee who works from Glitch & Grind, the gaming café.
+Ms. Zara Quill, a Foundry Tech High engineering teacher, is the most opinionated customer of **Left Coast Boardshop**, the online skate and snowboard company in [Kestrel Bay](../kestrel-bay.md). She has sent in a password policy that needs 32 characters, changed daily. Nobody can log in. Fixing settings once isn't enough; the shop needs rules people will actually follow. Your team writes Left Coast's network device policies and audits the lab gear against them, then applies the policy to the hardest parts of the network: a guest Wi-Fi network that has to welcome strangers safely, and a VPN for an employee who works from Glitch & Grind, the gaming café.
 
 | | |
 |---|---|
@@ -117,7 +117,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 1.3.C, 2.1.F, 3.1.B, 3.1.C, 
 ## Mission A: Write the policy (2 days)
 
 A network is only as good as the rules its administrators follow.
-Snapgram has no written policy for its routers, switches, VPN and
+Left Coast Boardshop has no written policy for its routers, switches, VPN and
 Wi-Fi. The team **writes the policies**, then **audits the lab's own
 gear** against them line by line, fixes every gap it finds, and proves
 each fix. Allow two class periods (about 100 minutes).
@@ -288,7 +288,7 @@ Review material: the archived lab [Shelter Wi-Fi](archive/lab-18-shelter-wifi.md
 
 ## Mission C: Remote door (2 days)
 
-A Snapgram engineer works from Glitch & Grind, the gaming café, and needs the office file server.
+A Left Coast Boardshop web developer works from Glitch & Grind, the gaming café, and needs the office file server.
 The team builds a **VPN** (a WireGuard tunnel) from the engineer's laptop
 to the office router, proves on the wire that an eavesdropper on the
 café network sees only encrypted packets, and then tests what the VPN
@@ -358,7 +358,7 @@ and [RouterOS WireGuard](https://help.mikrotik.com/docs/display/ROS/WireGuard).
    ep-03 opens a made-up fake sign-in page on the café zone (from the
    range play); the file server is still reachable with a weak password;
    the VPN goes down and the laptop retries in the open.
-9. **Write Snapgram's VPN policy** (five lines): who gets access, which
+9. **Write Left Coast's VPN policy** (five lines): who gets access, which
    devices, which systems, key handling, and what to do if a laptop is
    lost.
 
@@ -377,7 +377,7 @@ Scored with the [campaign rubric](README.md#how-campaigns-are-scored).
 Everything listed under each mission's evidence, plus the campaign's
 deliverable:
 
-- Snapgram's network policy set, the audit report with every gap fixed, and the Wi-Fi and VPN configurations with test evidence.
+- Left Coast Boardshop's network policy set, the audit report with every gap fixed, and the Wi-Fi and VPN configurations with test evidence.
 
 ## Debrief
 

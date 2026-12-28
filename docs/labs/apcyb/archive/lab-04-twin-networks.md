@@ -1,12 +1,12 @@
 # Lab 4: Twin networks
 
-> **Archived 2026-12-15: review material.** Now part of [Campaign 2: Snapgram's bad week](../project-02-snapgrams-bad-week.md). Use this page to review one topic on its own; teams run the project.
+> **Archived 2026-12-15: review material.** Now part of [Campaign 2: Left Coast's bad week](../project-02-left-coasts-bad-week.md). Use this page to review one topic on its own; teams run the project.
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > Part C needs HTTPS on ep-10 *(to build)*.
 
-Snapgram staff work from cafés and airports. Today the lab has **two
-Wi-Fi networks with the same name**: one is Snapgram's guest network, the
+Left Coast Boardshop staff work from cafés and airports. Today the lab has **two
+Wi-Fi networks with the same name**: one is Left Coast's guest network, the
 other is an **evil twin** someone set up nearby. Students survey the air
 to tell them apart, then watch from the eavesdropper's seat what an open
 network gives away, and what encryption hides. Allow two class periods
@@ -52,8 +52,8 @@ sen-RT1 runs ([classroom use](../../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | vela-01, sen-N1, ep-02 and ep-10 each end vela-check in **READY**; Vela in **LIVE** mode |
-| Real guest network | ap-01 adds a second SSID **Snapgram-Guest**, WPA2/WPA3 with the passphrase on the "guest card", transmit power at its lowest |
-| The twin | ap-02 (any spare access point, reset to factory first) broadcasts **Snapgram-Guest** with **no password**, lowest power, on a different channel; its LAN port goes to a mirrored port on sw-01. It hands out no gateway and no DNS |
+| Real guest network | ap-01 adds a second SSID **LeftCoast-Guest**, WPA2/WPA3 with the passphrase on the "guest card", transmit power at its lowest |
+| The twin | ap-02 (any spare access point, reset to factory first) broadcasts **LeftCoast-Guest** with **no password**, lowest power, on a different channel; its LAN port goes to a mirrored port on sw-01. It hands out no gateway and no DNS |
 | ep-02 | Wi-Fi switched on for this lab only (sudo nmcli radio wifi on); keyboard and screen attached as the survey range |
 | HTTPS site *(to build)* | The Parallax Supply Co. store also answers on https://10.44.0.70:3443 with a lab certificate that ep-02 trusts |
 | Paperwork | LIVE sign-off and lab agreements on file |
@@ -83,10 +83,10 @@ Kept in [labs.json](../../labs.json): AP Cybersecurity 1.3.B, 1.3.C, 3.2.B,
    nmcli -f SSID,BSSID,CHAN,SIGNAL,SECURITY dev wifi list
    ```
 
-   **You should see:** two rows named Snapgram-Guest.
+   **You should see:** two rows named LeftCoast-Guest.
 2. **Compare the twins** in a table: BSSID, channel, signal, security.
    Which differences would a normal user never notice?
-3. **Check against the guest card.** Snapgram's guest card lists the
+3. **Check against the guest card.** Left Coast Boardshop's guest card lists the
    network name, that it uses a password, and the first half of the
    real access point's BSSID. Which network is real? Write the evidence.
 
@@ -95,7 +95,7 @@ Kept in [labs.json](../../labs.json): AP Cybersecurity 1.3.B, 1.3.C, 3.2.B,
 4. **The user joins the twin.** At ep-02:
 
    ```
-   sudo nmcli dev wifi connect Snapgram-Guest bssid TWIN-BSSID
+   sudo nmcli dev wifi connect LeftCoast-Guest bssid TWIN-BSSID
    ```
 
    Replace TWIN-BSSID with the twin's BSSID from step 2.
@@ -132,12 +132,12 @@ Kept in [labs.json](../../labs.json): AP Cybersecurity 1.3.B, 1.3.C, 3.2.B,
 11. **Disconnect and forget the twin:**
 
     ```
-    sudo nmcli con delete Snapgram-Guest
+    sudo nmcli con delete LeftCoast-Guest
     ```
 
 ## Part D: The public Wi-Fi guide (15 minutes)
 
-12. Write a half-page guide for Snapgram staff traveling for work: how to
+12. Write a half-page guide for Left Coast Boardshop staff traveling for work: how to
     check a network's name, what never to do on untrusted Wi-Fi, when a
     VPN helps (it encrypts traffic to the company) and what it does not
     fix (a fake login page is still fake).
@@ -159,7 +159,7 @@ What you learned. Answer each mission question with evidence from this lab, then
 
 ## Reset
 
-Power off ap-02. On ap-01, remove the Snapgram-Guest SSID. On ep-02,
+Power off ap-02. On ap-01, remove the LeftCoast-Guest SSID. On ep-02,
 switch Wi-Fi off again:
 
 ```

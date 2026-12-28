@@ -78,7 +78,7 @@ def main(root="."):
 
     print("\n== The sandbox can do its job")
     line("PASS" if tcp_from_sandbox(TARGET, 80) else "FAIL", "reaches the practice target on :80")
-    rc, out = in_sandbox(["curl", "-sS", "-o", "/dev/null", "-w", "%{http_code}", "http://snapgram.example/"])
+    rc, out = in_sandbox(["curl", "-sS", "-o", "/dev/null", "-w", "%{http_code}", "http://leftcoastboardshop.example/"])
     line("PASS" if out.strip().endswith("200") else "FAIL", "the target's web app answers (HTTP %s)" % (out.strip() or "no answer"))
 
     print("\n== The sandbox cannot reach anything else")

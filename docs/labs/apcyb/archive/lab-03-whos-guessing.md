@@ -1,12 +1,12 @@
 # Lab 3: Who's guessing?
 
-> **Archived 2026-12-15: review material.** Now part of [Campaign 2: Snapgram's bad week](../project-02-snapgrams-bad-week.md). Use this page to review one topic on its own; teams run the project.
+> **Archived 2026-12-15: review material.** Now part of [Campaign 2: Left Coast's bad week](../project-02-left-coasts-bad-week.md). Use this page to review one topic on its own; teams run the project.
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > The red-team step uses a range play *(to build)*; until then the
 > range lead runs the same tools by hand on sen-RT1.
 
-Someone is trying to sign in to Snapgram's staff server over and over.
+Someone is trying to sign in to Left Coast Boardshop's staff server over and over.
 Students watch a **password-guessing attack** happen live, read the
 evidence it leaves on the network and on the server, and then find out
 which of their own made-up passwords would have survived. Allow two class
@@ -124,7 +124,7 @@ Kept in [labs.json](../../labs.json): AP Cybersecurity 1.2.A, 1.2.B, 1.2.C,
 10. **Estimate the math.** A word list of 10,000 words and a four-word
     passphrase: how many combinations? At the play's rate per minute,
     about how long would a full search take?
-11. **Recommend three controls** for Snapgram's staff server (for
+11. **Recommend three controls** for Left Coast Boardshop's staff server (for
     example: lock an account after several failures, require MFA, allow
     SSH only from the admin network). For each, say which part of the
     evidence table it would have changed.

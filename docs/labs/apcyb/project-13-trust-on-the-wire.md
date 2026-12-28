@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Snapgram, the photo and video app in [Kestrel Bay](../kestrel-bay.md), runs on **Nimbus Nest**, a cloud host, and WorstBuy's web store is moving to HTTPS. Encryption on a disk is one thing; encryption between two people who have never met is harder. Your team exchanges public keys, seals files for each other and catches a swapped file by its hash. Then you run your own certificate authority, put WorstBuy's web store on HTTPS and learn to read the browser warning when the red cell steps into the path with a fake certificate.
+Left Coast Boardshop, the online skate and snowboard company in [Kestrel Bay](../kestrel-bay.md), runs on **Nimbus Nest**, a cloud host, and WorstBuy's web store is moving to HTTPS. Encryption on a disk is one thing; encryption between two people who have never met is harder. Your team exchanges public keys, seals files for each other and catches a swapped file by its hash. Then you run your own certificate authority, put WorstBuy's web store on HTTPS and learn to read the browser warning when the red cell steps into the path with a fake certificate.
 
 | | |
 |---|---|
@@ -94,7 +94,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 5.2.B, 5.3.A, 5.3.B, 5.4.A, 
 
 ## Mission A: Sealed messages (3 days)
 
-Snapgram's security engineers need to send each other incident notes
+Left Coast Boardshop's security engineers need to send each other incident notes
 across a network they don't fully trust. Students work in pairs to
 **generate key pairs, swap public keys, and send encrypted files** over
 the lab network, watch what an eavesdropper sees, and then catch a file
@@ -197,7 +197,7 @@ Leans on College Board Scenario 5B, Sending Encrypted Messages.
 
 ### Part E: The engineer's note (30 minutes)
 
-15. Write a half-page note for Snapgram's engineers: which key to use for
+15. Write a half-page note for Left Coast's engineers: which key to use for
     encrypting and for signing, why AES and RSA work together, how to
     share public keys safely (and why reading the hash aloud helped), and
     how to protect private keys.

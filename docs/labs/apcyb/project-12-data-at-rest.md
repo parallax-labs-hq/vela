@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Gus Moreno, manager of WorstBuy's Gullwing Mall store in [Kestrel Bay](../kestrel-bay.md), left his laptop on the bus. Mr. Gary Pendergast found it and wants to return it, but first he reads the files "to find the owner", and he doesn't need the password. Your team plays the finder, then encrypts files and a whole drive and tries again. A key race shows why real keys are long. Finally the team controls who can read what on Snapgram Labs' shared server, using least privilege and a honeypot file that tells you when someone looks where they shouldn't.
+Gus Moreno, manager of WorstBuy's Gullwing Mall store in [Kestrel Bay](../kestrel-bay.md), left his laptop on the bus. Mr. Gary Pendergast found it and wants to return it, but first he reads the files "to find the owner", and he doesn't need the password. Your team plays the finder, then encrypts files and a whole drive and tries again. A key race shows why real keys are long. Finally the team controls who can read what on Left Coast Labs' shared server, using least privilege and a honeypot file that tells you when someone looks where they shouldn't.
 
 | | |
 |---|---|
@@ -68,7 +68,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | auditd | Installed on ep-02 (sudo apt install -y auditd) and running |
 | Paperwork | Lab agreements on file |
 
-### The made-up Snapgram Labs staff and folders
+### The made-up Left Coast Labs staff and folders
 
 | Person (account) | Job | Group |
 |---|---|---|
@@ -80,7 +80,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Folder | Holds | Classification |
 |---|---|---|
-| /srv/research/prototypes | Designs for unreleased devices | Confidential |
+| /srv/research/prototypes | Designs for unreleased boards | Confidential |
 | /srv/research/patents | Patent drafts | Confidential |
 | /srv/research/handbook | Lab safety handbook | Internal |
 | /srv/research/intern-projects | Intern work | Internal |
@@ -289,7 +289,7 @@ Review material: the archived lab [Key length race](archive/lab-33-key-length-ra
 
 ## Mission C: Need to know (3 days)
 
-Snapgram's hardware team keeps its prototype research on a computer with
+Left Coast Boardshop's board design team keeps its prototype research on a computer with
 **no network connection to the rest of the company**. Researchers,
 reviewers and a summer intern all share it. Students set the folder
 permissions so each person gets **exactly** the access their job needs,
@@ -298,7 +298,7 @@ tells them when someone goes looking where they shouldn't. Allow three
 class periods (about 150 minutes).
 
 Leans on College Board Scenario 5A, Protecting Sensitive Data (set at
-Snapgram's hardware lab).
+Left Coast Labs, the shop's design workshop).
 
 **Roles for this mission:** Pairs.
 

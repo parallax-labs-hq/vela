@@ -36,7 +36,7 @@
     scan:       { name: "Port scan: many ports probed in a short time", sev: 3, tech: ["T1046", "Network Service Discovery"], port: 0, proto: "tcp", explain: "One host knocked on many doors to see which services answer. Often the first step of an attack." },
     scanner:    { name: "Web scanner user-agent seen", sev: 2, tech: ["T1595", "Active Scanning"], port: 80, proto: "tcp", explain: "A tool, not a person, is crawling the site looking for weak spots." },
     ssh:        { name: "Repeated SSH login failures", sev: 2, tech: ["T1110", "Brute Force"], port: 22, proto: "tcp", explain: "Someone is guessing passwords over and over." },
-    sqli:       { name: "SQL injection attempt on snapgram.example", sev: 3, tech: ["T1190", "Exploit Public-Facing Application"], port: 80, proto: "tcp", explain: "The request tried to sneak database commands into a web form." },
+    sqli:       { name: "SQL injection attempt on leftcoastboardshop.example", sev: 3, tech: ["T1190", "Exploit Public-Facing Application"], port: 80, proto: "tcp", explain: "The request tried to sneak database commands into a web form." },
     cleartext:  { name: "Password sent over plain HTTP", sev: 2, tech: ["T1552", "Unsecured Credentials"], port: 80, proto: "tcp", explain: "A login travelled without encryption. Anyone on the path could read it." },
     dnsNew:     { name: "DNS lookup of a never-seen domain", sev: 1, tech: ["T1071.004", "Application Layer Protocol: DNS"], port: 53, proto: "udp", explain: "First time this name was looked up. Usually harmless; worth a glance." },
     objective:  { name: "Scenario 001 objective reached", sev: 4, tech: ["T1005", "Data from Local System"], port: 80, proto: "tcp", explain: "The RED team reached its goal in the sandbox. BLUE should have caught the earlier steps." }
@@ -47,7 +47,7 @@
     { secs: 20, label: "Quiet", hint: "Learn what normal looks like: a steady event rate and only LOW alerts.", text: "Normal background traffic in every sandbox. A few LOW alerts are expected.", rate: [18, 30], picks: ["dnsNew", "newDevice"] },
     { secs: 25, label: "Recon", hint: "Look for one address touching many ports in a few seconds (ATT&CK T1046).", text: "The RED attacker in {ST}'s sandbox is scanning the targets for open ports.", rate: [40, 70], picks: ["scan", "scanner", "dnsNew"] },
     { secs: 30, label: "Password guessing", hint: "Look for many failed logins from one address (ATT&CK T1110).", text: "The attacker on {ST} is trying logins over and over.", rate: [35, 55], picks: ["ssh", "ssh", "cleartext", "scanner"] },
-    { secs: 25, label: "Web attack", hint: "Look for strange characters like ' OR 1=1 in web requests (ATT&CK T1190).", text: "The attacker on {ST} is sending SQL injection to snapgram.example.", rate: [45, 80], picks: ["sqli", "sqli", "scanner", "cleartext"] },
+    { secs: 25, label: "Web attack", hint: "Look for strange characters like ' OR 1=1 in web requests (ATT&CK T1190).", text: "The attacker on {ST} is sending SQL injection to leftcoastboardshop.example.", rate: [45, 80], picks: ["sqli", "sqli", "scanner", "cleartext"] },
     { secs: 6,  label: "Objective reached", hint: "If BLUE spotted steps 2 to 4, this could have been stopped earlier.", text: "RED reached its goal on {ST}. Did BLUE catch the earlier steps?", rate: [30, 40], picks: ["objective"] }
   ];
 
@@ -98,12 +98,12 @@
       event: { id: "sim-" + Date.now().toString(36) + "-" + seq, kind: "alert", category: ["network", "intrusion_detection"], severity: t.sev },
       rule: { name: t.name, id: "sim:" + key },
       source: { ip: attacker, port: Math.floor(rnd(32768, 60999)) },
-      destination: { ip: target, port: dport, domain: key === "sqli" ? "snapgram.example" : undefined },
+      destination: { ip: target, port: dport, domain: key === "sqli" ? "leftcoastboardshop.example" : undefined },
       network: { transport: t.proto },
       observer: { hostname: sensor.id, type: "ids" },
       threat: t.tech ? { framework: "MITRE ATT&CK", technique: { id: t.tech[0], name: t.tech[1] } } : undefined,
       message: t.explain,
-      vela: { schema_version: SCHEMA, mode: MODE, source: key === "objective" ? "scenario" : "suricata", sensor: sensor.id, scenario_id: "001-snapgram-port-scan" }
+      vela: { schema_version: SCHEMA, mode: MODE, source: key === "objective" ? "scenario" : "suricata", sensor: sensor.id, scenario_id: "001-left-coast-port-scan" }
     };
     return JSON.parse(JSON.stringify(ev)); // drop undefined fields
   }
@@ -113,7 +113,7 @@
     var st = STORY[stage], name = Vela.label ? Vela.label(target.id) : target.id.toUpperCase();
     return { step: stage + 1, steps: STORY.length, label: st.label, text: st.text.replace("{ST}", name), hint: st.hint,
       all: STORY.map(function (x) { return { label: x.label, hint: x.hint }; }),
-      sensor: stage === 0 ? null : target.id, scenario_id: "001-snapgram-port-scan" };
+      sensor: stage === 0 ? null : target.id, scenario_id: "001-left-coast-port-scan" };
   }
   TOPOLOGY.sensors.forEach(function (s) { health[s.id] = { cpu: rnd(10, 25), ram: rnd(2.6, 3.4), temp: rnd(48, 55) }; });
 
@@ -126,7 +126,7 @@
     ["Cairo", 30.0, 31.2], ["Singapore", 1.35, 103.8], ["Toronto", 43.7, -79.4], ["Johannesburg", -26.2, 28.0], ["Istanbul", 41.0, 29.0]
   ].map(function (o, i) { return { city: o[0], lat: o[1], lon: o[2], ip: "198.51.100." + (11 + i * 7) }; });
   var TARGETS = [
-    { name: "snapgram.example", label: "Snapgram HQ", side: "left", note: "Snapgram HQ (fictional)", lat: 37.4, lon: -122.1, ip: "203.0.113.200" },
+    { name: "leftcoastboardshop.example", label: "Left Coast HQ", side: "left", note: "Left Coast HQ (fictional)", lat: 37.4, lon: -122.1, ip: "203.0.113.200" },
     { name: "worstbuy.example", label: "WorstBuy DC", side: "below", note: "WorstBuy data center (fictional)", lat: 39.0, lon: -77.5, ip: "203.0.113.210" },
     { name: "worstbuy.example", label: "WorstBuy EU", side: "right", note: "WorstBuy EU store (fictional)", lat: 53.3, lon: -6.3, ip: "203.0.113.220" }
   ];
@@ -145,9 +145,9 @@
   function makeFlow() {
     var i = Math.floor(Math.random() * TOPOLOGY.sensors.length), base = i * 16, proto = pick(["tcp", "tcp", "tcp", "udp"]);
     var dport = proto === "udp" ? pick([53, 123, 67]) : pick([80, 80, 443, 22, 8080]);
-    var what = dport === 53 ? "DNS A " + pick(["snapgram.example", "cdn.snapgram.example", "worstbuy.example", "updates.example"])
+    var what = dport === 53 ? "DNS A " + pick(["leftcoastboardshop.example", "cdn.leftcoastboardshop.example", "worstbuy.example", "updates.example"])
       : dport === 80 || dport === 8080 ? "HTTP " + pick(VERBS) + " " + pick([200, 200, 200, 302, 404, 500])
-      : dport === 22 ? "SSH handshake" : dport === 443 ? "TLS hello snapgram.example" : proto.toUpperCase() + " " + dport;
+      : dport === 22 ? "SSH handshake" : dport === 443 ? "TLS hello leftcoastboardshop.example" : proto.toUpperCase() + " " + dport;
     return { t: Date.now(), sensor: TOPOLOGY.sensors[i].id, proto: proto,
       src: "203.0.113." + (base + pick([2, 3, 4])) + ":" + Math.floor(rnd(32768, 60999)), dst: "203.0.113." + (base + pick([5, 6, 7])) + ":" + dport, what: what };
   }

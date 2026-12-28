@@ -6,7 +6,7 @@
 
 Physical attacks rarely need tools: a held door, a glance at a screen, a
 document in the recycling. The team turns a corner of the lab room into
-Snapgram's **"server room"** and runs a **consented drill**: the red cell
+Left Coast Boardshop's **"server room"** and runs a **consented drill**: the red cell
 tries a set of physical attacks from cards, the blue cell guards with
 controls it chose, and everyone scores which control caught which
 attempt. Then the sides swap. Allow three class periods (about 150
@@ -106,11 +106,11 @@ Kept in [labs.json](../../labs.json): AP Cybersecurity 2.2.A, 2.2.B, 2.2.C, 2.3.
 
 8. **Rate the physical risk** of each successful attempt (high, moderate,
    low) with the reason, using the server room's contents.
-9. **Recommend layered controls** for Snapgram's real server room:
+9. **Recommend layered controls** for Left Coast Boardshop's real server room:
    physical (locks, mantraps, cameras), technical (badge readers that
    flag a badge used twice, screen locks) and managerial (training,
    visitor policy, clean desk). Say which attack each stops.
-10. **Write a half-page awareness note** for Snapgram staff on the three
+10. **Write a half-page awareness note** for Left Coast staff on the three
     habits that let the most attempts through.
 
 ## Evidence of learning

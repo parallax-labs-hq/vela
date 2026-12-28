@@ -60,7 +60,7 @@ class MissionCatalog(unittest.TestCase):
         # A mission target is the practice name or an address inside the sandbox range.
         import ipaddress
         net = ipaddress.ip_network(NET)
-        allowed_names = {"snapgram.example", NET}
+        allowed_names = {"leftcoastboardshop.example", NET}
         for m in self.missions:
             t = m["target"]
             if t in allowed_names:
@@ -81,7 +81,7 @@ class MissionCatalog(unittest.TestCase):
                     self.assertTrue(found.startswith("203.0.113."),
                                     "non-sandbox address %s in %s argv" % (found, m["id"]))
                 if "://" in tok or "." in tok:
-                    self.assertNotRegex(tok, r"https?://(?!TARGET|snapgram\.example)",
+                    self.assertNotRegex(tok, r"https?://(?!TARGET|leftcoastboardshop\.example)",
                                         "unexpected URL host in %s: %s" % (m["id"], tok))
 
 
@@ -153,7 +153,7 @@ class AttackerImage(unittest.TestCase):
 
     def test_target_runs_unprivileged(self):
         d = read("sandbox", "target", "Dockerfile")
-        self.assertIn("USER snapgram", d)
+        self.assertIn("USER leftcoast", d)
 
 
 if __name__ == "__main__":

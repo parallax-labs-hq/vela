@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """vela-mail: a local-only practice inbox for the AP Cybersecurity phishing lab
-("Snapgram's bad week"). It runs on vela-01 and shows a set of made-up messages
-to staff at snapgram.example in a web inbox at http://<lab address>:8025/, so a
+("Left Coast's bad week"). It runs on vela-01 and shows a set of made-up messages
+to staff at leftcoastboardshop.example in a web inbox at http://<lab address>:8025/, so a
 team can read headers, spot the phish and find the lure link. Nothing can leave
 the lab: the web inbox is read-only and the SMTP sink only stores what is sent
 to it on the lab network.
@@ -38,14 +38,14 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 # A small made-up sample so the inbox is never empty without the pack.
 SAMPLE = [
-    ("security@snagpram.example", "Snapgram Security",
+    ("security@leftcoastbaordshop.example", "Left Coast Boardshop Security",
      "Action required: confirm your account",
-     "Your Snapgram account will be locked. Confirm now: http://10.44.0.70:8081/signin\n"
+     "Your Left Coast Boardshop account will be locked. Confirm now: http://10.44.0.70:8081/signin\n"
      "(Made-up phishing message for the Vela lab.)"),
-    ("payroll@snapgram.example", "Snapgram Payroll",
+    ("payroll@leftcoastboardshop.example", "Left Coast Boardshop Payroll",
      "December pay stub",
      "Your pay stub is attached in the staff portal. (Made-up, legitimate.)"),
-    ("it-help@snapgram.example", "IT Help Desk",
+    ("it-help@leftcoastboardshop.example", "IT Help Desk",
      "Reminder: laptop updates this weekend",
      "Please leave your laptop on Friday night for updates. (Made-up, legitimate.)"),
 ]
@@ -60,7 +60,7 @@ def build_sample_eml(store):
     for i, (frm, name, subj, body) in enumerate(SAMPLE, 1):
         msg = email.message.EmailMessage()
         msg["From"] = email.utils.formataddr((name, frm))
-        msg["To"] = "staff@snapgram.example"
+        msg["To"] = "staff@leftcoastboardshop.example"
         msg["Subject"] = subj
         msg["Date"] = email.utils.formatdate(localtime=False)
         msg.set_content(body)
@@ -134,7 +134,7 @@ class Inbox(BaseHTTPRequestHandler):
                 html.escape(msg.get("From", "")), html.escape(msg.get("Date", "")),
                 html.escape(fn), html.escape(msg.get("Subject", "(no subject)"))))
         self._send("<!doctype html><title>Practice inbox (lab)</title>"
-                   "<h1>Snapgram staff inbox <small>(made up, lab only)</small></h1>"
+                   "<h1>Left Coast Boardshop staff inbox <small>(made up, lab only)</small></h1>"
                    "<table border=1 cellpadding=6><tr><th>From</th><th>Date</th><th>Subject</th></tr>"
                    + "".join(rows) + "</table>")
 
@@ -237,7 +237,7 @@ def serve(selftest=False):
         time.sleep(0.5)
         with urllib.request.urlopen("http://%s:%d/" % (addr, web_port), timeout=5) as r:
             page = r.read().decode()
-        ok = ("Snapgram staff inbox" in page) and all(subj in page for _, _, subj, _ in SAMPLE[:1])
+        ok = ("Left Coast Boardshop staff inbox" in page) and all(subj in page for _, _, subj, _ in SAMPLE[:1])
         print("vela-mail: selftest %s (%d message(s), web ok=%s)" % ("PASS" if ok else "FAIL", n, ok))
         return 0 if ok else 1
     try:

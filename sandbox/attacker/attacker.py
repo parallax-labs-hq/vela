@@ -99,7 +99,7 @@ def progress(step, label, generator):
 def http(path, method="GET", data=None, ua=UA_BROWSER):
     url = "http://%s%s" % (TARGET, path)
     body = urllib.parse.urlencode(data).encode() if data else None
-    req = urllib.request.Request(url, data=body, method=method, headers={"User-Agent": ua, "Host": "snapgram.example"})
+    req = urllib.request.Request(url, data=body, method=method, headers={"User-Agent": ua, "Host": "leftcoastboardshop.example"})
     try:
         with urllib.request.urlopen(req, timeout=3) as r:
             return r.status
@@ -182,7 +182,7 @@ def step_objective():
 
 def client_loop():
     while True:
-        http(random.choice(["/", "/profile/2", "/profile/3", "/search?q=sunset", "/search?q=skate"]))
+        http(random.choice(["/", "/board/1", "/board/2", "/search?q=sunset", "/search?q=skate"]))
         if random.random() < 0.1:
             http("/login", "POST", {"username": "mira", "password": "sunflower7"})
         time.sleep(random.uniform(1, 4))
@@ -190,7 +190,7 @@ def client_loop():
 
 def load_steps():
     """Steps from the scenario file if PyYAML is present; otherwise scenario 001's order."""
-    path = os.path.join(os.environ.get("VELA_SCENARIO_DIR", "/opt/vela/scenarios"), os.environ.get("VELA_SCENARIO", "001-snapgram-port-scan") + ".yaml")
+    path = os.path.join(os.environ.get("VELA_SCENARIO_DIR", "/opt/vela/scenarios"), os.environ.get("VELA_SCENARIO", "001-left-coast-port-scan") + ".yaml")
     try:
         import yaml
         doc = yaml.safe_load(open(path))

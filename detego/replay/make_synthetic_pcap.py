@@ -8,7 +8,7 @@ place .gitignore lets pcaps live) or a folder you pass in.
   python3 make_synthetic_pcap.py OUT_DIR            # scenario 001, five steps
   python3 make_synthetic_pcap.py OUT_DIR --bulk 200 # + background traffic, N MB (benchmarks)
 
-Scenario 001 (Snapgram): an attacker in the sandbox scans, guesses SSH
+Scenario 001 (Left Coast Boardshop): an attacker in the sandbox scans, guesses SSH
 passwords, attacks the web app with SQL injection, then exports data.
 """
 import argparse
@@ -61,12 +61,12 @@ def tcp_session(clock, src, dst, dport, request, response, sport=None):
     return out
 
 
-def http(clock, src, method, path, ua="Mozilla/5.0 (X11; Linux aarch64) Firefox/140.0", body=b"", status=200, host="snapgram.example"):
+def http(clock, src, method, path, ua="Mozilla/5.0 (X11; Linux aarch64) Firefox/140.0", body=b"", status=200, host="leftcoastboardshop.example"):
     req = ("%s %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: %s\r\nAccept: */*\r\n" % (method, path, host, ua)).encode()
     if body:
         req += b"Content-Type: application/x-www-form-urlencoded\r\nContent-Length: %d\r\n" % len(body)
     req += b"\r\n" + body
-    page = b"<html><body>Snapgram</body></html>"
+    page = b"<html><body>Left Coast Boardshop</body></html>"
     resp = b"HTTP/1.1 %d OK\r\nContent-Type: text/html\r\nContent-Length: %d\r\n\r\n" % (status, len(page)) + page
     return tcp_session(clock, src, WEB, 80, req, resp)
 
@@ -81,8 +81,8 @@ def dns(clock, src, name):
 
 def background(clock, n):
     out = []
-    names = ["snapgram.example", "cdn.snapgram.example", "worstbuy.example", "updates.example"]
-    paths = ["/", "/feed", "/search?q=shoes", "/static/app.js", "/profile/42"]
+    names = ["leftcoastboardshop.example", "cdn.leftcoastboardshop.example", "worstbuy.example", "updates.example"]
+    paths = ["/", "/boards", "/search?q=deck", "/static/app.js", "/board/42"]
     for _ in range(n):
         c = random.choice(CLIENTS)
         out += dns(clock, c, random.choice(names))
@@ -151,7 +151,7 @@ def main():
         wrpcap(os.path.join(a.out, name + ".pcap"), pk)
         allp += pk
         print("wrote %s.pcap (%d packets)" % (name, len(pk)))
-    wrpcap(os.path.join(a.out, "001-snapgram-all.pcap"), allp)
+    wrpcap(os.path.join(a.out, "001-left-coast-all.pcap"), allp)
     if a.bulk:
         path = write_bulk(os.path.join(a.out, "bulk-background.pcap"), a.bulk, clock)
         print("wrote bulk-background.pcap (%d MB)" % (os.path.getsize(path) // 1048576))

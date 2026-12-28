@@ -2,16 +2,18 @@
 
 > **Approved by parallax 2026-12-16.** The labs move to these names next. Everything here is made up: the city, companies, schools, people and attackers.
 
-Every lab happens in one made-up harbor city, **Kestrel Bay**. AP Networking students are the junior crew at **Tidewire Technical Services**, a local IT shop, and they follow one client, the **Glitch & Grind** gaming café, from a single cramped office to a second café and the city's **Harbor Cup** esports final. AP Cybersecurity students run the SOC at **Snapgram**, the city's big tech company. The same ISP (**Kestrel Fiber**), payment processor (**Clamshell Pay**), news site (**The Daily Gull**), smart bulb brand (**Glowly**), schools and attackers turn up in both courses, so a student who takes both sees the same city from two sides.
+Every lab happens in one made-up harbor city, **Kestrel Bay**. AP Networking students are the junior crew at **Tidewire Technical Services**, a local IT shop, and they follow one client, the **Glitch & Grind** gaming café, from a single cramped office to a second café and the city's **Harbor Cup** esports final. AP Cybersecurity students run the SOC at **Left Coast Boardshop**, the city's online skate and snowboard company. The same ISP (**Kestrel Fiber**), payment processor (**Clamshell Pay**), news site (**The Daily Gull**), smart bulb brand (**Glowly**), schools and attackers turn up in both courses, so a student who takes both sees the same city from two sides.
+
+> **Changed 2026-12-28 (parallax):** Left Coast Boardshop replaces the photo app Snapgram everywhere. Some older pages and links outside the labs may still say Snapgram.
 
 ## What the labs use today
 
 | Name | What it is now | Where |
 |---|---|---|
-| Snapgram | Photo and video app, the AP Cybersecurity default company (chosen 2026-12-08) | AP SEC Campaigns 1 to 6, 10, 12, 13, 16 |
+| Left Coast Boardshop | Online skate and snowboard company, the AP Cybersecurity default company (chosen 2026-12-28) | AP SEC Campaigns 1 to 6, 10, 12, 13, 16 |
 | WorstBuy | Electronics store chain, the brick-and-mortar company (chosen 2026-12-08) | AP SEC Campaign 1, ethics cases, scenario plans |
 | Parallax Supply Co. | Small online store | AP Networking Campaigns 3, 9, 10, 12; AP SEC Campaigns 14, 15 |
-| Snapgram Labs | Research company Snapgram buys | AP SEC Campaign 4 |
+| Left Coast Labs | Board design company Left Coast Boardshop buys | AP SEC Campaign 4 |
 | Harbor Point Clinic | Clinic with a patient portal | AP SEC Campaigns 5, 7 |
 | Deep Lantern | Submarine with three networks | AP SEC Campaign 7 |
 | Eastside emergency shelter | Shelter with slow satellite Wi-Fi | AP SEC Campaign 6 |
@@ -22,20 +24,20 @@ Two problems: AP Networking has no named client at all, and Parallax Supply Co. 
 
 ## The city
 
-**Kestrel Bay** (pick one: Kestrel Bay, Port Ember or Lumen Harbor). A harbor city of about 400,000. The old shipyards became **the Foundry**, a tech district where Snapgram has its headquarters. Landmarks the labs can name: Pier 9 Arena, Gullwing Mall, the Old Ferry Terminal, the Kestrel Bay Naval Yard and the Eastside neighborhood.
+**Kestrel Bay** (pick one: Kestrel Bay, Port Ember or Lumen Harbor). A harbor city of about 400,000. The old shipyards became **the Foundry**, a tech district where Left Coast Boardshop has its headquarters. Landmarks the labs can name: Pier 9 Arena, Gullwing Mall, the Old Ferry Terminal, the Kestrel Bay Naval Yard and the Eastside neighborhood.
 
 ## Who the students are
 
 | Course | Students are | Why |
 |---|---|---|
 | AP Networking | The junior crew at **Tidewire Technical Services**, a managed IT shop that fixes and builds networks for clients | Every AP NET campaign is client work: help desk, rescue, upgrade, build-out |
-| AP Cybersecurity | The SOC team at **Snapgram** | Keeps the 2026-12-08 decision |
+| AP Cybersecurity | The SOC team at **Left Coast Boardshop** | One company to defend all year |
 
 ## The main companies
 
 | Name | What it is | Domain | Course |
 |---|---|---|---|
-| **Snapgram** (keep) | Photo and video app with a paid tier, **Snapgram Gold**; HQ in the Foundry | snapgram.example | AP SEC default |
+| **Left Coast Boardshop** (new 2026-12-28) | Online skate and snowboard shop with a paid membership, **First Chair** (first pick of new boards, free shipping); HQ and warehouse in the Foundry; mascot **Switch**, a raccoon | leftcoastboardshop.example | AP SEC default |
 | **WorstBuy** (keep) | Electronics store chain, flagship at Gullwing Mall, web store with order pickup and a loyalty program, **WorstBuy Perks** | worstbuy.example | AP SEC store cases |
 | **Glitch & Grind** (new) | Gaming café and coffee bar with a merch web store, **the G&G Shop**; tiny office upstairs; opens a second café, **Glitch & Grind Eastside** | glitchandgrind.example | AP Networking client all year |
 | **The Tinker Yard** (new) | Community makerspace moving into the Old Ferry Terminal | tinkeryard.example | AP NET Campaign 7 |
@@ -43,41 +45,45 @@ Two problems: AP Networking has no named client at all, and Parallax Supply Co. 
 
 Other options for the AP NET client: **Bao Down** (dumpling food-truck fleet with online ordering) or **Sole Patrol** (sneaker resale shop). Glitch & Grind is the recommendation because guests on café Wi-Fi, smart lights, consoles and the Harbor Cup fit Campaigns 6 and 9 with no stretching.
 
-Style guides (drafts) show how each company looks and talks: [Snapgram](https://parallax-labs.org/brands/snapgram/), [WorstBuy](https://parallax-labs.org/brands/worstbuy/) and [Glitch & Grind](https://parallax-labs.org/brands/glitch-and-grind/). Each company keeps its own colors in its store, apps and gear. When Parallax Labs sites or branding show a company, its art is drawn in the **Arcade Carpet** colors: background `#1B0F3B`, main `#FF5FA2`, accent `#3DE8E0` (parallax, 2026-12-26).
+Style guides (drafts) show how each company looks and talks: [Left Coast Boardshop](https://parallax-labs.org/brands/left-coast-boardshop/), [WorstBuy](https://parallax-labs.org/brands/worstbuy/) and [Glitch & Grind](https://parallax-labs.org/brands/glitch-and-grind/). Each company keeps its own colors in its store, apps and gear. When Parallax Labs sites or branding show a company, its art is drawn in the **Arcade Carpet** colors: background `#1B0F3B`, main `#FF5FA2`, accent `#3DE8E0` (parallax, 2026-12-26).
+
+### What Left Coast Boardshop has to protect
+
+The shop keeps as little about its customers as it can: a name, an email, a shipping address, past orders and a password (stored hashed). **Clamshell Pay** handles the cards, so card numbers never reach the shop. It doesn't track, profile or sell anything about its riders. That still leaves plenty worth stealing: customer accounts, First Chair memberships, staff payroll, the web store itself, and the board designs at Left Coast Labs. A good question for any lab: what could the shop stop keeping?
 
 ## The practice store on the range
 
-The practice store on ep-10 is OWASP Juice Shop dressed as one of three Kestrel Bay stores, picked when ep-10 is set up: **the G&G Shop** for AP Networking (vela-setup --store gg), **WorstBuy's web store** for AP Cybersecurity (vela-setup --store worstbuy) or **Left Coast Boardshop** (vela-setup --store leftcoast; draft, no lab uses it yet). Lab DNS answers shop.glitchandgrind.example, store.worstbuy.example and leftcoastboardshop.example for it.
+The practice store on ep-10 is OWASP Juice Shop dressed as one of three Kestrel Bay stores, picked when ep-10 is set up: **the G&G Shop** for AP Networking (vela-setup --store gg), **WorstBuy's web store** for AP Cybersecurity (vela-setup --store worstbuy) or **Left Coast Boardshop** (vela-setup --store leftcoast; draft, no lab needs it yet). Lab DNS answers shop.glitchandgrind.example, store.worstbuy.example and leftcoastboardshop.example for it.
 
 ## The people at the companies
 
-**Nadia Ferro**, founder of Tidewire (hands the AP NET crew its tickets); **Rosa Vance**, owner of Glitch & Grind (the AP NET client who calls the help desk); **Priya Hale**, Snapgram's security chief (signs the AP SEC SOC charter); **Gus Moreno**, manager of WorstBuy's Gullwing Mall store (the laptop left on the bus in AP SEC Campaign 12). Campaign 12's five made-up staff accounts stay as they are: Ana Ruiz, Ben Okafor, Cleo Park, Dev Shah and Eli Moss.
+**Nadia Ferro**, founder of Tidewire (hands the AP NET crew its tickets); **Rosa Vance**, owner of Glitch & Grind (the AP NET client who calls the help desk); **Priya Hale**, Left Coast Boardshop's security chief (signs the AP SEC SOC charter); **Gus Moreno**, manager of WorstBuy's Gullwing Mall store (the laptop left on the bus in AP SEC Campaign 12). Campaign 12's five made-up staff accounts stay as they are: Ana Ruiz, Ben Okafor, Cleo Park, Dev Shah and Eli Moss.
 
 ## The supporting cast
 
 | Name | What it is | Shows up in |
 |---|---|---|
 | **Kestrel Fiber** | The city's ISP; the "Internet" side of every lab | AP NET Campaigns 4, 11, 12; AP SEC Campaign 6 |
-| **Clamshell Pay** | Card payment processor used by WorstBuy and Glitch & Grind | AP SEC Campaigns 14, 15; AP NET Campaign 8 (payment terminals get their own zone) |
+| **Clamshell Pay** | Card payment processor used by Left Coast Boardshop, WorstBuy and Glitch & Grind | AP SEC Campaigns 14, 15; AP NET Campaign 8 (payment terminals get their own zone) |
 | **Glowly** | Cheap smart bulbs and cameras with default passwords | AP NET Campaign 6; AP SEC Campaign 8 |
 | **Patchwork Software** | Makes Ticket Desk, the outdated app | AP SEC Campaign 9 |
-| **Nimbus Nest** | Cloud host Snapgram and the web stores run on | AP SEC Campaigns 12, 13 |
+| **Nimbus Nest** | Cloud host the city's web stores run on, Left Coast Boardshop's included | AP SEC Campaigns 12, 13 |
 | **The Daily Gull** | Local news site: headlines, phishing lures, breach stories | Briefings and Debriefs in both courses; AP SEC Campaigns 2, 15 |
 | **Harbor Point Clinic** (keep) | Clinic by the harbor with a patient portal, **HarborCare** | AP SEC Campaigns 5, 7 |
 | **Eastside Community Shelter** (keep, tidied name) | Shelter with slow satellite Wi-Fi | AP SEC Campaign 6 |
 | **Deep Lantern** (keep) | Submarine based at the Kestrel Bay Naval Yard | AP SEC Campaign 7 |
 | **Prairie Line Equipment** (keep) | Farm-equipment maker inland that ships through the Port of Kestrel Bay; its connected tractor controller is the IoT case | AP SEC Campaigns 8, 11 |
-| **Snapgram Labs** (keep) | Research shop Snapgram bought; it used to be **Brightloom Research** | AP SEC Campaign 4 |
+| **Left Coast Labs** | Board design workshop Left Coast Boardshop bought; it used to be **Brightloom Research** | AP SEC Campaign 4 |
 
 ## The attackers (the three attacks in AP SEC Campaign 1)
 
 | Name | Type | What they want | Target |
 |---|---|---|---|
-| **Velvet Raccoon** | Criminal group | Money: card skimming and stolen logins for sale | Clamshell Pay merchants (WorstBuy, Glitch & Grind) |
-| **Static Gulls** | Hacktivists | Attention: defacing and leaking after Snapgram moves photo filters behind the Snapgram Gold paywall | Snapgram |
-| **Copperhand** | Insider or competitor espionage | Snapgram's source code and its secret prototype, the **Snapgram Lens** camera glasses | Snapgram Labs |
+| **Velvet Raccoon** | Criminal group | Money: card skimming and stolen logins for sale | Clamshell Pay merchants (Left Coast Boardshop, WorstBuy, Glitch & Grind) |
+| **Static Gulls** | Hacktivists | Attention: defacing and leaking after Left Coast Boardshop starts selling its limited boards to paying First Chair members first | Left Coast Boardshop |
+| **Copperhand** | Insider or competitor espionage | Left Coast Boardshop's secret board designs, above all the **Crossover** prototype: one board that takes wheels in summer and bindings in winter | Left Coast Labs |
 
-They come back later in the year: Campaign 2's phishing is Velvet Raccoon, Campaign 4's missing Snapgram Lens prototype is Copperhand, and Campaign 16's red cell plays one of them.
+They come back later in the year: Campaign 2's phishing is Velvet Raccoon, Campaign 4's missing Crossover prototype is Copperhand, and Campaign 16's red cell plays one of them.
 
 ## Schools and teachers (the whole pathway)
 
@@ -87,13 +93,13 @@ Kestrel Bay Unified School District runs the city's schools, so every course fro
 |---|---|---|---|
 | **Tidepool Elementary** | TK to 5 | **Ms. June Abara**, 3rd grade, runs the **Tidepool Tinkerbots** robotics club | Younger-grade stories (edge level 0): the Tinkerbots, the class tablet that won't connect, a kind first look at passwords |
 | **Gullwing Middle School** | 6 to 8 | **Mr. Felix Arroyo**, computer science and adviser to the **Gullwing Gulls** esports club | Middle-school stories (edge level 1); AP CSP projects; the Gulls play the junior bracket at the Harbor Cup |
-| **Foundry Tech High** | 9 to 12, CTE magnet | **Dr. Imani Brooks**, networking; **Mr. Theo Lindgren**, cybersecurity and the **Flag Foundry** capture-the-flag team; **Coach Dee Ramos**, the **Foundry Forge** esports team | Places students on Tidewire and Snapgram internships; Dr. Brooks opens AP NET Campaign 1, Mr. Lindgren opens AP SEC Campaign 1 |
+| **Foundry Tech High** | 9 to 12, CTE magnet | **Dr. Imani Brooks**, networking; **Mr. Theo Lindgren**, cybersecurity and the **Flag Foundry** capture-the-flag team; **Coach Dee Ramos**, the **Foundry Forge** esports team | Places students on Tidewire and Left Coast Boardshop internships; Dr. Brooks opens AP NET Campaign 1, Mr. Lindgren opens AP SEC Campaign 1 |
 | **Eastside High** | 9 to 12 | **Coach Marcus Bell**, the **Eastside Riptide** esports team | Foundry Tech's friendly rival in the Harbor Cup final |
 | **District office** | all | **Walt Fenner**, district network director | The in-story voice of the rule that nobody touches the district network without written permission; signs off on the Harbor Cup network |
 
 ### The regulars: customers who keep coming back
 
-Two Foundry Tech High teachers are also Kestrel Bay's most loyal customers: regulars at Glitch & Grind, Tidewire's most frequent callers, WorstBuy Perks members and Snapgram users. In lab after lab one of them walks in with a new problem. Light satire that stays clean: one makes every mistake, the other overdoes every fix.
+Two Foundry Tech High teachers are also Kestrel Bay's most loyal customers: regulars at Glitch & Grind, Tidewire's most frequent callers, WorstBuy Perks members and Left Coast Boardshop customers. In lab after lab one of them walks in with a new problem. Light satire that stays clean: one makes every mistake, the other overdoes every fix.
 
 | Regular | What they keep bringing in | What students learn from them |
 |---|---|---|
@@ -114,7 +120,7 @@ Each campaign's Briefing opens with a one-line in-world hook, usually a regular 
 | AP NET 6 Guard the office | Someone set the Glowly smart lights to "admin / admin". Mr. Pendergast swears it wasn't him. It was him. |
 | AP NET 8 Segment the office | Ms. Quill wants nine VLANs. The café needs four. Find the four. |
 | AP NET 9 Game Day | The Harbor Cup final, Foundry Tech vs. Eastside High at Pier 9 Arena, 2,000 phones on the Wi-Fi, and Coach Ramos just plugged a gaming PC into the staff switch. |
-| AP SEC 2 Snapgram's bad week | Mr. Pendergast forwards "You won a Snapgram Gold badge!" to the whole faculty "to be safe". |
+| AP SEC 2 Left Coast's bad week | Mr. Pendergast forwards "You won a free board!" to the whole faculty "to be safe". |
 | AP SEC 6 Harden the network | Ms. Quill's password policy needs 32 characters, changed daily. Nobody can log in. Write one people will follow. |
 | AP SEC 12 Data at rest | Gus Moreno, WorstBuy's Gullwing Mall manager, left his laptop on the bus. Mr. Pendergast found it and wants to return it, but first he reads the files "to find the owner". |
 
@@ -136,28 +142,28 @@ Each campaign's Briefing opens with a one-line in-world hook, usually a regular 
 | 10 Read the wire | Register a made-up customer on the G&G Shop and read it on the wire |
 | 11 Branch office | Glitch & Grind Eastside opens, linked to the first café over Kestrel Fiber |
 | 12 Store downtime SOC | The G&G Shop goes down during the limited Harbor Cup jersey drop |
-| 13 Network jobs and AI | Jobs at Tidewire, Snapgram, Kestrel Fiber and WorstBuy |
+| 13 Network jobs and AI | Jobs at Tidewire, Left Coast Boardshop, Kestrel Fiber and WorstBuy |
 
-### AP Cybersecurity (Snapgram's SOC)
+### AP Cybersecurity (Left Coast Boardshop's SOC)
 
 | Campaign | Setting |
 |---|---|
-| 1 Open the SOC | Priya Hale opens Snapgram's SOC; Mr. Theo Lindgren places the interns; profile Velvet Raccoon, Static Gulls, Copperhand |
-| 2 Snapgram's bad week | Velvet Raccoon phishing Snapgram staff |
-| 3 Kill chain and risk | Snapgram |
-| 4 Secure the building | Snapgram Labs (formerly Brightloom Research); Copperhand |
-| 5 Attacks on the wire | Snapgram's Foundry HQ office network; Harbor Point Clinic's HarborCare portal |
-| 6 Harden the network | Snapgram policies; Eastside Community Shelter Wi-Fi |
+| 1 Open the SOC | Priya Hale opens Left Coast Boardshop's SOC; Mr. Theo Lindgren places the interns; profile Velvet Raccoon, Static Gulls, Copperhand |
+| 2 Left Coast's bad week | Velvet Raccoon phishing Left Coast Boardshop staff |
+| 3 Kill chain and risk | Left Coast Boardshop |
+| 4 Secure the building | Left Coast Labs (formerly Brightloom Research); Copperhand |
+| 5 Attacks on the wire | Left Coast Boardshop's Foundry HQ office network; Harbor Point Clinic's HarborCare portal |
+| 6 Harden the network | Left Coast Boardshop policies; Eastside Community Shelter Wi-Fi |
 | 7 Segment and detect | Deep Lantern; Harbor Point Clinic |
-| 8 Know your devices | Snapgram's device inventory, Glowly cameras included |
+| 8 Know your devices | Left Coast Boardshop's device inventory, Glowly cameras included |
 | 9 Patch and harden | Patchwork Software's Ticket Desk |
-| 10 Prove who you are | Snapgram accounts |
+| 10 Prove who you are | Left Coast Boardshop accounts |
 | 11 Watch the endpoints | WorstBuy's 20 checkout computers |
 | 12 Data at rest | Gus Moreno's lost WorstBuy laptop; Foundry Tech's grade share |
-| 13 Trust on the wire | Snapgram on Nimbus Nest; WorstBuy's web store moves to HTTPS |
+| 13 Trust on the wire | Left Coast Boardshop on Nimbus Nest; WorstBuy's web store moves to HTTPS |
 | 14 Secure the store | WorstBuy's web store before the holiday rush (replaces Parallax Supply Co.) |
 | 15 Catch and respond | WorstBuy and Clamshell Pay; The Daily Gull runs the story |
-| 16 Red vs Blue | Defend Snapgram against one of the three groups |
+| 16 Red vs Blue | Defend Left Coast Boardshop against one of the three groups |
 
 ## Picks (parallax, 2026-12-16)
 
@@ -167,6 +173,7 @@ Each campaign's Briefing opens with a one-line in-world hook, usually a regular 
 4. AP SEC Campaigns 14 and 15 use **WorstBuy's web store** (decided).
 5. Keep every name and the humor; Mr. Pendergast and Ms. Quill become **recurring customers** rather than running jokes (decided).
 6. **Keep WorstBuy** (decided).
+7. **Left Coast Boardshop** replaces Snapgram (decided 2026-12-28).
 
 ## Next
 

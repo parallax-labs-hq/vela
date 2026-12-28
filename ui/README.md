@@ -10,7 +10,7 @@ The Revelo layer: Vela's screens. Two ways to run it:
   top bar shows `SEN-N1 · SENSOR` or `ARX · CLASS WALL` and the TEST or LIVE
   banner of the events it receives.
 
-The demo has no LIVE data, only documentation addresses (RFC 5737) and fictional companies (`snapgram.example`, `worstbuy.example`).
+The demo has no LIVE data, only documentation addresses (RFC 5737) and fictional companies (`leftcoastboardshop.example`, `worstbuy.example`).
 
 ## Open it
 

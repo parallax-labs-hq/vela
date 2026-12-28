@@ -52,4 +52,4 @@ AP codes are at topic or learning objective level. Check exact Essential Knowled
 
 ## Instructor notes
 
-Hints are released by the Teacher role (planned). Fictional organizations only: Snapgram and WorstBuy.
+Hints are released by the Teacher role (planned). Fictional organizations only: Left Coast Boardshop and WorstBuy.

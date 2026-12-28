@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Snapgram's office network at its Foundry headquarters in [Kestrel Bay](../kestrel-bay.md) trusts everything that talks on it, and the red cell knows it. Over two weeks the red cell scans the network the way an attacker would, steps into the path with ARP poisoning, hands out wrong answers with a rogue DHCP and DNS server, and floods a switch in an isolated tank. The blue cell catches each attack in Vela and turns on the network control that stops it.
+Left Coast Boardshop's office network at its Foundry headquarters in [Kestrel Bay](../kestrel-bay.md) trusts everything that talks on it, and the red cell knows it. Over two weeks the red cell scans the network the way an attacker would, steps into the path with ARP poisoning, hands out wrong answers with a rogue DHCP and DNS server, and floods a switch in an isolated tank. The blue cell catches each attack in Vela and turns on the network control that stops it.
 
 | | |
 |---|---|
@@ -71,9 +71,9 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| Lab DNS ([srv-01](../../setup/provision-srv-01.md), draft; switched on for this lab with [Hand out lab DNS for a lab](../../setup/provision-srv-01.md#hand-out-lab-dns-for-a-lab)) | srv-01 (10.44.0.11, the lab services server) answers lab names (store.snapgram.example → 10.44.0.70) on port 53 for the lab network only, and rsw-01's DHCP hands it out as the DNS server. A small range can run the same service on vela-01 instead |
+| Lab DNS ([srv-01](../../setup/provision-srv-01.md), draft; switched on for this lab with [Hand out lab DNS for a lab](../../setup/provision-srv-01.md#hand-out-lab-dns-for-a-lab)) | srv-01 (10.44.0.11, the lab services server) answers lab names (leftcoastboardshop.example → 10.44.0.70) on port 53 for the lab network only, and rsw-01's DHCP hands it out as the DNS server. A small range can run the same service on vela-01 instead |
 | ep-02 | Set to DHCP for this mission, so it asks for its settings: on ep-02, **sudo vela-fault plant dhcp-no-answer** (it switches the lab profile to automatic; rsw-01's DHCP still answers until the rogue one wins) |
-| Red cell | Range play **rogue-dhcp** ready on sen-RT1: answers ep-02's DHCP requests faster than rsw-01, naming sen-RT1 as the DNS server, and answers store.snapgram.example with sen-RT1's own address |
+| Red cell | Range play **rogue-dhcp** ready on sen-RT1: answers ep-02's DHCP requests faster than rsw-01, naming sen-RT1 as the DNS server, and answers leftcoastboardshop.example with sen-RT1's own address |
 | Baseline | sw-01's configuration saved as **baseline-lab15** |
 
 ### For Mission D: Flood tank
@@ -191,7 +191,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 3.1, 3.1.A, 3.1.B, 3.1.C, 3.
 
 **Harbor Point Clinic** (a made-up clinic) runs a public web portal for
 appointments and bills and an internal file server for patient records.
-Before it buys new firewalls, it hires Snapgram's security team for an
+Before it buys new firewalls, it borrows Left Coast Boardshop's security team for an
 **authorized vulnerability assessment**. Students scan the clinic's lab
 stand-ins from sen-RT1, turn raw scan output into rated risks, and, in
 the same period, sit on the other side and watch their classmates' scans
@@ -289,7 +289,7 @@ Review material: the archived lab [Scan before they do](archive/lab-13-scan-befo
 
 ## Mission B: On the path (2 days)
 
-A Snapgram staff computer copies files from the office file server every
+A Left Coast Boardshop staff computer copies files from the office file server every
 few minutes. Today a device on the same network **places itself between
 them** by lying about addresses (ARP poisoning). Students find the lie in
 the address tables and the capture, read what the attacker could see,
@@ -297,7 +297,7 @@ and then make the lie stop working. Allow two class periods (about 100
 minutes).
 
 Leans on College Board topics 3.1 (network attacks) and 3.5 (detecting
-network attacks), with Snapgram's office as the setting.
+network attacks), with Left Coast's office as the setting.
 
 **Roles for this mission:** Groups of three: red operator (turns at sen-RT1), endpoint analyst, network analyst.
 
@@ -385,7 +385,7 @@ Review material: the archived lab [On the path](archive/lab-14-on-the-path.md) h
 
 Every device that joins a network asks two questions it rarely checks:
 "what are my settings?" (DHCP) and "where is this name?" (DNS). Today a
-device on Snapgram's office network starts **answering those questions
+device on Left Coast Boardshop's office network starts **answering those questions
 with lies**. The team catches the rogue DHCP server and the forged DNS
 answers in the evidence, sees where a victim's traffic went, and then
 switches on the switch feature that only lets the real server answer.
@@ -408,11 +408,11 @@ Leans on College Board topics 3.1 (network attacks, DNS poisoning) and
    ```
    sudo nmcli con down vela-lab; sudo nmcli con up vela-lab
    nmcli dev show eth0 | grep -E 'IP4.ADDRESS|IP4.DNS'
-   getent hosts store.snapgram.example
+   getent hosts leftcoastboardshop.example
    ```
 
    **You should see:** an address from rsw-01's pool, srv-01
-   (10.44.0.11) as DNS, and store.snapgram.example at 10.44.0.70.
+   (10.44.0.11) as DNS, and leftcoastboardshop.example at 10.44.0.70.
 
 ### Part B: The lie (30 minutes)
 
@@ -423,13 +423,13 @@ Leans on College Board topics 3.1 (network attacks, DNS poisoning) and
    ```
 
 3. **Renew ep-02 again** with the same three lines. What changed?
-4. **Open the store** from ep-02's browser at http://store.snapgram.example:3000 (the store name you looked up in Part A).
+4. **Open the store** from ep-02's browser at http://leftcoastboardshop.example:3000 (the store name you looked up in Part A).
    Where did it go? The red cell shows the request arriving on sen-RT1.
 5. **Find the evidence in Vela** at http://10.44.0.10:8040: in the Event
    stream, filter for DHCP and DNS.
 
    **You should see:** DHCP offers from two different servers for the
-   same request, and a DNS answer for store.snapgram.example that came
+   same request, and a DNS answer for leftcoastboardshop.example that came
    from 10.44.0.48.
 6. **Fill the evidence table**: the real server and the rogue, their
    MACs and switch ports, the time of each offer, and the forged answer.

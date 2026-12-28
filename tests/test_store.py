@@ -161,7 +161,7 @@ class StoreAPI(unittest.TestCase):
             "destination": {"ip": dst, "port": port}, "network": {"transport": "tcp"},
             "vela": {"mode": "TEST", "sensor": "sen-N1", "source": "t"}}, **(extra or {}))
         self.ingest(
-            ev("suricata.http", "198.51.100.10", "198.51.100.20", 80, {"network": {"transport": "tcp", "protocol": "http"}, "url": {"domain": "snapgram.example"}}),
+            ev("suricata.http", "198.51.100.10", "198.51.100.20", 80, {"network": {"transport": "tcp", "protocol": "http"}, "url": {"domain": "leftcoastboardshop.example"}}),
             ev("zeek.conn", "198.51.100.10", "198.51.100.20", 22, {"zeek": {"conn_state": "SF"}}),
             ev("zeek.conn", "198.51.100.10", "198.51.100.21", 23, {"zeek": {"conn_state": "REJ"}}),
             alert("d-1", src="198.51.100.10"))
@@ -171,7 +171,7 @@ class StoreAPI(unittest.TestCase):
         self.assertEqual(srv["services"]["tcp/80"]["name"], "http")
         self.assertEqual(srv["services"]["tcp/22"]["name"], "ssh")
         self.assertEqual(srv["role"], "server")
-        self.assertIn("snapgram.example", srv["names"])
+        self.assertIn("leftcoastboardshop.example", srv["names"])
         self.assertEqual(cli["role"], "endpoint")
         self.assertEqual(cli["alerts"], 1)
         self.assertEqual(closed["services"], {}, "a rejected connection is not a service")

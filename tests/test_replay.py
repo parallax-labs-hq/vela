@@ -36,7 +36,7 @@ class Scenarios(unittest.TestCase):
     def test_every_scenario_file_loads_and_generates_packets(self):
         folder = os.path.join(ROOT, "scenarios")
         files = [f[:-5] for f in os.listdir(folder) if f.endswith(".yaml")]
-        self.assertIn("001-snapgram-port-scan", files)
+        self.assertIn("001-left-coast-port-scan", files)
         for sid in files:
             got_id, steps = replay.load_scenario(sid, folder)
             self.assertEqual(got_id, sid, "id inside the file matches the file name")
@@ -71,7 +71,7 @@ class Scenarios(unittest.TestCase):
     def test_attacker_steps_match_scenario_generators(self):
         """One scenario file drives both replay and the live sandbox attacker."""
         src = open(os.path.join(ROOT, "sandbox", "attacker", "attacker.py")).read()
-        _, steps = replay.load_scenario("001-snapgram-port-scan", os.path.join(ROOT, "scenarios"))
+        _, steps = replay.load_scenario("001-left-coast-port-scan", os.path.join(ROOT, "scenarios"))
         for _, _, _, fn, _ in steps:
             if fn.__name__ != "step_quiet":
                 self.assertIn("def %s(" % fn.__name__, src)

@@ -11,7 +11,7 @@
 # The honeyfile's name matches the campaign's auditctl watch
 # (ALL-SUPPLIER-CONTRACTS-2027.txt in contracts).
 !
-GROUP=snapgram-staff
+GROUP=leftcoast-staff
 SHARE=/srv/share
 HONEYFILE="$SHARE/contracts/ALL-SUPPLIER-CONTRACTS-2027.txt"
 # Made-up staff: username, full name.
@@ -46,7 +46,7 @@ play_start() {
   cat > "$HONEYFILE" <<'EOF'
 ALL SUPPLIER CONTRACTS 2027 (MADE UP — Vela lab honeyfile)
 Nobody has a work reason to open this. Any read is suspicious.
-Snapgram / WorstBuy supplier terms — all invented for teaching.
+Left Coast Boardshop / WorstBuy supplier terms — all invented for teaching.
 EOF
   chmod 644 "$HONEYFILE"
   ok "Share built at $SHARE (contracts, payroll, menus) with the honeyfile $HONEYFILE"

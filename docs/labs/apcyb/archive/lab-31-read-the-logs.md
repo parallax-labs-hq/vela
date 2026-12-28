@@ -6,7 +6,7 @@
 > The intrusion is staged by range play intrusion-lab31 *(to build)*
 > together with the existing practice script.
 
-A workstation in Snapgram's **prototype workshop** has been acting
+A workstation in Left Coast Boardshop's **prototype workshop** has been acting
 strangely since last night. Students are the forensic analysts: they
 investigate the machine **from the inside** with Vela's ANIMUS mode and
 its sign-in logs, rebuild what happened in order, and report the

@@ -4,7 +4,7 @@
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 
-A Snapgram engineer works from a café and needs the office file server.
+A Left Coast Boardshop web developer works from a café and needs the office file server.
 The team builds a **VPN** (a WireGuard tunnel) from the engineer's laptop
 to the office router, proves on the wire that an eavesdropper on the
 café network sees only encrypted packets, and then tests what the VPN
@@ -125,7 +125,7 @@ and [RouterOS WireGuard](https://help.mikrotik.com/docs/display/ROS/WireGuard).
    ep-03 opens a made-up fake sign-in page on the café zone (from the
    range play); the file server is still reachable with a weak password;
    the VPN goes down and the laptop retries in the open.
-9. **Write Snapgram's VPN policy** (five lines): who gets access, which
+9. **Write Left Coast Boardshop's VPN policy** (five lines): who gets access, which
    devices, which systems, key handling, and what to do if a laptop is
    lost.
 

@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Snapgram, the photo and video app in [Kestrel Bay](../kestrel-bay.md), wants its leaders to understand last month's break-in. An attack doesn't happen in one click; it happens in phases, and every phase is a chance to stop it. Your team replays a full attack in Vela, maps every step to the phases of a cyberattack, and then asks the question leadership cares about: what do we own, what could happen to it, and what do we do about each risk? The campaign ends with a risk register and a defense-in-depth plan for the range.
+Left Coast Boardshop, the online skate and snowboard company in [Kestrel Bay](../kestrel-bay.md), wants its leaders to understand last month's break-in. An attack doesn't happen in one click; it happens in phases, and every phase is a chance to stop it. Your team replays a full attack in Vela, maps every step to the phases of a cyberattack, and then asks the question leadership cares about: what do we own, what could happen to it, and what do we do about each risk? The campaign ends with a risk register and a defense-in-depth plan for the range.
 
 | | |
 |---|---|
@@ -49,7 +49,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| Range | vela-01 ends vela-check in **READY**; Vela in **TEST** mode with Scenario 001 (Snapgram: scan, guess, inject, export) loaded |
+| Range | vela-01 ends vela-check in **READY**; Vela in **TEST** mode with Scenario 001 (Left Coast Boardshop: scan, guess, inject, export) loaded |
 | Pretext script *(to build)* | The made-up "help desk call" script and four tactic cards are on the team share |
 
 ### For Mission B: Risk register
@@ -89,7 +89,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 2.1.A, 2.1.B, 2.1.C, 2.1.D, 
 
 Every real attack is a **story with phases**: someone looks around, gets
 in, stays in, moves, takes what they came for and covers their tracks.
-The team replays a full attack on Snapgram in Vela, slows it down, and
+The team replays a full attack on Left Coast Boardshop in Vela, slows it down, and
 labels every step with its phase, its technique and the **social
 engineering tactic** that opened the door. Then the team writes the
 story an analyst would tell. Allow three class periods (about 150
@@ -134,7 +134,7 @@ and the phases of an attack).
 
 ### Part C: Tell the story (50 minutes)
 
-8. **Write the incident timeline** for Snapgram's leaders (one page):
+8. **Write the incident timeline** for Left Coast's leaders (one page):
    the full attack in phases, the evidence for each, and the one point
    where stopping it would have saved the most.
 9. **Profile the attacker** in three lines using the adversary types you
@@ -186,7 +186,7 @@ Leans on College Board topic 2.1 (risk, controls and defense in depth).
 5. **Rate likelihood and severity** on a 3 by 3 grid and place each risk
    on a printed matrix. Write one sentence of evidence for each rating.
 6. **Try it with numbers** for two risks: a yearly chance and a cost (made
-   up but reasonable). Compare with the grid. Which way would Snapgram's
+   up but reasonable). Compare with the grid. Which way would Left Coast Boardshop's
    leaders understand better?
 
 ### Part C: Choose strategies and controls (60 minutes)

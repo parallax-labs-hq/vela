@@ -17,7 +17,7 @@
 Hard rule 2 says RED tooling can never reach anything outside the sandbox,
 and that the network design enforces it, not a setting on screen. A
 prototype has been in the repo since 2026-12-12, off by default. It runs a
-practice target (Snapgram), a scripted attacker and a normal client. Before
+practice target (Left Coast Boardshop), a scripted attacker and a normal client. Before
 real tools replace the script, two questions need an answer (roadmap,
 Phase 4):
 
@@ -123,7 +123,7 @@ they update with the system.
 |---|---|
 | Nmap (connect scans only) | Finding hosts and open services |
 | Hydra | Why weak passwords fail, with a short made-up list |
-| sqlmap | What SQL injection exposes, on Snapgram only |
+| sqlmap | What SQL injection exposes, on Left Coast Boardshop only |
 | ffuf | Finding pages nobody linked to |
 | curl | Reading web requests and answers by hand |
 
@@ -151,7 +151,7 @@ free command line or student-written code.
   1. Build the fence, the start check and the mission runner. Log their names
      in names-to-confirm.md.
   2. Turn the test table above into a repeatable isolation test.
-  3. Improve Snapgram: its sign-in page and look-alike SSH service do not
+  3. Improve Left Coast Boardshop: its sign-in page and look-alike SSH service do not
      work with Hydra yet.
   4. Run the isolation test on a Pi 5 and a mini PC, for both the online and
      the offline install, before any student uses it.

@@ -7,7 +7,7 @@ security flaws, dressed as one of three made-up
 [Kestrel Bay](../labs/kestrel-bay.md) stores: **the G&G Shop**
 (Glitch & Grind's merch store, for AP Networking), **WorstBuy**'s web
 store (for AP Cybersecurity) or **Left Coast Boardshop** (skateboards and
-snowboards; draft, no campaign uses it yet). **DVWA** (Damn Vulnerable Web
+snowboards; no campaign needs it yet). **DVWA** (Damn Vulnerable Web
 Application) is a classic set of beginner web exercises. Because the target
 sits on its own device, every attack from the red-team workstation
 ([sen-RT1](provision-sen-rt1.md)) crosses the lab network, where Vela's
@@ -455,7 +455,7 @@ for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.
    **--targets** adds the practice targets and is what makes this endpoint
    the target. **--store** picks which made-up store Juice Shop plays:
    gg (the G&G Shop) for AP Networking, worstbuy for AP Cybersecurity,
-   leftcoast (Left Coast Boardshop) to look over the draft store.
+   leftcoast (Left Coast Boardshop) to try that store.
    To switch later, run the setup again with another one; every store
    starts clean when it switches. The script picks the built-in port as the lab port by
    itself, because the USB adapter carries the update network; give
@@ -468,7 +468,7 @@ for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.
 |---|---|---|
 | **--name** | ep-10 (required) | The role name. px-ep-10 for a demo device |
 | **--targets** | on or off (required) | Runs the store (Juice Shop) and DVWA, reachable on the lab port only |
-| **--store** | gg | Which store Juice Shop plays: gg (the G&G Shop, AP Networking), worstbuy (WorstBuy's web store, AP Cybersecurity) or leftcoast (Left Coast Boardshop, draft). Later runs keep the last one |
+| **--store** | gg | Which store Juice Shop plays: gg (the G&G Shop, AP Networking), worstbuy (WorstBuy's web store, AP Cybersecurity) or leftcoast (Left Coast Boardshop; no campaign needs it yet). Later runs keep the last one |
 | **--lab-iface** | eno1 | The built-in wired port, never the USB adapter. Only needed if the script stops and asks for it |
 | **--asset** | Mercurius | The name on the device's sticker. Stored as the pretty hostname; the hostname stays the role name |
 

@@ -28,11 +28,11 @@ Example values use documentation addresses only (RFC 5737), never real ones.
 | `network.transport` | `tcp` |
 | `network.protocol` | `http` |
 | `observer.hostname`, `observer.type` | `sen-N1`, `ids` |
-| `dns.question.name`, `dns.type` | `snapgram.example`, `query` |
-| `url.domain`, `url.path` | `snapgram.example`, `/login` |
+| `dns.question.name`, `dns.type` | `leftcoastboardshop.example`, `query` |
+| `url.domain`, `url.path` | `leftcoastboardshop.example`, `/login` |
 | `http.request.method`, `http.response.status_code` | `POST`, `200` |
 | `user_agent.original` | `sqlmap/1.8` |
-| `tls.client.server_name`, `tls.version` | `snapgram.example`, `TLS 1.3` |
+| `tls.client.server_name`, `tls.version` | `leftcoastboardshop.example`, `TLS 1.3` |
 | `ssh.client` | `OpenSSH_9.6` (Vela extension of ECS) |
 
 ## Alerts (`event.kind: alert`)

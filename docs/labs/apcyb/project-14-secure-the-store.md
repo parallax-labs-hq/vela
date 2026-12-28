@@ -180,7 +180,7 @@ Review material: the archived lab [Store audit](archive/lab-38-store-audit.md) h
 
 ## Mission B: Clean the inputs (3 days)
 
-Snapgram's web team is reviewing an old internal web app before it goes
+Left Coast Boardshop's web team is reviewing an old internal web app before it goes
 back online. Students attack it the way an attacker would, **from the
 red-team workstation, against the lab copy only**, then read the same
 attacks in the **web server's logs** and in Vela, switch the app to its
@@ -251,8 +251,8 @@ applications) and 5.6 (detecting attacks on applications).
 ### Part D: Risk and recommendation (20 minutes)
 
 11. **Rate each vulnerability** (at low security) as high, moderate or
-    low risk for Snapgram, given what data the app could expose.
-12. **Recommend** in five lines how Snapgram's web team should build apps
+    low risk for Left Coast, given what data the app could expose.
+12. **Recommend** in five lines how Left Coast's web team should build apps
     from now on: secure by design (security in every phase), secure by
     default (safe settings out of the box), input validation, code
     review, and logging that an analyst can use.

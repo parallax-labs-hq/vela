@@ -4,8 +4,8 @@
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 
-Snapgram is buying a small research company and moving its team into
-**Snapgram Labs**. Students are the physical security team. First they
+Left Coast Boardshop is buying a small board design company and moving its team into
+**Left Coast Labs**. Students are the physical security team. First they
 walk a real space, the lab itself, the way an assessor walks a building.
 Then they find out that while they were looking, **someone plugged a
 small computer into the network**: a drop box. Students catch it with
@@ -14,7 +14,7 @@ controls that would have stopped it. Allow two class periods (about 100
 minutes).
 
 Leans on College Board Scenario 2A, Securing Xtensr Labs (set at
-Snapgram Labs in this course).
+Left Coast Labs in this course).
 
 | | |
 |---|---|
@@ -55,7 +55,7 @@ sen-RT1 runs ([classroom use](../../../classroom-use.md)).
 | Range | rsw-01, sw-01, vela-01, sen-N1, ep-01 and ep-02 end their checks in **READY**; Vela in **LIVE** mode |
 | The drop box | ep-03, renamed for this lab to **printer-2f** (sudo hostnamectl set-hostname printer-2f) and set to take a DHCP address, is hidden near the rack, unplugged |
 | Free port | One unused, **enabled** port on sw-01 (the weakness students will find), mirrored to sen-N1 |
-| Floor plan | The made-up Snapgram Labs floor plan with the lab area marked, one per team, and the made-up badge log and camera notes for today |
+| Floor plan | The made-up Left Coast Labs floor plan with the lab area marked, one per team, and the made-up badge log and camera notes for today |
 | The plant | Halfway through Part A, while teams are at the far end of the room, plug the drop box into the free port. Note the exact time |
 | Paperwork | LIVE sign-off and lab agreements on file |
 
@@ -76,7 +76,7 @@ Kept in [labs.json](../../labs.json): AP Cybersecurity 2.1.F, 2.1.G, 2.2.A,
 
 ## Part A: Walk the space (30 minutes)
 
-1. **Mark the assets.** On your floor plan, circle what Snapgram Labs
+1. **Mark the assets.** On your floor plan, circle what Left Coast Labs
    must protect in the lab area: the network rack, vela-01, the admin
    console, the endpoints, any spare cables or devices.
 2. **Walk and record.** Walk the marked area and fill one row per
@@ -168,6 +168,6 @@ lab's DHCP lease on rsw-01.
 - Works on a range without sw-01 if rsw-01 has one free port: plug the
   drop box into the mirrored port instead.
 - The made-up floor plan, badge log and camera notes can reuse the
-  Scenario 2A student pack (Snapgram Labs).
+  Scenario 2A student pack (Left Coast Labs).
 - Optional: add sen-H1 *(to build)* so the drop box's first scan trips a
   honeypot alert too.

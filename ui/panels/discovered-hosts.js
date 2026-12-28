@@ -18,7 +18,7 @@
         first_seen: now - 900, last_seen: now - Math.random() * 30, sensors: ["sen-N1"], events: 50 };
     }
     return [a("203.0.113.2", "endpoint", [], [], 120, 14, 3), a("203.0.113.3", "endpoint", [], [], 30), a("203.0.113.4", "endpoint", [], [], 25),
-      a("203.0.113.5", "server", [["tcp/80", "http"], ["tcp/443", "tls"]], ["snapgram.example"], 0, 9, 4),
+      a("203.0.113.5", "server", [["tcp/80", "http"], ["tcp/443", "tls"]], ["leftcoastboardshop.example"], 0, 9, 4),
       a("203.0.113.6", "server", [["tcp/22", "ssh"]], [], 0, 6, 2), a("203.0.113.7", "dns server", [["udp/53", "dns"]])];
   }
 

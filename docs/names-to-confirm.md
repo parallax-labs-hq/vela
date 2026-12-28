@@ -786,11 +786,11 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 
 ## Left Coast Boardshop style guide (2026-12-28, draft, veto any)
 
-Used in the [style guide](https://parallax-labs.org/brands/left-coast-boardshop/) and the draft practice store (vela-setup --store leftcoast). Nothing in the labs is renamed yet.
+Used in the [style guide](https://parallax-labs.org/brands/left-coast-boardshop/) and the draft practice store (vela-setup --store leftcoast). The labs use these names since 2026-12-28 (see the section below).
 
 | Name | What it is |
 |---|---|
-| Left Coast Boardshop, Switch | **Picked by parallax 2026-12-28**: the skate and snowboard company that will replace Snapgram, and its raccoon |
+| Left Coast Boardshop, Switch | **Picked by parallax 2026-12-28**: the skate and snowboard company that replaced Snapgram, and its raccoon |
 | Night Storm | The wave, mountain and lightning art. **Only on the board Switch holds (parallax 2026-12-28)** |
 | Midnight, Hot Pink, Switch Blue, Open Water, Storm Violet, Powder, Gold Tooth | The company's colors |
 | "Bad weather is good news." | The store's headline |
@@ -801,3 +801,24 @@ Used in the [style guide](https://parallax-labs.org/brands/left-coast-boardshop/
 | leftcoast; Skateboards, Snowboards, Shirts, Stickers, Prints, Good First Board | The store's setting name and its departments |
 | Hot Pink Switch, Midnight Switch; Switch Skate Tee, Switch Snow Tee, Badge Tee, Shop Tee, the One-Ink and Two-Ink shirts; Block, Drip, Bubble and Wide stickers | Gear in the draft store. All 44 names, prices and jokes are in deploy/targets/juice-shop-leftcoast.yml |
 | Wes Okada | Shipping lead, on the sample staff badge |
+
+## Snapgram replaced by Left Coast Boardshop in the labs (2026-12-28, veto any)
+
+parallax picked the company and its name. Rows higher up this page keep the old names as history; these replace them.
+
+| Old name | New name |
+|---|---|
+| Snapgram, "a photo and video app" | Left Coast Boardshop, "the online skate and snowboard company"; "Left Coast" after the first mention |
+| snapgram.example, store.snapgram.example | leftcoastboardshop.example |
+| Snapgram Gold | First Chair, the paid membership |
+| Snapgram Lens camera glasses | the Crossover, one board that takes wheels or bindings |
+| Snapgram Labs (was Brightloom Research, kept) | Left Coast Labs, the board design workshop |
+| Campaign 2: Snapgram's bad week | Campaign 2: Left Coast's bad week (`project-02-left-coasts-bad-week.md`, slug `apcyb-p02-left-coasts-bad-week`) |
+| Campaign 16 and Lab 43: Defend Snapgram | Defend Left Coast Boardshop |
+| "You won a Snapgram Gold badge!" | "You won a free board!" |
+| Snapgram-Guest Wi-Fi | LeftCoast-Guest |
+| `001-snapgram-port-scan`, `snapgram.py`, sandbox user `snapgram` | `001-left-coast-port-scan`, `leftcoast.py`, `leftcoast` |
+| range play snapgram-day, group snapgram-staff | leftcoast-day, leftcoast-staff |
+| look-alike domain snagpram.example | leftcoastbaordshop.example |
+| Static Gulls angry about paid photo filters | angry that First Chair members get first pick of limited boards |
+| Copperhand after source code | after secret board designs |
