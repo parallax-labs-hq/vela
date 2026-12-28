@@ -180,4 +180,4 @@ Each campaign's Briefing opens with a one-line in-world hook, usually a regular 
 
 ## Next
 
-Run a full name check on every name, mark them approved in names-to-confirm, update the AP Cybersecurity lab-company page, and rewrite the labs course by course. Real school, mascot and district names stay out of every repo.
+Read the first [name and logo check](kestrel-bay-name-check.md) (draft, not a legal search) and decide on its suggestions. Then mark the names approved in names-to-confirm, update the AP Cybersecurity lab-company page, and rewrite the labs course by course. Real school, mascot and district names stay out of every repo.

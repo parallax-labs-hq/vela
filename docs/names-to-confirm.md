@@ -832,3 +832,14 @@ parallax picked the company and its name. Rows higher up this page keep the old 
 | "You are nothing to them." | Its first line (draft, veto any) |
 | It says it fights companies that collect too much data, then sells what it steals | Its story (draft, veto any) |
 | Null Society look | Spray-painted slashed zero, the name with the emblem as the O, acid green #95F20F: approved by parallax 2026-12-28; [see the page](https://parallax-labs.org/brands/null-society/) |
+
+## Kestrel Bay name check (2026-12-28, suggestions only)
+
+Nothing is renamed. The reasons are in the [name and logo check](labs/kestrel-bay-name-check.md) (draft, not a legal search).
+
+| Name now | Suggested |
+|---|---|
+| First Chair | Early Tide |
+| HarborCare | TideChart |
+| Eastside High | Drydock High |
+| Mr. Felix Arroyo | Mr. Felix Montero |
