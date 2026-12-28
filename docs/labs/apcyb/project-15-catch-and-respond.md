@@ -68,6 +68,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | The breach *(to build)* | The day before, range play **store-breach** on sen-RT1 signs in to the store with a reused staff password, downloads the made-up customer export and plants a copy on a fake "paste site" page on sen-RT1. It picks a random set of fields each run (names, emails, addresses, partial or full made-up card numbers, order history) |
+| The store's web log | Saved right after the breach play. On ep-10, run: sudo docker cp vela-juice-shop:/juice-shop/logs/. ~/store-logs. The store deletes its log after about two days, and a store reset clears it, so a breach staged on Friday could be gone by Monday |
 | The email | The customer's email is in the team share's inbox folder |
 | Notice rules | The team share has the made-up "state rules card" (what this made-up state requires and when) *(to build)* |
 
@@ -288,11 +289,19 @@ and 5.2 (data classification and managerial controls).
    start a timeline. The scribe owns it.
 2. **Investigators confirm** the breach: find the sign-in from an
    unusual address, the export download and the outbound copy in
-   **Event stream** and **Alert queue**, and in the store's logs on ep-10:
+   **Event stream** and **Alert queue**, and in the store's own web log.
+   The store keeps that log inside its container, so on ep-10 copy it out
+   first, then search your copy:
 
    ```
-   sudo docker logs vela-juice-shop --since 72h | grep -i -E "login|export|admin"
+   sudo docker cp vela-juice-shop:/juice-shop/logs/. ~/store-logs
+   grep -h -i -E "login|export|authentication-details" ~/store-logs/access.log*
    ```
+
+   Each line starts with the address that asked. Times are in UTC (+0000),
+   so convert them before you add them to the timeline. The store's
+   administration page asks for authentication-details, the list of
+   customers.
 
 3. **Scope the data**: open the copy on the fake paste page and list
    every field. Classify each field and count the records.
@@ -377,6 +386,12 @@ events. Return Vela to its usual mode.
 Run range play **store-breach --clean** (removes the paste page and the
 planted sign-ins, restores the staff accounts) and close the case.
 
+On ep-10, delete the copied web log so the next team starts clean:
+
+```
+sudo rm -r ~/store-logs
+```
+
 ## Notes for parallax (draft only)
 
 - Merged 2026-12-15 from Labs 41, 42, 35 (now in [archive](archive/)) into one campaign (parallax chose 16 campaigns).
@@ -403,6 +418,11 @@ planted sign-ins, restores the staff accounts) and close the case.
 - Range play store-breach *(to build)*: uses Juice Shop's own data with
   made-up customers; the random field set changes what is regulated each
   run, so answers differ between teams.
+- The web log step was fixed 2026-12-28: docker logs shows only the
+  store's start-up messages, not web requests. The new commands were
+  tested in the cloud on the real store image (20.5.0) with the WorstBuy
+  look, not yet on ep-10 itself. The search no longer looks for "admin",
+  because every visit to the home page puts that word in the log.
 - State rules card *(to build)*: a made-up state's rules modeled on
   typical U.S. breach laws, so no real legal advice is implied.
 - Good lead-in to the Unit 5 scenario campaign.

@@ -83,11 +83,19 @@ Kept in [labs.json](../../labs.json): AP Cybersecurity 5.1.C, 5.2.A, 5.2.B; Secu
    start a timeline. The scribe owns it.
 2. **Investigators confirm** the breach: find the sign-in from an
    unusual address, the export download and the outbound copy in
-   **Event stream** and **Alert queue**, and in the store's logs on ep-10:
+   **Event stream** and **Alert queue**, and in the store's own web log.
+   The store keeps that log inside its container, so on ep-10 copy it out
+   first, then search your copy:
 
    ```
-   sudo docker logs vela-juice-shop --since 72h | grep -i -E "login|export|admin"
+   sudo docker cp vela-juice-shop:/juice-shop/logs/. ~/store-logs
+   grep -h -i -E "login|export|authentication-details" ~/store-logs/access.log*
    ```
+
+   Each line starts with the address that asked. Times are in UTC (+0000),
+   so convert them before you add them to the timeline. The store's
+   administration page asks for authentication-details, the list of
+   customers.
 
 3. **Scope the data**: open the copy on the fake paste page and list
    every field. Classify each field and count the records.
