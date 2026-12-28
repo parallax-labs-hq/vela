@@ -45,7 +45,7 @@ ROLE_FILE, ZONE_LAB = ROOT + "/etc/vela/lab-role", "10.44."
 # Change it here on purpose, then run the setup again (vela-setup reads this line).
 JS_IMAGE = "docker.io/bkimminich/juice-shop:v20.5.0"
 MAX_TEAMS, FIRST_PORT = 12, 3000                       # the target guard covers ports 3000 to 3012
-STORES = {"gg": "the G&G Shop", "worstbuy": "WorstBuy"}
+STORES = {"gg": "the G&G Shop", "worstbuy": "WorstBuy", "leftcoast": "Left Coast Boardshop"}
 DVWA = ["vela-dvwa-db", "vela-dvwa"]
 # Need an AI model or the internet, which a closed lab does not have.
 OUTSIDE = {"chatbotPromptInjectionChallenge", "chatbotGreedyInjectionChallenge", "aiDebuggingChallenge",
@@ -648,7 +648,7 @@ def main(args):
         with Lock():
             if order == "setup":
                 if rest[0] not in STORES:
-                    raise Problem("the store is gg or worstbuy")
+                    raise Problem("the store is gg, worstbuy or leftcoast")
                 setup(rest[0])
                 return 0
             c, s = conf(), state()

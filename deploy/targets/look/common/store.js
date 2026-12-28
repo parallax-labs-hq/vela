@@ -37,6 +37,10 @@
     if (page && home()) {
       if (hero.parentNode !== page) page.prepend(hero)
     } else if (hero.isConnected) hero.remove()
+    // Where the logo already says the name, a team's store still shows its team next to it.
+    const name = S.logoSaysName && document.querySelector('app-navbar .app-name')
+    const team = name && /, (Team \d+)\s*$/.exec(name.textContent)
+    if (team && name.dataset.team !== team[1]) name.dataset.team = team[1]
     const box = document.querySelector('mat-sidenav-content')
     if (box && box.lastElementChild !== foot) box.append(foot)
   }

@@ -5,6 +5,10 @@
 @font-face { font-family: "Archivo"; src: url(../fonts/archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 @font-face { font-family: "Jersey 10"; src: url(../fonts/jersey-10.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Rubik"; src: url(../fonts/rubik.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url(../fonts/barlow-regular.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url(../fonts/barlow-semibold.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url(../fonts/barlow-bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url(../fonts/barlowcondensed-extrabolditalic.woff2) format("woff2"); font-weight: 800; font-style: italic; font-display: swap; }
 
 html[data-store][data-store] {
   /* ---- Juice Shop's own color names, pointed at the store's ---- */

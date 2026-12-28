@@ -1,7 +1,7 @@
 // Puts the store's look on, then starts Juice Shop as always.
 //
 // vela-instances mounts this folder read-only into the store's container and
-// starts this file with VELA_STORE=gg or worstbuy. It adds three lines to the
+// starts this file with VELA_STORE=gg, worstbuy or leftcoast. It adds three lines to the
 // container's own copy of the page (two style sheets and one script, all from
 // this folder, never the internet). If anything here fails, the store still
 // starts, with Juice Shop's plain look.

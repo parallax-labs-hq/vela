@@ -544,7 +544,7 @@ words of their day.
 |---|---|
 | vela-setup **--store gg\|worstbuy** (recorded as STORE) | Which made-up store Juice Shop plays on ep-10: the G&G Shop (AP Networking, default) or WorstBuy's web store (AP Cybersecurity); replaces the Parallax Supply Co. branding |
 | deploy/targets/juice-shop-gg.yml, juice-shop-worstbuy.yml, gg-logo.svg, worstbuy-logo.svg | The two store brandings (themes bluegrey-lightgreen and deeporange-indigo, our own logos) |
-| store.worstbuy.example, shop.glitchandgrind.example | Extra lab DNS names for the practice store (store.snapgram.example and store.lab.example still work) |
+| store.worstbuy.example, shop.glitchandgrind.example, leftcoastboardshop.example | Extra lab DNS names for the practice store (store.snapgram.example and store.lab.example still work) |
 | Attacks A, B, C = Velvet Raccoon, Static Gulls, Copperhand (were "Campaigns A, B, C"; renamed 2026-12-17 so "Campaign" only means a Vela range campaign) | AP SEC Project 1's threat brief |
 | Prairie Line Equipment added to the Kestrel Bay page | Already used in AP SEC Projects 8 and 11 |
 
@@ -786,7 +786,7 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 
 ## Left Coast Boardshop style guide (2026-12-28, draft, veto any)
 
-Used only in the [style guide](https://parallax-labs.org/brands/left-coast-boardshop/). Nothing in the labs is renamed yet.
+Used in the [style guide](https://parallax-labs.org/brands/left-coast-boardshop/) and the draft practice store (vela-setup --store leftcoast). Nothing in the labs is renamed yet.
 
 | Name | What it is |
 |---|---|
@@ -798,4 +798,6 @@ Used only in the [style guide](https://parallax-labs.org/brands/left-coast-board
 | Crossover | The secret prototype: one board that takes wheels or bindings |
 | Long Exposure, Block Party, Fresh Drip, Bubble Wrap, Palm Coast, Neon Canyon, Neon Street, Paint Alley, Data Tunnel | Skateboard and snowboard designs |
 | leftcoastboardshop.example | The store's address |
+| leftcoast; Skateboards, Snowboards, Shirts, Stickers, Prints, Good First Board | The store's setting name and its departments |
+| Hot Pink Switch, Midnight Switch; Switch Skate Tee, Switch Snow Tee, Badge Tee, Shop Tee, the One-Ink and Two-Ink shirts; Block, Drip, Bubble and Wide stickers | Gear in the draft store. All 44 names, prices and jokes are in deploy/targets/juice-shop-leftcoast.yml |
 | Wes Okada | Shipping lead, on the sample staff badge |

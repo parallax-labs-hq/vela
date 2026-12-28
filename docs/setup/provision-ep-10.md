@@ -3,10 +3,11 @@
 ep-10 is the range's **practice target**: an endpoint that runs two
 deliberately insecure web applications for the red team to attack.
 The **store** is OWASP Juice Shop, a web store full of planted
-security flaws, dressed as one of two made-up
+security flaws, dressed as one of three made-up
 [Kestrel Bay](../labs/kestrel-bay.md) stores: **the G&G Shop**
-(Glitch & Grind's merch store, for AP Networking) or **WorstBuy**'s web
-store (for AP Cybersecurity). **DVWA** (Damn Vulnerable Web
+(Glitch & Grind's merch store, for AP Networking), **WorstBuy**'s web
+store (for AP Cybersecurity) or **Left Coast Boardshop** (skateboards and
+snowboards; draft, no campaign uses it yet). **DVWA** (Damn Vulnerable Web
 Application) is a classic set of beginner web exercises. Because the target
 sits on its own device, every attack from the red-team workstation
 ([sen-RT1](provision-sen-rt1.md)) crosses the lab network, where Vela's
@@ -43,7 +44,7 @@ for the setup script.
 | System | Debian 13 with no desktop (a server install), fully updated |
 | Account | **labadmin**, an administrator (sudo), ssh with password |
 | Lab port | The built-in wired port: IPv4 **10.44.0.70** (px-ep-10: 10.44.0.170), subnet mask 255.255.255.0, no gateway, no DNS, no automatic (DHCP) settings |
-| Store | OWASP Juice Shop as **the G&G Shop** (default) or **WorstBuy**, at **http://10.44.0.70:3000** |
+| Store | OWASP Juice Shop as **the G&G Shop** (default), **WorstBuy** or **Left Coast Boardshop**, at **http://10.44.0.70:3000** |
 | Team stores (optional) | Up to 12 more stores, one per team, on ports 3001 to 3012: [a Juice Shop for every team](../range-tools.md#vela-instances-a-juice-shop-for-every-team) |
 | DVWA | At **http://10.44.0.70/**, security level **low** to start |
 | Speed test server | iperf3 at **10.44.0.70**, port 5201 (service vela-iperf3): every lab device with iperf3 measures its speed to ep-10 |
@@ -453,8 +454,9 @@ for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.
 4. Run the setup script. Use **--name px-ep-10** for a demo device.
    **--targets** adds the practice targets and is what makes this endpoint
    the target. **--store** picks which made-up store Juice Shop plays:
-   gg (the G&G Shop) for AP Networking, worstbuy for AP Cybersecurity.
-   To switch later, run the setup again with the other one; every store
+   gg (the G&G Shop) for AP Networking, worstbuy for AP Cybersecurity,
+   leftcoast (Left Coast Boardshop) to look over the draft store.
+   To switch later, run the setup again with another one; every store
    starts clean when it switches. The script picks the built-in port as the lab port by
    itself, because the USB adapter carries the update network; give
    **--lab-iface** only if it stops and asks for it. To store
@@ -466,7 +468,7 @@ for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.
 |---|---|---|
 | **--name** | ep-10 (required) | The role name. px-ep-10 for a demo device |
 | **--targets** | on or off (required) | Runs the store (Juice Shop) and DVWA, reachable on the lab port only |
-| **--store** | gg | Which store Juice Shop plays: gg (the G&G Shop, AP Networking) or worstbuy (WorstBuy's web store, AP Cybersecurity). Later runs keep the last one |
+| **--store** | gg | Which store Juice Shop plays: gg (the G&G Shop, AP Networking), worstbuy (WorstBuy's web store, AP Cybersecurity) or leftcoast (Left Coast Boardshop, draft). Later runs keep the last one |
 | **--lab-iface** | eno1 | The built-in wired port, never the USB adapter. Only needed if the script stops and asks for it |
 | **--asset** | Mercurius | The name on the device's sticker. Stored as the pretty hostname; the hostname stays the role name |
 
@@ -478,7 +480,7 @@ It takes 10 to 25 minutes: the system update, osquery and Animus, then
 Docker and the three target images (about 1 GB in all).
 
 **You should see:** seven sections, "== 1/7" to "== 7/7", each with OK
-lines, including **Target guard on** and **the G&G Shop answers** (or **WorstBuy's web store answers**),
+lines, including **Target guard on** and **the G&G Shop answers** (or **WorstBuy's web store answers**, or **Left Coast Boardshop answers**),
 then **Done. ep-10 is provisioned.** and the two target addresses.
 
 <details>
@@ -536,7 +538,7 @@ Then, from sen-RT1 or adm-01, open the targets in a browser:
 
 | Target | Address | First sign-in |
 |---|---|---|
-| The store (G&G Shop or WorstBuy) | http://10.44.0.70:3000 | None needed: register a customer account, or find a way in. That is the exercise |
+| The store (G&G Shop, WorstBuy or Left Coast) | http://10.44.0.70:3000 | None needed: register a customer account, or find a way in. That is the exercise |
 | DVWA | http://10.44.0.70/ | Username **admin**, password **password** (DVWA's published default). On the first visit, click **Create / Reset Database** at the bottom of the setup page, then sign in |
 
 For px-ep-10, use 10.44.0.170 in both addresses.
@@ -578,7 +580,7 @@ sudo vela-instances reset store
 
 | Target | What it is | Official page |
 |---|---|---|
-| OWASP Juice Shop (shown as **the G&G Shop** or **WorstBuy**) | A modern web store with over 100 planted flaws across the OWASP Top 10, a built-in score board and hints. The store's name, logo, theme and welcome banner come from Juice Shop's own customization settings; the flaws and challenges are unchanged, so the official companion guide still applies | https://owasp.org/www-project-juice-shop/ |
+| OWASP Juice Shop (shown as **the G&G Shop**, **WorstBuy** or **Left Coast Boardshop**) | A modern web store with over 100 planted flaws across the OWASP Top 10, a built-in score board and hints. The store's name, logo, theme and welcome banner come from Juice Shop's own customization settings; the flaws and challenges are unchanged, so the official companion guide still applies | https://owasp.org/www-project-juice-shop/ |
 | DVWA | Damn Vulnerable Web Application: short exercises (brute force, command injection, SQL injection, cross-site scripting and more), each at four security levels, low to impossible | https://github.com/digininja/DVWA |
 
 Both run from their projects' official container images: Juice Shop from

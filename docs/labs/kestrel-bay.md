@@ -47,7 +47,7 @@ Style guides (drafts) show how each company looks and talks: [Snapgram](https://
 
 ## The practice store on the range
 
-The practice store on ep-10 is OWASP Juice Shop dressed as one of two Kestrel Bay stores, picked when ep-10 is set up: **the G&G Shop** for AP Networking (vela-setup --store gg) or **WorstBuy's web store** for AP Cybersecurity (vela-setup --store worstbuy). Lab DNS answers shop.glitchandgrind.example and store.worstbuy.example for it.
+The practice store on ep-10 is OWASP Juice Shop dressed as one of three Kestrel Bay stores, picked when ep-10 is set up: **the G&G Shop** for AP Networking (vela-setup --store gg), **WorstBuy's web store** for AP Cybersecurity (vela-setup --store worstbuy) or **Left Coast Boardshop** (vela-setup --store leftcoast; draft, no lab uses it yet). Lab DNS answers shop.glitchandgrind.example, store.worstbuy.example and leftcoastboardshop.example for it.
 
 ## The people at the companies
 

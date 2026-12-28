@@ -1,0 +1,304 @@
+# Left Coast Boardshop's web store: OWASP Juice Shop as the made-up Kestrel Bay
+# skate and snowboard company (vela-setup --store leftcoast). DRAFT: the shop's
+# art and words are for parallax to review; no lab uses this store yet.
+# Juice Shop reads this file when NODE_ENV=parallax (vela-setup.sh --store picks this file and mounts it as
+# /juice-shop/config/parallax.yml) and merges it over its own default.yml, so
+# only the keys below change. Everything stays offline: the logo, icon and
+# pictures are files, never URLs (a URL would make Juice Shop download it at
+# start, and the lab has no internet).
+# Customization reference: https://pwning.owasp-juice.shop/companion-guide/latest/part4/customization.html
+server:
+  port: 3000
+application:
+  name: 'Left Coast Boardshop'
+  # The main logo is not final. To change it, replace look/leftcoast/logo.webp (keep the name).
+  logo: ../look/leftcoast/logo.webp
+  favicon: look/leftcoast/favicon.png
+  # The built-in theme underneath. The look folder paints over it; this is what
+  # shows if the look cannot load.
+  theme: pink-bluegrey
+  showVersionNumber: true
+  showGitHubLinks: false
+  recyclePage:
+    topProductImage: ../../look/leftcoast/products/box.webp
+    bottomProductImage: ../../look/leftcoast/products/deck-paint-alley.webp
+  welcomeBanner:
+    showOnFirstStart: true
+    title: 'Welcome to Left Coast Boardshop'
+    message: "<p><strong>Left Coast Boardshop</strong> is a made-up skate and snowboard shop in the made-up city of Kestrel Bay, and this web store is a practice target full of deliberately planted security flaws, for authorized training in a closed lab network only. Nothing here ships.</p><p>It is <strong>OWASP Juice Shop</strong>, the open-source training app from the Open Worldwide Application Security Project, in made-up Kestrel Bay colors. Its challenges, hints and the official companion guide all still apply.</p><p>Every request you send crosses the lab network, and Vela's analysts are watching.</p>"
+  cookieConsent:
+    message: 'We use cookies. Some of them are worth a closer look.'
+    dismissText: 'Got it'
+    linkText: 'Learn more'
+    linkUrl: 'https://owasp.org/www-project-juice-shop/'
+hackingInstructor:
+  avatarImage: ../look/leftcoast/helper.png
+
+# Pictures and page look: the look folder (see docs/range-tools.md). To swap a picture, put the
+# new file in the products folder there and change its name on the image line. Every product line below
+# replaces Juice Shop's own list as a whole, which needs items 9 to 12 to work.
+products:
+  - name: 'Long Exposure Deck'
+    description: 'Nobody knows who took the picture. The picture took everyone else. Deck only, 8.25 inches. <em>Department: Skateboards</em>'
+    price: 64
+    image: ../../look/leftcoast/products/deck-photographer.webp
+    limitPerUser: 2
+    reviews:
+      - { text: 'Hung it on the wall. Took it down an hour later to ride it.', author: jim }
+      - { text: 'The eye follows you. Mostly down stairs.', author: bender }
+  - name: 'Palm Coast Snowboard'
+    description: 'For people who moved to the mountains and never shut up about the beach. 156 cm. <em>Department: Snowboards</em>'
+    price: 420
+    image: ../../look/leftcoast/products/snow-palm-coast.webp
+    deluxePrice: 380
+    reviews:
+      - { text: 'Took a beach up the hill. The hill did not mind.', author: uvogin }
+  - name: 'Switch Skate Tee'
+    description: 'Switch, a board and a very big grin. No words needed. Black cotton, print on the front. <em>Department: Shirts</em>'
+    price: 32
+    image: ../../look/leftcoast/products/tee-skate.webp
+    deluxePrice: 28
+    reviews:
+      - { text: 'My kid says he looks like me before coffee.', author: jim }
+  - name: 'Block Party Deck'
+    description: 'Our whole sticker drawer, dumped on one board. Deck only, 8.25 inches. Good First Board. <em>Department: Skateboards</em>'
+    price: 62
+    image: ../../look/leftcoast/products/deck-block-pile.webp
+    reviews:
+      - { text: 'First board. First scrape. Still looks loud.', author: uvogin }
+  - name: 'Neon Canyon Snowboard'
+    description: 'City lights from nose to tail, for the last run of the day. 156 cm. <em>Department: Snowboards</em>'
+    price: 380
+    image: ../../look/leftcoast/products/snow-neon-canyon.webp
+    deluxePrice: 345
+    reviews:
+      - { text: 'Lost it in the dark once. Found it by the color.', author: admin }
+  - name: 'Badge Tee'
+    description: 'Switch at sunset, in a circle, on your chest. Black cotton. <em>Department: Shirts</em>'
+    price: 32
+    image: ../../look/leftcoast/products/tee-badge.webp
+    deluxePrice: 28
+    reviews:
+      - { text: 'Wore it to a wedding. No notes.', author: bender }
+  - name: 'Neon Street Deck'
+    description: 'Sold out. We wanted one too. It went in nine seconds, mostly to bots, and none of them can skate. <em>Department: Skateboards</em>'
+    price: 62
+    image: ../../look/leftcoast/products/deck-neon-street.webp
+    quantity: 0
+    reviews:
+      - { text: 'Nine seconds. I was typing my address.', author: jim }
+      - { text: 'A bot is selling mine for four times the price.', author: uvogin }
+  - name: 'Sticker Pack'
+    description: 'Six in a pack: both Switches, the badge and three ways to say Left Coast. Tougher than your laptop. <em>Department: Stickers</em>'
+    price: 12
+    image: ../../look/leftcoast/products/sticker-pack.webp
+    reviews:
+      - { text: 'Laptop is full. Bought a second laptop.', author: bender }
+  - name: 'OWASP SSL Advanced Forensic Tool (O-Saft)'
+    description: 'O-Saft is an easy to use tool to show information about SSL certificate and tests the SSL connection according given list of ciphers and various SSL configurations.'
+    price: 0.01
+    image: ../../look/leftcoast/products/box.webp
+    urlForProductTamperingChallenge: 'https://www.owasp.org/index.php/O-Saft'
+  - name: 'Christmas Super-Surprise-Box (2014 Edition)'
+    description: 'Contains a random selection of 10 bottles (each 500ml) of our tastiest juices and an extra fan shirt for an unbeatable price!'
+    price: 29.99
+    image: undefined.jpg
+    useForChristmasSpecialChallenge: true
+  - name: 'Rippertuer Special Juice'
+    description: 'Contains a magical collection of the rarest fruits gathered from all around the world, like Cherymoya Annona cherimola, Jabuticaba Myrciaria cauliflora, Bael Aegle marmelos... and others, at an unbelievable price! <br/><span style="color:red;">This item has been made unavailable because of lack of safety standards.</span>'
+    price: 16.99
+    image: undefined.jpg
+    keywordsForPastebinDataLeakChallenge:
+      - hueteroneel
+      - eurogium edule
+  - name: 'OWASP Juice Shop Logo (3D-printed)'
+    description: 'This rare item was designed and handcrafted in Sweden. This is why it is so incredibly expensive despite its complete lack of purpose.'
+    price: 99.99
+    image: 3d_keychain.jpg
+    fileForRetrieveBlueprintChallenge: JuiceShop.stl
+    exifForBlueprintChallenge:
+      - OpenSCAD
+  - name: 'Fresh Drip Deck'
+    description: 'Wet-look letters. The paint is dry. We checked twice. Deck only, 8.25 inches. <em>Department: Skateboards</em>'
+    price: 62
+    image: ../../look/leftcoast/products/deck-drip-pile.webp
+    reviews:
+      - { text: 'Touched it anyway.', author: bender }
+  - name: 'Bubble Wrap Deck'
+    description: 'Fat letters, soft colors, hard maple. It does not pop. It does pop off the ground. Deck only, 8.25 inches. Good First Board. <em>Department: Skateboards</em>'
+    price: 62
+    image: ../../look/leftcoast/products/deck-bubble-pile.webp
+  - name: 'Palm Coast Deck'
+    description: 'Pink sky, two palms, no traffic. Best ridden slowly, near a taco truck. Deck only, 8.25 inches. Good First Board. <em>Department: Skateboards</em>'
+    price: 62
+    image: ../../look/leftcoast/products/deck-palm-coast.webp
+    reviews:
+      - { text: 'Rode it to work. Worked less.', author: jim }
+  - name: 'Neon Canyon Deck'
+    description: 'Forty floors of windows and nobody is asleep. Deck only, 8.25 inches. <em>Department: Skateboards</em>'
+    price: 62
+    image: ../../look/leftcoast/products/deck-neon-canyon.webp
+  - name: 'Paint Alley Deck'
+    description: 'Somebody spilled a whole sunset down the alley. We put bolts in it. Deck only, 8.25 inches. <em>Department: Skateboards</em>'
+    price: 62
+    image: ../../look/leftcoast/products/deck-paint-alley.webp
+    reviews:
+      - { text: 'Greenest thing I own.', author: uvogin }
+  - name: 'Data Tunnel Deck'
+    description: 'What the inside of the internet looks like if you squint. Deck only, 8.25 inches. <em>Department: Skateboards</em>'
+    price: 62
+    image: ../../look/leftcoast/products/deck-data-tunnel.webp
+    reviews:
+      - { text: 'Finally, good upload speed.', author: admin }
+  - name: 'Hot Pink Switch Deck'
+    description: 'Switch, sideways, up close. You will see it coming. So will everyone else. Deck only, 8.25 inches. <em>Department: Skateboards</em>'
+    price: 64
+    image: ../../look/leftcoast/products/deck-switch-pink.webp
+  - name: 'Midnight Switch Deck'
+    description: 'Mostly black. Then a raccoon. Deck only, 8.25 inches. <em>Department: Skateboards</em>'
+    price: 64
+    image: ../../look/leftcoast/products/deck-switch-black.webp
+    reviews:
+      - { text: 'The tooth wears off last.', author: bender }
+  - name: 'Long Exposure Snowboard'
+    description: 'One small photographer, a whole lot of weather. 156 cm. <em>Department: Snowboards</em>'
+    price: 420
+    image: ../../look/leftcoast/products/snow-photographer.webp
+    deluxePrice: 380
+  - name: 'Block Party Snowboard'
+    description: 'Easy to spot from the lift. Impossible to deny it was you. 156 cm. Good First Board. <em>Department: Snowboards</em>'
+    price: 380
+    image: ../../look/leftcoast/products/snow-block-pile.webp
+    deluxePrice: 345
+    reviews:
+      - { text: 'Learned on this. Fell on this. Love this.', author: jim }
+  - name: 'Fresh Drip Snowboard'
+    description: 'Big wet letters for big wet snow. 156 cm. <em>Department: Snowboards</em>'
+    price: 380
+    image: ../../look/leftcoast/products/snow-drip-pile.webp
+    deluxePrice: 345
+  - name: 'Bubble Wrap Snowboard'
+    description: 'Forgives your turns. Will not forgive your parking. 156 cm. Good First Board. <em>Department: Snowboards</em>'
+    price: 380
+    image: ../../look/leftcoast/products/snow-bubble-pile.webp
+    deluxePrice: 345
+  - name: 'Neon Street Snowboard'
+    description: 'The deck sold out in nine seconds. This one takes a bit longer to carry home. 156 cm. <em>Department: Snowboards</em>'
+    price: 380
+    image: ../../look/leftcoast/products/snow-neon-street.webp
+    deluxePrice: 345
+  - name: 'Paint Alley Snowboard'
+    description: 'Purple walls, pink wires and one wrong turn. 156 cm. <em>Department: Snowboards</em>'
+    price: 380
+    image: ../../look/leftcoast/products/snow-paint-alley.webp
+    deluxePrice: 345
+    reviews:
+      - { text: 'Took the wrong turn. Best run of the day.', author: uvogin }
+  - name: 'Data Tunnel Snowboard'
+    description: 'Point it downhill. Packets do not brake either. 156 cm. <em>Department: Snowboards</em>'
+    price: 380
+    image: ../../look/leftcoast/products/snow-data-tunnel.webp
+    deluxePrice: 345
+    quantity: 2
+  - name: 'Switch Snow Tee'
+    description: 'Same grin, warmer jacket. Black cotton, so wear a coat over it. <em>Department: Shirts</em>'
+    price: 32
+    image: ../../look/leftcoast/products/tee-snow.webp
+    deluxePrice: 28
+    reviews:
+      - { text: 'Did not wear a coat over it. Cold.', author: bender }
+  - name: 'Shop Tee'
+    description: 'The one the staff wear. People will ask you where the bearings are. <em>Department: Shirts</em>'
+    price: 34
+    image: ../../look/leftcoast/products/tee-shop.webp
+    deluxePrice: 30
+    reviews:
+      - { text: 'Someone asked me where the bearings are.', author: jim }
+  - name: 'Left Coast Long Sleeve'
+    description: 'The name, big, on black. Sleeves go all the way down. <em>Department: Shirts</em>'
+    price: 38
+    image: ../../look/leftcoast/products/long-lettering.webp
+    deluxePrice: 34
+  - name: 'Two-Ink Snow Long Sleeve'
+    description: 'Blue ink, white ink, black cotton. For chairlifts and long meetings. <em>Department: Shirts</em>'
+    price: 38
+    image: ../../look/leftcoast/products/tee-two-ink.webp
+    deluxePrice: 34
+  - name: 'One-Ink Tee, White on Black'
+    description: 'One ink, zero apologies. Our cheapest tee and maybe our best one. <em>Department: Shirts</em>'
+    price: 26
+    image: ../../look/leftcoast/products/tee-one-ink.webp
+    reviews:
+      - { text: 'It is our best one.', author: uvogin }
+  - name: 'One-Ink Tee, Black on White'
+    description: 'Yes, white. No, it will not stay white. <em>Department: Shirts</em>'
+    price: 26
+    image: ../../look/leftcoast/products/tee-white.webp
+  - name: 'Hot Pink Snow Tee'
+    description: 'If they lose you on the hill, that is on them. <em>Department: Shirts</em>'
+    price: 26
+    image: ../../look/leftcoast/products/tee-pink.webp
+  - name: 'Skate Switch Sticker'
+    description: 'Four inches, cut to shape. Goes on anything that holds still. <em>Department: Stickers</em>'
+    price: 4
+    image: ../../look/leftcoast/products/sticker-skate.webp
+  - name: 'Snow Switch Sticker'
+    description: 'Four inches, cut to shape. Survives the car wash. <em>Department: Stickers</em>'
+    price: 4
+    image: ../../look/leftcoast/products/sticker-snow.webp
+    reviews:
+      - { text: 'Survived three winters and one bad roommate.', author: admin }
+  - name: 'Badge Sticker'
+    description: 'Three inches, round. The one you save for the good laptop. <em>Department: Stickers</em>'
+    price: 4
+    image: ../../look/leftcoast/products/sticker-badge.webp
+  - name: 'Shop Sticker'
+    description: 'Badge and name in one. Free with any board, if you ask nicely. <em>Department: Stickers</em>'
+    price: 4
+    image: ../../look/leftcoast/products/sticker-shop.webp
+  - name: 'Left Coast Sticker, Wide'
+    description: 'One long line. Fits a bumper, a helmet or a very flat dog. <em>Department: Stickers</em>'
+    price: 3
+    image: ../../look/leftcoast/products/sticker-wide.webp
+    reviews:
+      - { text: 'Dog declined.', author: bender }
+  - name: 'Left Coast Sticker, Block'
+    description: 'Two rows, square corners. The loud one. <em>Department: Stickers</em>'
+    price: 3
+    image: ../../look/leftcoast/products/sticker-block.webp
+  - name: 'Left Coast Sticker, Drip'
+    description: 'Two rows, melting a little. Same here. <em>Department: Stickers</em>'
+    price: 3
+    image: ../../look/leftcoast/products/sticker-drip.webp
+  - name: 'Left Coast Sticker, Bubble'
+    description: 'Two rows, slanted. Looks fast even on a fridge. <em>Department: Stickers</em>'
+    price: 3
+    image: ../../look/leftcoast/products/sticker-bubble.webp
+  - name: 'Long Exposure Print'
+    description: 'The full picture from the deck, 18 by 24 inches. Smile. Or do not. <em>Department: Prints</em>'
+    price: 28
+    image: ../../look/leftcoast/products/print-photographer.webp
+    reviews:
+      - { text: 'My plants grow away from it.', author: uvogin }
+  - name: 'Neon Canyon Print'
+    description: 'Rain, lights, nobody in the cars. 18 by 24 inches. <em>Department: Prints</em>'
+    price: 28
+    image: ../../look/leftcoast/products/print-canyon.webp
+  - name: 'Neon Street Print'
+    description: 'You missed the deck. Hang this and sigh. 18 by 24 inches. <em>Department: Prints</em>'
+    price: 28
+    image: ../../look/leftcoast/products/print-street.webp
+  - name: 'Palm Coast Print'
+    description: 'The part of the picture that would not fit on a board. 24 by 18 inches. <em>Department: Prints</em>'
+    price: 28
+    image: ../../look/leftcoast/products/print-palms.webp
+  - name: 'Data Tunnel Desk Mat'
+    description: 'Your keyboard, on top of the internet. Rolls up. Wipes clean. <em>Department: Prints</em>'
+    price: 24
+    image: ../../look/leftcoast/products/mat-tunnel.webp
+    reviews:
+      - { text: 'My mouse gets lost in it. Worth it.', author: admin }
+  - name: 'Palm Coast Desk Mat'
+    description: 'Work on the beach without the sand. Rolls up. Wipes clean. <em>Department: Prints</em>'
+    price: 24
+    image: ../../look/leftcoast/products/mat-palms.webp

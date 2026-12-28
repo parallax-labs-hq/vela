@@ -1,0 +1,45 @@
+/* Left Coast Boardshop: a black page, one blue field, one pink button. The
+   boards bring the rest of the color. (Draft: the main logo is not final.)
+   Style guide: https://parallax-labs.org/brands/left-coast-boardshop/ */
+html[data-store="leftcoast"] {
+  --ink: #f3fafc; --quiet: #a9b6c6; --ground: #07070e; --ground-ink: #f3fafc; --card: #14141f; --soft: #2a1070; --line: #2c2c3d; --edge: #7f8ba0;
+  --bar: #07070e; --bar-ink: #f3fafc; --bar-edge: 3px solid #ff3caa;
+  --act: #ff3caa; --act-ink: #07070e; --link: #22d3ee; --focus: #22d3ee; --pop: #22d3ee; --pop-ink: #07070e;
+  --hero: #2f6fe0; --hero-ink: #ffffff; --dept: #07070e; --dept-ink: #f3fafc; --foot: #2a1070; --foot-ink: #f3fafc;
+  --head: "Barlow Condensed", "Arial Narrow", sans-serif; --head-weight: 800; --head-space: 0; --text: "Barlow", Arial, sans-serif;
+  --name-weight: 600; --name-size: 20px;
+  --round: 10px; --btn-round: 6px; --card-edge: 0;
+}
+html[data-store="leftcoast"][data-store] {
+  color-scheme: dark;
+  /* Picture slots. To use a finished picture, put it in this folder and change its name here. */
+  & .store-art { background-image: url(hero.webp); }   /* 1200 x 900, see-through background */
+  & app-search-result .noResult { content: url(empty.webp); }   /* 1000 x 600 */
+  /* The logo already says the name, and the style guide never types it beside the logo. Still there for screen readers, and a team's store shows its team. */
+  & app-navbar .app-name[data-team] { font-size: 0; }
+  & app-navbar .app-name[data-team]::after { content: attr(data-team); font-size: 28px; font-style: italic; }
+  & app-navbar .app-name:not([data-team]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  & app-navbar .logo { height: 66px; max-height: 66px; }
+  & app-navbar .nav-home-button { height: 78px; }
+  & :is(h1, h2, .mat-headline-medium, .mat-headline-small, .mat-mdc-card-title), & app-search-result .heading > div { font-style: italic; text-transform: uppercase; }
+  & h1 { font-size: 40px; line-height: 1; }
+  & h2 { font-size: 34px; line-height: 1; }
+  & h3 { font-family: var(--text); font-weight: 700; }
+  & .store-hero { padding-block: clamp(20px, 1.6vw, 32px); }
+  & .store-hero h1 { font-size: clamp(56px, 7.2vw, 150px); line-height: .86; }
+  & .store-hero p { font-weight: 600; }
+  & .store-art { max-height: 560px; }
+  & .store-hero .store-depts a:hover { background: #ff3caa; color: #07070e; }
+  & app-product .price { font-style: italic; font-size: 36px; line-height: 1; margin-bottom: 10px; color: #ffffff; }
+  & app-product-details .item-price { font-style: italic; font-size: 48px; color: #ffffff; }
+  & app-product .ribbon { background: #22d3ee; color: #07070e; }
+  & app-product .ribbon-sold { background: #ff3caa; color: #07070e; }
+  & app-challenge-solved-notification .accent-notification :is(span, a, button, mat-icon, .mdc-button__label), & app-challenge-solved-notification .accent-notification { color: #07070e !important; }
+  /* Dark page: words Juice Shop always draws in dark gray. */
+  & app-basket h1 small { color: #a9b6c6; font-family: var(--text); font-style: normal; text-transform: none; font-size: 18px; }
+  & .mat-mdc-form-field:has(input:disabled) { --mat-form-field-outlined-disabled-input-text-color: #a9b6c6; --mat-form-field-outlined-disabled-label-text-color: #a9b6c6; --mat-form-field-outlined-disabled-outline-color: #7f8ba0; }
+  & sidenav mat-toolbar h2 { font-size: 24px; }
+  & sidenav .improved-tag { color: #07070e; }
+  & .store-foot strong { font-style: italic; text-transform: uppercase; font-size: 28px; }
+  @media (max-width: 760px) { & app-navbar .logo { height: 48px; } & app-navbar .nav-home-button { height: 56px; } & app-product .price { font-size: 28px; } }
+}

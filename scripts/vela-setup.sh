@@ -77,8 +77,9 @@
 #                      Later runs keep them and pull their newest images online
 #   --store S          with --targets: which made-up store Juice Shop plays:
 #                      gg (the G&G Shop, Glitch & Grind's merch store; AP
-#                      Networking, the default) or worstbuy (WorstBuy's web
-#                      store; AP Cybersecurity). Later runs reuse the recorded one
+#                      Networking, the default), worstbuy (WorstBuy's web
+#                      store; AP Cybersecurity) or leftcoast (Left Coast
+#                      Boardshop, draft). Later runs reuse the recorded one
 #   --lab-dns          vela-01 only: also answer lab DNS on this device (the
 #                      same service as srv-01, for a small range without
 #                      srv-01); later runs keep it. --no-lab-dns turns it off
@@ -177,8 +178,12 @@ done
 [[ -n "$ASSET" ]] || ASSET=$(recorded ASSET)
 [[ -n "$STORE" ]] || STORE=$(recorded STORE)
 [[ -n "$STORE" ]] || STORE=gg
-[[ "$STORE" == gg || "$STORE" == worstbuy ]] || die "--store is gg (the G&G Shop) or worstbuy (WorstBuy's web store)."
-[[ "$STORE" == gg ]] && STORE_NAME="the G&G Shop" || STORE_NAME="WorstBuy's web store"
+case "$STORE" in
+  gg) STORE_NAME="the G&G Shop" ;;
+  worstbuy) STORE_NAME="WorstBuy's web store" ;;
+  leftcoast) STORE_NAME="Left Coast Boardshop" ;;
+  *) die "--store is gg (the G&G Shop), worstbuy (WorstBuy's web store) or leftcoast (Left Coast Boardshop)." ;;
+esac
 
 # Role and address from the name (docs/range-builds.md section 2).
 # A lab prefix in front of the role name (smith-ep-01): px- is Parallax Labs'
@@ -578,7 +583,7 @@ write_lab_dns() {
       [[ -n "$PREFIX" && "$PREFIX" != px ]] && echo "$LAB_PREFIX.$n $(sed "s/[^ ]*/$PREFIX-&/g" <<<"$names")"
     done
     echo "# Lab application names: the practice store on $( ((PX)) && echo px-ep-10 || echo ep-10)."
-    echo "$LAB_PREFIX.$((70 + PX)) store.snapgram.example store.lab.example store.worstbuy.example shop.glitchandgrind.example"
+    echo "$LAB_PREFIX.$((70 + PX)) store.snapgram.example store.lab.example store.worstbuy.example shop.glitchandgrind.example leftcoastboardshop.example"
   } > /etc/vela/lab-hosts
   [[ -f "$LAB_NAMES" ]] || cat > "$LAB_NAMES" <<'NAMES'
 # Your own lab names, one per line: address, then one or more names.
@@ -744,13 +749,13 @@ install_targets() {
   docker_no_forward
   mountpoint -q /var/lib/docker && ok "Target data on its own drive (/var/lib/docker)" \
     || note "/var/lib/docker is on the system drive (fine with one drive; see the guide's second-drive step)"
-  # The store branding files (the G&G Shop and WorstBuy, made-up Kestrel Bay
+  # The store branding files (the G&G Shop, WorstBuy and Left Coast, made-up Kestrel Bay
   # stores) come with the Vela repository.
   if [[ ! -f "$TARGET_DIR/juice-shop-$STORE.yml" || ! -f "$TARGET_DIR/look/start.js" || ! -x "$INSTANCES" || "$UPDATE" == yes || "$ONLINE" == yes ]]; then
     [[ -n "$SRC" ]] || get_vela
     install -m 755 "$SRC/scripts/vela-instances" "$INSTANCES"
     install -d -m 755 "$TARGET_DIR"
-    install -m 644 "$SRC"/deploy/targets/juice-shop-{gg,worstbuy}.yml "$TARGET_DIR/"
+    install -m 644 "$SRC"/deploy/targets/juice-shop-{gg,worstbuy,leftcoast}.yml "$TARGET_DIR/"
     # (gg-logo.svg, worstbuy-logo.svg and parallax-favicon.png stay in the repository only because
     # a vela-setup from before 2026-12-27 stops without them.)
     # The pictures and page look. Copied beside the old one first, so a broken copy never leaves a store without it.
@@ -867,7 +872,7 @@ UNIT
   ok "Speed test server (iperf3) on port 5201, lab port only: iperf3 -c $ADDRESS from any lab device"
   local i
   for i in $(seq 1 30); do curl -fsS -m 3 -o /dev/null http://127.0.0.1:3000/ 2>/dev/null && break; sleep 3; done
-  grep -qE 'G&(amp;)?G Shop|WorstBuy' <<<"$(curl -fsS -m 3 http://127.0.0.1:3000/ 2>/dev/null)" \
+  grep -qE 'G&(amp;)?G Shop|WorstBuy|Left Coast' <<<"$(curl -fsS -m 3 http://127.0.0.1:3000/ 2>/dev/null)" \
     && ok "$STORE_NAME answers" || note "Juice Shop is still starting; sudo vela-check in a minute shows it"
 }
 # The ops workstation's desktop applications. WinBox comes from MikroTik's
