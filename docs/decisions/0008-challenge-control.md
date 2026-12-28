@@ -1,6 +1,6 @@
 # 0008. Challenge control: one admin panel per challenge tool
 
-- **Status:** Accepted by parallax (2026-12-26). Steps 1 to 4 are built; step 5 is in work
+- **Status:** Accepted by parallax (2026-12-26). All five steps are built; none has run on ep-10 yet
 - **Date:** 2026-12-25
 - **Phase:** 6 (classroom tools)
 - **Decided by:** parallax
@@ -200,7 +200,14 @@ challenge editor.
 
 **Step 5 changed by parallax 2026-12-28:** the terminal game is Null Society's,
 not the Ferry Terminal. Its first chapter is **The Open Door**, with 32 levels,
-and finishing it opens CTFd.
+and finishing it opens CTFd. "Ferry Terminal" above means this game.
+
+**Step 5 built 2026-12-28** ([vela-trials](../range-tools.md#vela-trials-the-open-door-null-societys-game)):
+one container per seat, with **no network at all**. Sign-ins reach it through a
+file on ep-10, so there is nothing to block and no route to forget. Every seat
+has its own passwords. Its isolation test (`sudo vela-trials check`) passed in
+the cloud and must pass on ep-10 before a class uses it. The game pack holds the
+answers, so it stays on the instructor site.
 
 | Step | What you get | Needs |
 |---|---|---|

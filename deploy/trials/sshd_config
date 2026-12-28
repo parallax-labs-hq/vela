@@ -1,0 +1,22 @@
+# One sshd per sign-in, started by socat on a file socket (trials-start). No network, no forwarding.
+HostKey /run/trials/host_key
+AuthorizedKeysFile none
+PubkeyAuthentication no
+KbdInteractiveAuthentication no
+PasswordAuthentication yes
+PermitEmptyPasswords no
+PermitRootLogin no
+AllowGroups players
+UsePAM no
+DisableForwarding yes
+PermitTunnel no
+PermitUserEnvironment no
+PermitUserRC no
+MaxAuthTries 4
+LoginGraceTime 90
+ClientAliveInterval 60
+ClientAliveCountMax 3
+PrintMotd no
+PrintLastLog no
+Banner /run/trials/banner
+LogLevel INFO

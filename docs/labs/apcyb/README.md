@@ -51,6 +51,9 @@ topic on its own. Teams run the campaigns.
 **New to the practice store?** [Store warm-up](juice-shop-warm-up.md) is a
 five-day first week with Juice Shop, before Campaign 14.
 
+**New to the command line?** [The Open Door](the-open-door.md) is Null
+Society's own game: 32 short puzzles, any time after Lab 1.
+
 Campaigns follow the course's units in order and start after
 [Lab 1: Hello, Vela!](../lab-01-hello-vela.md), which every course shares.
 

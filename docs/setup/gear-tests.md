@@ -1,4 +1,4 @@
-# Real-gear test sheet: backup, honeypot, flood tank (draft)
+# Real-gear test sheet: backup, honeypot, flood tank, terminal game (draft)
 
 > **Draft (2026-12-20).** A checklist for one session on the px demo cart.
 > Each test takes 15 to 30 minutes. The scripts have only run on lab
@@ -6,13 +6,14 @@
 > top to bottom, tick each line, and send the **Report** lines to chat
 > when you finish a test (or the moment something says FAIL).
 
-Three tests, in this order:
+Four tests, in this order:
 
 | Test | What it proves | Time | Devices |
 |---|---|---|---|
 | [1. Backup and restore](#test-1-backup-and-restore-vela-01) | Neptune can take over from Jupiter with the class's data | 30 min | Jupiter, Neptune, px-adm-01, a USB drive |
 | [2. Honeypot](#test-2-honeypot-sen-h1) | Every touch on px-sen-H1 shows on the Vela wall, even if Vela was away | 20 min | px-sen-H1, Jupiter, px-adm-01, px-sen-RT1 |
 | [3. Flood tank](#test-3-flood-tank-sw-02) | The MAC flood and Smurf bursts work, stay inside the tank, and stop on time | 30 min | sw-02, px-ep-04, px-ep-05, px-sen-RT1, px-sen-N1 |
+| [4. The Open Door](#test-4-the-open-door-ep-10) | The game runs on ep-10, a school laptop can sign in, and no seat can get out | 30 min | Mercurius (px-ep-10), Jupiter, px-adm-01 |
 
 Addresses on this cart (px adds 100): rsw-01 **10.44.0.101**, vela-01
 **10.44.0.110**, sen-H1 **10.44.0.145**, sen-RT1 **10.44.0.148**,
@@ -250,6 +251,49 @@ them to the main lab.
 
 **Report:** "Test 3: fence stopped yes/no, MAC table max N, leak seen
 yes/no, Port Lock held yes/no, smurf replies yes/no, bursts 20 s yes/no".
+
+## Test 4. The Open Door (ep-10)
+
+Guide: [Put the game on ep-10](../range-tools.md#put-the-game-on-ep-10). Do its
+six steps with **3** seats in place of 24.
+
+| You should see | Result |
+|---|---|
+| Step 1: "Image ready: vela-trials:1 (the terminal game)" | ☐ |
+| Step 6: "The seal holds." | ☐ |
+| px-adm-01: http://10.44.0.170:2200 opens the game's page | ☐ |
+
+**Sign in from Windows.** On px-adm-01, open PowerShell:
+
+```
+ssh lock32@10.44.0.170 -p 2221
+```
+
+| You should see | Result |
+|---|---|
+| The password **nothing** works, and the banner and lock 32's message fill the window | ☐ |
+| The passwords for locks 32 to 30 are found, and Mercurius shows "3 of 32" for student-01 | ☐ |
+| Within a minute, Vela's **Null Society** panel shows the same 3 locks | ☐ |
+
+**After a restart.** On Mercurius:
+
+```
+sudo reboot
+```
+
+Wait two minutes, then:
+
+```
+sudo vela-check
+sudo vela-trials
+```
+
+| You should see | Result |
+|---|---|
+| vela-check: "Terminal game: all 3 seats up" | ☐ |
+| student-01 still shows "3 of 32" | ☐ |
+
+**Report:** the three results tables, and any FAIL line.
 
 ## Reference
 

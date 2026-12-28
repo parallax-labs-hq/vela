@@ -85,6 +85,8 @@ The practice store on ep-10 is OWASP Juice Shop dressed as one of three Kestrel 
 
 **Null Society** *(new 2026-12-28; it was Velvet Raccoon)* is a force in Kestrel Bay: organized, recruiting, and always ready with a statement. Its first line is "You are nothing to them." *(Draft storyline: it says it fights companies that collect too much data about people. Then it sells the data it steals. Students weigh what the group says against what it takes.)* Always write the full name.
 
+**The Open Door** *(new 2026-12-28, draft)* is Null Society's dare to the whole city: [a game of 32 locks](https://parallax-labs.org/the-open-door/) on the old computer from the Old Ferry Terminal. **Odette Marsh** was the terminal's night clerk for twenty years, and her notes, left all over that computer, are the player's only help. The Kestrel Bay Harbor Office gave permission for people to play, so breaking in is allowed there and nowhere else. The [student page](apcyb/the-open-door.md) has the class version.
+
 They come back later in the year: Campaign 2's phishing is Null Society, Campaign 4's missing Crossover prototype is Copperhand, and Campaign 16's red cell plays one of them.
 
 ## Schools and teachers (the whole pathway)

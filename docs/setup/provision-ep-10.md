@@ -46,9 +46,10 @@ for the setup script.
 | Lab port | The built-in wired port: IPv4 **10.44.0.70** (px-ep-10: 10.44.0.170), subnet mask 255.255.255.0, no gateway, no DNS, no automatic (DHCP) settings |
 | Store | OWASP Juice Shop as **the G&G Shop** (default), **WorstBuy** or **Left Coast Boardshop**, at **http://10.44.0.70:3000** |
 | Team stores (optional) | Up to 12 more stores, one per team, on ports 3001 to 3012: [a Juice Shop for every team](../range-tools.md#vela-instances-a-juice-shop-for-every-team) |
+| Terminal game (optional) | The Open Door, Null Society's command-line game, on ports 2200 to 2260: [how to put it on](../range-tools.md#vela-trials-the-open-door-null-societys-game) |
 | DVWA | At **http://10.44.0.70/**, security level **low** to start |
 | Speed test server | iperf3 at **10.44.0.70**, port 5201 (service vela-iperf3): every lab device with iperf3 measures its speed to ep-10 |
-| Target guard | Service **vela-target-guard**, on at every start: ports 80, 3000 to 3012, 3306 and 5201 answer **only** on the lab port |
+| Target guard | Service **vela-target-guard**, on at every start: ports 80, 2200 to 2260, 3000 to 3012, 3306 and 5201 answer **only** on the lab port |
 | Vela endpoint | osquery and Vela Animus installed, not started (the [Animus endpoint](animus-endpoint.md) guide starts it) |
 | Target drive (optional) | A second SSD, if ep-10 has one, holds the targets' containers and data at **/var/lib/docker** (step 2). With one drive they live on the system drive |
 | Update path | A USB Ethernet adapter (or a USB hub with an Ethernet port) on a network you control, plugged in only to update |

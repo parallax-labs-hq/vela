@@ -16,6 +16,7 @@ The commands are installed by `vela-setup` for the roles that use them:
 |---|---|---|
 | `vela-hardware` | every provisioned device | Checks the device's own drives, memory, temperature, space and network ports, once a day and at every start, and shows a warning in Vela |
 | `vela-instances` | ep-10 (the practice target) | Runs a Juice Shop for every team: start, stop, reset and undo, and shows each team's progress in Vela |
+| `vela-trials` | ep-10 | Runs The Open Door, Null Society's command-line game, with a sealed copy for every student |
 | `vela-https` | vela-01 | Encrypts the dashboard, shows its certificate's fingerprint, and pairs ep-10 so Vela's buttons work: [trust the certificate](setup/provision-vela-01.md#trust-the-certificate) |
 | `vela-ctfd` | vela-01 | Turns on CTFd, the scoreboard, and gives its address. Accounts, teams, scores and challenges are then run from Vela |
 | `vela-zone` | every provisioned device | Moves the device into a lab zone (a VLAN subnet) and back to zone 0 |
@@ -209,6 +210,118 @@ sudo vela-instances log
 
 ---
 
+## vela-trials: The Open Door, Null Society's game
+
+The Open Door teaches the Linux command line with 32 short puzzles, called locks.
+Each lock hides the password for the next. Students start at lock 32 and count
+down to zero, and finishing opens [CTFd](#vela-ctfd-scores-teams-and-your-own-challenges)
+for them. Every student gets a **seat**: their own sealed copy, with their own passwords.
+
+| Where | What |
+|---|---|
+| [The game's page](https://parallax-labs.org/the-open-door/) | The story, the sign-in line, and hints for every lock |
+| [Student page](labs/apcyb/the-open-door.md) | Briefing, lock log, Debrief and scoring |
+| [Instructor answer key](https://instructor.parallax-labs.org/the-open-door/) | The game pack to download, and every solution (needs a sign-in) |
+
+> **First run.** All 32 locks were played from start to finish on 52 seats at once
+> in the cloud (2026-12-28). Not yet run on ep-10.
+
+### Put the game on ep-10
+
+1. **ep-10:** connect the update network. Get the newest Vela:
+
+```
+sudo vela-setup --update
+```
+
+   **You should see:** "Image ready: vela-trials:1 (the terminal game)".
+
+2. **ep-10:** disconnect the update network.
+3. **adm-01:** open the [instructor answer key](https://instructor.parallax-labs.org/the-open-door/)
+   and select **Download the game pack**. Then copy it to ep-10 (demo cart: 10.44.0.170):
+
+```
+scp Downloads/the-open-door.tar.gz labadmin@10.44.0.70:
+```
+
+4. **ep-10:** install it:
+
+```
+sudo vela-trials install the-open-door.tar.gz
+```
+
+   **You should see:** "The Open Door is installed: 32 locks".
+
+5. **ep-10:** make the seats. Use one line or both:
+
+| Option | Fill in | What it does |
+|---|---|---|
+| **students** | 24 | A seat for each student: 1 to 40. 0 removes them all |
+| **teams** | 4 | Seats that a team shares: 1 to 12. 0 removes them all |
+
+```
+sudo vela-trials students 24
+```
+
+   **You should see:** one line for each seat, with **up** next to it.
+
+6. **ep-10:** test the seal. Do this before the first class and after every update:
+
+```
+sudo vela-trials check
+```
+
+   **You should see:** "The seal holds." **If any line says FAIL,** don't use the
+   game. Turn the seats off with "sudo vela-trials students 0" and send the FAIL
+   lines to the project chat.
+
+### Students sign in
+
+Students open the game's page on ep-10 (demo cart: http://10.44.0.170:2200) and
+pick their seat. The page writes their sign-in line:
+
+```
+http://10.44.0.70:2200
+```
+
+| Seat | Port | Sign-in line |
+|---|---|---|
+| student-01 to student-40 | 2221 to 2260 | ssh lock32@10.44.0.70 -p 2221 |
+| team-1 to team-12 | 2201 to 2212 | ssh lock32@10.44.0.70 -p 2201 |
+
+The password for lock 32 is **nothing**. Give each student the same number in the
+game and in CTFd, so student-07 here is student-07 there.
+
+### During class
+
+| Command on ep-10 | What it does |
+|---|---|
+| sudo vela-trials | Every seat, and how many locks are open |
+| sudo vela-trials repair student-07 | Puts every file back. Passwords and progress stay. Use it when a seat acts broken |
+| sudo vela-trials keys student-07 | That seat's passwords, to move a stuck student along |
+| sudo vela-trials reset student-07 | Starts over with new passwords. **teams**, **students** or **all** resets a group (it asks first) |
+| sudo vela-trials undo student-07 | Takes the last reset back |
+| sudo vela-trials stop student-07 | Turns one seat off. **start** turns it on again |
+| sudo vela-trials log | Who was reset, and when |
+
+Vela's **Null Society** panel shows the same progress and has the Reset button
+([set the buttons up](#reset-from-vela-with-buttons)).
+
+### Good to know
+
+- **A lock counts as open** when its password is used to sign in to the next lock.
+  Finding the password isn't enough.
+- **Alone or in teams.** Students keep their own seats either way. CTFd adds up what
+  a team's members open, and counts each lock once.
+- **The seal.** A seat has no network at all, a disk nobody can write to, and limits
+  on memory and programs. One student can hang their own seat, but nobody else's.
+- **Memory:** about 27 MB for an idle seat. 52 seats used about 2 GB in the test.
+- **After a restart** the seats come back by themselves, with progress kept.
+- **Not in the backup yet:** a rebuilt ep-10 starts with a new game. Scores in CTFd are safe.
+- **More chapters** can be added later. CTFd stays open for students who already finished.
+
+---
+
 ## vela-ctfd: scores, teams and your own challenges
 
 CTFd is the website where students see their challenges and scores. It runs on
@@ -279,8 +392,8 @@ alone**.
 
 ### Who may sign in
 
-Students can sign in to CTFd after they finish Null Society's terminal game, The
-Open Door. That happens by itself, within a minute. You can also open the door:
+Students can sign in to CTFd after they finish Null Society's terminal game,
+[The Open Door](#vela-trials-the-open-door-null-societys-game). That happens by itself, within a minute. You can also open the door:
 
 | Button | What it does |
 |---|---|

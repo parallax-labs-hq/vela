@@ -108,6 +108,7 @@ Pi; an OpenSearch-class store does not fit next to the sensors.
 | Attacker container (Debian 13 base, ADR 0006): nmap, hydra, sqlmap, ffuf, curl | RED objectives | bursty | 0.3–0.5 GB | sensor | 4 |
 | Metasploit Framework (not allowed for now, ADR 0006) | Exploitation exercises | 1 core | ~1 GB | sensor (heavy) or server | 4 |
 | OWASP Juice Shop | Vulnerable web target (ARM64 image) | low | ~300 MB | sensor | 4 |
+| The Open Door (`vela-trials`) | Our command-line game, a sealed copy per student on ep-10 | low | ~27 MB per idle seat, 384 MB at most | ep-10 | 6 |
 | DVWA | Vulnerable web target | low | ~200 MB | sensor | 4 |
 | Atomic Red Team | Small, ATT&CK-tagged attack tests | low | small | sensor | 5 |
 | MITRE Caldera | Automated adversary emulation | 1 core | ~0.5–1 GB | server | 5 |

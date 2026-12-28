@@ -318,6 +318,16 @@ case "$ROLE" in
         rules=$(nft list chain inet vela_target_guard input 2>/dev/null || true)
         [[ "$rules" == *5201* ]] && pass "Target guard covers the speed test port 5201" || fail "Target guard does not cover port 5201. Run: sudo vela-setup"
         [[ "$rules" == *3000-3012* ]] && pass "Target guard covers the team stores (ports 3000 to 3012)" || fail "Target guard does not cover the team stores. Run: sudo vela-setup"
+        [[ "$rules" == *2200-2260* ]] && pass "Target guard covers the terminal game (ports 2200 to 2260)" || fail "Target guard does not cover the terminal game. Run: sudo vela-setup"
+        if [[ -f /var/lib/vela-trials/pack/trial.json ]]; then
+          for u in vela-trials vela-trials-web; do
+            systemctl is-active --quiet "$u" && pass "Terminal game service $u running" || fail "Terminal game service $u not running. Run: sudo vela-setup"
+          done
+          seats=$(vela-trials 2>/dev/null | awk '$1 ~ /^(team|student)-/ {n++; if ($2 == "up") up++} END {print up + 0, n + 0}')
+          if [[ "${seats#* }" == 0 ]]; then warn "The terminal game has no seats yet. Make some: sudo vela-trials students 24"
+          elif [[ "${seats% *}" == "${seats#* }" ]]; then pass "Terminal game: all ${seats#* } seats up"
+          else warn "Terminal game: ${seats% *} of ${seats#* } seats up. See which: sudo vela-trials"; fi
+        fi
         teams=$(python3 -c 'import json;print(int(json.load(open("/etc/vela/instances.json")).get("teams",0)))' 2>/dev/null || echo 0)
         for ((i = 1; i <= teams; i++)); do
           if [[ "$(docker inspect -f '{{.State.Running}}' "vela-juice-shop-team-$i" 2>/dev/null)" != true ]]; then warn "Store team-$i is stopped. Start it: sudo vela-instances start team-$i"

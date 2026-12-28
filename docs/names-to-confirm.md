@@ -700,7 +700,7 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 | Name | What it is |
 |---|---|
 | **Challenges** | The admin-only view with one panel per challenge tool |
-| **Ferry Terminal** | Our own command-line game, in the place of a Bandit copy; named after Kestrel Bay's Old Ferry Terminal |
+| **Ferry Terminal** | The first name for our own command-line game. **Replaced by The Open Door, parallax 2026-12-28** |
 | `vela-instances` (`teams`, `reset`, `undo`, `start`, `stop`, `log`), service `vela-instances` | The command on ep-10 that runs the practice targets, and the service that keeps progress and reports to Vela |
 | `store`, `team-1` to `team-12`, `dvwa` | The targets' names in that command; containers `vela-juice-shop-team-1` and so on |
 | **Juice Shop** (id `juice-shop`, icon ▣), **DVWA** (id `dvwa`, icon ▢) | The two panels in the Challenges view |
@@ -850,3 +850,17 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | HarborCare, Harbor Point Clinic's patient portal | TideChart |
 | Eastside High | Drydock High. Its esports team is still the Eastside Riptide, after the neighborhood |
 | Mr. Felix Arroyo, Gullwing Middle | Mr. Felix Olmedo |
+
+## The Open Door, Null Society's game (2026-12-28, veto any)
+
+| Name | What it is |
+|---|---|
+| **The Open Door** | The first chapter of Null Society's challenge, 32 locks. **Picked by parallax 2026-12-28** |
+| `vela-trials` (`install`, `students`, `teams`, `repair`, `reset`, `undo`, `keys`, `check`), services `vela-trials` and `vela-trials-web`, image `vela-trials:1`, containers `vela-trials-student-01` and so on | The command on ep-10 that runs the game |
+| Ports 2200 (page), 2201 to 2212 (teams), 2221 to 2260 (students) | Where the game answers |
+| lock, key, seat | A level, its password, and one student's copy |
+| `lock32` down to `lock1`, then `zero` | The accounts students sign in to. It counts down, so the end is Null Society's own slashed zero |
+| "nothing" | The first password, from "You are nothing to them." |
+| Lock titles: The front desk, Lost and found, Rude names, Tide tables, The boat that never signed in, Five hundred envelopes, Wrong year, Not a photo, Inside the machine, Turned away, Two lists, Too much noise, Talk like a machine, Seven letters late, Boxes in boxes, Your own vault, The one you can read, Follow the signs, The forged ticket, The one that fits, The fuel bill, The turnstile, Still running, The night shift, The harbor line, Wrong number, The private line, Ten seconds, What she deleted, Staff only, Two hundred phrases, Build the tool | The 32 locks |
+| Odette Marsh; Ballast; the Kestrel Bay Harbor Office | The night clerk whose notes help the player, her cat, and the office that gave permission for the game |
+| `ferry-terminal`, account `tide` | The old computer's name, and the account its harbor services run under |

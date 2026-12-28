@@ -778,8 +778,9 @@ install_targets() {
   for img in "$JS_IMAGE" "$DVWA_IMAGE" "$DB_IMAGE"; do
     docker image inspect "$img" >/dev/null 2>&1 || die "no copy of $img yet. Run vela-setup again on the update network."
   done
-  # The target guard: ports 80 (DVWA), 3000 (Juice Shop), 3001 to 3012 (a
-  # Juice Shop per team, whether or not they run yet), 3306 (DVWA's
+  # The target guard: ports 80 (DVWA), 2200 to 2260 (the terminal game), 3000
+  # (Juice Shop), 3001 to 3012 (a Juice Shop per team, whether or not they run
+  # yet), 3306 (DVWA's
   # database) and 5201 (the speed test server) answer only on the lab port.
   # Written before the targets start.
   cat > /etc/vela/target-guard.nft <<GUARD
@@ -794,7 +795,7 @@ table inet vela_target_guard {
   chain input {
     type filter hook input priority 0; policy accept;
     iif "lo" accept
-    iifname != "$IFACE" tcp dport { 80, 3000-3012, 3306, 5201, 8088 } drop
+    iifname != "$IFACE" tcp dport { 80, 2200-2260, 3000-3012, 3306, 5201, 8088 } drop
     iifname != "$IFACE" udp dport { 5201, 7777 } drop
   }
 }
@@ -818,7 +819,7 @@ UNIT
   systemctl daemon-reload
   systemctl enable vela-target-guard >/dev/null 2>&1
   systemctl restart vela-target-guard
-  ok "Target guard on: ports 80, 3000 to 3012, 3306, 5201, 7777 and 8088 answer on $IFACE only"
+  ok "Target guard on: ports 80, 2200 to 2260, 3000 to 3012, 3306, 5201, 7777 and 8088 answer on $IFACE only"
   # (Re)create the containers, so a new image or new branding takes effect.
   # DVWA keeps its database in a volume. vela-instances makes the stores (the
   # class store and any team stores) and keeps their progress.
@@ -847,6 +848,7 @@ WantedBy=multi-user.target
 UNIT
   systemctl daemon-reload
   systemctl enable --now vela-instances >/dev/null 2>&1 || note "Could not start the vela-instances service (systemctl status vela-instances)"
+  install_game
   ok "Targets started: $STORE_NAME (Juice Shop) on http://$ADDRESS:3000, DVWA on http://$ADDRESS/"
   # The speed test server for the lab tools: iperf3 on TCP and UDP 5201, as a
   # service with no rights of its own, restarted if it ever stops.
@@ -874,6 +876,58 @@ UNIT
   for i in $(seq 1 30); do curl -fsS -m 3 -o /dev/null http://127.0.0.1:3000/ 2>/dev/null && break; sleep 3; done
   grep -qE 'G&(amp;)?G Shop|WorstBuy|Left Coast' <<<"$(curl -fsS -m 3 http://127.0.0.1:3000/ 2>/dev/null)" \
     && ok "$STORE_NAME answers" || note "Juice Shop is still starting; sudo vela-check in a minute shows it"
+}
+# The terminal game (vela-trials): the command, the Linux image each sealed seat
+# runs, and two services. The game itself is a pack from the instructor site,
+# because it holds the answers. A problem here never stops the other targets.
+TRIALS=/usr/local/sbin/vela-trials
+install_game() {
+  if [[ ! -x "$TRIALS" || "$UPDATE" == yes || "$ONLINE" == yes ]]; then
+    [[ -n "$SRC" ]] || get_vela
+    install -m 755 "$SRC/scripts/vela-trials" "$TRIALS"
+  fi
+  local image
+  image=$(sed -n 's/^IMAGE = "\(.*\)"$/\1/p' "$TRIALS")
+  if [[ "$ONLINE" == yes ]]; then
+    if docker build -q --pull --network host -t "$image" "$SRC/deploy/trials" >/dev/null; then ok "Image ready: $image (the terminal game)"
+    elif docker image inspect "$image" >/dev/null 2>&1; then note "Could not rebuild $image; keeping the copy already here"
+    else note "Could not build $image, so the terminal game can't run yet. Run vela-setup again on the update network"; fi
+  fi
+  cat > /etc/systemd/system/vela-trials.service <<'UNIT'
+[Unit]
+Description=Vela terminal game: passes sign-ins to the sealed seats and keeps progress
+After=docker.service vela-target-guard.service
+Wants=docker.service
+Requires=vela-target-guard.service
+
+[Service]
+ExecStart=/usr/local/sbin/vela-trials serve
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+  cat > /etc/systemd/system/vela-trials-web.service <<'UNIT'
+[Unit]
+Description=Vela terminal game: its web page, port 2200
+After=vela-target-guard.service
+Requires=vela-target-guard.service
+
+[Service]
+ExecStart=/usr/local/sbin/vela-trials web
+DynamicUser=yes
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+  systemctl daemon-reload
+  systemctl enable vela-trials vela-trials-web >/dev/null 2>&1
+  systemctl restart vela-trials vela-trials-web || note "Could not start the terminal game (systemctl status vela-trials)"
+  [[ -f /var/lib/vela-trials/pack/trial.json ]] && ok "Terminal game: installed, web page http://$ADDRESS:2200/" \
+    || ok "Terminal game: ready for its pack (docs/range-tools.md, vela-trials)"
 }
 # The ops workstation's desktop applications. WinBox comes from MikroTik's
 # own download page (a zip with one program); the browser from Brave's
@@ -1539,6 +1593,7 @@ command -v vela-ctfd >/dev/null && cmds+=", vela-ctfd"
 command -v vela-wiring >/dev/null && cmds+=", vela-wiring"
 command -v vela-ready >/dev/null && cmds+=", vela-ready"
 [[ "$TARGETS" == yes && -x "$INSTANCES" ]] && cmds+=", vela-instances"
+[[ "$TARGETS" == yes && -x "$TRIALS" ]] && cmds+=", vela-trials"
 command -v vela-check >/dev/null && ok "Commands: sudo vela-setup (run again any time), $cmds" \
   || note "vela-check not installed: put vela-check.sh next to vela-setup.sh and run again"
 

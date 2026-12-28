@@ -4,7 +4,7 @@
 
 ## What this tool is
 
-Null Society's terminal game on ep-10: every student's seat, and how many of its locks they have opened. Finishing it opens CTFd for that student. How to set it up: [range tools](../range-tools.md#vela-ctfd-scores-teams-and-your-own-challenges).
+Null Society's terminal game on ep-10: every student's seat, and how many of its locks they have opened. Finishing it opens CTFd for that student. How to set it up: [range tools](../range-tools.md#vela-trials-the-open-door-null-societys-game).
 
 ## Manuals and references
 

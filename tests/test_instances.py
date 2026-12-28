@@ -202,7 +202,7 @@ class Instances(unittest.TestCase):
 
     def test_guard_and_setup_match_the_ports_and_version(self):
         setup = text_of(os.path.join(ROOT, "scripts", "vela-setup.sh"))
-        self.assertIn("{ 80, %d-%d, 3306, 5201, 8088 }" % (vi.FIRST_PORT, vi.FIRST_PORT + vi.MAX_TEAMS), setup)
+        self.assertIn("{ 80, 2200-2260, %d-%d, 3306, 5201, 8088 }" % (vi.FIRST_PORT, vi.FIRST_PORT + vi.MAX_TEAMS), setup)
         self.assertNotIn("juice-shop:latest", setup)
         self.assertRegex(vi.JS_IMAGE, r"juice-shop:v\d+\.\d+\.\d+$")
 
