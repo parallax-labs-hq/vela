@@ -773,6 +773,8 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 | WorstBuy products: Toaster With Wi-Fi, Smart Mug (needs an update), Mystery Cable Bundle, Open-Box Headphones (left side only), Gaming Chair, 3 Wheels, Ultra-Thin Laptop, Glowly Smart Bulb, Keyboard, No Space Bar, Router With 14 Antennas, Printer (it knows), Extended Warranty Umbrella, Staff Hoodie | The store's twelve products |
 | "Prices so low, we forgot to finish the products." | WorstBuy's headline |
 | As-Is | WorstBuy's helper robot |
+| As-Is, the Helper Robot; As-Is Tee; As-Is Sticker; Employee of the Month Poster | WorstBuy products added 2026-12-28 with the new As-Is art |
+| Double Drop, The Block, Five Bars, The Panel, Power On, The Standard | Working names for the [six WorstBuy logo options](https://parallax-labs.org/brands/worstbuy-logos/) (draft, 2026-12-28). The picked one replaces the cart and the falling y |
 | Final Sale Orange, Clearance Ink, Name Tag Indigo, Packing Peach, Shelf Lilac, Open Box Mint, Receipt | WorstBuy's colors, in the [style guide](https://parallax-labs.org/brands/worstbuy/) |
 | The falling y | WorstBuy's wordmark: the last letter has come loose |
 | Arcade Carpet | **Chosen by parallax 2026-12-26** for all company art on Parallax Labs sites and branding |
