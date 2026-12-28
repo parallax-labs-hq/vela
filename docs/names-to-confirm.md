@@ -798,4 +798,4 @@ Used only in the [style guide](https://parallax-labs.org/brands/left-coast-board
 | Crossover | The secret prototype: one board that takes wheels or bindings |
 | Acid Storm, Tail Stripes, Palm Coast, Neon Canyon, Neon Street, Paint Alley | Board designs |
 | leftcoastboardshop.example | The store's address |
-| Marcus Bell | Shipping lead, on the sample staff badge |
+| Wes Okada | Shipping lead, on the sample staff badge |
