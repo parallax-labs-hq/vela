@@ -797,10 +797,10 @@ Used in the [style guide](https://parallax-labs.org/brands/left-coast-boardshop/
 | "Bad weather is good news." | The store's headline |
 | Early Tide (was First Chair) | The paid membership |
 | Crossover | The secret prototype: one board that takes wheels or bindings |
-| Long Exposure, Block Party, Fresh Drip, Bubble Wrap, Palm Coast, Neon Canyon, Neon Street, Paint Alley, Data Tunnel | Skateboard and snowboard designs |
+| Long Exposure, Palm Coast, Neon Canyon, Neon Street, Paint Alley, Data Tunnel | Skateboard and snowboard designs |
 | leftcoastboardshop.example | The store's address |
 | leftcoast; Skateboards, Snowboards, Shirts, Stickers, Prints, Good First Board | The store's setting name and its departments |
-| Hot Pink Switch, Midnight Switch; Switch Skate Tee, Switch Snow Tee, Badge Tee, Shop Tee, the One-Ink and Two-Ink shirts; Block, Drip, Bubble and Wide stickers | Gear in the store. All 44 names, prices and jokes are in deploy/targets/juice-shop-leftcoast.yml |
+| Hot Pink Switch, Midnight Switch; Switch Skate Tee, Switch Snow Tee, Badge Tee, Shop Tee, the One-Ink and Two-Ink shirts; the Wide sticker | Gear in the store. All names, prices and jokes are in deploy/targets/juice-shop-leftcoast.yml |
 | Wes Okada | Shipping lead, on the sample staff badge |
 
 ## Snapgram replaced by Left Coast Boardshop in the labs (2026-12-28, veto any)

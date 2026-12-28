@@ -60,12 +60,12 @@ products:
     deluxePrice: 28
     reviews:
       - { text: 'My kid says he looks like me before coffee.', author: jim }
-  - name: 'Block Party Deck'
-    description: 'Our whole sticker drawer, dumped on one board. Deck only, 8.25 inches. Good First Board. <em>Department: Skateboards</em>'
+  - name: 'Palm Coast Deck'
+    description: 'Pink sky, two palms, no traffic. Best ridden slowly, near a taco truck. Deck only, 8.25 inches. Good First Board. <em>Department: Skateboards</em>'
     price: 62
-    image: ../../look/leftcoast/products/deck-block-pile.webp
+    image: ../../look/leftcoast/products/deck-palm-coast.webp
     reviews:
-      - { text: 'First board. First scrape. Still looks loud.', author: uvogin }
+      - { text: 'Rode it to work. Worked less.', author: jim }
   - name: 'Neon Canyon Snowboard'
     description: 'City lights from nose to tail, for the last run of the day. 156 cm. <em>Department: Snowboards</em>'
     price: 380
@@ -89,7 +89,7 @@ products:
       - { text: 'Nine seconds. I was typing my address.', author: jim }
       - { text: 'A bot is selling mine for four times the price.', author: uvogin }
   - name: 'Sticker Pack'
-    description: 'Six in a pack: both Switches, the badge and three ways to say Left Coast. Tougher than your laptop. <em>Department: Stickers</em>'
+    description: 'Four in a pack: both Switches, the badge and the logo. Tougher than your laptop. <em>Department: Stickers</em>'
     price: 12
     image: ../../look/leftcoast/products/sticker-pack.webp
     reviews:
@@ -118,22 +118,6 @@ products:
     fileForRetrieveBlueprintChallenge: JuiceShop.stl
     exifForBlueprintChallenge:
       - OpenSCAD
-  - name: 'Fresh Drip Deck'
-    description: 'Wet-look letters. The paint is dry. We checked twice. Deck only, 8.25 inches. <em>Department: Skateboards</em>'
-    price: 62
-    image: ../../look/leftcoast/products/deck-drip-pile.webp
-    reviews:
-      - { text: 'Touched it anyway.', author: bender }
-  - name: 'Bubble Wrap Deck'
-    description: 'Fat letters, soft colors, hard maple. It does not pop. It does pop off the ground. Deck only, 8.25 inches. Good First Board. <em>Department: Skateboards</em>'
-    price: 62
-    image: ../../look/leftcoast/products/deck-bubble-pile.webp
-  - name: 'Palm Coast Deck'
-    description: 'Pink sky, two palms, no traffic. Best ridden slowly, near a taco truck. Deck only, 8.25 inches. Good First Board. <em>Department: Skateboards</em>'
-    price: 62
-    image: ../../look/leftcoast/products/deck-palm-coast.webp
-    reviews:
-      - { text: 'Rode it to work. Worked less.', author: jim }
   - name: 'Neon Canyon Deck'
     description: 'Forty floors of windows and nobody is asleep. Deck only, 8.25 inches. <em>Department: Skateboards</em>'
     price: 62
@@ -165,25 +149,8 @@ products:
     price: 420
     image: ../../look/leftcoast/products/snow-photographer.webp
     deluxePrice: 380
-  - name: 'Block Party Snowboard'
-    description: 'Easy to spot from the lift. Impossible to deny it was you. 156 cm. Good First Board. <em>Department: Snowboards</em>'
-    price: 380
-    image: ../../look/leftcoast/products/snow-block-pile.webp
-    deluxePrice: 345
-    reviews:
-      - { text: 'Learned on this. Fell on this. Love this.', author: jim }
-  - name: 'Fresh Drip Snowboard'
-    description: 'Big wet letters for big wet snow. 156 cm. <em>Department: Snowboards</em>'
-    price: 380
-    image: ../../look/leftcoast/products/snow-drip-pile.webp
-    deluxePrice: 345
-  - name: 'Bubble Wrap Snowboard'
-    description: 'Forgives your turns. Will not forgive your parking. 156 cm. Good First Board. <em>Department: Snowboards</em>'
-    price: 380
-    image: ../../look/leftcoast/products/snow-bubble-pile.webp
-    deluxePrice: 345
   - name: 'Neon Street Snowboard'
-    description: 'The deck sold out in nine seconds. This one takes a bit longer to carry home. 156 cm. <em>Department: Snowboards</em>'
+    description: 'The deck sold out in nine seconds. This one takes a bit longer to carry home. 156 cm. Good First Board. <em>Department: Snowboards</em>'
     price: 380
     image: ../../look/leftcoast/products/snow-neon-street.webp
     deluxePrice: 345
@@ -262,18 +229,6 @@ products:
     image: ../../look/leftcoast/products/sticker-wide.webp
     reviews:
       - { text: 'Dog declined.', author: bender }
-  - name: 'Left Coast Sticker, Block'
-    description: 'Two rows, square corners. The loud one. <em>Department: Stickers</em>'
-    price: 3
-    image: ../../look/leftcoast/products/sticker-block.webp
-  - name: 'Left Coast Sticker, Drip'
-    description: 'Two rows, melting a little. Same here. <em>Department: Stickers</em>'
-    price: 3
-    image: ../../look/leftcoast/products/sticker-drip.webp
-  - name: 'Left Coast Sticker, Bubble'
-    description: 'Two rows, slanted. Looks fast even on a fridge. <em>Department: Stickers</em>'
-    price: 3
-    image: ../../look/leftcoast/products/sticker-bubble.webp
   - name: 'Long Exposure Print'
     description: 'The full picture from the deck, 18 by 24 inches. Smile. Or do not. <em>Department: Prints</em>'
     price: 28
