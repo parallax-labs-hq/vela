@@ -12,10 +12,11 @@ html[data-store="worstbuy"] {
 html[data-store="worstbuy"][data-store] {
   --burst: polygon(50% 0, 59% 12%, 71% 4%, 76% 18%, 90% 16%, 89% 30%, 100% 36%, 93% 48%, 100% 60%, 88% 67%, 90% 81%, 76% 81%, 71% 95%, 59% 88%, 50% 100%, 41% 88%, 29% 95%, 24% 81%, 10% 81%, 12% 67%, 0 60%, 7% 48%, 0 36%, 11% 30%, 10% 16%, 24% 18%, 29% 4%, 41% 12%);
   /* Picture slots. To use a finished picture, put it in this folder and change its name here. */
-  & .store-art { background-image: url(hero.svg); }   /* 1600 x 1200, see-through background */
-  & app-search-result .noResult { content: url(empty.svg); }   /* 1200 x 720 */
+  & .store-art { background-image: url(hero.webp); }   /* 1000 x 1100, see-through background */
+  & app-search-result .noResult { content: url(empty.webp); }   /* 1200 x 720, see-through background */
   & .store-hero { background: radial-gradient(#ffb787 2.4px, transparent 2.8px) 0 0 / 20px 20px, #ff6a13; }
   & .store-hero > div:first-child { transform: rotate(-1.5deg); }
+  & .store-art { max-height: 560px; }
   & .store-hero h1 { font-weight: 900; font-stretch: 125%; }
   & .store-hero p { background: #1c1653; color: #fff; padding: 8px 14px; width: fit-content; font-weight: 600; }
   & .store-hero .store-depts a:hover { background: #fff; color: #1c1653; }

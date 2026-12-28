@@ -136,3 +136,29 @@ products:
     limitPerUser: 5
     reviews:
       - { text: 'Now I work here, apparently.', author: uvogin }
+  - name: 'As-Is, the Helper Robot'
+    description: 'One owner. Then four more. Screen cracked, smile fine. Comes with the cart, because he will not let go of it. <em>Department: Leftovers</em>'
+    price: 199.99
+    image: ../../look/worstbuy/products/as-is.webp
+    quantity: 1
+    limitPerUser: 1
+    reviews:
+      - { text: 'Returned him Monday. He was home before me.', author: jim }
+      - { text: 'Finally, a robot with my work ethic.', author: bender }
+  - name: 'As-Is Tee'
+    description: 'As-Is on the front, regret on the inside. Ships unfolded, because nobody folded it. <em>Department: Leftovers</em>'
+    price: 24.99
+    image: ../../look/worstbuy/products/as-is-tee.webp
+    deluxePrice: 19.99
+  - name: 'As-Is Sticker'
+    description: 'Four inches, cut to shape. Covers one crack, or proudly points at it. <em>Department: Leftovers</em>'
+    price: 3.99
+    image: ../../look/worstbuy/products/as-is-sticker.webp
+    reviews:
+      - { text: 'Put it on my laptop. Now the laptop is as is.', author: admin }
+  - name: 'Employee of the Month Poster'
+    description: 'He has won it every month. Nobody else has applied. 18 by 24 inches. <em>Department: Leftovers</em>'
+    price: 14.99
+    image: ../../look/worstbuy/products/as-is-poster.webp
+    reviews:
+      - { text: 'I have worked here nine years.', author: uvogin }
