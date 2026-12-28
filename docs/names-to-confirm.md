@@ -797,7 +797,7 @@ Used in the [style guide](https://parallax-labs.org/brands/left-coast-boardshop/
 | "Bad weather is good news." | The store's headline |
 | Early Tide (was First Chair) | The paid membership |
 | Crossover | The secret prototype: one board that takes wheels or bindings |
-| Long Exposure, Palm Coast, Neon Canyon, Neon Street, Paint Alley, Data Tunnel | Skateboard and snowboard designs |
+| Long Exposure, Sticker Pile, Palm Coast, Neon Canyon, Neon Street, Paint Alley, Data Tunnel | Skateboard and snowboard designs |
 | leftcoastboardshop.example | The store's address |
 | leftcoast; Skateboards, Snowboards, Shirts, Stickers, Prints, Good First Board | The store's setting name and its departments |
 | Hot Pink Switch, Midnight Switch; Switch Skate Tee, Switch Snow Tee, Badge Tee, Shop Tee, the One-Ink and Two-Ink shirts; the Wide sticker | Gear in the store. All names, prices and jokes are in deploy/targets/juice-shop-leftcoast.yml |
