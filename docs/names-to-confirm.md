@@ -791,11 +791,11 @@ Used only in the [style guide](https://parallax-labs.org/brands/left-coast-board
 | Name | What it is |
 |---|---|
 | Left Coast Boardshop, Switch | **Picked by parallax 2026-12-28**: the skate and snowboard company that will replace Snapgram, and its raccoon |
-| Night Storm | The wave, mountain and lightning art on Switch's board (**art picked by parallax 2026-12-28**) |
+| Night Storm | The wave, mountain and lightning art. **Only on the board Switch holds (parallax 2026-12-28)** |
 | Midnight, Hot Pink, Switch Blue, Open Water, Storm Violet, Powder, Gold Tooth | The company's colors |
 | "Bad weather is good news." | The store's headline |
 | First Chair | The paid membership |
 | Crossover | The secret prototype: one board that takes wheels or bindings |
-| Acid Storm, Tail Stripes, Palm Coast, Neon Canyon, Neon Street, Paint Alley | Board designs |
+| Long Exposure, Block Party, Fresh Drip, Bubble Wrap, Palm Coast, Neon Canyon, Neon Street, Paint Alley, Data Tunnel | Skateboard and snowboard designs |
 | leftcoastboardshop.example | The store's address |
 | Wes Okada | Shipping lead, on the sample staff badge |
