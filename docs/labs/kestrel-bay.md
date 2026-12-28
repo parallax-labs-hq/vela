@@ -79,11 +79,13 @@ The practice store on ep-10 is OWASP Juice Shop dressed as one of three Kestrel 
 
 | Name | Type | What they want | Target |
 |---|---|---|---|
-| **Velvet Raccoon** | Criminal group | Money: card skimming and stolen logins for sale | Clamshell Pay merchants (Left Coast Boardshop, WorstBuy, Glitch & Grind) |
+| **Null Society** | Organized crime that talks like a movement | Money: card skimming and stolen logins for sale, wrapped in slogans about a cause | Clamshell Pay merchants (Left Coast Boardshop, WorstBuy, Glitch & Grind) |
 | **Static Gulls** | Hacktivists | Attention: defacing and leaking after Left Coast Boardshop starts selling its limited boards to paying First Chair members first | Left Coast Boardshop |
 | **Copperhand** | Insider or competitor espionage | Left Coast Boardshop's secret board designs, above all the **Crossover** prototype: one board that takes wheels in summer and bindings in winter | Left Coast Labs |
 
-They come back later in the year: Campaign 2's phishing is Velvet Raccoon, Campaign 4's missing Crossover prototype is Copperhand, and Campaign 16's red cell plays one of them.
+**Null Society** *(new 2026-12-28; it was Velvet Raccoon)* is a force in Kestrel Bay: organized, recruiting, and always ready with a statement. Its first line is "You are nothing to them." *(Draft storyline: it says it fights companies that collect too much data about people. Then it sells the data it steals. Students weigh what the group says against what it takes.)* Always write the full name.
+
+They come back later in the year: Campaign 2's phishing is Null Society, Campaign 4's missing Crossover prototype is Copperhand, and Campaign 16's red cell plays one of them.
 
 ## Schools and teachers (the whole pathway)
 
@@ -148,8 +150,8 @@ Each campaign's Briefing opens with a one-line in-world hook, usually a regular 
 
 | Campaign | Setting |
 |---|---|
-| 1 Open the SOC | Priya Hale opens Left Coast Boardshop's SOC; Mr. Theo Lindgren places the interns; profile Velvet Raccoon, Static Gulls, Copperhand |
-| 2 Left Coast's bad week | Velvet Raccoon phishing Left Coast Boardshop staff |
+| 1 Open the SOC | Priya Hale opens Left Coast Boardshop's SOC; Mr. Theo Lindgren places the interns; profile Null Society, Static Gulls, Copperhand |
+| 2 Left Coast's bad week | Null Society phishing Left Coast Boardshop staff |
 | 3 Kill chain and risk | Left Coast Boardshop |
 | 4 Secure the building | Left Coast Labs (formerly Brightloom Research); Copperhand |
 | 5 Attacks on the wire | Left Coast Boardshop's Foundry HQ office network; Harbor Point Clinic's HarborCare portal |
@@ -174,6 +176,7 @@ Each campaign's Briefing opens with a one-line in-world hook, usually a regular 
 5. Keep every name and the humor; Mr. Pendergast and Ms. Quill become **recurring customers** rather than running jokes (decided).
 6. **Keep WorstBuy** (decided).
 7. **Left Coast Boardshop** replaces Snapgram (decided 2026-12-28).
+8. **Null Society** replaces Velvet Raccoon as the criminal group (decided 2026-12-28).
 
 ## Next
 

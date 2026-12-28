@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-**Left Coast Boardshop** is the online skate and snowboard company headquartered in [Kestrel Bay](../kestrel-bay.md), and its week goes badly. Monday **Velvet Raccoon**'s phishing message, "You won a free board!", lands in Left Coast staff inboxes, and Mr. Gary Pendergast, a Foundry Tech High teacher and loyal Left Coast customer who has never stood on a board, forwards it to the whole faculty "to be safe". Wednesday someone starts guessing passwords on a staff computer. Friday a second Wi-Fi network with Left Coast's name appears in Glitch & Grind, the gaming café downstairs. Your team runs the SOC for the whole week on the same range: find each attack in Vela, prove what it reached, and put the control in place that stops it next time.
+**Left Coast Boardshop** is the online skate and snowboard company headquartered in [Kestrel Bay](../kestrel-bay.md), and its week goes badly. Monday **Null Society**'s phishing message, "You won a free board!", lands in Left Coast staff inboxes, and Mr. Gary Pendergast, a Foundry Tech High teacher and loyal Left Coast customer who has never stood on a board, forwards it to the whole faculty "to be safe". Wednesday someone starts guessing passwords on a staff computer. Friday a second Wi-Fi network with Left Coast's name appears in Glitch & Grind, the gaming café downstairs. Your team runs the SOC for the whole week on the same range: find each attack in Vela, prove what it reached, and put the control in place that stops it next time.
 
 | | |
 |---|---|

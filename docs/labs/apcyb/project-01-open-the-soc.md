@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Priya Hale, security chief at **Left Coast Boardshop**, the online skate and snowboard company headquartered in the Foundry district of [Kestrel Bay](../kestrel-bay.md), is opening the company's security operations center (SOC), and Mr. Theo Lindgren of Foundry Tech High has placed your team there as interns. Before anyone touches an attack, the team sets its rules: who does what, what the law allows and what every member signs. Then the team learns who it is up against by profiling three made-up attacker groups (**Velvet Raccoon**, **Static Gulls** and **Copperhand**) from evidence, and finishes by triaging an automated attack, first by hand and then with an AI triage helper that has to show its evidence for every call.
+Priya Hale, security chief at **Left Coast Boardshop**, the online skate and snowboard company headquartered in the Foundry district of [Kestrel Bay](../kestrel-bay.md), is opening the company's security operations center (SOC), and Mr. Theo Lindgren of Foundry Tech High has placed your team there as interns. Before anyone touches an attack, the team sets its rules: who does what, what the law allows and what every member signs. Then the team learns who it is up against by profiling three made-up attacker groups (**Null Society**, **Static Gulls** and **Copperhand**) from evidence, and finishes by triaging an automated attack, first by hand and then with an AI triage helper that has to show its evidence for every call.
 
 | | |
 |---|---|
@@ -177,7 +177,8 @@ Review material: the archived lab [Rules of engagement](archive/lab-01-rules-of-
 
 Left Coast Boardshop's leaders want to know **who** is coming after them, not just
 what happened. Three made-up attacks replay in Vela: A is
-**Velvet Raccoon**, a criminal crew after money; B is the **Static
+**Null Society**, an organized criminal group that talks like a
+movement ("You are nothing to them") and is after money; B is the **Static
 Gulls**, hacktivists angry that Left Coast now sells its limited boards to paying
 **First Chair** members first; C is **Copperhand**, a quiet insider after
 Left Coast's secret board designs. Each comes with a
@@ -350,7 +351,7 @@ settings) and switch the AI triage helper off.
 ### From Mission B
 
 - Range play threat-brief *(to build)*: three synthetic attacks with
-  the scenario engine (Velvet Raccoon's newest member with a noisy
+  the scenario engine (Null Society's newest recruit with a noisy
   scanner, the Static Gulls defacing the store, Copperhand exporting
   data at night), plus made-up case
   files. Profiles and expected rankings go on the instructor site.

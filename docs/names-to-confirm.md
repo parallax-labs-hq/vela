@@ -545,7 +545,7 @@ words of their day.
 | vela-setup **--store gg\|worstbuy** (recorded as STORE) | Which made-up store Juice Shop plays on ep-10: the G&G Shop (AP Networking, default) or WorstBuy's web store (AP Cybersecurity); replaces the Parallax Supply Co. branding |
 | deploy/targets/juice-shop-gg.yml, juice-shop-worstbuy.yml, gg-logo.svg, worstbuy-logo.svg | The two store brandings (themes bluegrey-lightgreen and deeporange-indigo, our own logos) |
 | store.worstbuy.example, shop.glitchandgrind.example, leftcoastboardshop.example | Extra lab DNS names for the practice store (store.snapgram.example and store.lab.example still work) |
-| Attacks A, B, C = Velvet Raccoon, Static Gulls, Copperhand (were "Campaigns A, B, C"; renamed 2026-12-17 so "Campaign" only means a Vela range campaign) | AP SEC Project 1's threat brief |
+| Attacks A, B, C = Null Society (was Velvet Raccoon until 2026-12-28), Static Gulls, Copperhand (were "Campaigns A, B, C"; renamed 2026-12-17 so "Campaign" only means a Vela range campaign) | AP SEC Project 1's threat brief |
 | Prairie Line Equipment added to the Kestrel Bay page | Already used in AP SEC Projects 8 and 11 |
 
 ## Approved 2026-12-17: hands-on work names (parallax)
@@ -822,3 +822,11 @@ parallax picked the company and its name. Rows higher up this page keep the old 
 | look-alike domain snagpram.example | leftcoastbaordshop.example |
 | Static Gulls angry about paid photo filters | angry that First Chair members get first pick of limited boards |
 | Copperhand after source code | after secret board designs |
+
+## Velvet Raccoon replaced by Null Society (2026-12-28)
+
+| Old name | New name |
+|---|---|
+| Velvet Raccoon | **Null Society, picked by parallax 2026-12-28.** An organized criminal group that talks like a movement, still after money. Never shorten it: NullCrew was a real group (2012), and NullBulge is a real one too. A quick web search found no group or brand called Null Society; it was not a full trademark search |
+| "You are nothing to them." | Its first line (draft, veto any) |
+| It says it fights companies that collect too much data, then sells what it steals | Its story (draft, veto any) |

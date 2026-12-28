@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Passwords are the most attacked control there is, and Left Coast Boardshop, the online skate and snowboard company in [Kestrel Bay](../kestrel-bay.md), wants proof that its accounts can survive Velvet Raccoon. Your team reads how ep-02 stores passwords, sets the password and lockout policy the written policy asks for, and lets the red cell guess online and crack offline. Then you add a time-based one-time code as a second factor, hand the red cell a real stolen password, and watch it fail.
+Passwords are the most attacked control there is, and Left Coast Boardshop, the online skate and snowboard company in [Kestrel Bay](../kestrel-bay.md), wants proof that its accounts can survive Null Society. Your team reads how ep-02 stores passwords, sets the password and lockout policy the written policy asks for, and lets the red cell guess online and crack offline. Then you add a time-based one-time code as a second factor, hand the red cell a real stolen password, and watch it fail.
 
 | | |
 |---|---|
