@@ -783,3 +783,19 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 | The 56 colorway names | Listed at [Glitch & Grind in 56 colorways](https://parallax-labs.org/brands/glitch-and-grind-colors/) |
 | Mocha, Mug Blue, Steam, Late Blue, Save Blue, Caramel, Crema, Grounds | Glitch & Grind's colors, in the [style guide](https://parallax-labs.org/brands/glitch-and-grind/) |
 | Refill | Glitch & Grind's mascot and the shop's helper, a mug in a headset |
+
+## Left Coast Boardshop style guide (2026-12-28, draft, veto any)
+
+Used only in the [style guide](https://parallax-labs.org/brands/left-coast-boardshop/). Nothing in the labs is renamed yet.
+
+| Name | What it is |
+|---|---|
+| Left Coast Boardshop, Switch | **Picked by parallax 2026-12-28**: the skate and snowboard company that will replace Snapgram, and its raccoon |
+| Night Storm | The wave, mountain and lightning art on Switch's board (**art picked by parallax 2026-12-28**) |
+| Midnight, Hot Pink, Switch Blue, Open Water, Storm Violet, Powder, Gold Tooth | The company's colors |
+| "Bad weather is good news." | The store's headline |
+| First Chair | The paid membership |
+| Crossover | The secret prototype: one board that takes wheels or bindings |
+| Acid Storm, Tail Stripes, Palm Coast, Neon Canyon, Neon Street, Paint Alley | Board designs |
+| leftcoastboardshop.example | The store's address |
+| Marcus Bell | Shipping lead, on the sample staff badge |
