@@ -217,6 +217,27 @@ class Instances(unittest.TestCase):
         text = text_of(TMP + "/etc/vela/targets/juice-shop-worstbuy-team-1.yml")
         self.assertIn("  name: 'WorstBuy, Team 1'", text)
 
+    def test_terminal_game(self):
+        """A game's own file is passed on, and its reset takes only seats that can exist."""
+        os.makedirs(vi.GAME_DIR, exist_ok=True)
+        path = vi.GAME_DIR + "/null-society.json"
+        self.addCleanup(os.remove, path)
+        with open(path, "w") as f:
+            json.dump({"game": "null-society", "title": "The Open Door", "port": 2200, "state": "up", "levels": [], "seats": [], "secret": "x"}, f)
+        self.assertEqual(vi.games(), [{"title": "The Open Door", "port": 2200, "state": "up", "levels": [], "seats": [],
+                                       "name": "null-society", "tool": "null-society"}])
+        tool = os.path.join(TMP, "game")
+        with open(tool, "w") as f:
+            f.write('#!/bin/sh\necho "OK $1 $2"\n[ "$2" != student-02 ]\n')
+        os.chmod(tool, 0o755)
+        with mock.patch.dict(vi.GAMES, {"null-society": tool}):
+            self.assertEqual(vi.obey("reset", "null-society:student-01", "admin1"), (True, "reset student-01"))
+            self.assertTrue(vi.obey("reset", "null-society:all", "admin1")[0])
+            self.assertFalse(vi.obey("reset", "null-society:student-02", "admin1")[0])
+            for bad in ("null-society:student-99", "null-society:all; reboot", "other:all", "null-society:"):
+                self.assertFalse(vi.obey("reset", bad, "admin1")[0], bad)
+            self.assertFalse(vi.obey("stop", "null-society:all", "admin1")[0])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -17,6 +17,7 @@ The commands are installed by `vela-setup` for the roles that use them:
 | `vela-hardware` | every provisioned device | Checks the device's own drives, memory, temperature, space and network ports, once a day and at every start, and shows a warning in Vela |
 | `vela-instances` | ep-10 (the practice target) | Runs a Juice Shop for every team: start, stop, reset and undo, and shows each team's progress in Vela |
 | `vela-https` | vela-01 | Encrypts the dashboard, shows its certificate's fingerprint, and pairs ep-10 so Vela's buttons work: [trust the certificate](setup/provision-vela-01.md#trust-the-certificate) |
+| `vela-ctfd` | vela-01 | Turns on CTFd, the scoreboard, and gives its address. Accounts, teams, scores and challenges are then run from Vela |
 | `vela-zone` | every provisioned device | Moves the device into a lab zone (a VLAN subnet) and back to zone 0 |
 | `vela-fault` | endpoints (ep-01 … ep-29) | Plants and clears named, harmless faults for troubleshooting labs |
 | `vela-play` | endpoints and sen-RT | Runs range plays: setup steps on an endpoint, scope-checked red-team steps on sen-RT |
@@ -205,6 +206,162 @@ sudo vela-instances log
 - **The Juice Shop version is fixed** (20.5.0), so challenges don't change in the middle of a unit.
 - **Memory:** 95 to 130 MB per store when idle in the test, and never more than 512 MB for a team store. Made for ep-10, not for a Raspberry Pi.
 - **To change a store's look,** edit its folder in [deploy/targets/look](../deploy/targets/look) (colors and pictures) or its settings file next to it (products and prices), then update ep-10.
+
+---
+
+## vela-ctfd: scores, teams and your own challenges
+
+CTFd is the website where students see their challenges and scores. It runs on
+vela-01 and looks like Null Society's own site. You run it from Vela's
+**Challenges** view: make accounts, form teams, and write challenges.
+
+> **First run.** Tested with a real CTFd and a real browser in the cloud
+> (2026-12-28). Not yet run on vela-01.
+
+### Turn it on
+
+**Before you start:** do [Reset from Vela, with buttons](#reset-from-vela-with-buttons)
+first. CTFd needs https, an admin sign-in and a paired ep-10.
+
+1. **vela-01:** connect the update network. Get the newest Vela:
+
+```
+sudo vela-setup --update
+```
+
+2. **ep-10:** connect the update network. Get the newest Vela there too:
+
+```
+sudo vela-setup --update
+```
+
+3. **vela-01:** turn CTFd on. The first time, it downloads about 180 MB:
+
+```
+sudo vela-ctfd on
+```
+
+   **You should see:** "OK    CTFd is on: https://10.44.0.10:8444" (demo cart:
+   https://10.44.0.110:8444).
+
+4. **vela-01:** disconnect the update network.
+5. **Your browser:** open Vela, sign in as an admin and select **Challenges**.
+
+   **You should see:** the panels **CTFd** and **Challenge editor**. Not there?
+   Select **Reset layout** at the bottom left.
+
+### Make the accounts
+
+1. In the **CTFd** panel, set the number and the kind:
+
+| Box | Fill in | What it does |
+|---|---|---|
+| The number | 24 | How many accounts: up to 40 students, or up to 12 teams |
+| **students** | Pick this for most classes | student-01, student-02 and so on. Each student signs in alone |
+| **team sign-ins** | Pick this to share | team-1, team-2 and so on. One sign-in for the whole team |
+
+2. Select **Make accounts**.
+3. Select **Print cards**, or **Copy**. **Vela shows the passwords only once.**
+4. Cut the cards and hand them out. Keep your own list of who has which number.
+   Never type a student's name into Vela or CTFd.
+
+**Lost a card?** Open the student's line and select **New password**.
+
+### Alone or in teams
+
+Everyone starts alone. To form teams, set **Teams of** and select **Put students
+in teams**. To move one student, open their line and pick a team, or **Plays
+alone**.
+
+- **A team's score** is the sum of what its members solved. Each challenge counts
+  once, even if two members solve it.
+- **Students who change teams** take what they solved with them.
+
+### Who may sign in
+
+Students can sign in to CTFd after they finish Null Society's terminal game, The
+Open Door. That happens by itself, within a minute. You can also open the door:
+
+| Button | What it does |
+|---|---|
+| **Let in** | Lets one student in. Use it for someone who is stuck |
+| **Lock** | Locks one student out |
+| **Let everyone in** | No game needed. Use it for a class that skips the game |
+| **Only those who finish** | Ends **Let everyone in**. Whoever finished, or was let in alone, stays in |
+| **Lock everyone out** | Everyone has to finish the game again. Use it for a new class |
+
+Students open this address and accept the browser warning the way
+[you did for Vela](setup/provision-vela-01.md#trust-the-certificate) (demo cart:
+https://10.44.0.110:8444):
+
+```
+https://10.44.0.10:8444
+```
+
+### Add challenges
+
+**The quick way:** in the **Challenge editor**, select **Add the starter set**. It
+adds eight challenges for the WorstBuy practice store, ready to use. They start
+hidden: open each one and select **Show to students**.
+
+**Write your own:** select **New challenge**, fill it in and select **Save**. Then
+select **Show to students**.
+
+| Box | Fill in | What it is |
+|---|---|---|
+| **Title** | Which layer broke? | The name students see |
+| **Tool** | Question | Question, Juice Shop, DVWA or Null Society |
+| **Points** | 10 | What it is worth |
+| **Built-in challenge** | Score Board | Only for the other tools: which of their challenges this is |
+| **Group** | Week 1 | The heading students see it under |
+| **Story** | The link light is off. Which layer do you check first? | The task |
+| **Hints** | One per line | Free for students to open |
+| **Answers** | One per line | Any of them counts. Only for Question and DVWA |
+| **Course standards** | apcyb:5.6 | Only you see these |
+
+**Who checks the answer?**
+
+| Tool | How it is solved |
+|---|---|
+| Question | The student types the answer in CTFd |
+| Juice Shop | By itself, within a minute, when the student's store or team's store shows it solved |
+| DVWA | The student types an answer, because DVWA can't tell |
+| Null Society | By itself. Vela adds the game's levels on its own |
+
+Juice Shop points go to the team with the same name as the store: what team 2
+solves in Team 2's store scores for team-2. The class store scores for nobody.
+**Students who play alone have no store of their own,** so form teams for Juice
+Shop challenges.
+
+**Share a set:** **Save all to a file** leaves the answers out, so the file is safe
+to share. **Load a file** adds the challenges you don't have yet, hidden.
+
+### Start over
+
+| Button | What it does |
+|---|---|
+| **Reset scores** (in a team's line) | Clears that team |
+| **Reset every score** | Clears everyone |
+| **Undo last reset** | Puts the scores back |
+| **Freeze scoreboard** | Students keep seeing the scores as they are now. Good for the last ten minutes |
+
+A challenge that was solved before the reset scores again only when it is solved
+again, so reset the team's store or game seat too.
+
+### The other commands
+
+| Command on vela-01 | What it does |
+|---|---|
+| sudo vela-ctfd | Is it on, and where |
+| sudo vela-ctfd off | Turns it off. Everything is kept |
+| sudo vela-ctfd admin | The sign-in for CTFd's own admin pages. You rarely need them |
+
+### Good to know
+
+- **Backups** of vela-01 include CTFd ([backup](setup/backup-restore-vela-01.md)).
+- **Points need a paired ep-10.** Otherwise anyone on the network could send made-up solves.
+- **Memory:** CTFd used about 115 MB in the test, and never gets more than 1 GB. Made for vela-01, not for a Raspberry Pi.
+- **CTFd's version is fixed** (3.8.9).
 
 ---
 

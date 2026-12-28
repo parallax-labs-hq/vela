@@ -143,7 +143,7 @@ LIVE pcaps never leave the sensor and never enter a repo (hard rule 3).
 
 | Tool | Purpose | CPU | RAM | Runs on | Phase |
 |---|---|---|---|---|---|
-| CTFd | Scoreboard and challenges | low | ~0.5–1 GB with DB | server | 6 |
+| CTFd | Scoreboard and challenges | low | about 115 MB when idle (1 GB limit) | server | 6, built |
 | Class aggregation | Collects events from every sensor | 1 core | 1–4 GB | server | 6 |
 
 ## 5. What this means for the topology

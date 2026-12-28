@@ -1,6 +1,6 @@
 # 0008. Challenge control: one admin panel per challenge tool
 
-- **Status:** Accepted by parallax (2026-12-26). Steps 1 to 3 are built; the rest is not
+- **Status:** Accepted by parallax (2026-12-26). Steps 1 to 4 are built; step 5 is in work
 - **Date:** 2026-12-25
 - **Phase:** 6 (classroom tools)
 - **Decided by:** parallax
@@ -194,6 +194,13 @@ instead of waiting for Juice Shop to announce it.
 **Step 3 built 2026-12-26** ([ADR 0009](0009-https.md)): https, and Reset, Undo,
 Start and Stop buttons. ep-10 asks vela-01 for orders, so nothing listens on
 ep-10.
+
+**Step 4 built 2026-12-28** ([ADR 0010](0010-ctfd.md)): CTFd, its panel and the
+challenge editor.
+
+**Step 5 changed by parallax 2026-12-28:** the terminal game is Null Society's,
+not the Ferry Terminal. Its first chapter is **The Open Door**, with 32 levels,
+and finishing it opens CTFd.
 
 | Step | What you get | Needs |
 |---|---|---|

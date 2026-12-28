@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# vela-ctfd: the class's CTFd scoreboard on vela-01, run from Vela's Challenges view (ADR 0010).
+#
+#   sudo vela-ctfd            is it on, and where
+#   sudo vela-ctfd on         turn it on (the first time: on the update network, to download it)
+#   sudo vela-ctfd off        turn it off; challenges, accounts and scores are kept
+#   sudo vela-ctfd admin      the sign-in for CTFd's own admin pages
+#
+# Guide: docs/range-tools.md
+set -euo pipefail
+ENV=/etc/vela/vela.env ROLEFILE=/etc/vela/lab-role COMPOSE=/opt/vela/deploy/server/compose.yaml
+die() { echo "STOP  $*" >&2; exit 1; }
+val() { grep -E "^$1=" "${2:-$ENV}" 2>/dev/null | tail -1 | cut -d= -f2- || true; }
+put() { if grep -qE "^$1=" "$ENV"; then sed -i "s|^$1=.*|$1=$2|" "$ENV"; else printf '%s=%s\n' "$1" "$2" >> "$ENV"; fi; }
+random() { od -An -N"$1" -tx1 /dev/urandom | tr -d ' \n'; }
+
+case "${1:-status}" in -h|--help|help) sed -n '2,/^set/p' "$0" | grep '^#' | sed 's/^# \{0,1\}//'; exit 0 ;; esac
+[[ $EUID -eq 0 ]] || die "run it with sudo: sudo vela-ctfd ${1:-}"
+[[ -f "$ENV" && -f "$COMPOSE" && "$(val ROLE "$ROLEFILE")" == server ]] || die "CTFd runs on the Vela server (vela-01) only."
+IMAGE=$(sed -nE 's|^ *image: (docker.io/ctfd/ctfd:[0-9.]+).*|\1|p' "$COMPOSE" | head -1)
+[[ -n "$IMAGE" ]] || die "no CTFd version named in $COMPOSE. Run: sudo vela-setup --update"
+URL="https://$(val ADDRESS "$ROLEFILE"):8444"
+answers() { curl -fsS -m 10 --noproxy '*' --cacert /etc/vela/tls/vela.crt -o /dev/null https://localhost:8444/login 2>/dev/null; }
+
+case "${1:-status}" in
+  on)
+    [[ -f /etc/vela/tls/vela.crt && ! -f /etc/vela/tls/off ]] || die "CTFd needs https, so nobody can read students' passwords. Run first: sudo vela-https on"
+    if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
+      echo "Downloading CTFd (about 180 MB)"
+      docker pull -q "$IMAGE" >/dev/null || die "the download failed. Connect the update network, then run it again."
+    fi
+    data=$(val VELA_DATA_ROOT); data=${data:-/var/lib/vela}
+    install -d -m 700 -o 1001 -g 1001 "$data/store/ctfd"
+
+    [[ -n "$(val VELA_CTFD_TOKEN)" ]] || put VELA_CTFD_TOKEN "ctfd_$(random 32)"
+    [[ -n "$(val VELA_CTFD_PASSWORD)" ]] || put VELA_CTFD_PASSWORD "$(random 8)"
+    [[ -n "$(val VELA_CTFD_SECRET)" ]] || put VELA_CTFD_SECRET "$(random 32)"
+    put VELA_CTFD_URL http://vela-ctfd:8000
+    put COMPOSE_PROFILES ctfd
+    chmod 640 "$ENV"
+    echo "Starting CTFd. Vela restarts with it, which takes about a minute"
+    systemctl restart vela
+    for _ in $(seq 60); do answers && break; sleep 2; done
+    answers || die "CTFd does not answer yet. Wait a minute, then run: sudo vela-ctfd"
+    echo "OK    CTFd is on: $URL"
+    echo "      Next: sign in to Vela as an admin and open the Challenges view" ;;
+  off)
+    [[ -n "$(val VELA_CTFD_URL)" ]] || { echo "CTFd is already off"; exit 0; }
+    systemctl stop vela                          # while the profile is still on, so its container goes too
+    put VELA_CTFD_URL ""; put COMPOSE_PROFILES ""
+    systemctl start vela
+    echo "OK    CTFd is off. Its challenges, accounts and scores are kept. Turn it back on: sudo vela-ctfd on" ;;
+  admin)
+    [[ -n "$(val VELA_CTFD_PASSWORD)" ]] || die "CTFd has not been turned on yet: sudo vela-ctfd on"
+    echo "CTFd's own admin pages: $URL/admin"
+    echo "Name:     vela"
+    echo "Password: $(val VELA_CTFD_PASSWORD)"
+    echo "Vela's Challenges view does the everyday jobs." ;;
+  status)
+    if [[ -z "$(val VELA_CTFD_URL)" ]]; then echo "CTFd is OFF. Turn it on: sudo vela-ctfd on"
+    elif answers; then echo "CTFd is ON:  $URL"
+    else echo "CTFd is on, but does not answer. Look at what it says: sudo docker logs --tail 20 vela-server-vela-ctfd-1"; exit 1; fi ;;
+  *) die "vela-ctfd knows: on, off, admin. With nothing after it, it says whether CTFd is on." ;;
+esac

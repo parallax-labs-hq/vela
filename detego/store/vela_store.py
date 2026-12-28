@@ -50,6 +50,7 @@ except ImportError:   # pragma: no cover
 
 
 import vela_accounts   # next to this file
+import vela_ctfd
 
 
 def env(name, default=""):
@@ -70,6 +71,10 @@ CFG = {
     # Https (ADR 0009): on while this folder holds vela.crt and vela.key (sudo vela-https). Empty = never.
     "tls_dir": env("VELA_TLS_DIR"),
     "https_port": int(env("VELA_HTTPS_PORT", "8443")),
+    # CTFd (ADR 0010): the scoreboard, when sudo vela-ctfd turned it on. Students reach it over https only.
+    "ctfd_url": env("VELA_CTFD_URL"),
+    "ctfd_token": env("VELA_CTFD_TOKEN"),
+    "ctfd_port": int(env("VELA_CTFD_PORT", "8444")),
     "ui_dir": env("VELA_UI_DIR", str(Path(__file__).resolve().parent.parent.parent / "ui")),
     "retention_hours": float(env("VELA_RETENTION_HOURS", "72")),
     "forward_url": env("VELA_FORWARD_URL"),
@@ -578,6 +583,9 @@ def hardware_doc(h):
 
 INSTANCES = {}                 # device -> latest report from vela-instances: its practice targets, newest only
 INSTANCE_NAMES = re.compile(r"store|dvwa|team-([1-9]|1[0-2])")
+GAMES = ("null-society",)      # terminal games on ep-10: seats and levels instead of one score
+GAME_KEY = re.compile(r"[a-z0-9-]{1,40}")
+CTFD = None                    # vela_ctfd.CTFd, set by main() when CTFd is on
 INSTANCE_STATES = ("up", "starting", "stopped")
 
 
@@ -591,6 +599,16 @@ def instances_doc(d):
     # Times come from ep-10's own clock, which a closed lab never corrects: turn them into ours.
     rows, off = [], time.time() - num(d["now"]) if num(d.get("now")) else 0
     for i in d["instances"][:20]:
+        if isinstance(i, dict) and i.get("name") in GAMES and i.get("state") in INSTANCE_STATES:
+            levels = [{"key": x["key"], "title": str(x.get("title", ""))[:80], "points": int(num(x.get("points"), 10000))}
+                      for x in (i.get("levels") if isinstance(i.get("levels"), list) else [])[:100] if isinstance(x, dict) and GAME_KEY.fullmatch(str(x.get("key")))]
+            keys = {x["key"] for x in levels}
+            seats = [{"name": s["name"], "done": {k: num(t) + off for k, t in s["done"].items() if k in keys and num(t)}}
+                     for s in (i.get("seats") if isinstance(i.get("seats"), list) else [])[:60]
+                     if isinstance(s, dict) and vela_ctfd.SEAT.fullmatch(str(s.get("name"))) and isinstance(s.get("done"), dict)]
+            rows.append({"name": i["name"], "tool": i["name"], "title": str(i.get("title", ""))[:60], "port": int(num(i.get("port"), 65535)),
+                         "state": i["state"], "levels": levels, "seats": seats})
+            continue
         if not isinstance(i, dict) or not INSTANCE_NAMES.fullmatch(str(i.get("name"))) or i.get("state") not in INSTANCE_STATES:
             continue
         r = {"name": i["name"], "tool": "dvwa" if i["name"] == "dvwa" else "juice-shop", "port": int(num(i.get("port"), 65535)), "state": i["state"]}
@@ -601,6 +619,8 @@ def instances_doc(d):
                 recent = [x for x in i.get("recent") or [] if isinstance(x, dict)] if isinstance(i.get("recent"), list) else []
                 r.update(solved=num(i["solved"], 999), usable=num(i.get("usable"), 999),
                          recent=[{"name": str(x.get("name", ""))[:80], "stars": int(num(x.get("stars"), 6)), "at": num(x.get("at")) + off} for x in recent[:5]])
+                if isinstance(i.get("done"), dict):
+                    r["done"] = {str(k)[:80]: num(t) + off for k, t in list(i["done"].items())[:200] if num(t)}
         rows.append(r)
     return {"store": str(d.get("store", ""))[:40], "received": time.time(), "instances": rows}
 
@@ -610,8 +630,30 @@ def instances_view():
         order_sweep()
         orders = [dict(o) for o in ORDERS]
     with HEALTH_LOCK:
-        return [dict(d, device=n, now=time.time(), orders_on=machine_here(n), orders=[o for o in orders if o["device"] == n][-8:])
+        return [dict(d, instances=[{k: v for k, v in i.items() if k != "done"} for i in d["instances"]], device=n, now=time.time(), orders_on=machine_here(n), orders=[o for o in orders if o["device"] == n][-8:])
                 for n, d in sorted(INSTANCES.items())]
+
+
+def credit(doc):
+    """Solves on a paired machine become points for the CTFd account of the same name."""
+    done, finished = [], []
+    if not CTFD:
+        return
+    for i in doc["instances"]:
+        if i["tool"] == "juice-shop" and i["name"] != "store":
+            done += [(i["name"], "juice-shop", k, t) for k, t in i.get("done", {}).items()]
+        for s in i.get("seats", []):
+            done += [(s["name"], i["tool"], k, t) for k, t in s["done"].items()]
+            if i["tool"] == vela_ctfd.GAME and i["levels"] and len(s["done"]) == len(i["levels"]):
+                finished.append((s["name"], max(s["done"].values())))
+    try:
+        for i in doc["instances"]:
+            if i.get("levels"):
+                CTFD.levels(i["tool"], i["title"], i["levels"])
+        if (done or finished) and CTFD.credit(done, finished):
+            publish("ctfd", {})
+    except vela_ctfd.Problem as ex:
+        print("vela-store: points not passed on, trying again with the next report: %s" % ex, flush=True)
 
 
 FLOW_BUDGET = {"sec": 0, "used": 0}
@@ -660,7 +702,9 @@ def ingest(events, store, forward=True):
         if ds == "vela.instances":        # practice targets on ep-10, from scripts/vela-instances (latest only, not stored)
             d, name = instances_doc(e["vela"].get("instances")), str(e["vela"]["sensor"] or "")[:40]
             with HEALTH_LOCK:
-                keep_it = bool(d and name and (name in INSTANCES or len(INSTANCES) < 20))
+                # Anyone on the lab network can post here, so a paired machine's own report always wins.
+                sure = INSTANCES.get(name, {})
+                keep_it = bool(d and name and (name in INSTANCES or len(INSTANCES) < 20)) and not (sure.get("sure") and time.time() - sure["received"] < 70)
                 if keep_it:
                     INSTANCES[name] = d
             if keep_it:
@@ -991,7 +1035,7 @@ COOKIE = "vela_session"
 # Everything else under / that is not listed needs a sign-in once sign-in is on.
 OPEN_GET = ("/api/health", "/api/host/check", "/api/me")
 OPEN_POST = ("/api/ingest", "/api/login", "/api/logout")
-MACHINE_POST = ("/api/pair", "/api/orders/next", "/api/orders/result")   # paired machines: https and a key of their own
+MACHINE_POST = ("/api/pair", "/api/orders/next", "/api/orders/result", "/api/report")   # paired machines: https and a key of their own
 STREAM_RECHECK = 15   # seconds between sign-in checks on an open live stream
 OPEN_USER = {"name": "", "level": "admin"}   # sign-in off: everyone may do everything, as before
 
@@ -1075,7 +1119,10 @@ def machine_here(device):
 def order_new(device, order, target, by):
     """Returns (order, None) or (None, why not)."""
     with HEALTH_LOCK:
-        known = {i["name"] for i in INSTANCES.get(device, {}).get("instances", [])}
+        here = INSTANCES.get(device, {}).get("instances", [])
+        known = {i["name"] for i in here if i["tool"] not in GAMES}
+        if order == "reset":               # one seat of a game, or all of them
+            known |= {"%s:%s" % (i["name"], s) for i in here if i["tool"] in GAMES for s in [x["name"] for x in i["seats"]] + ["all"]}
     if order not in ORDER_KINDS or not (target in known or (target == "teams" and order == "reset" and any(n.startswith("team-") for n in known))):
         return None, "that device has no such target"
     if target == "dvwa" and order in ("reset", "undo"):
@@ -1084,6 +1131,8 @@ def order_new(device, order, target, by):
         order_sweep()
         if not machine_here(device):
             return None, "%s is not connected for orders" % device
+        if ":" in target and any(o["device"] == device and o["state"] in ("waiting", "running") and o["target"].split(":")[0] == target.split(":")[0] for o in ORDERS):
+            return None, "still busy with the last order for that game"
         if any(o["device"] == device and o["state"] in ("waiting", "running") and (o["target"] == target or "teams" in (o["target"], target)) for o in ORDERS):
             return None, "still busy with the last order for that target"
         o = {"id": uuid.uuid4().hex[:12], "device": device, "order": order, "target": target, "by": by, "at": time.time(), "state": "waiting", "text": ""}
@@ -1304,6 +1353,15 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(400, {"error": "bad json"})
         except sqlite3.Error:
             return self._send(503, {"error": "accounts not readable"})
+        if path == "/api/report":
+            d = instances_doc(body.get("instances"))
+            if not d:
+                return self._send(400, {"error": "not a report"})
+            with HEALTH_LOCK:
+                INSTANCES[name] = dict(d, sure=True)
+            publish("instances", instances_view())
+            self._send(200, {"ok": True})
+            return credit(d)
         if path == "/api/orders/next":
             new = not machine_here(name)
             if new:
@@ -1317,14 +1375,43 @@ class Handler(BaseHTTPRequestHandler):
         publish("instances", instances_view())
         return self._send(200, {"ok": ok})
 
+    def may_order(self):
+        """Admins only, signed in, and never over plain http. Says why not, or returns True."""
+        if self.user is OPEN_USER:
+            self._refuse(403, "turn on sign-in first: on the server, run sudo vela-accounts add NAME --level admin")
+        elif not self.private():
+            self._refuse(403, "https only")
+        elif not vela_accounts.at_least(self.user["level"], "admin"):
+            self._refuse(403, "admins only")
+        else:
+            return True
+        return False
+
+    def ctfd(self, path, args):
+        """The CTFd panel and the challenge editor. Even looking is for signed-in admins: hidden challenges and answers are in here."""
+        if not self.may_order():
+            return None
+        if CTFD is None:
+            return self._refuse(404, "CTFd is off: on the server, run sudo vela-ctfd on")
+        try:
+            if self.command == "POST":
+                out = CTFD.change(self._json_body(vela_ctfd.MAX_FILE), self.user["name"])
+                publish("ctfd", {})
+                return self._send(200, out)
+            if path == "/api/ctfd/challenge":
+                return self._send(200, CTFD.challenge(args.get("id", "")))
+            if path == "/api/ctfd/file":
+                return self._send(200, CTFD.file())
+            return self._send(200, CTFD.view())
+        except vela_ctfd.Problem as ex:
+            return self._send(409, {"error": str(ex)[:1].upper() + str(ex)[1:]})
+        except (ValueError, AttributeError, TypeError, KeyError):
+            return self._send(400, {"error": "Vela could not read that"})
+
     def order(self):
         """A button in the Challenges view. Admins only, signed in, and never over plain http."""
-        if self.user is OPEN_USER:
-            return self._refuse(403, "turn on sign-in first: on the server, run sudo vela-accounts add NAME --level admin")
-        if not self.private():
-            return self._refuse(403, "https only")
-        if not vela_accounts.at_least(self.user["level"], "admin"):
-            return self._refuse(403, "admins only")
+        if not self.may_order():
+            return None
         try:
             body = self._json_body(64 * 1024)
             o, why = order_new(str(body.get("device", "")), str(body.get("order", "")), str(body.get("target", "")), self.user["name"])
@@ -1353,6 +1440,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._refuse(403, "view only: this sign-in can't change anything")
         if path == "/api/orders":
             return self.order()
+        if path == "/api/ctfd":
+            return self.ctfd(path, {})
         if path == "/api/pcaps/keep":
             try:
                 name = str(self._json_body().get("name", ""))
@@ -1400,7 +1489,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(401, {"error": "sign in first"}) if path.startswith("/api") else self.static(path)
         if path in ("/api/config", "/api/config.js"):
             cfg = dict(public_config(), user=None if self.user is OPEN_USER else self.user,
-                       private=self.private(), https="https://%s/" % self.https_host() if Tls.context() else "")
+                       private=self.private(), https="https://%s/" % self.https_host() if Tls.context() else "",
+                       ctfd="https://%s:%d/" % (self.https_host().rsplit(":", 1)[0], CFG["ctfd_port"]) if CTFD else "")
             if path == "/api/config":
                 return self._send(200, cfg)
             return self._send(200, "window.VELA_CONFIG = %s;\n" % json.dumps(cfg), TYPES[".js"])
@@ -1464,6 +1554,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {"wiring": self.store.wiring()})
         if path == "/api/hardware":       # latest hardware check per device, from vela-hardware
             return self._send(200, {"devices": self.store.hardware()})
+        if path in ("/api/ctfd", "/api/ctfd/challenge", "/api/ctfd/file"):
+            return self.ctfd(path, args)
         if path == "/api/instances":      # practice targets and each team's progress, from vela-instances
             return self._send(200, {"devices": instances_view()})
         if self.blue("GET", path, args):
@@ -1578,6 +1670,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
+    global CTFD
     store = Store(os.path.join(CFG["data_dir"], "vela.sqlite3"))
     Handler.store = store
     Handler.accounts = vela_accounts.Accounts(CFG["data_dir"])
@@ -1593,6 +1686,11 @@ def main():
     if CFG["tls_dir"]:
         https = HttpsServer((CFG["bind"], CFG["https_port"]), Handler)
         threading.Thread(target=https.serve_forever, daemon=True).start()
+        if CFG["ctfd_url"] and CFG["ctfd_token"]:
+            CTFD = vela_ctfd.Gate.ctfd = vela_ctfd.CTFd(CFG["ctfd_url"], CFG["ctfd_token"], CFG["data_dir"])
+            vela_ctfd.Gate.cookie, vela_ctfd.Gate.look_dir = COOKIE, Path(CFG["ui_dir"]) / "null"
+            gate = HttpsServer((CFG["bind"], CFG["ctfd_port"]), vela_ctfd.Gate)
+            threading.Thread(target=gate.serve_forever, daemon=True).start()
     print("vela-store %s role=%s mode=%s sensor=%s listen=%s:%d ui=%s forward=%s" % (
         SCHEMA_VERSION, CFG["role"], CFG["mode"], CFG["sensor"], CFG["bind"], CFG["port"], CFG["ui_dir"], CFG["forward_url"] or "-"), flush=True)
     srv.serve_forever()

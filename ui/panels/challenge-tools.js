@@ -9,6 +9,7 @@
     var m = Math.floor(sec / 60), h = Math.floor(m / 60), d = Math.floor(h / 24);
     return d >= 1 ? d + (d === 1 ? " day ago" : " days ago") : h >= 1 ? h + " h ago" : m >= 1 ? m + " min ago" : "just now";
   }
+  Vela.ctfTools = { esc: esc, ago: ago };
   function title(name) { return name === "store" ? "Class store" : name === "dvwa" ? "DVWA" : name.replace("team-", "Team "); }
 
   /* Why there are no buttons here, or "" when there are. */
@@ -24,7 +25,7 @@
     return '<button type="button" class="mc-check" data-device="' + esc(r.device) + '" data-order="' + order + '" data-target="' + esc(r.name) + '"' + (again ? " data-again" : "") + ">" + label + "</button>";
   }
   var DOING = { reset: "Resetting", undo: "Putting progress back", start: "Starting", stop: "Stopping" };
-  function lastOrder(r) { return (r.orders || []).filter(function (o) { return o.target === r.name || (o.target === "teams" && /^team-/.test(r.name)); }).pop(); }
+  function lastOrder(r) { return (r.orders || []).filter(function (o) { return o.target === r.name || (o.target || "").split(":")[0] === r.name || (o.target === "teams" && /^team-/.test(r.name)); }).pop(); }
   function busy(r) { var o = lastOrder(r); return o && (o.state === "waiting" || o.state === "running") ? o : null; }
   function buttons(r) {
     if (r.why) return "";
@@ -51,14 +52,14 @@
 
   function panel(tool, caption, empty, draw) {
     return {
-      title: tool === "dvwa" ? "DVWA" : "Juice Shop", caption: caption,
+      title: { "dvwa": "DVWA", "null-society": "Null Society" }[tool] || "Juice Shop", caption: caption,
       mount: function (body, feed, head) {
         var devices = [], got = Date.now(), asking = 0;
         body.classList.add("hw", "ct");
         body.addEventListener("click", function (e) {
           var b = e.target.closest("button[data-order]"); if (!b) return;
           if (b.hasAttribute("data-again")) {            // the whole class: ask once more, in place
-            b.removeAttribute("data-again"); b.textContent = "Yes, reset every team"; b.classList.add("ct-sure");
+            b.removeAttribute("data-again"); b.textContent = b.dataset.sure || "Yes, reset every team"; b.classList.add("ct-sure");
             asking = Date.now(); return;
           }
           asking = 0; b.disabled = true;
@@ -100,6 +101,27 @@
         '<div class="ct-how">' + list[0].why + "</div>" +
         '<p class="ct-how">To give a team a clean store, type this on ' + esc(Vela.label(list[0].device)) + ". Its progress is saved first, and <b>undo</b> puts it back.</p>" +
         "<pre>sudo vela-instances reset team-1</pre>");
+    });
+
+  /* A terminal game: every seat, and which of its locks are open. */
+  Vela.panels["null-society"] = panel("null-society",
+    "The terminal game: how far each student has got. Finishing it opens CTFd for them.",
+    "The terminal game has not reported yet. It runs on ep-10.",
+    function (list) {
+      return list.map(function (r) {
+        var levels = r.levels || [], o = busy(r), bad = lastOrder(r);
+        var seats = (r.seats || []).map(function (s) {
+          var n = Object.keys(s.done).length, all = levels.length && n === levels.length;
+          var next = levels.filter(function (l) { return !s.done[l.key]; })[0], last = levels.filter(function (l) { return s.done[l.key]; }).sort(function (a, b) { return s.done[b.key] - s.done[a.key]; })[0];
+          return '<div class="cg-seat"><span class="cg-name">' + esc(s.name) + '</span><span class="ct-track" title="' + esc(all ? "Finished" : next ? "Working on: " + next.title : "") + '"><i style="width:' + (100 * n / Math.max(1, levels.length)) + '%"></i></span><span class="cg-n">' + n + " of " + levels.length + "</span>" +
+            '<span class="dim cg-last">' + (all ? "Finished" : last ? esc(last.title) + ", " + ago(r.now - s.done[last.key]) : "Not started") + "</span>" +
+            (r.why || o || !n ? "<span></span>" : button({ device: r.device, name: r.name + ":" + s.name }, "reset", "Reset", true).replace("data-again", 'data-again data-sure="Yes, start ' + esc(s.name) + ' over"')) + "</div>";
+        }).join("");
+        return '<div class="hw-dev"><div class="hw-line"><b>' + esc(r.title || "Terminal game") + "</b>" + state(r) + '<span class="dim">' + esc(Vela.label(r.device)) + " port " + r.port + "</span></div>" + (seats || '<p class="dim">No seats yet.</p>') +
+          (o ? '<p class="hw-item ct-busy" role="status">Resetting ' + esc(o.target.split(":")[1]) + "…</p>" : "") +
+          (bad && bad.state === "failed" && r.now - bad.at < 300 ? '<p class="hw-item ct-failed">✕ ' + esc(bad.text || "That did not work.") + "</p>" : "") +
+          (r.why ? '<div class="ct-how">' + r.why + "</div>" : seats && !o ? '<div class="mc-actions ct-all">' + button({ device: r.device, name: r.name + ":all" }, "reset", "Reset every seat", true).replace("data-again", 'data-again data-sure="Yes, start everyone over"') + "</div>" : "") + "</div>";
+      }).join("");
     });
 
   Vela.panels["dvwa"] = panel("dvwa",

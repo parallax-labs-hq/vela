@@ -201,6 +201,36 @@
       notes: "The whole class shares one DVWA. To clean it, open Setup / Reset DB in DVWA and select Create / Reset Database."
     },
 
+    "null-society": {
+      docs: [["Vela range tools", "https://github.com/parallax-labs-hq/vela/blob/main/docs/range-tools.md", "vela"], ["GNU Bash manual", "https://www.gnu.org/software/bash/manual/", "vendor"]],
+      targets: ["apcyb:5.2.B", "netplus:4.3"],
+      what: "Null Society's terminal game on ep-10: every student's seat, and how many of its locks they have opened. Finishing it opens CTFd for that student.",
+      terms: [["Seat", "One student's own copy of the game. Its answers fit no other seat."], ["Lock", "One level. Its answer signs in to the next one."]],
+      questions: ["Which lock holds the most people up?", "Why does every seat get its own answers?"],
+      deep: { title: "What the words mean", rows: [["UP", "The game answers"], ["STARTING", "Running, not answering yet: give it a minute"], ["STOPPED", "Turned off on ep-10"], ["NO REPORT", "ep-10 has been silent for over a minute"]] },
+      notes: "Reset gives a seat a new start and new answers. CTFd stays open for a student who already finished; lock it from the CTFd panel."
+    },
+
+    "ctfd": {
+      docs: [["CTFd documentation", "https://docs.ctfd.io/", "vendor"], ["Vela range tools: vela-ctfd", "https://github.com/parallax-labs-hq/vela/blob/main/docs/range-tools.md", "vela"]],
+      targets: ["apcyb:5.2.B", "netplus:4.3"],
+      what: "The scoreboard. It shows every team and every student who plays alone, what they solved, and who may sign in to CTFd.",
+      terms: [["CTF", "Capture the flag: a contest where solving a challenge gives you a flag, the proof that you did it."], ["Freeze", "Students see the scores as they were. New solves still count, and show when you unfreeze."]],
+      questions: ["Is the team in front solving more, or solving harder ones?", "Who has not solved anything in the last lesson?"],
+      deep: { title: "How scores work", rows: [["Playing alone", "A student is a team of one"], ["In a team", "Members' solves add up, and each challenge counts once"], ["Changing teams", "Students take what they solved with them"], ["Reset", "Clears scores after saving them. Undo puts them back"]] },
+      notes: "Only seat names go in here, such as student-01, never students' own names. Passwords show once, when you make them: print the cards then. New password makes another."
+    },
+
+    "challenge-editor": {
+      docs: [["CTFd documentation", "https://docs.ctfd.io/", "vendor"], ["Pwning OWASP Juice Shop (the companion guide)", "https://help.owasp-juice.shop/", "vendor"], ["Vela range tools: vela-ctfd", "https://github.com/parallax-labs-hq/vela/blob/main/docs/range-tools.md", "vela"]],
+      targets: ["apcyb:5.6", "netplus:4.3"],
+      what: "Where you write the challenges students see in CTFd: your own questions, or your own story around a flaw that is already in Juice Shop or DVWA.",
+      terms: [["Built-in challenge", "A flaw the tool's makers put there on purpose. You can't add one, but you can pick one and tell your own story."], ["Hidden", "Students can't see it. New challenges start hidden."]],
+      questions: ["Does the story say what to find without saying how?", "Would the first hint help someone who is stuck, or give it away?"],
+      deep: { title: "Who marks it", rows: [["Question", "CTFd compares it with your answers"], ["Juice Shop", "Vela sees the solve in the team's own store"], ["DVWA", "Ask for something only a student who did it would know"], ["Null Society", "Vela sees the lock open"]] },
+      notes: "Save all to a file makes a text file you can share. It never holds answers, so add those again after loading it."
+    },
+
     "toolkit-panel": {
       docs: [["Vela tools inventory", "https://github.com/parallax-labs-hq/vela/blob/main/docs/tools-inventory.md", "vela"], ["Nmap reference guide", "https://nmap.org/book/man.html", "vendor"], ["Wireshark user guide", "https://www.wireshark.org/docs/wsug_html_chunked/", "vendor"], ["Vela classroom use and acceptable use", "https://github.com/parallax-labs-hq/vela/blob/main/docs/classroom-use.md", "vela"]],
       targets: ["apnet:4.3", "apcyb:3.1.C", "netplus:5.5", "netplus:4.3"],

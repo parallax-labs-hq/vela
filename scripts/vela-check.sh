@@ -497,6 +497,12 @@ if [[ "$ROOT" == yes ]] && command -v vela-https >/dev/null && [[ "$ROLE" != sen
   out=$(vela-https 2>&1); [[ "$out" != *NOTE* ]] || warn "${out##*NOTE  }"
 fi
 
+if [[ "$ROOT" == yes ]] && grep -q '^VELA_CTFD_URL=.' /etc/vela/vela.env 2>/dev/null; then
+  section "CTFd"
+  if curl -fsS -m 10 --cacert /etc/vela/tls/vela.crt -o /dev/null https://localhost:8444/login 2>/dev/null; then pass "CTFd answers on port 8444"
+  else fail "CTFd does not answer (sudo vela-ctfd shows why; or: sudo systemctl restart vela, wait 1 minute, check again)"; fi
+fi
+
 students=$(getent group vela-student | cut -d: -f4 | tr ',' ' ')
 if [[ -n "$students" ]]; then
   section "Student accounts"

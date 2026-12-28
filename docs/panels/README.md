@@ -16,6 +16,9 @@ Every panel in Vela, what it shows, and how it ties to course and certification 
 | [Hardware check](hardware-check.md) | Whether each device's own parts are healthy, and what to do when one is not. |
 | [Juice Shop](juice-shop.md) | The practice web stores: which are running, and how many challenges each team has solved. |
 | [DVWA](dvwa.md) | Whether the class's DVWA is running. |
+| [Null Society](null-society.md) | The terminal game: how far each student has got. |
+| [CTFd](ctfd.md) | The scoreboard: students, teams, scores, and who may sign in. |
+| [Challenge editor](challenge-editor.md) | Write, change, show and hide the challenges students see in CTFd. |
 | [Sensor health](sensor-health.md) | Whether each sensor is up, and how hard it is working. |
 | [Action toolkit](toolkit-panel.md) | The Instruo toolkit: tools the class can switch on, each with its purpose and the network it is allowed to touch. |
 | [RED missions](missions-panel.md) | The RED missions a class can run in the sealed sandbox: a fixed list, each one tool against the practice target. |

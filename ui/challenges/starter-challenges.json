@@ -1,0 +1,124 @@
+{
+ "format": "vela-challenges",
+ "version": 1,
+ "note": "A starter set for the practice stores. It needs no answers: Vela sees each solve in the team's own store.",
+ "challenges": [
+  {
+   "title": "Read the fine print",
+   "tool": "juice-shop",
+   "built_in": "Privacy Policy",
+   "group": "Store warm-up",
+   "points": 5,
+   "story": "Every store says it cares about your privacy. Find the page where this one makes its promises, and read what it collects.",
+   "hints": [
+    "Policies usually hide near your account settings.",
+    "You may need an account of your own first."
+   ],
+   "standards": [
+    "apcyb:5.6"
+   ]
+  },
+  {
+   "title": "The hidden scoreboard",
+   "tool": "juice-shop",
+   "built_in": "Score Board",
+   "group": "Store warm-up",
+   "points": 10,
+   "story": "The store keeps a page for the people who test it, but no menu links to it. Find it. You will use it all week.",
+   "hints": [
+    "Web pages are sent to your browser in full, including parts you never see.",
+    "Your browser's developer tools can search those files."
+   ],
+   "standards": [
+    "apcyb:5.6"
+   ]
+  },
+  {
+   "title": "Zero stars",
+   "tool": "juice-shop",
+   "built_in": "Zero Stars",
+   "group": "Store warm-up",
+   "points": 10,
+   "story": "The feedback form will not let an unhappy customer give no stars at all. Is that rule kept by the store, or only by the page?",
+   "hints": [
+    "What stops you: the form, or the store behind it?",
+    "Compare what the page lets you do with what it sends."
+   ],
+   "standards": [
+    "apcyb:5.6"
+   ]
+  },
+  {
+   "title": "The unhelpful error",
+   "tool": "juice-shop",
+   "built_in": "Error Handling",
+   "group": "Store warm-up",
+   "points": 10,
+   "story": "A good store fails politely. Make this one show an error it was never meant to show a customer, and note what it gives away.",
+   "hints": [
+    "Try giving the store something it does not expect."
+   ],
+   "standards": [
+    "apcyb:5.6"
+   ]
+  },
+  {
+   "title": "Left lying around",
+   "tool": "juice-shop",
+   "built_in": "Confidential Document",
+   "group": "Store warm-up",
+   "points": 15,
+   "story": "Someone at the store put a file where customers can reach it. Find it, and write down who would be hurt if it got out.",
+   "hints": [
+    "Look closely at where the store's own links lead.",
+    "If you can see one file in a folder, what else is in that folder?"
+   ],
+   "standards": [
+    "apcyb:5.6"
+   ]
+  },
+  {
+   "title": "Who audits the store?",
+   "tool": "juice-shop",
+   "built_in": "Security Policy",
+   "group": "Store warm-up",
+   "points": 15,
+   "story": "Before you test anything for real, you need to know who to tell and what you may do. Find where this store publishes that.",
+   "hints": [
+    "There is a standard place on a website for security contacts."
+   ],
+   "standards": [
+    "apcyb:5.6"
+   ]
+  },
+  {
+   "title": "Somebody else's cart",
+   "tool": "juice-shop",
+   "built_in": "View Basket",
+   "group": "Store warm-up",
+   "points": 20,
+   "story": "A customer says a stranger saw what they were buying. Show how that could happen, using accounts your team made.",
+   "hints": [
+    "How does the store know which cart is yours?",
+    "Does it check, or does it trust what your browser says?"
+   ],
+   "standards": [
+    "apcyb:5.6"
+   ]
+  },
+  {
+   "title": "Staff only",
+   "tool": "juice-shop",
+   "built_in": "Admin Section",
+   "group": "Store warm-up",
+   "points": 20,
+   "story": "The store's staff page is not linked anywhere. Is that enough to keep customers out?",
+   "hints": [
+    "Hiding a page is not the same as locking it."
+   ],
+   "standards": [
+    "apcyb:5.6"
+   ]
+  }
+ ]
+}

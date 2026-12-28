@@ -710,6 +710,13 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 | Reset, Undo last reset, Start, Stop, Reset every team | The buttons in the Challenges view |
 | `vela.instances`, `/api/instances`, `/etc/vela/instances.json` | The event, the address the panels read, and the settings file |
 | parallax-labs.org/vela-challenges | The clickable mockup |
+| **Warehouse Zero** | What students see CTFd called. **A working name, not confirmed.** One line to change: `NAME` in `detego/store/vela_ctfd.py` |
+| `vela-ctfd` (`on`, `off`, `admin`), port 8444, container `vela-ctfd` | The command on vela-01 for CTFd, its port and its container |
+| **CTFd** (id `ctfd`, icon ⚑), **Challenge editor** (id `challenge-editor`, icon ✎), **Null Society** (id `null-society`, icon ⊘) | The three new panels in the Challenges view |
+| `student-01` to `student-40`, `team-1` to `team-12` | The account names in CTFd and the terminal game, never students' own names |
+| "Store warm-up" group: the eight starter challenges | Null Society's dares to the WorstBuy store (`ui/challenges/starter-challenges.json`) |
+| Let in, Lock, Let everyone in, Only those who finish, Lock everyone out, Put students in teams, Everyone plays alone, Freeze scoreboard | The CTFd panel's buttons |
+| `/api/ctfd`, `/api/report`, `/run/vela-games/`, "Locked.", "They have a key." | The addresses, the folder a terminal game writes its progress in, and the locked page's words |
 
 ## Store warm-up (2026-12-25)
 

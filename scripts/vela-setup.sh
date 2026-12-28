@@ -1511,6 +1511,10 @@ if [[ "$ROLE" == @(server|capitolium|sensor) && -f /opt/vela/detego/store/vela_h
     else note "Https is not on: ${out//$'\n'/ }"; fi
   fi
 fi
+# vela-ctfd: the scoreboard and its challenges (ADR 0010). Off until asked for.
+if [[ "$ROLE" == server && -f /opt/vela/scripts/vela-ctfd ]]; then
+  install -m 755 /opt/vela/scripts/vela-ctfd /usr/local/sbin/vela-ctfd
+fi
 ok "Role recorded in $ROLEFILE"
 if [[ "${FIRST_BACKUP:-no}" == yes ]]; then
   /usr/local/sbin/vela-backup --quiet >/dev/null 2>&1 && ok "First backup made (/var/backups/vela)" \
@@ -1531,6 +1535,7 @@ command -v vela-hunt >/dev/null && cmds+=", vela-hunt"
 command -v vela-backup >/dev/null && cmds+=", vela-backup, vela-restore"
 command -v vela-accounts >/dev/null && cmds+=", vela-accounts"
 command -v vela-https >/dev/null && cmds+=", vela-https"
+command -v vela-ctfd >/dev/null && cmds+=", vela-ctfd"
 command -v vela-wiring >/dev/null && cmds+=", vela-wiring"
 command -v vela-ready >/dev/null && cmds+=", vela-ready"
 [[ "$TARGETS" == yes && -x "$INSTANCES" ]] && cmds+=", vela-instances"

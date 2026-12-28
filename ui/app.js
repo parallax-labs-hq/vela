@@ -5,11 +5,12 @@
 
   // Every panel, in library order. Each is mounted once and keeps collecting events even when not shown.
   var PANELS = ["threat-map", "scenario-steps", "alert-queue", "event-rate", "network-map",
-    "sensor-health", "hardware-check", "top-talkers", "attack-techniques", "event-stream", "toolkit-panel", "missions-panel", "case-board", "discovered-hosts", "lookup-panel", "packet-viewer", "detection-coverage", "map-app", "juice-shop", "dvwa"];
+    "sensor-health", "hardware-check", "top-talkers", "attack-techniques", "event-stream", "toolkit-panel", "missions-panel", "case-board", "discovered-hosts", "lookup-panel", "packet-viewer", "detection-coverage", "map-app", "juice-shop", "dvwa", "null-society", "ctfd", "challenge-editor"];
   var ICONS = { "threat-map": "◍", "scenario-steps": "▶", "alert-queue": "!", "event-rate": "▮", "network-map": "◇",
-    "sensor-health": "♥", "hardware-check": "⛭", "top-talkers": "≡", "attack-techniques": "⌗", "event-stream": "›", "toolkit-panel": "⚙", "missions-panel": "◎", "case-board": "▤", "discovered-hosts": "⌖", "lookup-panel": "?", "packet-viewer": "≋", "detection-coverage": "◑", "this-machine": "◉", "map-app": "⛶", "juice-shop": "▣", "dvwa": "▢" };
+    "sensor-health": "♥", "hardware-check": "⛭", "top-talkers": "≡", "attack-techniques": "⌗", "event-stream": "›", "toolkit-panel": "⚙", "missions-panel": "◎", "case-board": "▤", "discovered-hosts": "⌖", "lookup-panel": "?", "packet-viewer": "≋", "detection-coverage": "◑", "this-machine": "◉", "map-app": "⛶", "juice-shop": "▣", "dvwa": "▢", "null-society": "⊘", "ctfd": "⚑", "challenge-editor": "✎" };
   // One panel per challenge tool (ADR 0008): offered only when a device on the network runs that tool.
-  var TOOL = { "juice-shop": true, "dvwa": true }, toolsHere = {};
+  var TOOL = { "juice-shop": true, "dvwa": true, "null-society": true, "ctfd": true, "challenge-editor": true }, toolsHere = {};
+  if (!window.VELA_CONFIG || window.VELA_CONFIG.ctfd) toolsHere = { "ctfd": true, "challenge-editor": true };   // CTFd runs next to Vela (ADR 0010)
   function offered(id) { return !TOOL[id] || toolsHere[id]; }
   // ANIMUS (SPEC section 3) watches one computer, so it gets only the panels that make sense for one
   // computer, and no network panels at all. TEST and LIVE never show the This machine panel.
@@ -32,7 +33,8 @@
     { slug: "analyst", name: "Analyst", preset: R(0.5, L("alert-queue"), C(0.58, L("case-board"), R(0.45, L("attack-techniques"), L("lookup-panel")))) },
     { slug: "tools", name: "Tools", preset: R(0.64, L("packet-viewer"), L("lookup-panel")) },
     { slug: "admin", name: "Admin", preset: R(0.62, C(0.55, L("toolkit-panel"), L("missions-panel")), C(0.4, L("sensor-health"), L("hardware-check"))) },
-    { slug: "challenges", name: "Challenges", preset: R(0.68, L("juice-shop"), L("dvwa")), tools: true }
+    { slug: "challenges", name: "Challenges", tools: true,
+      preset: toolsHere.ctfd ? R(0.62, R(0.47, C(0.45, L("null-society"), L("juice-shop")), L("ctfd")), L("challenge-editor")) : R(0.6, L("juice-shop"), C(0.6, L("null-society"), L("dvwa"))) }
   ];
   if (ANIMUS) BUILT_IN = [
     { slug: "machine", name: "This machine", preset: R(0.5, L("this-machine"), C(0.62, L("alert-queue"), L("attack-techniques"))) },
@@ -80,7 +82,7 @@
     var a = document.createElement("a");
     a.href = "#" + v.slug; a.textContent = (v.tour ? "▶ " : "") + v.name;
     if (i === vi) a.setAttribute("aria-current", "page");
-    if (v.tools) { toolTab = a; a.hidden = i !== vi; }
+    if (v.tools) { toolTab = a; a.hidden = i !== vi && !toolsHere.ctfd; }
     if (v.custom) {
       a.className = "custom"; a.title = "Double-click to rename";
       a.addEventListener("dblclick", function (e) {

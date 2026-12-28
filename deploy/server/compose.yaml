@@ -8,7 +8,7 @@ services:
     build: { context: ../.., dockerfile: detego/store/Dockerfile }
     image: vela-store:0.1
     restart: unless-stopped
-    ports: ["${VELA_STORE_PORT:-8040}:8040", "8443:8443"]
+    ports: ["${VELA_STORE_PORT:-8040}:8040", "8443:8443", "8444:8444"]
     environment:
       VELA_ROLE: server
       VELA_MODE: ${VELA_MODE:-TEST}
@@ -17,7 +17,48 @@ services:
       VELA_RETENTION_HOURS: ${VELA_RETENTION_HOURS:-168}
       VELA_DEVICES_JSON: ${VELA_DEVICES_JSON:-}
       VELA_TLS_DIR: /etc/vela/tls   # https (sudo vela-https); no certificate there = http only
+      VELA_CTFD_URL: ${VELA_CTFD_URL:-}         # these two are written by sudo vela-ctfd on
+      VELA_CTFD_TOKEN: ${VELA_CTFD_TOKEN:-}
+    networks: [default, ctfd]
     volumes:
       - ${VELA_DATA_ROOT:-/var/lib/vela}/store:/var/lib/vela
       - /etc/vela/tls:/etc/vela/tls:ro
     mem_limit: 1g
+
+  # CTFd, the scoreboard (ADR 0010). Off until sudo vela-ctfd on. It has no port of its own and no
+  # way out: students reach it through vela-store, over https on port 8444.
+  vela-ctfd:
+    profiles: [ctfd]
+    image: docker.io/ctfd/ctfd:3.8.9          # a fixed version, changed on purpose
+    restart: unless-stopped
+    networks: [ctfd]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp, "/opt/CTFd/.data:uid=1001", "/var/log/CTFd:uid=1001"]
+    environment:
+      DATABASE_URL: sqlite:////data/ctfd.db
+      SKIP_DB_PING: "true"
+      UPLOAD_FOLDER: /data/uploads
+      SECRET_KEY: ${VELA_CTFD_SECRET:-}
+      ACCESS_LOG: /dev/null
+      REVERSE_PROXY: "1,1,0,0,0"
+      UPDATE_CHECK: "false"
+      SERVER_SENT_EVENTS: "false"
+      HTML_SANITIZATION: "true"
+      PRESET_ADMIN_NAME: vela
+      PRESET_ADMIN_EMAIL: vela@ctfd.example
+      PRESET_ADMIN_PASSWORD: ${VELA_CTFD_PASSWORD:-}
+      PRESET_ADMIN_TOKEN: ${VELA_CTFD_TOKEN:-}
+      PRESET_CONFIGS: >-
+        {"setup": true, "user_mode": "teams", "registration_visibility": "private", "challenge_visibility": "private",
+        "account_visibility": "private", "score_visibility": "private", "name_changes": false, "team_creation": false,
+        "team_disbanding": "disabled", "social_shares": false, "verify_emails": false}
+    volumes:
+      - ${VELA_DATA_ROOT:-/var/lib/vela}/store/ctfd:/data
+    mem_limit: 1g
+    pids_limit: 200
+
+networks:
+  ctfd:
+    internal: true

@@ -21,7 +21,7 @@
     fetch("api/hardware").then(function (r) { return r.json(); }).then(function (d) { deliver("hardware", d.devices || []); }).catch(function () {});
     fetch("api/instances").then(function (r) { return r.json(); }).then(function (d) { deliver("instances", d.devices || []); }).catch(function () {});
     var es = new EventSource("api/stream");
-    ["alert", "flow", "rate", "health", "story", "triage", "case", "host", "hardware", "instances"].forEach(function (t) {
+    ["alert", "flow", "rate", "health", "story", "triage", "case", "host", "hardware", "instances", "ctfd"].forEach(function (t) {
       es.addEventListener(t, function (m) { try { deliver(t, JSON.parse(m.data)); } catch (e) { console.error(e); } });
     });
     es.onerror = function () {

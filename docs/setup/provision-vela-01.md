@@ -30,7 +30,7 @@ build and every lab then uses it as it is.
 | Name | vela-01 (demo device: px-vela-01) |
 | Account | labadmin, with administrator (sudo) rights; ssh on |
 | Lab port | The wired port cabled to rsw-01: 10.44.0.10/24 (px-vela-01: 10.44.0.110), no gateway, no DNS |
-| Vela | Server role in /opt/vela, data on the second drive at /srv/vela, dashboard on port 8040, and over https on port 8443 |
+| Vela | Server role in /opt/vela, data on the second drive at /srv/vela, dashboard on port 8040, and over https on port 8443. CTFd on port 8444, once you turn it on ([scores, teams and challenges](../range-tools.md#vela-ctfd-scores-teams-and-your-own-challenges)) |
 | Other networks | The update network only through a USB adapter (Wi-Fi or Ethernet) plugged in for updates; IP forwarding blocked for anything but Vela's own containers |
 
 <details>

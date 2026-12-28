@@ -227,7 +227,12 @@
       demoStore("store", 3000, "up", 0, "", 0, 0), demoStore("team-1", 3001, "up", 7, "Login Admin", 240, 90000),
       demoStore("team-2", 3002, "up", 2, "Privacy Policy", 2700, 90000), demoStore("team-3", 3003, "up", 0, "", 0, 600),
       { name: "team-4", tool: "juice-shop", port: 3004, state: "stopped", reset: now - 90000 },
-      { name: "dvwa", tool: "dvwa", port: 80, state: "up" }] }];
+      { name: "dvwa", tool: "dvwa", port: 80, state: "up" },
+      { name: "null-society", tool: "null-society", title: "The Open Door", port: 2200, state: "up",
+        levels: [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return { key: "lock-0" + (9 - n), title: "Lock " + (9 - n), points: 5 * n }; }),
+        seats: [["student-01", 8], ["student-02", 5], ["student-03", 2], ["student-04", 0]].map(function (s) {
+          var done = {}; for (var k = 0; k < s[1]; k++) done["lock-0" + (8 - k)] = now - 5000 + 600 * k;
+          return { name: s[0], done: done }; }) }] }];
     emit("instances", demoTools);
     tick();
     timer = setInterval(tick, 1000);

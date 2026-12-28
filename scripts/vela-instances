@@ -52,6 +52,9 @@ OUTSIDE = {"chatbotPromptInjectionChallenge", "chatbotGreedyInjectionChallenge",
            "systemPromptExtractionChallenge", "nftMintChallenge", "web3WalletChallenge"}
 CODES = ("continue-code", "continue-code-findIt", "continue-code-fixIt")
 SAVES, EVERY = 10, 20                                  # saves kept per store; seconds between reports
+# Terminal games: each writes its own progress file, and has one command that takes "reset SEAT" or "reset all".
+GAMES = {"null-society": "/usr/local/sbin/vela-trials"}
+GAME_DIR, SEAT = ROOT + "/run/vela-games", re.compile(r"team-([1-9]|1[0-2])|student-(0[1-9]|[1-3][0-9]|40)")
 ORDERS_PORT, WHO, WAKE = 8443, threading.local(), threading.Event()
 WEB = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -267,7 +270,7 @@ def look(name, s):
     usable = [c for c in data if not c.get("disabledEnv") and c.get("key") not in OUTSIDE]
     recent = sorted(me["seen"].items(), key=lambda x: -x[1])[:5]
     return {"solved": len(solved), "usable": len(usable),
-            "recent": [{"name": n, "stars": stars[n], "at": t} for n, t in recent]}
+            "recent": [{"name": n, "stars": stars[n], "at": t} for n, t in recent], "done": dict(me["seen"])}
 
 
 def reset(name, c, s):
@@ -431,7 +434,32 @@ def report(c, s):
             out.append({"name": "dvwa", "tool": "dvwa", "port": 80, "state": "up" if up else "starting"})
         else:
             out.append({"name": "dvwa", "tool": "dvwa", "port": 80, "state": "stopped"})
-    return {"store": STORES[c["store"]], "now": time.time(), "instances": out}
+    return {"store": STORES[c["store"]], "now": time.time(), "instances": out + games()}
+
+
+def games():
+    """What each terminal game on this device says about itself. Vela checks every field again."""
+    out = []
+    for name in GAMES:
+        g = read_json("%s/%s.json" % (GAME_DIR, name), None)
+        if isinstance(g, dict) and g.get("game") == name:
+            out.append({k: g.get(k) for k in ("title", "port", "state", "levels", "seats")} | {"name": name, "tool": name})
+    return out
+
+
+def reset_game(target):
+    """null-society:team-3 or null-society:all, from Vela. The game does it; only these fixed words are passed on."""
+    name, seat = target.split(":", 1)
+    if name not in GAMES or not (seat == "all" or SEAT.fullmatch(seat)):
+        raise Problem("no such seat")
+    if not os.path.isfile(GAMES[name]):
+        raise Problem("the game's command is not on this device. Run: sudo vela-setup")
+    r = subprocess.run([GAMES[name], "reset", seat], capture_output=True, text=True, timeout=240, stdin=subprocess.DEVNULL)
+    said = (r.stdout.strip() or r.stderr.strip() or "no answer").splitlines()[-1][:300]
+    if r.returncode:
+        raise Problem(said)
+    note("reset %s" % target)
+    print(said)
 
 
 def look_after(c, s):
@@ -469,6 +497,14 @@ def vela_host():
 
 
 def send(doc):
+    p = read_json(PAIRED, None)
+    host = p and p.get("name") == my_name() and (os.environ.get("VELA_INSTANCES_SERVER") or vela_host())
+    if host:                                           # paired: signed with our key, so Vela may turn solves into points
+        try:
+            ask(host, p["cert"], "/api/report", {"name": p["name"], "key": p["key"], "instances": doc}, timeout=20)
+            return
+        except (OSError, ValueError, KeyError):
+            pass                                       # https is off or was made anew: at least show the stores
     url = os.environ.get("VELA_INSTANCES_URL") or vela_host()
     if not url:
         return
@@ -530,9 +566,12 @@ def obey(order, target, by):
         if order not in ORDERS:
             raise Problem("Vela may not give that order")
         with Lock(), contextlib.redirect_stdout(out):
-            c, s = conf(), state()
-            for n in pick(c, str(target), group=order == "reset"):
-                ORDERS[order](n, c, s)
+            if order == "reset" and ":" in str(target):
+                reset_game(str(target))
+            else:
+                c, s = conf(), state()
+                for n in pick(c, str(target), group=order == "reset"):
+                    ORDERS[order](n, c, s)
         ok = True
     except (Problem, OSError, ValueError, KeyError, subprocess.SubprocessError) as e:
         out.write("\n%s" % e)

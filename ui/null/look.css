@@ -1,0 +1,44 @@
+/* CTFd in the Null Society look (vela_ctfd.py serves this folder and points CTFd at it). */
+:root, [data-bs-theme=light], [data-bs-theme=dark] {
+  color-scheme: dark; --acid: #95f20f;
+  --bs-body-bg: #070a06; --bs-body-color: #e8f0df; --bs-body-color-rgb: 232, 240, 223; --bs-heading-color: #f4faec;
+  --bs-secondary-color: #aab89c; --bs-tertiary-bg: #10160c; --bs-secondary-bg: #172010; --bs-border-color: #2c3a20;
+  --bs-link-color: #95f20f; --bs-link-color-rgb: 149, 242, 15; --bs-link-hover-color: #c4ff70; --bs-link-hover-color-rgb: 196, 255, 112;
+  --bs-emphasis-color: #f4faec; --bs-modal-bg: #10160c; --bs-card-bg: #10160c;
+}
+body { background: var(--bs-body-bg); }
+h1, h2, h3, h4, .navbar, .btn { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+.navbar.bg-dark { background: #000 !important; border-bottom: 2px solid var(--acid); }
+.navbar .nav-link { color: #d3dfc6 !important; }
+.navbar .nav-link:hover, .navbar .nav-link:focus { color: var(--acid) !important; }
+.navbar-brand { font-size: 0; width: 220px; height: 35px; background: url(/null/lettering.webp) left center / contain no-repeat; }
+.theme-switch { display: none !important; }
+.jumbotron { background: linear-gradient(90deg, #070a06ee 0 30%, #070a0666), url(/null/crowd.webp) center 35% / cover no-repeat !important; border-bottom: 1px solid var(--bs-border-color); }
+.btn-primary, .btn-success, .btn-outline-secondary:hover { background: var(--acid) !important; border-color: var(--acid) !important; color: #0a1202 !important; font-weight: 700; }
+.btn-primary:hover, .btn-success:hover { background: #b6ff4d !important; }
+.form-control, .form-select { background: #000; border-color: #47592f; color: #f4faec; }
+.form-control:focus { background: #000; color: #fff; border-color: var(--acid); box-shadow: 0 0 0 3px #95f20f55; }
+.challenge-button { background: #10160c !important; border: 1px solid #47592f !important; color: #f4faec !important; border-radius: 3px; }
+.challenge-button:hover, .challenge-button:focus { border-color: var(--acid) !important; }
+.challenge-button.challenge-solved { background: #203708 !important; border-color: var(--acid) !important; opacity: 1; }
+.challenge-button.challenge-solved::after { content: "OPEN"; display: block; font: 700 12px ui-monospace, Consolas, monospace; letter-spacing: .15em; color: var(--acid); }
+.challenge-button .fa-check { color: var(--acid); }
+.modal-content { background: #10160c; border: 1px solid var(--acid); }
+.table { --bs-table-bg: transparent; --bs-table-color: #e8f0df; --bs-table-striped-color: #e8f0df; --bs-table-hover-color: #fff; }
+.text-muted, .text-secondary { color: #aab89c !important; }
+.footer::before { content: "A training game by Parallax Labs, an independent project. Null Society and Kestrel Bay are made up."; display: block; text-align: center; font-size: 14px; color: #aab89c; padding: 0 16px 4px; }
+.footer { height: auto; line-height: 1.6; padding: 14px 0; }
+.ns-hero { min-height: 72vh; display: grid; align-content: center; gap: 18px; padding: 8vh 5vw; background: linear-gradient(90deg, #070a06f2 0 34%, #070a0640 70%), url(/null/crowd.webp) 70% 35% / cover no-repeat; }
+.ns-hero img { width: min(760px, 88vw); }
+.ns-hero p { max-width: 34em; font-size: 1.2rem; margin: 0; }
+.ns-hero .btn { justify-self: start; padding: 12px 24px; }
+/* The locked door */
+.ns-lock { margin: 0; min-height: 100vh; box-sizing: border-box; background: #070a06; color: #e8f0df; font: 18px/1.5 system-ui, sans-serif; }
+.ns-lock .ns-hero { min-height: 100vh; box-sizing: border-box; background: linear-gradient(90deg, #070a06 0 40%, #070a0600 75%), url(/null/figure.webp) right center / auto 100% no-repeat, #070a06; }
+.ns-lock h1 { font: 700 clamp(28px, 4.4vw, 54px)/1.1 ui-monospace, Consolas, monospace; margin: 0; max-width: 16em; }
+.ns-lock a { color: #95f20f; }
+.ns-lock small { color: #aab89c; }
+@media (max-width: 700px) { .ns-lock .ns-hero { background: linear-gradient(#070a0699, #070a06f2 45%), url(/null/figure.webp) center top / cover no-repeat; } }
+/* CTFd draws its chart for a white page: turn light and dark around, keep the colors. */
+#score-graph canvas, #scoregraph canvas { filter: invert(1) hue-rotate(180deg); }
+a[href$="/reset_password"] { display: none; }   /* no email in the lab: the instructor makes a new password */
