@@ -1,5 +1,7 @@
 # Project 2: Left Coast's bad week
 
+![A crowd in hoodies fills a painted city square at night. A giant green screen shows the slashed zero of Null Society.](https://parallax-labs.org/brands/null-society/art/crowd-wide.webp)
+
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > Built from the single-topic labs listed below, now archived as
 > review material. Tools marked *(to build)* don't exist yet; see
