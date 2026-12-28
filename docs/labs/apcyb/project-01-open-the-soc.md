@@ -180,7 +180,7 @@ what happened. Three made-up attacks replay in Vela: A is
 **Null Society**, an organized criminal group that talks like a
 movement ("You are nothing to them") and is after money; B is the **Static
 Gulls**, hacktivists angry that Left Coast now sells its limited boards to paying
-**First Chair** members first; C is **Copperhand**, a quiet insider after
+**Early Tide** members first; C is **Copperhand**, a quiet insider after
 Left Coast's secret board designs. Each comes with a
 case file of extra clues (forum posts, a ransom note, a leaked chat). The
 team profiles each adversary by **skill level and motive**, ties the

@@ -37,7 +37,7 @@ Two problems: AP Networking has no named client at all, and Parallax Supply Co. 
 
 | Name | What it is | Domain | Course |
 |---|---|---|---|
-| **Left Coast Boardshop** (new 2026-12-28) | Online skate and snowboard shop with a paid membership, **First Chair** (first pick of new boards, free shipping); HQ and warehouse in the Foundry; mascot **Switch**, a raccoon | leftcoastboardshop.example | AP SEC default |
+| **Left Coast Boardshop** (new 2026-12-28) | Online skate and snowboard shop with a paid membership, **Early Tide** (first pick of new boards, free shipping); HQ and warehouse in the Foundry; mascot **Switch**, a raccoon | leftcoastboardshop.example | AP SEC default |
 | **WorstBuy** (keep) | Electronics store chain, flagship at Gullwing Mall, web store with order pickup and a loyalty program, **WorstBuy Perks** | worstbuy.example | AP SEC store cases |
 | **Glitch & Grind** (new) | Gaming café and coffee bar with a merch web store, **the G&G Shop**; tiny office upstairs; opens a second café, **Glitch & Grind Eastside** | glitchandgrind.example | AP Networking client all year |
 | **The Tinker Yard** (new) | Community makerspace moving into the Old Ferry Terminal | tinkeryard.example | AP NET Campaign 7 |
@@ -49,7 +49,7 @@ Style guides (drafts) show how each company looks and talks: [Left Coast Boardsh
 
 ### What Left Coast Boardshop has to protect
 
-The shop keeps as little about its customers as it can: a name, an email, a shipping address, past orders and a password (stored hashed). **Clamshell Pay** handles the cards, so card numbers never reach the shop. It doesn't track, profile or sell anything about its riders. That still leaves plenty worth stealing: customer accounts, First Chair memberships, staff payroll, the web store itself, and the board designs at Left Coast Labs. A good question for any lab: what could the shop stop keeping?
+The shop keeps as little about its customers as it can: a name, an email, a shipping address, past orders and a password (stored hashed). **Clamshell Pay** handles the cards, so card numbers never reach the shop. It doesn't track, profile or sell anything about its riders. That still leaves plenty worth stealing: customer accounts, Early Tide memberships, staff payroll, the web store itself, and the board designs at Left Coast Labs. A good question for any lab: what could the shop stop keeping?
 
 ## The practice store on the range
 
@@ -69,7 +69,7 @@ The practice store on ep-10 is OWASP Juice Shop dressed as one of three Kestrel 
 | **Patchwork Software** | Makes Ticket Desk, the outdated app | AP SEC Campaign 9 |
 | **Nimbus Nest** | Cloud host the city's web stores run on, Left Coast Boardshop's included | AP SEC Campaigns 12, 13 |
 | **The Daily Gull** | Local news site: headlines, phishing lures, breach stories | Briefings and Debriefs in both courses; AP SEC Campaigns 2, 15 |
-| **Harbor Point Clinic** (keep) | Clinic by the harbor with a patient portal, **HarborCare** | AP SEC Campaigns 5, 7 |
+| **Harbor Point Clinic** (keep) | Clinic by the harbor with a patient portal, **TideChart** | AP SEC Campaigns 5, 7 |
 | **Eastside Community Shelter** (keep, tidied name) | Shelter with slow satellite Wi-Fi | AP SEC Campaign 6 |
 | **Deep Lantern** (keep) | Submarine based at the Kestrel Bay Naval Yard | AP SEC Campaign 7 |
 | **Prairie Line Equipment** (keep) | Farm-equipment maker inland that ships through the Port of Kestrel Bay; its connected tractor controller is the IoT case | AP SEC Campaigns 8, 11 |
@@ -80,7 +80,7 @@ The practice store on ep-10 is OWASP Juice Shop dressed as one of three Kestrel 
 | Name | Type | What they want | Target |
 |---|---|---|---|
 | **Null Society** | Organized crime that talks like a movement | Money: card skimming and stolen logins for sale, wrapped in slogans about a cause | Clamshell Pay merchants (Left Coast Boardshop, WorstBuy, Glitch & Grind) |
-| **Static Gulls** | Hacktivists | Attention: defacing and leaking after Left Coast Boardshop starts selling its limited boards to paying First Chair members first | Left Coast Boardshop |
+| **Static Gulls** | Hacktivists | Attention: defacing and leaking after Left Coast Boardshop starts selling its limited boards to paying Early Tide members first | Left Coast Boardshop |
 | **Copperhand** | Insider or competitor espionage | Left Coast Boardshop's secret board designs, above all the **Crossover** prototype: one board that takes wheels in summer and bindings in winter | Left Coast Labs |
 
 **Null Society** *(new 2026-12-28; it was Velvet Raccoon)* is a force in Kestrel Bay: organized, recruiting, and always ready with a statement. Its first line is "You are nothing to them." *(Draft storyline: it says it fights companies that collect too much data about people. Then it sells the data it steals. Students weigh what the group says against what it takes.)* Always write the full name.
@@ -94,9 +94,9 @@ Kestrel Bay Unified School District runs the city's schools, so every course fro
 | School | Grades | Teacher or staff | Role in the labs |
 |---|---|---|---|
 | **Tidepool Elementary** | TK to 5 | **Ms. June Abara**, 3rd grade, runs the **Tidepool Tinkerbots** robotics club | Younger-grade stories (edge level 0): the Tinkerbots, the class tablet that won't connect, a kind first look at passwords |
-| **Gullwing Middle School** | 6 to 8 | **Mr. Felix Arroyo**, computer science and adviser to the **Gullwing Gulls** esports club | Middle-school stories (edge level 1); AP CSP projects; the Gulls play the junior bracket at the Harbor Cup |
+| **Gullwing Middle School** | 6 to 8 | **Mr. Felix Olmedo**, computer science and adviser to the **Gullwing Gulls** esports club | Middle-school stories (edge level 1); AP CSP projects; the Gulls play the junior bracket at the Harbor Cup |
 | **Foundry Tech High** | 9 to 12, CTE magnet | **Dr. Imani Brooks**, networking; **Mr. Theo Lindgren**, cybersecurity and the **Flag Foundry** capture-the-flag team; **Coach Dee Ramos**, the **Foundry Forge** esports team | Places students on Tidewire and Left Coast Boardshop internships; Dr. Brooks opens AP NET Campaign 1, Mr. Lindgren opens AP SEC Campaign 1 |
-| **Eastside High** | 9 to 12 | **Coach Marcus Bell**, the **Eastside Riptide** esports team | Foundry Tech's friendly rival in the Harbor Cup final |
+| **Drydock High** | 9 to 12 | **Coach Marcus Bell**, the **Eastside Riptide** esports team | Foundry Tech's friendly rival in the Harbor Cup final |
 | **District office** | all | **Walt Fenner**, district network director | The in-story voice of the rule that nobody touches the district network without written permission; signs off on the Harbor Cup network |
 
 ### The regulars: customers who keep coming back
@@ -121,7 +121,7 @@ Each campaign's Briefing opens with a one-line in-world hook, usually a regular 
 | AP NET 5 Office upgrade | Ms. Quill sends a 40-page Wi-Fi plan for a 12-table café. Your job: the 1-page version that works. |
 | AP NET 6 Guard the office | Someone set the Glowly smart lights to "admin / admin". Mr. Pendergast swears it wasn't him. It was him. |
 | AP NET 8 Segment the office | Ms. Quill wants nine VLANs. The café needs four. Find the four. |
-| AP NET 9 Game Day | The Harbor Cup final, Foundry Tech vs. Eastside High at Pier 9 Arena, 2,000 phones on the Wi-Fi, and Coach Ramos just plugged a gaming PC into the staff switch. |
+| AP NET 9 Game Day | The Harbor Cup final, Foundry Tech vs. Drydock High at Pier 9 Arena, 2,000 phones on the Wi-Fi, and Coach Ramos just plugged a gaming PC into the staff switch. |
 | AP SEC 2 Left Coast's bad week | Mr. Pendergast forwards "You won a free board!" to the whole faculty "to be safe". |
 | AP SEC 6 Harden the network | Ms. Quill's password policy needs 32 characters, changed daily. Nobody can log in. Write one people will follow. |
 | AP SEC 12 Data at rest | Gus Moreno, WorstBuy's Gullwing Mall manager, left his laptop on the bus. Mr. Pendergast found it and wants to return it, but first he reads the files "to find the owner". |
@@ -154,7 +154,7 @@ Each campaign's Briefing opens with a one-line in-world hook, usually a regular 
 | 2 Left Coast's bad week | Null Society phishing Left Coast Boardshop staff |
 | 3 Kill chain and risk | Left Coast Boardshop |
 | 4 Secure the building | Left Coast Labs (formerly Brightloom Research); Copperhand |
-| 5 Attacks on the wire | Left Coast Boardshop's Foundry HQ office network; Harbor Point Clinic's HarborCare portal |
+| 5 Attacks on the wire | Left Coast Boardshop's Foundry HQ office network; Harbor Point Clinic's TideChart portal |
 | 6 Harden the network | Left Coast Boardshop policies; Eastside Community Shelter Wi-Fi |
 | 7 Segment and detect | Deep Lantern; Harbor Point Clinic |
 | 8 Know your devices | Left Coast Boardshop's device inventory, Glowly cameras included |
@@ -180,4 +180,4 @@ Each campaign's Briefing opens with a one-line in-world hook, usually a regular 
 
 ## Next
 
-Read the first [name and logo check](kestrel-bay-name-check.md) (draft, not a legal search) and decide on its suggestions. Then mark the names approved in names-to-confirm, update the AP Cybersecurity lab-company page, and rewrite the labs course by course. Real school, mascot and district names stay out of every repo.
+Read the first [name and logo check](kestrel-bay-name-check.md) (draft, not a legal search). Then mark the names approved in names-to-confirm, update the AP Cybersecurity lab-company page, and rewrite the labs course by course. Real school, mascot and district names stay out of every repo.

@@ -1,21 +1,21 @@
 # Kestrel Bay name and logo check
 
-> **DRAFT for review (2026-12-28).** This is a first look at public web pages and US trademark records. **It is not a legal search**, and nobody here is a lawyer. "Nothing found" means these searches turned up nothing, not that a name is free. Nothing has been renamed.
+> **DRAFT for review (2026-12-28).** This is a first look at public web pages and US trademark records. **It is not a legal search**, and nobody here is a lawyer. "Nothing found" means these searches turned up nothing, not that a name is free. The four names under "Changed" were swapped on 2026-12-28, and parallax can veto any of them. Nothing else has been renamed.
 
 ## The short answer
 
-- **For the labs, almost everything is fine.** Four small names are worth changing.
-- **For shirts, no company name here is ready to sell.** The closest matches are Null Society, Left Coast and First Chair.
+- **For the labs, almost everything is fine.** Four small names were too close to real ones and have been changed.
+- **For shirts, no company name here is ready to sell.** The closest matches are Null Society and Left Coast.
 - **The best things to sell are the pictures and the jokes**, not the names: Switch without words, As-Is, the glitching mug, and lines such as "Bad weather is good news."
 
-## Change it
+## Changed
 
-| Name | What we found | Suggested replacement |
+| Old name | What we found | New name |
 |---|---|---|
 | **First Chair** (Left Coast's paid membership) | [Burton's loyalty program is called First Chair](https://www.burton.com/pages/first-chair-program). It gives snowboarders early access and free express shipping, very close to ours. The name is [registered to Burton](https://tsdr.uspto.gov/statusview/sn90051394) for loyalty programs. | **Early Tide**. No surf, skate or snow membership with that name turned up. |
 | **HarborCare** (Harbor Point Clinic's patient portal) | [Harbor Care](https://npin.cdc.gov/organization/harbor-care) is a real health center in New Hampshire. Ours gets attacked in the labs. | **TideChart**. No patient portal with that name turned up. |
-| **Eastside High** | There are real ones, including [Lancaster, California](https://www.wikipedia.org/wiki/Eastside_High_School_%28Lancaster,_California%29) and [Gainesville, Florida](https://en.wikipedia.org/wiki/Eastside_High_School_%28Gainesville,_Florida%29). Our rule keeps real school names out. | **Drydock High**. No school with that name turned up. The Riptide team name can stay. |
-| **Mr. Felix Arroyo** (Gullwing Middle teacher) | Two real Boston officials share the name: [Felix D. Arroyo](https://en.wikipedia.org/wiki/Felix_D._Arroyo) and [Felix G. Arroyo](https://en.wikipedia.org/wiki/Felix_G._Arroyo). | **Mr. Felix Montero**. This one is an idea only and has not been searched. |
+| **Eastside High** | There are real ones, including [Lancaster, California](https://www.wikipedia.org/wiki/Eastside_High_School_%28Lancaster,_California%29) and [Gainesville, Florida](https://en.wikipedia.org/wiki/Eastside_High_School_%28Gainesville,_Florida%29). Our rule keeps real school names out. | **Drydock High**. No school with that name turned up. The team keeps its name, the Eastside Riptide, after its neighborhood. |
+| **Mr. Felix Arroyo** (Gullwing Middle teacher) | Two real Boston officials share the name: [Felix D. Arroyo](https://en.wikipedia.org/wiki/Felix_D._Arroyo) and [Felix G. Arroyo](https://en.wikipedia.org/wiki/Felix_G._Arroyo). | **Mr. Felix Olmedo**. No teacher or official with that name turned up. The first idea, Montero, was dropped because it is close to real people in the news and in politics. |
 
 ## Fine for the labs, but don't sell
 

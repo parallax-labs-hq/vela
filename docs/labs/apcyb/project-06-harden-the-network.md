@@ -186,7 +186,7 @@ Review material: the archived lab [Write the policy](archive/lab-17-write-the-po
 
 ## Mission B: Shelter Wi-Fi (3 days)
 
-After a storm, the Eastside High gym becomes the **Eastside Community Shelter**
+After a storm, the Drydock High gym becomes the **Eastside Community Shelter**
 (made up). Families need Wi-Fi over one small, slow satellite link, and
 volunteers need a separate network for the shelter's records. Students
 configure the access point securely, keep its signal inside the gym, and

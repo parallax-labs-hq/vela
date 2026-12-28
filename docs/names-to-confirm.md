@@ -795,7 +795,7 @@ Used in the [style guide](https://parallax-labs.org/brands/left-coast-boardshop/
 | Night Storm | The wave, mountain and lightning art. **Only on the board Switch holds (parallax 2026-12-28)** |
 | Midnight, Hot Pink, Switch Blue, Open Water, Storm Violet, Powder, Gold Tooth | The company's colors |
 | "Bad weather is good news." | The store's headline |
-| First Chair | The paid membership |
+| Early Tide (was First Chair) | The paid membership |
 | Crossover | The secret prototype: one board that takes wheels or bindings |
 | Long Exposure, Block Party, Fresh Drip, Bubble Wrap, Palm Coast, Neon Canyon, Neon Street, Paint Alley, Data Tunnel | Skateboard and snowboard designs |
 | leftcoastboardshop.example | The store's address |
@@ -833,13 +833,13 @@ parallax picked the company and its name. Rows higher up this page keep the old 
 | It says it fights companies that collect too much data, then sells what it steals | Its story (draft, veto any) |
 | Null Society look | Spray-painted slashed zero, the name with the emblem as the O, acid green #95F20F: approved by parallax 2026-12-28; [see the page](https://parallax-labs.org/brands/null-society/) |
 
-## Kestrel Bay name check (2026-12-28, suggestions only)
+## Kestrel Bay name check: four names replaced (2026-12-28, veto any)
 
-Nothing is renamed. The reasons are in the [name and logo check](labs/kestrel-bay-name-check.md) (draft, not a legal search).
+Claude picked these under the pick-and-veto rule because the old names were too close to real ones. The reasons are in the [name and logo check](labs/kestrel-bay-name-check.md) (draft, not a legal search). Rows higher up this page keep the old names as history; these replace them.
 
-| Name now | Suggested |
+| Old name | New name |
 |---|---|
-| First Chair | Early Tide |
-| HarborCare | TideChart |
-| Eastside High | Drydock High |
-| Mr. Felix Arroyo | Mr. Felix Montero |
+| First Chair, Left Coast's paid membership | Early Tide |
+| HarborCare, Harbor Point Clinic's patient portal | TideChart |
+| Eastside High | Drydock High. Its esports team is still the Eastside Riptide, after the neighborhood |
+| Mr. Felix Arroyo, Gullwing Middle | Mr. Felix Olmedo |
