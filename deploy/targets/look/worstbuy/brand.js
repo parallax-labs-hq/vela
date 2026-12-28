@@ -1,4 +1,5 @@
 window.STORE = {
+  logoSaysName: true,
   headline: 'Prices so low, we forgot to finish the products.',
   line: 'Free pickup at Gullwing Mall. We will probably find it.',
   departments: ['Smart Home', 'Computers', 'Audio', 'Leftovers', 'Regret Protection'],

@@ -14,6 +14,14 @@ html[data-store="worstbuy"][data-store] {
   /* Picture slots. To use a finished picture, put it in this folder and change its name here. */
   & .store-art { background-image: url(hero.webp); }   /* 1000 x 1100, see-through background */
   & app-search-result .noResult { content: url(empty.webp); }   /* 1200 x 720, see-through background */
+  /* The logo already says the name. The name stays for screen readers, and a team's store shows its team. */
+  & app-navbar .app-name[data-team] { font-size: 0; }
+  & app-navbar .app-name[data-team]::after { content: attr(data-team); font-size: 22px; }
+  & app-navbar .app-name:not([data-team]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  & app-navbar .logo { height: 48px; }
+  /* The boxes on the membership page: the logo fits each box, stamped in one dark ink. */
+  & app-deluxe-user image[href$="logo.svg"] { transform: scale(.56); transform-box: fill-box; filter: brightness(0) opacity(.78); }
+  @media (max-width: 760px) { & app-navbar .logo { height: clamp(22px, 6.6vw, 26px); } & app-navbar .nav-home-button { width: auto; min-width: 0; padding-inline: 2px; } & app-navbar .app-name[data-team]::after { font-size: 16px; } }
   & .store-hero { background: radial-gradient(#ffb787 2.4px, transparent 2.8px) 0 0 / 20px 20px, #ff6a13; }
   & .store-hero > div:first-child { transform: rotate(-1.5deg); }
   & .store-art { max-height: 560px; }
