@@ -6,7 +6,7 @@
 > The breach is staged by range play store-breach *(to build)* against
 > the practice store on ep-10. All customer data is made up.
 
-It's Monday morning at Parallax Supply Co. A customer emails: "Why is my
+It's Monday morning at WorstBuy. A customer emails: "Why is my
 order history on a paste site?" The team runs the response: confirm the
 breach, find which data left and which rules cover it, contain it, and
 write the notices to customers, the payment card company and the

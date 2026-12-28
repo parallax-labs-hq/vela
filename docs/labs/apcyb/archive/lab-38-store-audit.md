@@ -3,10 +3,10 @@
 > **Archived 2026-12-15: review material.** Now part of [Campaign 14: Secure the store](../project-14-secure-the-store.md). Use this page to review one topic on its own; teams run the project.
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
-> Uses the practice store (OWASP Juice Shop, shown as "Parallax Supply
-> Co.") on ep-10, which is vulnerable on purpose.
+> Uses the practice store (OWASP Juice Shop, shown as "WorstBuy") on
+> ep-10, which is vulnerable on purpose.
 
-Parallax Supply Co.'s owner hired the team to audit the online store
+WorstBuy's owner hired the team to audit the online store
 before the holiday rush. The red cell probes it from sen-RT1 for broken
 access control and exposed data: pages that should need a sign-in, other
 customers' baskets, files left where anyone can download them. The blue

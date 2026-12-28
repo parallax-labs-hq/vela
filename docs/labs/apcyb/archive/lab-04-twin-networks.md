@@ -55,7 +55,7 @@ sen-RT1 runs ([classroom use](../../../classroom-use.md)).
 | Real guest network | ap-01 adds a second SSID **LeftCoast-Guest**, WPA2/WPA3 with the passphrase on the "guest card", transmit power at its lowest |
 | The twin | ap-02 (any spare access point, reset to factory first) broadcasts **LeftCoast-Guest** with **no password**, lowest power, on a different channel; its LAN port goes to a mirrored port on sw-01. It hands out no gateway and no DNS |
 | ep-02 | Wi-Fi switched on for this lab only (sudo nmcli radio wifi on); keyboard and screen attached as the survey range |
-| HTTPS site *(to build)* | The Parallax Supply Co. store also answers on https://10.44.0.70:3443 with a lab certificate that ep-02 trusts |
+| HTTPS site *(to build)* | WorstBuy's web store also answers on https://10.44.0.70:3443 with a lab certificate that ep-02 trusts |
 | Paperwork | LIVE sign-off and lab agreements on file |
 
 ## What students learn

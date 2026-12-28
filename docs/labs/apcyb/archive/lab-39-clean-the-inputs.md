@@ -155,7 +155,7 @@ Reset Database), so stored XSS from this class is gone.
 
 - The practice card (one standard DVWA input per attack) and expected
   outcomes go on the instructor site, not in this repository.
-- Juice Shop (Parallax Supply Co.) fits a follow-up challenge for fast
+- Juice Shop (WorstBuy's web store) fits a follow-up challenge for fast
   groups: its built-in score board tracks solved challenges.
 - Check that docker logs shows DVWA's Apache access log on the real
   image; if not, the log lives inside the container.
