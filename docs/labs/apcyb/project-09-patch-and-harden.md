@@ -113,7 +113,7 @@ vulnerabilities) and 4.3 (why updates and patches improve security).
 ### Part A: The red cell looks first (30 minutes)
 
 1. **Version scan** from sen-RT1 with range play **scan-versions**
-   *(to build)* against ep-02 and ep-10. The play prints each open port,
+   against ep-02 and ep-10. The play prints each open port,
    the software and its version.
 2. **Blue watches** the scan arrive in Vela at http://10.44.0.10:8040
    (**Alert queue**, **Event stream**) and writes down what the attacker
