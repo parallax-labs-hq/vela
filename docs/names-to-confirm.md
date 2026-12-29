@@ -710,7 +710,7 @@ Picked while building the accepted ADR 0006. Veto or rename any in one pass.
 | Reset, Undo last reset, Start, Stop, Reset every team | The buttons in the Challenges view |
 | `vela.instances`, `/api/instances`, `/etc/vela/instances.json` | The event, the address the panels read, and the settings file |
 | parallax-labs.org/vela-challenges | The clickable mockup |
-| **Warehouse Zero** | What students see CTFd called. **A working name, not confirmed.** One line to change: `NAME` in `detego/store/vela_ctfd.py` |
+| **Platform Zero** | What students see CTFd called, at home and in the lab. **Picked by parallax 2026-12-29,** who may still change it. The working name was Warehouse Zero. One line to change: `NAME` in `detego/store/vela_ctfd.py` |
 | `vela-ctfd` (`on`, `off`, `admin`), port 8444, container `vela-ctfd` | The command on vela-01 for CTFd, its port and its container |
 | **CTFd** (id `ctfd`, icon ⚑), **Challenge editor** (id `challenge-editor`, icon ✎), **Null Society** (id `null-society`, icon ⊘) | The three new panels in the Challenges view |
 | `student-01` to `student-40`, `team-1` to `team-12` | The account names in CTFd and the terminal game, never students' own names |
@@ -916,3 +916,17 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | `weblog-forward` | range play (cyb-p11, cyb-p15) | tails ep-10's store access log and posts each line to Vela as a web.access event |
 | `leftcoast-day` | range play (cyb-p16) | capstone setup: plants the per-endpoint starting weaknesses (ep-01/02/10) and resets them |
 | `bmartin`, `cfoster`, `dkruse` | made-up ep-01 staff accounts | the weak-password accounts leftcoast-day plants for the capstone |
+
+## Null Society online (2026-12-29)
+
+| Name | What it is |
+|---|---|
+| the-open-door.parallax-labs.org, platform-zero.parallax-labs.org | The two home sites |
+| `null-society-repo` | The private repo for both (asked for by parallax) |
+| **Green Friday** | The first set on Platform Zero: the night every screen at WorstBuy turned green |
+| Exhibit 0 to Exhibit 12 | Its challenges |
+| **Dale Pruitt**, sign-gull-09, RETURNS-PC-2, staff-09, staff-17, Pretzel Planet | An assistant manager at WorstBuy, machines, accounts and a mall neighbor in Green Friday's evidence |
+| Callsign and passphrase, such as harbor-lantern-42 | How students sign in at home: made up by the site, no personal information |
+| **Home codes** | The group in CTFd where students type codes earned at home, for no points |
+| New home locks: The light switch, Pack the crate, The wrong signal, Close up for the night, Who's still home, Forty phrases | Locks that only the home version of The Open Door has. The home order is gentler than the lab's |
+| dock0 | The harbor network's name on the home version's computer |

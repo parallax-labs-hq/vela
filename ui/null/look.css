@@ -42,3 +42,8 @@ h1, h2, h3, h4, .navbar, .btn { font-family: "JetBrains Mono", ui-monospace, Con
 /* CTFd draws its chart for a white page: turn light and dark around, keep the colors. */
 #score-graph canvas, #scoregraph canvas { filter: invert(1) hue-rotate(180deg); }
 a[href$="/reset_password"] { display: none; }   /* no email in the lab: the instructor makes a new password */
+/* Evidence needs room: a wide window, whole pictures, and files that look like files. */
+@media (min-width: 900px) { #challenge-window .modal-dialog { max-width: min(1100px, 92vw); } }
+.challenge-desc img { display: block; width: 100%; height: auto; border: 1px solid #47592f; margin: 0 auto 1rem; }
+.challenge-desc p { max-width: 70ch; }
+.challenge-files .btn { width: auto !important; text-align: left; }

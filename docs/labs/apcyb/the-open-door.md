@@ -74,7 +74,20 @@ Go down this list in order.
 5. Ask a classmate how they think about it. Their key won't open your lock.
 6. Ask your instructor. If your seat acts broken, they can repair it, and you keep your progress.
 
+## Play at home
+
+There's a home version at
+[the-open-door.parallax-labs.org](https://the-open-door.parallax-labs.org). It runs in your web
+browser, so there's nothing to install.
+
+- It has 32 locks too. Some are different from the ones in class, and they come in a gentler order. Each one opens the next.
+- The site makes up a callsign and a passphrase for you. Write both down. It doesn't ask for your name.
+- Every lock you open gives you a code. Bring your codes to class. They earn no points, and they show your instructor what you did.
+- Opening all 32 lets you into [Platform Zero](https://platform-zero.parallax-labs.org).
+
 ## The climb
+
+These are the locks in class.
 
 | Locks | What you practice |
 |---|---|
@@ -120,6 +133,7 @@ Objectives: AP Cybersecurity 4.4.A, 5.2.C, 5.2.D, 5.3.B, 5.6.D; Network+ 1.4,
 
 - **Set it up:** [put the game on ep-10](../../range-tools.md#put-the-game-on-ep-10), about 20 minutes the first time.
 - **Answers:** the [instructor answer key](https://instructor.parallax-labs.org/the-open-door/) has every solution, and where students get stuck.
+- **The home version** has [its own answer key](https://instructor.parallax-labs.org/the-open-door/home.html). Home play is practice: everyone there has the same keys.
 - **Play the first ten locks yourself.** You will get stuck where your students do.
 - **Finishing opens CTFd,** Null Society's next place. To let a class in early, use **Let everyone in** on the [CTFd panel](../../range-tools.md#who-may-sign-in).
 

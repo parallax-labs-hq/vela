@@ -151,7 +151,8 @@
         groups.sort(function (a, b) { return (a === auto) - (b === auto); });
         list.innerHTML = groups.map(function (g) {
           var fold = shut[g] === undefined ? g === auto : shut[g];
-          return '<details data-group="' + esc(g) + '"' + (fold ? "" : " open") + "><summary>" + esc(g) + "</summary>" + all.filter(function (c) { return c.group === g; }).map(function (c) { return '<button type="button" class="ce-item" data-id="' + c.id + '" aria-current="' + (!!cur && cur.id === c.id) + '"><span>' + esc(c.title) + "</span><small>" + count(c.points, "point") + " · " + (c.hidden ? "hidden" : count(c.solves, "solve")) + "</small></button>"; }).join("") + "</details>";
+          return '<details data-group="' + esc(g) + '"' + (fold ? "" : " open") + "><summary>" + esc(g) + "</summary>" + all.filter(function (c) { return c.group === g; }).map(function (c) { return '<button type="button" class="ce-item" data-id="' + c.id + '" aria-current="' + (!!cur && cur.id === c.id) + '"><span>' + esc(c.title) + "</span><small>" + count(c.points, "point") + " · " + (c.hidden ? "hidden" : count(c.solves, "solve")) + "</small></button>"; }).join("") +
+            '<div class="cf-bar">' + btn("show-group", "Show all", named(g)) + btn("hide-group", "Hide all", named(g) + ' data-sure="Yes, hide them"') + "</div></details>";
         }).join("") || '<p class="dim">No challenges yet. Write one, or add the starter set: eight for the practice stores, ready to use.</p>';
         var row = cur && all.filter(function (c) { return c.id === cur.id; })[0], h = form.querySelector("[data-act=toggle]");
         if (row && h) { cur.hidden = row.hidden; h.textContent = row.hidden ? "Show to students" : "Hide from students"; }
@@ -198,7 +199,7 @@
         fetch("api/ctfd/challenge?id=" + id).then(answer).then(function (c) { speak(""); draw(c); }, function (x) { speak(words(x), true); });
       }
       function run(what, done) { speak("Working…"); return order(what).then(done, function (x) { speak(words(x), true); }); }
-      function loaded(j) { speak(count(j.added, "challenge") + " added, hidden until you show them." + (j.skipped ? " " + j.skipped + " already here." : "") + (j.need_answers ? " " + count(j.need_answers, "question") + (j.need_answers === 1 ? " still needs" : " still need") + " an answer." : "")); }
+      function loaded(j) { speak(count(j.added, "challenge") + " added, hidden until you press Show all." + (j.skipped ? " " + j.skipped + " already here." : "") + (j.need_answers ? " " + count(j.need_answers, "question") + (j.need_answers === 1 ? " still needs" : " still need") + " an answer." : "")); }
 
       form.addEventListener("input", function (e) {
         dirty = true;
@@ -218,6 +219,7 @@
         if (a === "new") { if (leave()) { speak(""); draw({ tool: "question", points: 10 }); f("title").focus(); } }
         if (a === "toggle") { if (!leave()) return; var to = cur.hidden ? "show" : "hide"; run({ do: to, id: cur.id }, function () { speak(to === "hide" ? "Hidden from students." : "Students can see it."); }); }
         if (a === "delete") run({ do: "delete", id: cur.id }, function () { speak("Deleted."); draw(null); });
+        if (a === "show-group" || a === "hide-group") run({ do: a.slice(0, 4), group: b.dataset.name }, function (j) { speak(a === "hide-group" ? "Hidden from students." : "Students can see them." + (j.need_answers ? " " + count(j.need_answers, "question") + " stayed hidden: no answer yet." : "")); });
         if (a === "load") pick.click();
         if (a === "starter") fetch("challenges/starter-challenges.json").then(answer).then(function (j) { return run({ do: "load", file: j }, loaded); }, function (x) { speak(words(x), true); });
         if (a === "file") fetch("api/ctfd/file").then(answer).then(function (j) {

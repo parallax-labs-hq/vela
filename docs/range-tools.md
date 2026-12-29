@@ -223,7 +223,7 @@ for them. Every student gets a **seat**: their own sealed copy, with their own p
 
 | Where | What |
 |---|---|
-| [The game's page](https://parallax-labs.org/the-open-door/) | The story, the sign-in line, and hints for every lock |
+| [The lab version's page](https://parallax-labs.org/the-open-door-lab/) | The story, the sign-in line, and hints for every lock |
 | [Student page](labs/apcyb/the-open-door.md) | Briefing, lock log, Debrief and scoring |
 | [Instructor answer key](https://instructor.parallax-labs.org/the-open-door/) | The game pack to download, and every solution (needs a sign-in) |
 
@@ -420,6 +420,20 @@ https://10.44.0.10:8444
 **The quick way:** in the **Challenge editor**, select **Add the starter set**. It
 adds eight challenges for the WorstBuy practice store, ready to use. They start
 hidden: open each one and select **Show to students**.
+
+**Null Society's Green Friday:** the first set for Platform Zero, 13 exhibits worth
+235 points, with their pictures, evidence files and answers.
+
+1. On your own computer, download the challenge file from the
+   [Platform Zero page](https://instructor.parallax-labs.org/platform-zero/) on the instructor site. It holds
+   the answers, so keep it off student devices.
+2. In the **Challenge editor**, select **Load a file** and pick it.
+3. Everything starts hidden. Next to **Green Friday**, select **Show all**.
+4. Do students also play at home? Show all of **Home codes** too. Students type the codes they
+   earned at home. They're worth no points here. They show you what each student did.
+
+Students can play the same set at home, at
+[platform-zero.parallax-labs.org](https://platform-zero.parallax-labs.org).
 
 **Write your own:** select **New challenge**, fill it in and select **Save**. Then
 select **Show to students**.

@@ -15,6 +15,8 @@ Python standard library only.
 - The door: a student's sign-in works once they finish the terminal game
   (The Open Door), or once an admin opens it.
 """
+import base64
+import binascii
 import http.client
 import html
 import json
@@ -28,8 +30,8 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
-NAME = "Warehouse Zero"          # what students see CTFd called; change it here and raise LOOK
-LOOK = 1                        # raise it when the pages below change, and Vela dresses CTFd again
+NAME = "Platform Zero"           # what students see CTFd called; change it here and raise LOOK
+LOOK = 2                        # raise it when the pages below change, and Vela dresses CTFd again
 GAME, GAME_TITLE = "null-society", "The Open Door"   # the terminal game that opens the door, and its name in the pages below
 SEAT = re.compile(r"team-([1-9]|1[0-2])|student-(0[1-9]|[1-3][0-9]|40)")
 KEY = re.compile(r"[^\x00-\x1f<>]{1,80}")
@@ -39,7 +41,9 @@ TOOLS = {"question": ("Question", False), "juice-shop": ("Juice Shop", True), "d
 AUTO_NOTE = {"juice-shop": "Solve it in your own team's store. It is marked here by itself, within a minute.",
              GAME: "Solve it in the terminal game. It is marked here by itself, within a minute."}
 LIMITS = {"title": 80, "group": 60, "story": 8000, "hint": 1000, "answer": 200}
-MAX_CHALLENGES, MAX_POINTS, MAX_FILE = 300, 10000, 1024 * 1024
+MAX_CHALLENGES, MAX_POINTS, MAX_FILE = 300, 10000, 6 * 1024 * 1024
+FILES = {".webp": "image/webp", ".png": "image/png", ".txt": "text/plain"}   # what a challenge file may bring along
+OWN_PICTURE = re.compile(r"!\[[^\]\n]*\]\(/files/[^)\s]*\)\n*")               # a picture that only this CTFd has
 FORMAT = "vela-challenges"
 
 
@@ -93,6 +97,26 @@ def clean(d):
             "standards": standards}
 
 
+def evidence(d):
+    """The files a challenge brings along, checked: [(name, bytes, what the picture shows)]."""
+    out = []
+    rows = d.get("files") or []
+    if not isinstance(rows, list) or len(rows) > 6:
+        raise Problem("a challenge has 6 files at most")
+    for f in rows:
+        name = f.get("name") if isinstance(f, dict) else None
+        if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,60}\.[a-z]{3,4}", name) or os.path.splitext(name)[1] not in FILES:
+            raise Problem("its files must be webp or png pictures or txt, with plain small-letter names")
+        try:
+            data = base64.b64decode(str(f.get("base64") or ""), validate=True)
+        except (binascii.Error, ValueError):
+            raise Problem("%s is damaged" % name) from None
+        if not data or len(data) > 2 * 1024 * 1024:
+            raise Problem("%s is empty or larger than 2 MB" % name)
+        out.append((name, data, re.sub(r"[\[\]\n]", " ", text(f.get("alt"), 300, "A picture's description"))))
+    return out
+
+
 def when(iso):
     try:
         return datetime.fromisoformat(iso).timestamp()
@@ -130,11 +154,11 @@ class CTFd:
         self.save()
         print("vela-store: ctfd: %s, by %s" % (what, who), flush=True)
 
-    def call(self, method, path, body=None, timeout=15):
+    def call(self, method, path, body=None, timeout=15, kind="application/json"):
         c = http.client.HTTPConnection(self.host, self.port, timeout=timeout)
         try:
-            c.request(method, "/api/v1" + path, None if body is None else json.dumps(body),
-                      {"Authorization": "Token " + self.token, "Content-Type": "application/json"})
+            c.request(method, "/api/v1" + path, body if body is None or isinstance(body, bytes) else json.dumps(body),
+                      {"Authorization": "Token " + self.token, "Content-Type": kind})
             r = c.getresponse()
             raw = r.read()
         except (OSError, http.client.HTTPException) as ex:
@@ -150,6 +174,14 @@ class CTFd:
             e = "; ".join("%s: %s" % (k, " ".join(map(str, v)) if isinstance(v, list) else v) for k, v in e.items()) if isinstance(e, dict) else str(e)
             raise Problem("CTFd refused: " + e[:300])
         return d
+
+    def upload(self, cid, name, data):
+        """Give a challenge a file. Returns its address in CTFd."""
+        edge = "vela" + secrets.token_hex(16)
+        body = b"".join(('--%s\r\nContent-Disposition: form-data; name="%s"\r\n\r\n%s\r\n' % (edge, k, v)).encode() for k, v in (("challenge_id", cid), ("type", "challenge")))
+        body += ('--%s\r\nContent-Disposition: form-data; name="file"; filename="%s"\r\nContent-Type: %s\r\n\r\n' % (edge, name, FILES[os.path.splitext(name)[1]])).encode()
+        d = self.call("POST", "/files", body + data + ("\r\n--%s--\r\n" % edge).encode(), timeout=60, kind="multipart/form-data; boundary=" + edge)
+        return "/files/" + d["data"][0]["location"]
 
     def pages(self, path):
         out, page = [], 1
@@ -352,7 +384,23 @@ class CTFd:
         tool = self.extra["challenges"].get(str(cid), {}).get("tool", "question")
         return TOOLS[tool][1] or bool(self.call("GET", "/challenges/%d/flags" % cid)["data"])
 
+    def group(self, name, to, who):
+        """Show or hide everything under one heading. A question without an answer stays hidden."""
+        rows = [c for c in self.look()["challenges"] if c["group"] == name]
+        if not rows:
+            raise Problem("there is no such group")
+        left = 0
+        for c in rows:
+            if to == "visible" and not self.ready(c["id"]):
+                left += 1
+            elif c["hidden"] == (to == "visible"):
+                self.call("PATCH", "/challenges/%d" % c["id"], {"state": to})
+        self.note(who, "%s %s" % ("showed students all of" if to == "visible" else "hid all of", name))
+        return {"need_answers": left}
+
     def do_show(self, body, who):
+        if "group" in body:
+            return self.group(body["group"], "visible", who)
         c = self.known(body.get("id"))
         if not self.ready(c["id"]):
             raise Problem("give it an answer first, or nobody can solve it")
@@ -361,6 +409,8 @@ class CTFd:
         return {"id": c["id"]}
 
     def do_hide(self, body, who):
+        if "group" in body:
+            return self.group(body["group"], "hidden", who)
         c = self.known(body.get("id"))
         self.call("PATCH", "/challenges/%d" % c["id"], {"state": "hidden"})
         self.note(who, "hid %s from students" % c["title"])
@@ -378,6 +428,7 @@ class CTFd:
         out = []
         for c in self.look()["challenges"]:
             d = self.challenge(c["id"])
+            d["story"] = OWN_PICTURE.sub("", d["story"])   # another CTFd does not have the picture
             out.append({k: d[k] for k in ("title", "tool", "built_in", "group", "points", "story", "hints", "standards")})
         return {"format": FORMAT, "version": 1, "note": "Made by Vela. Answers are left out on purpose.", "challenges": out}
 
@@ -388,18 +439,31 @@ class CTFd:
         todo = []
         for n, d in enumerate(f["challenges"], 1):         # check all of it before adding any of it
             try:
-                todo.append(clean(d))
+                todo.append((clean(d), lines(d.get("answers"), LIMITS["answer"], "Answers", 10), evidence(d)))
             except Problem as ex:
                 raise Problem("challenge %d in the file: %s" % (n, ex)) from None
-        have = {c["title"].lower() for c in self.look()["challenges"]}
+        have = {c["title"].lower() for c in self.look(0)["challenges"]}    # ask CTFd now: two quick clicks must not add everything twice
         added = need = 0
-        for c in todo:
+        for c, answers, files in todo:
             if c["title"].lower() in have:
                 continue
             have.add(c["title"].lower())
-            self.write(c, [], False)
+            cid = self.write(c, answers, False)
+            try:
+                shown = ""
+                for name, data, alt in files:
+                    at = self.upload(cid, name, data)
+                    if not name.endswith(".txt"):
+                        shown += "![%s](%s)\n\n" % (alt, at)
+                if shown:                                  # the pictures go above the story
+                    self.write(dict(c, story=shown + c["story"]), answers, False, cid)
+            except Problem:                                # no half challenge, so loading the file again can finish the job
+                self.call("DELETE", "/challenges/%d" % cid)
+                self.extra["challenges"].pop(str(cid), None)
+                self.save()
+                raise
             added += 1
-            need += not TOOLS[c["tool"]][1]
+            need += not TOOLS[c["tool"]][1] and not answers
         self.note(who, "loaded %d challenges from a file" % added)
         return {"added": added, "skipped": len(todo) - added, "need_answers": need}
 

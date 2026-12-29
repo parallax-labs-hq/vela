@@ -43,4 +43,6 @@ Where you write the challenges students see in CTFd: your own questions, or your
 
 ## Instructor notes
 
-Save all to a file makes a text file you can share. It never holds answers, so add those again after loading it.
+- **Save all to a file** makes a text file you can share. It never holds answers, so add those again after loading it.
+- **Load a file** can also bring in a set that comes with its answers, pictures and evidence files, such as Null Society's Green Friday from the instructor site. Loading the same file twice adds nothing twice. Keep a file with answers off student devices.
+- **Show all** and **Hide all** work on a whole group at once. A question without an answer stays hidden.

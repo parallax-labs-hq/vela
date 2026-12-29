@@ -3,6 +3,7 @@
 Runs against a small stand-in for CTFd. To run the same tests against a real, empty one:
   VELA_TEST_CTFD=http://ADDRESS:8000 VELA_TEST_CTFD_TOKEN=ctfd_... python3 -m unittest tests.test_ctfd
 """
+import base64
 import datetime
 import http.client
 import json
@@ -42,7 +43,7 @@ class StandIn(BaseHTTPRequestHandler):
     @classmethod
     def clear(cls):
         cls.db = {k: {} for k in ("users", "teams", "challenges", "submissions", "flags", "hints", "pages")}
-        cls.db["configs"], cls.db["seen"] = {}, []
+        cls.db["configs"], cls.db["seen"], cls.db["files"] = {}, [], []
         cls.db["users"][1] = {"id": 1, "name": "vela", "type": "admin", "team_id": None}
 
     def say(self, data, code=200, **more):
@@ -62,7 +63,13 @@ class StandIn(BaseHTTPRequestHandler):
         if not path.startswith("/api/v1/"):
             db["seen"].append((self.command, path, dict(self.headers), raw))
             return self.say("page")
-        assert self.headers["Authorization"] == "Token t" and self.headers["Content-Type"] == "application/json"
+        assert self.headers["Authorization"] == "Token t"
+        if path == "/api/v1/files":                                  # the one address that takes a form
+            assert self.headers["Content-Type"].startswith("multipart/form-data; boundary=")
+            name = re.search(rb'filename="([^"]+)"', raw).group(1).decode()
+            db["files"].append((name, raw))
+            return self.say([{"id": len(db["files"]), "location": "abc/" + name}])
+        assert self.headers["Content-Type"] == "application/json"
         body, q = json.loads(raw) if raw and raw != b"null" else {}, dict(urllib.parse.parse_qsl(q))
         kind, *rest = path[len("/api/v1/"):].split("/")
         if kind == "configs":
@@ -217,6 +224,37 @@ class Editor(Base):
         with self.assertRaisesRegex(vc.Problem, "challenge 2 in the file"):
             self.do("load", file=f)
         self.assertEqual(len(self.c.view()["challenges"]), 2)                    # all or nothing
+
+    def test_a_private_file_brings_answers_and_evidence(self):
+        pic, log = b"RIFF\x00\x01--vela\r\n", b"one\ntwo\n"
+        files = [{"name": "wall.webp", "base64": base64.b64encode(pic).decode(), "alt": "A [wall] of screens"}, {"name": "log.txt", "base64": base64.b64encode(log).decode()}]
+        f = {"format": vc.FORMAT, "challenges": [self.question(title="One", group="Green", files=files), self.question(title="Two", group="Green", answers=[])]}
+        self.assertEqual(self.do("load", file=f), {"added": 2, "skipped": 0, "need_answers": 1})
+        one = next(c for c in self.c.view()["challenges"] if c["title"] == "One")
+        c = self.c.challenge(one["id"])
+        self.assertEqual(c["answers"], ["Layer 1"])
+        self.assertRegex(c["story"], r"^!\[A  wall  of screens\]\(/files/\S+/wall\.webp\)\n\nPing fails\.$")
+        self.assertEqual(self.c.file()["challenges"][0]["story"], "Ping fails.")   # shared files keep neither answers nor dead pictures
+        if not REAL:
+            self.assertEqual([n for n, _ in StandIn.db["files"]], ["wall.webp", "log.txt"])
+            self.assertIn(b"\r\n\r\n" + pic + b"\r\n--", StandIn.db["files"][0][1])
+        self.assertEqual(self.do("show", group="Green"), {"need_answers": 1})
+        self.assertEqual({c["title"]: c["hidden"] for c in self.c.view()["challenges"]}, {"One": False, "Two": True})
+        self.do("hide", group="Green")
+        self.assertTrue(all(c["hidden"] for c in self.c.view()["challenges"]))
+        with self.assertRaisesRegex(vc.Problem, "no such group"):
+            self.do("show", group="Blue")
+
+    def test_bad_evidence_loads_nothing(self):
+        ok = base64.b64encode(b"x").decode()
+        for bad in ([{"name": "../x.txt", "base64": ok}], [{"name": "x.html", "base64": ok}], [{"name": "x.svg", "base64": ok}], [{"name": "x.txt", "base64": "%%"}],
+                    [{"name": "x.txt", "base64": ""}], [{"name": "x.txt", "base64": ok}] * 7, "x", [3]):
+            with self.assertRaises(vc.Problem):
+                self.do("load", file={"format": vc.FORMAT, "challenges": [self.question(files=bad)]})
+        self.assertEqual(self.c.view()["challenges"], [])
+        with mock.patch.object(self.c, "upload", side_effect=vc.Problem("away")), self.assertRaises(vc.Problem):
+            self.do("load", file={"format": vc.FORMAT, "challenges": [self.question(files=[{"name": "x.txt", "base64": ok}])]})
+        self.assertEqual(self.c.view()["challenges"], [])                        # no half challenge stays behind
 
     def test_starter_file_is_good(self):
         with open(os.path.join(ROOT, "ui", "challenges", "starter-challenges.json")) as f:
