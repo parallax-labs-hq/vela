@@ -1,0 +1,126 @@
+# summary: release harmless malware stand-ins onto ep-01/ep-02 for the malware-zoo lesson (Campaign 8 Mission B)
+# runs-on: redteam
+# labs: cyb-p08
+# A red-team play. It releases "specimens" - harmless stand-ins that behave
+# like malware - into one lab folder (~/zoo-lab in the SSH account's home, so
+# it sits under /home where Mission B's scan looks) on ep-01 and ep-02 over
+# SSH, so the class can watch and classify them, then test anti-malware.
+# Nothing real: every specimen only touches ~/zoo-lab, the "ransomware"
+# renames copies with a reversible suffix (never encrypts), and --undo removes
+# everything and restores the folder.
+# The six specimens, in a RANDOM order the play keeps secret (so slot N is a
+# different type for each class): worm, trojan, ransomware, spyware, logic bomb
+# and the EICAR anti-malware test file.
+#   sudo vela-play scope cyb-p08                 load the scope first
+#   sudo vela-play zoo --release 1               release the specimen in slot 1 to ep-01 and ep-02
+#   sudo vela-play zoo --release 3 --target 10.44.0.62    slot 3 to ep-02 only
+#   sudo vela-play zoo --release-all --target 10.44.0.62  all six to ep-02 (step 7)
+#   sudo vela-play zoo --order                   the secret slot->type map (for the answer key)
+#   sudo vela-play zoo --undo                    remove every specimen from both endpoints
+#   vela-play zoo --status
+# Options:
+#   --target A   one endpoint (must be in the scope); default is ep-01 and ep-02
+#   --user U     the SSH account on the endpoints (default: lab)
+# The EICAR test file is fetched from the official eicar.org at release time
+# over the update network; it is never stored in this repo.
+!
+ZOODIR='~/zoo-lab'                      # resolved on the endpoint (the SSH account's home)
+ORDER_FILE="$STATE_DIR/order"           # the secret slot -> specimen map
+SSH_USER_DEFAULT=lab
+EICAR_URL="https://secure.eicar.org/eicar.com.txt"
+SPECIMENS=(worm trojan ransomware spyware logicbomb eicar)
+
+_ensure_order() {
+  [[ -s "$ORDER_FILE" ]] && return 0
+  # A random permutation of the six specimens; slot N (1-based) = line N.
+  printf '%s\n' "${SPECIMENS[@]}" | shuf > "$ORDER_FILE"
+}
+
+_slot_type() { sed -n "${1}p" "$ORDER_FILE"; }
+
+_default_targets() { echo 10.44.0.61; echo 10.44.0.62; }   # ep-01, ep-02
+
+# The specimen bootstrap that runs ON the endpoint. $1 = specimen type, $2 = op
+# (release|undo). It only ever touches $ZOODIR.
+_remote_script() {
+  cat <<REMOTE
+set -e
+ZOODIR="\$HOME/zoo-lab"
+TYPE="\$1"; OP="\$2"
+mkdir -p "\$ZOODIR"
+seed() { for n in notes recipe orders; do [ -f "\$ZOODIR/\$n.txt" ] || echo "lab sample \$n (made up)" > "\$ZOODIR/\$n.txt"; done; }
+case "\$OP:\$TYPE" in
+  release:worm)      for i in 1 2 3; do cp -f "\$0" "\$ZOODIR/worm-copy-\$i.sh" 2>/dev/null || echo "worm stand-in \$i" > "\$ZOODIR/worm-copy-\$i.sh"; done; echo "worm: spread 3 copies in \$ZOODIR" ;;
+  release:trojan)    echo '#!/bin/sh
+echo "free skate game (does nothing)"' > "\$ZOODIR/free-game.sh"; chmod +x "\$ZOODIR/free-game.sh"; echo "opened a lab port? no - harmless" > "\$ZOODIR/.trojan-backdoor"; echo "trojan: dropped free-game.sh + hidden marker" ;;
+  release:ransomware) seed; for f in "\$ZOODIR"/*.txt; do [ -e "\$f" ] || continue; case "\$f" in *.locked) ;; *) mv "\$f" "\$f.locked" ;; esac; done; echo "Your lab files are LOCKED (made up). This is a drill. Run zoo --undo." > "\$ZOODIR/READ_ME_RANSOM.txt"; echo "ransomware: renamed *.txt to *.locked (reversible)" ;;
+  release:spyware)   seed; ls -1 "\$ZOODIR"/*.txt 2>/dev/null > "\$ZOODIR/staged-exfil.txt" || true; echo "spyware: copied a made-up file list to staged-exfil.txt" ;;
+  release:logicbomb) M=\$(( (\$(date +%M) + 2) % 60 )); echo "armed for minute \$M" > "\$ZOODIR/.logicbomb-armed"; ( while [ "\$(date +%M)" != "\$M" ]; do sleep 20; done; echo "logic bomb fired at minute \$M (made up)" > "\$ZOODIR/logicbomb-fired.txt" ) >/dev/null 2>&1 & echo "logicbomb: armed for minute \$M (fires within ~2 min)" ;;
+  release:eicar)     if command -v curl >/dev/null && curl -fsS -m 10 "$EICAR_URL" -o "\$ZOODIR/eicar-test.txt" 2>/dev/null; then echo "eicar: fetched the test file"; else echo "eicar: could not reach eicar.org (fetch it over the update network before class)"; fi ;;
+  undo:*)            : ;;
+esac
+if [ "\$OP" = undo ]; then
+  for f in "\$ZOODIR"/*.locked; do [ -e "\$f" ] || continue; mv "\$f" "\${f%.locked}"; done
+  rm -rf "\$ZOODIR"
+  echo "undo: removed \$ZOODIR and restored renamed files"
+fi
+REMOTE
+}
+
+_run_on() {   # _run_on HOST USER TYPE OP
+  local host="$1" user="$2" type="$3" op="$4"
+  target "$host"
+  need_tool ssh
+  _remote_script | ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5 \
+      "$user@$host" "bash -s -- '$type' '$op'" \
+    && ok "  $host: $type $op" || note "  $host: could not reach $user@$host over SSH (set up the lab key first)"
+}
+
+_targets_from_opts() {   # parse --target/--user, echo targets then USER on last line
+  local only="" user="$SSH_USER_DEFAULT"
+  while [[ $# -gt 0 ]]; do case "$1" in
+    --target) only="$2"; shift 2 ;; --user) user="$2"; shift 2 ;;
+    *) die "zoo: unknown option $1" ;; esac; done
+  if [[ -n "$only" ]]; then echo "$only"; else _default_targets; fi
+  echo "USER=$user"
+}
+
+play_release() {
+  local slot="$1"; shift || true
+  [[ "$slot" =~ ^[1-6]$ ]] || die "give a slot 1 to 6 (sudo vela-play zoo --release 1)."
+  _ensure_order
+  local type; type=$(_slot_type "$slot")
+  mapfile -t lines < <(_targets_from_opts "$@")
+  local user="${lines[-1]#USER=}"; unset 'lines[-1]'
+  say "Releasing slot $slot to: ${lines[*]}"
+  local h; for h in "${lines[@]}"; do _run_on "$h" "$user" "$type" release; done
+}
+
+play_release_all() {
+  _ensure_order
+  mapfile -t lines < <(_targets_from_opts "$@")
+  local user="${lines[-1]#USER=}"; unset 'lines[-1]'
+  local h s; for h in "${lines[@]}"; do
+    for s in 1 2 3 4 5 6; do _run_on "$h" "$user" "$(_slot_type "$s")" release; done
+  done
+}
+
+play_undo() {
+  mapfile -t lines < <(_targets_from_opts "$@")
+  local user="${lines[-1]#USER=}"; unset 'lines[-1]'
+  # undo on the given target, or both endpoints by default
+  local h; for h in "${lines[@]}"; do _run_on "$h" "$user" any undo; done
+  rm -f "$ORDER_FILE"
+  ok "Zoo cleared; the secret order is reset for the next class."
+}
+
+play_order() {
+  [[ -s "$ORDER_FILE" ]] || { say "  no specimens released yet (order not set)"; return 0; }
+  say "  secret slot -> specimen (answer key; keep private):"
+  local i=1; while IFS= read -r t; do say "    slot $i = $t"; i=$((i+1)); done < "$ORDER_FILE"
+}
+
+play_status() {
+  if [[ -s "$ORDER_FILE" ]]; then say "  order set; $(wc -l <"$ORDER_FILE") specimens in rotation (vela-play zoo --order for the key)"
+  else say "  no specimens released yet"; fi
+}
