@@ -1,0 +1,196 @@
+# summary: run the made-up "Supply Notes" web app with five fixable flaws on an endpoint (the secure-coding lesson)
+# runs-on: endpoint
+# labs: cyb-p14
+# A setup play (no attack). It copies the Supply Notes source to
+# /srv/supply-notes and runs it on the lab address, port 5000. Supply Notes is
+# a made-up internal notes app for WorstBuy's warehouse; it is written with
+# five flaws on purpose so each developer pair can find and fix one in the
+# code:
+#   1. SQL built by joining strings        (sign-in and the search box)
+#   2. notes shown without escaping        (stored cross-site scripting)
+#   3. a download link that takes any path (path traversal)
+#   4. debug mode left on                  (stack traces, interactive console)
+#   5. a default admin password            (admin / changeme)
+# It is Flask + SQLite, about 150 lines, and serves only made-up text on the
+# lab address. The reference fix lives on the instructor site, never here.
+#   sudo vela-play supply-notes --install   copy the source and serve it on http://<lab address>:5000
+#   sudo vela-play supply-notes --reset     put the original flawed source and data back (for the next team)
+#   sudo vela-play supply-notes --stop      stop and remove it
+#   vela-play supply-notes --status
+# Flask's built-in server is fine for a lab; Mission C is about the code, not
+# the server. Needs python3-flask (install it over the update network before
+# class: sudo apt install python3-flask).
+!
+APP_DIR=/srv/supply-notes
+APP_FILE="$APP_DIR/app.py"
+DB_FILE="$APP_DIR/notes.db"
+SEED_FILE="$APP_DIR/seed.sql"
+
+_need_flask() {
+  need_tool python3
+  python3 -c 'import flask' 2>/dev/null || die "python3-flask is not installed. Install it over the update network before class: sudo apt install python3-flask"
+}
+
+_write_source() {
+  install -d -m 755 "$APP_DIR" "$APP_DIR/files"
+  # The made-up "price list" the download link is meant to serve (and that
+  # path traversal is meant to escape from).
+  cat > "$APP_DIR/files/price-list.txt" <<'TXT'
+WorstBuy warehouse price list (made up, for the lab)
+SKU 1001  Left Coast deck, blank      12.00
+SKU 1002  Switch grip tape, 1 sheet    4.50
+SKU 1003  Bearings, set of 8          18.00
+TXT
+  cat > "$APP_FILE" <<'PY'
+# Supply Notes (made up): a tiny internal notes app for WorstBuy's warehouse,
+# for the Vela secure-coding lab. It has FIVE flaws on purpose (see the play
+# header). All content is invented for teaching; it stores and serves nothing
+# real and listens on the lab address only. The fixed version is on the
+# instructor site.
+import os, sqlite3, sys
+from flask import Flask, request, redirect, session, Response
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DB = os.path.join(HERE, "notes.db")
+FILES = os.path.join(HERE, "files")
+ADDR = sys.argv[1] if len(sys.argv) > 1 else "127.0.0.1"
+
+app = Flask(__name__)
+app.secret_key = "supply-notes-lab"  # fixed on purpose; not a lab flaw to find
+
+def db():
+    c = sqlite3.connect(DB)
+    c.row_factory = sqlite3.Row
+    return c
+
+PAGE = """<!doctype html><meta charset=utf-8><title>Supply Notes</title>
+<h1>Supply Notes <small>WorstBuy warehouse (made up)</small></h1>{nav}{body}
+<hr><p>Supply Notes 1.0. Flask dev server. Lab app, made-up data only.</p>"""
+
+def render(body, nav=""):
+    return PAGE.format(nav=nav, body=body)
+
+@app.route("/")
+def home():
+    if not session.get("user"):
+        return redirect("/login")
+    q = request.args.get("q", "")
+    con = db()
+    # FLAW 1 (SQL built by joining strings): a search that an attacker can
+    # break out of, e.g.  ' OR '1'='1
+    rows = con.execute(
+        "SELECT id, author, body FROM notes WHERE body LIKE '%" + q + "%'"
+    ).fetchall()
+    items = ""
+    for r in rows:
+        # FLAW 2 (no escaping): a note's body is dropped into the page as-is,
+        # so a note containing <script> runs for the next viewer.
+        items += "<li><b>%s</b>: %s " % (r["author"], r["body"])
+        items += '<a href="/download?file=price-list.txt">price list</a></li>'
+    nav = ('<p>Signed in as %s | <a href="/logout">sign out</a></p>'
+           '<form><input name=q placeholder="search notes" value="%s">'
+           "<button>Search</button></form>") % (session["user"], q)
+    form = ('<form method=post action=/add>'
+            '<input name=body placeholder="new note" size=50>'
+            "<button>Add note</button></form>")
+    return render("<ul>%s</ul>%s" % (items or "<li>(no notes)</li>", form), nav)
+
+@app.route("/add", methods=["POST"])
+def add():
+    if not session.get("user"):
+        return redirect("/login")
+    con = db()
+    # FLAW 1 again: the insert also joins strings.
+    con.execute("INSERT INTO notes (author, body) VALUES ('%s', '%s')"
+                % (session["user"], request.form.get("body", "")))
+    con.commit()
+    return redirect("/")
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        u = request.form.get("u", ""); p = request.form.get("p", "")
+        con = db()
+        # FLAW 1 again, and FLAW 5 (a default admin password seeded below):
+        row = con.execute(
+            "SELECT * FROM users WHERE name='%s' AND pass='%s'" % (u, p)
+        ).fetchone()
+        if row:
+            session["user"] = row["name"]
+            return redirect("/")
+        return render("<p>Wrong user or password.</p>" + _loginform())
+    return render(_loginform())
+
+def _loginform():
+    return ("<form method=post><label>User <input name=u></label> "
+            "<label>Password <input name=p type=password></label>"
+            "<button>Sign in</button></form>")
+
+@app.route("/logout")
+def logout():
+    session.pop("user", None)
+    return redirect("/login")
+
+@app.route("/download")
+def download():
+    # FLAW 3 (path traversal): the file name is joined to the files folder
+    # with no check, so file=../app.py or file=../../../../etc/passwd escapes.
+    name = request.args.get("file", "price-list.txt")
+    path = os.path.join(FILES, name)
+    with open(path, "rb") as f:
+        return Response(f.read(), mimetype="text/plain")
+
+if __name__ == "__main__":
+    if not os.path.exists(DB):
+        con = db()
+        con.executescript(open(os.path.join(HERE, "seed.sql")).read())
+        con.commit()
+    # FLAW 4 (debug mode on): tracebacks and the Werkzeug console are exposed.
+    app.run(host=ADDR, port=5000, debug=True)
+PY
+  cat > "$SEED_FILE" <<'SQL'
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, pass TEXT);
+CREATE TABLE notes (id INTEGER PRIMARY KEY, author TEXT, body TEXT);
+-- FLAW 5: the default admin password ships unchanged.
+INSERT INTO users (name, pass) VALUES ('admin', 'changeme');
+INSERT INTO users (name, pass) VALUES ('warehouse', 'boards2026');
+INSERT INTO notes (author, body) VALUES
+  ('warehouse', 'Reorder SKU 1003 bearings, stock is low before the winter drop.'),
+  ('admin', 'Null Society tried the staff sign-in last week. Rotate the shared password.'),
+  ('warehouse', 'Pallet 7 count is off by two decks; recount Monday.');
+SQL
+}
+
+_start() {
+  _need_flask
+  bg_start supply-notes python3 "$APP_FILE" "$LAB_ADDR"
+  ok "Supply Notes on http://$LAB_ADDR:5000/ (default sign-in admin/changeme)"
+  say "Five flaws to find and fix in $APP_FILE (Mission C). Reference fix: instructor site."
+}
+
+play_install() {
+  systemctl is-active --quiet vela-play-supply-notes 2>/dev/null && die "Supply Notes is already running (sudo vela-play supply-notes --reset to start over)."
+  _write_source
+  _start
+}
+
+play_reset() {
+  bg_stop supply-notes >/dev/null
+  rm -f "$DB_FILE"
+  _write_source
+  _start
+  ok "Original flawed source and data put back for the next team."
+}
+
+play_stop() {
+  bg_stop supply-notes
+  rm -rf "$APP_DIR"
+  ok "Supply Notes stopped and removed."
+}
+
+play_status() {
+  bg_status supply-notes
+  if command -v curl >/dev/null && curl -fsS -m 3 -o /dev/null "http://$LAB_ADDR:5000/login" 2>/dev/null; then
+    say "  answering on http://$LAB_ADDR:5000/"
+  fi
+}
