@@ -1,0 +1,165 @@
+# summary: load a random week of badge, door and camera logs into Vela and the team share (Campaign 4 Mission D)
+# runs-on: endpoint
+# labs: cyb-p04
+# A setup play (no attack). It builds a made-up week of physical-security logs
+# for Left Coast Labs - badge.csv, door.csv and camera-notes.csv plus the staff
+# list - writes them to the team share, and loads the same events into Vela's
+# Event stream (POST /api/ingest?bulk=1, tagged vela.batch "badge-week"). Hidden
+# in the normal entries are three incidents: a tailgater, a cloned badge used in
+# two places at once, and an after-hours visit. Each run hides a different set,
+# so each team's answers differ. The answer list is saved for the instructor
+# only, never to the team share.
+#   sudo vela-play badge-week --start               build and load a week
+#   sudo vela-play badge-week --start --days 7 --staff 24
+#   sudo vela-play badge-week --answers             the hidden incidents (instructor)
+#   sudo vela-play badge-week --remove              remove the week's events from Vela
+#   vela-play badge-week --status
+# Options:
+#   --days N     days in the week (default 7)
+#   --staff N    staff on the list (default 24)
+#   --vela URL   the Vela server (default http://10.44.0.10:8040)
+!
+SHARE_DIR=/srv/vela-lab/share
+ANSWERS="$STATE_DIR/answers.txt"
+GEN="$STATE_DIR/badge-week-gen.py"
+BATCH=badge-week
+
+_vela_url() { echo "${1:-http://10.44.0.10:8040}"; }
+
+_write_gen() {
+  cat > "$GEN" <<'PY'
+# badge-week generator: a made-up week of badge/door/camera logs for Left Coast
+# Labs, with three hidden incidents, written to the team share and bulk-loaded
+# to Vela. All people, badges and events are invented.
+import sys, os, csv, json, random, datetime, urllib.request
+days = int(sys.argv[1]); nstaff = int(sys.argv[2]); share = sys.argv[3]
+answers = sys.argv[4]; vela = sys.argv[5]; batch = sys.argv[6]
+R = random.Random()
+WEEK = datetime.datetime(2027, 3, 2, 0, 0, 0)   # a made-up Monday
+FIRST = ["Avery","Casey","Devon","Emery","Finley","Harper","Jordan","Kai","Logan","Marley","Noa","Quinn","Reese","Sage","Tory","Blair","Drew","Ellis","Gray","Hollis"]
+LAST  = ["Alvarez","Brooks","Cho","Diaz","Ellis","Flores","Grant","Huang","Jensen","Khan","Lopez","Mori","Nguyen","Owens","Park","Reyes","Sato","Vance","Wren","Yu"]
+TEAMS = ["Design","Lab","Front office","Facilities","Security"]
+DOORS = ["front","lab-wing","server-room","loading","roof"]
+rows_badge, rows_door, rows_cam = [], [], []
+events = []
+def ts(dt): return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+# ---- staff list: badge number, name, team, normal start hour ----
+staff = []
+used = set()
+for i in range(nstaff):
+    while True:
+        b = R.randint(1000, 9999)
+        if b not in used: used.add(b); break
+    name = "%s %s" % (R.choice(FIRST), R.choice(LAST))
+    team = R.choice(TEAMS)
+    start = R.choice([7,8,8,9,9,10])     # normal arrival hour
+    staff.append({"badge": b, "name": name, "team": team, "start": start, "doors": R.sample(DOORS, R.randint(2,3))})
+
+def badge_read(dt, badge, door, granted="granted"):
+    rows_badge.append([ts(dt), badge, door, granted])
+    events.append({"@timestamp": ts(dt), "event": {"kind":"event","dataset":"physical.badge"},
+                   "vela": {"batch": batch, "physical": {"badge": badge, "door": door, "result": granted}}})
+def door_evt(dt, door, state, secs):
+    rows_door.append([ts(dt), door, state, secs])
+    events.append({"@timestamp": ts(dt), "event": {"kind":"event","dataset":"physical.door"},
+                   "vela": {"batch": batch, "physical": {"door": door, "state": state, "seconds_open": secs}}})
+def cam_note(dt, cam, note):
+    rows_cam.append([ts(dt), cam, note])
+    events.append({"@timestamp": ts(dt), "event": {"kind":"event","dataset":"physical.camera"},
+                   "vela": {"batch": batch, "physical": {"camera": cam, "note": note}}})
+
+# ---- normal week: each person badges in near their start, out ~8-9h later ----
+for d in range(days):
+    weekday = (WEEK + datetime.timedelta(days=d)).weekday() < 5
+    for s in staff:
+        if not weekday and R.random() < 0.85: continue   # few weekend entries
+        door = s["doors"][0]
+        tin = WEEK + datetime.timedelta(days=d, hours=s["start"], minutes=R.randint(0,40))
+        badge_read(tin, s["badge"], door); door_evt(tin, door, "open", R.randint(3,8)); door_evt(tin+datetime.timedelta(seconds=5),door,"closed",0)
+        tout = tin + datetime.timedelta(hours=R.randint(8,9), minutes=R.randint(0,50))
+        badge_read(tout, s["badge"], door)
+        if R.random() < 0.2: cam_note(tin, door+"-cam", "person enters, badge visible")
+
+# ---- three hidden incidents ----
+ans = []
+# 1. Tailgating: a door opens long enough for two, with only one (or no) badge read
+dt = WEEK + datetime.timedelta(days=R.randint(0,4), hours=R.randint(12,16), minutes=R.randint(0,59))
+tg = R.choice(staff); tg_secs = R.randint(22,40)
+door_evt(dt, "lab-wing", "open", tg_secs); badge_read(dt, tg["badge"], "lab-wing")
+cam_note(dt+datetime.timedelta(seconds=8), "lab-wing-cam", "two people enter on one badge read")
+ans.append(("tailgating", "lab-wing door open %ds, one badge (%s), camera: two people, at %s" % (tg_secs, tg["badge"], ts(dt))))
+# 2. Cloned badge: same badge at two far-apart doors within 1 minute
+dt = WEEK + datetime.timedelta(days=R.randint(0,4), hours=R.randint(10,15), minutes=R.randint(0,59))
+cb = R.choice(staff)
+badge_read(dt, cb["badge"], "front"); badge_read(dt+datetime.timedelta(seconds=40), cb["badge"], "roof")
+ans.append(("cloned_badge", "badge %s at 'front' then 'roof' 40s apart (impossible), at %s" % (cb["badge"], ts(dt))))
+# 3. After-hours: a badge far outside that person's normal hours
+ah = R.choice(staff)
+dt = WEEK + datetime.timedelta(days=R.randint(0,4), hours=R.choice([2,3,23]), minutes=R.randint(0,59))
+badge_read(dt, ah["badge"], "server-room"); cam_note(dt, "server-room-cam", "one person, lights off")
+ans.append(("after_hours", "badge %s (%s, normal start %02d:00) at server-room %s" % (ah["badge"], ah["name"], ah["start"], ts(dt))))
+
+# ---- write the team-share files ----
+os.makedirs(share, exist_ok=True)
+def write_csv(name, header, rows):
+    rows = sorted(rows, key=lambda r: r[0])
+    with open(os.path.join(share, name), "w", newline="") as f:
+        w = csv.writer(f); w.writerow(header); w.writerows(rows)
+write_csv("badge.csv", ["time","badge","door","result"], rows_badge)
+write_csv("door.csv", ["time","door","state","seconds_open"], rows_door)
+write_csv("camera-notes.csv", ["time","camera","note"], rows_cam)
+with open(os.path.join(share, "staff.csv"), "w", newline="") as f:
+    w = csv.writer(f); w.writerow(["badge","name","team","normal_start"])
+    for s in staff: w.writerow([s["badge"], s["name"], s["team"], "%02d:00" % s["start"]])
+
+# ---- bulk-load to Vela ----
+events.sort(key=lambda e: e["@timestamp"]); sent = 0; chunk = []
+def flush():
+    global sent
+    if not chunk: return
+    body = "\n".join(json.dumps(e) for e in chunk).encode()
+    req = urllib.request.Request(vela + "/api/ingest?bulk=1", data=body, method="POST",
+                                 headers={"Content-Type": "application/x-ndjson"})
+    try:
+        with urllib.request.urlopen(req, timeout=30): sent += len(chunk)
+    except Exception as e:
+        print("  ingest error (is Vela up at %s?): %s" % (vela, e)); raise SystemExit(1)
+    chunk.clear()
+for e in events:
+    chunk.append(e)
+    if len(chunk) >= 5000: flush()
+flush()
+
+with open(answers, "w") as f:
+    f.write("badge-week hidden incidents (instructor only):\n")
+    for kind, detail in ans: f.write("  %-14s %s\n" % (kind, detail))
+print("  built %d badge, %d door, %d camera rows; loaded %d events to Vela" % (len(rows_badge), len(rows_door), len(rows_cam), sent))
+PY
+}
+
+play_start() {
+  need_tool python3
+  local days=7 staff=24 vela=""
+  while [[ $# -gt 0 ]]; do case "$1" in
+    --days) days="$2"; shift 2 ;; --staff) staff="$2"; shift 2 ;; --vela) vela="$2"; shift 2 ;;
+    *) die "badge-week: unknown option $1" ;; esac; done
+  [[ "$days" =~ ^[0-9]+$ && "$staff" =~ ^[0-9]+$ ]] || die "--days and --staff take numbers."
+  install -d -m 755 "$SHARE_DIR"
+  _write_gen
+  say "  building a $days-day week for $staff staff and loading it to Vela..."
+  python3 "$GEN" "$days" "$staff" "$SHARE_DIR" "$ANSWERS" "$(_vela_url "$vela")" "$BATCH"
+  ok "Week ready: badge.csv, door.csv, camera-notes.csv, staff.csv on the team share; events in Vela (tag $BATCH)."
+  say "Three incidents hidden inside. Answers: sudo vela-play badge-week --answers"
+}
+
+play_remove() {
+  need_tool curl
+  local vela; vela=$(_vela_url "${2:-}")
+  curl -fsS -m 10 -X POST "$vela/api/ingest?remove=$BATCH" -d '' && ok " removed the badge-week events from Vela" || note "could not reach Vela to clear ($vela)"
+  rm -f "$SHARE_DIR"/badge.csv "$SHARE_DIR"/door.csv "$SHARE_DIR"/camera-notes.csv "$SHARE_DIR"/staff.csv
+  ok "Team-share files removed."
+}
+
+play_answers() { [[ -r "$ANSWERS" ]] && { say "  (instructor only)"; sed 's/^/  /' "$ANSWERS"; } || say "  no week built yet"; }
+play_status()  { [[ -r "$SHARE_DIR/badge.csv" ]] && say "  team-share badge.csv: $(($(wc -l <"$SHARE_DIR/badge.csv")-1)) reads" || say "  no week built yet"; }

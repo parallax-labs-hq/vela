@@ -80,7 +80,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | vela-01 ends vela-check in **READY**; Vela in **TEST** mode |
-| The week *(to build)* | Range play **badge-week** creates a random week (badge.csv, door.csv, camera-notes.csv) on the team share and loads the same events into Vela. Each run hides a different set of incidents |
+| The week | Range play **badge-week** creates a random week (badge.csv, door.csv, camera-notes.csv) on the team share and loads the same events into Vela. Each run hides a different set of incidents |
 | Staff list | The made-up Left Coast Labs staff list with badge numbers, teams and normal hours |
 
 ## What you learn
@@ -511,7 +511,7 @@ events in Vela.
 
 ### From Mission D
 
-- Range play badge-week *(to build)*: generates a random, realistic week
+- Range play badge-week is **built** (2026-12-29, draft): generates a random, realistic week
   with planted incidents, writes CSV files and loads events into Vela, and
   saves the answer file only where the team's analysts can't read it
   (or on the instructor site).
