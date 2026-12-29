@@ -65,6 +65,26 @@
       "what": "A program started listening for network connections on a new port on this computer.",
       "why": "A new listening port can be normal (a game, a sync tool) or a backdoor waiting for a connection. Animus sees the port on the machine itself; it never captures network traffic.",
       "next": ["Which program opened the port?", "Does it listen on all addresses (0.0.0.0) or only on this computer (127.0.0.1)?", "Does the firewall allow connections to it?"]
+    },
+    "1200006": {
+      "what": "Someone or something opened a file on this computer's watch list.",
+      "why": "A honeypot file has no real job, so nobody has a reason to open it. On an ordinary watched file, a read may be normal work.",
+      "next": ["Who was signed in at that time? Animus sees that the file was read, not who read it.", "If auditd watches the file too, what does ausearch say about who opened it?", "Was it a backup or an antivirus scan, or a person looking around?"]
+    },
+    "1200007": {
+      "what": "A file on this computer's watch list changed: its content, its owner or its permissions.",
+      "why": "Attackers change files to cheat, to hide or to cause damage. A price in a contract is enough.",
+      "next": ["Compare its SHA-256 hash with your saved baseline: did the content change?", "Who was signed in at that time, and was this change planned?", "Which other files changed in the same minute?"]
+    },
+    "1200008": {
+      "what": "A file on this computer's watch list is no longer there. It was deleted, moved or renamed.",
+      "why": "Deleting files can hide what someone did, or destroy data the company needs.",
+      "next": ["Was it moved or renamed? Look in the folders next to it.", "Who was signed in at that time?", "Is there a backup to restore it from?"]
+    },
+    "1200009": {
+      "what": "A new file appeared in a folder on this computer's watch list.",
+      "why": "Attackers gather files in one place before they take them, or drop tools where nobody looks.",
+      "next": ["What is the file, and who owns it?", "Did a person or a program put it there?", "Does it belong in this folder?"]
     }
   },
   "techniques": {

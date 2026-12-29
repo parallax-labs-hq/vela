@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# vela-watch: files and folders Animus keeps an eye on (this computer only).
+#
+#   sudo vela-watch add FILE     raise an alert when FILE is read, changed or deleted
+#   sudo vela-watch add FOLDER   the same for every file directly in FOLDER, and for new ones
+#   sudo vela-watch              what is on the list
+#   sudo vela-watch arm          catch the next read again (see below)
+#   sudo vela-watch remove FILE  stop watching FILE, or: remove all
+#
+# Alerts show in Animus's This machine view within a minute, or at once with its
+# Check now button. Animus says when a file was read, not who read it.
+#
+# Why arm? Linux saves disk work: after one read it often does not note the next
+# ones for a day. "add" and "arm" set the file's last-read time back, so the next
+# read counts again. They never touch what is in the file.
+#
+# Guide: docs/setup/animus-endpoint.md
+set -euo pipefail
+LIST="${VELA_WATCH_FILE:-/etc/vela/watch.txt}" MAX=50
+die() { echo "STOP  $*" >&2; exit 1; }
+ACTION="${1:-list}"; shift || true
+case "$ACTION" in -h|--help|help) sed -n '2,/^set/p' "$0" | grep '^#' | sed 's/^# \{0,1\}//'; exit 0 ;; esac
+[[ $EUID -eq 0 ]] || die "run it with sudo: sudo vela-watch $ACTION"
+
+lines() { [[ -f "$LIST" ]] && grep -vE '^[[:space:]]*(#|$)' "$LIST" || true; }
+# Every file one line of the list covers: itself, or the files directly in the folder.
+files_of() { if [[ -d "$1" ]]; then find "$1" -maxdepth 1 -type f -print0; elif [[ -f "$1" ]]; then printf '%s\0' "$1"; fi; }
+arm() {
+  local f n=0
+  while IFS= read -r -d '' f; do touch -c -a -d '2 days ago' -- "$f" && n=$((n + 1)); done < <(files_of "$1")
+  echo "$n"
+}
+running() { systemctl is-active --quiet vela-animus-host 2>/dev/null; }
+
+case "$ACTION" in
+  add)
+    [[ $# -eq 1 ]] || die "name one file or folder: sudo vela-watch add FILE"
+    p=$(realpath -e -- "$1" 2>/dev/null) || die "$1 is not there"
+    [[ -f "$p" || -d "$p" ]] || die "$p is not a file or a folder"
+    [[ "$p" != *$'\n'* && "$p" != "#"* ]] || die "Vela cannot watch a name like that"
+    case "$p" in /|/proc*|/sys*|/dev*|/run*) die "$p is part of the running system, not a place for a tripwire" ;; esac
+    opts=$(findmnt -no OPTIONS --target "$p" 2>/dev/null || true)
+    if grep -qxF -- "$p" < <(lines); then echo "OK    $p is already on the list"
+    else
+      [[ $(lines | wc -l) -lt $MAX ]] || die "the list is full ($MAX lines). Remove one first."
+      [[ -f "$LIST" ]] || { install -d -m 755 "$(dirname "$LIST")"; echo "# Files and folders Animus watches. Written by vela-watch." > "$LIST"; }
+      chmod 600 "$LIST"                       # a tripwire nobody should be able to read about
+      printf '%s\n' "$p" >> "$LIST"
+      arm "$p" >/dev/null
+      echo "OK    watching $p"
+    fi
+    if [[ ",$opts," == *,noatime,* ]]; then echo "NOTE  this drive does not record reads (noatime), so only changes will raise an alert"; fi
+    if running; then echo "      Wait one minute before you test it: Animus first notes how the file looks now"
+    else echo "NOTE  Animus is not running. Start it: sudo vela-animus start --ack owner-or-consent"; fi ;;
+  arm)
+    [[ -n "$(lines)" ]] || die "nothing is on the list yet"
+    t=0; while IFS= read -r p; do n=$(arm "$p"); t=$((t + n)); done < <(lines)
+    echo "OK    $t files armed: the next read of each raises an alert"
+    echo "      Wait one minute before you test it" ;;
+  remove)
+    [[ $# -eq 1 ]] || die "which one? sudo vela-watch remove FILE, or: remove all"
+    if [[ "$1" == all ]]; then rm -f "$LIST"; echo "OK    the list is empty"; exit 0; fi
+    p=$(realpath -m -- "$1")
+    grep -qxF -- "$p" < <(lines) || die "$p is not on the list. See it with: sudo vela-watch"
+    tmp=$(mktemp "$LIST.XXXX"); grep -vxF -- "$p" "$LIST" > "$tmp" || true; chmod 600 "$tmp"; mv "$tmp" "$LIST"
+    echo "OK    stopped watching $p" ;;
+  list)
+    if [[ -z "$(lines)" ]]; then echo "Nothing is on the watch list. Add a file: sudo vela-watch add FILE"
+    else while IFS= read -r p; do [[ -d "$p" ]] && k="folder" || { [[ -f "$p" ]] && k="file  " || k="GONE  "; }; echo "$k  $p"; done < <(lines); fi
+    running || echo "NOTE  Animus is not running" ;;
+  *) die "vela-watch knows: add, arm, remove. With nothing after it, it shows the list." ;;
+esac

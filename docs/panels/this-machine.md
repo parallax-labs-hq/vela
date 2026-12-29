@@ -47,8 +47,11 @@ Below the facts, **Host report** opens a Markdown report of the machine and ever
 | Scheduled tasks | A command will run on a timer or event | [T1053](https://attack.mitre.org/techniques/T1053/) Scheduled Task/Job |
 | User accounts | A new local account exists | [T1136](https://attack.mitre.org/techniques/T1136/) Create Account |
 | Listening ports | A program now accepts connections | none |
+| Watched files | Someone read or changed a file on the watch list, or it is gone | [T1005](https://attack.mitre.org/techniques/T1005/), [T1565](https://attack.mitre.org/techniques/T1565/), [T1070](https://attack.mitre.org/techniques/T1070/) |
 
 A new row raises an alert (marked + NEW). A row that disappears is recorded as an event (marked − GONE).
+
+Files are watched only when you ask for it: [watch a file](../setup/animus-endpoint.md#optional-watch-a-file). They show as ◉ READ, ≠ CHANGED, − GONE or + NEW, and all four raise an alert. Animus knows when a file was read, not who read it.
 
 ## Key terms
 

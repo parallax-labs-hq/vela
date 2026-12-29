@@ -60,6 +60,86 @@ class Settings(unittest.TestCase):
     def test_every_rule_has_an_explanation(self):
         for q in vh.QUESTIONS:
             self.assertIn(q["rule"][0], vs.EXPLAIN["rules"], q["id"])
+        for (rid, _, _), _, _ in vh.WATCH_RULES.values():
+            self.assertIn(rid, vs.EXPLAIN["rules"])
+
+
+class WatchedFiles(unittest.TestCase):
+    """The watch list (Campaigns 12 and 15): reads, changes, deletions and new files."""
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix="vela-watch-")
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        self.files, self.paths = {}, ["/vault/roadmap.txt", "/vault/box"]
+        self.put("/vault/roadmap.txt"); self.put("/vault/box", type="directory"); self.put("/vault/box/a.txt")
+        self.col = self.new()
+
+    def put(self, path, **kw):
+        old = self.files.get(path) or {"path": path, "directory": os.path.dirname(path), "type": "regular", "size": "10", "mtime": "100",
+                                       "atime": "50", "ctime": "100", "inode": str(len(self.files)), "uid": "0", "mode": "0644"}
+        self.files[path] = dict(old, **{k: str(v) for k, v in kw.items()})
+
+    def ask(self, sql):
+        return [dict(r) for r in self.files.values()] if " FROM file WHERE path IN (" in sql and "/vault/" in sql else []
+
+    def new(self):
+        return vh.Collector(self.dir, "ep-02", self.ask, plat="linux", watch=lambda: self.paths)
+
+    def round(self):
+        return [(r["event"]["action"], r["file"]["path"], r["rule"]["id"]) for r in self.col.round() if r["event"]["dataset"] == "osquery.watched_files"]
+
+    def test_first_look_is_the_baseline(self):
+        self.assertEqual(self.round(), [])
+        self.assertEqual(self.round(), [])
+
+    def test_read_change_delete_and_new(self):
+        self.round()
+        self.put("/vault/roadmap.txt", atime=200)
+        self.assertEqual(self.round(), [("read", "/vault/roadmap.txt", "1200006")])
+        self.assertEqual(self.round(), [])
+        self.put("/vault/box/a.txt", mtime=300, atime=300, size=11)
+        self.assertEqual(self.round(), [("changed", "/vault/box/a.txt", "1200007")])
+        self.put("/vault/box/b.txt"); del self.files["/vault/roadmap.txt"]
+        self.put("/vault/box", mtime=400, atime=400)            # the folder itself moves too: not a second alert
+        self.assertEqual(self.round(), [("added", "/vault/box/b.txt", "1200009"), ("removed", "/vault/roadmap.txt", "1200008")])
+
+    def test_arming_and_listing_a_folder_are_not_reads(self):
+        self.round()
+        self.put("/vault/roadmap.txt", atime=10, ctime=500)     # vela-watch arm sets the time back
+        self.put("/vault/box", atime=900)
+        self.assertEqual(self.round(), [])
+        self.put("/vault/roadmap.txt", atime=60)
+        self.assertEqual(self.round(), [("read", "/vault/roadmap.txt", "1200006")])
+
+    def test_joining_and_leaving_the_list_raise_nothing(self):
+        self.round()
+        self.put("/vault/new.txt"); self.paths.append("/vault/new.txt")
+        self.assertEqual(self.round(), [])
+        self.paths[:] = ["/vault/new.txt"]
+        self.assertEqual(self.round(), [])
+        self.paths.clear()
+        self.assertEqual(self.round(), [])
+
+    def test_a_restart_still_notices(self):
+        self.round()
+        self.put("/vault/roadmap.txt", atime=200)
+        self.col = self.new()
+        self.assertEqual([a for a, _, _ in self.round()], ["read"])
+
+    def test_the_store_takes_it(self):
+        saved = dict(vs.CFG); vs.CFG.update(mode="ANIMUS", role="sensor")
+        try:
+            r = vs.normalize(vh.watch_record(self.files["/vault/roadmap.txt"], "read", "ep-02"))
+            self.assertEqual((r["event"]["kind"], vs.explain(r)["source"], r["threat"]["technique"]["id"]), ("alert", "rule", "T1005"))
+        finally:
+            vs.CFG.clear(); vs.CFG.update(saved)
+
+    def test_the_list_file(self):
+        f = os.path.join(self.dir, "watch.txt")
+        with open(f, "w") as h:
+            h.write("# comment\n/a/b.txt\n\nrelative.txt\n/a/b.txt\n/c/\n/it's/x\n")
+        self.assertEqual(vh.watch_list(f), ["/a/b.txt", "/c", "/it's/x"])
+        self.assertEqual(vh.watch_list(f + ".none"), [])
+        self.assertIn("'/it''s/x'", vh.watch_sql(vh.watch_list(f)))
 
 
 class Changes(unittest.TestCase):

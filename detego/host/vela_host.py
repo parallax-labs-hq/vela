@@ -5,8 +5,8 @@ Python standard library only; runs natively on Windows, macOS and Linux.
 
 ANIMUS watches ONE computer, never a network. This program asks osquery a
 fixed set of questions about the machine it runs on (startup items,
-services, scheduled tasks, user accounts, listening ports), every
-VELA_HOST_INTERVAL seconds. The first answer to each question is the
+services, scheduled tasks, user accounts, listening ports, and any files
+the owner put on the watch list), every VELA_HOST_INTERVAL seconds. The first answer to each question is the
 baseline. After that, every row that appears becomes an alert with an
 ATT&CK technique, and every row that disappears becomes an event, so the
 "This machine" view shows what changed and why an analyst cares.
@@ -25,6 +25,9 @@ Settings (environment):
                                            on Windows, /var/lib/vela elsewhere)
   VELA_OSQUERYI                            path to osqueryi (found automatically)
   VELA_HOST_INTERVAL                       seconds between rounds (default 60)
+  VELA_WATCH_FILE                          the watch list, one file or folder a line
+                                           (default /etc/vela/watch.txt, written by
+                                           sudo vela-watch; none on Windows)
 
 What it never does: capture packets, open a network socket other than the
 one to vela-store, or change anything on the machine. osquery is read-only.
@@ -111,6 +114,18 @@ QUESTIONS = [
     },
 ]
 
+# Files and folders on the watch list (sudo vela-watch add ...). osquery reports a
+# file's times and size without opening it, so asking never looks like a read.
+# It cannot say WHO read or changed a file: that is a job for auditd.
+WATCH_COLUMNS = "path, directory, type, size, mtime, atime, ctime, inode, uid, mode"
+WATCH_RULES = {   # what happened -> (rule id, name, severity), ATT&CK technique, words
+    "read": (("1200006", "VELA ANIMUS watched file was read", 3), ("T1005", "Data from Local System"), "Watched file read"),
+    "changed": (("1200007", "VELA ANIMUS watched file changed", 3), ("T1565", "Data Manipulation"), "Watched file changed"),
+    "removed": (("1200008", "VELA ANIMUS watched file is gone", 4), ("T1070", "Indicator Removal"), "Watched file gone"),
+    "added": (("1200009", "VELA ANIMUS new file in a watched folder", 2), None, "New file in a watched folder"),
+}
+WATCH_MAX = 50
+
 FACTS_SQL = {
     "os": "SELECT name, version, platform FROM os_version",
     "system": "SELECT hostname, cpu_brand, physical_memory FROM system_info",
@@ -179,6 +194,32 @@ def run_osquery(sql, osqueryi, timeout=30):
     return json.loads(out.stdout or "[]")
 
 
+def watch_list(path):
+    """The files and folders to watch: absolute paths, one a line, # for comments."""
+    try:
+        lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return []
+    out = [ln.strip() for ln in lines if ln.strip() and not ln.strip().startswith("#")]
+    return list(dict.fromkeys(p.rstrip("/") or "/" for p in out if os.path.isabs(p)))[:WATCH_MAX]
+
+
+def watch_sql(paths):
+    quoted = ", ".join("'%s'" % p.replace("'", "''") for p in paths)
+    return "SELECT %s FROM file WHERE path IN (%s) UNION SELECT %s FROM file WHERE directory IN (%s)" % (WATCH_COLUMNS, quoted, WATCH_COLUMNS, quoted)
+
+
+def watch_change(old, new):
+    """What happened to one watched file between two rounds: changed, read or nothing."""
+    if any(old.get(k) != new.get(k) for k in ("mtime", "size", "inode", "uid", "mode")):
+        return "changed"
+    # A folder's own access time moves whenever someone lists it, so only files count as read.
+    # Setting the time back (vela-watch arm) is not a read: a read only moves it forward.
+    if new.get("type") != "directory" and int(new.get("atime") or 0) > int(old.get("atime") or 0):
+        return "read"
+    return None
+
+
 def row_key(q, row):
     return "|".join(str(row.get(k, "")) for k in q["key"])
 
@@ -214,10 +255,28 @@ def change_record(q, row, action, sensor):
     return e
 
 
+def watch_record(row, action, sensor):
+    """An alert about one watched file."""
+    (rid, name, sev), technique, words = WATCH_RULES[action]
+    e = base_event(sensor, "osquery.watched_files", "alert")
+    e["event"].update(action=action, type=[{"read": "access", "changed": "change", "removed": "deletion", "added": "creation"}[action]], severity=sev)
+    e["osquery"] = {"question": "watched_files", "row": row}
+    e["file"] = {"path": row["path"]}
+    at = {"read": row.get("atime"), "changed": row.get("ctime"), "added": row.get("ctime")}.get(action)
+    if at and str(at).isdigit():
+        e["file"]["accessed" if action == "read" else "ctime"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(int(at)))
+    e["message"] = "%s: %s" % (words, row["path"]) + (" at %s UTC" % time.strftime("%H:%M:%S", time.gmtime(int(at))) if at and str(at).isdigit() else "")
+    e["rule"] = {"id": rid, "name": name, "category": "Watched file"}
+    if technique:
+        e["threat"] = {"framework": "MITRE ATT&CK", "technique": {"id": technique[0], "name": technique[1]}}
+    return e
+
+
 class Collector:
     """Keeps the baseline and turns each round of answers into records."""
 
-    def __init__(self, data_dir, sensor, ask, plat=None):
+    def __init__(self, data_dir, sensor, ask, plat=None, watch=None):
+        self.watch = watch or (lambda: [])          # function() -> paths; read again every round
         self.path = Path(data_dir) / "host" / "baseline.json"
         self.sensor = sensor
         self.ask = ask                    # function(sql) -> rows; injected so tests never call osquery
@@ -259,7 +318,41 @@ class Collector:
                 for k in sorted(set(before) - set(now)):
                     records.append(change_record(q, before[k], "removed", self.sensor))
             self.baseline[q["id"]] = now
+        records += self.watched()
         self.save()
+        return records
+
+    def watched(self):
+        """The watch list: a path new on the list only sets its baseline; after that, every read or change is an alert."""
+        paths = list(self.watch())
+        if not paths:
+            self.baseline.pop("watched_files", None)
+            return []
+        try:
+            rows = {r["path"].rstrip("/") or "/": r for r in self.ask(watch_sql(paths))}
+        except Exception as err:
+            e = base_event(self.sensor, "vela.host_error", "event")
+            e["message"] = "osquery question watched_files failed: %s" % err
+            return [e]
+        before = self.baseline.get("watched_files") or {"paths": [], "rows": {}}
+        old, known, records = before["rows"], set(before["paths"]), []
+        listed = lambda p: p if p in paths else os.path.dirname(p)      # the line on the list that covers this file
+        new = [p for p in paths if p not in known]
+        if new:
+            e = base_event(self.sensor, "vela.host_baseline", "event")
+            e["message"] = "Now watching: " + ", ".join(p + ("" if p in rows else " (not there yet)") for p in new)
+            e["vela"]["baseline"] = {"question": "watched_files", "rows": sum(listed(p) in new for p in rows)}
+            records.append(e)
+        for p in sorted(set(rows) | set(old)):
+            if listed(p) not in known or listed(p) not in paths:        # just added to the list, or just taken off it
+                continue
+            a, b = old.get(p), rows.get(p)
+            if a and b and b.get("type") == "directory" and p in paths:
+                continue                                                # a watched folder: its files say what happened
+            action = "removed" if not b else "added" if not a else watch_change(a, b)
+            if action:
+                records.append(watch_record(b or a, action, self.sensor))
+        self.baseline["watched_files"] = {"paths": paths, "rows": rows}
         return records
 
     def facts(self):
@@ -315,7 +408,8 @@ def main(argv):
     url = env("VELA_STORE_URL", "http://127.0.0.1:8040/api/ingest")
     data_dir = env("VELA_DATA_DIR", default_data_dir())
     interval = max(15, int(env("VELA_HOST_INTERVAL", "60") or 60))
-    col = Collector(data_dir, sensor, lambda sql: run_osquery(sql, osqueryi))
+    watch_file = env("VELA_WATCH_FILE", "" if platform_key() == "windows" else "/etc/vela/watch.txt")
+    col = Collector(data_dir, sensor, lambda sql: run_osquery(sql, osqueryi), watch=lambda: watch_list(watch_file) if watch_file else [])
     if "--check" in argv:
         rows = run_osquery("SELECT version FROM osquery_info", osqueryi)
         print("vela-host: ok. osquery %s at %s, sensor %s, data %s, store %s" % (

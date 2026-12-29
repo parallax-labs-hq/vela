@@ -116,6 +116,14 @@ Running it (added 2026-12-14):
    loaded units (sign-ins add and remove user@N.service), and UDP
    listeners on ephemeral ports (32768 and up) are ignored (DNS, mDNS
    and DHCP clients pick a new one each start).
+11. **File watch** (2026-12-29, proposed with the rest of the collector
+   design): `sudo vela-watch add FILE` puts a file or folder on a list, and
+   osquery's file table is asked for its times once a round. It never opens
+   the file. A read, a change, a deletion or a new file raises an alert (rules
+   1200006 to 1200009). It can't name the person: that stays with auditd.
+   Linux notes only the first read in a day (relatime), so `add` and `arm` set
+   the last-read time back. At most 50 lines. Cost: one more osquery question
+   a minute, well under 1% of a Pi 5 core.
 
 ## Consequences
 

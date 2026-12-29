@@ -266,6 +266,28 @@ first on a real machine, and why?
 
 **You should see:** each alert's triage shows **Investigating**.
 
+### Optional: watch a file
+
+Animus can raise an alert when someone reads, changes or deletes a file. On
+ep-01, run:
+
+```
+sudo vela-watch add FILE
+```
+
+**You should see:** **OK watching** and the file's name. Wait one minute, open
+the file, and **What changed** shows **◉ READ** within a minute.
+
+| Command | What it does |
+|---|---|
+| sudo vela-watch add FOLDER | Watches every file directly in the folder, and new ones |
+| sudo vela-watch | Shows the list |
+| sudo vela-watch arm | Catches the next read again. After one read, Linux often skips the next ones for a day |
+| sudo vela-watch remove FILE | Stops watching it. Use all instead of a file to empty the list |
+
+- Animus says when a file was read, not who read it.
+- Backups, virus scans and hash checks read files too.
+
 ### Step 7. Clean up
 
 In PowerShell (on ep-01), run:

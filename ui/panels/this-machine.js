@@ -5,7 +5,8 @@
   "use strict";
   var Vela = window.Vela;
   var LABEL = { startup_items: "Startup item", services: "Service", scheduled_tasks: "Scheduled task",
-    users: "User account", listening_ports: "Listening port" };
+    users: "User account", listening_ports: "Listening port", watched_files: "Watched file" };
+  var ACT = { added: "+ NEW", removed: "− GONE", changed: "≠ CHANGED", read: "◉ READ" };
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function uptime(sec) {
@@ -18,7 +19,7 @@
 
   Vela.panels["this-machine"] = {
     title: "This machine",
-    caption: "The one computer Animus watches: its system facts, and every startup item, service, scheduled task, account or listening port that appeared or disappeared since the baseline.",
+    caption: "The one computer Animus watches: its system facts, and every startup item, service, scheduled task, account or listening port that appeared or disappeared since the baseline. Files on its watch list show here too, when someone reads or changes them.",
     mount: function (body, feed, head) {
       body.classList.add("machine");
       body.innerHTML = '<div class="mc-facts"><p class="dim">Waiting for the host sensor (vela-host)…</p></div>' +
@@ -50,9 +51,9 @@
         if (!changes.length) return;
         list.innerHTML = changes.slice(0, 60).map(function (e) {
           var q = (e.osquery || {}).question || e.event.dataset.replace("osquery.", "");
-          var added = e.event.action === "added";
-          return '<li class="' + (added ? "added" : "removed") + '"><span class="mc-act">' + (added ? "+ NEW" : "− GONE") + "</span>" +
-            '<span class="mc-what"><b>' + esc(LABEL[q] || q) + "</b> " + esc((e.message || "").replace(/^(New|Removed) [^:]*: /, "")) + "</span>" +
+          var act = ACT[e.event.action] ? e.event.action : "removed";
+          return '<li class="' + act + '"><span class="mc-act">' + ACT[act] + "</span>" +
+            '<span class="mc-what"><b>' + esc(LABEL[q] || q) + "</b> " + esc((e.message || "").replace(/^(New|Removed|Watched) [^:]*: /, "")) + "</span>" +
             '<span class="when">' + when(e["@timestamp"], feed.pad) + "</span></li>";
         }).join("");
         head.querySelector(".count").textContent = changes.length + " change" + (changes.length === 1 ? "" : "s");

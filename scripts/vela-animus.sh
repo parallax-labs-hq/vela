@@ -85,9 +85,10 @@ case "$ACTION" in
     install_osquery
     say "Copy Vela to $DEST"
     if [[ "$SRC" != "$DEST" ]]; then mkdir -p "$DEST"; tar -C "$SRC" --exclude=.git -cf - . | tar -C "$DEST" -xf -; fi
-    chmod +x "$DEST/scripts/vela-animus.sh" "$DEST/scripts/animus-practice.sh"
+    chmod +x "$DEST/scripts/vela-animus.sh" "$DEST/scripts/animus-practice.sh" "$DEST/scripts/vela-watch"
     ln -sf "$DEST/scripts/vela-animus.sh" /usr/local/bin/vela-animus
     ln -sf "$DEST/scripts/animus-practice.sh" /usr/local/bin/vela-practice
+    ln -sf "$DEST/scripts/vela-watch" /usr/local/bin/vela-watch
     mkdir -p /etc/vela "$DATA"; chmod 750 "$DATA"
     [[ -f "$ENVF" ]] || cat > "$ENVF" <<EOF
 # Vela ANIMUS settings (scripts/vela-animus.sh). Start with: sudo vela-animus start --ack owner-or-consent

@@ -66,6 +66,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | ep-02 | Range play **research-lab34** creates the made-up staff accounts and groups (table below) and the folders under /srv/research, all owned by root with permissions 777 (the mess students fix) |
 | Admin access | Each pair signs in to ep-02 as **sysadmin** (sudo allowed) from ops-01, with its own copy of the tree (/srv/research-PAIR) |
 | auditd | Installed on ep-02 (sudo apt install -y auditd) and running |
+| Animus | Running on ep-02: sudo vela-animus start --ack owner-or-consent --bind 10.44.0.62 |
 | Paperwork | Lab agreements on file |
 
 ### The made-up Left Coast Labs staff and folders
@@ -378,6 +379,15 @@ Official manuals: [chmod](https://manpages.debian.org/trixie/coreutils/chmod.1.e
     sudo auditctl -w /srv/research-PAIR/patents/2027-launch-pricing.txt -p r -k honeyfile-PAIR
     ```
 
+    Vela can watch it too. **Animus** raises an alert when the file is read
+    or changed, but it can't say who did it:
+
+    ```
+    sudo vela-watch add /srv/research-PAIR/patents/2027-launch-pricing.txt
+    ```
+
+    Wait one minute before the next step. Open Animus at
+    http://10.44.0.62:8040.
 11. **The insider test.** Another pair (playing the curious intern, as
     sudo -u dshah, and the reviewer, as sudo -u cpark) tries to read
     every file in your tree.
@@ -388,7 +398,9 @@ Official manuals: [chmod](https://manpages.debian.org/trixie/coreutils/chmod.1.e
     ```
 
     **You should see:** a record of who tried to open the bait, when, and
-    whether it was allowed.
+    whether it was allowed. In Animus, **This machine** shows **READ** only if
+    someone really opened the file. Which of the two would you want to wake
+    you up, and which would you want in court?
 13. **Weigh detection controls** for the hardware lab: honeypot files,
     full access logging, and file hashes. For each: cost, how fast it
     finds a problem, legal or contract requirements it helps meet, and
@@ -470,7 +482,7 @@ sudo rm -r /srv/research-PAIR
 
 - Range play research-lab34 **built** (2026-12-22, draft) creates the made-up accounts,
   groups and folders, one tree per pair.
-- Animus file watch *(to build)* would raise the honeypot alert in the
-  This machine view instead of ausearch; auditd keeps the lab runnable
-  today.
+- Animus file watch: **built 2026-12-29 (draft)**, the command vela-watch. It
+  raises the alert in the This machine view, but can't name the person, so the
+  auditd steps stay.
 - The made-up staff names are new; logged for your veto.
