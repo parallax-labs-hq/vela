@@ -75,7 +75,8 @@ permission (see [docs/classroom-use.md](docs/classroom-use.md)). See
 
 ## License
 
-[MIT](LICENSE). Copyright (c) 2026 Parallax Labs.
+Copyright (c) 2026 Parallax Labs. All rights reserved. See the
+[terms of use](LICENSE).
 
 Vela is an independent project of Parallax Labs. It is not affiliated with
 Parallax Inc., Sanctum Security, or any other company using a similar name.

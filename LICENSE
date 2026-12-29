@@ -1,21 +1,61 @@
-MIT License
+Parallax Labs Terms of Use
 
-Copyright (c) 2026 Parallax Labs
+Copyright (c) 2026 Parallax Labs. All rights reserved.
+Version 1.0, in effect from December 29, 2026 (UTC).
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This is not an open-source license. The work in this repository, and on the
+websites built from it, belongs to Parallax Labs. It is free to use on the
+terms below.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. What you may do, free of charge
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+   a. Read and view the work, and use the websites.
+   b. Download, install and run the software on devices you own or have
+      permission to use, for teaching, learning or your own evaluation. This
+      includes the copies and settings changes that the published guides tell
+      you to make.
+   c. If you are a teacher or a school: use the work in your classes, and make
+      the printed or digital copies your own students need.
+   d. If you are a student: complete, change and hand in the templates and
+      starter code for your coursework. What you add is yours.
+
+2. What needs written permission from Parallax Labs first
+
+   a. Selling the work, or charging for access to it.
+   b. Republishing or redistributing it, in whole or in part, including posting
+      it on another website or repository.
+   c. Making or sharing changed versions, or using it to build another product,
+      except as section 1 allows.
+   d. Removing or changing copyright, credit or license notices.
+
+   To ask, open an issue at https://github.com/parallax-labs-hq/.github/issues
+
+3. Work that belongs to others
+
+   Fonts, libraries, container images, source documents and other third-party
+   parts belong to their owners and stay under their own licenses. Nothing here
+   limits the rights those licenses give you.
+
+4. Earlier versions
+
+   Some earlier versions of Parallax Labs work were published under the MIT
+   License. Those versions stay under the MIT License. These terms cover the
+   versions published with this notice, and do not take back permission already
+   given for earlier ones.
+
+5. GitHub
+
+   GitHub's Terms of Service let GitHub users view and fork public repositories
+   on GitHub. These terms do not change that, and give no permission beyond it
+   other than what section 1 allows.
+
+6. No warranty
+
+   THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+   PARTICULAR PURPOSE AND NONINFRINGEMENT. TO THE EXTENT THE LAW ALLOWS,
+   PARALLAX LABS IS NOT LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING
+   FROM THE WORK OR ITS USE.
+
+All rights not given above are reserved. Parallax Labs may publish later
+versions under different terms.
