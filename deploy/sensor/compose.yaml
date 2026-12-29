@@ -50,6 +50,7 @@ services:
       VELA_PCAP_INBOX: /var/lib/vela/pcap-inbox
     volumes:
       - ../../detego/sensor/vela-sensor.sh:/opt/vela/vela-sensor.sh:ro
+      - ../../detego/sensor/vela_arpwatch.py:/opt/vela/vela_arpwatch.py:ro
       - ../../detego/sensor/rules:/opt/vela/rules:ro
       - ${VELA_DATA_ROOT:-/var/lib/vela}/pcap-inbox:/var/lib/vela/pcap-inbox
       - ${VELA_DATA_ROOT:-/var/lib/vela}/suricata:/var/lib/suricata

@@ -912,3 +912,4 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | `state-rules` | range play (cyb-p15) | made-up state breach-notification rules card on the team share |
 | Pacifica | made-up U.S. state | the fictional state whose breach rules the state-rules card states (modeled on typical U.S. laws; no real advice) |
 | Jordan Vale | pretext call | the made-up "new manager" caller in the help-desk script |
+| `vela-arpwatch` (detego/sensor/vela_arpwatch.py) | sensor detector (cyb-p05) | raises "VELA ARP: one MAC claims two addresses" (rule id 1100010) in LIVE |

@@ -85,6 +85,12 @@ case "$MODE" in
       refuse "$IF carries the default route, so it looks like an uplink. LIVE captures only the lab network (hard rule 1). If this sensor is wired to the lab router you control, set VELA_LAB_GATEWAY=yes."
     fi
     echo "vela-sensor: LIVE mode on lab interface $IF"
+    # ARP-poisoning watch, next to Suricata (correlates MAC->IP, which a
+    # signature cannot). LIVE only; never fatal if it cannot start.
+    if [[ "${VELA_ARPWATCH:-yes}" == "yes" && -f /opt/vela/vela_arpwatch.py ]] && command -v python3 >/dev/null; then
+      VELA_MODE=LIVE VELA_CAPTURE_IFACE="$IF" python3 /opt/vela/vela_arpwatch.py &
+      echo "vela-sensor: vela-arpwatch started (pid $!)"
+    fi
     exec /docker-entrypoint.sh "${COMMON[@]}" -i "$IF"
     ;;
   ANIMUS) refuse "ANIMUS watches one computer and never captures network traffic (SPEC section 3). Use the host sensor, detego/host/vela_host.py." ;;

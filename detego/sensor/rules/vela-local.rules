@@ -18,3 +18,10 @@ alert http any any -> any any (msg:"VELA Password sent over plain HTTP"; flow:es
 alert dns any any -> any any (msg:"VELA DNS lookup of a lab test domain"; dns.query; content:".example"; endswith; threshold: type limit, track by_src, count 1, seconds 120; classtype:misc-activity; priority:3; sid:1100007; rev:1;)
 
 alert http any any -> any any (msg:"VELA Scenario 001 objective reached: data export"; flow:established,to_server; http.uri; content:"/admin/export"; startswith; classtype:successful-admin; priority:1; metadata: mitre_technique_id T1005, mitre_technique_name Data_from_Local_System, vela_level critical; sid:1100008; rev:1;)
+
+# ARP cache poisoning ("one MAC claims two addresses") is not here as a
+# signature: it is a correlation across packets (the same sender MAC asserting
+# two sender IPs), which a single stateless rule cannot express. The sensor runs
+# a tiny stdlib watcher, detego/sensor/vela_arpwatch.py, that raises the alert
+# "VELA ARP: one MAC claims two addresses" (rule id 1100010, HIGH, T1557.002)
+# in LIVE. See Campaign 5.

@@ -341,7 +341,7 @@ network attacks), with Left Coast's office as the setting.
    Alert queue and the Packet viewer.
 
    **You should see:** the alert **VELA ARP: one MAC claims two
-   addresses** *(rule to build)* and, in the capture, ARP replies nobody
+   addresses** (from vela-arpwatch, built 2026-12-29, draft) and, in the capture, ARP replies nobody
    asked for, every second or two, from sen-RT1's MAC.
 6. **What can the attacker read?** The red operator opens Wireshark on
    sen-RT1, filters on http, and reads one file request and the sign-in.
@@ -623,7 +623,8 @@ network with **sudo vela-zone 0** on each.
 - Range plays arp-path and office-traffic: **built** (2026-12-15). arp-path wraps
   arpspoof (dsniff) or bettercap, pinned to the two addresses, with
   forwarding on so the office traffic keeps flowing.
-- The ARP rule *(to build)*: Zeek or a small Vela check that raises an
+- The ARP rule is **built** (2026-12-29, draft): a small stdlib Vela check
+  (detego/sensor/vela_arpwatch.py) that raises an
   alert when one MAC answers for two lab addresses.
 - RouterOS port security on sw-01 (CRS326): bridge port settings or
   switch rules that pin a MAC per port; confirm the exact method on the
