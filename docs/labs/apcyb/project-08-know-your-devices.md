@@ -51,7 +51,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| Records | Range play **asset-sheet** puts the range's official asset list on the team share *(to build)*. It is out of date on purpose: one device is missing and one is listed that is gone |
+| Records | Range play **asset-sheet** puts the range's official asset list on the team share. It is out of date on purpose: one device is missing and one is listed that is gone |
 | Stray device | Range play **stray --start** *(to build)* brings up one unlisted device on the lab network (a made-up camera on ep-03). The range lead does not say which one |
 | Normal traffic | Range play **office-traffic** running on ep-01 |
 
@@ -61,7 +61,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | ClamAV | Installed on ep-01 and ep-02 with signatures updated over the update network before class (sudo apt install clamav clamav-daemon, then sudo freshclam), then the update path closed |
-| Specimens *(to build)* | Range play **zoo** on sen-RT1 ready with six specimens: worm, trojan, ransomware (rename only), spyware (copies a made-up file list), logic bomb (waits for a set minute) and the antivirus test file |
+| Specimens | Range play **zoo** on sen-RT1 ready with six specimens: worm, trojan, ransomware (rename only), spyware (copies a made-up file list), logic bomb (waits for a set minute) and the antivirus test file |
 
 ### For Mission C: The connected tractor
 
@@ -413,9 +413,10 @@ sudo vela-play tractor --reset
 
 ### From Mission A
 
-- Range plays asset-sheet and stray *(to build)*: stray could be a second
-  address on ep-03 with a fake camera web page and a made-up MAC from the
-  documentation range.
+- Range play asset-sheet is **built** (2026-12-29, draft): it serves the
+  official (out-of-date) asset sheet on the team share (:8090). Range play
+  stray *(to build)*: stray could be a second address on ep-03 with a fake
+  camera web page and a made-up MAC from the documentation range.
 - ops-01 has no provisioning guide yet; any analyst seat on the lab
   network with Nmap works for now.
 - The inventory sheet is a natural starting point for the course's Unit 4
@@ -423,11 +424,11 @@ sudo vela-play tractor --reset
 
 ### From Mission B
 
-- Range play zoo *(to build)*: specimens are shell scripts that only act
-  inside a lab folder (for example /srv/zoo) and only on ep-01/ep-02; the
-  "ransomware" renames files with a reversible suffix, never encrypts.
-  The test file comes from the official EICAR site at install time and
-  is never committed to a repo.
+- Range play zoo is **built** (2026-12-29, draft): specimens are shell
+  scripts that only act inside one lab folder (~/zoo-lab in the SSH
+  account's home) and only on ep-01/ep-02; the "ransomware" renames files
+  with a reversible suffix, never encrypts. The test file comes from the
+  official EICAR site at release time and is never committed to a repo.
 - ClamAV on a Pi 4 GB: clamscan loads its signatures each run (about 1
   GB RAM, a minute or more of CPU); the clamd daemon keeps them in
   memory. Fine for ep-01/ep-02 sized as Pi 4 GB kits.

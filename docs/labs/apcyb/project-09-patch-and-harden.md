@@ -51,7 +51,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| Package shelf *(to build)* | On vela-01, the shelf holds the current Debian updates for ep-02, downloaded over the update network before class; the update path is then closed. ep-02 points apt at http://10.44.0.10:8041/debian |
+| Package shelf | On vela-01, the shelf holds the current Debian updates for ep-02, downloaded over the update network before class; the update path is then closed. ep-02 points apt at http://10.44.0.10:8041/debian |
 | Outdated app | Range play **legacy-app** installs the made-up "Ticket Desk" version 1.0 on ep-02 (a web page on port 8080 that shows its version and accepts a default sign-in). Version 1.1 is on the shelf with a made-up advisory |
 | Lookups | Vela's Lookups panel loaded with a recent CVE, KEV and EPSS snapshot before class |
 
@@ -303,10 +303,11 @@ back for the next team.
 
 ### From Mission A
 
-- Package shelf on vela-01 *(to build)*: apt-cacher-ng or a plain apt
-  mirror of only ep-02's packages, served on 10.44.0.10:8041; filled over
-  the update network before class. Cost on vela-01 is disk only (a few
-  hundred MB).
+- Package shelf on vela-01 is **built** (2026-12-29, draft) as `vela-shelf`:
+  apt-cacher-ng served on 10.44.0.10:8041 with a /debian remap; filled over
+  the update network before class, then closed (offline mode). Cost on
+  vela-01 is disk only (a few hundred MB). The live fill needs the update
+  network.
 - Ticket Desk **built** (2026-12-22, draft) as range play legacy-app: the web app itself
   at 1.0/1.1 (the patch is legacy-app --upgrade). Packaging it as a real .deb
   on the package shelf is still to build.

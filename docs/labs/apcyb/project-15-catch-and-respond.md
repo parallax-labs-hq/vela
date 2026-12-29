@@ -67,7 +67,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| The breach *(to build)* | The day before, range play **store-breach** on sen-RT1 signs in to the store with a reused staff password, downloads the made-up customer export and plants a copy on a fake "paste site" page on sen-RT1. It picks a random set of fields each run (names, emails, addresses, partial or full made-up card numbers, order history) |
+| The breach | The day before, range play **store-breach** on sen-RT1 signs in to the store with a reused staff password, downloads the made-up customer export and plants a copy on a fake "paste site" page on sen-RT1. It picks a random set of fields each run (names, emails, addresses, partial or full made-up card numbers, order history) |
 | The store's web log | Saved right after the breach play. On ep-10, run: sudo docker cp vela-juice-shop:/juice-shop/logs/. ~/store-logs. The store deletes its log after about two days, and a store reset clears it, so a breach staged on Friday could be gone by Monday |
 | The email | The customer's email is in the team share's inbox folder |
 | Notice rules | The team share has the made-up "state rules card" (what this made-up state requires and when) *(to build)* |
@@ -415,9 +415,10 @@ sudo rm -r ~/store-logs
 
 ### From Mission C
 
-- Range play store-breach *(to build)*: uses Juice Shop's own data with
-  made-up customers; the random field set changes what is regulated each
-  run, so answers differ between teams.
+- Range play store-breach is **built** (2026-12-29, draft): it hits the
+  store for the breach log entries but plants a made-up customer export and
+  never keeps the store's own account data; the random field set changes
+  what is regulated each run, so answers differ between teams.
 - The web log step was fixed 2026-12-28: docker logs shows only the
   store's start-up messages, not web requests. The new commands were
   tested in the cloud on the real store image (20.5.0) with the WorstBuy

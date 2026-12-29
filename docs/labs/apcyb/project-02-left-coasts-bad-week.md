@@ -54,7 +54,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 |---|---|
 | Range | vela-01, sen-N1, ep-01, ep-02 and ep-10 each end vela-check in **READY**; Vela is in **LIVE** mode on the lab network |
 | Practice inbox | vela-mail on vela-01 shows the Mission A message set (12 made-up messages to staff at leftcoastboardshop.example) at http://10.44.0.10:8025 |
-| Lure page *(to build)* | The made-up Left Coast Boardshop sign-in page answers at http://10.44.0.70:8081 and is listed as a lure in the message set |
+| Lure page | The made-up Left Coast Boardshop sign-in page answers at http://10.44.0.70:8081 and is listed as a lure in the message set |
 | The click | During Part B, from ep-02, open the lure link once (the "staff member who clicked"); ep-01 opens only the real staff page. Students must not know which endpoint clicked |
 | Paperwork | LIVE sign-off and every student's lab agreement on file ([classroom use](../../classroom-use.md)) |
 
@@ -431,9 +431,10 @@ sudo nmcli radio wifi off
 
 - Tools to build: vela-mail is **built** (2026-12-22, draft): a local inbox on vela-01,
   web on port 8025, Mailpit if installed else a built-in inbox. The lure
-  page on ep-10 is still to build. See [Tools to build](README.md#tools-to-build).
-- Port 8025 is served by vela-mail now; 8081 (the lure page) is still a
-  placeholder until that tool exists.
+  page on ep-10 is **built** (2026-12-29, draft) as range play `lure-page`.
+  See [Tools to build](README.md#tools-to-build).
+- Port 8025 is served by vela-mail; 8081 is served by `lure-page --start`
+  on ep-10 (it logs visits and stores nothing typed).
 - The 12-message set (8 phish, 4 legitimate) and its answer key go on
   the instructor site.
 

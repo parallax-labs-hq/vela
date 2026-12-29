@@ -69,7 +69,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
-| The app *(to build)* | Range play **supply-notes --install** on ep-02 copies the app's source to /srv/supply-notes and runs it on port 5000. Its flaws: SQL built by joining strings, notes shown without escaping, a download link that takes any file path, debug mode on, a default admin password |
+| The app | Range play **supply-notes --install** on ep-02 copies the app's source to /srv/supply-notes and runs it on port 5000. Its flaws: SQL built by joining strings, notes shown without escaping, a download link that takes any file path, debug mode on, a default admin password |
 | Editor | Each developer pair edits on ep-02 over SSH from an analyst seat (nano, or any editor the team knows) |
 | Practice card | The red cell has the Mission C practice card (instructor site) |
 
@@ -400,7 +400,8 @@ source for the next team. Save your fixed app.py on the team share first.
 
 ### From Mission C
 
-- Supply Notes *(to build)*: about 150 lines of Flask + SQLite with five
-  flaws, a systemd unit and a reset; a reference fix goes on the
-  instructor site, never public. RAM on a Pi: tens of MB.
+- Supply Notes is **built** (2026-12-29, draft) as range play `supply-notes`:
+  about 150 lines of Flask + SQLite with five flaws, a systemd unit and a
+  reset; a reference fix goes on the instructor site, never public. All five
+  flaws were tested against the running app. RAM on a Pi: tens of MB.
 - Flask's built-in server is fine for a lab; say so in the app's README.
