@@ -148,6 +148,8 @@ and files that the restore added stay.
 | Accounts on the device: names, passwords (as hashes), groups, ssh keys | Files in home folders |
 | The device's ssh identity, so adm-01 connects without a warning | Network settings (vela-setup sets them from the name) |
 | Events, cases, notes, kept captures, dashboard sign-ins, the play pack | Raw sensor logs, the ANIMUS baseline |
+| On ep-10: every store's solved challenges, and The Open Door with every student's keys and progress | Store shopping (accounts, baskets, reviews), DVWA's database |
+| On vela-01: CTFd's accounts, teams, scores and challenges | |
 
 ### What a restore never does
 

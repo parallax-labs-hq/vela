@@ -693,6 +693,7 @@ def main(args):
             c, s = conf(), state()
             if order == "list":
                 show(c, s)
+                save_state(s)                          # vela-backup lists the stores first, to save the newest progress
             elif order == "teams":
                 if not rest[0].isdigit():
                     raise Problem("give a number from 0 to %d" % MAX_TEAMS)

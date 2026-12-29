@@ -15,6 +15,8 @@
 #     identity, so other computers still recognize it
 #   - Vela's data, where there is any: events, cases, kept captures and
 #     dashboard sign-ins (copied safely while Vela runs), and the play pack
+#   - on the practice target: every store's progress, and the terminal game
+#     (its pack, every seat's keys and progress)
 #   - a manifest: device, role, build, Vela version, when
 # What stays out: Debian, Docker images and the Vela code (vela-setup puts them
 # back), files in home folders, network settings, raw sensor logs.
@@ -224,6 +226,23 @@ fi
 if [[ -d /var/lib/vela/plays ]]; then
   cp -a /var/lib/vela/plays "$B/plays"
   say "   OK    Range play pack"
+fi
+# The practice stores and the terminal game keep whole files at all times
+# (each write replaces the file in one step), so a plain copy is safe.
+if [[ -f /var/lib/vela-instances/state.json ]]; then
+  vela-instances >/dev/null 2>&1 || true   # its service notes progress once a minute; this notes it now
+  cp -p /var/lib/vela-instances/state.json "$B/stores-progress.json"
+  say "   OK    Practice stores: progress"
+fi
+if [[ -f /var/lib/vela-trials/state.json ]]; then
+  # Listing the seats first counts the newest sign-ins.
+  vela-trials >/dev/null 2>&1 || true
+  mkdir "$B/trials"
+  for f in state.json host_key host_key.pub pack; do
+    [[ ! -e "/var/lib/vela-trials/$f" ]] || cp -a "/var/lib/vela-trials/$f" "$B/trials/"
+  done
+  [[ ! -d /usr/local/share/vela-trials/site ]] || cp -a /usr/local/share/vela-trials/site "$B/trials/"
+  say "   OK    Terminal game: its pack, every seat's keys and progress"
 fi
 if [[ -f /var/lib/vela/sandbox/progress.json ]]; then
   cp -p /var/lib/vela/sandbox/progress.json "$B/sandbox-progress.json"

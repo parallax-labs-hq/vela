@@ -71,6 +71,8 @@ class Trials(unittest.TestCase):
             self.up.pop(a[-1], None)
         elif a[0] in ("start", "stop"):
             self.up[a[-1]] = a[0] == "start"
+        elif a[0] == "ps":
+            out = "\n".join(self.up)
         elif a[:2] == ("image", "inspect"):
             pass
         elif a[0] == "inspect":
@@ -166,6 +168,21 @@ class Trials(unittest.TestCase):
         self.signs_in("student-01", "lock1")
         self.ok("repair", "student-01")
         self.assertEqual((self.done("student-01"), text_of(vt.SEATS + "/student-01/trial/keys")), (["lock-02"], before))
+
+    def test_rebuild_after_a_restore_keeps_keys_and_progress(self):
+        self.ready()
+        before = text_of(vt.SEATS + "/student-01/trial/keys")
+        self.signs_in("student-01", "lock1")
+        self.ok()                                      # vela-backup lists the seats first: the newest sign-ins are saved
+        saved = text_of(vt.STATE)
+        self.ok("students", "0")                       # the new device: other keys, other sign-ins
+        self.ok("students", "2")
+        self.signs_in("student-02", "lock1", "zero")
+        with open(vt.STATE, "w") as f:
+            f.write(saved)
+        self.ok("rebuild")
+        self.assertEqual((self.done("student-01"), self.done("student-02")), (["lock-02"], []))
+        self.assertEqual(text_of(vt.SEATS + "/student-01/trial/keys"), before)
 
     def test_a_new_pack_keeps_progress(self):
         self.ready()

@@ -10,6 +10,7 @@
   sudo vela-trials undo team-2         bring back the keys and progress from before the last reset
   sudo vela-trials keys team-2         show that seat's keys, to help someone who is stuck
   sudo vela-trials stop team-2         stop one seat; "start" brings it back
+  sudo vela-trials rebuild             make every seat again from the saved keys (vela-restore does this)
   sudo vela-trials check               test the seal: no seat can reach any network
   sudo vela-trials log                 who was reset, started or stopped, and when
 
@@ -376,6 +377,23 @@ def repair(name, s):
     print("OK    every file in %s is back. Same keys, same progress. Players sign in again" % name)
 
 
+def rebuild(s):
+    """Every seat again from the saved keys and progress. vela-restore uses it after it puts them back."""
+    game()
+    if names(s) and not guard_ok():
+        raise Problem("the target guard is off or older than this game, so it could answer on other networks. Run: sudo vela-setup")
+    for c in docker("ps", "-a", "--filter", "name=^vela-trials-", "--format", "{{.Names}}").stdout.split():
+        docker("rm", "-f", c, check=False)
+    shutil.rmtree(SEATS, ignore_errors=True)            # sign-ins there belong to other keys
+    for n in names(s):
+        run_seat(n, s)
+    save(s)
+    for n in names(s):
+        wait_up(n)
+    note("rebuild")
+    print("OK    %d seats made again, with their saved keys and progress" % len(names(s)))
+
+
 def undo(name, s):
     me = seat(s, name)
     if not me["saves"]:
@@ -563,8 +581,8 @@ def main(args):
     if os.geteuid():
         print("Run it with sudo: sudo vela-trials %s" % " ".join(args), file=sys.stderr)
         return 1
-    if len(rest) != (0 if order in ("list", "check", "log", "serve") else 1) or order not in (
-            "list", "check", "log", "serve", "install", "teams", "students", "reset", *ONE):
+    if len(rest) != (0 if order in ("list", "check", "log", "serve", "rebuild") else 1) or order not in (
+            "list", "check", "log", "serve", "rebuild", "install", "teams", "students", "reset", *ONE):
         print(__doc__.strip(), file=sys.stderr)
         return 1
     try:
@@ -591,6 +609,8 @@ def main(args):
                 reset(pick(s, rest[0], group=True), s)
             elif order in ONE:
                 ONE[order](pick(s, rest[0])[0], s)
+            elif order == "rebuild":
+                rebuild(s)
             elif order == "check":
                 return 1 if check(s) else 0
             else:

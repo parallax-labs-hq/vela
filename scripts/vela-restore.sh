@@ -145,7 +145,7 @@ B_NAME=$(mval NAME) B_ROLE=$(mval ROLE) B_BUILD=$(mval BUILD) B_MODE=$(mval MODE
 ok "Backup of $B_NAME (${B_ROLE:-unknown role}${B_BUILD:+, $B_BUILD build}), made $(mval MADE)${B_MODE:+, mode then $B_MODE}"
 dbsize=none; [[ ! -d "$B/store" ]] || dbsize=$(du -sh "$B/store" | cut -f1)
 people=$(cut -d: -f1 "$B/system/accounts" 2>/dev/null | xargs || true)
-ok "Holds: settings ($(find "$B/etc-vela" -type f | wc -l) files), accounts (${people:-none}), Vela's data ($dbsize)$([[ -d "$B/plays" ]] && echo ', the play pack')"
+ok "Holds: settings ($(find "$B/etc-vela" -type f | wc -l) files), accounts (${people:-none}), Vela's data ($dbsize)$([[ -d "$B/plays" ]] && echo ', the play pack')$([[ -f "$B/stores-progress.json" ]] && echo ", the stores' progress")$([[ -d "$B/trials" ]] && echo ', the terminal game')"
 
 # The vela-setup options the backed-up device was built with, as one line.
 B_REC="$B/etc-vela/lab-role"
@@ -156,7 +156,7 @@ for pair in ASSET:--asset BUILD:--build BROWSER:--browser STORE:--store; do
   [[ "$pair" != ASSET:* || -z "$(recorded ASSET)" ]] || continue
   [[ "$pair" == STORE:* && "$(fileval "$B_REC" TARGETS)" != yes ]] || opts+=" ${pair##*:} $v"
 done
-for pair in TARGETS:--targets METASPLOIT:--metasploit LAB_DNS:--lab-dns DESKTOP:--desktop; do
+for pair in TARGETS:--targets METASPLOIT:--metasploit LAB_DNS:--lab-dns DESKTOP:--desktop CLAMAV:--clamav MEDIA:--media; do
   [[ "$pair" == LAB_DNS:* && "$B_ROLE" == services ]] && continue
   if [[ "$(fileval "$B_REC" "${pair%%:*}")" == yes && "$(recorded "${pair%%:*}")" != yes ]]; then opts+=" ${pair##*:}"; fi
 done
@@ -362,6 +362,41 @@ fi
 if [[ -d "$B/plays" ]]; then
   mkdir -p /var/lib/vela/plays; cp -a "$B/plays/." /var/lib/vela/plays/
   chown -R root:root /var/lib/vela/plays; ok "Range play pack restored"
+fi
+# The practice target: the stores and the terminal game, made again with the
+# saved progress. A device without --targets has neither command; the note at
+# the end names the option.
+if [[ -f "$B/stores-progress.json" ]]; then
+  if [[ -x /usr/local/sbin/vela-instances && "$(recorded TARGETS)" == yes ]]; then
+    systemctl stop vela-instances >/dev/null 2>&1 || true
+    install -D -m 600 "$B/stores-progress.json" /var/lib/vela-instances/state.json
+    # The new, empty stores go first: vela-instances asks a running store for
+    # its progress before it believes the saved one.
+    docker ps -aq --filter name=^vela-juice-shop | xargs -r docker rm -f >/dev/null 2>&1 || true
+    store=$(recorded STORE)
+    if out=$(vela-instances setup "${store:-gg}" 2>&1); then ok "Practice stores back, with their progress"
+    else note "Practice stores: ${out##*$'\n'}"; fi
+    systemctl start vela-instances >/dev/null 2>&1 || true
+  else note "The practice stores' progress was not restored: this device has no practice targets yet. Add them (sudo vela-setup --targets), then restore again"; fi
+fi
+if [[ -d "$B/trials" ]]; then
+  if [[ -x /usr/local/sbin/vela-trials && "$(recorded TARGETS)" == yes ]]; then
+    systemctl stop vela-trials >/dev/null 2>&1 || true
+    install -d -m 700 /var/lib/vela-trials
+    for f in state.json host_key host_key.pub pack; do
+      [[ -e "$B/trials/$f" ]] || continue
+      rm -rf "/var/lib/vela-trials/$f"; cp -a "$B/trials/$f" /var/lib/vela-trials/
+    done
+    if [[ -d "$B/trials/site" ]]; then
+      rm -rf /usr/local/share/vela-trials/site; install -d -m 755 /usr/local/share/vela-trials
+      cp -a "$B/trials/site" /usr/local/share/vela-trials/
+    fi
+    chown -R root:root /var/lib/vela-trials /usr/local/share/vela-trials 2>/dev/null || true
+    if [[ ! -d "$B/trials/pack" ]]; then ok "Terminal game: progress restored (it had no pack)"
+    elif out=$(vela-trials rebuild 2>&1); then ok "Terminal game back: ${out##*OK    }"
+    else note "Terminal game: ${out##*$'\n'} Then: sudo vela-trials rebuild"; fi
+    systemctl start vela-trials >/dev/null 2>&1 || true
+  else note "The terminal game was not restored: this device has no practice targets yet. Add them (sudo vela-setup --targets), then restore again"; fi
 fi
 if [[ -f "$B/sandbox-progress.json" ]]; then
   mkdir -p /var/lib/vela/sandbox; cp -p "$B/sandbox-progress.json" /var/lib/vela/sandbox/progress.json
