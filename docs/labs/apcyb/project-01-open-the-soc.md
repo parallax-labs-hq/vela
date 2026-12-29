@@ -59,7 +59,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | vela-01 ends vela-check in **READY**; Vela in **TEST** mode |
-| Replays *(to build)* | Range play **threat-brief** loads three attack replays (A, B, C) into Vela's scenario list and puts the three case files on the team share |
+| Replays | Range play **threat-brief** loads three attack replays (A, B, C) into Vela's scenario list and puts the three case files on the team share |
 
 ### For Mission C: Machine speed
 
@@ -350,7 +350,7 @@ settings) and switch the AI triage helper off.
 
 ### From Mission B
 
-- Range play threat-brief *(to build)*: three synthetic attacks with
+- Range play threat-brief is **built** (2026-12-29, draft): three synthetic attacks with
   the scenario engine (Null Society's newest recruit with a noisy
   scanner, the Static Gulls defacing the store, Copperhand exporting
   data at night), plus made-up case

@@ -1,0 +1,219 @@
+# summary: load three made-up adversary replays (A, B, C) into Vela's scenario list and drop their case files on the team share (Campaign 1 Mission B)
+# runs-on: endpoint
+# labs: cyb-p01
+# A setup play (no attack). It writes three synthetic scenarios into the
+# replay scenario folder so the class can run each in TEST mode, and it drops
+# a case file of clues for each on the team share. All invented: documentation
+# addresses (RFC 5737), .example hostnames, made-up groups. The three:
+#   A  Null Society        a loud newcomer: a noisy sweep and SSH spraying
+#   B  the Static Gulls     hacktivists: odd web requests, then a changed front page
+#   C  Copperhand           a quiet insider: one careful request, then a night export
+# The adversary profiles (skill and motive) and the expected ranking are the
+# answer, so they live on the instructor site (AP SEC key, Project 1), never in
+# this public play or on the team share.
+#   sudo vela-play threat-brief --start     write the three scenarios and case files
+#   sudo vela-play threat-brief --remove    take the three scenarios and case files back out
+#   vela-play threat-brief --status
+# Run one in Vela (TEST mode) with, e.g.:
+#   VELA_SCENARIO=threat-a-null-society-scan   (then threat-b-static-gulls-deface, threat-c-copperhand-export)
+# The scenario folder is $VELA_SCENARIO_DIR, else the repo's scenarios/ folder
+# (the one the vela-replay container mounts). 001-left-coast-port-scan is left
+# in place.
+!
+SHARE_DIR=/srv/vela-lab/share
+CASE_DIR="$SHARE_DIR/threat-brief"
+SCEN_A=threat-a-null-society-scan
+SCEN_B=threat-b-static-gulls-deface
+SCEN_C=threat-c-copperhand-export
+
+_scen_dir() {
+  # Where vela-replay reads scenarios. Prefer an explicit override, then a repo
+  # checkout, then the usual on-box path.
+  if [ -n "${VELA_SCENARIO_DIR:-}" ]; then echo "$VELA_SCENARIO_DIR"; return; fi
+  for d in "${VELA_RANGE_DIR:-}/scenarios" /opt/vela/scenarios /srv/vela/scenarios; do
+    [ -n "$d" ] && [ -d "$d" ] && { (cd "$d" && pwd); return; }
+  done
+  echo /opt/vela/scenarios
+}
+
+_write_scenarios() {
+  local dir="$1"
+  cat > "$dir/$SCEN_A.yaml" <<'YAML'
+# Attack A (Null Society): a loud newcomer hammers the range. Synthetic only:
+# documentation addresses (RFC 5737), .example hostnames.
+id: threat-a-null-society-scan
+title: "Attack A: a loud newcomer sweeps the range"
+target: leftcoastboardshop.example
+steps:
+  - label: Quiet
+    text: "A calm hour in {ST}'s sandbox before anything happens."
+    hint: "Note the normal event rate and that only LOW alerts appear."
+    generator: background
+    expect: {}
+  - label: Loud scan
+    text: "One address in {ST}'s sandbox sweeps the range and pounds every port."
+    hint: "One source touching many hosts and ports in seconds (ATT&CK T1018, T1046). Very noisy."
+    generator: step_recon
+    expect:
+      techniques: [T1018, T1046]
+  - label: Password spray
+    text: "The same address opens SSH on {ST} over and over."
+    hint: "Many connections to port 22 from one address (ATT&CK T1110). Still loud, still turned away."
+    generator: step_ssh
+    expect:
+      techniques: [T1110]
+YAML
+  cat > "$dir/$SCEN_B.yaml" <<'YAML'
+# Attack B (the Static Gulls): odd web requests, then the store's front page is
+# changed. Synthetic only: documentation addresses (RFC 5737), .example hosts.
+id: threat-b-static-gulls-deface
+title: "Attack B: the store's front page is changed"
+target: leftcoastboardshop.example
+steps:
+  - label: Quiet
+    text: "A calm hour in {ST}'s sandbox before anything happens."
+    hint: "Note what normal web traffic to the store looks like."
+    generator: background
+    expect: {}
+  - label: Quick look
+    text: "An address takes a short, targeted look at the store web server on {ST}."
+    hint: "A brief probe of one web host (ATT&CK T1595), not a full sweep."
+    generator: step_recon
+    expect:
+      techniques: [T1595]
+  - label: Web attack
+    text: "Odd requests hit leftcoastboardshop.example on {ST}, then the front page shows a protest message."
+    hint: "Strange characters in web requests (ATT&CK T1190), followed by an unplanned change to the site (defacement, T1491)."
+    generator: step_web
+    expect:
+      techniques: [T1190, T1491]
+YAML
+  cat > "$dir/$SCEN_C.yaml" <<'YAML'
+# Attack C (Copperhand): a quiet insider, one careful request, then a night
+# export. Synthetic only: documentation addresses (RFC 5737), .example hosts.
+id: threat-c-copperhand-export
+title: "Attack C: a quiet pull of the design files at night"
+target: leftcoastboardshop.example
+steps:
+  - label: Quiet
+    text: "A calm night in {ST}'s sandbox. Almost nothing is moving."
+    hint: "At this hour even a little traffic stands out."
+    generator: background
+    expect: {}
+  - label: One careful request
+    text: "Late at night a single quiet request slips into leftcoastboardshop.example on {ST}."
+    hint: "One odd request, easy to miss among the noise of the other attacks (ATT&CK T1190)."
+    generator: step_web
+    expect:
+      techniques: [T1190]
+  - label: Data leaves
+    text: "A large transfer leaves {ST} for an outside address, after hours."
+    hint: "Data moving out (ATT&CK T1005). Few alerts, but the biggest impact of the three."
+    generator: step_objective
+    expect:
+      techniques: [T1005]
+YAML
+}
+
+_write_cases() {
+  mkdir -p "$CASE_DIR"
+  cat > "$CASE_DIR/case-a-null-society.md" <<'MD'
+# Case file A: Null Society
+
+> Made-up clues for the threat brief. Do not research or visit real sites.
+
+**What Vela showed:** a loud sweep of the whole range, then SSH tried over and
+over from one address (198.51.100.23). Turned away every time. Nothing taken.
+
+**Clues collected:**
+
+- A pinned post on a members' board: *"We are Null Society. You are nothing to
+  them - a row in a database they sell. We take it back, then we sell it
+  ourselves. Welcome, recruits."*
+- A newer post from a handle `gull3t-h4nds`: *"first job tonight, left the
+  scanner on all ports lol, is that bad?"* - and a reply: *"turn it DOWN next
+  time. you'll get us caught."*
+- A price list elsewhere on the board offering "fresh shop logins, bulk."
+
+**For the team:** rate this group's skill level and name its motive, and point
+to the clue for each.
+MD
+  cat > "$CASE_DIR/case-b-static-gulls.md" <<'MD'
+# Case file B: the Static Gulls
+
+> Made-up clues for the threat brief. Do not research or visit real sites.
+
+**What Vela showed:** a short look at the store web server, then odd web
+requests, then the Left Coast Boardshop front page briefly showed a protest
+message instead of the usual home page.
+
+**Clues collected:**
+
+- The message left on the page: *"EARLY TIDE GETS THE BOARDS FIRST? THE OCEAN
+  BELONGS TO EVERYONE. - the Static Gulls"*
+- A public thread the week before, angry that Left Coast now sells its limited
+  boards to paying Early Tide members first: *"this is gatekeeping the ocean."*
+- No sign that any customer data was copied or that the attackers tried to stay
+  in.
+
+**For the team:** rate this group's skill level and name its motive, and point
+to the clue for each.
+MD
+  cat > "$CASE_DIR/case-c-copperhand.md" <<'MD'
+# Case file C: Copperhand
+
+> Made-up clues for the threat brief. Do not research or visit real sites.
+
+**What Vela showed:** almost nothing - one quiet request late at night, then a
+large transfer leaving for an outside address at 02:30. No loud scanning, no
+failed logins. The design files for next season's boards are the likely target.
+
+**Clues collected:**
+
+- A leaked chat, one side only: *"I can get you the new shapes before the
+  launch. Not the customer stuff - the designs. Quiet, after hours. We agree a
+  price first."*
+- The transfer lined up with a night when only one badge was used to enter the
+  design studio.
+- Whoever did this already knew exactly where the files were.
+
+**For the team:** rate this actor's skill level and name the motive, and point
+to the clue for each. Then say which of A, B and C worries you most, and why.
+MD
+}
+
+play_start() {
+  local dir; dir="$(_scen_dir)"
+  if [ ! -d "$dir" ] || ! { : > "$dir/.vela-write-test" 2>/dev/null && rm -f "$dir/.vela-write-test"; }; then
+    note "Scenario folder not found or not writable: $dir"
+    note "Set VELA_SCENARIO_DIR to the folder vela-replay mounts, then run --start again."
+    note "Writing the case files to the team share anyway."
+    _write_cases
+    die "case files written to $CASE_DIR, but the three scenarios were not installed (no writable scenario folder)."
+  fi
+  _write_scenarios "$dir"
+  _write_cases
+  ok "Loaded three scenarios into $dir and wrote case files to $CASE_DIR."
+  say "Run each in Vela (TEST mode) with VELA_SCENARIO set to:"
+  say "  $SCEN_A"
+  say "  $SCEN_B"
+  say "  $SCEN_C"
+  say "Profiles and the expected ranking are on the instructor site (AP SEC key, Project 1)."
+}
+
+play_remove() {
+  local dir; dir="$(_scen_dir)" n=0
+  for s in "$SCEN_A" "$SCEN_B" "$SCEN_C"; do
+    [ -f "$dir/$s.yaml" ] && { rm -f "$dir/$s.yaml" && n=$((n+1)); }
+  done
+  rm -rf "$CASE_DIR"
+  ok "Removed $n scenario file(s) from $dir and the case files from the team share. 001-left-coast-port-scan left in place."
+}
+
+play_status() {
+  local dir; dir="$(_scen_dir)" n=0
+  for s in "$SCEN_A" "$SCEN_B" "$SCEN_C"; do [ -f "$dir/$s.yaml" ] && n=$((n+1)); done
+  say "Scenario folder: $dir"
+  say "Threat-brief scenarios present: $n of 3"
+  if [ -d "$CASE_DIR" ]; then say "Case files on the team share: yes ($CASE_DIR)"; else say "Case files on the team share: no"; fi
+}
