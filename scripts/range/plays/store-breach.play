@@ -99,7 +99,7 @@ towns = ["12 Pier Rd","3 Harbor Way","88 Gull St","5 Breakwater Ln","21 Tideline
 domains = ["leftcoastboardshop.example","worstbuy.example","mail.example"]
 skus = ["deck-blank","grip-tape","bearings-8","trucks-pair","wax-bar"]
 # Random field set: name + email always; the rest chosen at random.
-optional = ["address","card_partial","card_full","orders"]
+optional = ["address","order_history","card_partial","card_full","password_hash"]
 chosen = [f for f in optional if random.random() < 0.5]
 # full and partial card are mutually exclusive for a cleaner lesson
 if "card_full" in chosen and "card_partial" in chosen:
@@ -113,9 +113,11 @@ for i in range(n):
     handle = rec["name"].lower().replace(" ", ".")
     rec["email"] = "%s@%s" % (handle, rng.choice(domains))
     if "address" in cols: rec["address"] = "%s, Kestrel Bay" % rng.choice(towns)
+    if "order_history" in cols: rec["order_history"] = "; ".join(rng.sample(skus, rng.randint(1, 3)))
     if "card_partial" in cols: rec["card_partial"] = "**** **** **** %04d" % rng.randint(0, 9999)
     if "card_full" in cols:   rec["card_full"] = "4000 %04d %04d %04d" % (rng.randint(0,9999), rng.randint(0,9999), rng.randint(0,9999))
-    if "orders" in cols:      rec["orders"] = "; ".join(rng.sample(skus, rng.randint(1, 3)))
+    if "password_hash" in cols:
+        rec["password_hash"] = "$2b$10$" + "".join(rng.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789") for _ in range(22))
     rows.append(rec)
 with open(out, "w", newline="") as f:
     w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(rows)
