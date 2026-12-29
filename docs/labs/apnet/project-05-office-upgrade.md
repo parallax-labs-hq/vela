@@ -332,7 +332,7 @@ real on a lab computer and prove it works from the other rooms.
 | Item | Ready when |
 |---|---|
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
-| ep-02 | File-sharing software installed but switched off, plus a folder of free sample media **(to build: a media add-on for vela-setup: Samba and a few public-domain sample files)** |
+| ep-02 | File sharing (Samba) installed but switched off, plus a folder of free sample media: [the media add-on](../../range-tools.md#add-ons-for-ep-02-clamav-and-file-sharing) |
 | AI | An approved AI tool for the team, or the printed AI design from the [range pack](range-pack/project-05-office-upgrade.md) for the no-AI path |
 
 At the end, switch file sharing off on ep-02 and remove the share.
@@ -479,8 +479,8 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 | [Provision ops-01](../../setup/provision-ops-01.md) | The team seat | built 2026-12-15 (not yet run on gear) |
 | vela-fault dhcp-no-answer | Puts ep-03 on DHCP for the lab and back | built 2026-12-15 (not yet run on gear) |
 | lab-read user | Read-only RouterOS sign-in (lab-read.rsc) | built (not yet run on gear) |
-| arping | Duplicate address test (iputils-arping) | check it's on the endpoints |
-| Media add-on | Samba (off by default) and public-domain sample media on ep-02 | **to build** |
+| arping | Duplicate address test (iputils-arping) | built into vela-setup 2026-12-29 |
+| [Media add-on](../../range-tools.md#add-ons-for-ep-02-clamav-and-file-sharing) | Samba (off by default) and public-domain sample media on ep-02 | built 2026-12-29 (not yet run on gear) |
 | Range pack | The family brief, the printed AI design, the share settings | drafted 2026-12-18: [range pack](range-pack/project-05-office-upgrade.md) |
 
 ## Open questions for parallax

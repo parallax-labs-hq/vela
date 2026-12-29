@@ -1,4 +1,4 @@
-# Real-gear test sheet: backup, honeypot, flood tank, terminal game (draft)
+# Real-gear test sheet: backup, honeypot, flood tank, terminal game, RED sandbox (draft)
 
 > **Draft (2026-12-20).** A checklist for one session on the px demo cart.
 > Each test takes 15 to 30 minutes. The scripts have only run on lab
@@ -6,14 +6,15 @@
 > top to bottom, tick each line, and send the **Report** lines to chat
 > when you finish a test (or the moment something says FAIL).
 
-Four tests, in this order:
+Five tests, in this order:
 
 | Test | What it proves | Time | Devices |
 |---|---|---|---|
 | [1. Backup and restore](#test-1-backup-and-restore-vela-01) | Neptune can take over from Jupiter with the class's data | 30 min | Jupiter, Neptune, px-adm-01, a USB drive |
 | [2. Honeypot](#test-2-honeypot-sen-h1) | Every touch on px-sen-H1 shows on the Vela wall, even if Vela was away | 20 min | px-sen-H1, Jupiter, px-adm-01, px-sen-RT1 |
 | [3. Flood tank](#test-3-flood-tank-sw-02) | The MAC flood and Smurf bursts work, stay inside the tank, and stop on time | 30 min | sw-02, px-ep-04, px-ep-05, px-sen-RT1, px-sen-N1 |
-| [4. The Open Door](#test-4-the-open-door-ep-10) | The game runs on ep-10, a school laptop can sign in, and no seat can get out | 30 min | Mercurius (px-ep-10), Jupiter, px-adm-01 |
+| [4. The Open Door](#test-4-the-open-door-ep-10) | The game runs on ep-10, a school laptop can sign in, no seat can get out, and a backup brings it back | 40 min | Mercurius (px-ep-10), Jupiter, px-adm-01, a USB drive |
+| [5. RED sandbox](#test-5-the-red-sandboxs-isolation-test) | Nothing gets out of the sandbox, on a Pi 5 and a mini PC | 15 min for each row | px-sen-N1, a mini PC built as Capitolium |
 
 Addresses on this cart (px adds 100): rsw-01 **10.44.0.101**, vela-01
 **10.44.0.110**, sen-H1 **10.44.0.145**, sen-RT1 **10.44.0.148**,
@@ -293,7 +294,52 @@ sudo vela-trials
 | vela-check: "Terminal game: all 3 seats up" | ☐ |
 | student-01 still shows "3 of 32" | ☐ |
 
-**Report:** the three results tables, and any FAIL line.
+**A backup and back.** With the USB drive in Mercurius, save it, throw the
+game away, and restore:
+
+```
+sudo vela-backup --usb
+sudo vela-trials students 0
+sudo vela-restore --usb
+sudo vela-trials
+```
+
+| You should see | Result |
+|---|---|
+| The backup says "Terminal game: its pack, every seat's keys and progress" | ☐ |
+| After the restore, student-01 shows "3 of 32" again and the same passwords work | ☐ |
+
+**Report:** the results tables, and any FAIL line.
+
+## Test 5. The RED sandbox's isolation test
+
+Guide: [the RED sandbox](../range-tools.md#vela-sandbox-the-red-sandbox-adr-0006).
+Students may use the sandbox only after this passes in all four rows (ADR 0006).
+
+| Device | Installed | "0 failed, 0 skipped" |
+|---|---|---|
+| Pi 5 (sen-N1) | Online (vela-setup on the update network) | ☐ |
+| Pi 5 (sen-N1) | Offline bundle | ☐ |
+| Mini PC (Capitolium build) | Online | ☐ |
+| Mini PC (Capitolium build) | Offline bundle | ☐ |
+
+On each, run:
+
+```
+sudo vela-setup --update
+sudo vela-sandbox isolation
+sudo vela-sandbox on
+sudo vela-sandbox mission scan-ports
+sudo vela-sandbox off
+```
+
+| You should see | Result |
+|---|---|
+| Before the test, vela-sandbox on refuses with "locked" | ☐ |
+| The mission finds ports 22 and 80 open | ☐ |
+| After a restart, vela-check shows the sandbox's fence on and the sandbox off | ☐ |
+
+**Report:** the four rows, and every FAIL or SKIP line.
 
 ## Reference
 

@@ -29,7 +29,7 @@ x-sealed: &sealed
 services:
   vela-target:
     <<: *sealed
-    build: { context: ../../sandbox/target }
+    build: { context: ../../sandbox/target, network: host }   # a sensor's Docker never forwards, so a build cannot use a bridge
     image: vela-target:0.2
     container_name: vela-target
     networks: { vela-sandbox: { ipv4_address: 203.0.113.5 } }
@@ -51,7 +51,7 @@ services:
 
   vela-red:
     <<: *sealed
-    build: { context: ../../sandbox/attacker }
+    build: { context: ../../sandbox/attacker, network: host }
     image: vela-attacker:0.2
     container_name: vela-red
     networks: { vela-sandbox: { ipv4_address: 203.0.113.4 } }

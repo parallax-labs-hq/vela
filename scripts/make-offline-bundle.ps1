@@ -47,6 +47,13 @@ try {
   Say "4/5 Server image for arx (linux/amd64)"
   Run docker buildx build --platform linux/amd64 -t vela-store:0.1 -f detego/store/Dockerfile --load .
   Run docker save -o (Join-Path $Out "images\vela-server-amd64.tar") vela-store:0.1
+
+  # The RED sandbox (ADR 0006): its two images, for sensors on a Pi or a PC.
+  foreach ($a in "arm64", "amd64") {
+    Run docker buildx build --platform "linux/$a" -t vela-target:0.2 --load sandbox/target
+    Run docker buildx build --platform "linux/$a" -t vela-attacker:0.2 --load sandbox/attacker
+    Run docker save -o (Join-Path $Out "images\vela-sandbox-$a.tar") vela-target:0.2 vela-attacker:0.2
+  }
 } finally { Pop-Location }
 
 Say "5/5 Repo copy and checksums"

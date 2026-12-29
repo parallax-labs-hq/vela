@@ -56,6 +56,8 @@ a phase, lab or decision changes state.
    [ADR 0006](decisions/0006-red-sandbox.md), **accepted 2026-12-22**. **Built
    2026-12-24** (fence, start check, `vela-sandbox` mission runner, eight
    missions, repeatable isolation test; all checks pass in the cloud sandbox).
+   **Installed by vela-setup since 2026-12-29** on sensors and Capitolium, off and
+   locked until the isolation test passes on that device.
    Next: run the isolation test on a Pi 5 and a mini PC, online and offline,
    before any student use.
 6. ~~**"module" → "panel"** in the remaining code and docs~~ (done

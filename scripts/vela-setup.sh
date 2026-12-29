@@ -80,6 +80,13 @@
 #                      Networking, the default), worstbuy (WorstBuy's web
 #                      store; AP Cybersecurity) or leftcoast (Left Coast
 #                      Boardshop). Later runs reuse the recorded one
+#   --clamav           endpoint only: also install the ClamAV antimalware
+#                      scanner with today's definitions (AP Networking Campaign
+#                      3, AP Cybersecurity Campaign 8). It never runs by itself.
+#                      Later runs keep it and update the definitions
+#   --media            endpoint only: also install file sharing (Samba),
+#                      switched off, and a folder of sample media (AP Networking
+#                      Campaign 5, ep-02). Later runs keep both as they are
 #   --lab-dns          vela-01 only: also answer lab DNS on this device (the
 #                      same service as srv-01, for a small range without
 #                      srv-01); later runs keep it. --no-lab-dns turns it off
@@ -106,7 +113,7 @@
 # its own sign-off.
 set -euo pipefail
 
-STORE="" NAME="" ASSET="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no MSF="" TARGETS="" BROWSER="" LABDNS="" DESKTOP="" STUDENTS=()
+STORE="" NAME="" ASSET="" BUILD="" ADDRESS="" IFACE="" ACCOUNT="" BUNDLE="" DATA="" UPDATE=no UPGRADE=yes FIRSTBOOT=no MSF="" TARGETS="" BROWSER="" LABDNS="" DESKTOP="" CLAMAV="" MEDIA="" STUDENTS=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --name) NAME="${2:-}"; shift 2 ;;
@@ -121,6 +128,8 @@ while [[ $# -gt 0 ]]; do
     --metasploit) MSF=yes; shift ;;
     --targets) TARGETS=yes; shift ;;
     --store) STORE="${2,,}"; shift 2 ;;
+    --clamav) CLAMAV=yes; shift ;;
+    --media) MEDIA=yes; shift ;;
     --browser) BROWSER="${2,,}"; shift 2 ;;
     --lab-dns) LABDNS=yes; shift ;;
     --no-lab-dns) LABDNS=no; shift ;;
@@ -223,6 +232,7 @@ shopt -u nocasematch
 [[ -n "$ROLE" ]] || die "'$NAME' is not a role name this script provisions: ep-01 ... ep-29, sen-N1 ... sen-N19, sen-H1, sen-H2, sen-RT1, sen-RT2, ops-01 ... ops-09, srv-01 ... srv-09, or vela-01, each optionally with a lab prefix (px-ep-01, smith-ep-01)."
 [[ "$MSF" != yes || "$ROLE" == redteam ]] || die "--metasploit is for the red-team workstation (sen-RT1, sen-RT2) only."
 [[ "$TARGETS" != yes || "$ROLE" == endpoint ]] || die "--targets is for an endpoint (ep-01 ... ep-29) only. Practice targets never go on the red-team workstation or a Vela device."
+[[ "$CLAMAV$MEDIA" != *yes* || "$ROLE" == endpoint ]] || die "--clamav and --media are for an endpoint (ep-01 ... ep-29) only."
 [[ "$LABDNS" != yes || "$ROLE" == server || "$ROLE" == capitolium ]] || die "--lab-dns is for vela-01 only (a small range without srv-01). srv-01 always runs lab DNS."
 [[ -z "$DESKTOP" || "$ROLE" != @(ops|redteam|capitolium) ]] || die "$NAME already installs with a desktop; --desktop and --no-desktop are for devices without one."
 # Options chosen on an earlier run stay on, as long as the device keeps its role.
@@ -230,6 +240,8 @@ if [[ "$(recorded ROLE)" == "$ROLE" ]]; then
   [[ -n "$MSF" ]] || MSF=$(recorded METASPLOIT)
   [[ -n "$TARGETS" ]] || TARGETS=$(recorded TARGETS)
   [[ -n "$DESKTOP" ]] || DESKTOP=$(recorded DESKTOP)
+  [[ -n "$CLAMAV" ]] || CLAMAV=$(recorded CLAMAV)
+  [[ -n "$MEDIA" ]] || MEDIA=$(recorded MEDIA)
   [[ -n "$BROWSER" || ( "$ROLE" != ops && "$DESKTOP" != yes ) ]] || BROWSER=$(recorded BROWSER)
   [[ -n "$LABDNS" ]] || LABDNS=$(recorded LAB_DNS)
 fi
@@ -642,7 +654,9 @@ TOOLS=(curl ca-certificates python3 openssh-server iputils-ping bind9-dnsutils n
 # the ops workstation also gets the network engineer's kit.
 [[ "$ROLE" == endpoint || "$ROLE" == ops ]] && TOOLS+=(iperf3 iputils-tracepath)
 [[ "$ROLE" == ops ]] && TOOLS+=(wireshark tshark mtr-tiny traceroute unzip openssh-client)
+[[ "$ROLE" == endpoint ]] && TOOLS+=(iputils-arping smbclient)   # AP Networking Campaign 5: arping, and opening a share
 [[ "$TARGETS" == yes ]] && TOOLS+=(docker.io nftables)
+[[ "$ROLE" == sensor || "$ROLE" == capitolium ]] && TOOLS+=(nftables)   # the RED sandbox's fence
 [[ "$LABDNS" == yes ]] && TOOLS+=(dnsmasq)
 [[ "$ROLE" == honeypot ]] && TOOLS+=(python3-venv python3-pip)
 [[ "$ROLE" == server || "$ROLE" == capitolium ]] && TOOLS+=(snmp)   # vela-wiring reads the switches with it
@@ -735,6 +749,60 @@ PY
   fi
   sysctl -q -w net.ipv4.ip_forward=0 >/dev/null
   ok "Docker never turns forwarding on"
+}
+# The RED sandbox (ADR 0006) on the devices that watch it: the command, the
+# firewall fence at every boot, and the images. Setup never starts the sandbox,
+# and vela-sandbox keeps it locked until the isolation test passes on this
+# device. A problem here never stops the setup: without the fence it cannot start.
+install_sandbox() {
+  local out img
+  if [[ ! -f /opt/vela/scripts/vela-sandbox || ! -f /opt/vela/sandbox/fence/vela-fence.nft ]]; then
+    note "RED sandbox: this copy of Vela is older than it. Run sudo vela-setup --update"; return
+  fi
+  install -m 755 /opt/vela/scripts/vela-sandbox /usr/local/sbin/vela-sandbox
+  if out=$(vela-sandbox install 2>&1); then ok "RED sandbox: fence on, at every start"
+  else note "RED sandbox: ${out##*$'\n'}"; return; fi
+  img="$BUNDLE/images/vela-sandbox-$ARCH.tar"
+  if [[ -n "$BUNDLE" && -f "$img" ]]; then docker load -q -i "$img" >/dev/null || note "RED sandbox: $img did not load"
+  elif [[ "$ONLINE" == yes ]]; then
+    echo "   Building the RED sandbox's images: a few minutes the first time ..."
+    vela-sandbox build >"$TMP/sandbox.log" 2>&1 || { tail -3 "$TMP/sandbox.log"; note "RED sandbox: the images did not build (lines above). Run sudo vela-setup again later"; }
+  fi
+  if docker image inspect vela-target:0.2 vela-attacker:0.2 >/dev/null 2>&1; then
+    ok "RED sandbox installed, off and locked until its isolation test passes here (sudo vela-sandbox isolation)"
+  else note "RED sandbox: no images yet, so it cannot start. Run sudo vela-setup on the update network"; fi
+}
+# ClamAV (--clamav): the scanner and its definitions, no background service. A
+# closed lab cannot fetch definitions, so each setup run online does.
+install_clamav() {
+  if [[ "$ONLINE" == yes ]]; then
+    systemctl mask clamav-freshclam >/dev/null 2>&1   # its background downloads never start, not even during the install
+    apt-get -y -q --no-install-recommends install clamav clamav-freshclam >/dev/null || { note "ClamAV did not install (lines above). Run sudo vela-setup again later"; return; }
+    echo "   Downloading the ClamAV definitions (about 200 MB the first time) ..."
+    freshclam --quiet >"$TMP/freshclam.log" 2>&1 && ok "ClamAV definitions up to date" \
+      || { tail -2 "$TMP/freshclam.log"; note "The ClamAV definitions did not update (lines above). Run sudo vela-setup again later"; }
+  fi
+  if ! command -v clamscan >/dev/null; then note "No internet: ClamAV is not installed yet. Run vela-setup again on the update network."
+  elif compgen -G '/var/lib/clamav/*.c[vl]d' >/dev/null; then ok "ClamAV ready: clamscan FILE (about 1 GB of memory and up to a minute on a Pi)"
+  else note "ClamAV has no definitions yet, so it cannot scan. Run vela-setup again on the update network"; fi
+}
+# The media server practice (--media): Samba switched off, sample files in
+# /srv/media. A class's own share and files are never touched here.
+install_media() {
+  if [[ "$ONLINE" == yes ]] && ! dpkg -s samba >/dev/null 2>&1; then
+    # Masked while it installs, so sharing is never on, not even for a moment.
+    systemctl mask smbd nmbd samba-ad-dc >/dev/null 2>&1
+    apt-get -y -q --no-install-recommends install samba avahi-daemon >/dev/null || { systemctl unmask smbd nmbd samba-ad-dc >/dev/null 2>&1; note "Samba did not install (lines above). Run sudo vela-setup again later"; return; }
+    systemctl unmask smbd >/dev/null 2>&1; systemctl disable --now smbd >/dev/null 2>&1 || true
+  fi
+  dpkg -s samba >/dev/null 2>&1 || { note "No internet: Samba is not installed yet. Run vela-setup again on the update network."; return; }
+  if [[ ! -x /usr/local/sbin/vela-media || "$UPDATE" == yes ]]; then
+    [[ -n "$SRC" ]] || get_vela
+    install -m 755 "$SRC/scripts/vela-media" /usr/local/sbin/vela-media
+  fi
+  LAB_IFACE="$IFACE" vela-media install || { note "The sample media is not in place (line above)"; return; }
+  systemctl is-active --quiet smbd && note "File sharing is ON. After the class: sudo vela-media reset" \
+    || ok "File sharing (Samba) installed and off; sample media in /srv/media"
 }
 # Practice targets on an endpoint (--targets). Every container uses the host
 # network, so nothing is forwarded, and the target guard (nftables) lets the
@@ -1205,7 +1273,9 @@ case "$ROLE" in
     # Lab 0C's start line can then leave out --bind; ANIMUS still waits for a lab to start it.
     set_env /etc/vela/animus.env VELA_STORE_BIND "$ADDRESS"
     ok "ANIMUS installed as $NAME, not started (a lab starts it with its own confirmation)"
-    [[ "$TARGETS" == yes ]] && install_targets
+    if [[ "$CLAMAV" == yes ]]; then install_clamav; fi
+    if [[ "$MEDIA" == yes ]]; then install_media; fi
+    if [[ "$TARGETS" == yes ]]; then install_targets; fi
     ;;
   sensor|capitolium|server)
     vrole=sensor; [[ "$ROLE" == server ]] && vrole=server
@@ -1238,6 +1308,7 @@ case "$ROLE" in
     fi
     systemctl restart vela >/dev/null 2>&1 || note "Vela did not restart; vela-check shows why"
     ok "Vela installed as $NAME ($( [[ $ROLE == capitolium ]] && echo 'Capitolium build' || echo "$vrole" ), TEST mode)"
+    if [[ "$ROLE" != server ]]; then install_sandbox; fi
     if [[ "$LABDNS" == yes ]]; then start_lab_dns; elif [[ "$LABDNS" == no ]]; then stop_lab_dns; fi
     ;;
   honeypot)
@@ -1364,6 +1435,8 @@ STORE=$STORE
 BROWSER=$BROWSER
 LAB_DNS=$LABDNS
 DESKTOP=$DESKTOP
+CLAMAV=$CLAMAV
+MEDIA=$MEDIA
 SET_UP=$(date -u +%Y-%m-%dT%H:%MZ)
 EOF
 self="$(readlink -f "$0" 2>/dev/null || true)"

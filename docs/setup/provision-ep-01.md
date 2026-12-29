@@ -192,6 +192,8 @@ to match:
 |---|---|---|
 | **--name** | ep-01 (required) | The role name. px-ep-01 for a demo device; ep-02 for a second endpoint |
 | **--asset** | Topaz | The name on the device's sticker (see the asset-name tip below). Stored as the pretty hostname; the hostname stays the role name |
+| **--clamav** | nothing | ep-02 only: adds the ClamAV scanner for AP Networking Campaign 3 |
+| **--media** | nothing | ep-02 only: adds file sharing, switched off, and sample media for AP Networking Campaign 5 |
 
 ```
 sudo bash vela-setup.sh --name ep-01
@@ -213,7 +215,7 @@ not errors.
 | 2. Account | labadmin in the sudo group; ssh server on | groups labadmin |
 | 3. Lab address | NetworkManager profile **vela-lab** on eth0: manual 10.44.0.61/24, no gateway, no DNS, IPv6 disabled, starts by itself. No automatic wired profiles (/etc/NetworkManager/conf.d/90-vela-lab.conf); any other wired profile on eth0 removed or stopped | nmcli con show vela-lab |
 | 4. Safety | IP forwarding off (/etc/sysctl.d/90-vela-lab.conf) | sysctl net.ipv4.ip_forward |
-| 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, nano, tcpdump, iperf3, iputils-tracepath (Debian's own iperf3 server stays off). Pi 5: RTC battery charging on (dtparam=rtc_bbat_vchg=3000000 in /boot/firmware/config.txt) | apt list --installed |
+| 5. Update and tools | Full system update; curl, ca-certificates, python3, openssh-server, iputils-ping, bind9-dnsutils, netcat-openbsd, ethtool, nano, tcpdump, iperf3, iputils-tracepath, iputils-arping, smbclient (Debian's own iperf3 server stays off). Pi 5: RTC battery charging on (dtparam=rtc_bbat_vchg=3000000 in /boot/firmware/config.txt) | apt list --installed |
 | 6. Animus | osquery from its official GitHub releases, Vela in /opt/vela, services vela-animus-store and vela-animus-host installed and **off**, settings /etc/vela/animus.env (name ep-01, dashboard address 10.44.0.61) | sudo vela-animus status |
 | 7. Record | /etc/vela/lab-role; commands vela-setup, vela-check and vela-hardware; the daily hardware check | cat /etc/vela/lab-role |
 

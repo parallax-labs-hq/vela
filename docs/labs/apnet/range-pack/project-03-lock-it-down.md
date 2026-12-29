@@ -10,7 +10,8 @@
 
 - Bench in **TEST** mode. Reset the practice apps on ep-10 to fresh
   ([provision ep-10](../../../setup/provision-ep-10.md)).
-- ClamAV on ep-02 (still to build in vela-setup).
+- ClamAV on ep-02: [add it once](../../../range-tools.md#add-ons-for-ep-02-clamav-and-file-sharing),
+  then update its definitions with sudo vela-setup on the update network.
 - Print, per crew: the three practice emails, the passphrase card, the
   EICAR card.
 

@@ -864,3 +864,14 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | Lock titles: The front desk, Lost and found, Rude names, Tide tables, The boat that never signed in, Five hundred envelopes, Wrong year, Not a photo, Inside the machine, Turned away, Two lists, Too much noise, Talk like a machine, Seven letters late, Boxes in boxes, Your own vault, The one you can read, Follow the signs, The forged ticket, The one that fits, The fuel bill, The turnstile, Still running, The night shift, The harbor line, Wrong number, The private line, Ten seconds, What she deleted, Staff only, Two hundred phrases, Build the tool | The 32 locks |
 | Odette Marsh; Ballast; the Kestrel Bay Harbor Office | The night clerk whose notes help the player, her cat, and the office that gave permission for the game |
 | `ferry-terminal`, account `tide` | The old computer's name, and the account its harbor services run under |
+
+## Sandbox install, ep-02 add-ons and game backup (2026-12-29, veto any)
+
+| Name | What it is |
+|---|---|
+| `vela-setup --clamav`, `vela-setup --media` | The ClamAV and file sharing add-ons for ep-02 |
+| `vela-media` (`status`, `reset`) | Checks and resets the Campaign 5 media server practice |
+| Sample files in /srv/media: `IMG_0412.png`, `VID_20261114.avi`, `New Recording 7.wav`, `cake order FINAL final.png` and so on | Untidy on purpose, for students to sort |
+| `vela-sandbox build`, `vela-sandbox watch`, service `vela-sandbox-watch`, "locked" and "unlocked" | Builds the sandbox's images; the watchdog that stops it if the seal breaks; its state before and after the isolation test |
+| `vela-sandbox-arm64.tar`, `vela-sandbox-amd64.tar` | The sandbox's images in the offline bundle |
+| `vela-trials rebuild` | Makes every seat again from the saved keys, for a restore |

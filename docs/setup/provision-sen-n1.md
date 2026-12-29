@@ -214,7 +214,8 @@ minutes: the system update, then Docker and the Vela containers.
 
 **You should see:** seven sections, "== 1/7" to "== 7/7", each with OK
 lines, then **Done. sen-N1 is provisioned.** NOTE lines are information,
-not errors.
+not errors. The [RED sandbox](../range-tools.md#vela-sandbox-the-red-sandbox-adr-0006)
+is installed too, off and locked.
 
 <details>
 <summary><b>What the script sets, and how to see it.</b> Every setting, with the command that shows it.</summary>

@@ -6,7 +6,8 @@
 #
 # The bundle holds everything a sensor or vela-01 (Arx build) needs with no internet:
 #   docker/   Docker static binaries + Compose plugin (aarch64 for the Pi, x86_64 for an Arx build server)
-#   images/   vela-sensor-arm64.tar and vela-server-amd64.tar (docker save)
+#   images/   vela-sensor-arm64.tar and vela-server-amd64.tar (docker save),
+#             vela-sandbox-arm64.tar and -amd64.tar (the RED sandbox)
 #   rules/    suricata.rules: ET Open, downloaded today
 #   vela/     a copy of this repo (run the installer from here)
 #   SHA256SUMS
@@ -48,6 +49,13 @@ docker save --platform linux/arm64 -o "$OUT/images/vela-sensor-arm64.tar" \
 say "4/5 Server image for vela-01 (Arx build) (linux/amd64)"
 docker buildx build --platform linux/amd64 -t vela-store:0.1 -f detego/store/Dockerfile --load .
 docker save -o "$OUT/images/vela-server-amd64.tar" vela-store:0.1
+
+# The RED sandbox (ADR 0006): its two images, for sensors on a Pi or a PC.
+for a in arm64 amd64; do
+  docker buildx build --platform "linux/$a" -t vela-target:0.2 --load sandbox/target
+  docker buildx build --platform "linux/$a" -t vela-attacker:0.2 --load sandbox/attacker
+  docker save -o "$OUT/images/vela-sandbox-$a.tar" vela-target:0.2 vela-attacker:0.2
+done
 
 say "5/5 Repo copy and checksums"
 tar -C "$REPO" --exclude=.git -cf - . | tar -C "$OUT/vela" -xf -

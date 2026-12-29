@@ -29,6 +29,8 @@ The commands are installed by `vela-setup` for the roles that use them:
 | `vela-wiring` | vela-01 | Reads those port tables every minute, so the Network Map shows the real cables: on, off, status, show. Same guide |
 | `vela-ready` | vela-01 | Checks the whole lab before class: missing devices, wrong or duplicate addresses, stray routers, internet leaks, slow links, blind sensors. LIVE mode, on the confirmed lab network only. Guide: [is the lab ready?](setup/lab-ready-check.md) |
 | `lab-read.rsc` | rsw-01, sw-01, ap-01 | A RouterOS script that adds and removes the read-only "lab-read" sign-in for students |
+| `vela-media` | ep-02 with `--media` | The Campaign 5 media server practice: is sharing on, and put it back after class |
+| `vela-sandbox` | sen-N1, Capitolium | The RED sandbox: test the seal, start, run a mission, stop |
 | `vela-hunt` | ep-02 | Builds and removes the Campaign 10 command-line scavenger hunt (the analyst account, folders and clues) |
 | `vela-race` | endpoints and the ops seat | The key-length race: brute-forces toy keys and factors tiny RSA moduli, with timings (cyb-p12) |
 | `vela-mail` | vela-01 | A local-only practice inbox for the phishing lab (cyb-p02); the unit `vela-mail`, web inbox on port 8025 |
@@ -675,6 +677,36 @@ installed.
 
 ---
 
+## Add-ons for ep-02: ClamAV and file sharing
+
+Two AP Networking campaigns need extra software on ep-02. Add it on the update
+network. vela-setup remembers the choice and keeps it on later runs.
+
+| Option | Fill in | What it does |
+|---|---|---|
+| **--clamav** | nothing | For Campaign 3: installs the ClamAV antimalware scanner and its definitions. Each later vela-setup on the update network updates them |
+| **--media** | nothing | For Campaign 5: installs file sharing (Samba), switched **off**, and sample pictures, music and movies in /srv/media |
+
+```
+sudo vela-setup --clamav --media
+```
+
+**You should see** "ClamAV definitions up to date" and "File sharing (Samba)
+installed and off; sample media in /srv/media".
+
+After a Campaign 5 class, one command switches sharing off, removes the class's
+share and puts the sample files back unsorted:
+
+```
+sudo vela-media reset
+```
+
+- A scan takes up to a minute on a Pi and about 1 GB of memory, so scan one file
+  or folder, not the whole device. Nothing scans in the background.
+- File sharing answers on the lab port only, and never starts by itself.
+- The sample files are made on the device, not downloaded, and are in the
+  public domain (CC0). They take about 85 MB.
+
 ## Range plays (vela-play)
 
 A range play is a named, pre-scoped set of steps a lab runs the same way every
@@ -794,25 +826,48 @@ sqlmap, ffuf, curl). It runs in TEST mode only and has no route out: hard
 rule 2 is kept by the network and a firewall fence, not by any switch on
 screen.
 
-> **First run.** The sandbox is built but has **not yet run on lab gear**
-> (2026-12-24). The isolation test below must pass on a Pi 5 and a mini PC,
+> **First run.** The sandbox has only run on lab copies, not on lab gear
+> (2026-12-29). The isolation test below must pass on a Pi 5 and a mini PC,
 > for the online and the offline install, before any student uses it (ADR 0006).
 
-`vela-sandbox` lives in the repo copy on the Vela box at
-`/opt/vela/scripts/vela-sandbox`. (Installing it as a short command and
-loading the fence at boot is wired through the device setup script; until
-that lands, run it by its full path.)
+`vela-setup` installs it on sensors (sen-N1) and on a Capitolium build: the
+fence at every start, and the sandbox itself **off and locked**. It stays
+locked until the isolation test passes on that device. An update of Docker or
+of the sandbox locks it again.
 
-Debian prompt
+**1.** Run the isolation test (about a minute). It starts the sandbox, tries to
+break out, and stops it again:
+
 ```
-sudo /opt/vela/scripts/vela-sandbox install     # load the firewall fence, turn it on at boot
-sudo /opt/vela/scripts/vela-sandbox check        # check the seal; changes nothing
-sudo /opt/vela/scripts/vela-sandbox on           # start the sandbox (only if sealed)
-sudo /opt/vela/scripts/vela-sandbox missions      # the missions you can run
-sudo /opt/vela/scripts/vela-sandbox mission scan-ports
-sudo /opt/vela/scripts/vela-sandbox isolation     # the full isolation test
-sudo /opt/vela/scripts/vela-sandbox off           # stop it
+sudo vela-sandbox isolation
 ```
+
+**You should see** "0 failed, 0 skipped" and "Passed: the sandbox is unlocked
+on this device."
+
+**2.** Start the sandbox, see the missions, and run one:
+
+```
+sudo vela-sandbox on
+vela-sandbox missions
+sudo vela-sandbox mission scan-ports
+```
+
+**3.** Stop it after class. A restart of the device also leaves it off:
+
+```
+sudo vela-sandbox off
+```
+
+| Command | What it does |
+|---|---|
+| sudo vela-sandbox check | Checks the seal and says whether the test has passed here; changes nothing |
+| sudo vela-sandbox status | What is running |
+| vela-sandbox log | The last missions |
+| sudo vela-sandbox install | Loads the fence again, if a check says it is missing |
+
+While the sandbox runs, a watchdog checks the seal every few seconds and stops
+everything if it breaks. The sandbox never starts in LIVE mode.
 
 | Part of the seal | How it is kept |
 |---|---|

@@ -10,16 +10,27 @@ Checks that keep the hard rules honest in the repo:
 
 Run: python3 -m unittest discover -s tests
 """
+import contextlib
+import importlib.machinery
+import importlib.util
+import io
 import json
 import os
 import re
+import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 ALLOWED_TOOLS = {"nmap", "hydra", "sqlmap", "ffuf", "curl"}
 # The runner wraps missions in "timeout N <argv>"; the first argv token is the tool.
 NET = "203.0.113.0/28"
+
+
+loader = importlib.machinery.SourceFileLoader("vela_sandbox", os.path.join(ROOT, "scripts", "vela-sandbox"))
+vs = importlib.util.module_from_spec(importlib.util.spec_from_loader("vela_sandbox", loader))
+loader.exec_module(vs)
 
 
 def read(*parts):
@@ -141,6 +152,73 @@ class FenceDropsBothWays(unittest.TestCase):
 
     def test_drops_arp_too(self):
         self.assertIn("table arp vela_fence", self.f)
+
+
+class FenceCheck(unittest.TestCase):
+    """The start check compares every rule the kernel uses with the fence file."""
+    def loaded(self, change=lambda text: text):
+        live = change(read("sandbox", "fence", "vela-fence.nft").replace("counter drop", "counter packets 7 bytes 420 drop"))
+        with mock.patch.object(vs, "run", lambda cmd, **kw: vs.subprocess.CompletedProcess(cmd, 0, live if cmd[3] == "inet" else "", "")):
+            return vs.fence_loaded()
+
+    def test_the_real_fence_passes(self):
+        self.assertTrue(vs.fence_rules(read("sandbox", "fence", "vela-fence.nft")))
+        self.assertTrue(self.loaded())
+
+    def test_a_missing_changed_or_added_rule_is_noticed(self):
+        rule = 'oifname "vela-sbx*" counter packets 7 bytes 420 drop'
+        self.assertFalse(self.loaded(lambda t: t.replace(rule, "", 1)))
+        self.assertFalse(self.loaded(lambda t: t.replace(rule, rule.replace("drop", "accept"), 1)))
+        self.assertFalse(self.loaded(lambda t: t.replace(rule, 'tcp dport 22 accept\n' + rule, 1)))
+        self.assertFalse(self.loaded(lambda t: ""))
+
+
+class Lock(unittest.TestCase):
+    """No mission and no start until the isolation test has passed here, with these files and this Docker."""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.docker = "26.1.5"
+        for name, value in {"PASSED": self.tmp.name + "/isolation.json", "VELA_ENV": self.tmp.name + "/vela.env",
+                            "run": lambda cmd, **kw: vs.subprocess.CompletedProcess(cmd, 0, self.docker, ""),
+                            "need_root": lambda: None}.items():
+            p = mock.patch.object(vs, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def passed(self):
+        with open(vs.PASSED, "w") as f:
+            json.dump({"when": "2026-12-29 03:00", "fingerprint": vs.fingerprint()}, f)
+
+    def test_locked_until_the_test_passes(self):
+        self.assertIn("not passed", vs.locked())
+        self.passed()
+        self.assertEqual(vs.locked(), "")
+
+    def test_a_new_docker_locks_it_again(self):
+        self.passed()
+        self.docker = "27.0.0"
+        self.assertIn("changed", vs.locked())
+
+    def test_on_starts_nothing_while_locked(self):
+        with mock.patch.object(vs, "bring_up", side_effect=AssertionError("started while locked")), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            try:
+                self.assertNotEqual(vs.cmd_on(None), 0)
+            except SystemExit as e:
+                self.assertTrue(e.code)
+
+    def test_live_mode_breaks_the_seal(self):
+        with open(vs.VELA_ENV, "w") as f:
+            f.write("VELA_MODE=LIVE\n")
+        self.assertTrue(vs.live_mode())
+
+
+class SetupInstallsItOff(unittest.TestCase):
+    def test_setup_never_starts_or_unlocks_it(self):
+        s = read("scripts", "vela-setup.sh")
+        for word in ("on", "isolation", "mission"):
+            self.assertNotRegex(s, r"(?m)^[^#\n\"]*vela-sandbox %s\b" % word)
 
 
 class AttackerImage(unittest.TestCase):

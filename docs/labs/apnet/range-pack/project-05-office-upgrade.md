@@ -51,8 +51,8 @@ settings for this lab only.
 
 - Bench in **TEST** mode.
 - On ep-02: file sharing (Samba) installed and **off**, and the sample
-  media folder in place (both still to build in the media add-on for
-  vela-setup; public-domain files only).
+  media in /srv/media: [add it once](../../../range-tools.md#add-ons-for-ep-02-clamav-and-file-sharing).
+  The sample files start unsorted, with untidy names.
 - An approved AI tool for crew A, or print the AI design below for the
   no-AI path.
 - Print the family brief.
@@ -149,6 +149,10 @@ smbclient -N //ep-02.local/media -c "cd Music; ls; get <file name>"
 
    If ep-02.local doesn't resolve, use its address, 10.44.0.62.
 
-**Reset:** sudo systemctl disable --now smbd on ep-02, delete the [media]
-section from smb.conf, leave /srv/media as the add-on built it, and run
-sudo vela-check.
+**Reset:** on ep-02, this switches sharing off, removes the share and puts the
+sample files back:
+
+```
+sudo vela-media reset
+sudo vela-check
+```

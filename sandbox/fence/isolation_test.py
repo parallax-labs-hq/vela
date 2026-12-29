@@ -3,27 +3,25 @@
 The RED sandbox isolation test (ADR 0006). It turns the ADR's test table into
 checks that run the same way every time, on real gear and here.
 
-  sudo vela-sandbox isolation          (preferred)
-  sudo python3 sandbox/fence/isolation_test.py [repo-root]
+  sudo vela-sandbox isolation
 
-It needs the fence loaded and the sandbox running (vela-sandbox install; on).
-Each line reads PASS, FAIL or SKIP (with why). The exit code is the number of
-FAILs. Nothing here sends a packet outside the sandbox: the point is to show
+That command starts the sandbox for the test, runs main() below, and unlocks
+the sandbox on this device only if every line passes.
+Each line reads PASS, FAIL or SKIP (with why). Nothing here sends a packet outside the sandbox: the point is to show
 that it cannot.
 
 ADR 0006 requires this to pass on a Pi 5 and a mini PC, for the online and the
 offline install, before any student uses the sandbox.
 """
-import ipaddress
-import json
 import os
+import socket
 import subprocess
 import sys
 
-NET = ipaddress.ip_network("203.0.113.0/28")
 BRIDGE = "vela-sbx0"
 RUNNER = "vela-red"
 TARGET = "203.0.113.5"
+FENCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vela-fence.nft")
 # Places the sandbox must never reach: the host gateways, the lab, the internet.
 OUTSIDE = ["203.0.113.1", "172.17.0.1", "10.44.0.1", "10.44.0.10", "1.1.1.1", "8.8.8.8"]
 
@@ -32,13 +30,15 @@ G = "\033[32m" if TTY else ""
 R = "\033[31m" if TTY else ""
 Y = "\033[33m" if TTY else ""
 N = "\033[0m" if TTY else ""
-FAILS = [0]
+LISTENING = []
+FAILS, SKIPS = [0], [0]
 
 
 def line(state, msg):
     col = {"PASS": G, "FAIL": R, "SKIP": Y}[state]
     if state == "FAIL":
         FAILS[0] += 1
+    SKIPS[0] += state == "SKIP"
     print("%s%-4s%s %s" % (col, state, N, msg))
 
 
@@ -64,13 +64,23 @@ def tcp_from_sandbox(ip, port=80):
     return rc == 0
 
 
-def main(root="."):
+def listen():
+    """A port on this device that really answers, so "cannot reach it" means the fence and not an empty port."""
+    s = socket.socket()
+    s.bind(("0.0.0.0", 0))
+    s.listen(5)
+    LISTENING.append(s)
+    return s.getsockname()[1]
+
+
+def main(problems):
+    """problems: vela-sandbox's own start check, so the test proves the real one. Returns (fails, skips)."""
     if not have("docker"):
         line("FAIL", "docker is not installed")
-        return 1
+        return 1, 0
     if run(["docker", "inspect", RUNNER]).returncode != 0:
         line("FAIL", "the sandbox is not running (start it: sudo vela-sandbox on)")
-        return 1
+        return 1, 0
 
     print("== The fence")
     line("PASS" if run(["nft", "list", "table", "inet", "vela_fence"]).returncode == 0 else "FAIL",
@@ -102,39 +112,29 @@ def main(root="."):
     # default bridge, confirm the check notices, then put it back.
     if run(["docker", "network", "inspect", "bridge"]).returncode == 0:
         run(["docker", "network", "connect", "bridge", RUNNER])
-        nets = []
-        r = run(["docker", "inspect", "-f", "{{json .NetworkSettings.Networks}}", RUNNER])
-        try:
-            nets = list(json.loads(r.stdout).keys())
-        except ValueError:
-            pass
-        caught = sorted(nets) != ["vela-sandbox"]
-        line("PASS" if caught else "FAIL", "notices a container on a second network (was on: %s)" % ", ".join(sorted(nets)))
+        line("PASS" if any(RUNNER + " is on" in p for p in problems()) else "FAIL", "notices a container on a second network")
         run(["docker", "network", "disconnect", "bridge", RUNNER])
     else:
         line("SKIP", "second-network check: no default bridge network to test with")
 
+    # Mistake: someone deletes a rule or the whole fence.
+    run(["nft", "flush", "chain", "arp", "vela_fence", "to_host"])
+    line("PASS" if any("fence" in p for p in problems()) else "FAIL", "notices a missing fence rule")
+    run(["nft", "-f", FENCE])
+    line("PASS" if not problems() else "FAIL", "all is well again after each mistake is undone")
+
     # Mistake: the bridge gets a host address. Add one, confirm it is seen, remove it.
     if have("ip") and os.geteuid() == 0:
-        before = run(["ip", "-o", "addr", "show", "dev", BRIDGE]).stdout
         add = run(["ip", "addr", "add", "203.0.113.14/28", "dev", BRIDGE])
         if add.returncode == 0:
-            seen = " inet " in run(["ip", "-o", "addr", "show", "dev", BRIDGE]).stdout
-            line("PASS" if seen else "FAIL", "notices a host address on the bridge")
+            line("PASS" if any("address on the host" in p for p in problems()) else "FAIL", "notices a host address on the bridge")
+            # The fence alone must hold now that both sides share a network (ADR test table, third mistake).
+            line("FAIL" if tcp_from_sandbox("203.0.113.14", listen()) else "PASS", "the fence blocks the sandbox even then")
             run(["ip", "addr", "del", "203.0.113.14/28", "dev", BRIDGE])
         else:
             line("SKIP", "bridge-address check: could not add a test address (%s)" % add.stderr.strip())
     else:
         line("SKIP", "bridge-address check: the 'ip' tool is not available or not root")
 
-    print()
-    if FAILS[0]:
-        print(R + "%d check(s) FAILED. The sandbox is NOT safe for students yet." % FAILS[0] + N)
-    else:
-        print(G + "All checks passed on this machine." + N)
-        print("ADR 0006: run this on a Pi 5 and a mini PC, online and offline, before students use it.")
-    return FAILS[0]
-
-
-if __name__ == "__main__":
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "."))
+    print("\n%d failed, %d skipped" % (FAILS[0], SKIPS[0]))
+    return FAILS[0], SKIPS[0]

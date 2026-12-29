@@ -100,7 +100,7 @@ services:
   # TEST only: synthetic scenario traffic. Start with --profile test.
   vela-replay:
     profiles: [test]
-    build: { context: ../../detego/replay }
+    build: { context: ../../detego/replay, network: host }   # a sensor's Docker never forwards, so an update cannot build over a bridge
     image: vela-replay:0.1
     restart: unless-stopped
     network_mode: host

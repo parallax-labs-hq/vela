@@ -137,7 +137,7 @@
       ],
       "tools": [
         "Brave",
-        "ClamAV (to build)",
+        "ClamAV",
         "approved AI tool",
         "Vela dashboard",
         "ss",
@@ -200,7 +200,7 @@
         "approved AI tool",
         "WinBox",
         "ping, ip",
-        "rsw-fault (to build)"
+        "rsw-fault"
       ],
       "devices": [
         "rsw-01",
@@ -264,7 +264,7 @@
         "WinBox (read only)",
         "vela-fault",
         "approved AI tool",
-        "Samba (to build)"
+        "Samba"
       ],
       "devices": [
         "ap-01",
@@ -322,7 +322,7 @@
         "WinBox firewall",
         "curl, nc",
         "Vela dashboard",
-        "rsw-lab profile (to build)"
+        "rsw-lab profile"
       ],
       "devices": [
         "ep-03",
@@ -499,7 +499,7 @@
         "rsw-fault",
         "vela-fault",
         "Vela dashboard",
-        "Game Day kit (to build)",
+        "Game Day kit",
         "vela-zone"
       ],
       "devices": [
@@ -675,7 +675,7 @@
         "Vela dashboard",
         "WinBox (read only)",
         "rsw-01 export",
-        "event script (to build)",
+        "range play net-event",
         "WinBox",
         "WinBox (bridge hosts)",
         "Brave"
@@ -865,7 +865,7 @@
       ],
       "tools": [
         "Brave",
-        "ClamAV (to build)",
+        "ClamAV",
         "approved AI tool",
         "Vela dashboard"
       ],
@@ -1144,7 +1144,7 @@
       ],
       "tools": [
         "approved AI tool",
-        "Samba (to build)",
+        "Samba",
         "Vela dashboard"
       ],
       "devices": [
@@ -1214,7 +1214,7 @@
         "WinBox firewall",
         "curl, nc",
         "Vela dashboard",
-        "rsw-lab profile (to build)"
+        "rsw-lab profile"
       ],
       "devices": [
         "rsw-01",
@@ -1258,7 +1258,7 @@
         "WinBox",
         "ping, ip",
         "Vela dashboard",
-        "rsw-fault (to build)",
+        "rsw-fault",
         "vela-fault"
       ],
       "devices": [
@@ -1556,7 +1556,7 @@
       "tools": [
         "Vela dashboard",
         "WinBox",
-        "Game Day kit (to build)",
+        "Game Day kit",
         "vela-zone"
       ],
       "devices": [
@@ -1771,7 +1771,7 @@
       ],
       "tools": [
         "Vela dashboard",
-        "event script (to build)",
+        "range play net-event",
         "WinBox"
       ],
       "devices": [

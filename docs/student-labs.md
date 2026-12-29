@@ -129,7 +129,7 @@ pack, and the synthetic FTP capture for Campaign 10.
 | Item | Used by campaigns | What it is |
 |---|---|---|
 | Range pack | all | Public cards per lab: setup, faults to plant, user cards, resets (answer keys stay on the instructor site). AP Networking: [drafted 2026-12-18](labs/apnet/range-pack/README.md), not yet run on gear |
-| ClamAV and media add-ons | 3, 5 | ClamAV on ep-02; Samba (off by default) and public-domain sample media on ep-02 |
+| [ClamAV and media add-ons](range-tools.md#add-ons-for-ep-02-clamav-and-file-sharing) | 3, 5 | ClamAV on ep-02; Samba (off by default) and public-domain sample media on ep-02. Built 2026-12-29, not yet run on gear |
 | Practice kit | 2, 3, 6, 7, 8 | A spare home Wi-Fi router, a spare switch, cable, plugs, crimper, tester |
 | ep-04 | 2 and on | A fifth Pi 4GB kit for the Wi-Fi endpoint |
 | Instructor packets | all | Answer notes and reference builds, sign-in only at instructor.parallax-labs.org/apnet/labs/ |

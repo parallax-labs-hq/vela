@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""vela-media: the media server practice for AP Networking Campaign 5 (ep-02).
+
+  sudo vela-media          is file sharing on, and are the sample files there
+  sudo vela-media reset    after a class: sharing off, the class's share removed,
+                           the sample files back in one unsorted folder
+
+vela-setup --media installs Samba switched off and puts sample media in
+/srv/media. Students sort the files, add a read-only share and switch sharing on.
+Sharing answers on the lab port only. Every sample file is drawn or played by
+this program, so nothing is downloaded; the files are in the public domain (CC0).
+Guide: docs/range-tools.md
+Pi 5 cost: a few seconds of one core to make about 85 MB of files; Samba uses
+about 30 MB of memory while it is on, and nothing while it is off.
+"""
+import math
+import os
+import shutil
+import struct
+import subprocess
+import sys
+import wave
+import zlib
+
+ROOT = os.environ.get("VELA_MEDIA_ROOT", "")           # tests point this at a scratch folder
+MEDIA, CONF, MARK = ROOT + "/srv/media", ROOT + "/etc/samba/smb.conf", ROOT + "/etc/vela/media-files"
+ROLE_FILE = ROOT + "/etc/vela/lab-role"
+
+SMB = """# Vela media add-on (vela-setup --media). Debian's own file is kept as smb.conf.debian.
+# File sharing answers on the lab port only, and shares nothing until you add a
+# share at the end of this file.
+# Put it back as it was after a class: sudo vela-media reset
+[global]
+   server role = standalone server
+   server min protocol = SMB2
+   disable netbios = yes
+   smb ports = 445
+   interfaces = lo %s
+   bind interfaces only = yes
+   map to guest = bad user
+   load printers = no
+   disable spoolss = yes
+   log file = /var/log/samba/log.%%m
+   max log size = 1000
+"""
+ABOUT = """Sample media for the Campaign 5 media server. The bakery and the family
+are made up. Every file was drawn or played by the vela-media program.
+Public domain (CC0 1.0): copy, change and share them freely.
+https://creativecommons.org/publicdomain/zero/1.0/
+"""
+
+
+def role():
+    try:
+        with open(ROLE_FILE) as f:
+            return dict(line.strip().split("=", 1) for line in f if "=" in line and not line.startswith("#"))
+    except OSError:
+        return {}
+
+
+# ---------- The sample files ----------
+def png(path, w, h, rows):
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    with open(path, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                + chunk(b"IDAT", zlib.compress(b"".join(b"\0" + r for r in rows), 6)) + chunk(b"IEND", b""))
+
+
+def cake(path, wall, table, tiers, icing):
+    """A layer cake on a table: rows of flat color with a scalloped icing edge."""
+    w, h, base = 1200, 800, 640
+    rows = []
+    for y in range(h):
+        shade = 1 - 0.25 * y / h
+        row = bytearray(bytes(int(c * shade) for c in (wall if y < base else table)) * w)
+        for i, color in enumerate(tiers):
+            half, top = 330 - 85 * i, base - 150 * (i + 1)
+            if top <= y < top + 150:
+                a, b = w // 2 - half, w // 2 + half
+                row[a * 3:b * 3] = bytes(color) * (b - a)
+                for x in range(a, b):
+                    if y < top + 34 + 16 * math.sin(x / 13):
+                        row[x * 3:x * 3 + 3] = bytes(icing)
+        top = base - 150 * len(tiers)
+        for x in range(w // 2 - 60, w // 2 + 61, 40):   # candles
+            if top - 70 <= y < top:
+                row[(x - 5) * 3:(x + 5) * 3] = bytes((120, 200, 230)) * 10
+            r = 13 - abs(y - (top - 85)) * 13 // 18
+            if r > 0 and top - 103 <= y < top - 70:
+                row[(x - r) * 3:(x + r) * 3] = bytes((255, 190, 60)) * (2 * r)
+        rows.append(bytes(row))
+    png(path, w, h, rows)
+
+
+def tune(path, notes, beat, times):
+    """A short melody, played a few times over."""
+    rate, out = 22050, bytearray()
+    for n in notes:
+        hz, length = 440 * 2 ** ((n - 69) / 12), int(rate * beat)
+        for i in range(length):
+            t = i / rate
+            v = math.exp(-3 * t) * (math.sin(2 * math.pi * hz * t) + 0.4 * math.sin(4 * math.pi * hz * t)) * min(1, i / 200)
+            out += struct.pack("<h", int(9000 * v))
+    with wave.open(path, "wb") as f:
+        f.setparams((1, 2, rate, 0, "NONE", ""))
+        f.writeframes(bytes(out) * times)
+
+
+def movie(path, seconds, sky, sea):
+    """A ferry crossing the harbor at sunset, as an uncompressed AVI: large on purpose, so a copy takes time to measure."""
+    w, h, fps, line = 320, 180, 10, 120
+    count, size = seconds * fps, w * h * 3
+
+    def bgr(c):
+        return bytes(max(0, min(255, int(v))) for v in c[::-1])
+    back = [bgr([c * (0.5 + 0.5 * y / line) for c in sky]) if y < line else bgr([c * (1.2 - 0.6 * (y - line) / (h - line)) for c in sea]) for y in range(h)]
+
+    def frame(n):
+        ship, sun = int((w + 90) * n / count) - 90, 40 + 70 * n // count
+        rows = []
+        for y in range(h):
+            row = bytearray(back[y] * w)
+            d = 22 ** 2 - (y - sun) ** 2
+            if d > 0 and y < line:
+                r = int(d ** 0.5)
+                row[(230 - r) * 3:(230 + r) * 3] = bgr((255, 214, 120)) * (2 * r)
+            if y >= line and (y + n // 2) % 9 == 0:
+                row[:] = bgr([c * 1.35 for c in sea]) * w
+            for top, bottom, left, right, color in ((106, 126, 0, 90, (40, 50, 80)), (92, 106, 14, 76, (240, 240, 235)), (78, 92, 48, 58, (200, 70, 60))):
+                a, b = max(0, ship + left), min(w, ship + right)
+                if top <= y < bottom and a < b:
+                    row[a * 3:b * 3] = bgr(color) * (b - a)
+            rows.append(bytes(row))
+        return b"".join(reversed(rows))                # bitmap rows run from the bottom up
+
+    def lst(kind, data):
+        return b"LIST" + struct.pack("<I", len(data) + 4) + kind + data
+
+    def chunk(kind, data):
+        return kind + struct.pack("<I", len(data)) + data
+    head = lst(b"hdrl", chunk(b"avih", struct.pack("<14I", 1000000 // fps, size * fps, 0, 0x10, count, 0, 1, size, w, h, 0, 0, 0, 0))
+               + lst(b"strl", chunk(b"strh", b"vidsDIB " + struct.pack("<IHHIIIIIIII4H", 0, 0, 0, 0, 1, fps, 0, count, size, 0xFFFFFFFF, 0, 0, 0, w, h))
+                     + chunk(b"strf", struct.pack("<IiiHHIIiiII", 40, w, h, 1, 24, 0, size, 0, 0, 0, 0))))
+    body = count * (size + 8)
+    with open(path, "wb") as f:
+        f.write(b"RIFF" + struct.pack("<I", 4 + len(head) + 12 + body + 8 + 16 * count) + b"AVI " + head)
+        f.write(b"LIST" + struct.pack("<I", body + 4) + b"movi")
+        for n in range(count):
+            f.write(b"00db" + struct.pack("<I", size) + frame(n))
+        f.write(b"idx1" + struct.pack("<I", 16 * count))
+        for n in range(count):
+            f.write(struct.pack("<4sIII", b"00db", 0x10, 4 + n * (size + 8), size))
+
+
+def make_files():
+    """Everything in one folder with untidy names: sorting it is the students' job."""
+    if os.path.isdir(MEDIA) and os.listdir(MEDIA) and not os.path.exists(MARK):
+        sys.exit("vela-media: %s already holds files that are not Vela's. Move them away first; nothing was changed." % MEDIA)
+    os.makedirs(MEDIA, exist_ok=True)
+    os.makedirs(os.path.dirname(MARK), exist_ok=True)
+    with open(MARK, "w") as f:
+        f.write("# vela-media made the files in /srv/media; sudo vela-media reset replaces them all.\n")
+    for name in os.listdir(MEDIA):
+        p = os.path.join(MEDIA, name)
+        shutil.rmtree(p) if os.path.isdir(p) and not os.path.islink(p) else os.remove(p)
+    at = lambda name: os.path.join(MEDIA, name)
+    cake(at("IMG_0412.png"), (250, 214, 222), (150, 104, 74), [(226, 150, 120), (240, 190, 160)], (255, 250, 245))
+    cake(at("IMG_0413.png"), (196, 226, 236), (120, 88, 70), [(112, 70, 52), (134, 86, 62), (160, 106, 78)], (255, 176, 196))
+    cake(at("cake order FINAL final.png"), (226, 240, 208), (170, 130, 96), [(250, 224, 140)], (120, 180, 110))
+    tune(at("track01.wav"), [60, 64, 67, 72, 67, 64, 62, 65, 69, 74, 69, 65, 59, 62, 67, 71], 0.35, 14)
+    tune(at("New Recording 7.wav"), [57, 60, 64, 60, 55, 59, 62, 59], 0.6, 16)
+    movie(at("VID_20261114.avi"), 40, (255, 150, 110), (40, 80, 130))
+    movie(at("movie (1).avi"), 8, (150, 140, 230), (30, 60, 90))
+    with open(at("about these files.txt"), "w") as f:
+        f.write(ABOUT)
+    account = role().get("ACCOUNT", "")
+    if account and not ROOT:
+        subprocess.run(["chown", "-R", account + ":", MEDIA], check=False)
+    subprocess.run(["chmod", "-R", "u=rwX,go=rX", MEDIA], check=True)
+
+
+# ---------- Samba ----------
+def systemctl(*args):
+    return subprocess.run(["systemctl", *args], capture_output=True, text=True).returncode == 0
+
+
+def write_conf():
+    iface = os.environ.get("LAB_IFACE") or role().get("LAB_IFACE")
+    if not iface:
+        sys.exit("vela-media: this device has no lab port on record. Run: sudo vela-setup --media")
+    if os.path.exists(CONF) and not os.path.exists(CONF + ".debian"):
+        shutil.copy2(CONF, CONF + ".debian")
+    os.makedirs(os.path.dirname(CONF), exist_ok=True)
+    with open(CONF + ".new", "w") as f:
+        f.write(SMB % iface)
+    os.chmod(CONF + ".new", 0o644)
+    os.replace(CONF + ".new", CONF)
+
+
+def shares():
+    try:
+        with open(CONF) as f:
+            return [l.strip()[1:-1] for l in f if l.strip().startswith("[") and l.strip().endswith("]") and l.strip().lower() != "[global]"]
+    except OSError:
+        return []
+
+
+def main(args):
+    order = args[0] if args else "status"
+    if order in ("-h", "--help", "help"):
+        print(__doc__.strip())
+        return 0
+    if order not in ("status", "reset", "install") or len(args) > 1:
+        print(__doc__.strip(), file=sys.stderr)
+        return 1
+    if os.geteuid():
+        sys.exit("vela-media: run it with sudo: sudo vela-media" + (" " + order if args else ""))
+    if order == "install":                              # called by vela-setup; never touches a class's work
+        if not os.path.exists(MARK):
+            write_conf()
+            make_files()
+        return 0
+    if not os.path.exists(MARK):
+        sys.exit("vela-media: the media add-on is not on this device. On the update network: sudo vela-setup --media")
+    if order == "reset":
+        systemctl("disable", "--now", "smbd")
+        write_conf()
+        make_files()
+        print("OK    File sharing is off, no shares are set up, and the sample files are back in %s" % MEDIA)
+        return 0
+    print("File sharing:  %s" % ("ON" if systemctl("is-active", "--quiet", "smbd") else "off"))
+    print("Shares:        %s" % (", ".join(shares()) or "none"))
+    print("Sample media:  %d files in %s" % (sum(len(f) for _, _, f in os.walk(MEDIA)), MEDIA))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

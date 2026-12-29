@@ -86,7 +86,7 @@ and compare.
 |---|---|
 | Range | The [AP Networking bench](../../student-labs.md#the-ap-networking-bench), TEST mode |
 | ep-10 | Practice apps running, reset to fresh ([provision ep-10](../../setup/provision-ep-10.md)) |
-| ep-02 | Antimalware (ClamAV) installed with current definitions **(to build: add ClamAV to vela-setup)** |
+| ep-02 | Antimalware (ClamAV) installed with definitions: [the ClamAV add-on](../../range-tools.md#add-ons-for-ep-02-clamav-and-file-sharing) |
 | Emails | The three practice emails from the [range pack](range-pack/project-03-lock-it-down.md), printed |
 
 At the end, reset the practice apps on ep-10 and delete the test file on ep-02.
@@ -411,7 +411,7 @@ Answer on your own, with your evidence. Then reread your briefing answers.
 
 | Tool | What it does | Status |
 |---|---|---|
-| ClamAV | Antimalware with definitions on ep-02, added by vela-setup | **to build** |
+| [ClamAV](../../range-tools.md#add-ons-for-ep-02-clamav-and-file-sharing) | Antimalware with definitions on ep-02, added by vela-setup | built 2026-12-29 (not yet run on gear) |
 | Range pack | Practice emails, EICAR card, passphrase card | drafted 2026-12-18: [range pack](range-pack/project-03-lock-it-down.md) |
 | ep-10 practice apps | The G&G Shop and the admin practice site | built ([provision ep-10](../../setup/provision-ep-10.md)) |
 | vela-fault, "exposed" set | Adds and removes labeled, harmless services that listen on the lab port, and resets the students' host firewall | built 2026-12-15 (not yet run on gear) |

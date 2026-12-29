@@ -28,11 +28,11 @@ uses. Adding or changing a mission is a decision (CLAUDE.md section 1).
 
 ## How a mission runs
 
-At the range console (adm-01 or the Vela box), after `sudo vela-sandbox on`:
+On the Vela box, once its [isolation test](../range-tools.md#vela-sandbox-the-red-sandbox-adr-0006) has passed:
 
-PowerShell / Debian prompt
 ```
-sudo vela-sandbox missions
+sudo vela-sandbox on
+vela-sandbox missions
 sudo vela-sandbox mission scan-ports
 ```
 

@@ -246,7 +246,9 @@ if [[ "$fwd" == 0 ]]; then pass "IP forwarding off"
 elif [[ "$ROLE" == server ]] && [[ "$ROOT" == yes ]] && grep -q -- "-P FORWARD DROP" <<<"$(iptables -S FORWARD 2>/dev/null | head -1)"; then
   pass "IP forwarding on for Docker only (FORWARD policy DROP)"
 else fail "IP forwarding is on: this device could route between networks. Run: sudo vela-setup"; fi
+# The RED sandbox's bridge exists only while the sandbox runs; its own check is below.
 bridges=$(ip -o link show type bridge 2>/dev/null | awk -F': ' '{print $2}' | grep -vE '^(docker0|br-[0-9a-f]{12})$' | xargs)
+[[ "$bridges" == vela-sbx0 && "$ROLE" =~ ^(sensor|capitolium)$ ]] && bridges=""
 [[ -z "$bridges" ]] && pass "No network bridge" || fail "Network bridge found: $bridges. Never bridge into the lab"
 # How to close the Wi-Fi update path: a server has no NetworkManager.
 systemctl is-active --quiet NetworkManager && wifi_off="sudo nmcli radio wifi off" || wifi_off="unplug the USB Wi-Fi adapter"
@@ -310,6 +312,20 @@ case "$ROLE" in
       ack=$(grep -E '^VELA_ANIMUS_ACK=' /etc/vela/animus.env | cut -d= -f2-)
       [[ -z "$ack" ]] && pass "ANIMUS not started (the Animus endpoint guide starts it)" || pass "ANIMUS started ($(systemctl is-active vela-animus-host 2>/dev/null))"
     elif [[ "$ROOT" == yes ]]; then fail "No /etc/vela/animus.env. Run: sudo vela-setup"; fi
+    if [[ "$(recorded CLAMAV)" == yes ]]; then
+      command -v clamscan >/dev/null && pass "ClamAV installed" || fail "ClamAV missing. Run sudo vela-setup on the update network"
+      defs=$(ls -t /var/lib/clamav/daily.c[vl]d 2>/dev/null | head -1)
+      if [[ -z "$defs" ]]; then fail "ClamAV has no definitions, so it cannot scan. Run sudo vela-setup on the update network"
+      else
+        age=$(( ($(date +%s) - $(stat -c %Y "$defs")) / 86400 ))
+        (( age <= 30 )) && pass "ClamAV definitions ${age} days old" || warn "ClamAV definitions ${age} days old. Run sudo vela-setup on the update network"
+      fi
+    fi
+    if [[ "$(recorded MEDIA)" == yes ]]; then
+      dpkg -s samba >/dev/null 2>&1 && [[ -x /usr/local/sbin/vela-media ]] && pass "File sharing (Samba) installed" || fail "The media add-on is missing. Run sudo vela-setup on the update network"
+      if systemctl is-active --quiet smbd; then warn "File sharing is on (fine during Campaign 5). After the class: sudo vela-media reset"; else pass "File sharing off"; fi
+      [[ -n "$(ls -A /srv/media 2>/dev/null)" ]] && pass "Sample media in /srv/media" || fail "No sample media in /srv/media. Run: sudo vela-media reset"
+    fi
     if [[ "$(recorded TARGETS)" == yes ]]; then
       section "Practice targets"
       systemctl is-active --quiet docker && pass "Docker running" || fail "Docker not running (sudo systemctl restart docker)"
@@ -377,6 +393,16 @@ case "$ROLE" in
     fi
     if [[ "$ROLE" != server && "$ROOT" == yes && -f /etc/docker/daemon.json ]]; then
       grep -qE '"ip-forward":[[:space:]]*false' /etc/docker/daemon.json && pass "Docker never turns forwarding on" || warn "Docker may turn IP forwarding on. Run: sudo vela-setup"
+    fi
+    if [[ "$ROLE" != server && "$ROOT" == yes ]]; then
+      if ! command -v vela-sandbox >/dev/null; then warn "RED sandbox not installed. Run: sudo vela-setup --update (on the update network)"
+      else
+        sbx=$(vela-sandbox check 2>&1)
+        if grep -q '^SEALED' <<<"$sbx"; then pass "RED sandbox: fence on, seal holds"
+        else while IFS= read -r l; do [[ "$l" == BAD* ]] && fail "RED sandbox: ${l#BAD }"; done <<<"$sbx"; fi
+        systemctl is-enabled --quiet vela-fence 2>/dev/null && pass "RED sandbox: fence starts at boot" || fail "RED sandbox: the fence does not start at boot. Run: sudo vela-setup"
+        pass "RED sandbox $([[ -e /sys/class/net/vela-sbx0 ]] && echo running || echo off). Isolation test: $(sed -n 's/^Isolation test: //p' <<<"$sbx")"
+      fi
     fi
     if [[ "$ROLE" == sensor ]] && systemctl is-active --quiet NetworkManager; then
       nmcli -t -g connection.id con show vela-mirror >/dev/null 2>&1 && pass "vela-mirror profile ready for a capture adapter" || fail "No vela-mirror profile. Run: sudo vela-setup"
