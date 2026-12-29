@@ -1,0 +1,51 @@
+# summary: drop the made-up state breach-notification rules card on the team share (Campaign 15 Mission C)
+# runs-on: endpoint
+# labs: cyb-p15
+# A setup play (no attack, no traffic). It writes a made-up U.S. state's
+# breach-notification rules to the team share, so the red-cell day's notice
+# writing has deadlines and required content to work from. Modeled on typical
+# state breach laws - it is NOT legal advice and the state (Pacifica) is made
+# up. The card matches the sample in the AP SEC key, Project 15.
+#   sudo vela-play state-rules --start     write the state rules card
+#   sudo vela-play state-rules --remove    take it back off the team share
+#   vela-play state-rules --status
+!
+SHARE_DIR=/srv/vela-lab/share
+CARD="$SHARE_DIR/state-rules-card.md"
+
+_write() {
+  mkdir -p "$SHARE_DIR"
+  cat > "$CARD" <<'MD'
+# State rules card - the State of Pacifica (made up)
+
+> A made-up state, modeled on typical U.S. breach-notification laws. Not legal
+> advice. Use it for the deadlines and the required content of each notice.
+
+| Rule | Pacifica requirement |
+|---|---|
+| Who counts | Residents whose **name** plus one of: SSN, driver's license, account or card number with its security code, or an online sign-in with its password |
+| Notify residents | Without unreasonable delay, **no later than 30 days** after the breach is confirmed |
+| Notify the attorney general | If **more than 500** residents are affected, at the same time as residents |
+| A notice must say | What happened, when, what data was involved, what the business is doing, what people can do, a contact, and **free credit monitoring if SSNs were exposed** |
+| Delay allowed | Only if law enforcement asks **in writing** |
+| Card data | Under the processor contract (Clamshell Pay, made up): tell them **within 24 hours** of suspecting card data was exposed |
+
+**Not regulated by this card** (still worth telling people, but no legal
+deadline): an email address alone, a name alone, order history, a shipping
+address without the items above.
+MD
+}
+
+play_start() {
+  _write
+  ok "Wrote the State of Pacifica rules card to $CARD."
+}
+
+play_remove() {
+  rm -f "$CARD"
+  ok "Removed the state rules card from the team share."
+}
+
+play_status() {
+  if [ -f "$CARD" ]; then say "On the team share: $CARD"; else say "Not on the team share. Run sudo vela-play state-rules --start."; fi
+}

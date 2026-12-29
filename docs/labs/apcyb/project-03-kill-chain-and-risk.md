@@ -50,7 +50,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | vela-01 ends vela-check in **READY**; Vela in **TEST** mode with Scenario 001 (Left Coast Boardshop: scan, guess, inject, export) loaded |
-| Pretext script *(to build)* | The made-up "help desk call" script and four tactic cards are on the team share |
+| Pretext script | Range play **pretext** puts the made-up "help desk call" script and four tactic cards on the team share |
 
 ### For Mission B: Risk register
 
@@ -261,7 +261,8 @@ updates it in later labs.
 ### From Mission A
 
 - Uses the existing Scenario 001. The pretext script and tactic cards are
-  made up (to write); the expected timeline goes on the instructor site.
+  **built** (range play **pretext**, 2026-12-29, draft); the expected timeline
+  goes on the instructor site.
 
 ### From Mission B
 

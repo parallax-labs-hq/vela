@@ -901,3 +901,14 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | `vela-helper on/off/remove`, container `vela-helper`, `VELA_HELPER_URL`, `VELA_HELPER_THREADS` | The AI helper on vela-01 |
 | `vela-watch add/arm/remove`, `/etc/vela/watch.txt`, `VELA_WATCH_FILE`, words READ, CHANGED | The Animus file watch |
 | `vela.detection`, `vela.batch`, `osquery.watched_files`, rules 1300001 and up, 1200006 to 1200009 | Fields and rule numbers |
+
+## 2026-12-29 range-tool build (continued)
+
+| Name | Where | What it is |
+|---|---|---|
+| `threat-brief` | range play (cyb-p01) | three adversary replays (A/B/C) + case files on the team share |
+| `threat-a-null-society-scan`, `threat-b-static-gulls-deface`, `threat-c-copperhand-export` | scenario ids | the three threat-brief replays |
+| `pretext` | range play (cyb-p03) | help-desk call script + four tactic cards on the team share |
+| `state-rules` | range play (cyb-p15) | made-up state breach-notification rules card on the team share |
+| Pacifica | made-up U.S. state | the fictional state whose breach rules the state-rules card states (modeled on typical U.S. laws; no real advice) |
+| Jordan Vale | pretext call | the made-up "new manager" caller in the help-desk script |

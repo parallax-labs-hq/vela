@@ -1,0 +1,102 @@
+# summary: drop the made-up help-desk call script and four tactic cards on the team share (Campaign 3 Mission A)
+# runs-on: endpoint
+# labs: cyb-p03
+# A setup play (no attack, no traffic). It writes a made-up "help desk call"
+# script and four social-engineering tactic cards to the team share, for the
+# role-play in Part A. The call is read aloud by teammates, never placed to a
+# real person or company. The expected timeline of tactics is the answer and
+# lives on the instructor site (AP SEC key, Project 3), not here.
+#   sudo vela-play pretext --start     write the script and the four cards
+#   sudo vela-play pretext --remove    take them back off the team share
+#   vela-play pretext --status
+!
+SHARE_DIR=/srv/vela-lab/share
+PRE_DIR="$SHARE_DIR/pretext"
+
+_write() {
+  mkdir -p "$PRE_DIR"
+  cat > "$PRE_DIR/help-desk-call-script.md" <<'MD'
+# Help-desk call script (made up - read aloud, never call a real person)
+
+> Two teammates read this. One is **Dana**, the help-desk analyst. One is the
+> **caller**. Everyone else watches with the tactic cards and marks each tactic
+> as they hear it.
+
+**Caller:** Hi, this is Jordan Vale, the new regional manager - I started
+Monday, you probably haven't got me in the system yet. (authority)
+
+**Dana:** Hi Jordan. How can I help?
+
+**Caller:** I'm locked out of the store admin and I've got the quarterly numbers
+due to the owner in ten minutes. I need you to reset the password right now.
+(urgency)
+
+**Dana:** I can help with a reset. I just need to verify who you are first -
+
+**Caller:** Look, I know you're just doing your job, and I appreciate it, truly.
+But I don't have time for the usual steps today - can you help me out this once?
+(helpfulness)
+
+**Caller:** If this report is late because of a password, it's going to come
+back on both of us. I'd hate for your name to be on that. (fear)
+
+**Caller:** Just set it to Winter2027 and I'll change it after. You'd really be
+saving me here.
+
+**Dana:** ...
+
+> Stop here. The watchers name every tactic they heard and the feeling it
+> pushed on. Then rewrite Dana's side so the call fails politely (verify through
+> a known channel, never read or set a password on an inbound call, offer the
+> real reset path).
+MD
+  _card authority "Authority (respect for rank)" \
+    "The caller claims a senior role so you won't question them: \"I'm the new regional manager.\"" \
+    "Respect for rank - we don't like saying no to a boss." \
+    "Rank doesn't skip verification. Verify through a known channel; a real manager expects that."
+  _card urgency "Urgency (hurry)" \
+    "A deadline is dangled so you skip steps: \"due in ten minutes,\" \"right now.\"" \
+    "Hurry - we cut corners under time pressure." \
+    "Real emergencies still follow the process. Slow the call down; the clock is their tool, not yours."
+  _card helpfulness "Helpfulness (familiarity)" \
+    "They praise you and ask for \"just this once\": \"I know you're just doing your job, help me out.\"" \
+    "The wish to be liked and to help." \
+    "Being helpful means following the safe process, not breaking it. Offer the real path instead."
+  _card fear "Fear (intimidation)" \
+    "They hint you'll be blamed: \"it'll come back on both of us,\" \"your name on that.\"" \
+    "Fear of getting in trouble." \
+    "Following policy is what protects you. Doing it by the book is never the thing you get blamed for."
+}
+
+_card() {   # slug, title, sounds-like, feeling, resist
+  cat > "$PRE_DIR/tactic-card-$1.md" <<MD
+# Tactic card: $2
+
+**What it sounds like:** $3
+
+**The feeling it pushes on:** $4
+
+**How to resist:** $5
+
+> Made up for practice. Mark the exact line in the call where you heard it.
+MD
+}
+
+play_start() {
+  _write
+  ok "Wrote the help-desk call script and four tactic cards to $PRE_DIR."
+  say "The expected timeline of tactics is on the instructor site (AP SEC key, Project 3)."
+}
+
+play_remove() {
+  rm -rf "$PRE_DIR"
+  ok "Removed the pretext script and tactic cards from the team share."
+}
+
+play_status() {
+  if [ -d "$PRE_DIR" ]; then
+    say "On the team share ($PRE_DIR): $(ls "$PRE_DIR" 2>/dev/null | wc -l) file(s)."
+  else
+    say "Not on the team share. Run sudo vela-play pretext --start."
+  fi
+}
