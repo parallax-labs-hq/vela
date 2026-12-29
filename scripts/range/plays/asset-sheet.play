@@ -1,0 +1,74 @@
+# summary: put the range's official (out-of-date) asset list on the team share (the inventory lesson)
+# runs-on: endpoint
+# labs: cyb-p08
+# A setup play (no attack). It writes the range's "official" asset inventory to
+# the team share and serves it so the team can open it in Mission A. The list
+# is out of date on purpose: one real device is left off the sheet, and one row
+# is a device that is no longer on the range. The team's job is to build the
+# real inventory from what Vela and Nmap show, then reconcile it against this
+# sheet. Which row is the ghost and which device is missing are in the answer
+# key on the instructor site, not here.
+#   sudo vela-play asset-sheet --start    write the sheet and serve it on the team share
+#   sudo vela-play asset-sheet --stop     stop serving it and remove the files
+#   vela-play asset-sheet --status
+# The team share is a folder this play serves over HTTP on the lab address,
+# port 8090 (a default name parallax can change). It holds only made-up,
+# documentation-range data (addresses in 10.44.0.0/16, MACs in the RFC 7042
+# 00:00:5E:00:53:xx range) and listens on the lab address only.
+!
+SHARE_DIR=/srv/vela-lab/share
+CSV="$SHARE_DIR/asset-sheet.csv"
+HTML="$SHARE_DIR/index.html"
+
+_write_sheet() {
+  install -d -m 755 "$SHARE_DIR"
+  # The official asset list. Deliberately out of date; see the header.
+  cat > "$CSV" <<'CSV'
+name,address,mac,type,owner,last_checked
+rsw-01,10.44.0.1,00:00:5E:00:53:01,Router and switch,IT,2026-09-01
+vela-01,10.44.0.10,00:00:5E:00:53:10,SOC server (Vela),SOC team,2026-09-01
+sen-N1,10.44.0.21,00:00:5E:00:53:21,Network sensor,SOC team,2026-09-01
+sen-RT1,10.44.0.48,00:00:5E:00:53:48,Red-team workstation,SOC team (instructor),2026-09-01
+ops-01,10.44.0.52,00:00:5E:00:53:52,Analyst seat,SOC team,2026-09-01
+adm-01,10.44.0.51,00:00:5E:00:53:51,Admin console,IT,2026-09-01
+ep-01,10.44.0.61,00:00:5E:00:53:61,Front-office PC,Front office,2026-09-01
+ep-02,10.44.0.62,00:00:5E:00:53:62,File server,IT,2026-09-01
+ep-03,10.44.0.63,00:00:5E:00:53:63,Workshop PC,Workshop,2026-09-01
+ep-10,10.44.0.70,00:00:5E:00:53:70,Web store server,Store,2026-09-01
+kiosk-01,10.44.0.66,00:00:5E:00:53:66,Lobby kiosk,Front office,2026-07-15
+CSV
+  # A plain HTML view of the same list so the team can open it in a browser.
+  {
+    echo "<!doctype html><meta charset=utf-8><title>Range asset inventory</title>"
+    echo "<body style='font-family:system-ui;margin:2rem'>"
+    echo "<h2>Range asset inventory <small>(official sheet)</small></h2>"
+    echo "<p>Last reviewed September 2026. Open and reconcile against what you find.</p>"
+    echo "<table border=1 cellpadding=6 cellspacing=0><tr>"
+    head -1 "$CSV" | tr ',' '\n' | sed 's/.*/<th>&<\/th>/' | tr -d '\n'
+    echo "</tr>"
+    tail -n +2 "$CSV" | while IFS= read -r row; do
+      echo -n "<tr>"; echo "$row" | tr ',' '\n' | sed 's/.*/<td>&<\/td>/' | tr -d '\n'; echo "</tr>"
+    done
+    echo "</table><p style='color:#888'>Made-up lab data only.</p></body>"
+  } > "$HTML"
+}
+
+play_start() {
+  need_tool python3
+  systemctl is-active --quiet vela-play-asset-sheet 2>/dev/null && die "the asset sheet is already being served (sudo vela-play asset-sheet --stop first)."
+  _write_sheet
+  bg_start asset-sheet python3 -m http.server 8090 --bind "$LAB_ADDR" --directory "$SHARE_DIR"
+  ok "Asset sheet on the team share: http://$LAB_ADDR:8090/ (also $CSV)"
+  say "It is out of date on purpose: one device is left off, one row is gone. Answer key: instructor site."
+}
+
+play_stop() {
+  bg_stop asset-sheet
+  rm -rf "$SHARE_DIR"
+  ok "Asset sheet stopped and removed from the team share."
+}
+
+play_status() {
+  bg_status asset-sheet
+  [[ -r "$CSV" ]] && say "  sheet: $CSV ($(($(wc -l <"$CSV")-1)) devices listed)"
+}
