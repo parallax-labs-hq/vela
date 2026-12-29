@@ -427,7 +427,7 @@ sudo rm -r ~/store-logs
 - Honeypot on sen-H1: built 2026-12-19 with OpenCanary ([Provision sen-H1](../../setup/provision-sen-h1.md), draft);
   about 60 MB of RAM on a Pi. Sign-ins are refused, not accepted (the
   older plan said the "guest" sign-in would work; that needs Cowrie).
-  The **honeypot --reset** range play is still to build.
+  The **honeypot --reset** range play is **built** (2026-12-29, draft): it clears the touch log and restarts the fake services between teams.
 - auditd adds small CPU cost on ep-02 with one watch.
 - Animus file watch: **built 2026-12-29 (draft)**, the command vela-watch. The
   auditctl step stays, because Animus can't say who read a file.
