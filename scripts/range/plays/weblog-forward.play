@@ -1,0 +1,99 @@
+# summary: forward the store's web access log from ep-10 to Vela's Event stream, live (Campaigns 11 and 15)
+# runs-on: endpoint
+# labs: cyb-p11 cyb-p15
+# A setup play (no attack, no traffic of its own). It tails the store's access
+# log and posts each new line to Vela as a web.access event, so ep-10's live web
+# traffic shows in the Event stream (and the Hunt view). The store keeps its log
+# inside the container, so by default this tails it with docker; --file lets you
+# tail any access log instead (and is how the play is tested off a real store).
+# Each event is tagged host ep-10 and vela.batch "ep-10-web".
+#   sudo vela-play weblog-forward --start                  start forwarding (docker tail of the store)
+#   sudo vela-play weblog-forward --start --file PATH        tail a plain access.log instead of docker
+#   sudo vela-play weblog-forward --stop
+#   vela-play weblog-forward --status
+# Options:
+#   --file PATH      tail this Combined/Common Log Format file instead of the store container
+#   --vela URL       the Vela server (default http://10.44.0.10:8040)
+#   --container NAME the store container (default vela-juice-shop)
+#   --log PATH       the log path inside the container (default /juice-shop/logs/access.log)
+# Paths in the events stay URL-encoded, so the same Hunt searches work as web-week.
+!
+FWD="$STATE_DIR/forward.py"
+CONTAINER=vela-juice-shop
+INLOG=/juice-shop/logs/access.log
+VELA_URL=http://10.44.0.10:8040
+TAIL_FILE=""
+
+_args() {
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --file) TAIL_FILE="$2"; shift 2;;
+      --vela) VELA_URL="$2"; shift 2;;
+      --container) CONTAINER="$2"; shift 2;;
+      --log) INLOG="$2"; shift 2;;
+      *) shift;;
+    esac
+  done
+}
+
+_write_fwd() {
+  cat > "$FWD" <<'PY'
+# Reads Combined/Common Log Format lines on stdin and posts each as a Vela
+# web.access event. All fields come from the line; the path stays URL-encoded.
+import sys, re, json, time, urllib.request, datetime
+vela = sys.argv[1]; batch = sys.argv[2] if len(sys.argv) > 2 else "ep-10-web"
+host = sys.argv[3] if len(sys.argv) > 3 else "ep-10"
+# host ident auth [time] "METHOD path HTTP/x" status bytes "referer" "ua"
+LINE = re.compile(
+    r'^(?P<ip>\S+)\s+\S+\s+\S+\s+\[(?P<t>[^\]]+)\]\s+'
+    r'"(?P<m>[A-Z]+)\s+(?P<path>\S+)\s+[^"]*"\s+(?P<s>\d{3})\s+(?P<b>\S+)'
+    r'(?:\s+"[^"]*"\s+"(?P<ua>[^"]*)")?')
+def to_iso(t):
+    try:
+        return datetime.datetime.strptime(t.split()[0], "%d/%b/%Y:%H:%M:%S").strftime("%Y-%m-%dT%H:%M:%SZ")
+    except Exception:
+        return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+def post(ev):
+    try:
+        req = urllib.request.Request(vela.rstrip("/") + "/api/ingest?bulk=1",
+            data=(json.dumps(ev) + "\n").encode(), headers={"Content-Type": "application/x-ndjson"})
+        urllib.request.urlopen(req, timeout=5).read()
+    except OSError as e:
+        sys.stderr.write("weblog-forward: store not reachable (%s)\n" % e); sys.stderr.flush()
+for raw in sys.stdin:
+    m = LINE.match(raw.strip())
+    if not m:
+        continue
+    b = m.group("b"); b = int(b) if b.isdigit() else 0
+    ev = {"@timestamp": to_iso(m.group("t")),
+          "event": {"kind": "event", "dataset": "web.access"},
+          "source": {"ip": m.group("ip")},
+          "host": {"name": host},
+          "url": {"path": m.group("path")},
+          "http": {"request": {"method": m.group("m")},
+                   "response": {"status_code": int(m.group("s")), "body": {"bytes": b}}},
+          "user_agent": {"original": m.group("ua") or "-"},
+          "vela": {"batch": batch, "source": "weblog-forward"}}
+    post(ev)
+    sys.stdout.write("."); sys.stdout.flush()
+PY
+}
+
+play_start() {
+  _args "$@"
+  need_tool python3
+  _write_fwd
+  if [ -n "$TAIL_FILE" ]; then
+    [ -f "$TAIL_FILE" ] || die "no such log file: $TAIL_FILE"
+    bg_start weblog bash -c "tail -n0 -F '$TAIL_FILE' | python3 '$FWD' '$VELA_URL'"
+    ok "Forwarding $TAIL_FILE to $VELA_URL (Event stream, host ep-10)."
+  else
+    need_tool docker
+    docker ps --format '{{.Names}}' | grep -qx "$CONTAINER" || die "store container $CONTAINER is not running on this endpoint (sudo vela-setup --store)."
+    bg_start weblog bash -c "docker exec '$CONTAINER' tail -n0 -F '$INLOG' | python3 '$FWD' '$VELA_URL'"
+    ok "Forwarding $CONTAINER:$INLOG to $VELA_URL (Event stream, host ep-10)."
+  fi
+}
+
+play_stop() { bg_stop weblog; }
+play_status() { bg_status weblog; }

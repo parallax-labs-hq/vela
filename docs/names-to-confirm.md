@@ -913,3 +913,4 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | Pacifica | made-up U.S. state | the fictional state whose breach rules the state-rules card states (modeled on typical U.S. laws; no real advice) |
 | Jordan Vale | pretext call | the made-up "new manager" caller in the help-desk script |
 | `vela-arpwatch` (detego/sensor/vela_arpwatch.py) | sensor detector (cyb-p05) | raises "VELA ARP: one MAC claims two addresses" (rule id 1100010) in LIVE |
+| `weblog-forward` | range play (cyb-p11, cyb-p15) | tails ep-10's store access log and posts each line to Vela as a web.access event |
