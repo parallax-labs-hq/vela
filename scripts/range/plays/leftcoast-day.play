@@ -1,0 +1,108 @@
+# summary: set up the Red vs Blue capstone range - plant the endpoint starting weaknesses and reset them (Campaign 16)
+# runs-on: endpoint
+# labs: cyb-p16
+# A setup play (no attack). Run it on each endpoint; it plants that endpoint's
+# capstone starting weakness and --reset puts it back. It dispatches on the
+# device name (NAME in /etc/vela/lab-role), or pass --as ep-01|ep-02|ep-10.
+#   ep-01  weak made-up passwords on staff accounts        (opens O2)
+#   ep-02  an open HTTP file listing that includes q3-roadmap.txt (opens O3)
+#   ep-10  DVWA set to the "low" security level            (opens O4)
+# The other two starting weaknesses are network-device settings the white team
+# restores with the switch/router baseline (baseline-lab43): no firewall rules
+# between staff and servers on rsw-01 (W4), and an unused switch port left
+# enabled (W5). This play does not touch gear it cannot reach.
+# The full weakness list and the scoring key are on the instructor site
+# (AP SEC key, Project 16); keep them white-team only.
+#   sudo vela-play leftcoast-day --start           plant this endpoint's weakness
+#   sudo vela-play leftcoast-day --start --as ep-02  plant as if this were ep-02
+#   sudo vela-play leftcoast-day --reset           put it back
+#   vela-play leftcoast-day --status
+!
+STORE_SHARE=/srv/vela-lab/ep02-share
+EP02_PORT=8088
+STAFF="bmartin cfoster dkruse"            # made-up ep-01 staff accounts (capstone only)
+DVWA_CONTAINER=vela-dvwa
+DVWA_CONF=/var/www/html/config/config.inc.php
+WHICH=""
+
+_which() {
+  while [ $# -gt 0 ]; do case "$1" in --as) WHICH="$2"; shift 2;; *) shift;; esac; done
+  [ -n "$WHICH" ] || case "${NAME:-}" in
+    *ep-01*) WHICH=ep-01;; *ep-02*) WHICH=ep-02;; *ep-10*) WHICH=ep-10;;
+    *) WHICH=other;;
+  esac
+}
+
+# ---- ep-01: weak staff passwords ----
+_ep01_plant() {
+  local pw; local n=0
+  for u in $STAFF; do
+    id "$u" >/dev/null 2>&1 || useradd -m -s /bin/bash "$u" 2>/dev/null || true
+    case "$u" in bmartin) pw=boardshop;; cfoster) pw=winter;; dkruse) pw=skate123;; *) pw=password1;; esac
+    echo "$u:$pw" | chpasswd && n=$((n+1))
+  done
+  ok "Planted $n weak staff password(s) on ep-01 ($STAFF). Blue fixes: passphrases + lockout (Project 10)."
+}
+_ep01_reset() {
+  local n=0; for u in $STAFF; do id "$u" >/dev/null 2>&1 && userdel -r "$u" 2>/dev/null && n=$((n+1)); done
+  ok "Removed $n capstone staff account(s) from ep-01."
+}
+
+# ---- ep-02: open file listing with q3-roadmap.txt ----
+_ep02_plant() {
+  need_tool python3
+  mkdir -p "$STORE_SHARE"
+  cat > "$STORE_SHARE/q3-roadmap.txt" <<'TXT'
+Left Coast Boardshop - Q3 roadmap (made up, internal)
+- New limited "Neon Canyon" deck drops in August; Early Tide members first.
+- Move the design studio files to the new server (do the permissions this time).
+- Swap the front-desk kiosk password - it is still the shop name.
+TXT
+  printf 'Front desk kiosk notes - staff only (made up).\n' > "$STORE_SHARE/kiosk-notes.txt"
+  printf 'Store hours and holiday schedule (made up).\n' > "$STORE_SHARE/hours.txt"
+  chmod 755 "$STORE_SHARE"; chmod 644 "$STORE_SHARE"/*.txt
+  bg_start lcday-ep02 python3 -m http.server "$EP02_PORT" --directory "$STORE_SHARE"
+  ok "Planted an open file listing on ep-02 at http://<ep-02>:$EP02_PORT/ (includes q3-roadmap.txt). Blue fixes: stop/firewall the listing, set permissions."
+}
+_ep02_reset() {
+  bg_stop lcday-ep02
+  rm -rf "$STORE_SHARE"
+  ok "Stopped ep-02's file listing and removed its share."
+}
+
+# ---- ep-10: DVWA at low ----
+_ep10_set() {   # _ep10_set low|impossible
+  command -v docker >/dev/null || { note "docker not here; DVWA runs on ep-10. Set security '$1' on its own Setup page."; return 0; }
+  docker ps --format '{{.Names}}' | grep -qx "$DVWA_CONTAINER" || { note "no $DVWA_CONTAINER container; set DVWA security '$1' from its Setup page."; return 0; }
+  docker exec "$DVWA_CONTAINER" sed -i "s/\(default_security_level'\]\s*=\s*'\)[a-z]*'/\1$1'/" "$DVWA_CONF" \
+    && ok "Set DVWA default security level to '$1' on ep-10 (new sessions; current sessions set it on the DVWA Security page)." \
+    || note "Could not edit $DVWA_CONF in $DVWA_CONTAINER; set DVWA security '$1' from its Setup page."
+}
+
+play_start() {
+  _which "$@"
+  case "$WHICH" in
+    ep-01) _ep01_plant;;
+    ep-02) _ep02_plant;;
+    ep-10) _ep10_set low;;
+    *) note "This device (${NAME:-unknown}) plants no capstone weakness. Run on ep-01, ep-02 or ep-10, or pass --as.";;
+  esac
+}
+play_reset() {
+  _which "$@"
+  case "$WHICH" in
+    ep-01) _ep01_reset;;
+    ep-02) _ep02_reset;;
+    ep-10) _ep10_set impossible;;
+    *) note "Nothing to reset on ${NAME:-this device}.";;
+  esac
+}
+play_status() {
+  _which "$@"
+  say "Capstone role: $WHICH"
+  case "$WHICH" in
+    ep-01) for u in $STAFF; do id "$u" >/dev/null 2>&1 && say "  present  $u" || say "  absent   $u"; done;;
+    ep-02) [ -f "$STORE_SHARE/q3-roadmap.txt" ] && say "  share present ($STORE_SHARE)"; bg_status lcday-ep02;;
+    ep-10) say "  DVWA security is set from the container/Setup page; see --start/--reset output.";;
+  esac
+}

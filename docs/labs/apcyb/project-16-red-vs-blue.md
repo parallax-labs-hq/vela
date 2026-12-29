@@ -167,8 +167,11 @@ signed rules of engagement.
 
 - Needs most of the range: sw-01 (ports and mirror) and sen-H1 are the open items.
 - Scoreboard: **built 2026-12-29 (draft)**, the Red vs blue view.
-- Range play leftcoast-day *(to build)*: restores endpoints and plants the
-  starting weaknesses; the list and a scoring key go on the instructor
-  site.
+- Range play leftcoast-day is **built** (2026-12-29, draft): run on each
+  endpoint, it plants that endpoint's starting weakness (ep-01 weak staff
+  passwords, ep-02 an open file listing with q3-roadmap.txt, ep-10 DVWA at low)
+  and --reset puts it back. The two network weaknesses (W4 firewall, W5 switch
+  port) come with the switch/router baseline (baseline-lab43). The weakness
+  list and scoring key are on the instructor site.
 - For a class with several blue teams on one range, teams take turns
   defending; a second range makes it parallel.

@@ -914,3 +914,5 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | Jordan Vale | pretext call | the made-up "new manager" caller in the help-desk script |
 | `vela-arpwatch` (detego/sensor/vela_arpwatch.py) | sensor detector (cyb-p05) | raises "VELA ARP: one MAC claims two addresses" (rule id 1100010) in LIVE |
 | `weblog-forward` | range play (cyb-p11, cyb-p15) | tails ep-10's store access log and posts each line to Vela as a web.access event |
+| `leftcoast-day` | range play (cyb-p16) | capstone setup: plants the per-endpoint starting weaknesses (ep-01/02/10) and resets them |
+| `bmartin`, `cfoster`, `dkruse` | made-up ep-01 staff accounts | the weak-password accounts leftcoast-day plants for the capstone |
