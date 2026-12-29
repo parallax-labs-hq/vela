@@ -24,7 +24,7 @@ explanation. Clone path on parallax's Windows machines: ~/dev/<repo>.
   Equity Picks, Math 1 Arcade), the website (parallax-labs.org), and the
   curriculum and ideation tracks (ai-edu and the course repos).
 - Omega Blue CS is the school-facing delivery side: lessons and class use,
-  where tools are adopted like any outside open-source tool. Keep school
+  where tools are adopted like any outside tool. Keep school
   account names, school names and student details out of public repos.
 - Work happens in one project, one thread per phase or workstream. Each phase
   ends by answering the next phase's open questions, updating SPEC.md and

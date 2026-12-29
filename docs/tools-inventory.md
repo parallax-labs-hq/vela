@@ -47,9 +47,10 @@ changes when a tool is added (SPEC section 5, principle 2).
 
 **Admission checklist** for any new tool, ours or third-party:
 
-1. Open-source license compatible with publishing Vela under MIT. (Running a
-   tool as a separate container is fine for copyleft tools such as AGPL; we
-   do not copy their code into Vela.)
+1. Open-source license that does not require Vela itself to be open source
+   (Vela is not under MIT since 2026-12-29; see `LICENSE`). Running a tool as a
+   separate container or program is fine for copyleft tools such as AGPL; we
+   do not copy their code into Vela.
 2. Runs on **ARM64** if it lives on the sensor; otherwise marked server.
 3. **Works offline** once installed (SPEC principle 5), or degrades cleanly.
 4. Obeys the hard rules. RED tools live **only** in the sandbox.

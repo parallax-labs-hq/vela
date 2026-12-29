@@ -14,8 +14,9 @@ uses: alerts come in, analysts triage them, open cases, map activity to MITRE
 ATT&CK, and respond.
 
 Vela is built for AP Networking and AP Cybersecurity classrooms, but it is an
-independent open-source tool. Classes adopt it the way they adopt any outside
-open-source tool. Lessons that *use* Vela live outside this repo.
+independent tool that is free to use for teaching. Parallax Labs keeps ownership
+(parallax, 2026-12-29; replaces MIT). Classes adopt it the way they adopt any
+outside tool. Lessons that *use* Vela live outside this repo.
 
 **Name:** the Vela satellites (1960s) were built to detect nuclear tests and,
 while watching for threats, discovered gamma-ray bursts. Detection that finds

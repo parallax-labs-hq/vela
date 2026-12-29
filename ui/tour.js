@@ -40,7 +40,7 @@
       '<div class="card"><h3>Sensors: SEN-N1, N2, …</h3><p>A Raspberry Pi 5 per lab team, each a complete small SOC. About <b>$290 to $315</b> per sensor with storage and cooling.</p></div>' +
       '<div class="card"><h3>Class server: ARX</h3><p>A spare desktop PC that gathers every sensor\'s events and runs the heavier tools.</p></div>' +
       '<div class="card"><h3>Network: RTR-01 + SW-01</h3><p>MikroTik router and switch for a separate lab network. <b>AP-01</b> is the Wi-Fi access point.</p></div>' +
-      '<div class="card"><h3>Open source</h3><p>Everything is documented so other teachers can rebuild the same lab.</p></div></div>' },
+      '<div class="card"><h3>Documented</h3><p>Everything is written down so other teachers can rebuild the same lab.</p></div></div>' },
     { eyebrow: "Try it", html:
       "<h2>What you'll see next</h2>" +
       '<div class="cards two jump">' +
