@@ -462,9 +462,10 @@ Run **office-traffic --stop** and turn the anomaly threshold off (**Event rate**
 - Without sw-01, the same lab runs on rsw-01's bridge (it supports VLAN
   filtering); fewer ports means ep-03 and sen-RT1 share the crew zone
   through the access point or a small switch.
-- Range play zones *(to build)*: changes each endpoint's lab address to
-  10.44.Z.N and back. It could also be a vela-setup option
-  (--zone Z), which keeps "build once" intact.
+- Zones: **sudo vela-zone Z** already does this (changes each endpoint's lab
+  address to 10.44.Z.N; **vela-zone 0** puts it back), so no separate play is
+  needed (decided 2026-12-29, easy to change). A vela-setup --zone Z option
+  could fold it into build-once later if wanted.
 - One switch shared by a class means groups take turns; RouterOS Cloud
   Hosted Router VMs are the fallback for parallel work.
 
