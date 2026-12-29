@@ -27,7 +27,7 @@ pollux, janus, specula, vigil-NN.
 | `docs/event-schema.md` | Event field reference |
 | `detego/sensor/rules/vela-local.rules` | Vela teaching rules |
 | `scripts/vela-install.sh` | Installer (one script, `--role sensor` or `--role server`) |
-| `scripts/get-vela.sh` | One-line installer from GitHub (downloads, then runs vela-install.sh) |
+| `scripts/get-vela.sh` | One-line installer from parallax-labs.org (downloads, then runs vela-install.sh) |
 | `--data` (installer option) | Folder for Vela's data and logs, e.g. `/srv/vela` |
 | `scripts/make-offline-bundle.ps1` / `.sh` | USB bundle makers (Windows / Linux) |
 | `scripts/vela-test-link.sh` | Creates the benchmark test link |
@@ -191,7 +191,7 @@ Names in sections below that say "Proposed" stay in use unless vetoed.
 | `/courses/`, `/cadence/`, `/equity-picks/` | Website pages for the courses and the two apps |
 | `equity-picks.parallax-labs.org`, `cadence.parallax-labs.org` | App addresses (follow the `<product>.parallax-labs.org` rule) |
 | `scripts/port-ai-edu.mjs`, `scripts/build-offline-guides.py` | Website repo scripts: port the guide, build the offline guides copy |
-| Main menu: Vela, AI Education, Courses, Roadmap, Guides, GitHub | Same on every page |
+| Main menu: Vela, AI Education, Courses, Roadmap, Guides, Get Vela | Same on every page |
 
 ## Proposed 2026-12-13: roadmap
 
@@ -930,3 +930,12 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | **Home codes** | The group in CTFd where students type codes earned at home, for no points |
 | New home locks: The light switch, Pack the crate, The wrong signal, Close up for the night, Who's still home, Forty phrases | Locks that only the home version of The Open Door has. The home order is gentler than the lab's |
 | dock0 | The harbor network's name on the home version's computer |
+
+## Proposed 2026-12-29: downloads without GitHub
+
+| Name | What it is |
+|---|---|
+| `parallax-labs.org/get/` | Where lab devices download Vela and its scripts (no account or key) |
+| `parallax-labs.org/terms/` | The terms of use as a web page |
+| `publish-vela.py`, `build-get.mjs`, `public/vela/` | In the website repo: copy Vela's public files over, pack them at each deploy, and the copy itself |
+| `VELA_GET` | Setting for tests: a different download address for the setup scripts |

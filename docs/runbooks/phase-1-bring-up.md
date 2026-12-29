@@ -41,16 +41,14 @@ Format the USB drive **exFAT** (big files do not fit on FAT32).
 **Windows (PowerShell):**
 
 ```powershell
-cd C:\Users\tuttl\dev\vela
-git pull
+cd $HOME\Downloads; Invoke-WebRequest "https://parallax-labs.org/get/vela.zip" -UseBasicParsing -OutFile vela.zip; Expand-Archive vela.zip . -Force; cd vela
 powershell -ExecutionPolicy Bypass -File scripts\make-offline-bundle.ps1 -Out E:\vela-bundle
 ```
 
-- `cd` moves into your copy of the repo.
-- `git pull` downloads the latest commits from GitHub.
+- The first line downloads the latest Vela and opens its folder.
 - The script downloads Docker for the Pi and for `vela-01`, builds the Vela images
   for the Pi's ARM chip (through emulation, so the first build is slow), saves
-  ET Open rules, and copies the repo. Replace `E:` with your USB drive letter.
+  ET Open rules, and copies Vela. Replace `E:` with your USB drive letter.
 
 Expect roughly 1.5 to 2.5 GB. If a download fails, check the Docker version at
 `download.docker.com/linux/static/stable/aarch64/` and rerun with
@@ -105,7 +103,7 @@ router, the wired route wins and the install finds no internet. Plug the cable
 back in after the install finishes.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/get-vela.sh | sudo bash -s -- --role sensor --name sen-N1
+curl -fsSL https://parallax-labs.org/get/get-vela.sh | sudo bash -s -- --role sensor --name sen-N1
 ```
 
 The Pi builds the Vela images itself, so expect 20 to 30 minutes.
@@ -187,7 +185,7 @@ Any 64-bit PC with 8 GB RAM or more and an SSD (see
    second disk; leave it out to use `/var/lib/vela`:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/main/scripts/get-vela.sh | sudo bash -s -- --role server --name vela-01 --data /srv/vela
+curl -fsSL https://parallax-labs.org/get/get-vela.sh | sudo bash -s -- --role server --name vela-01 --data /srv/vela
 ```
 
    **Offline, from the USB bundle:**
@@ -315,7 +313,7 @@ Everything stays TEST. Suggested order:
 | Alerts with odd times | Set the clock (section 2) |
 | Disk filling | `du -sh /var/log/vela /var/lib/vela`; lower `VELA_RETENTION_HOURS` |
 | Docker will not start (offline install) | `journalctl -u docker -n 50` |
-| `\r: command not found` | The repo copy has Windows line endings; reclone or rebuild the bundle after `git pull` |
+| `\r: command not found` | The repo copy has Windows line endings; download Vela again and rebuild the bundle |
 
 Useful commands:
 

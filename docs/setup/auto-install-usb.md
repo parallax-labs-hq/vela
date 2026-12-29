@@ -65,23 +65,13 @@ exit
 ## Step 2. Build the image
 
 1. Open **Windows PowerShell** (not as administrator).
-2. Get the latest Vela files:
+2. Download the latest Vela files and open their folder:
 
 **PowerShell**
 
 ```powershell
-cd C:\Users\<you>\dev\vela
+cd $HOME\Downloads; Invoke-WebRequest "https://parallax-labs.org/get/vela.zip" -UseBasicParsing -OutFile vela.zip; Expand-Archive vela.zip . -Force; cd vela
 ```
-
-**PowerShell**
-
-```powershell
-git pull
-```
-
-   **"git is not recognized"** or **"Cannot find path"**: do
-   [Git on Windows: First time on a new machine](https://parallax-labs.org/guides/#git-on-windows/first-time-on-a-new-machine-clone-the-repos),
-   then run these two lines again.
 
 3. Build the image. Fill in your Windows user folder name. Already have
    the Debian 13 DVD 1 image? Put it in Downloads first and the script uses

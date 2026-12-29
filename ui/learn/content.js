@@ -40,7 +40,7 @@
     },
 
     "network-map": {
-      docs: [["Vela reference lab", "https://github.com/parallax-labs-hq/vela/blob/main/docs/reference-lab.md", "vela"], ["MikroTik RouterOS documentation", "https://help.mikrotik.com/docs/", "vendor"], ["RFC 5737: IPv4 documentation address blocks", "https://www.rfc-editor.org/rfc/rfc5737", "standard"]],
+      docs: [["Vela reference lab", "https://parallax-labs.org/guides/#reference-lab", "vela"], ["MikroTik RouterOS documentation", "https://help.mikrotik.com/docs/", "vendor"], ["RFC 5737: IPv4 documentation address blocks", "https://www.rfc-editor.org/rfc/rfc5737", "standard"]],
       targets: ["apnet:2.2", "apnet:3.2", "apnet:3.6", "apcyb:3.3", "netplus:1.2", "netplus:1.6", "netplus:1.7", "ccna:1.1", "ccna:1.2", "ccna:1.6"],
       what: "The devices on the lab network and how they connect. Each box is a role (router, switch, sensor, endpoint), not a hardware model. Any computer can fill a role if it is set up for it.",
       terms: [["Endpoint", "A device people use: a laptop, desktop or phone."], ["Network appliance", "A device that runs the network: router, switch, access point, sensor."],
@@ -55,7 +55,7 @@
     },
 
     "map-app": {
-      docs: [["Vela: show the real cables on the Network Map", "https://github.com/parallax-labs-hq/vela/blob/main/docs/setup/network-map-cables.md", "vela"], ["Vela: monitoring an external network (discover and map)", "https://github.com/parallax-labs-hq/vela/blob/main/docs/external-networks.md", "vela"], ["MikroTik RouterOS documentation", "https://help.mikrotik.com/docs/", "vendor"]],
+      docs: [["Vela: show the real cables on the Network Map", "https://parallax-labs.org/guides/#network-map-cables", "vela"], ["Vela: monitoring an external network (discover and map)", "https://parallax-labs.org/guides/#external-networks", "vela"], ["MikroTik RouterOS documentation", "https://help.mikrotik.com/docs/", "vendor"]],
       targets: ["apnet:2.2", "apnet:3.2", "apnet:3.6", "apcyb:3.3", "netplus:1.2", "netplus:1.6", "netplus:1.7", "ccna:1.1", "ccna:1.2", "ccna:1.6"],
       what: "Every device Vela has found, drawn as a map you can rearrange. The logical view shows how devices connect; the physical view shows which room or rack each one is in. A dashed link is a guess until someone confirms it, or until Vela reads the switches and sees the real cable.",
       terms: [["Logical map", "How devices connect and which network each is on, wherever they are."], ["Physical map", "Where each device really is: the room, desk or rack unit."],
@@ -110,7 +110,7 @@
     },
 
     "event-stream": {
-      docs: [["Vela event schema", "https://github.com/parallax-labs-hq/vela/blob/main/docs/event-schema.md", "vela"], ["Elastic Common Schema field reference", "https://www.elastic.co/guide/en/ecs/current/ecs-field-reference.html", "standard"], ["Suricata user guide: EVE JSON output", "https://docs.suricata.io/en/latest/output/eve/eve-json-format.html", "vendor"], ["RFC 5424: the Syslog protocol", "https://www.rfc-editor.org/rfc/rfc5424", "standard"]],
+      docs: [["Vela event schema", "https://parallax-labs.org/guides/#event-schema", "vela"], ["Elastic Common Schema field reference", "https://www.elastic.co/guide/en/ecs/current/ecs-field-reference.html", "standard"], ["Suricata user guide: EVE JSON output", "https://docs.suricata.io/en/latest/output/eve/eve-json-format.html", "vendor"], ["RFC 5424: the Syslog protocol", "https://www.rfc-editor.org/rfc/rfc5424", "standard"]],
       targets: ["apnet:4.2", "netplus:1.1", "netplus:3.2", "ccna:4.5", "apcyb:3.5"],
       what: "Every event as it arrives, one line each. Every Vela event uses the same fields (based on the Elastic Common Schema) and carries its mode and source.",
       terms: [["Log", "A record of something that happened."], ["Field", "One named piece of an event, like source.ip."],
@@ -142,7 +142,7 @@
     },
 
     "ai-helper": {
-      docs: [["ADR 0011: the AI triage helper", "https://github.com/parallax-labs-hq/vela/blob/main/docs/decisions/0011-ai-triage-helper.md", "vela"], ["OWASP: prompt injection", "https://genai.owasp.org/llmrisk/llm01-prompt-injection/", "standard"], ["NIST AI Risk Management Framework", "https://www.nist.gov/itl/ai-risk-management-framework", "standard"]],
+      docs: [["ADR 0011: the AI triage helper", "https://parallax-labs.org/guides/#0011-ai-triage-helper", "vela"], ["OWASP: prompt injection", "https://genai.owasp.org/llmrisk/llm01-prompt-injection/", "standard"], ["NIST AI Risk Management Framework", "https://www.nist.gov/itl/ai-risk-management-framework", "standard"]],
       targets: ["apcyb:1.5", "apcyb:3.5", "apcyb:skill-3.D", "secplus:4.4"],
       what: "A small AI model on the Vela server reads each group of alerts and suggests a stage, a priority and how sure it is. It never changes an alert. At least one call in every run is wrong: your team finds it.",
       terms: [["Confidence", "How sure the model says it is. It can be very sure and wrong."], ["Evidence", "The alerts the model points to. Open them and check."], ["Triage", "Deciding what each alert is and what to do first."], ["Prompt injection", "Text written to trick an AI into a wrong answer."]],
@@ -176,7 +176,7 @@
     },
 
     "this-machine": {
-      docs: [["osquery documentation", "https://osquery.readthedocs.io/en/stable/", "vendor"], ["osquery schema (tables and columns)", "https://osquery.io/schema/", "vendor"], ["MITRE ATT&CK: Persistence tactic", "https://attack.mitre.org/tactics/TA0003/", "standard"], ["Vela ADR 0005: Animus host sensor", "https://github.com/parallax-labs-hq/vela/blob/main/docs/decisions/0005-animus-host-sensor.md", "vela"]],
+      docs: [["osquery documentation", "https://osquery.readthedocs.io/en/stable/", "vendor"], ["osquery schema (tables and columns)", "https://osquery.io/schema/", "vendor"], ["MITRE ATT&CK: Persistence tactic", "https://attack.mitre.org/tactics/TA0003/", "standard"], ["Vela ADR 0005: Animus host sensor", "https://parallax-labs.org/guides/#0005-animus-host-sensor", "vela"]],
       targets: ["apcyb:4.1", "apcyb:4.4", "apcyb:skill-3.D", "apcyb:2.1.F"],
       what: "One computer, watched from the inside. Animus takes a baseline of what starts automatically, what runs as a service, which tasks are scheduled, which accounts exist and which ports are open, then shows every change.",
       terms: [["Endpoint", "A computer people use: a laptop, desktop or server, as opposed to network gear."], ["Baseline", "A record of how the machine looked at the start, so changes stand out."],
@@ -189,7 +189,7 @@
       notes: "Animus never captures network traffic: the listening-ports question reads the machine's own socket table. A safe classroom demonstration: add a harmless startup item or scheduled task, wait one minute for the alert, then remove it and watch the GONE line appear."
     },
     "sensor-health": {
-      docs: [["Vela runbook: Phase 1 bring-up", "https://github.com/parallax-labs-hq/vela/blob/main/docs/runbooks/phase-1-bring-up.md", "vela"], ["Raspberry Pi documentation", "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html", "vendor"]],
+      docs: [["Vela runbook: Phase 1 bring-up", "https://parallax-labs.org/guides/#phase-1-bring-up", "vela"], ["Raspberry Pi documentation", "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html", "vendor"]],
       targets: ["apnet:1.1.B", "apnet:4.5", "netplus:3.2", "netplus:5.4", "ccna:4.4"],
       what: "Whether each sensor is up, and how hard it is working. A sensor that is down cannot raise alerts, so silence is not the same as safety.",
       terms: [["Uptime", "How long the device has run without a restart."], ["CPU load", "How busy the processor is."],
@@ -200,7 +200,7 @@
     },
 
     "hardware-check": {
-      docs: [["smartmontools (reads a drive's own health report)", "https://www.smartmontools.org/", "vendor"], ["Vela range tools: vela-hardware", "https://github.com/parallax-labs-hq/vela/blob/main/docs/range-tools.md", "vela"]],
+      docs: [["smartmontools (reads a drive's own health report)", "https://www.smartmontools.org/", "vendor"], ["Vela range tools: vela-hardware", "https://parallax-labs.org/guides/#range-tools", "vela"]],
       targets: ["apnet:1.1", "apnet:1.1.B", "netplus:5.1", "netplus:5.2"],
       what: "Whether each device's own parts are healthy: drives, memory, temperature, free space and network ports. Every device checks itself once a day and at every start.",
       terms: [["SMART", "The health report a drive keeps about itself."], ["PCIe slot", "The slot a fast drive or a card plugs into. A drive that sits loose in it drops out and comes back."],
@@ -211,7 +211,7 @@
     },
 
     "juice-shop": {
-      docs: [["OWASP Juice Shop", "https://owasp.org/www-project-juice-shop/", "vendor"], ["Vela range tools: vela-instances", "https://github.com/parallax-labs-hq/vela/blob/main/docs/range-tools.md", "vela"]],
+      docs: [["OWASP Juice Shop", "https://owasp.org/www-project-juice-shop/", "vendor"], ["Vela range tools: vela-instances", "https://parallax-labs.org/guides/#range-tools", "vela"]],
       targets: ["apcyb:5.6", "apcyb:5.2.B", "netplus:4.3"],
       what: "The practice web stores on ep-10: which are running, and how many challenges each team has solved. Each team has a store of its own, so one team's work never changes another's.",
       terms: [["Juice Shop", "A free training store from OWASP, built with security flaws on purpose."], ["Instance", "One running copy of a program. Each team's store is an instance."],
@@ -222,7 +222,7 @@
     },
 
     "dvwa": {
-      docs: [["DVWA", "https://github.com/digininja/DVWA", "vendor"], ["Vela range tools: vela-instances", "https://github.com/parallax-labs-hq/vela/blob/main/docs/range-tools.md", "vela"]],
+      docs: [["DVWA", "https://github.com/digininja/DVWA", "vendor"], ["Vela range tools: vela-instances", "https://parallax-labs.org/guides/#range-tools", "vela"]],
       targets: ["apcyb:5.6", "apcyb:5.2.B", "netplus:4.3"],
       what: "Whether the class's DVWA (Damn Vulnerable Web Application) on ep-10 is running. DVWA keeps no score, so there is no progress to show.",
       terms: [["DVWA", "A free practice site with short exercises, each at four security levels."], ["Security level", "How well DVWA defends itself: low, medium, high or impossible. Each browser picks its own."]],
@@ -232,7 +232,7 @@
     },
 
     "null-society": {
-      docs: [["Vela range tools", "https://github.com/parallax-labs-hq/vela/blob/main/docs/range-tools.md", "vela"], ["GNU Bash manual", "https://www.gnu.org/software/bash/manual/", "vendor"]],
+      docs: [["Vela range tools", "https://parallax-labs.org/guides/#range-tools", "vela"], ["GNU Bash manual", "https://www.gnu.org/software/bash/manual/", "vendor"]],
       targets: ["apcyb:5.2.B", "netplus:4.3"],
       what: "Null Society's terminal game on ep-10: every student's seat, and how many of its locks they have opened. Finishing it opens CTFd for that student.",
       terms: [["Seat", "One student's own copy of the game. Its answers fit no other seat."], ["Lock", "One level. Its answer signs in to the next one."]],
@@ -242,7 +242,7 @@
     },
 
     "ctfd": {
-      docs: [["CTFd documentation", "https://docs.ctfd.io/", "vendor"], ["Vela range tools: vela-ctfd", "https://github.com/parallax-labs-hq/vela/blob/main/docs/range-tools.md", "vela"]],
+      docs: [["CTFd documentation", "https://docs.ctfd.io/", "vendor"], ["Vela range tools: vela-ctfd", "https://parallax-labs.org/guides/#range-tools", "vela"]],
       targets: ["apcyb:5.2.B", "netplus:4.3"],
       what: "The scoreboard. It shows every team and every student who plays alone, what they solved, and who may sign in to CTFd.",
       terms: [["CTF", "Capture the flag: a contest where solving a challenge gives you a flag, the proof that you did it."], ["Freeze", "Students see the scores as they were. New solves still count, and show when you unfreeze."]],
@@ -252,7 +252,7 @@
     },
 
     "challenge-editor": {
-      docs: [["CTFd documentation", "https://docs.ctfd.io/", "vendor"], ["Pwning OWASP Juice Shop (the companion guide)", "https://help.owasp-juice.shop/", "vendor"], ["Vela range tools: vela-ctfd", "https://github.com/parallax-labs-hq/vela/blob/main/docs/range-tools.md", "vela"]],
+      docs: [["CTFd documentation", "https://docs.ctfd.io/", "vendor"], ["Pwning OWASP Juice Shop (the companion guide)", "https://help.owasp-juice.shop/", "vendor"], ["Vela range tools: vela-ctfd", "https://parallax-labs.org/guides/#range-tools", "vela"]],
       targets: ["apcyb:5.6", "netplus:4.3"],
       what: "Where you write the challenges students see in CTFd: your own questions, or your own story around a flaw that is already in Juice Shop or DVWA.",
       terms: [["Built-in challenge", "A flaw the tool's makers put there on purpose. You can't add one, but you can pick one and tell your own story."], ["Hidden", "Students can't see it. New challenges start hidden."]],
@@ -262,7 +262,7 @@
     },
 
     "toolkit-panel": {
-      docs: [["Vela tools inventory", "https://github.com/parallax-labs-hq/vela/blob/main/docs/tools-inventory.md", "vela"], ["Nmap reference guide", "https://nmap.org/book/man.html", "vendor"], ["Wireshark user guide", "https://www.wireshark.org/docs/wsug_html_chunked/", "vendor"], ["Vela classroom use and acceptable use", "https://github.com/parallax-labs-hq/vela/blob/main/docs/classroom-use.md", "vela"]],
+      docs: [["Vela tools inventory", "https://parallax-labs.org/guides/#tools-inventory", "vela"], ["Nmap reference guide", "https://nmap.org/book/man.html", "vendor"], ["Wireshark user guide", "https://www.wireshark.org/docs/wsug_html_chunked/", "vendor"], ["Vela classroom use and acceptable use", "https://parallax-labs.org/guides/#classroom-use", "vela"]],
       targets: ["apnet:4.3", "apcyb:3.1.C", "netplus:5.5", "netplus:4.3"],
       what: "The Instruo toolkit: tools the class can switch on, each with its purpose and the network it is allowed to touch.",
       terms: [["Scanner", "A tool that checks devices for open ports or known weaknesses."], ["Packet capture", "Saving traffic to study it later."],
@@ -273,7 +273,7 @@
       notes: "Ties to the acceptable-use agreement. RED tooling never leaves the sandbox, enforced by the network design, not by this switch."
     },
     "missions-panel": {
-      docs: [["Vela RED sandbox decision (ADR 0006)", "https://github.com/parallax-labs-hq/vela/blob/main/docs/decisions/0006-red-sandbox.md", "vela"], ["Nmap reference guide", "https://nmap.org/book/man.html", "vendor"], ["OWASP: SQL injection", "https://owasp.org/www-community/attacks/SQL_Injection", "standard"], ["MITRE ATT&CK: Enterprise techniques", "https://attack.mitre.org/techniques/enterprise/", "standard"]],
+      docs: [["Vela RED sandbox decision (ADR 0006)", "https://parallax-labs.org/guides/#0006-red-sandbox", "vela"], ["Nmap reference guide", "https://nmap.org/book/man.html", "vendor"], ["OWASP: SQL injection", "https://owasp.org/www-community/attacks/SQL_Injection", "standard"], ["MITRE ATT&CK: Enterprise techniques", "https://attack.mitre.org/techniques/enterprise/", "standard"]],
       targets: ["apcyb:4.1", "apcyb:3.1.C", "apcyb:skill-2.B", "netplus:4.3"],
       what: "The RED missions a class can run in the sealed sandbox: a fixed list, each one tool against the practice target. The sandbox has no route out, so the attacks reach nothing but the target.",
       terms: [["Mission", "One listed attack: a named tool run against a listed sandbox target."], ["Sandbox", "A sealed practice network with no way in or out."], ["Scope", "The addresses an attack is allowed to touch. Here, only the sandbox."], ["Objective", "What the attacker is trying to reach, like the user table."]],
@@ -282,7 +282,7 @@
       notes: "RED runs in TEST only. A teacher starts a mission at the range console (sudo vela-sandbox mission <id>); the dashboard never controls it. Pair with the detection-coverage panel: run a mission, then check which steps BLUE caught."
     },
     "case-board": {
-      docs: [["NIST SP 800-61 Rev. 3: incident response", "https://csrc.nist.gov/pubs/sp/800/61/r3/final", "standard"], ["MITRE ATT&CK: Enterprise techniques", "https://attack.mitre.org/techniques/enterprise/", "standard"], ["Vela event schema", "https://github.com/parallax-labs-hq/vela/blob/main/docs/event-schema.md", "vela"]],
+      docs: [["NIST SP 800-61 Rev. 3: incident response", "https://csrc.nist.gov/pubs/sp/800/61/r3/final", "standard"], ["MITRE ATT&CK: Enterprise techniques", "https://attack.mitre.org/techniques/enterprise/", "standard"], ["Vela event schema", "https://parallax-labs.org/guides/#event-schema", "vela"]],
       targets: ["apcyb:skill-3.D", "apcyb:2.1.F", "apcyb:3.5", "apnet:4.1", "netplus:3.1", "ccna:5.2"],
       what: "Cases group related alerts into one incident, with a timeline, ATT&CK techniques and the analyst's notes. A case ends as an incident report.",
       terms: [["Case", "One incident and everything gathered about it."], ["Timeline", "The events of an incident in time order."],
@@ -294,7 +294,7 @@
     },
 
     "discovered-hosts": {
-      docs: [["Zeek documentation: logs", "https://docs.zeek.org/en/master/logs/index.html", "vendor"], ["RFC 5737: IPv4 documentation address blocks", "https://www.rfc-editor.org/rfc/rfc5737", "standard"], ["Vela reference lab", "https://github.com/parallax-labs-hq/vela/blob/main/docs/reference-lab.md", "vela"]],
+      docs: [["Zeek documentation: logs", "https://docs.zeek.org/en/master/logs/index.html", "vendor"], ["RFC 5737: IPv4 documentation address blocks", "https://www.rfc-editor.org/rfc/rfc5737", "standard"], ["Vela reference lab", "https://parallax-labs.org/guides/#reference-lab", "vela"]],
       targets: ["apnet:2.2", "apnet:3.6", "apcyb:3.1.B", "netplus:1.2", "netplus:1.7", "netplus:3.2", "ccna:1.1"],
       what: "Every address the sensors have seen, learned only from traffic (nothing is scanned). Servers answer on services; endpoints only start conversations.",
       terms: [["Passive discovery", "Learning what is on a network by listening, never by probing."], ["Asset inventory", "The list of devices an organization owns and expects."],
@@ -332,7 +332,7 @@
 
     "detection-coverage": {
       docs: [["Suricata user guide: rules", "https://docs.suricata.io/en/latest/rules/index.html", "vendor"], ["MITRE ATT&CK: Enterprise techniques", "https://attack.mitre.org/techniques/enterprise/", "standard"],
-        ["Vela scenario 001: Left Coast Boardshop port scan", "https://github.com/parallax-labs-hq/vela/blob/main/scenarios/001-left-coast-port-scan.yaml", "vela"]],
+        ["Vela scenario 001: Left Coast Boardshop port scan", "https://parallax-labs.org/get/files/scenarios/001-left-coast-port-scan.yaml", "vela"]],
       targets: ["apcyb:3.5", "apcyb:skill-3.D", "netplus:4.3", "ccna:5.1"],
       what: "The PURPLE check: did each attack step raise the alert it should have? A gap is a step with no matching alert.",
       terms: [["Detection gap", "An attack step that raised no alert."], ["Rule tuning", "Changing a rule so it catches the attack without flooding false positives."],

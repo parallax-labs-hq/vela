@@ -136,7 +136,7 @@ if ($setup.Count -and $check.Count) { Pass "adm-setup.ps1 and adm-check.ps1" } e
 $vela = Find @("vela-setup.sh")
 $velaZip = Find @("vela-main.zip", "vela*.zip")
 if ($vela.Count -or $velaZip.Count) { Pass "Vela scripts for the Linux devices ($(Show (@($vela) + @($velaZip))))" }
-else { Warn "No copy of the Vela repository (vela-setup.sh or vela-main.zip). Download: https://github.com/parallax-labs-hq/vela/archive/refs/heads/main.zip" }
+else { Warn "No copy of Vela (vela-setup.sh or vela.zip). Download: https://parallax-labs.org/get/vela.zip" }
 Item "Offline guides" @("offline-guides*.html") $false "the offline guides file (one HTML page)"
 
 Section "Housekeeping"

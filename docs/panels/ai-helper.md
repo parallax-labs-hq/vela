@@ -18,7 +18,7 @@ Install it with sudo vela-helper on ([range tools](../range-tools.md#vela-helper
 
 ## Manuals and references
 
-- [ADR 0011: the AI triage helper](https://github.com/parallax-labs-hq/vela/blob/main/docs/decisions/0011-ai-triage-helper.md)
+- [ADR 0011: the AI triage helper](../decisions/0011-ai-triage-helper.md)
 - [OWASP: prompt injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/)
 - [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
 

@@ -40,7 +40,7 @@ sudo vela-firstboot --update
 **Debian (vela-01)**
 
 ```
-for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done; sudo bash vela-setup.sh --update
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done; sudo bash vela-setup.sh --update
 ```
 
    **You should see:** **vela-wiring** in the list of commands near the end.
@@ -60,7 +60,7 @@ cd $env:USERPROFILE\Downloads
 **PowerShell**
 
 ```powershell
-Invoke-WebRequest "https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/routeros/snmp-read.rsc" -Headers @{ Accept = "application/vnd.github.raw" } -OutFile snmp-read.rsc
+Invoke-WebRequest "https://parallax-labs.org/get/snmp-read.rsc" -UseBasicParsing -OutFile snmp-read.rsc
 ```
 
 **You should see:** **snmp-read.rsc** in Downloads. Put adm-01 back on the lab

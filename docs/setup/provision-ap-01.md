@@ -86,7 +86,7 @@ cd $env:USERPROFILE\Downloads
 ```
 
 ```
-foreach ($s in "ap-setup.rsc","ap-check.rsc") { Invoke-WebRequest "https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/routeros/$s" -Headers @{ Accept = "application/vnd.github.raw" } -OutFile $s }
+foreach ($s in "ap-setup.rsc","ap-check.rsc") { Invoke-WebRequest "https://parallax-labs.org/get/$s" -UseBasicParsing -OutFile $s }
 ```
 
 **You should see:** both files listed when you run dir ap-*.

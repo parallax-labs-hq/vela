@@ -214,7 +214,7 @@ cd $env:USERPROFILE\Downloads
 **PowerShell**
 
 ```powershell
-Invoke-WebRequest "https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/routeros/school-guard.rsc" -Headers @{ Accept = "application/vnd.github.raw" } -OutFile school-guard.rsc
+Invoke-WebRequest "https://parallax-labs.org/get/school-guard.rsc" -UseBasicParsing -OutFile school-guard.rsc
 ```
 
 2. In WinBox, connect to **ap-01** first. Click **Files** and drag

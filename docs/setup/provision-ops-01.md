@@ -15,7 +15,7 @@ script.
 > inside the lab. Keep them on separate computers, so a team never works
 > from the console that runs the exercise.
 
-**Scripts** (from the official Vela repository)
+**Scripts** (from [parallax-labs.org/get](https://parallax-labs.org/get/))
 
 | Script | What it does |
 |---|---|
@@ -343,11 +343,10 @@ sudo apt install -y curl
    **You should see:** apt update ends without "Err" lines, and curl
    --version prints a version.
 
-3. Download both scripts from the official Vela repository through
-   GitHub's API, which always serves the newest version:
+3. Download the newest version of both scripts from Parallax Labs:
 
 ```
-for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done
 ```
 
 4. Run the setup script. Use **--name px-ops-01** for a demo device and
@@ -527,4 +526,3 @@ cover the lab network only, stay on it and never go into a repository
 - Wireshark: https://www.wireshark.org/docs/
 - iperf3: https://software.es.net/iperf/
 - NetworkManager command line (nmcli): https://networkmanager.dev/docs/api/latest/nmcli.html
-- GitHub API, repository contents: https://docs.github.com/rest/repos/contents

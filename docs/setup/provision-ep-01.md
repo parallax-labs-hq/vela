@@ -171,11 +171,10 @@ labadmin@ep-01:~ $
 In the same window (you are on ep-01), run:
 
 ```
-for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done
 ```
 
-It downloads both scripts from the official Vela repository through
-GitHub's API, which always serves the newest version (no cached copies).
+It downloads the newest version of both scripts from Parallax Labs.
 
 **You should see:** both files listed when you run:
 
@@ -307,7 +306,7 @@ whenever ep-01 joins a range, to confirm nothing has changed.
 | Vela shows **HARDWARE** at the top, or vela-check has a line that starts with **Hardware:** | The line says which part and what to do. See every check: sudo vela-hardware. After the repair, clear the old errors: sudo vela-hardware fixed |
 | Step 4: ssh can't find ep-01.local | Wait 2 more minutes. Still failing: on the update network's list of connected devices, find the Pi's address and use ssh labadmin@ followed by that address |
 | Step 4: "REMOTE HOST IDENTIFICATION HAS CHANGED" | The card was reflashed. On adm-01 run ssh-keygen -R ep-01.local (or -R 10.44.0.61), then log in again |
-| Step 5: curl says 403 or "rate limit" | GitHub allows 60 downloads an hour per network. Wait 10 minutes and run it again |
+| Step 5: curl says "could not resolve host" or "404" | The device is not on the update network, or the site did not answer. Check the update network, wait a minute and run it again |
 | Step 6: "no internet and no offline bundle" | ep-01 is not on the update network. Check sudo nmcli radio wifi says enabled and the update network is up, then run it again |
 | Step 6: "could not find the osquery package" | GitHub could not be reached for a moment. Run the setup line again; it skips what is done |
 | Step 8: ssh to 10.44.0.61 times out | Run sudo vela-check on ep-01 (keyboard and screen, or over Wi-Fi): its "Lab port" lines name the problem. Check adm-01 shows 10.44.0.51 on its Ethernet |
@@ -376,4 +375,3 @@ use follows [classroom-use.md](../classroom-use.md).
 - NetworkManager nmcli: https://networkmanager.dev/docs/api/latest/nmcli.html
 - osquery: https://osquery.io/
 - osquery releases on GitHub: https://github.com/osquery/osquery/releases
-- GitHub API, repository contents: https://docs.github.com/rest/repos/contents

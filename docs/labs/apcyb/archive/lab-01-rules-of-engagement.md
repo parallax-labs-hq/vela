@@ -53,7 +53,7 @@ present and keeps the signed agreements.
 | Item | Ready when |
 |---|---|
 | Range | vela-01 ends vela-check in **READY** and Vela is in **TEST** mode (practice traffic, no network watched) |
-| Readings | The course's [attack-lab safety rules](https://github.com/parallax-labs-hq/apsec-course-repo/blob/main/course-guide/attack-lab-safety.md) and [lab companies](https://github.com/parallax-labs-hq/apsec-course-repo/blob/main/course-guide/lab-company.md) are open on every seat |
+| Readings | The course's [attack-lab safety rules](https://ap-cybersecurity.parallax-labs.org/start/#attack-lab-safety) and [lab companies](https://ap-cybersecurity.parallax-labs.org/start/#our-lab-company) are open on every seat |
 | Agreements | One printed lab agreement per student, with the family signature line |
 
 ## What you learn

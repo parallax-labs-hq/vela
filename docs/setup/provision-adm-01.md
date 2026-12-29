@@ -179,16 +179,16 @@ cd $env:USERPROFILE\Downloads
 ```
 
 ```
-foreach ($s in "adm-setup.ps1","adm-check.ps1","adm-usb-check.ps1") { Invoke-WebRequest "https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s`?ref=main&nocache=$(Get-Random)" -Headers @{ Accept = "application/vnd.github.raw"; "Cache-Control" = "no-cache" } -UseBasicParsing -OutFile $s; Unblock-File $s }; Select-String -Path adm-*.ps1 -Pattern '^\$VelaVersion'
+foreach ($s in "adm-setup.ps1","adm-check.ps1","adm-usb-check.ps1") { Invoke-WebRequest "https://parallax-labs.org/get/$s`?nocache=$(Get-Random)" -Headers @{ "Cache-Control" = "no-cache" } -UseBasicParsing -OutFile $s; Unblock-File $s }; Select-String -Path adm-*.ps1 -Pattern '^\$VelaVersion'
 ```
 
 The first line moves to the Downloads folder. The second downloads the
-scripts from the official Vela repository through GitHub's API, asking
+scripts from Parallax Labs, asking
 every cache on the way (including Windows' own) for a fresh copy, marks
 them as trusted local files, and prints the version of each. Run it again
 whenever this guide says a script changed, or before running a script you
-downloaded on an earlier day. If the repository is already cloned on this
-PC, the same files are in its scripts folder.
+downloaded on an earlier day. A copy of the Vela
+repository on this PC has the same files in its scripts folder.
 
 **You should see:** three lines ending in the same version, such as
 adm-setup.ps1:...:$VelaVersion = "2026-12-22.4". Each script also prints
@@ -480,7 +480,7 @@ small one that downloads the rest during setup.
 | Linux devices | Rufus (portable) | https://rufus.ie |
 | Linux devices | Raspberry Pi Imager and Raspberry Pi OS Lite (64-bit) | https://www.raspberrypi.com/software/ |
 | Linux devices | WSL (wsl....x64.msi) and Debian for WSL (Debian_WSL_AMD64_....wsl), only to build the [auto-install USB](auto-install-usb.md) from adm-01 | https://github.com/microsoft/WSL/releases, https://learn.microsoft.com/windows/wsl/install-manual |
-| Vela | A zip of the Vela repository (scripts and guides) | https://github.com/parallax-labs-hq/vela/archive/refs/heads/main.zip |
+| Vela | A zip of Vela (every script a device needs) | https://parallax-labs.org/get/vela.zip |
 | Vela | The offline guides file (one HTML page that opens in any browser with no internet) | Built from the parallax-labs.org repository (scripts/build-offline-guides.py) |
 | Vela | Geany color schemes Vela Dark and Vela Light: copy into %APPDATA%\\geany\\colorschemes, then View → Change Color Scheme | [docs/brand/geany](../brand/geany/) |
 

@@ -13,7 +13,7 @@
 #   sudo bash vela-bench-run.sh zeek     3, then 4
 #
 # One line, no clone needed (works on a sensor installed from main):
-#   curl -fsSL https://raw.githubusercontent.com/parallax-labs-hq/vela/phase-2/scripts/bench/vela-bench-run.sh | sudo bash -s -- all
+#   curl -fsSL https://parallax-labs.org/get/vela-bench-run.sh | sudo bash -s -- all
 #
 # Options (environment variables, all optional):
 #   VELA_BENCH_MINUTES=5     shorter runs for a quick check (default: the ADR times)

@@ -183,11 +183,10 @@ labadmin@sen-N1:~ $
 In the same window (you are on sen-N1), run:
 
 ```
-for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done
 ```
 
-It downloads both scripts from the official Vela repository through
-GitHub's API, which always serves the newest version (no cached copies).
+It downloads the newest version of both scripts from Parallax Labs.
 
 **You should see:** both files listed when you run:
 
@@ -326,7 +325,7 @@ whenever sen-N1 joins a range, to confirm nothing has changed.
 | Vela shows **HARDWARE** at the top, or vela-check has a line that starts with **Hardware:** | The line says which part and what to do. See every check: sudo vela-hardware. After the repair, clear the old errors: sudo vela-hardware fixed |
 | Step 4: ssh can't find sen-N1.local | Wait 2 more minutes. Still failing: on the update network's list of connected devices, find the Pi's address and use ssh labadmin@ followed by that address |
 | Step 4: "REMOTE HOST IDENTIFICATION HAS CHANGED" | The card was reflashed. On adm-01 run ssh-keygen -R sen-N1.local (or -R 10.44.0.21), then log in again |
-| Step 5: curl says 403 or "rate limit" | GitHub allows 60 downloads an hour per network. Wait 10 minutes and run it again |
+| Step 5: curl says "could not resolve host" or "404" | The device is not on the update network, or the site did not answer. Check the update network, wait a minute and run it again |
 | Step 6: "no internet and no offline bundle" | sen-N1 is not on the update network. Check sudo nmcli radio wifi says enabled and the update network is up, then run it again |
 | Step 6 stops during the container build | The update network dropped. Run the setup line again with --update added at the end |
 | Check: "Vela does not answer on port 8040" | Wait 2 minutes after a restart, then check again. Still failing: sudo systemctl restart vela, wait 2 minutes |
@@ -406,4 +405,3 @@ district wall jack, switch or Wi-Fi.
 - NetworkManager nmcli: https://networkmanager.dev/docs/api/latest/nmcli.html
 - Docker Engine on Debian: https://docs.docker.com/engine/install/debian/
 - Suricata documentation: https://docs.suricata.io/
-- GitHub API, repository contents: https://docs.github.com/rest/repos/contents

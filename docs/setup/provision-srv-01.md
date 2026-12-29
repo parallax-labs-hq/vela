@@ -16,7 +16,7 @@ DNS server with its fixed lab address, and every range then uses it as it
 is. Allow about 30 minutes, most of it waiting for the install and the
 setup script.
 
-**Scripts** (from the official Vela repository)
+**Scripts** (from [parallax-labs.org/get](https://parallax-labs.org/get/))
 
 | Script | What it does |
 |---|---|
@@ -177,11 +177,10 @@ sudo apt update
 sudo apt install -y curl
 ```
 
-2. Download both scripts from the official Vela repository through
-   GitHub's API, which always serves the newest version:
+2. Download the newest version of both scripts from Parallax Labs:
 
 ```
-for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done
 ```
 
 3. Run the setup script. On the guides site, fill in the options below and

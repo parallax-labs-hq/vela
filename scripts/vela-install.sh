@@ -10,7 +10,7 @@
 #   Animus (one computer):   sudo scripts/vela-install.sh --role animus  --name ep-01   (runs scripts/vela-animus.sh)
 #   Data on another disk:    add --data /srv/vela   (default /var/lib/vela, logs /var/log/vela)
 #
-# One line from GitHub (no clone needed): see scripts/get-vela.sh
+# One line from parallax-labs.org (no clone needed): see scripts/get-vela.sh
 #
 # What it does, in order:
 #   1. Installs Docker + Compose (apt online, or static binaries from the bundle)

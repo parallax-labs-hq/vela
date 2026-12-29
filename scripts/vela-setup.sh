@@ -44,7 +44,7 @@
 #   4. Network safety: IP forwarding off, Docker never turns it on, and a
 #      USB Ethernet adapter on a sensor comes up with no address (capture port).
 #   5. Updates the system and installs the tools every lab uses (online only).
-#   6. Installs the role's Vela software (online from GitHub, or from an
+#   6. Installs the role's Vela software (online from parallax-labs.org, or from an
 #      offline bundle or the Parallax Vela Pi image).
 #   7. Records the role in /etc/vela/lab-role and installs the commands
 #      vela-setup and vela-check, so later runs need no download.
@@ -343,9 +343,8 @@ if [[ -z "$(ip route show default 2>/dev/null)" ]] && systemctl is-active --quie
 fi
 
 ONLINE=no
-# Any answer counts as online: GitHub's API refuses with 403 once an address
-# has made 60 requests in an hour, and that must not look like "no internet".
-for u in https://deb.debian.org/ https://api.github.com/; do
+# Any answer counts as online, even a refusal: a busy site is not "no internet".
+for u in https://deb.debian.org/ https://parallax-labs.org/; do
   code=$(curl -sS -m 8 -o /dev/null -w '%{http_code}' "$u" 2>/dev/null || true)
   [[ -n "$code" && "$code" != 000 ]] && { ONLINE=yes; break; }
 done
@@ -717,14 +716,16 @@ fi
 step 6 "Vela for the $ROLE role"
 SRC=""
 TMP=$(mktemp -d)
+# The public Vela download. It needs no account or key. (VELA_GET: for tests.)
+VELA_GET=${VELA_GET:-https://parallax-labs.org/get}
 fetch_vela() {
-  curl -fsSL --retry 3 -o "$TMP/vela.tgz" "https://codeload.github.com/parallax-labs-hq/vela/tar.gz/refs/heads/${VELA_REF:-main}" \
+  curl -fsSL --retry 3 -o "$TMP/vela.tgz" "$VELA_GET/vela.tgz" \
     && tar -xzf "$TMP/vela.tgz" -C "$TMP" --strip-components=1 && SRC="$TMP"
 }
 get_vela() {  # sets SRC to a copy of the vela repo
   if [[ -n "$BUNDLE" && -d "$BUNDLE/vela/scripts" ]]; then SRC="$BUNDLE/vela"; return; fi
   [[ "$ONLINE" == yes ]] || die "no internet and no offline bundle. Join the update network (or give --bundle) and run again."
-  fetch_vela || die "could not download Vela from GitHub. Check the update network and run the same line again."
+  fetch_vela || die "could not download Vela from parallax-labs.org. Check the update network and run the same line again."
 }
 set_env() {  # set_env FILE KEY VALUE
   if grep -qE "^$2=" "$1"; then sed -i "s|^$2=.*|$2=$3|" "$1"; else echo "$2=$3" >> "$1"; fi
@@ -1205,14 +1206,12 @@ install_desktop() {
     "# projector or HDMI switch keeps its picture." "[Seat:*]" "xserver-command=X -s 0 -dpms" \
     > /etc/lightdm/lightdm.conf.d/90-vela-desktop.conf
   ok "Never sleeps; the screen stays on"
-  # The background, from the copy of Vela at hand or from GitHub.
+  # The background, from the copy of Vela at hand or the download.
   for d in "$(dirname "$(readlink -f "$0")")" "${SRC:+$SRC/scripts}" /opt/vela/scripts; do
     [[ -n "$d" && -f "$d/desktop/${DESKTOP_BG##*/}" ]] && { bg="$d/desktop/${DESKTOP_BG##*/}"; break; }
   done
   if [[ -z "$bg" && "$ONLINE" == yes ]]; then
-    d="scripts/desktop/${DESKTOP_BG##*/}"
-    { curl -fsSL -H "Accept: application/vnd.github.raw" -o "$TMP/bg.jpg" "https://api.github.com/repos/parallax-labs-hq/vela/contents/$d" 2>/dev/null \
-        || curl -fsSL -o "$TMP/bg.jpg" "https://raw.githubusercontent.com/parallax-labs-hq/vela/main/$d"; } && bg="$TMP/bg.jpg"
+    curl -fsSL -o "$TMP/bg.jpg" "$VELA_GET/${DESKTOP_BG##*/}" 2>/dev/null && bg="$TMP/bg.jpg"
   fi
   [[ -z "$bg" ]] || install -m 644 "$bg" "$DESKTOP_BG"
   if [[ -f "$DESKTOP_BG" ]]; then

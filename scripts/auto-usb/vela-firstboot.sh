@@ -1,7 +1,7 @@
 #!/bin/bash
 # vela-firstboot: finishes a device installed from the Vela auto-install USB.
 # Runs once at the first start (vela-firstboot.service), on the update
-# network: downloads the newest vela-setup (the copy from the USB if GitHub
+# network: downloads the newest vela-setup (the copy from the USB if the site
 # cannot be reached) and runs it for the role in the hostname typed during
 # the install, with the options of the role chosen in the USB's boot menu.
 # On success it turns itself off; on failure it tries again at the next start.
@@ -17,7 +17,7 @@ CONF=/etc/vela/firstboot.conf
 LOG=/var/log/vela-firstboot.log
 ISSUE=/etc/issue.d/vela.issue
 LIB=/usr/local/lib/vela
-API=https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts
+VELA_GET=${VELA_GET:-https://parallax-labs.org/get}   # the public download; needs no key
 [[ $EUID -eq 0 ]] || { echo "vela-firstboot: run with sudo." >&2; exit 1; }
 [[ -f "$CONF" ]] || { echo "vela-firstboot: no $CONF (this device was not installed from the auto-install USB)." >&2; exit 1; }
 ACCOUNT=labadmin OPTIONS=""
@@ -98,12 +98,12 @@ if [[ "$online" == yes ]] && ! command -v curl >/dev/null; then
     && say "installed curl from Debian's archive"
 fi
 
-# The newest vela-setup and vela-check from GitHub; the USB's copy otherwise.
+# The newest vela-setup and vela-check from parallax-labs.org; the USB's copy otherwise.
 for f in vela-setup.sh vela-check.sh; do
   if [[ "$online" == yes ]] && command -v curl >/dev/null \
-     && curl -fsSL -m 60 -H 'Accept: application/vnd.github.raw' "$API/$f" -o "$LIB/$f.new" \
+     && curl -fsSL -m 60 "$VELA_GET/$f" -o "$LIB/$f.new" \
      && bash -n "$LIB/$f.new"; then
-    mv "$LIB/$f.new" "$LIB/$f"; say "$f: newest copy from GitHub"
+    mv "$LIB/$f.new" "$LIB/$f"; say "$f: newest copy from parallax-labs.org"
   else
     rm -f "$LIB/$f.new"; say "$f: using the copy from the USB"
   fi

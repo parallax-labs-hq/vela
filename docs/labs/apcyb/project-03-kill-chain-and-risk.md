@@ -57,7 +57,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Range | Every device ends its check in **READY**; Vela in **LIVE** mode |
-| Template | The course's [risk report template](https://github.com/parallax-labs-hq/apsec-course-repo/blob/main/handouts/risk-report-template.md) on the team share |
+| Template | The course's [risk report template](https://ap-cybersecurity.parallax-labs.org/handouts/risk-report-template/) on the team share |
 
 ## What you learn
 

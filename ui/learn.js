@@ -37,9 +37,9 @@
 
   var ICON = "assets/parallax-mark.svg";
   // Vela's own docs hold everything; the icon is the shortcut into them.
-  var DOCS = "https://github.com/parallax-labs-hq/vela/blob/main/docs/panels/";
+  var DOCS = "https://parallax-labs.org/guides/#panel-";
   function slug(h) { return h.toLowerCase().replace(/[^a-z0-9 -]/g, "").replace(/ /g, "-"); }
-  function docLink(id, h) { return DOCS + id + ".md" + (h ? "#" + slug(h) : ""); }
+  function docLink(id, h) { return DOCS + id.replace(/-panel$/, "") + (h ? "/" + slug(h) : ""); }
   var paneOpen = {};
   var fwOn = get(KEY_FW, S.frameworks.map(function (f) { return f.id; }));
   var teacher = Vela.can("admin") && get(KEY_T, false), on = false;
@@ -172,13 +172,13 @@
         '<textarea class="learn-notes" rows="3" placeholder="Why? Write it as you would in a case note."></textarea>'];
     var q = (a.osquery || {}).question;
     var steps = !a.source ? [   // ANIMUS host alert: a change on this computer, not traffic
-      ["Read the rule", lookup("Vela ADR 0005: how Animus raises host alerts", "https://github.com/parallax-labs-hq/vela/blob/main/docs/decisions/0005-animus-host-sensor.md") + " What kind of change does this rule watch for?" + reveal("<strong>" + esc(a.rule.name) + "</strong> rated " + SEVW[a.event.severity] + ".")],
+      ["Read the rule", lookup("Vela ADR 0005: how Animus raises host alerts", "https://parallax-labs.org/guides/#0005-animus-host-sensor") + " What kind of change does this rule watch for?" + reveal("<strong>" + esc(a.rule.name) + "</strong> rated " + SEVW[a.event.severity] + ".")],
       ["What changed", lookup("osquery schema: the " + esc(q || "") + " table", "https://osquery.io/schema/") + " Which columns describe the new row? Read them in the raw event under osquery.row." + reveal(esc(a.message || ""))],
       ["Who made it", "Did you, an update, or an installer make this change just now? Check the program's folder and publisher before you decide." + reveal("Removing a startup item, service, task or account you did not create is a decision for the machine's owner. Animus only watches; it never changes the machine.")],
       attackStep, callStep
     ] : [
       ["Read the rule", lookup("Suricata manual: how a rule is written", "https://docs.suricata.io/en/latest/rules/intro.html") + " Find the rule's action, protocol and message, then compare." + reveal("<strong>" + esc(a.rule.name) + "</strong> rated " + SEVW[a.event.severity] + ". " + esc(a.message || "")) ],
-      ["Who talked to whom", lookup("Vela event schema: source and destination fields", "https://github.com/parallax-labs-hq/vela/blob/main/docs/event-schema.md") + " Read source.ip and destination.ip in the raw event." + reveal('<span class="ip">' + esc(a.source.ip) + "</span> → <span class=\"ip\">" + esc(a.destination.ip) + "</span> seen by sensor " + esc(Vela.label(a.vela.sensor)) +
+      ["Who talked to whom", lookup("Vela event schema: source and destination fields", "https://parallax-labs.org/guides/#event-schema") + " Read source.ip and destination.ip in the raw event." + reveal('<span class="ip">' + esc(a.source.ip) + "</span> → <span class=\"ip\">" + esc(a.destination.ip) + "</span> seen by sensor " + esc(Vela.label(a.vela.sensor)) +
         ". Find both on the network map: are they endpoints or network appliances?")],
       ["Which service", lookup("IANA port registry: look up port " + port, "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=" + port) + " What service normally uses it?" + reveal((a.network && a.network.transport ? esc(a.network.transport.toUpperCase()) + " " : "") + "port " + port + (PORTS[port] ? " (" + esc(PORTS[port]) + ")" : "") + ". Is that service expected on the target?")],
       attackStep,

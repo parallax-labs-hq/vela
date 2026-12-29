@@ -42,7 +42,7 @@ sudo vela-firstboot --update
 **Debian (vela-01)**
 
 ```
-for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done; sudo bash vela-setup.sh --update
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done; sudo bash vela-setup.sh --update
 ```
 
    **You should see:** **vela-ready** in the list of commands near the end.

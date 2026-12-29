@@ -99,11 +99,10 @@ cd $env:USERPROFILE\Downloads
 ```
 
 ```
-foreach ($s in "sw-setup.rsc","sw-check.rsc") { Invoke-WebRequest "https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/routeros/$s" -Headers @{ Accept = "application/vnd.github.raw" } -OutFile $s }
+foreach ($s in "sw-setup.rsc","sw-check.rsc") { Invoke-WebRequest "https://parallax-labs.org/get/$s" -UseBasicParsing -OutFile $s }
 ```
 
-The second line downloads both scripts from the official Vela repository
-through GitHub's API, which always serves the newest version.
+The second line downloads the newest version of both scripts from Parallax Labs.
 
 **You should see:** both files listed when you run dir sw-*.
 
@@ -349,4 +348,3 @@ port to a school or district wall jack, switch or Wi-Fi.
 - Switch chip features: https://manual.mikrotik.com/docs/bridging-and-switching/switch-chip-features
 - RouterOS scripting: https://help.mikrotik.com/docs/spaces/ROS/pages/47579229/Scripting
 - Configuration export and reset: https://help.mikrotik.com/docs/spaces/ROS/pages/328155/Configuration+Management
-- GitHub API, repository contents: https://docs.github.com/rest/repos/contents

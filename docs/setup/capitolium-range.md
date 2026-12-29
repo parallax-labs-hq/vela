@@ -214,11 +214,10 @@ labadmin@vela-01:~ $
 In the same window (you are on vela-01), run:
 
 ```
-for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done
 ```
 
-It downloads both scripts from the official Vela repository through
-GitHub's API, which always serves the newest version (no cached copies).
+It downloads the newest version of both scripts from Parallax Labs.
 
 **You should see:** both files listed when you run:
 

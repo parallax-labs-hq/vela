@@ -16,7 +16,7 @@ build and every lab then uses it as it is.
 > yet from start to finish on a real server. If what you see differs from a
 > "You should see" line, report it.
 
-**Scripts** (from the official Vela repository)
+**Scripts** (from [parallax-labs.org/get](https://parallax-labs.org/get/))
 
 | Script | What it does |
 |---|---|
@@ -399,11 +399,10 @@ sudo sed -i 's/^deb cdrom:/# deb cdrom:/' /etc/apt/sources.list
 sudo apt update && sudo apt install -y curl
 ```
 
-4. Download both scripts from the official Vela repository through GitHub's
-   API, which always serves the newest version:
+4. Download the newest version of both scripts from Parallax Labs:
 
 ```
-for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done
 ```
 
 **You should see:** both files listed when you run:
@@ -505,7 +504,7 @@ sudo vela-firstboot --desktop
    Installed **by hand** (steps 2 to 6):
 
 ```
-for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done; sudo bash vela-setup.sh --desktop
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done; sudo bash vela-setup.sh --desktop
 ```
 
 **You should see:** the sign-in screen, with the neon server racks behind it.
@@ -549,7 +548,7 @@ sudo vela-firstboot --student student
    Installed **by hand**:
 
 ```
-for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done; sudo bash vela-setup.sh --student student
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done; sudo bash vela-setup.sh --student student
 ```
 
    **You should see:** **Added student account student**, and later **Done.**
@@ -597,7 +596,7 @@ sudo vela-firstboot --update
    Installed **by hand**:
 
 ```
-for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done; sudo bash vela-setup.sh --update
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done; sudo bash vela-setup.sh --update
 ```
 
 2. Add the students, one of two ways. **One view-only sign-in for the class:**

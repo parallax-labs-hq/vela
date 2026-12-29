@@ -136,6 +136,22 @@ Follow lab-rules.md section 7 (commit straight to `main` for now, `<area>:
   component names such as `sensor` or `ui`.
 - Before every commit: the data-rule check in section 4.
 
+## 6a. Publishing Vela (devices never use GitHub)
+
+This repo can be private. Lab devices, USB installers and the public guides use
+copies on parallax-labs.org, never GitHub:
+
+- **After every push to `main` that touches the guides or the shipped files**
+  (`deploy detego instruo sandbox scenarios scripts ui LICENSE`), run
+  `python scripts/publish-vela.py` in the website repo (this repo next to it),
+  then commit and push that repo. Until then nobody gets the change.
+- Those folders are **public**. Never put an answer key, a secret or an
+  instructor-only file in them: those belong in instructor-resources.
+- Scripts and guides download from `https://parallax-labs.org/get/`. Never
+  write a GitHub address of ours in one, and never put a GitHub key on a device
+  or a USB drive.
+- Links in the panels' help go to `https://parallax-labs.org/guides/#...`.
+
 ## 7. Phase and handoff workflow
 
 - **One project thread per phase or workstream.** Each phase has a handoff

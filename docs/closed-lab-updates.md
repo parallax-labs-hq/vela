@@ -82,15 +82,13 @@ on a USB drive, and install with no network at all.
 3. Open PowerShell and run:
 
 ```powershell
-cd C:\Users\<you>\dev\vela
-git pull
+cd $HOME\Downloads; Invoke-WebRequest "https://parallax-labs.org/get/vela.zip" -UseBasicParsing -OutFile vela.zip; Expand-Archive vela.zip . -Force; cd vela
 powershell -ExecutionPolicy Bypass -File scripts\make-offline-bundle.ps1 -Out E:\vela-bundle
 ```
 
-- The first line moves into your copy of the Vela repository.
-- git pull downloads the latest Vela.
+- The first line downloads the latest Vela and opens its folder.
 - The script downloads Docker, builds the Vela images, saves current
-  detection rules and copies the repository to the drive. Replace E: with
+  detection rules and copies Vela to the drive. Replace E: with
   the drive letter. Expect 1.5 to 2.5 GB.
 
 **Install from it (on the device):**

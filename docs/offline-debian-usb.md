@@ -436,24 +436,19 @@ sudo umount /mnt/usb
 1. Plug the USB drive into the Windows PC. Windows may ask to format one of
    its parts: **click Cancel**. The **EXTRAS** drive appears in File
    Explorer with its own drive letter. Note the letter (for example E:).
-2. Get the latest Vela files (see
-   [Git on Windows](https://parallax-labs.org/guides/#git-on-windows)), then
+2. Download the latest Vela files, then
    run the download script. Replace E: with the EXTRAS letter:
 
 ```powershell
-cd C:\Users\<you>\dev\vela
-```
-
-```powershell
-git pull
+cd $HOME\Downloads; Invoke-WebRequest "https://parallax-labs.org/get/vela.zip" -UseBasicParsing -OutFile vela.zip; Expand-Archive vela.zip . -Force; cd vela
 ```
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\make-usb-extras.ps1 -Out E:\
 ```
 
-- The first line moves into your copy of the Vela repository.
-- git pull downloads the latest Vela, including the script.
+- The first line downloads the latest Vela, including the script, and opens
+  its folder.
 - The script downloads, from the official sites only:
   - **docker folder**: Docker Engine for Debian 13 (containerd.io, docker-ce,
     docker-ce-cli, docker-buildx-plugin, docker-compose-plugin) from

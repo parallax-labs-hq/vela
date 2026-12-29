@@ -129,7 +129,7 @@ Type **yes** at the fingerprint question, then the password.
 **Get the scripts.** Prompt: labadmin@sen-H1:~ $
 
 ```
-for s in vela-setup.sh vela-check.sh; do curl -fsSL -H "Accept: application/vnd.github.raw" -o $s https://api.github.com/repos/parallax-labs-hq/vela/contents/scripts/$s; done
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done
 ```
 
 Then go to [step 2](#step-2-run-the-setup-script).

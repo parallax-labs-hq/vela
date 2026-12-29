@@ -65,7 +65,7 @@ die() { printf '\nmake-auto-usb: %s\n' "$*" >&2; exit 1; }
 for f in vela-setup.sh vela-check.sh auto-usb/preseed-common.cfg auto-usb/pick-disk.sh auto-usb/late.sh \
          auto-usb/vela-firstboot.sh auto-usb/vela-firstboot.service auto-usb/roles.txt auto-usb/vela.templates \
          auto-usb/screens.sh auto-usb/screens.templates auto-usb/check-hardware.sh; do
-  [[ -f "$HERE/$f" ]] || die "missing $HERE/$f. Run this from your copy of the vela repository (git pull first)."
+  [[ -f "$HERE/$f" ]] || die "missing $HERE/$f. Download Vela again: https://parallax-labs.org/get/vela.zip"
 done
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
 
@@ -228,7 +228,7 @@ add_smart() {
 if add_smart; then echo "   OK  The installer can read a drive's own health report (smartctl)."
 else rm -rf "$V/smart"; echo "   Note: the installer will check drives without their own health report."; fi
 echo "$ACCOUNT" > "$V/account"
-commit=$(git -C "$HERE" rev-parse --short HEAD 2>/dev/null || echo unknown)
+commit=$(git -C "$HERE" rev-parse --short HEAD 2>/dev/null || cut -d" " -f1 "$HERE/../VERSION" 2>/dev/null || echo unknown)
 echo "built $(date -u '+%Y-%m-%d %H:%MZ') from vela $commit, $name; ops browser $BROWSER, Metasploit $MSF, prefix ${PREFIX:-none}" > "$V/built"
 
 # Role files and menu entries, one per line of roles.txt.

@@ -22,7 +22,7 @@ with no lecture needed.
 ## The campaigns
 
 The full day-by-day path, with the course's own projects and AI labs in
-between, is the course's [project path](https://github.com/parallax-labs-hq/apsec-course-repo/blob/main/course-guide/project-path.md).
+between, is the course's [project path](https://parallax-labs.org/ai-edu/ap-cybersecurity-course/course-guide/project-path/).
 
 | Campaign | Unit | Days | What the team does | Missions (archived review labs) | Mode |
 |---|---|---|---|---|---|
@@ -90,7 +90,7 @@ All the rules in [Student labs](../../student-labs.md#rules-every-lab-follows),
 plus:
 
 - **Authorization, isolation, consent** (the course's
-  [attack-lab safety rules](https://github.com/parallax-labs-hq/apsec-course-repo/blob/main/course-guide/attack-lab-safety.md)).
+  [attack-lab safety rules](https://ap-cybersecurity.parallax-labs.org/start/#attack-lab-safety)).
   Every mission opens with them. Attacks run **only** from sen-RT1, **only**
   against the lab devices the mission names, on the closed lab network
   (hard rule 2). Every student has a signed lab agreement and the range
@@ -109,7 +109,7 @@ plus:
   companies are invented. Every campaign happens in
   [Kestrel Bay](../kestrel-bay.md), a made-up harbor city. The course's
   lab companies are
-  [Left Coast Boardshop and WorstBuy](https://github.com/parallax-labs-hq/apsec-course-repo/blob/main/course-guide/lab-company.md);
+  [Left Coast Boardshop and WorstBuy](https://ap-cybersecurity.parallax-labs.org/start/#our-lab-company);
   College Board settings that fit neither keep their setting with a
   made-up Kestrel Bay name (Harbor Point Clinic, the Eastside Community
   Shelter, the submarine Deep Lantern). The practice store on ep-10 runs
