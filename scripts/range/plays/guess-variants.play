@@ -1,0 +1,67 @@
+# summary: SSH password guessing at two speeds, for the detection-tuning lesson (Campaign 7 Mission C)
+# runs-on: redteam
+# labs: cyb-p07
+# A red-team play. It guesses SSH passwords against ONE scoped host two ways, so
+# the team can see which a signature or a rate threshold catches: a fast run
+# (loud, many tries a second) and a slow run (a few tries a minute, meant to
+# stay under a threshold). It wraps hydra and only touches a host in the loaded
+# scope; nothing on the target is changed. The made-up accounts and passwords
+# are keys from the instructor pack, not here.
+#   sudo vela-play guess-variants --fast --target 10.44.0.61 --user staff --list data/pw-cyb-p11.txt
+#   sudo vela-play guess-variants --slow --target 10.44.0.61 --users data/users-cyb-p11.txt --list data/pw-cyb-p11.txt
+#   sudo vela-play guess-variants --stop
+#   vela-play guess-variants --status
+# Options (either mode):
+#   --target A       the one host to try (required; must be in the scope)
+#   --user U         one username, or --users FILE (one per line)
+#   --list FILE      the password list (from the pack's data/)
+#   --from-page URL  build the list from this scoped page (cewl) instead
+# Fast is hydra at 16 parallel; slow is 1 at a time with a pause between tries.
+!
+_packfile() { if [[ -r "$1" ]]; then echo "$1"; elif [[ -r "$DATA_DIR/${1#data/}" ]]; then echo "$DATA_DIR/${1#data/}"; else echo "$1"; fi; }
+
+_guess() {   # _guess MODE ARGS...
+  need_tool hydra
+  local mode="$1"; shift
+  local tgt="" user="" users="" page="" list=""
+  while [[ $# -gt 0 ]]; do case "$1" in
+    --target) tgt="$2"; shift 2 ;; --user) user="$2"; shift 2 ;; --users) users="$2"; shift 2 ;;
+    --from-page) page="$2"; shift 2 ;; --list) list="$2"; shift 2 ;;
+    *) die "guess-variants: unknown option $1" ;; esac; done
+  [[ -n "$tgt" ]] || die "give --target (one host in the scope)."
+  target "$tgt"
+  [[ -n "$user" || -n "$users" ]] || die "give --user U or --users FILE (the made-up lab accounts; they come with the pack)."
+  [[ -n "$users" ]] && users=$(_packfile "$users"); [[ -n "$list" ]] && list=$(_packfile "$list")
+  # Build or find the password list.
+  local pw="$STATE_DIR/words.txt"
+  if [[ -n "$list" ]]; then
+    [[ -r "$list" ]] || die "no password list at $list (it ships in the pack's data/)."
+    cp "$list" "$pw"
+  elif [[ -n "$page" ]]; then
+    need_tool cewl
+    local host; host=$(sed -E 's#https?://([^/:]+).*#\1#' <<<"$page"); target "$host"
+    cewl -d 1 -m 4 -w "$pw" "$page" >/dev/null 2>&1 || die "cewl could not read $page."
+  else
+    die "give --list FILE or --from-page URL."
+  fi
+  local uarg; [[ -n "$users" ]] && { [[ -r "$users" ]] || die "no user list $users"; uarg=(-L "$users"); } || uarg=(-l "$user")
+  local rate wait
+  case "$mode" in
+    fast) rate=16; wait=0 ;;   # loud
+    slow) rate=1;  wait=5 ;;   # a few tries a minute, under a rate threshold
+  esac
+  bg_start guess-variants hydra -t "$rate" -W "$wait" -f "${uarg[@]}" -P "$pw" -o "$STATE_DIR/hits-$mode.txt" "ssh://$tgt"
+  say "  $mode ssh guessing on $tgt (~$rate parallel, ${wait}s between); watch Vela for the SSH login-guessing alert"
+}
+
+play_fast() { _guess fast "$@"; }
+play_slow() { _guess slow "$@"; }
+play_stop() { bg_stop guess-variants; }
+play_status() {
+  bg_status guess-variants
+  local f
+  for f in "$STATE_DIR"/hits-*.txt; do
+    [[ -s "$f" ]] && { say "  found (for the answer key, kept private): ${f##*/}"; sed 's/^/    /' "$f"; }
+  done
+  true
+}

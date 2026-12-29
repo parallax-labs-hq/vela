@@ -103,7 +103,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Rule file | A copy of sen-N1's local rules saved (sudo cp /opt/vela/detego/sensor/rules/vela-local.rules ~/vela-local.rules.bak) |
 | Normal traffic | Range play **office-traffic** running on ep-01 for the whole lab, so there is a "normal" |
-| Red | Range plays **scan-variants** *(to build)* (fast, slow and randomized-order port scans) and **guess-variants** *(to build)* (fast and slow SSH guessing) ready on sen-RT1 |
+| Red | Range plays **scan-variants** (fast, slow and randomized-order port scans) and **guess-variants** (fast and slow SSH guessing) ready on sen-RT1 |
 
 ## What you learn
 
@@ -486,10 +486,11 @@ Run **office-traffic --stop** and turn the anomaly threshold off (**Event rate**
 - Anomaly threshold in the Event rate panel: **built 2026-12-29 (draft)**. It
   counts per address and per clock minute, and works for students with an
   analyst sign-in.
-- Range plays **scan-variants** and **guess-variants** *(to build)*: timed
-  variants (fast, slow and randomized-order) of the built **port-scan** and
-  **guess-ssh** plays, so the detection scorecard in Part B can compare speeds.
-  Mission C needs them before it runs on gear; the single-speed port-scan and
-  guess-ssh plays exist but don't cover the slow and random variants the
+- Range plays **scan-variants** and **guess-variants** are **built**
+  (2026-12-29, draft): timed variants (fast, slow and randomized-order) of the
+  built **port-scan** and **guess-ssh** plays, so the detection scorecard in
+  Part B can compare speeds. scan-variants has `--fast`, `--slow`, `--random`;
+  guess-variants has `--fast`, `--slow`. The single-speed port-scan and
+  guess-ssh plays stay for the first contact; these cover the slow and random variants the
   scorecard measures.
 - Follows naturally into the course's AI lab "Set the threshold".

@@ -1,0 +1,65 @@
+# summary: port scans at different speeds and orders, for the detection-tuning lesson (Campaign 7 Mission C)
+# runs-on: redteam
+# labs: cyb-p07
+# A red-team play. It runs the same port scan three ways so the team can see
+# which a signature or an anomaly threshold catches: a fast scan (loud, easy to
+# catch), a slow scan (one that trickles under a rate threshold) and a
+# randomized-order scan (ports and hosts shuffled, to dodge a simple pattern).
+# It wraps nmap and only ever touches hosts in the loaded scope; nothing on a
+# target is changed. Results are saved for the analyst to compare.
+#   sudo vela-play scan-variants --fast                 fast scan of the scope hosts
+#   sudo vela-play scan-variants --slow --target 10.44.0.61   slow scan of one host
+#   sudo vela-play scan-variants --random               randomized-order scan
+#   sudo vela-play scan-variants --stop                 stop a running scan
+#   vela-play scan-variants --status
+# Options (any mode):
+#   --target A   scan only this host (must be in the scope); default is every scope host
+#   --top N      scan the top N ports (default 200, so the slow scan finishes in class)
+# The slow scan runs in the background (it is meant to take a while); watch Vela
+# while it trickles.
+!
+_targets_and_top() {   # parse --target/--top; echo targets, last line TOP=N
+  local only="" top=200
+  while [[ $# -gt 0 ]]; do case "$1" in
+    --target) only="$2"; shift 2 ;; --top) top="$2"; shift 2 ;;
+    *) die "scan-variants: unknown option $1" ;; esac; done
+  [[ "$top" =~ ^[0-9]+$ ]] || die "--top takes a number."
+  if [[ -n "$only" ]]; then target "$only"; echo "$only"; else mapfile -t hs < <(scope_hosts); printf '%s\n' "${hs[@]}"; fi
+  echo "TOP=$top"
+}
+
+_scan() {   # _scan MODE ARGS...
+  need_tool nmap
+  local mode="$1"; shift
+  mapfile -t lines < <(_targets_and_top "$@")
+  local top="${lines[-1]#TOP=}"; unset 'lines[-1]'
+  [[ ${#lines[@]} -gt 0 ]] || die "the scope has no targets."
+  local ts; ts=$(date -u +%H%M%S); local out="$STATE_DIR/$mode-$ts"
+  local nmap_opts
+  case "$mode" in
+    fast)   nmap_opts="-T4" ;;                                   # loud and quick
+    slow)   nmap_opts="-T1 --scan-delay 2s --max-parallelism 1" ;;  # trickle, under a rate threshold
+    random) nmap_opts="-T3 --randomize-hosts" ;;                 # nmap already shuffles port order
+  esac
+  # Write a small runner so the (slow) scan can run in the background cleanly.
+  local script="$STATE_DIR/run-$mode-$ts.sh"
+  { echo '#!/bin/bash'
+    local h
+    for h in "${lines[@]}"; do
+      printf 'nmap -sS -sV %s --top-ports %s -oN %q %q >/dev/null 2>&1 || true\n' \
+        "$nmap_opts" "$top" "$out-$h.txt" "$h"
+    done
+  } > "$script"
+  say "  $mode scan of: ${lines[*]} (top $top ports) -> $out-*.txt"
+  bg_start scan-variants bash "$script"
+  ok "Started the $mode scan (journalctl -u vela-play-scan-variants; results in $out-*.txt)"
+}
+
+play_fast()   { _scan fast "$@"; }
+play_slow()   { _scan slow "$@"; }
+play_random() { _scan random "$@"; }
+play_stop()   { bg_stop scan-variants; }
+play_status() {
+  bg_status scan-variants
+  ls -1 "$STATE_DIR"/{fast,slow,random}-* 2>/dev/null | sed 's/^/  /' || say "  no scans run yet"
+}
