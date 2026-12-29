@@ -8,9 +8,12 @@ Every panel in Vela, what it shows, and how it ties to course and certification 
 | [Class network](network-map.md) | The devices on the lab network and how they connect. |
 | [Network Map](map-app.md) | Every device Vela has found, drawn as a map you can rearrange, by connection or by room. |
 | [Threat map](threat-map.md) | Where alerted traffic appears to come from. |
-| [Event rate](event-rate.md) | How many events and alerts the sensors record each second. |
+| [Event rate](event-rate.md) | How many events and alerts the sensors record each second, and the anomaly threshold. |
 | [Top talkers](top-talkers.md) | The devices sending and receiving the most traffic, with the ports and protocols they use. |
-| [Event stream](event-stream.md) | Every event as it arrives, one line each. |
+| [Event stream](event-stream.md) | Every event as it arrives, one line each, and a search through all of them. |
+| [Saved detections](saved-detections.md) | Searches your team turned into detections, on or off, with a test against the stored events. |
+| [Red vs blue score](team-score.md) | One round at a time: red's steps, blue's calls, the points and each team's detection coverage. |
+| [AI triage helper](ai-helper.md) | What a small AI model thinks of each group of alerts, for your team to check. |
 | [ATT&CK techniques](attack-techniques.md) | Alerts grouped by MITRE ATT&CK technique: what the attacker was trying to do, not just what traffic was seen. |
 | [Scenario steps](scenario-steps.md) | The steps of the current practice scenario. |
 | [Hardware check](hardware-check.md) | Whether each device's own parts are healthy, and what to do when one is not. |

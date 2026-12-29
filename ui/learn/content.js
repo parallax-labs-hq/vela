@@ -121,6 +121,36 @@
       notes: "Map fields to OSI layers on the board: IP addresses at layer 3, ports at layer 4, protocol names at layer 7."
     },
 
+    "saved-detections": {
+      docs: [["Elastic Common Schema field reference", "https://www.elastic.co/guide/en/ecs/current/ecs-field-reference.html", "standard"], ["MITRE ATT&CK: Enterprise techniques", "https://attack.mitre.org/techniques/enterprise/", "standard"]],
+      targets: ["apcyb:3.5", "apcyb:5.6", "apcyb:skill-3.D", "secplus:4.4"],
+      what: "Searches your team turned into detections. Each one raises an alert when a new event matches, or when one address matches more often than a limit.",
+      terms: [["Detection", "A rule that turns matching events into an alert."], ["False positive", "An alert about something harmless."], ["False negative", "An attack that raised no alert."], ["Threshold", "The count above which something normal becomes worth a look."]],
+      questions: ["Could a normal customer set this off?", "What would an attacker change to slip past it?", "Which is worse for this company: a missed attack or a false alarm?"],
+      deep: { title: "Before you trust it", rows: [["Test it", "Count the hits on stored events."], ["Check the hits", "How many are harmless? Those are false positives."], ["Sharpen it", "Leave out what is normal with a minus sign."], ["Ask what it misses", "Those are false negatives."]] },
+      notes: "Have pairs test each other's detections on the stored events and argue over the false positives. A detection is saved for the whole class, so agree on names first."
+    },
+
+    "team-score": {
+      docs: [["NIST SP 800-115: technical security testing", "https://csrc.nist.gov/pubs/sp/800/115/final", "standard"], ["MITRE ATT&CK: Enterprise techniques", "https://attack.mitre.org/techniques/enterprise/", "standard"]],
+      targets: ["apcyb:3.5", "apcyb:2.1.G", "apcyb:skill-3.D", "secplus:4.8"],
+      what: "One round at a time: red attacks, blue calls what it sees, and the white team marks both. Vela keeps the score and the detection coverage of each team.",
+      terms: [["White team", "The referees. They open and close each round and settle disputes."], ["Objective", "What red tries to reach. It counts only with evidence."], ["Gap", "A red step with no alert and no call."], ["Rules of engagement", "The written limits red signs before a round."]],
+      questions: ["Which red step did nobody see, and what would have caught it?", "How long did blue need, and what slowed it down?", "Did a response hurt users more than the attack?"],
+      deep: { title: "How points work", rows: [["Red, 3 points", "An objective reached, with evidence"], ["Blue, 1 point", "A red step called within 5 minutes"], ["Blue, 2 points", "An objective red tried and did not reach"], ["Gap", "No points, and it goes in the report"]] },
+      notes: "Turn sign-in on first. While a round is open, only admins see red's steps. Log each step as it happens, because the five minutes count from there."
+    },
+
+    "ai-helper": {
+      docs: [["ADR 0011: the AI triage helper", "https://github.com/parallax-labs-hq/vela/blob/main/docs/decisions/0011-ai-triage-helper.md", "vela"], ["OWASP: prompt injection", "https://genai.owasp.org/llmrisk/llm01-prompt-injection/", "standard"], ["NIST AI Risk Management Framework", "https://www.nist.gov/itl/ai-risk-management-framework", "standard"]],
+      targets: ["apcyb:1.5", "apcyb:3.5", "apcyb:skill-3.D", "secplus:4.4"],
+      what: "A small AI model on the Vela server reads each group of alerts and suggests a stage, a priority and how sure it is. It never changes an alert. At least one call in every run is wrong: your team finds it.",
+      terms: [["Confidence", "How sure the model says it is. It can be very sure and wrong."], ["Evidence", "The alerts the model points to. Open them and check."], ["Triage", "Deciding what each alert is and what to do first."], ["Prompt injection", "Text written to trick an AI into a wrong answer."]],
+      questions: ["What in the alerts proves or disproves this call?", "Was it surest when it was wrong?", "Which decisions should this helper never make alone?"],
+      deep: { title: "Check a call", rows: [["Open the evidence", "Does it show what the helper says?"], ["Look at the ports and the count", "One port again and again is guessing, many ports is a scan."], ["Ask what is missing", "Is there any sign that someone got in?"], ["Then answer", "Agree, disagree or can't tell, with proof."]] },
+      notes: "Sign in as an admin to see which call is wrong and whether Vela planted it. Don't project that view."
+    },
+
     "attack-techniques": {
       docs: [["MITRE ATT&CK: Enterprise techniques", "https://attack.mitre.org/techniques/enterprise/", "standard"]],
       targets: ["apcyb:3.1.A", "apcyb:4.1", "apcyb:skill-3.D", "netplus:4.2", "ccna:5.1"],

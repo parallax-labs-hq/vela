@@ -31,8 +31,9 @@
       }
 
       function where(a) {   // network alerts: from -> to; ANIMUS host alerts: the change itself
-        if (!a.source) return esc(a.message || (a.host && a.host.name) || "");
-        return '<span class="ip">' + a.source.ip + "</span> → <span class=\"ip\">" + a.destination.ip + (a.destination.port != null ? ":" + a.destination.port : "") + "</span>";
+        if (!a.source || !a.source.ip) return esc(a.message || (a.host && a.host.name) || "");
+        var to = a.destination && a.destination.ip ? esc(a.destination.ip) + (a.destination.port != null ? ":" + esc(a.destination.port) : "") : "";
+        return '<span class="ip">' + esc(a.source.ip) + "</span>" + (to ? ' → <span class="ip">' + to + "</span>" : "");
       }
       function render() {
         var shown = alerts.filter(function (a) { return (!filter || a.event.severity === filter) && (compact || stateOk(a)); }).slice(0, compact ? 7 : 150);
@@ -53,8 +54,9 @@
         detail.innerHTML = '<span class="sev sev-' + a.event.severity + '">' + SEV[a.event.severity] + "</span>" +
           "<h3>" + esc(a.rule.name) + "</h3>" + explainHtml(a) + triageHtml(a) +
           "<dl><dt>SENSOR</dt><dd>" + Vela.label(a.vela.sensor) + "</dd>" +
-          (a.source ? '<dt>FROM</dt><dd class="ip">' + a.source.ip + (a.source.port != null ? ":" + a.source.port : "") + "</dd>" +
-            '<dt>TO</dt><dd class="ip">' + a.destination.ip + (a.destination.port != null ? ":" + a.destination.port : "") + (a.destination.domain ? " (" + a.destination.domain + ")" : "") + "</dd>"
+          (a.source && a.source.ip ? '<dt>FROM</dt><dd class="ip">' + esc(a.source.ip) + (a.source.port != null ? ":" + esc(a.source.port) : "") + "</dd>" +
+            (a.destination && a.destination.ip ? '<dt>TO</dt><dd class="ip">' + esc(a.destination.ip) + (a.destination.port != null ? ":" + esc(a.destination.port) : "") + (a.destination.domain ? " (" + esc(a.destination.domain) + ")" : "") + "</dd>" : "") +
+            (a.url && a.url.path ? "<dt>REQUEST</dt><dd>" + esc(a.url.path) + "</dd>" : "")
             : "<dt>CHANGE</dt><dd>" + esc(a.message || "") + "</dd>") +
           "<dt>ATT&amp;CK</dt><dd>" + tech + "</dd>" +
           "<dt>MODE</dt><dd>" + a.vela.mode + " · " + a.vela.source + "</dd></dl>" +
@@ -140,6 +142,10 @@
         });
       });
 
+      if (!compact) feed.on("show-alert", function (id) {   // the AI helper points at its evidence
+        var a = alerts.find(function (x) { return x.event.id === id; }); if (!a) return;
+        show(a); var li = ul.querySelector('[aria-selected="true"]'); if (li) li.scrollIntoView({ block: "nearest" });
+      });
       feed.on("alert", function (a) {
         if (seen[a.event.id]) return; seen[a.event.id] = true;
         if (blue) blue.remember(a);

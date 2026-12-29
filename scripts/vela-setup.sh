@@ -1642,6 +1642,10 @@ fi
 if [[ "$ROLE" == server && -f /opt/vela/scripts/vela-ctfd ]]; then
   install -m 755 /opt/vela/scripts/vela-ctfd /usr/local/sbin/vela-ctfd
 fi
+# vela-helper: the AI triage helper (ADR 0011). Off until asked for.
+if [[ "$ROLE" == server && -f /opt/vela/scripts/vela-helper ]]; then
+  install -m 755 /opt/vela/scripts/vela-helper /usr/local/sbin/vela-helper
+fi
 ok "Role recorded in $ROLEFILE"
 if [[ "${FIRST_BACKUP:-no}" == yes ]]; then
   /usr/local/sbin/vela-backup --quiet >/dev/null 2>&1 && ok "First backup made (/var/backups/vela)" \
@@ -1663,6 +1667,7 @@ command -v vela-backup >/dev/null && cmds+=", vela-backup, vela-restore"
 command -v vela-accounts >/dev/null && cmds+=", vela-accounts"
 command -v vela-https >/dev/null && cmds+=", vela-https"
 command -v vela-ctfd >/dev/null && cmds+=", vela-ctfd"
+command -v vela-helper >/dev/null && cmds+=", vela-helper"
 command -v vela-wiring >/dev/null && cmds+=", vela-wiring"
 command -v vela-ready >/dev/null && cmds+=", vela-ready"
 [[ "$TARGETS" == yes && -x "$INSTANCES" ]] && cmds+=", vela-instances"

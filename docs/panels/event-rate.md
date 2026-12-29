@@ -6,6 +6,14 @@
 
 How many events and alerts the sensors record each second. The useful skill is knowing what normal looks like, so a change stands out.
 
+## The anomaly threshold
+
+Under the chart, open **Anomaly threshold**, type a number and press **Turn on**. Vela raises an alert when one address opens more connections than that in one minute.
+
+- Watch normal traffic for ten minutes first, then pick a number above it.
+- The alert can come about a minute late: the sensor reports a connection when it ends.
+- Each address raises at most one alert a minute.
+
 ## Manuals and references
 
 Analysts learn a tool from its manuals. Start here.

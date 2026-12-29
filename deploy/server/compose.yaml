@@ -19,7 +19,8 @@ services:
       VELA_TLS_DIR: /etc/vela/tls   # https (sudo vela-https); no certificate there = http only
       VELA_CTFD_URL: ${VELA_CTFD_URL:-}         # these two are written by sudo vela-ctfd on
       VELA_CTFD_TOKEN: ${VELA_CTFD_TOKEN:-}
-    networks: [default, ctfd]
+      VELA_HELPER_URL: ${VELA_HELPER_URL:-}     # written by sudo vela-helper on
+    networks: [default, ctfd, helper]
     volumes:
       - ${VELA_DATA_ROOT:-/var/lib/vela}/store:/var/lib/vela
       - /etc/vela/tls:/etc/vela/tls:ro
@@ -59,6 +60,28 @@ services:
     mem_limit: 1g
     pids_limit: 200
 
+  # The AI triage helper's model (ADR 0011). Off until sudo vela-helper on. No port, no way out: only
+  # vela-store can ask it. It reads what vela-store sends and answers; it cannot act on anything.
+  vela-helper:
+    profiles: [ai]
+    image: docker.io/docker/model-runner@sha256:6ec669437f749139f3b092c149d8d574b9076410e9a054bef7f31ad23f69a091   # llama.cpp's server, a fixed version
+    entrypoint: [/app/llama-server]
+    command: [-m, /models/helper.gguf, --host, 0.0.0.0, --port, "8080", -c, "4096", -np, "1", -t, "${VELA_HELPER_THREADS:-2}", --reasoning-budget, "0", --no-webui]
+    restart: unless-stopped
+    networks: [helper]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    volumes:
+      - ${VELA_DATA_ROOT:-/var/lib/vela}/ai:/models:ro
+    healthcheck: { disable: true }            # the image checks a program Vela does not use
+    cpus: ${VELA_HELPER_THREADS:-2}
+    mem_limit: 4g
+    pids_limit: 100
+
 networks:
   ctfd:
+    internal: true
+  helper:
     internal: true

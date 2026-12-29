@@ -303,6 +303,7 @@ case "$ROLE" in
     systemctl is-enabled --quiet osqueryd 2>/dev/null && warn "osqueryd is set to start; Vela uses osqueryi only" || pass "osqueryd service off (Vela asks osqueryi)"
     [[ -x /usr/local/bin/vela-animus ]] && pass "vela-animus command installed" || fail "vela-animus missing. Run: sudo vela-setup --update"
     [[ -x /usr/local/bin/vela-practice ]] && pass "vela-practice command installed" || fail "vela-practice missing. Run: sudo vela-setup --update"
+    [[ -x /usr/local/bin/vela-watch ]] && pass "vela-watch command installed" || fail "vela-watch missing. Run: sudo vela-setup --update"
     for t in iperf3 tcpdump tracepath; do
       command -v "$t" >/dev/null && pass "Lab tool: $t" || fail "Lab tool missing: $t. Run sudo vela-setup on the update network"
     done
@@ -537,6 +538,12 @@ if [[ "$ROOT" == yes ]] && grep -q '^VELA_CTFD_URL=.' /etc/vela/vela.env 2>/dev/
   section "CTFd"
   if curl -fsS -m 10 --cacert /etc/vela/tls/vela.crt -o /dev/null https://localhost:8444/login 2>/dev/null; then pass "CTFd answers on port 8444"
   else fail "CTFd does not answer (sudo vela-ctfd shows why; or: sudo systemctl restart vela, wait 1 minute, check again)"; fi
+fi
+
+if [[ "$ROOT" == yes ]] && grep -q '^VELA_HELPER_URL=.' /etc/vela/vela.env 2>/dev/null && command -v vela-helper >/dev/null; then
+  section "AI triage helper"
+  if vela-helper >/dev/null 2>&1; then pass "The AI helper answers"
+  else fail "The AI helper does not answer (sudo vela-helper shows why)"; fi
 fi
 
 students=$(getent group vela-student | cut -d: -f4 | tr ',' ' ')

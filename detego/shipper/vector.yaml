@@ -154,6 +154,8 @@ transforms:
         .network.protocol = e.app_proto
         .suricata.flow_id = e.flow_id
       }
+      # A flow is reported when it ends; its start is what a per-minute count needs.
+      if t == "flow" { .event.start = e.flow.start }
 
       if t == "alert" {
         # Suricata: 1 = most severe. Vela: 1 LOW, 2 MED, 3 HIGH, 4 CRIT.

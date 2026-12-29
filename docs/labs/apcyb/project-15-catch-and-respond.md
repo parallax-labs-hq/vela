@@ -52,6 +52,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Honeypot | sen-H1 at 10.44.0.45 runs a fake file server (SSH, an FTP file share, telnet and a storage box's web sign-in page; every sign-in is refused and recorded) and reports every touch to Vela as an alert ([Provision sen-H1](../../setup/provision-sen-h1.md), draft) |
+| Animus | Running on ep-02: sudo vela-animus start --ack owner-or-consent --bind 10.44.0.62 |
 | File server | Range play **file-server** on ep-02 creates /srv/share with made-up folders (contracts, payroll, menus) and the made-up staff accounts |
 | Red | The practice card (instructor site) gives the red cell its mission and one leaked staff password |
 
@@ -145,6 +146,17 @@ files, hashes and access logs).
    ```
 
    Official manual: [auditctl](https://manpages.debian.org/trixie/auditd/auditctl.8.en.html).
+
+   Then let **Animus** raise an alert on the same file, and on every file in
+   the folder:
+
+   ```
+   sudo vela-watch add /srv/share/contracts
+   ```
+
+   It shows at http://10.44.0.62:8040 within a minute: **READ**, **CHANGED**,
+   **GONE** or **NEW**. It can't say who did it. The audit log can. The hash
+   baseline in step 3 reads every contract, so run it first, or expect alerts.
 3. **Hash baseline.** Fingerprint every real contract and save the list
    off the server:
 
@@ -172,7 +184,9 @@ files, hashes and access logs).
    sha256sum -c --quiet ~/baseline.sha256
    ```
 
-   (The audit log for the honeyfile is sudo ausearch -k honeyfile.)
+   (The audit log for the honeyfile is sudo ausearch -k honeyfile. This check
+   reads every file, so Animus shows **READ** for them too. Which alerts are
+   yours?)
 
 ### Part C: Count the misses (50 minutes)
 
@@ -244,13 +258,25 @@ server logs).
    |---|---|---|---|---|---|
    | | | | | | |
 
-6. **Find the same attacks in Vela** (**Event stream** search). Which
-   was faster: the command line or the panel?
+6. **Find the same attacks in Vela.** Open **Hunt** and search the **Event
+   stream**. It shows the hits, the first and last time, and the addresses:
+
+   | Search | Finds |
+   |---|---|
+   | path:union\|select\|%27 | Any of these words in the page address |
+   | path:../\|%2e%2e | Someone climbing out of the web folder |
+   | length(path)>500 | Very long requests |
+   | status:200 from:10.44.0.48 | What worked, from one address |
+   | path:union -status:500 | A minus sign leaves something out |
+
+   Which was faster: the command line or the panel?
 
 ### Part C: Turn it into detections (50 minutes)
 
 7. **The detection writer** turns the two best searches into Vela
-   detections *(to build)* and runs them against the week.
+   detections: search, then **Save as detection**. Under **Saved detections**,
+   **Test on stored events** runs one against the week, and from then on new
+   matches raise an alert.
 8. **Score**: the range lead reveals the hidden answer count per attack
    type (not the lines). Work out each search's false negatives.
 9. **The lead analyst writes the report**: what attacked the store this
@@ -403,14 +429,16 @@ sudo rm -r ~/store-logs
   older plan said the "guest" sign-in would work; that needs Cowrie).
   The **honeypot --reset** range play is still to build.
 - auditd adds small CPU cost on ep-02 with one watch.
-- Animus file watch *(to build)* could replace the auditctl step later.
+- Animus file watch: **built 2026-12-29 (draft)**, the command vela-watch. The
+  auditctl step stays, because Animus can't say who read a file.
 
 ### From Mission B
 
 - Range play web-week *(to build)*: same engine as badge-week; Combined
   Log Format lines with made-up addresses in 10.44.0.0/16 and .example
   hostnames; hidden answers saved for the instructor site only.
-- Vela detections from a saved search *(to build)*.
+- Vela detections from a saved search: **built 2026-12-29 (draft)**. Students
+  need an analyst sign-in. Tested in the cloud with 50,000 made-up log lines.
 - The foreshadow question hints at the capstone without naming it.
 
 ### From Mission C

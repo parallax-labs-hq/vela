@@ -23,6 +23,7 @@ import ssl
 import threading
 import time
 import uuid
+import urllib.parse
 import urllib.request
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -51,6 +52,9 @@ except ImportError:   # pragma: no cover
 
 import vela_accounts   # next to this file
 import vela_ctfd
+import vela_detect
+import vela_helper
+import vela_score
 
 
 def env(name, default=""):
@@ -75,6 +79,8 @@ CFG = {
     "ctfd_url": env("VELA_CTFD_URL"),
     "ctfd_token": env("VELA_CTFD_TOKEN"),
     "ctfd_port": int(env("VELA_CTFD_PORT", "8444")),
+    # The AI triage helper's model (ADR 0011), when sudo vela-helper turned it on. Empty = not installed.
+    "helper_url": env("VELA_HELPER_URL"),
     "ui_dir": env("VELA_UI_DIR", str(Path(__file__).resolve().parent.parent.parent / "ui")),
     "retention_hours": float(env("VELA_RETENTION_HOURS", "72")),
     "forward_url": env("VELA_FORWARD_URL"),
@@ -298,6 +304,7 @@ class Store:
             self.db.execute("CREATE TABLE IF NOT EXISTS wiring(id INTEGER PRIMARY KEY CHECK(id=1), doc TEXT)")
             # The latest hardware check of each device, from vela-hardware.
             self.db.execute("CREATE TABLE IF NOT EXISTS hardware(device TEXT PRIMARY KEY, checked REAL, doc TEXT)")
+            self.db.execute("CREATE TABLE IF NOT EXISTS settings(name TEXT PRIMARY KEY, value TEXT)")
             self.db.execute("CREATE INDEX IF NOT EXISTS ev_event_id ON events(json_extract(doc, '$.event.id'))")
 
     def add(self, events):
@@ -310,10 +317,26 @@ class Store:
             self.db.executemany("INSERT INTO events(ts,received,kind,dataset,severity,sensor,mode,doc) VALUES(?,?,?,?,?,?,?,?)", rows)
             self.db.execute("COMMIT")
 
-    def recent(self, kind=None, limit=200):
+    def setting(self, name, default=None):
+        with self.lock:
+            row = self.db.execute("SELECT value FROM settings WHERE name=?", (name,)).fetchone()
+        return json.loads(row[0]) if row else default
+
+    def set_setting(self, name, value):
+        with self.lock:
+            self.db.execute("INSERT OR REPLACE INTO settings(name,value) VALUES(?,?)", (name, json.dumps(value)))
+
+    def remove_batch(self, batch):
+        """Delete the practice events a range play loaded under this tag, and nothing else."""
+        with self.lock:
+            return self.db.execute("DELETE FROM events WHERE instr(doc, ?) > 0 AND json_extract(doc, '$.vela.batch')=?", (json.dumps(batch), batch)).rowcount
+
+    def recent(self, kind=None, limit=200, since=0):
         q, args = "SELECT doc FROM events", []
         if kind:
             q += " WHERE kind=?"; args.append(kind)
+            if since:
+                q += " AND received>=?"; args.append(since)
         q += " ORDER BY id DESC LIMIT ?"; args.append(int(limit))
         with self.lock:
             return [json.loads(r[0]) for r in self.db.execute(q, args)]
@@ -423,7 +446,7 @@ class Store:
 
     def alerts(self, state=None, limit=200):
         """Recent alerts with their triage merged in as vela.triage."""
-        docs = self.recent("alert", limit if not state else 2000)
+        docs = self.recent("alert", limit if not state else 2000, self.setting("queue_since", 0))
         tri = self.triage_of([d["event"]["id"] for d in docs if d.get("event", {}).get("id")])
         out = []
         for d in docs:
@@ -661,8 +684,14 @@ HOST_FACTS = {}   # ANIMUS: sensor -> latest vela.host_facts from detego/host/ve
 HOST_CHECK = {"requested": 0.0}   # ANIMUS "Check now": vela-host asks osquery at once when this is newer than its last round
 
 
-def ingest(events, store, forward=True):
-    keep = []
+DETECTIONS = None   # vela_detect.Detections, set by main(): searches saved as detections
+SCORES = None       # vela_score.Scores
+HELPER = None       # vela_helper.Helper, when the AI helper is installed
+
+
+def ingest(events, store, forward=True, bulk=False):
+    """bulk: a range play loading practice records. They skip the per-second limit, and stay on this server."""
+    keep, raised = [], []
     for e in events:
         e = normalize(e)
         if e is None:
@@ -731,7 +760,9 @@ def ingest(events, store, forward=True):
             if forward and CFG["forward_url"]:
                 _forward(e)
             continue
-        if e["event"].get("kind") != "alert" and CFG["store_events_per_sec"]:
+        if DETECTIONS and CFG["mode"] != "ANIMUS":
+            raised += filter(None, map(normalize, DETECTIONS.see(e, _epoch((e.get("event") or {}).get("start") or e.get("@timestamp"), time.time()))))
+        if e["event"].get("kind") != "alert" and CFG["store_events_per_sec"] and not bulk:
             sec = int(time.time())
             if STORE_BUDGET["sec"] != sec:
                 STORE_BUDGET.update(sec=sec, used=0)
@@ -742,6 +773,8 @@ def ingest(events, store, forward=True):
                 continue
             STORE_BUDGET["used"] += 1
         keep.append(e)
+    accepted = len(keep)
+    keep += raised
     if not keep:
         return 0
     for e in keep:
@@ -760,12 +793,14 @@ def ingest(events, store, forward=True):
     for e in keep:
         if e["event"].get("kind") == "alert":
             publish("alert", e)
+            if HELPER:
+                HELPER.see(e)
         elif FLOW_BUDGET["used"] < CFG["flow_rate_limit"]:
             FLOW_BUDGET["used"] += 1
             publish("flow", flow_summary(e))
         if forward and CFG["forward_url"]:
             _forward(e)
-    return len(keep)
+    return accepted
 
 
 def _forward(e):
@@ -879,7 +914,7 @@ def _epoch(ts, default):
     import datetime
     if not ts:
         return default
-    t = ts.replace("Z", "+00:00")
+    t = str(ts).replace("Z", "+00:00")
     if len(t) > 5 and t[-5] in "+-" and t[-3] != ":":
         t = t[:-2] + ":" + t[-2:]
     try:
@@ -1014,7 +1049,7 @@ def host_report(store, limit=2000):
             (tr.get("note") or "").replace("|", "/").replace("\n", " ")))
     if not changes:
         out.append("| - | No changes since the baseline | - | - | - | - |")
-    out += ["", "Removals are recorded as events, not alerts. Techniques: https://attack.mitre.org/techniques/enterprise/", ""]
+    out += ["", "Removals are recorded as events, not alerts, except for watched files. Techniques: https://attack.mitre.org/techniques/enterprise/", ""]
     return "\n".join(out)
 
 
@@ -1027,7 +1062,7 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
 
 def public_config():
     return {"role": CFG["role"], "mode": CFG["mode"], "sensor": CFG["sensor"], "schema_version": SCHEMA_VERSION,
-            "topology": topology()}
+            "topology": topology(), "helper": HELPER is not None}
 
 
 COOKIE = "vela_session"
@@ -1036,6 +1071,7 @@ COOKIE = "vela_session"
 OPEN_GET = ("/api/health", "/api/host/check", "/api/me")
 OPEN_POST = ("/api/ingest", "/api/login", "/api/logout")
 MACHINE_POST = ("/api/pair", "/api/orders/next", "/api/orders/result", "/api/report")   # paired machines: https and a key of their own
+SEARCHES = threading.BoundedSemaphore(2)   # searches at the same time
 STREAM_RECHECK = 15   # seconds between sign-in checks on an open live stream
 OPEN_USER = {"name": "", "level": "admin"}   # sign-in off: everyone may do everything, as before
 
@@ -1422,6 +1458,69 @@ class Handler(BaseHTTPRequestHandler):
         publish("instances", instances_view())
         return self._send(202, o)
 
+    def desk(self, path, args):
+        """Search, detections, the red vs blue score, the AI helper and the classroom controls. Returns True if handled."""
+        if path not in ("/api/search", "/api/detections", "/api/score", "/api/score/report", "/api/helper", "/api/classroom"):
+            return False
+        post, admin = self.command == "POST", vela_accounts.at_least(self.user["level"], "admin")
+        no = lambda why, code=403: self._send(code, {"error": why[:1].upper() + why[1:]}) or True
+        try:
+            body = self._json_body() if post else {}
+            if not isinstance(body, dict):
+                raise ValueError("Vela could not read that")
+            by = self.user["name"] or str(body.get("analyst", ""))[:40]
+            if path == "/api/search" and not post:
+                if not SEARCHES.acquire(timeout=10):
+                    return no("other searches are still running. Try again in a moment", 429)
+                try:
+                    out = vela_detect.search(self.store, urllib.parse.unquote_plus(args.get("q", "")))
+                finally:
+                    SEARCHES.release()
+                out["rows"] = [dict(flow_summary(e), at=e.get("@timestamp", "")) for e in out["events"]]
+                return self._send(200, out) or True
+            if path == "/api/detections":
+                if post and body.get("do") == "delete":
+                    DETECTIONS.delete(body.get("id"))
+                elif post:
+                    DETECTIONS.save(body, by)
+                if post:
+                    publish("detections", {})
+                return self._send(200, {"detections": DETECTIONS.all()}) or True
+            if path == "/api/score/report" and not post:
+                return self._send(200, SCORES.report(), "text/markdown; charset=utf-8") or True
+            if path == "/api/score":
+                if post and body.get("do") == "call":
+                    SCORES.call(body, by)
+                elif post:
+                    if not admin:
+                        return no("only the white team (an admin sign-in) can do that")
+                    SCORES.change(body)
+                if post:
+                    publish("score", {})
+                return self._send(200, dict(SCORES.view(admin), sign_in=self.user is not OPEN_USER)) or True
+            if path == "/api/helper":
+                if HELPER is None:
+                    return self._send(200, {"installed": False, "on": False, "calls": []}) or True
+                if post and "on" in body:
+                    if not admin:
+                        return no("only an admin can switch the helper")
+                    HELPER.switch(bool(body["on"]), by)
+                elif post:
+                    HELPER.answer(body, by)
+                if post:
+                    publish("helper", {})
+                return self._send(200, HELPER.view(admin and self.user is not OPEN_USER)) or True
+            if path == "/api/classroom" and post:       # clear the queue: older alerts leave the screens, nothing is deleted
+                if not admin:
+                    return no("admins only")
+                self.store.set_setting("queue_since", time.time() if body.get("clear") else 0)
+                publish("classroom", {})
+            if path == "/api/classroom":
+                return self._send(200, {"queue_since": self.store.setting("queue_since", 0)}) or True
+        except ValueError as ex:                        # BadSearch and Problem are ValueErrors with a sentence in them
+            return no("Vela could not read that" if isinstance(ex, json.JSONDecodeError) else str(ex), 400)
+        return no("not found", 404)
+
     def do_POST(self):
         path = self.path.split("?")[0]
         if path in MACHINE_POST:
@@ -1458,10 +1557,15 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/host/check":     # ANIMUS host action: read-only, so any analyst may ask
             HOST_CHECK["requested"] = time.time()
             return self._send(200, {"requested": HOST_CHECK["requested"]})
-        if self.blue("POST", path, {}):
+        if self.desk(path, {}) or self.blue("POST", path, {}):
             return
         if path != "/api/ingest":
             return self._send(404, {"error": "not found"})
+        opts = dict(p.split("=", 1) for p in self.path.partition("?")[2].split("&") if "=" in p)
+        if "remove" in opts:              # a range play takes back the practice events it loaded
+            if CFG["forward_url"] or not re.fullmatch(r"[a-z0-9-]{1,40}", opts["remove"]):
+                return self._refuse(400, "not a batch on this server")
+            return self._send(200, {"removed": self.store.remove_batch(opts["remove"])})
         n = int(self.headers.get("Content-Length") or 0)
         if n > 20 * 1024 * 1024:
             return self._send(413, {"error": "too large"})
@@ -1474,7 +1578,10 @@ class Handler(BaseHTTPRequestHandler):
                 events = [json.loads(line) for line in raw.splitlines() if line.strip()]
         except ValueError:
             return self._send(400, {"error": "bad json"})
-        accepted = ingest(events if isinstance(events, list) else [events], self.store)
+        bulk = opts.get("bulk") == "1" and not CFG["forward_url"]
+        if bulk and len(events) > 5000:
+            return self._send(413, {"error": "5000 events at most in one request"})
+        accepted = ingest(events if isinstance(events, list) else [events], self.store, bulk=bulk)
         self._send(200, {"accepted": accepted})
 
     def do_GET(self):
@@ -1558,7 +1665,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.ctfd(path, args)
         if path == "/api/instances":      # practice targets and each team's progress, from vela-instances
             return self._send(200, {"devices": instances_view()})
-        if self.blue("GET", path, args):
+        if self.desk(path, args) or self.blue("GET", path, args):
             return
         return self.static(path)
 
@@ -1670,8 +1777,12 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    global CTFD
+    global CTFD, DETECTIONS, SCORES, HELPER
     store = Store(os.path.join(CFG["data_dir"], "vela.sqlite3"))
+    DETECTIONS, SCORES = vela_detect.Detections(store), vela_score.Scores(store)
+    if CFG["helper_url"] and CFG["mode"] != "ANIMUS":
+        HELPER = vela_helper.Helper(store, CFG["helper_url"], publish)
+        threading.Thread(target=HELPER.loop, daemon=True).start()
     Handler.store = store
     Handler.accounts = vela_accounts.Accounts(CFG["data_dir"])
     ASSETS.update(store.load_assets())

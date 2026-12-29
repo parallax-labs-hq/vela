@@ -19,6 +19,8 @@ The commands are installed by `vela-setup` for the roles that use them:
 | `vela-trials` | ep-10 | Runs The Open Door, Null Society's command-line game, with a sealed copy for every student |
 | `vela-https` | vela-01 | Encrypts the dashboard, shows its certificate's fingerprint, and pairs ep-10 so Vela's buttons work: [trust the certificate](setup/provision-vela-01.md#trust-the-certificate) |
 | `vela-ctfd` | vela-01 | Turns on CTFd, the scoreboard, and gives its address. Accounts, teams, scores and challenges are then run from Vela |
+| `vela-helper` | vela-01 | Installs the AI triage helper: a small model that suggests what alerts mean, for students to check (cyb-p01) |
+| `vela-watch` | endpoints with Animus | Raises an alert when a file is read, changed or deleted (cyb-p12, cyb-p15). Guide: [watch a file](setup/animus-endpoint.md#optional-watch-a-file) |
 | `vela-zone` | every provisioned device | Moves the device into a lab zone (a VLAN subnet) and back to zone 0 |
 | `vela-fault` | endpoints (ep-01 … ep-29) | Plants and clears named, harmless faults for troubleshooting labs |
 | `vela-play` | endpoints and sen-RT | Runs range plays: setup steps on an endpoint, scope-checked red-team steps on sen-RT |
@@ -477,6 +479,48 @@ again, so reset the team's store or game seat too.
 - **Points need a paired ep-10.** Otherwise anyone on the network could send made-up solves.
 - **Memory:** CTFd used about 115 MB in the test, and never gets more than 1 GB. Made for vela-01, not for a Raspberry Pi.
 - **CTFd's version is fixed** (3.8.9).
+
+---
+
+## vela-helper: the AI triage helper
+
+A small AI model on vela-01 reads new alerts and suggests what they are. Students
+check every call. At least one is wrong on purpose. It runs without internet, and
+no alert leaves the lab. Why it works this way: [ADR 0011](decisions/0011-ai-triage-helper.md).
+
+### Install it once
+
+vela-01 needs the update network, 8 GB of memory and 2.5 GB of free space. On
+vela-01, run:
+
+```
+sudo vela-helper on
+```
+
+**You should see:** **OK The AI helper is ready, and switched off.** The download
+is about 1.7 GB.
+
+### Use it in class
+
+1. Sign in to Vela as an admin and open **Admin**.
+2. In the **Action toolkit**, under **Classroom controls**, switch on **AI triage
+   helper**. It reads only alerts that arrive from now on.
+3. Students open the **AI helper** view. They write their proof, then press
+   **Agree**, **Disagree** or **Can't tell**.
+
+Each group of alerts takes about 10 to 20 seconds. Your admin view shows which
+call is wrong, so don't project it.
+
+To start a round with an empty alert queue, press **Clear it** in the same place.
+Nothing is deleted, and **Bring back** undoes it.
+
+### The other commands
+
+| Command on vela-01 | What it does |
+|---|---|
+| sudo vela-helper | Is it installed, and does it answer |
+| sudo vela-helper off | Stops it and frees 3 GB of memory. The download is kept |
+| sudo vela-helper remove | Also deletes the download |
 
 ---
 

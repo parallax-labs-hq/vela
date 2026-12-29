@@ -67,7 +67,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 |---|---|
 | Range | Every listed device ends vela-check in **READY**; Vela in **LIVE** mode |
 | Red team | Range play **auto-campaign** ready on sen-RT1: a ping sweep, a port scan, a web scanner and SQL injection against ep-10, then SSH guessing on whichever endpoint answered, all in about 4 minutes. Run it twice: once for Round 1, once for Round 2 |
-| AI triage helper *(to build)* | Switched **off** for Round 1 and **on** for Round 2 in the Action toolkit |
+| AI triage helper | Installed on vela-01 ([how](../../range-tools.md#vela-helper-the-ai-triage-helper)), and switched **off** for Round 1 and **on** for Round 2. In Vela, an admin opens **Admin**, then **Action toolkit**, then **Classroom controls** |
 | Timer | A 10-minute timer on the projector for each round |
 | Paperwork | LIVE sign-off and lab agreements on file |
 
@@ -358,10 +358,10 @@ settings) and switch the AI triage helper off.
 
 ### From Mission C
 
-- AI triage helper *(to build)*: a local open-weight model on the lab
-  server (the course's lab platform already plans one) reading only
-  Vela alerts, returning stage, priority, confidence and cited alert ids.
-  The "at least one wrong call" promise needs either a seeded mistake or
-  a check that the model really errs; a seeded one is predictable.
+- AI triage helper: **built 2026-12-29 (draft)**, a local open-weight model on
+  vela-01 that reads only Vela alerts ([ADR 0011](../../decisions/0011-ai-triage-helper.md),
+  waiting for your OK). Its own mistakes count first. If it makes none, Vela
+  turns one call into a wrong one, a different one each run, and only a
+  signed-in admin sees which.
 - The College Board AP Classroom AI lab may cover the same goal: use it
   instead if it does (course rule).

@@ -74,17 +74,39 @@ metadata so every alert can link to ATT&CK.
 Zeek notices become alerts: `rule.name` `ZEEK <Module>: <Notice>`, severity
 MED (HIGH for SQL injection), with an ATT&CK technique where one fits.
 
+## Alerts from saved detections
+
+Made by vela-store (`detego/store/vela_detect.py`) when an event matches a saved search.
+
+| Field | Meaning |
+|---|---|
+| `event.dataset`, `event.module` | `vela.detection`, `vela` |
+| `rule.id`, `rule.category` | `1300000` plus the detection's number (`1300001` is the anomaly threshold); `Saved detection` or `Anomaly threshold` |
+| `vela.detection.{id, query, per_minute}` | The search behind it, and its limit (0 = every match) |
+| `source`, `destination`, `url`, `http` ... | Copied from the event that set it off |
+
+## Practice records
+
+Records a range play loads carry `vela.batch`, a tag such as `web-week`, and their own `@timestamp`.
+
+| Request to vela-01 | What it does |
+|---|---|
+| POST `/api/ingest?bulk=1` | Takes up to 5,000 lines at once and stores all of them (normal events are limited to 200 a second) |
+| POST `/api/ingest?remove=web-week` | Deletes the records with that tag, and the alerts they set off. Nothing else |
+
+Web log lines use `event.dataset: web.access`, `source.ip`, `url.path` (with the query, as sent), `http.request.method`, `http.response.status_code`, `http.response.body.bytes` and `user_agent.original`.
+
 ## Animus host records (ADR 0005, proposed, schema 0.2.0)
 
 Made by `detego/host/vela_host.py` on the watched machine, `vela.mode: ANIMUS`.
 
 | Field | Meaning |
 |---|---|
-| `event.dataset` | `osquery.startup_items`, `osquery.services`, `osquery.scheduled_tasks`, `osquery.users`, `osquery.listening_ports`; `vela.host_facts`, `vela.host_baseline`, `vela.host_error` |
+| `event.dataset` | `osquery.startup_items`, `osquery.services`, `osquery.scheduled_tasks`, `osquery.users`, `osquery.listening_ports`, `osquery.watched_files`; `vela.host_facts`, `vela.host_baseline`, `vela.host_error` |
 | `event.module`, `event.category` | `osquery`, `["host"]` (ECS) |
-| `event.action`, `event.type` | `added` + `["creation"]` (alert) or `removed` + `["deletion"]` (event) |
+| `event.action`, `event.type` | `added` + `["creation"]` (alert) or `removed` + `["deletion"]` (event). Watched files are always alerts: `read`, `changed`, `removed`, `added` |
 | `host.name`, `observer.type` | The watched machine's Vela name (default `ep-01`), `host` |
-| `rule.id`, `rule.name`, `rule.category` | `1200001` to `1200005`, `VELA ANIMUS new ...`, `Host change` |
+| `rule.id`, `rule.name`, `rule.category` | `1200001` to `1200005`, `VELA ANIMUS new ...`, `Host change`; watched files `1200006` to `1200009`, `Watched file` |
 | `osquery.question`, `osquery.row` | Which question and the row that appeared or disappeared |
 | `message` | One line, e.g. `New startup item: ExampleSync C:\Program Files\Example\sync.exe HKLM Run` |
 | `vela.host.{os, system, uptime, processes, disk, platform}` | Machine facts on `vela.host_facts` (kept in memory, not stored) |

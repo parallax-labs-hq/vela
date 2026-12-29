@@ -5,11 +5,13 @@
 
   Vela.panels["event-rate"] = {
     title: "Event rate",
-    caption: "How many network events all sensors see each second. Spikes usually mean an attack step.",
+    caption: "How many network events all sensors see each second. Spikes usually mean an attack step. Set the anomaly threshold to get an alert when one address opens too many connections.",
     mount: function (body, feed, head) {
       body.classList.add("rate");
       body.innerHTML = '<div class="plot"><canvas aria-label="Events per second, last 90 seconds"></canvas><div class="tip"></div></div>' +
-        '<div class="readout"><span class="now"></span><span class="stats"></span></div>';
+        '<div class="readout"><span class="now"></span><span class="stats"></span></div>' +
+        '<details class="ctf er-limit"><summary>Anomaly threshold: <b>OFF</b></summary><form class="cf-bar"><label>Alert when one address opens more than <input type="number" name="n" min="1" max="100000" value="100"> connections a minute</label>' +
+        '<button type="submit">Turn on</button><button type="button" data-act="off" hidden>Turn off</button><span class="cf-say" role="status"></span></form></details>';
       var canvas = body.querySelector("canvas"), tip = body.querySelector(".tip");
       var now = body.querySelector(".now"), stats = body.querySelector(".stats");
       var N = 90, data = [], hover = -1;
@@ -67,6 +69,19 @@
         draw();
       });
       head.querySelector(".count").textContent = "per second";
+
+      // The anomaly threshold: detection 1 on the server (vela_detect.py).
+      var box = Vela.detections(feed), limit = body.querySelector(".er-limit"), form = limit.querySelector("form"), num = form.elements.namedItem("n"), say = form.querySelector(".cf-say"), off = form.querySelector("[data-act=off]");
+      form.hidden = !Vela.can("analyst");
+      function set(change, word) { box.post(Object.assign({ id: 1 }, change)).then(function () { say.textContent = word; say.className = "cf-say"; num.blur(); }, function (x) { say.textContent = Vela.desk.words(x); say.className = "cf-say bad"; }); }
+      form.addEventListener("submit", function (e) { e.preventDefault(); set({ enabled: true, per_minute: +num.value }, "On."); });
+      off.addEventListener("click", function () { set({ enabled: false }, "Off."); });
+      box.watch(function () {
+        var d = box.state && box.state.detections[0]; if (!d) return;
+        limit.querySelector("summary b").textContent = d.enabled ? "over " + d.per_minute + " a minute from one address" : "OFF";
+        off.hidden = !d.enabled; form.querySelector("[type=submit]").textContent = d.enabled ? "Save" : "Turn on";
+        if (document.activeElement !== num) num.value = d.per_minute;
+      });
     }
   };
 })();

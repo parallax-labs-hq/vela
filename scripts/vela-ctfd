@@ -12,6 +12,12 @@ ENV=/etc/vela/vela.env ROLEFILE=/etc/vela/lab-role COMPOSE=/opt/vela/deploy/serv
 die() { echo "STOP  $*" >&2; exit 1; }
 val() { grep -E "^$1=" "${2:-$ENV}" 2>/dev/null | tail -1 | cut -d= -f2- || true; }
 put() { if grep -qE "^$1=" "$ENV"; then sed -i "s|^$1=.*|$1=$2|" "$ENV"; else printf '%s=%s\n' "$1" "$2" >> "$ENV"; fi; }
+# The list of extra parts that run (COMPOSE_PROFILES) is shared with vela-helper: add or take out only our own.
+profile() {
+  local p; p=$(val COMPOSE_PROFILES | tr ',' '\n' | grep -vxF -e "$2" -e '' | paste -sd, - || true)
+  [[ "$1" == off ]] || p="${p:+$p,}$2"
+  put COMPOSE_PROFILES "$p"
+}
 random() { od -An -N"$1" -tx1 /dev/urandom | tr -d ' \n'; }
 
 case "${1:-status}" in -h|--help|help) sed -n '2,/^set/p' "$0" | grep '^#' | sed 's/^# \{0,1\}//'; exit 0 ;; esac
@@ -36,7 +42,7 @@ case "${1:-status}" in
     [[ -n "$(val VELA_CTFD_PASSWORD)" ]] || put VELA_CTFD_PASSWORD "$(random 8)"
     [[ -n "$(val VELA_CTFD_SECRET)" ]] || put VELA_CTFD_SECRET "$(random 32)"
     put VELA_CTFD_URL http://vela-ctfd:8000
-    put COMPOSE_PROFILES ctfd
+    profile on ctfd
     chmod 640 "$ENV"
     echo "Starting CTFd. Vela restarts with it, which takes about a minute"
     systemctl restart vela
@@ -47,7 +53,7 @@ case "${1:-status}" in
   off)
     [[ -n "$(val VELA_CTFD_URL)" ]] || { echo "CTFd is already off"; exit 0; }
     systemctl stop vela                          # while the profile is still on, so its container goes too
-    put VELA_CTFD_URL ""; put COMPOSE_PROFILES ""
+    put VELA_CTFD_URL ""; profile off ctfd
     systemctl start vela
     echo "OK    CTFd is off. Its challenges, accounts and scores are kept. Turn it back on: sudo vela-ctfd on" ;;
   admin)

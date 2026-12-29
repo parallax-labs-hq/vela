@@ -1,8 +1,7 @@
 # Project 16: Red vs Blue: Defend Left Coast Boardshop
 
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
-> Scoring uses the detection-coverage panel; a per-team scoreboard is
-> *(to build)*.
+> Scoring uses the **Red vs blue** view in Vela.
 
 The whole year in one exercise, set in [Kestrel Bay](../kestrel-bay.md). Left Coast Boardshop's network runs on the full
 range: staff computers, a file server, the web store, a Wi-Fi network
@@ -56,7 +55,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Baselines | rsw-01, sw-01 and ap-01 configurations saved as **baseline-lab43**; range play **leftcoast-day** restores every endpoint to its starting state |
 | Starting weaknesses | leftcoast-day leaves known weaknesses for the blue team to find: weak made-up passwords on ep-01, an open file listing on ep-02, DVWA at **low** on ep-10, no firewall rules between staff and servers, an unused switch port enabled |
 | Honeypot | sen-H1 ([Provision sen-H1](../../setup/provision-sen-h1.md), draft) running fake services on the lab network |
-| Scoreboard | The detection-coverage panel set to this exercise's objectives (below); the per-team scoreboard *(to build)* if available |
+| Scoreboard | Vela's **Red vs blue** view. The white team signs in as an admin, the blue team as analysts. Sign-in must be **on**, or blue sees every red step |
 | Rules of engagement | Printed and signed by every red cell member and the white team |
 | Paperwork | LIVE sign-off and lab agreements on file |
 
@@ -107,21 +106,25 @@ no traffic sent.
 
 ## Part B: The rounds (two rounds of 30 minutes)
 
-4. **The white team opens round 1.** The red cell works its objectives
+4. **The white team opens round 1** in the **Red vs blue** view (**Start the
+   round**) and logs every red step there as it happens. The red cell works its objectives
    inside the rules of engagement.
 5. **The SOC calls what it sees.** For every attack step, the SOC writes
    the time, the alert or evidence, and its guess at the red cell's
-   goal. The white team checks each call against the red cell's log.
+   goal. Type it into **Call it** in the **Red vs blue** view, which stamps the
+   time. The white team matches each call to a step in the red cell's log.
 6. **Blue may respond** during the round with changes in the change log
    (for example, blocking sen-RT1's address on rsw-01 after a confirmed
    attack). A response the white team judges disproportionate (cutting
    off a whole zone of users) costs points.
-7. **The white team closes the round** with "freeze", restores
+7. **The white team closes the round** with "freeze" (**End the round**), sets
+   the result of each objective, restores
    leftcoast-day if needed, and a new red cell takes sen-RT1 for round 2.
 
 ## Part C: Score and report (60 minutes)
 
-8. **Open the detection-coverage panel** and the scoreboard.
+8. **Open the Red vs blue view.** Vela adds up the points per team and shows
+   each gap. **Report for the write-up** has the tables for step 9.
 
    | Score | Points |
    |---|---|
@@ -157,13 +160,13 @@ What you learned. Answer each mission question with evidence from this campaign,
 ## Reset
 
 Restore **baseline-lab43** on rsw-01, sw-01 and ap-01, run range play
-**leftcoast-day --reset**, clear the exercise's alerts, and file the
+**leftcoast-day --reset**, clear the exercise's alerts (**Admin**, **Action toolkit**, **Clear it**), and file the
 signed rules of engagement.
 
 ## Notes for parallax (draft only)
 
-- Needs most of the range: sw-01 (ports and mirror), sen-H1 and the
-  scoreboard are the open items.
+- Needs most of the range: sw-01 (ports and mirror) and sen-H1 are the open items.
+- Scoreboard: **built 2026-12-29 (draft)**, the Red vs blue view.
 - Range play leftcoast-day *(to build)*: restores endpoints and plants the
   starting weaknesses; the list and a scoring key go on the instructor
   site.

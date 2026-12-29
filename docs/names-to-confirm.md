@@ -887,3 +887,17 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | range play `store-breach` (`--start`, `--fields`, `--stop`, `--status`) | Staged store breach from sen-RT1 (Campaign 15). Fake paste site on :8099; made-up export |
 | range play `zoo` (`--release N`, `--release-all`, `--target`, `--order`, `--undo`, `--status`) | Six malware stand-ins to ep-01/ep-02 (Campaign 8). Lab folder `~/zoo-lab` in the SSH account's home; default SSH user `lab` |
 | `vela-shelf` (`setup`, `fill`, `close`, `open`, `client`, `status`) | The package shelf on vela-01: apt-cacher-ng on :8041 with a `/debian` remap; settings in `/etc/vela/shelf.env` (Campaign 9) |
+
+## Class features (2026-12-29)
+
+| Name | What it is |
+|---|---|
+| Views "Hunt", "Red vs blue", "AI helper" | New tabs in Vela |
+| Panels "Saved detections", "Red vs blue score", "AI triage helper" (ids `saved-detections`, `team-score`, `ai-helper`) | What a class uses in Campaigns 1, 7, 15 and 16 |
+| "Save as detection", "Test on stored events", "Anomaly threshold" | Buttons and words for detections |
+| "Call it", "Log it", "End the round", results "called in time", "called late", "alert, nobody called", "gap: no alert" | Words on the score panel |
+| "Classroom controls": "Clear it", "Bring back" | In the Action toolkit, for admins |
+| Stages "Recon: looking around", "Access: trying to get in", "Action: doing something inside", "Not an attack" | What the AI helper can answer |
+| `vela-helper on/off/remove`, container `vela-helper`, `VELA_HELPER_URL`, `VELA_HELPER_THREADS` | The AI helper on vela-01 |
+| `vela-watch add/arm/remove`, `/etc/vela/watch.txt`, `VELA_WATCH_FILE`, words READ, CHANGED | The Animus file watch |
+| `vela.detection`, `vela.batch`, `osquery.watched_files`, rules 1300001 and up, 1200006 to 1200009 | Fields and rule numbers |

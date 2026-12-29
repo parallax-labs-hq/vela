@@ -5,9 +5,9 @@
 
   // Every panel, in library order. Each is mounted once and keeps collecting events even when not shown.
   var PANELS = ["threat-map", "scenario-steps", "alert-queue", "event-rate", "network-map",
-    "sensor-health", "hardware-check", "top-talkers", "attack-techniques", "event-stream", "toolkit-panel", "missions-panel", "case-board", "discovered-hosts", "lookup-panel", "packet-viewer", "detection-coverage", "map-app", "juice-shop", "dvwa", "null-society", "ctfd", "challenge-editor"];
+    "sensor-health", "hardware-check", "top-talkers", "attack-techniques", "event-stream", "toolkit-panel", "missions-panel", "case-board", "discovered-hosts", "lookup-panel", "packet-viewer", "detection-coverage", "saved-detections", "team-score", "ai-helper", "map-app", "juice-shop", "dvwa", "null-society", "ctfd", "challenge-editor"];
   var ICONS = { "threat-map": "◍", "scenario-steps": "▶", "alert-queue": "!", "event-rate": "▮", "network-map": "◇",
-    "sensor-health": "♥", "hardware-check": "⛭", "top-talkers": "≡", "attack-techniques": "⌗", "event-stream": "›", "toolkit-panel": "⚙", "missions-panel": "◎", "case-board": "▤", "discovered-hosts": "⌖", "lookup-panel": "?", "packet-viewer": "≋", "detection-coverage": "◑", "this-machine": "◉", "map-app": "⛶", "juice-shop": "▣", "dvwa": "▢", "null-society": "⊘", "ctfd": "⚑", "challenge-editor": "✎" };
+    "sensor-health": "♥", "hardware-check": "⛭", "top-talkers": "≡", "attack-techniques": "⌗", "event-stream": "›", "toolkit-panel": "⚙", "missions-panel": "◎", "case-board": "▤", "discovered-hosts": "⌖", "lookup-panel": "?", "packet-viewer": "≋", "detection-coverage": "◑", "this-machine": "◉", "saved-detections": "◈", "team-score": "⚔", "ai-helper": "✦", "map-app": "⛶", "juice-shop": "▣", "dvwa": "▢", "null-society": "⊘", "ctfd": "⚑", "challenge-editor": "✎" };
   // One panel per challenge tool (ADR 0008): offered only when a device on the network runs that tool.
   var TOOL = { "juice-shop": true, "dvwa": true, "null-society": true, "ctfd": true, "challenge-editor": true }, toolsHere = {};
   if (!window.VELA_CONFIG || window.VELA_CONFIG.ctfd) toolsHere = { "ctfd": true, "challenge-editor": true };   // CTFd runs next to Vela (ADR 0010)
@@ -31,6 +31,9 @@
     { slug: "network", name: "Network", preset: R(0.6, C(0.55, L("network-map"), L("discovered-hosts")), C(0.5, L("event-stream"), C(0.5, L("sensor-health"), L("top-talkers")))) },
     { slug: "map", name: "Map", preset: L("map-app") },
     { slug: "analyst", name: "Analyst", preset: R(0.5, L("alert-queue"), C(0.58, L("case-board"), R(0.45, L("attack-techniques"), L("lookup-panel")))) },
+    { slug: "hunt", name: "Hunt", preset: R(0.58, L("event-stream"), C(0.62, L("saved-detections"), L("event-rate"))) },
+    { slug: "ai", name: "AI helper", ai: true, preset: R(0.5, L("ai-helper"), L("alert-queue")) },
+    { slug: "red-vs-blue", name: "Red vs blue", preset: R(0.58, L("team-score"), C(0.6, L("alert-queue"), L("detection-coverage"))) },
     { slug: "tools", name: "Tools", preset: R(0.64, L("packet-viewer"), L("lookup-panel")) },
     { slug: "admin", name: "Admin", preset: R(0.62, C(0.55, L("toolkit-panel"), L("missions-panel")), C(0.4, L("sensor-health"), L("hardware-check"))) },
     { slug: "challenges", name: "Challenges", tools: true,
@@ -82,6 +85,7 @@
     var a = document.createElement("a");
     a.href = "#" + v.slug; a.textContent = (v.tour ? "▶ " : "") + v.name;
     if (i === vi) a.setAttribute("aria-current", "page");
+    if (v.ai) a.hidden = i !== vi && !!window.VELA_CONFIG && !window.VELA_CONFIG.helper;   // only where the helper is installed
     if (v.tools) { toolTab = a; a.hidden = i !== vi && !toolsHere.ctfd; }
     if (v.custom) {
       a.className = "custom"; a.title = "Double-click to rename";
@@ -213,7 +217,7 @@
 
   var story = document.getElementById("story");
   if (live) story.innerHTML = ANIMUS
-    ? '<strong>Watching</strong><span class="text">this computer. New startup items, services, scheduled tasks, accounts and listening ports raise alerts.</span>'
+    ? '<strong>Watching</strong><span class="text">this computer. New startup items, services, scheduled tasks, accounts and listening ports raise alerts, and so do files on the watch list.</span>'
     : feed.mode === "LIVE"
     ? '<strong>Watching</strong><span class="text">the lab network. Alerts appear as the sensors see them.</span>'
     : '<span class="text">Waiting for the TEST scenario (vela-replay)…</span>';

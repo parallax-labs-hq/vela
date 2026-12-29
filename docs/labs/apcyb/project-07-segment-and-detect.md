@@ -370,8 +370,10 @@ their impact).
 
 3. **Anomaly.** In Vela at http://10.44.0.10:8040, watch Event rate and
    Top talkers for 10 minutes of normal traffic. Set an anomaly threshold
-   in the Event rate panel's settings *(to build)*: alert when one
-   address sends more than N new connections a minute. Write N and why.
+   under the **Event rate** chart (**Anomaly threshold**, then **Turn on**): alert
+   when one address opens more than N connections in a minute. Write N and why.
+   The alert can come about a minute late, because the sensor reports a
+   connection when it ends.
 
 ### Part B: The red cell tries to slip past (50 minutes)
 
@@ -449,7 +451,7 @@ sudo cp ~/vela-local.rules.bak /opt/vela/detego/sensor/rules/vela-local.rules
 sudo systemctl restart vela
 ```
 
-Run **office-traffic --stop** and reset the Event rate threshold.
+Run **office-traffic --stop** and turn the anomaly threshold off (**Event rate**).
 
 ## Notes for parallax (draft only)
 
@@ -481,7 +483,9 @@ Run **office-traffic --stop** and reset the Event rate threshold.
   /opt/vela, the sensor container mounts detego/sensor/rules, and
   sudo systemctl restart vela reloads the rules. vela-setup --update
   replaces /opt/vela, so the backup/restore steps matter.
-- An anomaly threshold setting in the Event rate panel is *(to build)*.
+- Anomaly threshold in the Event rate panel: **built 2026-12-29 (draft)**. It
+  counts per address and per clock minute, and works for students with an
+  analyst sign-in.
 - Range plays **scan-variants** and **guess-variants** *(to build)*: timed
   variants (fast, slow and randomized-order) of the built **port-scan** and
   **guess-ssh** plays, so the detection scorecard in Part B can compare speeds.

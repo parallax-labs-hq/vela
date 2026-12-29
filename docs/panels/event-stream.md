@@ -6,6 +6,26 @@
 
 Every event as it arrives, one line each. Every Vela event uses the same fields (based on the Elastic Common Schema) and carries its mode and source.
 
+## Searching
+
+Type in the box to search every stored event, newest first. All the words must match.
+
+| Type | Finds |
+|---|---|
+| union select | Both words, anywhere, capitals or not |
+| union\|select | Either word |
+| "kube probe" | Exactly this text |
+| -health | Leaves these out |
+| path:%27 | Only in the page address |
+| from:10.44.0.48, to:10.44.0.* | Addresses. A star stands for the rest |
+| port:22, status:404, status>=400 | Numbers |
+| length(path)>500 | How long something is |
+| is:connection | One line per connection |
+
+Other short names: method, agent, host, name (DNS), protocol, transport, dataset, sensor. Any full field name works too, like http.response.body.bytes>10000.
+
+Click a result to see the whole event. Click an address to search only that one. **Save as detection** makes the search raise alerts from now on ([Saved detections](saved-detections.md)).
+
 ## Manuals and references
 
 Analysts learn a tool from its manuals. Start here.

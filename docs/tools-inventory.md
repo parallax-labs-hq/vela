@@ -144,6 +144,7 @@ LIVE pcaps never leave the sensor and never enter a repo (hard rule 3).
 
 | Tool | Purpose | CPU | RAM | Runs on | Phase |
 |---|---|---|---|---|---|
+| Qwen3.5 2B on llama.cpp | AI triage helper ([ADR 0011](decisions/0011-ai-triage-helper.md), proposed) | high while it reads | about 2.7 GB (4 GB limit) | server | 6, built |
 | CTFd | Scoreboard and challenges | low | about 115 MB when idle (1 GB limit) | server | 6, built |
 | Class aggregation | Collects events from every sensor | 1 core | 1–4 GB | server | 6 |
 

@@ -46,11 +46,40 @@
   ];
   var BASE_RAM = 0.5 + 0.2 + 0.15; // OS + Docker, dashboard, shipper
 
+  /* Real controls for a class: the AI helper, and a clean alert queue between rounds. */
+  function classroom(el, feed) {
+    var D = Vela.desk, box = D.box("api/helper", "helper", feed, 10000), cleared = 0;
+    el.className = "group ctf";
+    el.innerHTML = '<h3>Classroom controls</h3><div class="row tk-row"><div><div class="name">AI triage helper</div><div class="purpose tk-ai"></div></div><button class="switch" role="switch" aria-label="AI triage helper" data-act="ai"></button></div>' +
+      '<div class="row tk-row"><div><div class="name">Alert queue</div><div class="purpose tk-q"></div></div><span class="cf-bar"><button type="button" data-act="clear" data-sure="Yes, clear every screen">Clear it</button><button type="button" data-act="back">Bring back</button></span></div><p class="cf-say" role="status"></p>';
+    var ai = el.querySelector("[data-act=ai]"), say = el.querySelector(".cf-say");
+    function bad(x) { say.textContent = D.words(x); say.className = "cf-say bad"; }
+    function queue(c) {
+      cleared = c.queue_since;
+      el.querySelector(".tk-q").textContent = cleared ? "Cleared at " + D.time(cleared) + ". Older alerts are hidden, not deleted." : "Start a round with an empty queue. Nothing is deleted.";
+      el.querySelector("[data-act=back]").hidden = !cleared;
+    }
+    box.watch(function () {
+      var s = box.state; if (!s) return;
+      ai.disabled = !s.installed; ai.setAttribute("aria-checked", String(!!s.on));
+      el.querySelector(".tk-ai").textContent = !s.installed ? "Not on this server yet. Type on it: sudo vela-helper on" : s.on ? "On. Its calls show in the AI triage helper panel." : "Off. Switching it on starts a fresh run.";
+    });
+    D.get("api/classroom").then(queue, bad);
+    el.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-act]"); if (!b || b.disabled || !D.sure(b)) return;
+      if (b.dataset.act === "ai") return void box.post({ on: !box.state.on }).catch(bad);
+      fetch("api/classroom", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clear: b.dataset.act === "clear" }) }).then(function (r) { if (!r.ok) throw new Error("Vela could not do that."); return r.json(); }).then(queue).catch(bad);
+    });
+  }
+
   Vela.panels["toolkit-panel"] = {
     title: "Action toolkit",
     caption: "Turn tools on or off for the class. RED tools only ever run inside the range's sandbox.",
     mount: function (body, feed, head) {
       body.classList.add("toolkit");
+      var D = Vela.desk, desk = document.createElement("div"), demo = document.createElement("div");
+      body.appendChild(desk); body.appendChild(demo);
+      if (D.live && feed.role === "server") classroom(desk, feed);
       var state = {};
       try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { state = {}; }
       var all = [];
@@ -63,7 +92,7 @@
 
       function render() {
         var ram = ramUsed();
-        body.innerHTML = '<div class="note">Demo: switches change this page only. RED tools run only inside the range\'s sandbox, ' +
+        demo.innerHTML = '<div class="note">Demo: the switches below change this page only. RED tools run only inside the range\'s sandbox, ' +
           "which has no route out. That is enforced by the network, not by these switches. In LIVE mode RED switches are locked off.</div>" +
           GROUPS.map(function (g) {
             return '<div class="group"><h3>' + g.name + "</h3>" + g.tools.map(function (t) {
