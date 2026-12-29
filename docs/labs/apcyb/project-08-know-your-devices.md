@@ -52,7 +52,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 |---|---|
 | Range | Every listed device ends its check in **READY**; Vela in **LIVE** mode |
 | Records | Range play **asset-sheet** puts the range's official asset list on the team share. It is out of date on purpose: one device is missing and one is listed that is gone |
-| Stray device | Range play **stray --start** *(to build)* brings up one unlisted device on the lab network (a made-up camera on ep-03). The range lead does not say which one |
+| Stray device | Range play **stray --start** brings up one unlisted device on the lab network (a made-up camera on ep-03). The range lead does not say which one |
 | Normal traffic | Range play **office-traffic** running on ep-01 |
 
 ### For Mission B: Malware zoo
@@ -415,8 +415,9 @@ sudo vela-play tractor --reset
 
 - Range play asset-sheet is **built** (2026-12-29, draft): it serves the
   official (out-of-date) asset sheet on the team share (:8090). Range play
-  stray *(to build)*: stray could be a second address on ep-03 with a fake
-  camera web page and a made-up MAC from the documentation range.
+  stray is **built** (2026-12-29, draft): a macvlan second address on ep-03
+  (10.44.0.67, MAC 00:00:5E:00:53:67 from the documentation range) serving a
+  made-up camera sign-in page. The sub-interface needs the lab port.
 - ops-01 has no provisioning guide yet; any analyst seat on the lab
   network with Nmap works for now.
 - The inventory sheet is a natural starting point for the course's Unit 4
