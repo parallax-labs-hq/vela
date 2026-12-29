@@ -21,7 +21,14 @@
 
 :global velaName
 :global velaTimeZone
-:if ([:typeof $velaName] != "str" || [:len $velaName] = 0) do={ :set velaName "rtr-02" }
+# No name given: a device that already has a role name keeps it, so a second run on
+# px-rtr-02 stays px-rtr-02 (velaName is forgotten at every restart).
+:if ([:typeof $velaName] != "str" || [:len $velaName] = 0) do={
+  :set velaName "rtr-02"
+  :local id [/system identity get name]
+  :local il [:len $id]
+  :if ($il > 7 && $il <= 15) do={ :if ([:pick $id ($il - 7) $il] = "-rtr-02") do={ :set velaName $id } }
+}
 :if ([:typeof $velaTimeZone] != "str" || [:len $velaTimeZone] = 0) do={ :set velaTimeZone "America/Los_Angeles" }
 :local name $velaName
 :local role "rtr-02"

@@ -21,7 +21,14 @@
 
 :global velaName
 :global velaTimeZone
-:if ([:typeof $velaName] != "str" || [:len $velaName] = 0) do={ :set velaName "sw-01" }
+# No name given: a device that already has a role name keeps it, so a second run on
+# px-sw-01 stays px-sw-01 (velaName is forgotten at every restart).
+:if ([:typeof $velaName] != "str" || [:len $velaName] = 0) do={
+  :set velaName "sw-01"
+  :local id [/system identity get name]
+  :local il [:len $id]
+  :if ($il > 6 && $il <= 14) do={ :if ([:pick $id ($il - 6) $il] = "-sw-01") do={ :set velaName $id } }
+}
 :if ([:typeof $velaTimeZone] != "str" || [:len $velaTimeZone] = 0) do={ :set velaTimeZone "America/Los_Angeles" }
 :local name $velaName
 :local role "sw-01"
