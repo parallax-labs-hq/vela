@@ -61,7 +61,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 | Item | Ready when |
 |---|---|
 | Vela | In **TEST** mode |
-| The week *(to build)* | Range play **web-week** creates a random week of store access logs (access.log, about 50,000 lines) on the team share and loads the same lines into Vela's **Event stream**. It saves the hidden answer list to the instructor site only |
+| The week | Range play **web-week** creates a random week of store access logs (access.log, about 50,000 lines) on the team share and loads the same lines into Vela's **Event stream**. It saves the hidden answer list to the instructor site only |
 
 ### For Mission C: Breach response
 
@@ -434,9 +434,14 @@ sudo rm -r ~/store-logs
 
 ### From Mission B
 
-- Range play web-week *(to build)*: same engine as badge-week; Combined
+- Range play web-week is **built** (2026-12-29, draft): about 50,000 Combined
   Log Format lines with made-up addresses in 10.44.0.0/16 and .example
-  hostnames; hidden answers saved for the instructor site only.
+  hostnames, written to the team share and bulk-loaded to Vela (tag
+  vela.batch web-week); paths stay URL-encoded so Hunt searches like
+  path:union|select|%27 and length(path)>500 work. Hidden answers saved for
+  the instructor only; --remove clears the events and the log. Tested in the
+  cloud against a local vela-store: the SQLi and overflow counts the hunt
+  finds matched the hidden answers exactly.
 - Vela detections from a saved search: **built 2026-12-29 (draft)**. Students
   need an analyst sign-in. Tested in the cloud with 50,000 made-up log lines.
 - The foreshadow question hints at the capstone without naming it.

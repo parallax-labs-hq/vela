@@ -1,0 +1,162 @@
+# summary: load a random week of store web logs into Vela and the team share, for the log-hunt lesson (Campaign 15 Mission B)
+# runs-on: endpoint
+# labs: cyb-p15
+# A setup play (no attack). It builds a made-up week of the store's access log
+# (about 50,000 Combined Log Format lines, addresses in 10.44.0.0/16 and
+# .example hostnames), writes it to the team share for the command-line half,
+# and loads the same lines into Vela's Event stream (POST /api/ingest?bulk=1,
+# tagged vela.batch "web-week") for the Hunt half. The hidden answer list -
+# which attacks are in the week, from where and when - is saved for the
+# instructor only, never to the team share. Each run is different, so each
+# team's answers differ.
+#   sudo vela-play web-week --start                 build and load a week (~50,000 lines)
+#   sudo vela-play web-week --start --lines 5000     a smaller week (testing)
+#   sudo vela-play web-week --answers                the hidden answer list (instructor)
+#   sudo vela-play web-week --remove                 remove the week's events from Vela
+#   vela-play web-week --status
+# Options:
+#   --lines N    about how many log lines (default 50000)
+#   --vela URL   the Vela server (default http://10.44.0.10:8040)
+# Paths in the log and the events stay URL-encoded, so Hunt searches like
+# path:union|select|%27 and length(path)>500 work.
+!
+SHARE_DIR=/srv/vela-lab/share
+ACCESS_LOG="$SHARE_DIR/access.log"
+ANSWERS="$STATE_DIR/answers.txt"
+GEN="$STATE_DIR/web-week-gen.py"
+BATCH=web-week
+
+_vela_url() { echo "${1:-http://10.44.0.10:8040}"; }
+
+_write_gen() {
+  cat > "$GEN" <<'PY'
+# web-week generator: makes a made-up week of store access logs, writes the
+# Combined Log Format file, bulk-loads the same lines to Vela, and saves the
+# hidden answers. All data invented (10.44.0.0/16 addresses, .example hosts).
+import sys, json, random, time, urllib.request, datetime
+lines_target = int(sys.argv[1]); access_log = sys.argv[2]; answers = sys.argv[3]
+vela = sys.argv[4]; batch = sys.argv[5]
+R = random.Random()
+WEEK_START = datetime.datetime(2027, 6, 1, 0, 0, 0)   # made-up week
+UAS = ["Mozilla/5.0 (Windows NT 10.0) Gecko/20100101 Firefox/128.0",
+       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) Safari/605.1",
+       "Mozilla/5.0 (X11; Linux x86_64) Chrome/126.0"]
+NORMAL_PATHS = ["/", "/#/search", "/rest/products/search?q=board",
+                "/rest/products/search?q=wax", "/api/Quantitys", "/assets/public/images/products/1.jpg",
+                "/#/login", "/rest/user/whoami", "/#/basket"]
+def cust_ip(): return "10.44.0.%d" % R.randint(120, 240)
+def ts(dt): return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+def clf(ip, dt, method, path, status, nbytes, ua):
+    return '%s - - [%s] "%s %s HTTP/1.1" %d %d "-" "%s"' % (
+        ip, dt.strftime("%d/%b/%Y:%H:%M:%S +0000"), method, path, status, nbytes, ua)
+
+records = []   # (dt, ip, method, path, status, bytes, ua, is_attack, kind)
+# ---- normal browsing spread across the week ----
+n_normal = max(0, lines_target - 400)
+for _ in range(n_normal):
+    dt = WEEK_START + datetime.timedelta(seconds=R.randint(0, 7*24*3600))
+    records.append((dt, cust_ip(), "GET", R.choice(NORMAL_PATHS), R.choice([200,200,200,304,404]),
+                    R.randint(200, 8000), R.choice(UAS), False, "normal"))
+
+# ---- attacks (the hidden answers); each from one address in a time window ----
+answers_rows = []
+def attack(kind, ip, day, hour, count, make):
+    base = WEEK_START + datetime.timedelta(days=day, hours=hour)
+    times = []
+    for i in range(count):
+        dt = base + datetime.timedelta(seconds=i*R.randint(1,4))
+        method, path, status, nbytes = make(i)
+        records.append((dt, ip, method, path, status, nbytes, R.choice(UAS), True, kind))
+        times.append(dt)
+    answers_rows.append((kind, ip, min(times), max(times), count))
+
+# SQL injection: paths with %27/union/select; some 200 with large bodies
+attack("sql_injection", "10.44.0.%d" % R.randint(50,60), R.randint(1,5), R.randint(9,17), R.randint(180,240),
+       lambda i: ("GET",
+                  R.choice(["/rest/products/search?q=%27%20OR%201=1--",
+                            "/rest/products/search?q=qwert%27)) UNION SELECT id,email,password FROM Users--",
+                            "/rest/products/search?q=%27%20UNION%20SELECT%20*%20FROM%20Products--"]),
+                  R.choice([200,200,500,403]),
+                  R.choice([12000, 40000, 300]) ))
+# Directory traversal: ../ paths, all 404
+attack("path_traversal", "10.44.0.%d" % R.randint(70,80), R.randint(1,5), R.randint(19,23), R.randint(60,120),
+       lambda i: ("GET",
+                  R.choice(["/ftp/../../../../etc/passwd", "/assets/../../../../etc/shadow",
+                            "/ftp/..%2f..%2f..%2fetc%2fpasswd"]),
+                  404, R.randint(120, 300)))
+# Overflow probe: very long paths (>500 chars), all 414
+attack("overflow_probe", "10.44.0.%d" % R.randint(80,90), R.randint(1,5), R.randint(2,5), R.randint(30,60),
+       lambda i: ("GET", "/search?q=" + "A"*R.randint(520, 900), 414, 0))
+
+records.sort(key=lambda r: r[0])
+
+# ---- write the Combined Log Format file to the team share ----
+import os
+os.makedirs(os.path.dirname(access_log), exist_ok=True)
+with open(access_log, "w") as f:
+    for dt, ip, m, p, s, b, ua, _, _ in records:
+        f.write(clf(ip, dt, m, p, s, b, ua) + "\n")
+
+# ---- bulk-load the same lines to Vela (NDJSON, <=5000 per request) ----
+def event(dt, ip, m, p, s, b, ua):
+    return {"@timestamp": ts(dt), "event": {"kind": "event", "dataset": "web.access"},
+            "source": {"ip": ip}, "url": {"path": p},
+            "http": {"request": {"method": m}, "response": {"status_code": s, "body": {"bytes": b}}},
+            "user_agent": {"original": ua}, "vela": {"batch": batch}}
+sent = 0; batch_lines = []
+def flush():
+    global sent
+    if not batch_lines: return
+    body = "\n".join(batch_lines).encode()
+    req = urllib.request.Request(vela + "/api/ingest?bulk=1", data=body, method="POST",
+                                 headers={"Content-Type": "application/x-ndjson"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            sent += len(batch_lines)
+    except Exception as e:
+        print("  ingest error (is Vela up at %s?): %s" % (vela, e)); raise SystemExit(1)
+    batch_lines.clear()
+for rec in records:
+    batch_lines.append(json.dumps(event(*rec[:7])))
+    if len(batch_lines) >= 5000: flush()
+flush()
+
+# ---- hidden answers for the instructor ----
+with open(answers, "w") as f:
+    f.write("web-week hidden answers (instructor only). Lines: %d\n" % len(records))
+    for kind, ip, t0, t1, n in sorted(answers_rows):
+        f.write("  %-16s from %s  %s..%s  %d requests\n" % (kind, ip, ts(t0), ts(t1), n))
+print("  built %d lines (%d attack) and loaded %d to Vela" % (len(records), sum(1 for r in records if r[7]), sent))
+PY
+}
+
+play_start() {
+  need_tool python3
+  local lines=50000 vela=""
+  while [[ $# -gt 0 ]]; do case "$1" in
+    --lines) lines="$2"; shift 2 ;; --vela) vela="$2"; shift 2 ;;
+    *) die "web-week: unknown option $1" ;; esac; done
+  [[ "$lines" =~ ^[0-9]+$ ]] || die "--lines takes a number."
+  install -d -m 755 "$SHARE_DIR"
+  _write_gen
+  say "  building a ~$lines-line week and loading it to Vela..."
+  python3 "$GEN" "$lines" "$ACCESS_LOG" "$ANSWERS" "$(_vela_url "$vela")" "$BATCH"
+  ok "Week ready: log on the team share ($ACCESS_LOG), events in Vela (tag $BATCH). Answers: sudo vela-play web-week --answers"
+}
+
+play_remove() {
+  need_tool curl
+  local vela; vela=$(_vela_url "${2:-}")
+  curl -fsS -m 10 -X POST "$vela/api/ingest?remove=$BATCH" -d '' \
+    && ok " removed the web-week events from Vela" || note "could not reach Vela to clear ($vela)"
+  rm -f "$ACCESS_LOG"
+  ok "Team-share log removed."
+}
+
+play_answers() {
+  [[ -r "$ANSWERS" ]] && { say "  (instructor only)"; sed 's/^/  /' "$ANSWERS"; } || say "  no week built yet"
+}
+
+play_status() {
+  [[ -r "$ACCESS_LOG" ]] && say "  team-share log: $ACCESS_LOG ($(wc -l <"$ACCESS_LOG") lines)" || say "  no week built yet"
+}
