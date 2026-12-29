@@ -1,0 +1,119 @@
+#!/bin/bash
+# vela-shelf: the package shelf on vela-01 for the AP Cybersecurity patch lab
+# ("Patch and harden", Campaign 9). It is a local Debian package cache
+# (apt-cacher-ng) that vela-01 serves on the lab address, port 8041. Before
+# class, while the update network is open, you "fill" the shelf with the
+# updates ep-02 needs; then you "close" it, so the rest of the lab patches from
+# the shelf on the closed lab network - no endpoint ever reaches the internet.
+#
+# It is the systemd unit apt-cacher-ng, pointed at the lab address by this
+# tool. Settings are written to /etc/vela/shelf.env:
+#   VELA_SHELF_ADDR   the lab address to serve on (default 10.44.0.10)
+#   VELA_SHELF_PORT   the port (default 8041)
+#
+#   sudo vela-shelf setup            install the cache and serve it on <addr>:8041
+#   sudo vela-shelf fill             prime the shelf (needs the update network up)
+#   sudo vela-shelf close            close the update path (serve only from cache)
+#   sudo vela-shelf open             reopen the update path (to fill again)
+#   sudo vela-shelf client ep-02     point THIS endpoint's apt at the shelf
+#   vela-shelf status
+#
+# Clients point apt at the shelf URL style the lab uses:
+#   deb http://<addr>:8041/debian  trixie main
+# Cost on vela-01 is disk only (a few hundred MB). Nothing made up here; this
+# caches real Debian packages, so it runs on gear, not in a public demo.
+set -euo pipefail
+
+ENVFILE=/etc/vela/shelf.env
+ACNG_CONF=/etc/apt-cacher-ng
+recorded() { [[ -r "$1" ]] && grep -E "^$2=" "$1" | tail -1 | cut -d= -f2- || true; }
+ADDR=$(recorded "$ENVFILE" VELA_SHELF_ADDR); ADDR=${ADDR:-10.44.0.10}
+PORT=$(recorded "$ENVFILE" VELA_SHELF_PORT); PORT=${PORT:-8041}
+
+say()  { printf '%s\n' "$*"; }
+ok()   { printf '  OK    %s\n' "$*"; }
+note() { printf '  NOTE  %s\n' "$*"; }
+die()  { printf 'vela-shelf: %s\n' "$*" >&2; exit 1; }
+need_root() { [[ $EUID -eq 0 ]] || die "run with sudo."; }
+
+_write_env() {
+  install -d -m 755 /etc/vela
+  printf 'VELA_SHELF_ADDR=%s\nVELA_SHELF_PORT=%s\n' "$ADDR" "$PORT" > "$ENVFILE"
+}
+
+_write_conf() {
+  # apt-cacher-ng reads *.conf from its config dir. We add one file that binds
+  # the lab address and port and remaps the /debian path to the Debian mirrors,
+  # so clients can use  deb http://<addr>:<port>/debian  directly.
+  install -d -m 755 "$ACNG_CONF"
+  cat > "$ACNG_CONF/zz-vela.conf" <<CONF
+# Vela package shelf (written by vela-shelf). Serves on the lab address only.
+BindAddress: $ADDR
+Port: $PORT
+# Map http://$ADDR:$PORT/debian/... to the Debian mirrors.
+Remap-veladebian: /debian ; http://deb.debian.org/debian http://security.debian.org/debian-security
+# Offlinemode is flipped by 'close' / 'open'.
+Offlinemode: 0
+CONF
+}
+
+cmd=${1:-}; [[ $# -gt 0 ]] && shift || true
+case "$cmd" in
+  setup)
+    need_root
+    command -v apt-get >/dev/null || die "this runs on vela-01 (Debian)."
+    if ! command -v apt-cacher-ng >/dev/null; then
+      say "Installing apt-cacher-ng (needs the update network up once)..."
+      apt-get update -qq && apt-get install -y apt-cacher-ng >/dev/null || die "could not install apt-cacher-ng. Is the update network up?"
+    fi
+    _write_env; _write_conf
+    systemctl enable --now apt-cacher-ng >/dev/null 2>&1 || systemctl restart apt-cacher-ng
+    ok "Package shelf serving on http://$ADDR:$PORT/ (clients use http://$ADDR:$PORT/debian)"
+    say "Next: sudo vela-shelf fill   (while the update network is up)"
+    ;;
+  fill)
+    need_root
+    systemctl is-active --quiet apt-cacher-ng || die "run sudo vela-shelf setup first."
+    # Warm the cache through the shelf so the packages are on disk. We fetch
+    # the index and download (not install) the current upgrades for this
+    # Debian release through the shelf; each client that updates through the
+    # shelf while it is open primes its own set the same way.
+    local_proxy="http://$ADDR:$PORT"
+    say "Priming the shelf through $local_proxy (this needs the update network)..."
+    http_proxy="$local_proxy" apt-get -o Acquire::http::Proxy="$local_proxy" update -qq || note "index refresh hit an error (is the update network up?)"
+    http_proxy="$local_proxy" apt-get -o Acquire::http::Proxy="$local_proxy" -d -y dist-upgrade >/dev/null 2>&1 || true
+    local n; n=$(find /var/cache/apt-cacher-ng -type f -name '*.deb' 2>/dev/null | wc -l)
+    ok "Shelf primed: $n package file(s) cached. Now: sudo vela-shelf close"
+    ;;
+  close)
+    need_root
+    sed -i 's/^Offlinemode:.*/Offlinemode: 1/' "$ACNG_CONF/zz-vela.conf" 2>/dev/null || die "run setup first."
+    systemctl restart apt-cacher-ng
+    ok "Update path closed: the shelf now serves only what it already cached."
+    ;;
+  open)
+    need_root
+    sed -i 's/^Offlinemode:.*/Offlinemode: 0/' "$ACNG_CONF/zz-vela.conf" 2>/dev/null || die "run setup first."
+    systemctl restart apt-cacher-ng
+    ok "Update path reopened (for filling). Close it again before class."
+    ;;
+  client)
+    need_root
+    name=${1:-this endpoint}
+    install -d -m 755 /etc/apt/apt.conf.d
+    printf 'Acquire::http::Proxy "http://%s:%s";\n' "$ADDR" "$PORT" > /etc/apt/apt.conf.d/00vela-shelf
+    ok "$name now patches from the shelf at http://$ADDR:$PORT (via /etc/apt/apt.conf.d/00vela-shelf)."
+    say "Or point sources.list at: deb http://$ADDR:$PORT/debian trixie main"
+    ;;
+  status)
+    if systemctl is-active --quiet apt-cacher-ng 2>/dev/null; then
+      off=$(grep -h '^Offlinemode:' "$ACNG_CONF"/*.conf 2>/dev/null | tail -1 | awk '{print $2}')
+      say "Shelf: running on http://$ADDR:$PORT  (update path $([[ "$off" == 1 ]] && echo CLOSED || echo open))"
+      say "Cached package files: $(find /var/cache/apt-cacher-ng -type f -name '*.deb' 2>/dev/null | wc -l)"
+    else
+      say "Shelf: not running (sudo vela-shelf setup)"
+    fi
+    ;;
+  ""|-h|--help) sed -n '2,33p' "$0" | sed 's/^# \?//' ;;
+  *) die "unknown command '$cmd' (see --help)." ;;
+esac
