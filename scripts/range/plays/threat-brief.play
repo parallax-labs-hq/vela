@@ -133,10 +133,15 @@ over from one address (198.51.100.23). Turned away every time. Nothing taken.
 - A newer post from a handle `gull3t-h4nds`: *"first job tonight, left the
   scanner on all ports lol, is that bad?"* - and a reply: *"turn it DOWN next
   time. you'll get us caught."*
-- A price list elsewhere on the board offering "fresh shop logins, bulk."
+- A price list elsewhere on the board offering "fresh shop logins and card
+  numbers, bulk" - the group goes after payment and account data to resell.
+- A copy of the note Null Society is known to send after a break-in: *"We have
+  your customers' payment details. Pay us and it disappears. Ignore us and it
+  goes up for sale. You have 72 hours."*
 
 **For the team:** rate this group's skill level and name its motive, and point
-to the clue for each.
+to the clue for each. (The recruit's scan here was loud and turned away, but the
+clues tell you what the group is really after.)
 MD
   cat > "$CASE_DIR/case-b-static-gulls.md" <<'MD'
 # Case file B: the Static Gulls
