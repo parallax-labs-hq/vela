@@ -1,0 +1,96 @@
+# summary: serve the made-up Left Coast Boardshop lure sign-in page on an endpoint (the phishing lesson)
+# runs-on: endpoint
+# labs: cyb-p02
+# A setup play (no attack). It serves a made-up Left Coast Boardshop staff
+# sign-in page on the lab address, port 8081. The page is the "lure" the
+# Mission A message set links to: when the planted click happens in Part B,
+# the page logs the visit (time and source address) so the team can see which
+# endpoint clicked. It records nothing a visitor types: the user and password
+# fields are read and thrown away, never written anywhere.
+#   sudo vela-play lure-page --start    serve the lure on http://<lab address>:8081
+#   sudo vela-play lure-page --stop     stop and remove it
+#   vela-play lure-page --visits        show the visit log (who clicked, when)
+#   vela-play lure-page --status
+# It listens on the lab address only and serves only made-up text. Teachers:
+# do not point it at any real sign-in; it exists so the class can see a click
+# land, not to collect anything.
+!
+APP_SCRIPT="$STATE_DIR/lure.py"
+VISITS="$STATE_DIR/visits.log"
+
+_write_app() {
+  cat > "$APP_SCRIPT" <<'PY'
+# Left Coast Boardshop lure page (made up): the phishing target for the Vela
+# Mission A lab. Logs that a visit happened (time + source address) and throws
+# away anything typed. Listens on the lab address only.
+import http.server, sys, datetime
+ADDR = sys.argv[1]
+VISITS = sys.argv[2]
+PAGE = """<!doctype html><meta charset=utf-8>
+<title>Left Coast Boardshop - Staff sign-in</title>
+<body style="font-family:system-ui;max-width:22rem;margin:3rem auto">
+<h2>Left Coast Boardshop</h2>
+<p>Staff portal. Please sign in to continue.</p>
+<form method=post>
+<p><label>Email<br><input name=u style="width:100%"></label></p>
+<p><label>Password<br><input name=p type=password style="width:100%"></label></p>
+<button style="width:100%">Sign in</button></form>
+<p style="color:#888;font-size:.8rem">Lab lure page (made up). Nothing you type is stored.</p>
+</body>"""
+class H(http.server.BaseHTTPRequestHandler):
+    server_version = "lcb-portal/1.0"
+    def _log_visit(self, kind):
+        line = "%s %s %s\n" % (datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+                               self.client_address[0], kind)
+        with open(VISITS, "a") as f:
+            f.write(line)
+    def _send(self, body):
+        b = body.encode()
+        self.send_response(200); self.send_header("Content-Type", "text/html")
+        self.send_header("Content-Length", str(len(b))); self.end_headers()
+        self.wfile.write(b)
+    def do_GET(self):
+        self._log_visit("GET"); self._send(PAGE)
+    def do_POST(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        self.rfile.read(n)            # read what was typed and DISCARD it
+        self._log_visit("SUBMIT")     # record only that a submit happened
+        self._send("<!doctype html><meta charset=utf-8><title>Left Coast Boardshop</title>"
+                   "<body style='font-family:system-ui;max-width:22rem;margin:3rem auto'>"
+                   "<h2>Left Coast Boardshop</h2><p>Session expired. Please try again later.</p>"
+                   "<p style='color:#888;font-size:.8rem'>Lab lure page (made up). "
+                   "Nothing you typed was stored.</p></body>")
+    def log_message(self, *a): pass
+http.server.HTTPServer((ADDR, 8081), H).serve_forever()
+PY
+}
+
+play_start() {
+  need_tool python3
+  systemctl is-active --quiet vela-play-lure-page 2>/dev/null && die "the lure page is already running (sudo vela-play lure-page --stop first)."
+  _write_app
+  : > "$VISITS"
+  bg_start lure-page python3 "$APP_SCRIPT" "$LAB_ADDR" "$VISITS"
+  ok "Lure page on http://$LAB_ADDR:8081/ (made-up Left Coast Boardshop sign-in; logs visits, stores nothing typed)"
+  say "It is listed as the lure link in the Mission A message set."
+}
+
+play_stop() {
+  bg_stop lure-page
+  rm -f "$APP_SCRIPT"
+  ok "Lure page stopped. (The visit log is kept at $VISITS; remove it by hand if you want it gone.)"
+}
+
+play_visits() {
+  if [[ -s "$VISITS" ]]; then
+    say "  visits (time, source address, GET=opened / SUBMIT=typed and sent):"
+    sed 's/^/    /' "$VISITS"
+  else
+    say "  no visits yet"
+  fi
+}
+
+play_status() {
+  bg_status lure-page
+  [[ -s "$VISITS" ]] && say "  $(wc -l <"$VISITS") visit(s) logged (vela-play lure-page --visits)"
+}
