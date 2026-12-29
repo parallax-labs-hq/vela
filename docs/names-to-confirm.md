@@ -875,3 +875,15 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | `vela-sandbox build`, `vela-sandbox watch`, service `vela-sandbox-watch`, "locked" and "unlocked" | Builds the sandbox's images; the watchdog that stops it if the seal breaks; its state before and after the isolation test |
 | `vela-sandbox-arm64.tar`, `vela-sandbox-amd64.tar` | The sandbox's images in the offline bundle |
 | `vela-trials rebuild` | Makes every seat again from the saved keys, for a restore |
+
+## AP Cyber range tools built 2026-12-29 (veto any)
+
+| Name | What it is |
+|---|---|
+| range play `supply-notes` (`--install`, `--reset`, `--stop`, `--status`) | The Flask notes app with five flaws on ep-02:5000 (Campaign 14). App at `/srv/supply-notes` |
+| range play `lure-page` (`--start`, `--stop`, `--visits`, `--status`) | The Left Coast Boardshop phishing lure on ep-10:8081 (Campaign 2) |
+| range play `asset-sheet` (`--start`, `--stop`, `--status`) | The out-of-date inventory on the team share, served on :8090 (Campaign 8). Ghost row `kiosk-01`; the device left off the sheet is `ap-01` |
+| team share folder `/srv/vela-lab/share` on :8090 | Where the asset sheet (and later data plays) live; the "team share" path and port are picks |
+| range play `store-breach` (`--start`, `--fields`, `--stop`, `--status`) | Staged store breach from sen-RT1 (Campaign 15). Fake paste site on :8099; made-up export |
+| range play `zoo` (`--release N`, `--release-all`, `--target`, `--order`, `--undo`, `--status`) | Six malware stand-ins to ep-01/ep-02 (Campaign 8). Lab folder `~/zoo-lab` in the SSH account's home; default SSH user `lab` |
+| `vela-shelf` (`setup`, `fill`, `close`, `open`, `client`, `status`) | The package shelf on vela-01: apt-cacher-ng on :8041 with a `/debian` remap; settings in `/etc/vela/shelf.env` (Campaign 9) |
