@@ -89,8 +89,12 @@
 
 # On the bench: rsw-01 answers through the uplink
 :if ([/interface get [find default-name=ether1] running] = true) do={
-  :local r [/ping 10.44.0.1 count=2]
-  :if ($r > 0) do={ :put "PASS  rsw-01 (10.44.0.1) answers through the uplink" } else={ :set warns ($warns + 1); :put "WARN  Uplink connected, but rsw-01 (10.44.0.1) does not answer ping" }
+  # A px- switch usually sits under a px- router, at .101; it may sit under .1 too.
+  :local rsw "10.44.0.1"
+  :local r 0
+  :if ([:pick $name 0 3] = "px-") do={ :set r [/ping 10.44.0.101 count=2]; :if ($r > 0) do={ :set rsw "10.44.0.101" } }
+  :if ($r = 0) do={ :set r [/ping 10.44.0.1 count=2] }
+  :if ($r > 0) do={ :put ("PASS  rsw-01 (" . $rsw . ") answers through the uplink") } else={ :set warns ($warns + 1); :put "WARN  Uplink connected, but rsw-01 does not answer ping" }
 } else={ :set warns ($warns + 1); :put "WARN  Uplink (ether1) not connected: fine until sw-01 joins the bench" }
 
 :put ""
