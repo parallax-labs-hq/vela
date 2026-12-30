@@ -7,6 +7,12 @@ is provisioned first, once; this guide cables them together, switches the
 sensor to LIVE and proves the whole flow. Allow about an hour once the
 devices are provisioned.
 
+> **Device names.** Every Vela device is named for its role, such as vela-01, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-vela-01 is 10.44.0.110. Do the same wherever this guide shows a
+> name or an address.
+
 **Devices**
 
 | Device | Role | Hardware | Qty | Provisioned with |
@@ -73,14 +79,10 @@ Ethernet adapter adds one).
 </details>
 
 <details>
-<summary><b>Choosing names.</b> Role names like sen-N1; demo devices add the px prefix and 100 to their address.</summary>
+<summary><b>Choosing names.</b> Role names, such as sen-N1.</summary>
 
-This guide uses role names (vela-01, rsw-01, sen-N1, ep-01, adm-01). Demo or
-model devices that share a network with participant devices carry the
-prefix px and add 100 to their lab address (px-vela-01 is 10.44.0.110,
-px-sen-N1 is 10.44.0.121, and so on); their provisioning guides set this
-from the name. Use the prefixed names and addresses everywhere this guide
-shows the plain ones.
+This guide uses role names (vela-01, rsw-01, sen-N1, ep-01, adm-01). Each
+one's provisioning guide sets its address from the name.
 
 When the Debian installer on vela-01 asks for a **domain name**, use
 **home.arpa** (reserved for home and lab networks, RFC 8375), or a
@@ -293,7 +295,7 @@ found, provision vela-01 first.
 3. On vela-01, run sudo vela-check again.
 
 **You should see:** **READY**, now with "Lab cable connected" and the
-lab router 10.44.0.1 (px-rsw-01: 10.44.0.101) answering ping.
+lab router 10.44.0.1 answering ping.
 
 ### Step 8. Tell vela-01 to expect sen-N1
 

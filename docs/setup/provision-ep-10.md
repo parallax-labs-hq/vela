@@ -17,6 +17,12 @@ server install to a checked target with its fixed lab address, and every
 range then uses it as it is. Allow about 45 minutes, most of it waiting
 for the setup script.
 
+> **Device names.** Every Vela device is named for its role, such as ep-10, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-ep-10 is 10.44.0.170. Type that name as the hostname and
+> after **--name**; the script works out the address.
+
 > **Authorized use only.** ep-10 is vulnerable on purpose. It belongs on
 > the closed lab network only (hard rule 2): never connect its lab port to
 > a school, district or home network. The setup script also keeps both
@@ -40,10 +46,10 @@ for the setup script.
 
 | Setting | Value |
 |---|---|
-| Name | ep-10 (demo device: px-ep-10) |
+| Name | ep-10 |
 | System | Debian 13 with no desktop (a server install), fully updated |
 | Account | **labadmin**, an administrator (sudo), ssh with password |
-| Lab port | The built-in wired port: IPv4 **10.44.0.70** (px-ep-10: 10.44.0.170), subnet mask 255.255.255.0, no gateway, no DNS, no automatic (DHCP) settings |
+| Lab port | The built-in wired port: IPv4 **10.44.0.70**, subnet mask 255.255.255.0, no gateway, no DNS, no automatic (DHCP) settings |
 | Store | OWASP Juice Shop as **the G&G Shop** (default), **WorstBuy** or **Left Coast Boardshop**, at **http://10.44.0.70:3000** |
 | Team stores (optional) | Up to 12 more stores, one per team, on ports 3001 to 3012: [a Juice Shop for every team](../range-tools.md#vela-instances-a-juice-shop-for-every-team) |
 | Terminal game (optional) | The Open Door, Null Society's command-line game, on ports 2200 to 2260: [how to put it on](../range-tools.md#vela-trials-the-open-door-null-societys-game) |
@@ -75,17 +81,13 @@ to update.
 </details>
 
 <details>
-<summary><b>Choosing names.</b> Any endpoint name works; we use ep-10 (.70). A demo device adds px and 100 to its address.</summary>
+<summary><b>Choosing names.</b> Any endpoint name works; we use ep-10 (.70).</summary>
 
 The target is an endpoint, so it takes an endpoint name and address:
 ep-01 to ep-29 are 10.44.0.61 to .89
 ([Range builds, section 2](../range-builds.md#2-lab-addresses)).
 We use **ep-10** (10.44.0.70) so the target keeps the same address in
-every range, clear of the everyday endpoints that start at ep-01. A demo
-device that shares a network with participant devices adds the prefix px
-and 100 to its address: px-ep-10 is 10.44.0.170. Use the prefixed name
-everywhere this guide shows ep-10, including the hostname in step 1 and
-the name in step 4.
+every range, clear of the everyday endpoints that start at ep-01.
 
 </details>
 
@@ -134,7 +136,7 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
 | Installer screen | Choose or type |
 |---|---|
 | Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
-| Hostname | Filled in from the menu line you picked: **ep-10**. Demo device or another number? Type it (for example **px-ep-10**). A USB drive made before 2026-12-27 can show another device's name here: type the right one. Then **Continue** |
+| Hostname | Filled in from the menu line you picked: **ep-10**. Another number? Type it (for example **ep-11**). A USB drive made before 2026-12-27 can show another device's name here: type the right one. Then **Continue** |
 | What should this computer do with its second drive? | Only with a second drive: press **Enter** on **Practice targets** (or **Keep** if it already holds them). It does step 2 for you |
 | This computer has a hardware problem | Only if the check before the install finds one: a loose or failing drive, or bad memory. Nothing is erased yet. Choose **Turn the computer off to fix it**, do what the screen says, and start again from the USB drive |
 | Write the changes to disks? | Check that it names ep-10's internal disk, then **Yes** (highlighted). Wrong disk? **No**, and turn it off |
@@ -164,7 +166,7 @@ sudo tail -30 /var/log/vela-firstboot.log
 |---|---|
 | the internet reaches this device through ... the port that becomes the lab port | The update network used the built-in port. Plug the USB adapter into the update network, unplug the built-in port, and restart |
 | more than one wired port | Run it again with **--lab-iface** and the built-in port's name (for example eno1) |
-| is not a role name this script provisions | The hostname was mistyped. Run it again with **--name ep-10** (or px-ep-10) |
+| is not a role name this script provisions | The hostname was mistyped. Run it again with **--name ep-10** |
 
 It also runs by itself at every start until it succeeds. To run it now:
 
@@ -196,7 +198,7 @@ order (a screen that doesn't apply may not show):
 | Language, Location, Keyboard | **English**, **United States**, **American English** |
 | Primary network interface | The USB adapter: the name that starts with **enx** (or a name with **u** and a number near the end, such as **enp0s20f0u2**). Not the built-in port |
 | Network autoconfiguration failed | Only with no connection: check the cable or Wi-Fi password and choose **Retry** |
-| Hostname | **ep-10** (or px-ep-10) |
+| Hostname | **ep-10** |
 | Domain name | **home.arpa**, or your organization's own lab domain if it has one |
 | Root password | Leave **both** boxes **empty** (so the next account gets administrator rights) |
 | Full name and username | **labadmin** (or your own; then use it wherever this guide says labadmin) |
@@ -451,7 +453,7 @@ sudo apt install -y curl
 for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done
 ```
 
-4. Run the setup script. Use **--name px-ep-10** for a demo device.
+4. Run the setup script.
    **--targets** adds the practice targets and is what makes this endpoint
    the target. **--store** picks which made-up store Juice Shop plays:
    gg (the G&G Shop) for AP Networking, worstbuy for AP Cybersecurity,
@@ -466,7 +468,7 @@ for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.
 
 | Option | Fill in | What it does |
 |---|---|---|
-| **--name** | ep-10 (required) | The role name. px-ep-10 for a demo device |
+| **--name** | ep-10 (required) | The role name. |
 | **--targets** | on or off (required) | Runs the store (Juice Shop) and DVWA, reachable on the lab port only |
 | **--store** | gg | Which store Juice Shop plays: gg (the G&G Shop, AP Networking), worstbuy (WorstBuy's web store, AP Cybersecurity) or leftcoast (Left Coast Boardshop; no campaign needs it yet). Later runs keep the last one |
 | **--lab-iface** | eno1 | The built-in wired port, never the USB adapter. Only needed if the script stops and asks for it |
@@ -541,8 +543,6 @@ Then, from sen-RT1 or adm-01, open the targets in a browser:
 | The store (G&G Shop, WorstBuy or Left Coast) | http://10.44.0.70:3000 | None needed: register a customer account, or find a way in. That is the exercise |
 | DVWA | http://10.44.0.70/ | Username **admin**, password **password** (DVWA's published default). On the first visit, click **Create / Reset Database** at the bottom of the setup page, then sign in |
 
-For px-ep-10, use 10.44.0.170 in both addresses.
-
 ### Resetting the targets between classes
 
 - **The store** keeps its progress until you reset it. The reset saves the
@@ -567,7 +567,7 @@ sudo vela-instances reset store
 > because someone grabbed the nearest box.
 
 > **px Hack: Asset names on the sticker, role names on the network.**
-> The hostname is always the role name (ep-10, px-ep-10), so every guide
+> The hostname is always the role name (ep-10), so every guide
 > and script works the same in every lab. A sticker name is the **asset
 > name**: it is stored as the pretty hostname with **--asset**, and
 > recorded with the role in the gear inventory.

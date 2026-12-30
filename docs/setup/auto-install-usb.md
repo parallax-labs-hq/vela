@@ -6,6 +6,12 @@
 This guide makes **one USB drive** that installs Debian 13 and Vela's setup
 on any lab PC by itself. You build it once. Raspberry Pis don't use it.
 
+> **Device names.** Every Vela device is named for its role, such as ep-10, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-ep-10 is 10.44.0.170. Type that name on the installer's
+> hostname screen; the setup works out the address.
+
 **What you need:** a Windows PC with internet, a USB drive of **16 GB or
 more** (everything on it is erased), and about 4 GB of downloads.
 
@@ -171,7 +177,7 @@ and 3 to add it.
 
 Each boot menu entry fills in its own name (**ep-10** for the practice
 target, plus your lab prefix if you set one). You can type another name on
-the hostname screen, for example **px-ep-10**.
+the hostname screen, for example **ep-11**.
 
 A USB drive made before 2026-12-27 can show the name of a device you
 installed earlier, because the home router remembers the USB network adapter.

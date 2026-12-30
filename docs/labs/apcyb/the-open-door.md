@@ -8,6 +8,12 @@ computer from the ferry terminal, put 32 locks on it and left it running.
 Each lock hides the key to the next. You start at lock 32 and count down to
 zero.
 
+> **Device names.** Every Vela device is named for its role, such as ep-10, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-ep-10 is 10.44.0.170. Do the same wherever this guide shows a
+> name or an address.
+
 You learn the Linux command line by using it: finding files, searching logs,
 opening strange formats, and talking to services. These are the same moves a
 security analyst makes every day.
@@ -40,7 +46,7 @@ Answer in two or three lines before you start. There are no wrong answers.
 
 ## Get in
 
-1. Open the game's page (demo cart: http://10.44.0.170:2200):
+1. Open the game's page:
 
 ```
 http://10.44.0.70:2200

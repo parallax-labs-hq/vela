@@ -65,6 +65,8 @@ and the first three expansions are set by parallax (2026-12-12, renamed
   address: it adds 100 (px-ep-01 is .161), so Parallax Labs' demo devices
   can share a network with a class's own devices without colliding
   (px-vela-01, px-sen-N1).
+  Guides mention px- once, in the "Device names" note at the top; every
+  step, table and address after it uses the plain name (parallax, 2026-12-30).
 - **Hostnames are role names; asset names are optional** (parallax,
   2026-12-14). A device's hostname is always its role name, px-prefixed
   for Parallax Labs' own devices. A personal or sticker name is an asset

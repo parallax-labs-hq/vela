@@ -5,6 +5,17 @@ its lab Wi-Fi. It is built **once** as a plain access point: one lab
 network name (SSID) **vela-lab**, no internet, no DHCP server of its own,
 and Wi-Fi clients kept apart from each other. Allow about 30 minutes.
 
+> **Device names.** Every Vela device is named for its role, such as ap-01, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-ap-01 is 10.44.0.103. On the device, run this line once, just before the
+> setup script in step 6. The scripts do the rest, and
+> the Wi-Fi name stays vela-lab.
+>
+> ```
+> :global velaName "px-ap-01"
+> ```
+
 > **First run.** These scripts have not yet run on a real cAP ax. If what
 > you see differs from a "You should see" line, report it.
 
@@ -26,8 +37,8 @@ Two RouterOS scripts do the work.
 
 | Item | Value |
 |---|---|
-| Name | ap-01 (px-ap-01 for a demo device) |
-| Lab address | **10.44.0.3**/24 on the bridge (px: 10.44.0.103), no gateway, no DHCP client |
+| Name | ap-01 |
+| Lab address | **10.44.0.3**/24 on the bridge, no gateway, no DHCP client |
 | Bridge | ether1 (cable to rsw-01 port 6, powered by it) and wifi1 |
 | Wi-Fi | wifi1 (5 GHz): SSID **vela-lab**, WPA2-PSK and WPA3-PSK with the class key, **client isolation** on; wifi2 (2.4 GHz) off |
 | DHCP | None on ap-01: rsw-01 hands every Wi-Fi client an address with no gateway and no DNS |
@@ -48,12 +59,10 @@ values in "What ap-01 ends up with" in its admin page.
 </details>
 
 <details>
-<summary><b>Choosing names.</b> ap-01 is always 10.44.0.3; a demo device is px-ap-01 at 10.44.0.103.</summary>
+<summary><b>Choosing names.</b> ap-01 is always 10.44.0.3.</summary>
 
 Access points use .3 ([Range builds, section 2](../range-builds.md#2-lab-addresses)).
-A demo access point that shares a network with participant devices is
-px-ap-01 at 10.44.0.103. Tell the setup script the name before you run it
-(step 6); the check script reads it from the access point. The SSID stays vela-lab on both.
+The SSID is vela-lab.
 
 </details>
 
@@ -171,13 +180,7 @@ into the Files window.
 
 ### Step 6. Run the setup script
 
-In **New Terminal**, for a demo device only, first run:
-
-```
-:global velaName "px-ap-01"
-```
-
-Then type the class Wi-Fi key, replacing THE-CLASS-WIFI-KEY with it (keep
+In **New Terminal**, type the class Wi-Fi key, replacing THE-CLASS-WIFI-KEY with it (keep
 the quotes):
 
 ```

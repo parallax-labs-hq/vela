@@ -6,6 +6,12 @@ student lab tells them to and nothing else. Every tool stays inside the hard
 rules: nothing leaves the closed lab network, and the red-team guard on
 sen-RT still lets that workstation reach only `10.44.0.0/16`.
 
+> **Device names.** Every Vela device is named for its role, such as ep-10, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-ep-10 is 10.44.0.170. Do the same wherever this guide shows a
+> name or an address.
+
 > **First run.** These tools are written but have **not yet run on lab gear**
 > (2026-12-15). Where a result differs from what a guide says, report it so
 > the guide is corrected; do not work around it.
@@ -142,7 +148,7 @@ Set it up once.
 sudo vela-accounts add admin1 --level admin
 ```
 
-2. **vela-01:** get a code for ep-10 (px-ep-10 on the demo cart):
+2. **vela-01:** get a code for ep-10:
 
 ```
 sudo vela-https pair ep-10
@@ -158,8 +164,7 @@ sudo vela-instances pair XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
 
    **You should see:** "ep-10 takes orders from Vela's Challenges view".
 
-4. **Your browser:** open Vela, sign in and select **Challenges** (demo cart:
-   https://10.44.0.110:8443):
+4. **Your browser:** open Vela, sign in and select **Challenges**:
 
 ```
 https://10.44.0.10:8443
@@ -242,7 +247,7 @@ sudo vela-setup --update
 
 2. **ep-10:** disconnect the update network.
 3. **adm-01:** open the [instructor answer key](https://instructor.parallax-labs.org/the-open-door/)
-   and select **Download the game pack**. Then copy it to ep-10 (demo cart: 10.44.0.170):
+   and select **Download the game pack**. Then copy it to ep-10:
 
 ```
 scp Downloads/the-open-door.tar.gz labadmin@10.44.0.70:
@@ -281,7 +286,7 @@ sudo vela-trials check
 
 ### Students sign in
 
-Students open the game's page on ep-10 (demo cart: http://10.44.0.170:2200) and
+Students open the game's page on ep-10 and
 pick their seat. The page writes their sign-in line:
 
 ```
@@ -358,8 +363,7 @@ sudo vela-setup --update
 sudo vela-ctfd on
 ```
 
-   **You should see:** "OK    CTFd is on: https://10.44.0.10:8444" (demo cart:
-   https://10.44.0.110:8444).
+   **You should see:** "OK    CTFd is on: https://10.44.0.10:8444".
 
 4. **vela-01:** disconnect the update network.
 5. **Your browser:** open Vela, sign in as an admin and select **Challenges**.
@@ -408,8 +412,7 @@ Students can sign in to CTFd after they finish Null Society's terminal game,
 | **Lock everyone out** | Everyone has to finish the game again. Use it for a new class |
 
 Students open this address and accept the browser warning the way
-[you did for Vela](setup/provision-vela-01.md#trust-the-certificate) (demo cart:
-https://10.44.0.110:8444):
+[you did for Vela](setup/provision-vela-01.md#trust-the-certificate):
 
 ```
 https://10.44.0.10:8444
@@ -809,7 +812,7 @@ the red-team steps are the same, logged, and bounded every class.
 The `flood` play (MAC flood and Smurf bursts for cyb-p05, MAC flood for
 net-p08) adds its own fence: 20-second bursts at a fixed low rate, a hard stop
 at 25 seconds, and an "is the main lab here?" probe on the lab port before
-every burst. If rsw-01 or vela-01 answers (10.44.0.1 or 10.44.0.10; 10.44.0.101 or 10.44.0.110 on a px demo cart), it stops: the tank must be
+every burst. If rsw-01 or vela-01 answers (10.44.0.1 or 10.44.0.10), it stops: the tank must be
 cabled to nothing else.
 
 ### Installing the plays

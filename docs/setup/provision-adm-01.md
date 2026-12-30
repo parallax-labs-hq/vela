@@ -7,6 +7,12 @@ real SOC ([why](reference-range.md#why-adm-01-is-never-the-watched-endpoint)).
 Windows 11 **Home** is enough; every step also works on Pro. Allow about
 two hours, most of it waiting for updates.
 
+> **Device names.** Every Vela device is named for its role, such as adm-01, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-adm-01 is 10.44.0.151. Give the setup script that name with
+> **-Name**; it works out the address.
+
 Two scripts do most of the work, and a third checks the backup USB:
 
 | Script | What it does |
@@ -19,9 +25,9 @@ Two scripts do most of the work, and a third checks the backup USB:
 
 | Item | Value |
 |---|---|
-| Computer name | adm-01 (px-adm-01 for a demo device) |
+| Computer name | adm-01 |
 | Account | Local administrator account **labadmin** (no Microsoft account) |
-| Lab adapter | Wired Ethernet, IPv4 **10.44.0.51** (px: 10.44.0.151), subnet mask 255.255.255.0, no gateway, no DNS |
+| Lab adapter | Wired Ethernet, IPv4 **10.44.0.51**, subnet mask 255.255.255.0, no gateway, no DNS |
 | Lab network profile | Private |
 | Wi-Fi | Setup, downloads and updates over the update network; stays set up beside the lab port, and is off while a lab runs |
 | Windows Firewall | On for Domain, Private and Public; inbound blocked by default; three narrow lab rules |
@@ -40,17 +46,11 @@ tables.
 </details>
 
 <details>
-<summary><b>Choosing names.</b> Role name adm-01; a demo device adds px and 100 to its address.</summary>
+<summary><b>Choosing names.</b> The role name is adm-01, at 10.44.0.51.</summary>
 
 This guide uses the role name adm-01 and its lab address 10.44.0.51.
 Admin consoles take .51 to .59 (adm-02 is 10.44.0.52), as in
-[All labs, section 2](../range-builds.md). A demo or model device that shares a
-network with participant devices adds the prefix px and 100 to its
-address, so px-adm-01 is 10.44.0.151, as in
-[the Capitolium range guide, "Choosing names"](capitolium-range.md). Use the prefixed name and
-address everywhere this guide shows the plain ones, and pass the name to
-both scripts (for example -Name px-adm-01): they work out the address
-from it.
+[All labs, section 2](../range-builds.md).
 
 </details>
 
@@ -212,7 +212,7 @@ cd $env:USERPROFILE\Downloads
 
 | Option | Fill in | What it does |
 |---|---|---|
-| **-Name** | adm-01 (required) | The role name. px-adm-01 for a demo device |
+| **-Name** | adm-01 (required) | The role name. |
 | **-AssetName** | Juno | The name on the PC's sticker. It becomes the Computer description; the computer name stays adm-01 |
 | **-Adapter** | Ethernet 2 | The wired adapter the lab cable uses. Only needed when the PC has more than one |
 | **-Browser** | Brave | The standard browser to install: Brave (default), Firefox or None |
@@ -222,7 +222,7 @@ cd $env:USERPROFILE\Downloads
 powershell -ExecutionPolicy Bypass -File .\adm-setup.ps1 -Name adm-01
 ```
 
-   For a demo device, use **-Name px-adm-01** instead. If the PC has more
+   If the PC has more
    than one wired adapter (for example a built-in port and a USB adapter),
    the script lists them and asks you to run it again with **-Adapter**
    and the name of the one the lab cable will use. To keep a sticker or
@@ -243,7 +243,7 @@ lines, then "Done. Restart now".
 |---|---|---|
 | 1. Name | Settings → System → About → **Rename this PC** | adm-01 |
 | 2. Account | Settings → Accounts → Other users → **Add account** → **I don't have this person's sign-in information** → **Add a user without a Microsoft account**; then the account → **Change account type** | Name labadmin; account type **Administrator** |
-| 3. Lab address | Settings → Network & internet → Ethernet → **IP assignment** → **Edit** → **Manual**, **IPv4** On | IP address 10.44.0.51 (px: 10.44.0.151), Subnet mask 255.255.255.0, Gateway empty, Preferred DNS empty |
+| 3. Lab address | Settings → Network & internet → Ethernet → **IP assignment** → **Edit** → **Manual**, **IPv4** On | IP address 10.44.0.51, Subnet mask 255.255.255.0, Gateway empty, Preferred DNS empty |
 | 3. DNS registration | Control Panel → Network and Sharing Center → Change adapter settings → the Ethernet adapter → Properties → Internet Protocol Version 4 → Properties → Advanced → DNS | **Register this connection's addresses in DNS:** off |
 | 4. Profile | Settings → Network & internet → Ethernet → **Network profile type** | **Private network**. Windows resets an "Unidentified network" (no gateway) to Public on each reconnect, so the script adds the scheduled task **Vela lab - keep lab network Private** to set it back |
 | 5. Firewall | Settings → Privacy & security → Windows Security → **Firewall & network protection** | Domain, Private and Public network: **On** |
@@ -314,8 +314,7 @@ cd $env:USERPROFILE\Downloads
 powershell -ExecutionPolicy Bypass -File .\adm-check.ps1
 ```
 
-The check reads the computer's own name (adm-01, or px-adm-01 for a demo
-device) and works out the lab address from it, so no -Name is needed.
+The check reads the computer's own name (adm-01) and works out the lab address from it, so no -Name is needed.
 
 **You should see:** PASS lines, including "Lab cable not plugged in yet"
 and "Wi-Fi connected and lab cable out", and a last line starting with
@@ -355,7 +354,7 @@ Plug the lab Ethernet cable into adm-01's wired port, with the other end in
 the lab device the guide names (for example the router-and-switch's port 2
 in [Reference range](reference-range.md)). Wi-Fi can stay on for now. When
 a lab's step asks you to give adm-01 its lab address, check that the
-Ethernet page shows 10.44.0.51 (px-adm-01: 10.44.0.151) and continue.
+Ethernet page shows 10.44.0.51 and continue.
 
 Run the check script again (the same line as step 7).
 
@@ -385,7 +384,7 @@ downloads and updates; the lab cable can stay plugged in
 ([Updating adm-01 later](#updating-adm-01-later)).
 
 > **px Hack: Asset names on the sticker, role names on the network.**
-> Hostnames are always role names (adm-01, ep-01, px-vela-01), so every
+> Hostnames are always role names (adm-01, ep-01, vela-01), so every
 > guide, script and dashboard works the same in every lab. A favorite
 > name on a sticker (Juno, Topaz) is an **asset name**: it says which
 > physical box this is, not what job it does today. Add it to the setup
@@ -411,11 +410,11 @@ downloads and updates; the lab cable can stay plugged in
 | Setup: "winget could not install WinBox" | The script then installs WinBox itself, from a WinBox_Windows.zip in the script's folder, Downloads or the root of any drive (the backup USB), or else from MikroTik's download page, into C:\\Program Files\\WinBox with a Start menu shortcut. To name the zip, add -WinBoxZip and its path. If that fails too, unzip WinBox_Windows.zip from https://mikrotik.com/download/winbox into that folder by hand |
 | Check: "Closing the lid on power is 'Sleep'" (or another value) | Run the setup script again. If it prints "Windows kept a different lid setting", set it by hand: **Settings → System → Power & battery → Lid, power & sleep button controls** → **Closing the lid will make my PC**, **Plugged in:** **Do nothing**. Then run the check again |
 | Check: "WinBox missing" | Run the setup script again (it adds WinBox for every account in C:\\Program Files\\WinBox when this account has no copy, even if winget installed one for another account). Still missing: unzip WinBox_Windows.zip from https://mikrotik.com/download/winbox (or the backup USB) into C:\\Program Files\\WinBox so that C:\\Program Files\\WinBox\\WinBox.exe exists, then run the check again |
-| Check: "No adapter has the lab address" | Run the setup script again (step 5). On a demo device the address is 10.44.0.151: the computer must be named px-adm-01 (check: Settings → System → About) |
+| Check: "No adapter has the lab address" | Run the setup script again (step 5). The computer must be named adm-01 (check: Settings → System → About) |
 | Check: "Lab network profile is Public" | Unplug the lab cable, wait 10 seconds, plug it back in, wait 30 seconds and check again. Still Public: run the setup script again |
 | Check: "Lab adapter has a gateway" or "DNS servers" | Run the setup script again, or clear them by hand (Settings → Network & internet → Ethernet → **IP assignment** → **Edit**, as in the table under step 5) |
 | Lab addresses stop working while adm-01 is also on another network | That network probably uses 10.44.0.x too. Disconnect from it and try again |
-| The console needs a different name (for example adm-01 to px-adm-01) | Run the setup script again with the new -Name, then restart. It renames the PC and moves the lab address (px-adm-01 gets 10.44.0.151) |
+| The console needs a different name (for example adm-01 to adm-02) | Run the setup script again with the new -Name, then restart. It renames the PC and moves the lab address (adm-02 gets 10.44.0.52) |
 | The lab cable was moved to a different port or USB adapter | Run the setup script again with -Adapter and that adapter's name. Find names with Get-NetAdapter |
 
 ### Why the admin console has no gateway and no DNS

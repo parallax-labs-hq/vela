@@ -6,6 +6,12 @@ is called a **Capitolium build** (it was the Minerva build until 2026-12-22);
 this guide builds one on a Pi. Allow about
 an hour, most of it waiting for the setup script.
 
+> **Device names.** Every Vela device is named for its role, such as vela-01, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-vela-01 is 10.44.0.110. Type that name as the hostname and
+> after **--name**; the script works out the address.
+
 > **Honest note.** This is Vela squeezed into one box. The sensor, the event
 > store and the dashboard all share one Pi, and it watches a recorded
 > practice attack (**TEST** mode), not a real network. That is perfect for
@@ -87,17 +93,10 @@ browser (the address steps show Windows).
 </details>
 
 <details>
-<summary><b>Choosing names.</b> Role names like vela-01; demo devices add the px prefix and 100 to their address.</summary>
+<summary><b>Choosing names.</b> Role names: vela-01 and adm-01.</summary>
 
-This guide uses role names (vela-01, adm-01). If
-you keep demo or model devices on the same network as student lab
-devices, add a short prefix to every name so the two sets never collide.
-For example px-vela-01 and px-adm-01 (px is the one prefix
-that also adds 100 to each address). Use the prefixed name
-everywhere the guide shows the plain one, including the hostname in
-step 2, the name in the setup line and the .local address in step 4.
-Prefixed devices also add 100 to their lab address, so px-vela-01 is
-10.44.0.110 and px-adm-01 is 10.44.0.151.
+This guide uses role names (vela-01, adm-01). The addresses above belong
+to those names in every range.
 
 </details>
 
@@ -143,7 +142,7 @@ adm-01's card reader.
 
 | Tab | Field | Value |
 |---|---|---|
-| Hostname | Hostname | **vela-01** (or px-vela-01) |
+| Hostname | Hostname | **vela-01** |
 | Localisation | Capital city | The organization's capital city (for the United States, **Washington**). This also sets the Wi-Fi country |
 | Localisation | Time zone | The organization's time zone (we use **America/Los_Angeles**) |
 | Localisation | Keyboard layout | **us** (or the organization's layout) |
@@ -232,7 +231,7 @@ to match:
 
 | Option | Fill in | What it does |
 |---|---|---|
-| **--name** | vela-01 (required) | The role name. px-vela-01 for a demo device |
+| **--name** | vela-01 (required) | The role name. |
 | **--asset** | Jupiter | The name on the device's sticker. Stored as the pretty hostname; the hostname stays vela-01 |
 | **--lab-dns** | on or off | vela-01 also answers lab DNS for the range, so a lab about names needs no extra box ([Provision srv-01](provision-srv-01.md#lab-dns-on-vela-01-small-ranges)) |
 
@@ -240,7 +239,7 @@ to match:
 sudo bash vela-setup.sh --name vela-01 --build capitolium
 ```
 
-For a demo device, use **--name px-vela-01** instead. It takes 30 to 45
+It takes 30 to 45
 minutes: the system update, then Docker and the Vela containers.
 **--build capitolium** tells the script to install the whole stack on this
 one device, which is what makes it a Capitolium range. (Without it,

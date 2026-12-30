@@ -7,6 +7,16 @@ server ports, a powered port for an access point, an uplink port for the
 second switch (sw-01), and a mirror port that copies the access point's
 and the second switch's traffic to the sensor. Allow about 45 minutes.
 
+> **Device names.** Every Vela device is named for its role, such as rsw-01, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-rsw-01 is 10.44.0.101. On the device, run this line once, just before the
+> setup script in step 6. The scripts do the rest.
+>
+> ```
+> :global velaName "px-rsw-01"
+> ```
+
 > **What has to exist first:** only adm-01, on Wi-Fi. No other lab device is
 > needed. Steps 1 and 2 download files with **no lab cable**; the first
 > cable goes in at step 3.
@@ -23,8 +33,8 @@ them to rsw-01 and run them there.
 
 | Item | Value |
 |---|---|
-| Name | rsw-01 (px-rsw-01 for a demo device) |
-| Lab address | **10.44.0.1**/24 on the bridge (px: 10.44.0.101); the factory 192.168.88.1 is gone |
+| Name | rsw-01 |
+| Lab address | **10.44.0.1**/24 on the bridge; the factory 192.168.88.1 is gone |
 | DHCP | Hands out 10.44.0.200 to 10.44.0.254 with **no gateway and no DNS server** |
 | DNS | Answers no lookups; router.lan points at its own address |
 | Internet port (ether1) | **Switched off**, DHCP client off, no default route |
@@ -67,13 +77,10 @@ MikroTik RouterOS 7; on another brand, set the values in
 </details>
 
 <details>
-<summary><b>Choosing names.</b> rsw-01 is always 10.44.0.1; a demo device is px-rsw-01 at 10.44.0.101.</summary>
+<summary><b>Choosing names.</b> rsw-01 is always 10.44.0.1.</summary>
 
 The router that is the lab's gateway is always .1
-([Range builds, section 2](../range-builds.md#2-lab-addresses)). A
-demo router that shares a network with participant devices is px-rsw-01
-at 10.44.0.101. Tell the setup script the name before you run it (step
-6); the check script reads it from the router.
+([Range builds, section 2](../range-builds.md#2-lab-addresses)).
 
 </details>
 
@@ -235,18 +242,6 @@ Downloads into the Files window.
 
 ### Step 6. Run the setup script
 
-**Demo device (px-rsw-01) only:** run this line first. The router then
-keeps the name, so you never need the line again. For a normal rsw-01, skip
-it.
-
-**New Terminal (WinBox)**
-
-```
-:global velaName "px-rsw-01"
-```
-
-**Every router:**
-
 **New Terminal (WinBox)**
 
 ```
@@ -254,8 +249,8 @@ it.
 ```
 
 **You should see:** eight sections, "== 1/8" to "== 8/8", each with OK
-lines, then **Done. rsw-01 is provisioned at 10.44.0.1.** (px-rsw-01:
-10.44.0.101). The terminal prompt changes to [admin@rsw-01] >. NOTE lines
+lines, then **Done. rsw-01 is provisioned at 10.44.0.1.**
+The terminal prompt changes to [admin@rsw-01] >. NOTE lines
 are information, not errors.
 
 <details>
@@ -333,15 +328,15 @@ Run the check script whenever it joins a range.
 | Step 3: you clicked **Remove Configuration** | Nothing is broken, but the router has no address or settings now. In **Neighbors**, connect by its **MAC Address** (password: the one you set, else the sticker one, else empty). Do the "Router used before?" reset in step 3, connect again and click **OK** this time |
 | Step 6: "No bridge named 'bridge'" | The router is not on the factory default configuration (**Remove Configuration** was clicked, or it was set up by hand). Do the "Router used before?" reset in step 3 |
 | Step 6: WinBox disconnects | You connected by IP address. In Neighbors, connect again by **MAC Address** and run step 6 again: it is safe to repeat |
-| Step 6: the name came out as rsw-01, but it is a demo device | The velaName line was skipped. Run it, then run the setup script again: the name and address change to px-rsw-01 and 10.44.0.101 |
-| Step 6: "velaName must be rsw-01 ..." | The name has a typing mistake. Nothing was changed. Run the velaName line again exactly as shown, then the setup script |
+| Step 6: the name came out without the prefix you wanted | The velaName line ("Device names", at the top) was skipped. Run it, then run the setup script again: the name and address change |
+| Step 6: "velaName must be rsw-01 ..." | The name has a typing mistake. Nothing was changed. Run the velaName line ("Device names", at the top) again exactly as shown, then the setup script |
 | Step 6 or 7 stops at a line ending in **in:** | This RouterOS does not know a port mirror setting. Press **Enter** until the script goes on, then check step 4 was done and run step 6 again |
 | Step 6: a NOTE about the mirror | This router's switch chip did not take the mirror settings, or mirrors one port only. Set port mirroring by hand for that model (Switch chip features, below) |
 | Check: "ether8 is not mirrored to ether7" | rsw-01 was provisioned before the second switch was added to its mirror. Run step 6 again: it is safe to repeat and changes nothing else |
 | Check: "School guard is damaged" | Something changed ether6 after the guard was turned on (a lab profile, for example). Turn it on again: [classroom Wi-Fi](classroom-wifi.md#step-9-turn-on-the-school-guard) |
 | Check: "The router has other addresses" | The factory address is still there. Run step 6 again |
 | Check: "DHCP hands out the gateway" | Run step 6 again. Devices that already took a lease: unplug and replug their cables |
-| After setup, WinBox by IP fails | Use 10.44.0.1 (px-rsw-01: 10.44.0.101), not 192.168.88.1, and check adm-01's Ethernet shows 10.44.0.51 (px-adm-01: 10.44.0.151) |
+| After setup, WinBox by IP fails | Use 10.44.0.1, not 192.168.88.1, and check adm-01's Ethernet shows 10.44.0.51 |
 
 ### Several ports into one capture port
 

@@ -4,6 +4,12 @@ Student workstations stay on the school network over Ethernet, for
 internet and everything else students already use, and join a separate
 **lab Wi-Fi** that reaches only Vela. Vela watches only the lab side.
 
+> **Device names.** Every Vela device is named for its role, such as ap-01, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-ap-01 is 10.44.0.103. Do the same wherever this guide shows a
+> name or an address.
+
 > **Status: DRAFT, not yet run on hardware (2026-12-14).** Design record:
 > [ADR 0004](../decisions/0004-classroom-wifi-lab.md) (design accepted
 > 2026-12-16; school IT's written approvals still needed). Commands
@@ -254,7 +260,7 @@ Invoke-WebRequest "https://parallax-labs.org/get/school-guard.rsc" -UseBasicPars
    addresses workstations can reach.
 
 4. On the test laptop from step 8, still on vela-lab, open **PowerShell**
-   and run these two lines (px devices: 10.44.0.110 and 10.44.0.101):
+   and run these two lines:
 
 **PowerShell (test laptop)**
 
@@ -281,7 +287,7 @@ rsw-01 port 6: run the same lines with "off" in place of "on". Turn it back
 on before school workstations join again.
 
 While the guard is on, WinBox **Neighbors** on adm-01 no longer lists ap-01.
-Type its address, **10.44.0.3** (px-ap-01: 10.44.0.103), in **Connect To**
+Type its address, **10.44.0.3**, in **Connect To**
 instead.
 
 ## Part E: student workstations

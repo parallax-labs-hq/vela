@@ -6,6 +6,12 @@ inside: what starts automatically, what runs as a service, which jobs are
 scheduled, which user accounts exist and which programs are listening for
 connections. It never captures network traffic.
 
+> **Device names.** Every Vela device is named for its role, such as ep-01, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-ep-01 is 10.44.0.161. Do the same wherever this guide shows a
+> name or an address.
+
 In this guide a Raspberry Pi plays a **suspect endpoint**. You give it
 Vela's host sensor, make harmless "suspicious" changes on it, and
 investigate them from your admin console. Allow about 30 minutes once
@@ -84,14 +90,9 @@ web browser (the address steps show Windows).
 </details>
 
 <details>
-<summary><b>Choosing names.</b> The suspect is an endpoint, so it is ep-01; demo devices add the px prefix and 100 to their address.</summary>
+<summary><b>Choosing names.</b> The suspect is an endpoint, so it is ep-01.</summary>
 
-A computer people use is an endpoint, so
-the suspect machine is ep-01. If you keep demo devices on the same
-network as student lab devices, add the px prefix to every name: px-ep-01
-and px-adm-01. Use the prefixed name everywhere the guide shows the plain
-one, including in the provisioning guides. Prefixed devices also add 100 to their lab
-address, so px-ep-01 is 10.44.0.161 and px-adm-01 is 10.44.0.151.
+A computer people use is an endpoint, so the suspect machine is ep-01.
 
 </details>
 

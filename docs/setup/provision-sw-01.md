@@ -8,6 +8,16 @@ address 10.44.0.2, and nothing that routes, hands out addresses or
 leads out of the lab. Labs that split the network into zones add their
 settings on top and put it back afterwards. Allow about 30 minutes.
 
+> **Device names.** Every Vela device is named for its role, such as sw-01, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-sw-01 is 10.44.0.102. On the device, run this line once, just before the
+> setup script in step 6. The scripts do the rest.
+>
+> ```
+> :global velaName "px-sw-01"
+> ```
+
 Two RouterOS scripts do the work. RouterOS scripts end in .rsc; you upload
 them to sw-01 and run them there.
 
@@ -20,8 +30,8 @@ them to sw-01 and run them there.
 
 | Item | Value |
 |---|---|
-| Name | sw-01 (px-sw-01 for a demo device) |
-| Lab address | **10.44.0.2**/24 on the bridge (px: 10.44.0.102); the factory 192.168.88.1 is gone |
+| Name | sw-01 |
+| Lab address | **10.44.0.2**/24 on the bridge; the factory 192.168.88.1 is gone |
 | Ports | All five ports and the SFP cage in one bridge, switched in hardware; see the port map below |
 | DHCP | **No DHCP server** (rsw-01 is the lab's only one) and no DHCP client |
 | Routing | None: no NAT, no default route; answers no DNS lookups |
@@ -60,13 +70,10 @@ brand, set the values in "What sw-01 ends up with" in its admin page.
 </details>
 
 <details>
-<summary><b>Choosing names.</b> sw-01 is always 10.44.0.2; a demo device is px-sw-01 at 10.44.0.102.</summary>
+<summary><b>Choosing names.</b> sw-01 is always 10.44.0.2.</summary>
 
 The first switch is always .2
-([Range builds, section 2](../range-builds.md#2-lab-addresses)). A
-demo switch that shares a network with participant devices is px-sw-01
-at 10.44.0.102. Tell both scripts the name before you run them (steps 6
-and 7).
+([Range builds, section 2](../range-builds.md#2-lab-addresses)).
 
 </details>
 
@@ -196,13 +203,7 @@ Downloads into the Files window.
 
 ### Step 6. Run the setup script
 
-In **New Terminal**, for a demo device only, first run:
-
-```
-:global velaName "px-sw-01"
-```
-
-Then, for every switch:
+In **New Terminal**, run:
 
 ```
 /import file-name=sw-setup.rsc
@@ -235,8 +236,7 @@ everything on the bridge manage it.
 
 ### Step 7. Run the check script
 
-In **New Terminal** (for a demo device, run the :global line from step 6
-first):
+In **New Terminal**, run:
 
 ```
 /import file-name=sw-check.rsc

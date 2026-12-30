@@ -8,6 +8,12 @@ the whole stack on one box, has its own guide:
 blank PC to a checked server with its fixed lab address. Every range
 build and every lab then uses it as it is.
 
+> **Device names.** Every Vela device is named for its role, such as vela-01, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-vela-01 is 10.44.0.110. Type that name as the hostname and
+> after **--name**; the script works out the address.
+
 > **You need no other lab gear yet.** vela-01 is built on the update network
 > alone, so it can come before or after rsw-01. Its lab port stays empty
 > until the last part, [Join the range](#join-the-range).
@@ -27,9 +33,9 @@ build and every lab then uses it as it is.
 
 | Setting | Value |
 |---|---|
-| Name | vela-01 (demo device: px-vela-01) |
+| Name | vela-01 |
 | Account | labadmin, with administrator (sudo) rights; ssh on |
-| Lab port | The wired port cabled to rsw-01: 10.44.0.10/24 (px-vela-01: 10.44.0.110), no gateway, no DNS |
+| Lab port | The wired port cabled to rsw-01: 10.44.0.10/24, no gateway, no DNS |
 | Vela | Server role in /opt/vela, data on the second drive at /srv/vela, dashboard on port 8040, and over https on port 8443. CTFd on port 8444, once you turn it on ([scores, teams and challenges](../range-tools.md#vela-ctfd-scores-teams-and-your-own-challenges)) |
 | Other networks | The update network only through a USB adapter (Wi-Fi or Ethernet) plugged in for updates; IP forwarding blocked for anything but Vela's own containers |
 
@@ -47,13 +53,10 @@ two networks by accident.
 </details>
 
 <details>
-<summary><b>Choosing names.</b> The server is always vela-01; a demo server is px-vela-01 and adds 100 to its address.</summary>
+<summary><b>Choosing names.</b> The server is always vela-01, at 10.44.0.10.</summary>
 
-The server keeps the name vela-01 in every range. If you keep demo devices
-on the same network as student lab devices, name the demo server px-vela-01:
-use px-vela-01 wherever this guide shows vela-01, including the hostname in step
-2 and the name in step 6. Its lab address is then 10.44.0.110, and
-a demo router (px-rsw-01) is 10.44.0.101 instead of 10.44.0.1.
+The server keeps the name vela-01 and the address 10.44.0.10 in every range
+([Range builds, section 2](../range-builds.md#2-lab-addresses)).
 
 </details>
 
@@ -132,7 +135,7 @@ hand: the drive does it.
 | Installer screen | Choose or type |
 |---|---|
 | Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
-| Hostname | Filled in from the menu line you picked: **vela-01**. Demo device? Type **px-vela-01**. A USB drive made before 2026-12-27 can show another device's name here: type the right one. Then **Continue** |
+| Hostname | Filled in from the menu line you picked: **vela-01**. A USB drive made before 2026-12-27 can show another device's name here: type the right one. Then **Continue** |
 | What should this computer do with its second drive? | Only with a second drive. Press **Enter** on the highlighted answer: **Vela data** for a blank drive, **Keep** for a drive that already has Vela data. A drive with something else on it highlights **Leave it alone**; to use it for Vela data anyway, choose **Vela data (erases the drive)** |
 | This computer has a hardware problem | Only if the check before the install finds one: a loose or failing drive, or bad memory. Nothing is erased yet. Choose **Turn the computer off to fix it**, do what the screen says, and start again from the USB drive |
 | Write the changes to disks? | The screen names the disk, for example **/dev/nvme0n1, Samsung SSD 980 500 GB**. If it is vela-01's internal disk, choose **Yes** (highlighted). If not, choose **No** and turn the PC off: nothing is erased yet |
@@ -150,7 +153,7 @@ hand: the drive does it.
    **== vela-firstboot** and **== 1/7** to **== 7/7** lines.
 
 **You should see:** at the login prompt, **Vela: vela-01 is provisioned
-(first-start setup done)** (or px-vela-01).
+(first-start setup done)**.
 
 A USB drive built before 2026-12-24 stops at **DONE: vela-01 is provisioned**
 instead. That is finished too: press **Enter** for the login prompt.
@@ -185,7 +188,7 @@ sudo tail -30 /var/log/vela-firstboot.log
 |---|---|
 | the internet reaches this device through ... the port that becomes the lab port | The update network used the built-in port. Plug the USB adapter into the update network, unplug the built-in port, and restart |
 | more than one wired port | Run it again with **--lab-iface** and the built-in port's name (for example eno1) |
-| is not a role name this script provisions | The hostname was mistyped. Run it again with **--name vela-01** (or px-vela-01) |
+| is not a role name this script provisions | The hostname was mistyped. Run it again with **--name vela-01** |
 
 It also runs by itself at every start until it succeeds. To run it now:
 
@@ -231,7 +234,7 @@ Way B only.
 | Language, Location, Keyboard | **English**, **United States**, **American English** |
 | Primary network interface | The USB adapter. USB Wi-Fi starts with **wl** (then its network name and password). USB Ethernet starts with **enx**, or has a **u** and a number near the end, such as **enp0s20f0u2**. Not the built-in port |
 | Network autoconfiguration failed | Only with no connection: check the cable or Wi-Fi password and choose **Retry** |
-| Hostname | **vela-01** (or px-vela-01) |
+| Hostname | **vela-01** |
 | Domain name | **home.arpa**, or your organization's own lab domain if it has one |
 | Root password | Leave **both** boxes **empty** (so the next account gets administrator rights) |
 | Full name and username | **labadmin** (or your own; then use it wherever this guide says labadmin) |
@@ -421,7 +424,7 @@ guides site, fill in the options you need and the command updates to match:
 
 | Option | Fill in | What it does |
 |---|---|---|
-| **--name** | vela-01 (required) | The role name. px-vela-01 for a demo server |
+| **--name** | vela-01 (required) | The role name. |
 | **--asset** | Jupiter | The name on the server's sticker (see the asset-name tip below). Stored as the pretty hostname; the hostname stays vela-01 |
 | **--lab-iface** | eno1 | The built-in wired port, never the USB adapter. Only needed if the script stops and asks for it |
 | **--data** | /srv/vela | Where Vela keeps its data. Only needed for a folder other than the data drive from step 4 |
@@ -640,7 +643,7 @@ none, so vela-01 vouches for itself, and each computer must be told once that
 this is really vela-01. The certificate works for vela-01 only.
 
 **On adm-01 (Windows).** Open **PowerShell** and copy the certificate from vela-01
-over ssh (10.44.0.110 for px-vela-01):
+over ssh:
 
 ```
 scp labadmin@10.44.0.10:/etc/vela/tls/vela.crt $HOME\vela.crt
@@ -698,8 +701,7 @@ sensor and endpoint can come later.
    Cable vela-01's **lab port** (the built-in one) to rsw-01 **ether5**, and
    adm-01 to **ether2**. Nothing on adm-01 changes:
    the cable is the only new thing.
-2. On adm-01, open **PowerShell** and connect to vela-01's lab address
-   (10.44.0.110 for px-vela-01):
+2. On adm-01, open **PowerShell** and connect to vela-01's lab address:
 
 ```
 ssh labadmin@10.44.0.10
@@ -713,8 +715,7 @@ sudo vela-check
 
    **You should see:** **READY**, now with **Lab cable connected** and **Lab router ... answers ping**.
 
-4. In adm-01's browser, open the dashboard (px-vela-01:
-   http://10.44.0.110:8040):
+4. In adm-01's browser, open the dashboard:
 
 ```
 http://10.44.0.10:8040
@@ -734,7 +735,7 @@ class: [Is the lab ready?](lab-ready-check.md)
 > internet by accident is the whole point of a closed lab.
 
 > **px Hack: Asset names on the sticker, role names on the network.**
-> Hostnames are always role names (adm-01, ep-01, px-vela-01), so every
+> Hostnames are always role names (adm-01, ep-01, vela-01), so every
 > guide, script and dashboard works the same in every lab. A favorite
 > name on a sticker (Juno, Topaz) is an **asset name**: it says which
 > physical box this is, not what job it does today. Add it to the setup

@@ -7,6 +7,12 @@
 
 Left Coast Boardshop's office network at its Foundry headquarters in [Kestrel Bay](../kestrel-bay.md) trusts everything that talks on it, and the red cell knows it. Over two weeks the red cell scans the network the way an attacker would, steps into the path with ARP poisoning, hands out wrong answers with a rogue DHCP and DNS server, and floods a switch in an isolated tank. The blue cell catches each attack in Vela and turns on the network control that stops it.
 
+> **Device names.** Every Vela device is named for its role, such as ep-04, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-ep-04 is 10.44.0.164. In a zone the last number stays
+> the same: 10.44.40.164.
+
 | | |
 |---|---|
 | Unit | 3 |
@@ -80,7 +86,7 @@ sen-RT1 runs ([classroom use](../../classroom-use.md)).
 
 | Item | Ready when |
 |---|---|
-| The tank *(to build)* | sw-02 (a small switch kept only for this tank, set up once at 10.44.40.2 with the steps below) with ep-04 (10.44.40.64) on port 1, ep-05 (10.44.40.65) on port 2 and sen-RT1 (10.44.40.48 for this mission) on port 3; port 5 mirrors ports 1 to 3 to sen-N1's capture port. **No other cable** to the main lab. ep-04, ep-05 and sen-RT1 each join the tank's network with **sudo vela-zone 40** (a px demo device keeps its +100 number: px-ep-04 is 10.44.40.164) |
+| The tank *(to build)* | sw-02 (a small switch kept only for this tank, set up once at 10.44.40.2 with the steps below) with ep-04 (10.44.40.64) on port 1, ep-05 (10.44.40.65) on port 2 and sen-RT1 (10.44.40.48 for this mission) on port 3; port 5 mirrors ports 1 to 3 to sen-N1's capture port. **No other cable** to the main lab. ep-04, ep-05 and sen-RT1 each join the tank's network with **sudo vela-zone 40** |
 | Red | Range play **flood** on sen-RT1: **mac** (random source MACs at a fixed, low rate for 20 seconds) and **smurf** (pings to the tank's broadcast address with ep-04's address as the source, 20 seconds) |
 | Amplifier | ep-05 answers broadcast pings, which Debian ignores by default: on ep-05, **sysctl net.ipv4.icmp_echo_ignore_broadcasts** (write down the value, usually 1), then **sudo sysctl -w net.ipv4.icmp_echo_ignore_broadcasts=0**. Without this the smurf burst has nothing to amplify |
 | Baseline | sw-02's configuration saved as **baseline-lab16** (last step below) |

@@ -7,6 +7,12 @@
 Save a device to a USB drive with one command. After a rebuild, one command
 puts it back: settings, accounts, passwords and everything students found.
 
+> **Device names.** Every Vela device is named for its role, such as vela-01, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-vela-01 is 10.44.0.110. Do the same wherever this guide shows a
+> name or an address.
+
 | Command | What it does |
 |---|---|
 | **sudo vela-backup --usb** | Saves this device to the USB drive, locked with a password |
@@ -44,7 +50,7 @@ random words work well.
 ```
    OK    ... written, encrypted and read back correctly
 
-Done: vela-backup-px-vela-01-20261225T0230Z.tar.gz.gpg
+Done: vela-backup-vela-01-20261225T0230Z.tar.gz.gpg
 You can unplug the USB drive now.
 ```
 
@@ -71,7 +77,7 @@ Then unplug the adapter, plug the lab cable back in and start at step 1.
 ## Restore after a rebuild
 
 **1.** Build the device again with its own guide, using the **same name** as
-before (such as px-vela-01).
+before (such as vela-01).
 
 **2.** Plug in the USB drive.
 
@@ -95,7 +101,7 @@ old device was built with.
 
 ## Move to the standby server
 
-Our cart has two servers built the same way, both named px-vela-01.
+Our cart has two servers built the same way, both named vela-01.
 **Jupiter** is live. **Neptune** is the standby and stays off, because two
 devices with one address would clash.
 
@@ -180,7 +186,7 @@ disk, where only an administrator can read them.
 | sudo vela-backup | Saves to /var/backups/vela on this device |
 | sudo vela-backup --usb --list | Lists the backups on the USB drive |
 | sudo vela-restore --usb --check | Opens the backup and says what it holds; changes nothing |
-| sudo vela-restore --usb --from px-ep-01 | Uses another device's backup (same role). This device keeps its own name and ssh identity |
+| sudo vela-restore --usb --from ep-01 | Uses another device's backup (same role). This device keeps its own name and ssh identity |
 | sudo vela-restore --usb --no-accounts | Leaves this device's accounts and passwords as they are |
 | sudo vela-restore FILE | Restores one file, such as a nightly backup |
 

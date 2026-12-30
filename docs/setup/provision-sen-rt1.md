@@ -9,6 +9,12 @@ install to a checked workstation with its fixed lab address, and every
 range then uses it as it is. Allow about an hour, most of it waiting for
 the setup script.
 
+> **Device names.** Every Vela device is named for its role, such as sen-RT1, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-sen-RT1 is 10.44.0.148. Type that name as the hostname and
+> after **--name**; the script works out the address.
+
 > **Authorized use only.** Attack tools are legal to own and illegal to
 > point at systems you have no permission to test. sen-RT1 reaches only
 > the closed lab network (hard rule 2): never connect it to a school,
@@ -34,10 +40,10 @@ the setup script.
 
 | Setting | Value |
 |---|---|
-| Name | sen-RT1 (demo device: px-sen-RT1) |
+| Name | sen-RT1 |
 | System | Debian 13 with the Xfce desktop, fully updated |
 | Account | **labadmin**, an administrator (sudo), ssh with password; may capture with Wireshark without sudo |
-| Lab port | The wired port: IPv4 **10.44.0.48** (px-sen-RT1: 10.44.0.148), subnet mask 255.255.255.0, no gateway, no DNS, IPv6 off, no automatic (DHCP) settings |
+| Lab port | The wired port: IPv4 **10.44.0.48**, subnet mask 255.255.255.0, no gateway, no DNS, IPv6 off, no automatic (DHCP) settings |
 | Red-team guard | Service **vela-rt-guard**, on at every start: traffic out may go **only** to 10.44.0.0/16 on the lab port. The internet, the update network and any other network are dropped, and nothing is forwarded |
 | Wi-Fi | Built-in Wi-Fi off in the firmware (BIOS). Updates use a USB Wi-Fi adapter that is unplugged afterwards |
 | Tools | See [The tools](#the-tools) below. Metasploit Framework is optional |
@@ -62,14 +68,10 @@ unplug afterwards, so it can never sit on two networks by accident.
 </details>
 
 <details>
-<summary><b>Choosing names.</b> sen-RT1 and sen-RT2 take .48 and .49; a demo device adds px and 100 to its address.</summary>
+<summary><b>Choosing names.</b> sen-RT1 and sen-RT2 take .48 and .49.</summary>
 
 Red-team workstations take .48 and .49: sen-RT1 is 10.44.0.48 and sen-RT2
 is 10.44.0.49 ([Range builds, section 2](../range-builds.md#2-lab-addresses)).
-A demo device that shares a network with participant devices adds the
-prefix px and 100 to its address: px-sen-RT1 is 10.44.0.148. Use the
-prefixed name everywhere this guide shows sen-RT1, including the hostname
-in step 1 and the name in step 4.
 
 </details>
 
@@ -118,7 +120,7 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
 | Installer screen | Choose or type |
 |---|---|
 | Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
-| Hostname | Filled in from the menu line you picked: **sen-RT1**. Demo device or another number? Type it (for example **px-sen-RT1**). A USB drive made before 2026-12-27 can show another device's name here: type the right one. Then **Continue** |
+| Hostname | Filled in from the menu line you picked: **sen-RT1**. Another number? Type it (for example **sen-RT2**). A USB drive made before 2026-12-27 can show another device's name here: type the right one. Then **Continue** |
 | What should this computer do with its second drive? | Only with a second drive: press **Enter** on **Leave it alone**; set it up later with [step 2A](#step-2a-optional-a-second-drive-for-captures-and-word-lists) if you want it |
 | This computer has a hardware problem | Only if the check before the install finds one: a loose or failing drive, or bad memory. Nothing is erased yet. Choose **Turn the computer off to fix it**, do what the screen says, and start again from the USB drive |
 | Write the changes to disks? | Check that it names sen-RT1's internal disk, then **Yes** (highlighted). Wrong disk? **No**, and turn it off |
@@ -152,7 +154,7 @@ sudo tail -30 /var/log/vela-firstboot.log
 |---|---|
 | the internet reaches this device through ... the port that becomes the lab port | The update network used the built-in port. Plug the USB adapter into the update network, unplug the built-in port, and restart |
 | more than one wired port | Run it again with **--lab-iface** and the built-in port's name (for example eno1) |
-| is not a role name this script provisions | The hostname was mistyped. Run it again with **--name sen-RT1** (or px-sen-RT1) |
+| is not a role name this script provisions | The hostname was mistyped. Run it again with **--name sen-RT1** |
 
 It also runs by itself at every start until it succeeds. To run it now:
 
@@ -183,7 +185,7 @@ order (a screen that doesn't apply may not show):
 | Language, Location, Keyboard | **English**, **United States**, **American English** |
 | Primary network interface | The USB adapter on the update network (**wl...** for USB Wi-Fi, then its network name and password; **enx...** for USB Ethernet, or a name with **u** and a number near the end, such as **enp0s20f0u2**). Not the built-in port: it becomes the lab port |
 | Network autoconfiguration failed | Only with no connection: check the cable or Wi-Fi password and choose **Retry** |
-| Hostname | **sen-RT1** (or px-sen-RT1) |
+| Hostname | **sen-RT1** |
 | Domain name | **home.arpa**, or your organization's own lab domain if it has one |
 | Root password | Leave **both** boxes **empty** (so the next account gets administrator rights) |
 | Full name and username | **labadmin** (or your own; then use it wherever this guide says labadmin) |
@@ -432,7 +434,7 @@ sudo apt install -y curl
 for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done
 ```
 
-4. Run the setup script. Use **--name px-sen-RT1** for a demo device.
+4. Run the setup script.
    **--metasploit** is optional: it adds about 1 GB (see
    [The tools](#the-tools)). To store the name on the device's sticker,
    add **--asset** and that name (see the asset-name tip below). On the
@@ -441,7 +443,7 @@ for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.
 
 | Option | Fill in | What it does |
 |---|---|---|
-| **--name** | sen-RT1 (required) | The role name. px-sen-RT1 for a demo device |
+| **--name** | sen-RT1 (required) | The role name. |
 | **--asset** | Diabolus | The name on the device's sticker. Stored as the pretty hostname; the hostname stays the role name |
 | **--metasploit** | on or off | Also installs Metasploit Framework (about 1 GB) |
 | **--lab-iface** | enp1s0 | The wired lab port. Only needed when sen-RT1 has more than one wired port |
@@ -529,7 +531,7 @@ ping -c 3 10.44.0.1
 > that it never joins another network.
 
 > **px Hack: Asset names on the sticker, role names on the network.**
-> The hostname is always the role name (sen-RT1, px-sen-RT1), so every
+> The hostname is always the role name (sen-RT1), so every
 > guide and script works the same in every lab. A sticker name is
 > the **asset name**: it is stored as the pretty hostname
 > with **--asset**, and recorded with the role in the gear inventory.

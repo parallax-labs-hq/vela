@@ -69,8 +69,6 @@ gateway address 10.44.0.1. The branch router is **rtr-02**. Its own
 network is the branch, **10.44.10.0/24**, where it keeps the gateway
 number .1; the two links use **10.44.254.0/30** and **10.44.254.4/30**
 ([Range builds, section 2](../range-builds.md#2-lab-addresses)).
-A range has one branch router, used as it is for demonstrations too,
-so there is no px-rtr-02.
 
 </details>
 

@@ -10,6 +10,12 @@ a checked workstation with its fixed lab address, and every lab then uses
 it as it is. Allow about 45 minutes, most of it waiting for the setup
 script.
 
+> **Device names.** Every Vela device is named for its role, such as ops-01, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-ops-01 is 10.44.0.191. Type that name as the hostname and
+> after **--name**; the script works out the address.
+
 > **ops-01 or adm-01?** adm-01 is the administrator's console: range
 > control, never part of an exercise. ops-01 is the team's own seat,
 > inside the lab. Keep them on separate computers, so a team never works
@@ -26,10 +32,10 @@ script.
 
 | Setting | Value |
 |---|---|
-| Name | ops-01 (more seats: ops-02 to ops-09; demo device: px-ops-01) |
+| Name | ops-01 (more seats: ops-02 to ops-09) |
 | System | Debian 13 with the Xfce desktop, fully updated |
 | Account | **labadmin**, an administrator (sudo), ssh with password; may capture with Wireshark without sudo |
-| Lab port | The wired port: IPv4 **10.44.0.91** (px-ops-01: 10.44.0.191), subnet mask 255.255.255.0, no gateway, no DNS, IPv6 off, no automatic (DHCP) settings |
+| Lab port | The wired port: IPv4 **10.44.0.91**, subnet mask 255.255.255.0, no gateway, no DNS, IPv6 off, no automatic (DHCP) settings |
 | WinBox | MikroTik's WinBox 4 for Linux in /opt/winbox, in the Applications menu |
 | Browser | **Brave**, from Brave's official package repository (or Firefox ESR, or none) |
 | Network tools | Wireshark and tshark, tcpdump, iperf3, tracepath, traceroute, mtr, ping, dig, netcat, ssh |
@@ -55,14 +61,12 @@ never on two networks by accident.
 </details>
 
 <details>
-<summary><b>Choosing names.</b> ops-01 to ops-09 take .91 to .99; a demo device adds px and 100 to its address.</summary>
+<summary><b>Choosing names.</b> ops-01 to ops-09 take .91 to .99.</summary>
 
 Ops workstations take .91 to .99: ops-01 is 10.44.0.91, ops-02 is
 10.44.0.92 ([Range builds, section 2](../range-builds.md#2-lab-addresses)).
-A demo device that shares a network with participant devices adds the
-prefix px and 100 to its address: px-ops-01 is 10.44.0.191. Use your
-device's name everywhere this guide shows ops-01, including the hostname
-in step 1 and the name in step 4.
+Use your device's name everywhere this guide shows ops-01, including the
+hostname in step 1 and the name in step 4.
 
 </details>
 
@@ -111,7 +115,7 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
 | Installer screen | Choose or type |
 |---|---|
 | Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
-| Hostname | Filled in from the menu line you picked: **ops-01**. Demo device or another number? Type it (for example **px-ops-01**). A USB drive made before 2026-12-27 can show another device's name here: type the right one. Then **Continue** |
+| Hostname | Filled in from the menu line you picked: **ops-01**. Another number? Type it (for example **ops-02**). A USB drive made before 2026-12-27 can show another device's name here: type the right one. Then **Continue** |
 | What should this computer do with its second drive? | Only with a second drive: press **Enter** on **Leave it alone** |
 | This computer has a hardware problem | Only if the check before the install finds one: a loose or failing drive, or bad memory. Nothing is erased yet. Choose **Turn the computer off to fix it**, do what the screen says, and start again from the USB drive |
 | Write the changes to disks? | Check that it names ops-01's internal disk, then **Yes** (highlighted). Wrong disk? **No**, and turn it off |
@@ -145,7 +149,7 @@ sudo tail -30 /var/log/vela-firstboot.log
 |---|---|
 | the internet reaches this device through ... the port that becomes the lab port | The update network used the built-in port. Plug the USB adapter into the update network, unplug the built-in port, and restart |
 | more than one wired port | Run it again with **--lab-iface** and the built-in port's name (for example eno1) |
-| is not a role name this script provisions | The hostname was mistyped. Run it again with **--name ops-01** (or px-ops-01) |
+| is not a role name this script provisions | The hostname was mistyped. Run it again with **--name ops-01** |
 
 It also runs by itself at every start until it succeeds. To run it now:
 
@@ -176,7 +180,7 @@ order (a screen that doesn't apply may not show):
 | Language, Location, Keyboard | **English**, **United States**, **American English** |
 | Primary network interface | The USB adapter on the update network (**wl...** for USB Wi-Fi, then its network name and password; **enx...** for USB Ethernet, or a name with **u** and a number near the end, such as **enp0s20f0u2**). Not the built-in port: it becomes the lab port |
 | Network autoconfiguration failed | Only with no connection: check the cable or Wi-Fi password and choose **Retry** |
-| Hostname | **ops-01** (or px-ops-01) |
+| Hostname | **ops-01** |
 | Domain name | **home.arpa**, or your organization's own lab domain if it has one |
 | Root password | Leave **both** boxes **empty** (so the next account gets administrator rights) |
 | Full name and username | **labadmin** (or your own; then use it wherever this guide says labadmin) |
@@ -349,8 +353,7 @@ sudo apt install -y curl
 for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done
 ```
 
-4. Run the setup script. Use **--name px-ops-01** for a demo device and
-   ops-02 and up for more seats. **--browser** picks the browser: brave
+4. Run the setup script. Use ops-02 and up for more seats. **--browser** picks the browser: brave
    (the default), firefox, or none. To store the name on the device's
    sticker, add **--asset** and that name (see the asset-name tip below).
    On the guides site, fill in the options below and the command updates
@@ -358,7 +361,7 @@ for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.
 
 | Option | Fill in | What it does |
 |---|---|---|
-| **--name** | ops-01 (required) | The role name. px-ops-01 for a demo device, ops-02 and up for more seats |
+| **--name** | ops-01 (required) | The role name. ops-02 and up for more seats |
 | **--asset** | Vesta | The name on the device's sticker. Stored as the pretty hostname; the hostname stays the role name |
 | **--browser** | brave | brave (Brave's official repository), firefox (Firefox ESR from Debian) or none |
 | **--lab-iface** | enp1s0 | The wired lab port. Only needed when ops-01 has more than one wired port |
@@ -443,7 +446,7 @@ repository.
 > desktop.
 
 > **px Hack: Asset names on the sticker, role names on the network.**
-> The hostname is always the role name (ops-01, px-ops-01), so every
+> The hostname is always the role name (ops-01), so every
 > guide and script works the same in every lab. A sticker name is the
 > **asset name**: it is stored as the pretty hostname with **--asset**,
 > and recorded with the role in the gear inventory.

@@ -5,6 +5,12 @@ Vela read the port tables of rsw-01 and sw-01, so the map shows which device
 is on which port. Vela only reads. It cannot change a switch. Allow about 20
 minutes.
 
+> **Device names.** Every Vela device is named for its role, such as rsw-01, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-rsw-01 is 10.44.0.101. Do the same wherever this guide shows a
+> name or an address.
+
 > **Status: DRAFT, not yet run on real gear (2026-12-24).** Every step was
 > tested on two virtual RouterOS 7.24.8 switches and a Debian 13 machine.
 
@@ -13,11 +19,11 @@ minutes.
 
 You need rsw-01, vela-01 and adm-01 built and connected. sw-01 is optional.
 
-| Device | Address | px address (demo devices) |
-|---|---|---|
-| rsw-01 | 10.44.0.1 | 10.44.0.101 |
-| sw-01 | 10.44.0.2 | 10.44.0.102 |
-| vela-01 | 10.44.0.10 | 10.44.0.110 |
+| Device | Address |
+|---|---|
+| rsw-01 | 10.44.0.1 |
+| sw-01 | 10.44.0.2 |
+| vela-01 | 10.44.0.10 |
 
 ## Part A: get the files
 
@@ -77,7 +83,7 @@ range's other passwords.
 
 ### Step 4. Run the script on rsw-01
 
-1. Open **WinBox** and connect to **10.44.0.1** (px: 10.44.0.101).
+1. Open **WinBox** and connect to **10.44.0.1**.
 2. Click **Files** and drag **snmp-read.rsc** from Downloads into the Files
    window.
 3. Click **New Terminal**. Type this line with your own key between the
@@ -103,7 +109,7 @@ range's other passwords.
 
 Skip this step if your range has no sw-01.
 
-1. In WinBox, connect to **10.44.0.2** (px: 10.44.0.102).
+1. In WinBox, connect to **10.44.0.2**.
 2. Click **Files** and drag **snmp-read.rsc** from Downloads into the Files
    window.
 3. Click **New Terminal**. Type this line with the same key:
@@ -132,7 +138,7 @@ Log in to vela-01 and run the line for your switches:
 
 | Option | Fill in | What it does |
 |---|---|---|
-| Addresses | 10.44.0.1 10.44.0.2 | The switches to read. Demo devices: 10.44.0.101 10.44.0.102. No sw-01: only the first address |
+| Addresses | 10.44.0.1 10.44.0.2 | The switches to read. No sw-01: only the first address |
 
 **Debian (vela-01)**
 
@@ -152,8 +158,8 @@ found. Vela reads the switches again every minute, also after a restart.
 
 ### Step 7. Look at the map
 
-On adm-01, open the dashboard, **http://10.44.0.10:8040** (px:
-http://10.44.0.110:8040), sign in if it asks, and click **Map**.
+On adm-01, open the dashboard, **http://10.44.0.10:8040**, sign in if it asks,
+and click **Map**.
 
 **You should see:** solid lines with port names, such as ether5 next to
 vela-01. Click a line to see how Vela knows. Wi-Fi links are dotted. A dashed line is still a guess.
@@ -227,7 +233,7 @@ sudo vela-wiring show
 
 | Where | What |
 |---|---|
-| Each switch | SNMP version 3 on, signed (SHA1) and encrypted (AES), for one user, **vela-read**, that can only read and answers only vela-01 (10.44.0.10 and 10.44.0.110). The factory **public** community is closed |
+| Each switch | SNMP version 3 on, signed (SHA1) and encrypted (AES), for one user, **vela-read**, that can only read and answers only vela-01. The factory **public** community is closed |
 | vela-01 | The service **vela-wiring** runs under its own limited user. The key is in a file only root can open. It also listens for ARP, the messages devices use to find each other's address, to match addresses to ports |
 | Cost on a Raspberry Pi 5 | One short read a minute per switch, about 20 MB of memory, under 1 MB of storage, and no heat you would notice (estimated from a test on a PC) |
 

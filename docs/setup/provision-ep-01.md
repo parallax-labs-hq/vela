@@ -7,6 +7,12 @@ and every lab without reflashing: as the watched machine on the
 [Animus](animus-endpoint.md). Allow about an hour, most of it waiting for
 updates.
 
+> **Device names.** Every Vela device is named for its role, such as ep-01, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-ep-01 is 10.44.0.161. Type that name as the hostname and
+> after **--name**; the script works out the address.
+
 Two scripts do the work:
 
 | Script | What it does |
@@ -18,10 +24,10 @@ Two scripts do the work:
 
 | Item | Value |
 |---|---|
-| Name | ep-01 (px-ep-01 for a demo device) |
+| Name | ep-01 |
 | System | Raspberry Pi OS Lite (64-bit), fully updated |
 | Account | **labadmin**, an administrator (sudo), ssh with password |
-| Lab port | Ethernet (eth0), IPv4 **10.44.0.61** (px: 10.44.0.161), subnet mask 255.255.255.0, no gateway, no DNS, IPv6 off, no automatic (DHCP) settings |
+| Lab port | Ethernet (eth0), IPv4 **10.44.0.61**, subnet mask 255.255.255.0, no gateway, no DNS, IPv6 off, no automatic (DHCP) settings |
 | Wi-Fi | Used only for the temporary update network; off while a lab runs |
 | Forwarding | Off: ep-01 never routes between networks |
 | Tools | curl, ping, tracepath, dig, netcat, ethtool, nano, Python 3, ssh server; tcpdump (capture in the terminal) and iperf3 (speed tests against the practice target ep-10) |
@@ -41,13 +47,11 @@ are Raspberry Pi specific, and from step 5 on everything is the same.
 </details>
 
 <details>
-<summary><b>Choosing names.</b> ep-01 to ep-29 take .61 to .89; a demo device adds px and 100 to its address.</summary>
+<summary><b>Choosing names.</b> ep-01 to ep-29 take .61 to .89.</summary>
 
 Endpoints take .61 to .89: ep-01 is 10.44.0.61, ep-02 is 10.44.0.62, and
 so on ([Range builds, section 2](../range-builds.md#2-lab-addresses)).
-A demo or model device that shares a network with participant devices
-adds the prefix px and 100 to its address, so px-ep-01 is 10.44.0.161.
-Use that name in Raspberry Pi Imager (step 2) and in the setup line
+Use the name in Raspberry Pi Imager (step 2) and in the setup line
 (step 6); the script works out the address from the name.
 
 </details>
@@ -100,7 +104,7 @@ adm-01's card reader.
 
 | Tab | Field | Value |
 |---|---|---|
-| Hostname | Hostname | **ep-01** (or px-ep-01) |
+| Hostname | Hostname | **ep-01** |
 | Localisation | Capital city | The organization's capital city (for the United States, **Washington**). This also sets the Wi-Fi country |
 | Localisation | Time zone | The organization's time zone (we use **America/Los_Angeles**) |
 | Localisation | Keyboard layout | **us** (or the organization's layout) |
@@ -189,7 +193,7 @@ to match:
 
 | Option | Fill in | What it does |
 |---|---|---|
-| **--name** | ep-01 (required) | The role name. px-ep-01 for a demo device; ep-02 for a second endpoint |
+| **--name** | ep-01 (required) | The role name. ep-02 for a second endpoint |
 | **--asset** | Topaz | The name on the device's sticker (see the asset-name tip below). Stored as the pretty hostname; the hostname stays the role name |
 | **--clamav** | nothing | ep-02 only: adds the ClamAV scanner for AP Networking Campaign 3 |
 | **--media** | nothing | ep-02 only: adds file sharing, switched off, and sample media for AP Networking Campaign 5 |
@@ -198,7 +202,7 @@ to match:
 sudo bash vela-setup.sh --name ep-01
 ```
 
-For a demo device, use **--name px-ep-01** instead. It takes 10 to 20
+It takes 10 to 20
 minutes, most of it the system update.
 
 **You should see:** seven sections, "== 1/7" to "== 7/7", each with OK
@@ -286,7 +290,7 @@ whenever ep-01 joins a range, to confirm nothing has changed.
 > a cable tagged ep-01 goes in the port marked ep-01 on rsw-01.
 
 > **px Hack: Asset names on the sticker, role names on the network.**
-> Hostnames are always role names (adm-01, ep-01, px-vela-01), so every
+> Hostnames are always role names (adm-01, ep-01, vela-01), so every
 > guide, script and dashboard works the same in every lab. A favorite
 > name on a sticker (Juno, Topaz) is an **asset name**: it says which
 > physical box this is, not what job it does today. Add it to the setup

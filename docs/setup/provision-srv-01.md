@@ -11,6 +11,12 @@ address. Labs about name lookups (and attacks that fake the answers) need a
 real DNS server to compare against. A big range gives srv-01 its own box,
 because every box has one job; a small range may skip it.
 
+> **Device names.** Every Vela device is named for its role, such as srv-01, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-srv-01 is 10.44.0.111. Type that name as the hostname and
+> after **--name**; the script works out the address.
+
 This guide builds srv-01 once, from a Debian 13 server install to a checked
 DNS server with its fixed lab address, and every range then uses it as it
 is. Allow about 30 minutes, most of it waiting for the install and the
@@ -27,11 +33,11 @@ setup script.
 
 | Setting | Value |
 |---|---|
-| Name | srv-01 (demo device: px-srv-01) |
+| Name | srv-01 |
 | System | Debian 13 with no desktop (a server install), fully updated |
-| Lab address | **10.44.0.11**, subnet mask 255.255.255.0, no gateway, no DNS (demo device: 10.44.0.111) |
+| Lab address | **10.44.0.11**, subnet mask 255.255.255.0, no gateway, no DNS |
 | Lab DNS | **dnsmasq** from Debian, on the lab port only, port 53. It never forwards a question to the internet (the lab is closed) and never hands out addresses (rsw-01 does that) |
-| Names it answers | Every role name in the [address plan](../range-builds.md), short and under the lab domain (**vela-01** and **vela-01.home.arpa** (your lab domain) are 10.44.0.10; **px-** names are 100 higher), and **leftcoastboardshop.example**, **store.lab.example**, **store.worstbuy.example** and **shop.glitchandgrind.example** for the practice store on ep-10 (10.44.0.70) |
+| Names it answers | Every role name in the [address plan](../range-builds.md), short and under the lab domain (**vela-01** and **vela-01.home.arpa** (your lab domain) are 10.44.0.10), and **leftcoastboardshop.example**, **store.lab.example**, **store.worstbuy.example** and **shop.glitchandgrind.example** for the practice store on ep-10 (10.44.0.70) |
 | Your own names | **/etc/vela/lab-names**: one line per name, which the setup script never changes |
 | Other names | Refused or "no such name". srv-01 knows lab names only |
 
@@ -76,7 +82,7 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
 | Installer screen | Choose or type |
 |---|---|
 | Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
-| Hostname | Filled in from the menu line you picked: **srv-01**. Demo device or another number? Type it (for example **px-srv-01**). A USB drive made before 2026-12-27 can show another device's name here: type the right one. Then **Continue** |
+| Hostname | Filled in from the menu line you picked: **srv-01**. A USB drive made before 2026-12-27 can show another device's name here: type the right one. Then **Continue** |
 | What should this computer do with its second drive? | Only with a second drive: press **Enter** on **Leave it alone** |
 | This computer has a hardware problem | Only if the check before the install finds one: a loose or failing drive, or bad memory. Nothing is erased yet. Choose **Turn the computer off to fix it**, do what the screen says, and start again from the USB drive |
 | Write the changes to disks? | Check that it names srv-01's internal disk, then **Yes** (highlighted). Wrong disk? **No**, and turn it off |
@@ -106,7 +112,7 @@ sudo tail -30 /var/log/vela-firstboot.log
 |---|---|
 | the internet reaches this device through ... the port that becomes the lab port | The update network used the built-in port. Plug the USB adapter into the update network, unplug the built-in port, and restart |
 | more than one wired port | Run it again with **--lab-iface** and the built-in port's name (for example eno1) |
-| is not a role name this script provisions | The hostname was mistyped. Run it again with **--name srv-01** (or px-srv-01) |
+| is not a role name this script provisions | The hostname was mistyped. Run it again with **--name srv-01** |
 
 It also runs by itself at every start until it succeeds. To run it now:
 
@@ -133,7 +139,7 @@ order (a screen that doesn't apply may not show):
 | Language, Location, Keyboard | **English**, **United States**, **American English** |
 | Primary network interface | The USB adapter: the name that starts with **enx** (or a name with **u** and a number near the end, such as **enp0s20f0u2**). Not the built-in port |
 | Network autoconfiguration failed | Only with no connection: check the cable or Wi-Fi password and choose **Retry** |
-| Hostname | **srv-01** (demo device: **px-srv-01**) |
+| Hostname | **srv-01** |
 | Domain name | **home.arpa**, or your organization's own lab domain if it has one |
 | Root password | Leave **both** boxes **empty** (so the next account gets administrator rights) |
 | Full name and username | **labadmin** (or your own; then use it wherever this guide says labadmin) |
@@ -188,7 +194,7 @@ for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.
 
 | Option | Fill in | What it does |
 |---|---|---|
-| **--name** | srv-01 (required) | The role name. px-srv-01 for a demo device |
+| **--name** | srv-01 (required) | The role name. |
 | **--asset** | Minerva | The name on the device's sticker. Stored as the pretty hostname; the hostname stays the role name |
 | **--lab-iface** | enp1s0 | The wired lab port. Only needed when srv-01 has more than one wired port |
 
@@ -268,7 +274,7 @@ change.
 In WinBox on adm-01, connect to rsw-01, open **New Terminal**, and paste
 one line:
 
-**On** (DHCP names srv-01 as the DNS server; use 10.44.0.111 for px-srv-01):
+**On** (DHCP names srv-01 as the DNS server):
 
 ```
 /ip dhcp-server network set [find address="10.44.0.0/24"] dns-none=no dns-server=10.44.0.11
@@ -296,8 +302,7 @@ sudo vela-setup --lab-dns
 
 **You should see:** a line **Lab DNS on: ... lab names**, and sudo
 vela-check on vela-01 shows a **Lab DNS (--lab-dns)** section. To hand it
-out for a lab, use the **On** line above with **10.44.0.10** (10.44.0.110
-for px-vela-01) instead of 10.44.0.11. To turn lab DNS off on vela-01
+out for a lab, use the **On** line above with **10.44.0.10** instead of 10.44.0.11. To turn lab DNS off on vela-01
 again:
 
 ```

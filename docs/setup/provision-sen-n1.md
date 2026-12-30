@@ -9,6 +9,12 @@ wherever a switch mirrors a port to it. It always starts in **TEST** mode;
 a range guide switches it to LIVE with its own sign-off. Allow about an
 hour and a half, most of it waiting for the install.
 
+> **Device names.** Every Vela device is named for its role, such as sen-N1, and
+> this guide uses only those names. Running a second set of devices on the same
+> network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-sen-N1 is 10.44.0.121. Type that name as the hostname and
+> after **--name**; the script works out the address.
+
 Two scripts do the work:
 
 | Script | What it does |
@@ -20,10 +26,10 @@ Two scripts do the work:
 
 | Item | Value |
 |---|---|
-| Name | sen-N1 (px-sen-N1 for a demo device) |
+| Name | sen-N1 |
 | System | Raspberry Pi OS Lite (64-bit), fully updated |
 | Account | **labadmin**, an administrator (sudo), ssh with password |
-| Lab port | Ethernet (eth0), IPv4 **10.44.0.21** (px: 10.44.0.121), subnet mask 255.255.255.0, no gateway, no DNS, IPv6 off, no automatic (DHCP) settings |
+| Lab port | Ethernet (eth0), IPv4 **10.44.0.21**, subnet mask 255.255.255.0, no gateway, no DNS, IPv6 off, no automatic (DHCP) settings |
 | Wi-Fi | Used only for the temporary update network; off while a lab runs |
 | Capture adapter | Any USB Ethernet adapter comes up with **no address** (profile vela-mirror), ready to capture a mirror port |
 | Forwarding | Off: sen-N1 never routes between networks, and Docker never turns forwarding on |
@@ -53,13 +59,11 @@ file). Keep the Active Cooler fitted: the sensor keeps the CPU busy.
 </details>
 
 <details>
-<summary><b>Choosing names.</b> sen-N1 to sen-N19 take .21 to .39; a demo device adds px and 100 to its address.</summary>
+<summary><b>Choosing names.</b> sen-N1 to sen-N19 take .21 to .39.</summary>
 
 Network sensors take .21 to .39: sen-N1 is 10.44.0.21, sen-N2 is
 10.44.0.22, and so on ([Range builds, section 2](../range-builds.md#2-lab-addresses)).
-A demo or model device that shares a network with participant devices
-adds the prefix px and 100 to its address, so px-sen-N1 is 10.44.0.121.
-Use that name in Raspberry Pi Imager (step 2) and in the setup line
+Use the name in Raspberry Pi Imager (step 2) and in the setup line
 (step 6); the script works out the address from the name.
 
 </details>
@@ -112,7 +116,7 @@ adm-01's card reader.
 
 | Tab | Field | Value |
 |---|---|---|
-| Hostname | Hostname | **sen-N1** (or px-sen-N1) |
+| Hostname | Hostname | **sen-N1** |
 | Localisation | Capital city | The organization's capital city (for the United States, **Washington**). This also sets the Wi-Fi country |
 | Localisation | Time zone | The organization's time zone (we use **America/Los_Angeles**) |
 | Localisation | Keyboard layout | **us** (or the organization's layout) |
@@ -201,14 +205,14 @@ to match:
 
 | Option | Fill in | What it does |
 |---|---|---|
-| **--name** | sen-N1 (required) | The role name. px-sen-N1 for a demo device; sen-N2 for a second sensor |
+| **--name** | sen-N1 (required) | The role name. sen-N2 for a second sensor |
 | **--asset** | Topaz | The name on the device's sticker (see the asset-name tip below). Stored as the pretty hostname; the hostname stays the role name |
 
 ```
 sudo bash vela-setup.sh --name sen-N1
 ```
 
-For a demo device, use **--name px-sen-N1** instead. It takes 30 to 45
+It takes 30 to 45
 minutes: the system update, then Docker and the Vela containers.
 
 **You should see:** seven sections, "== 1/7" to "== 7/7", each with OK
@@ -305,7 +309,7 @@ whenever sen-N1 joins a range, to confirm nothing has changed.
 > right all year. Worth it on every sensor.
 
 > **px Hack: Asset names on the sticker, role names on the network.**
-> Hostnames are always role names (adm-01, ep-01, px-vela-01), so every
+> Hostnames are always role names (adm-01, ep-01, vela-01), so every
 > guide, script and dashboard works the same in every lab. A favorite
 > name on a sticker (Juno, Topaz) is an **asset name**: it says which
 > physical box this is, not what job it does today. Add it to the setup
