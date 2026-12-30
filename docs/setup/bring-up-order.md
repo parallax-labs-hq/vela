@@ -46,13 +46,17 @@ line.
 
 ## Stop 1. adm-01
 
-Power and Wi-Fi only. **No lab cable yet.** Open **PowerShell**:
+Power and Wi-Fi only. **No lab cable yet.** Open **PowerShell**.
+
+1. Get the newest Vela files:
 
 **PowerShell**
 
 ```powershell
-cd $env:USERPROFILE\Downloads
+cd $HOME\Downloads; Invoke-WebRequest "https://parallax-labs.org/get/vela.zip?nocache=$(Get-Random)" -UseBasicParsing -OutFile vela.zip; Expand-Archive vela.zip . -Force; cd vela\scripts
 ```
+
+2. Check adm-01:
 
 **PowerShell**
 
@@ -62,14 +66,6 @@ powershell -ExecutionPolicy Bypass -File .\adm-check.ps1
 
 **You should see:** **Lab cable not plugged in yet**, and a last line that
 starts with **READY**.
-
-"Does not exist"? Download the scripts, then run the check again:
-
-**PowerShell**
-
-```powershell
-foreach ($s in "adm-setup.ps1","adm-check.ps1") { Invoke-WebRequest "https://parallax-labs.org/get/$s`?nocache=$(Get-Random)" -Headers @{ "Cache-Control" = "no-cache" } -UseBasicParsing -OutFile $s; Unblock-File $s }
-```
 
 ## Stop 2. A new auto-install USB
 
@@ -255,7 +251,8 @@ exit
 **Already built?** Start at 1. **Building it again?** Install it first with
 [Provision srv-01](provision-srv-01.md#step-1-install-debian-13-and-run-the-setup).
 The install is the one job here that needs a **screen and a USB keyboard**:
-borrow them until it says **srv-01 is provisioned**.
+connect them until it says **srv-01 is provisioned**. Check first that the
+screen's cable fits: many mini PCs have only DisplayPort.
 
 1. Push the RJ45 module into rsw-01's **SFP cage** until it clicks.
 2. Cable the module to srv-01's **built-in** port. Take out any USB network
