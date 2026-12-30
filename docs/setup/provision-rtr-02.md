@@ -50,9 +50,11 @@ profile, and removed afterwards; rsw-01's provisioning does not change.
 <details>
 <summary><b>Choosing the hardware.</b> We use a MikroTik hEX S; any router with 5 wired ports and static routes works.</summary>
 
-We use a MikroTik [hEX S](https://mikrotik.com/product/hex_s)
-(RB760iGS): five gigabit ports and an SFP cage, a small router built for
-exactly this kind of branch office. Any router works if it has at least
+We use a MikroTik hEX S: five gigabit ports and an SFP cage, a small router
+built for exactly this kind of branch office. Both models work with this
+guide: the [hEX S (2025)](https://mikrotik.com/product/hex_s_2025)
+(E60iUGS) and the earlier [hEX S](https://mikrotik.com/product/hex_s)
+(RB760iGS). Any router works if it has at least
 5 wired ports, lets two ports be routed separately from the others, and
 has static routes with a distance and a gateway check (for the backup
 link). These scripts are MikroTik RouterOS 7; on another brand, set the
@@ -110,14 +112,24 @@ The second line downloads the newest version of both scripts from Parallax Labs.
 
 ### Step 2. Download RouterOS for rtr-02
 
-1. In Brave on adm-01, open https://mikrotik.com/download.
-2. In the **RouterOS** table, find the **MMIPS** row (the hEX S is an
-   MMIPS router) and the **Stable** column.
-3. Click **Main package** to download routeros-7.x.x-mmips.npk (the x's are
-   the version) to Downloads.
+1. Turn rtr-02 over and read the model on its sticker. It decides which
+   file you need:
 
-**You should see:** a file starting **routeros-7** and ending
-**-mmips.npk** in Downloads.
+   | Sticker says | Model | File to download |
+   |---|---|---|
+   | **E60iUGS** | hEX S (2025) | **arm** |
+   | **RB760iGS** | hEX S, the earlier model | **mmips** |
+
+   Can't read the sticker? Look for a microSD card slot: only the earlier
+   model, RB760iGS, has one.
+2. In Brave on adm-01, open https://mikrotik.com/download.
+3. In the **RouterOS** list, find the row for your file, **ARM** or
+   **MMIPS**, and the **Stable** version. ARM and ARM64 are different: the
+   hEX S never takes the ARM64 file.
+4. Click **Main package** to download it to Downloads.
+
+**You should see:** in Downloads, a file named routeros-7.x.x-arm.npk or
+routeros-7.x.x-mmips.npk (the x's are the version).
 
 ## Set up rtr-02
 
@@ -163,8 +175,9 @@ sticker one (or empty) again.
 
 ### Step 4. Update RouterOS and the firmware
 
-1. Click **Files** in the left menu. Drag the routeros-7...-mmips.npk file
-   from Downloads into the Files window and wait for the upload to finish.
+1. Click **Files** in the left menu. Drag the RouterOS file you downloaded
+   (it ends in -arm.npk or -mmips.npk) from Downloads into the Files window
+   and wait for the upload to finish.
 2. Click **New Terminal** and run:
 
 ```
@@ -297,8 +310,8 @@ is the same.
 | Problem | Fix |
 |---|---|
 | Step 3: the router is not in Neighbors | Check the cable is in ether3 and the lights are on. Wait 1 more minute and click **Refresh** |
-| Step 3: "wrong username or password" | Use the sticker password, or an empty password on a hEX S with no sticker. If it was changed and lost, reset it with its reset button as the user manual shows |
-| Step 4: the version did not change | The .npk was for another architecture. Download the **MMIPS** main package and repeat step 4 |
+| Step 3: "wrong username or password" | Use the sticker password, or an empty password on a hEX S with no password sticker. If it was changed and lost, reset it with its reset button as the user manual shows |
+| Step 4: the version did not change | The file was for the other model. In **New Terminal** on rtr-02, run /system resource print and read **architecture-name**: arm or mmips. Download that Main package (step 2) and repeat step 4 |
 | Step 3: you clicked **Remove Configuration** | Nothing is broken, but the router has no address or settings now. In **Neighbors**, connect by its **MAC Address** (password: the one you set, else the sticker one, else empty). Do the "Router used before?" reset in step 3, connect again and click **OK** this time |
 | Step 6: "No bridge named 'bridge'" | The router is not on the factory default configuration (**Remove Configuration** was clicked, or it was set up by hand). Do the "Router used before?" reset in step 3 |
 | Step 6: WinBox disconnects | You are on ether1 or ether2. Move the cable to ether3, connect by **MAC Address** in Neighbors, and run step 6 again: it is safe to repeat |
@@ -322,8 +335,8 @@ which then talks to the branch and nothing else.
 
 ### Updating rtr-02 later
 
-On adm-01, on the update network, download the newest MMIPS main package
-(step 2), then repeat steps 3 and 4 (cable to ether3, connect by MAC
+On adm-01, on the update network, download the newest Main package for
+your model (step 2), then repeat steps 3 and 4 (cable to ether3, connect by MAC
 address) and run the check script. Settings stay as they are.
 
 ### Authorization
@@ -333,7 +346,8 @@ port to a school or district wall jack, switch or Wi-Fi.
 
 ### Official links
 
-- hEX S: https://mikrotik.com/product/hex_s
+- hEX S (2025), E60iUGS: https://mikrotik.com/product/hex_s_2025
+- hEX S, RB760iGS: https://mikrotik.com/product/hex_s
 - RouterOS and WinBox downloads: https://mikrotik.com/download
 - WinBox: https://mikrotik.com/download/winbox
 - RouterOS upgrading and installation: https://help.mikrotik.com/docs/spaces/ROS/pages/328142/Upgrading+and+installation

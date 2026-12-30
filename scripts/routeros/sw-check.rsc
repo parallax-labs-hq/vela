@@ -27,8 +27,15 @@
 :put ""
 
 # Hardware and software
+# Both hEX S models call themselves "hEX S"; the model code tells them apart.
 :local model [/system resource get board-name]
-:if ([:typeof [:find $model "RB760iGS"]] != "nil") do={ :put ("PASS  Model " . $model . " (hEX S)") } else={ :set warns ($warns + 1); :put ("WARN  Model " . $model . ": this check is written for the hEX S (RB760iGS)") }
+:local code ""
+:do { :set code [:tostr [/system routerboard get model]] } on-error={}
+:local new2025 false
+:if ([:typeof [:find $code "E60iUGS"]] != "nil") do={ :set new2025 true }
+:if ($new2025) do={ :put ("PASS  Model " . $model . " 2025 (" . $code . "): takes the arm RouterOS file") } else={
+  :if ([:typeof [:find $code "RB760iGS"]] != "nil") do={ :put ("PASS  Model " . $model . " (" . $code . "): takes the mmips RouterOS file") } else={ :set warns ($warns + 1); :put ("WARN  Model " . $model . " " . $code . ": this check is written for the hEX S (RB760iGS or E60iUGS)") }
+}
 :local ver [/system resource get version]
 :if ([:pick $ver 0 1] = "7") do={ :put ("PASS  RouterOS " . $ver) } else={ :set fails ($fails + 1); :put ("FAIL  RouterOS " . $ver . ": install RouterOS 7 (guide step 4)") }
 :do {
@@ -48,9 +55,12 @@
 :if ([/interface get [find default-name=ether1] disabled] = false) do={ :put "PASS  ether1 (uplink) switched on" } else={ :set fails ($fails + 1); :put "FAIL  ether1 is switched off: it is the uplink to rsw-01 (run sw-setup.rsc)" }
 :if ([:len [/interface list member find interface=ether1]] = 0) do={ :put "PASS  ether1 is no longer an internet (WAN) port" } else={ :set warns ($warns + 1); :put "WARN  ether1 is still in an interface list (run sw-setup.rsc)" }
 :if ([/interface bridge get [find name=bridge] vlan-filtering] = false) do={ :put "PASS  VLAN filtering off (a plain switch; segmented labs turn it on)" } else={ :set warns ($warns + 1); :put "WARN  VLAN filtering is on: a lab's VLAN settings are still here. Restore sw-01-provisioned or run sw-setup.rsc" }
-:local hw 0
-:foreach b in=[/interface bridge port find bridge=bridge] do={ :if ([/interface bridge port get $b hw] = true) do={ :set hw ($hw + 1) } }
-:if ($hw >= 5) do={ :put "PASS  Hardware switching on for the ports (frames between them skip the processor)" } else={ :set warns ($warns + 1); :put "WARN  Hardware switching (hw offload) is off on some ports: traffic still flows, more slowly" }
+# ether2-ether5 are on the switch chip of both models. On the 2025 model ether1 and
+# sfp1 are not: they work the same, through the processor, so only ether2-ether5 count.
+:local hwOff 0
+:foreach p in={"ether2";"ether3";"ether4";"ether5"} do={ :if ([:len [/interface bridge port find interface=$p hw=yes]] = 0) do={ :set hwOff ($hwOff + 1) } }
+:if ($hwOff = 0) do={ :put "PASS  Hardware switching on for ether2-ether5 (frames between them skip the processor)" } else={ :set warns ($warns + 1); :put "WARN  Hardware switching (hw offload) is off on some of ether2-ether5: traffic still flows, more slowly" }
+:if ($new2025) do={ :put "NOTE  On this model the uplink (ether1) goes through the processor: normal, nothing to fix" }
 
 # Lab address
 :local good [:len [/ip address find interface=bridge address=$cidr disabled=no]]

@@ -1,5 +1,6 @@
 # rtr-setup.rsc: provision a MikroTik hEX S as rtr-02, the branch router of a
 # closed Vela lab (two sites joined by two links), once, for every lab.
+# Works on both hEX S models: RB760iGS and the 2025 one, E60iUGS.
 # Guide: docs/setup/provision-rtr-02.md
 #
 # Start from the factory default configuration, connected in WinBox by MAC
@@ -110,6 +111,8 @@
 # too, so they join it (and leave the WAN list).
 /interface list member remove [find interface=ether1]
 /interface list member remove [find interface=ether2]
+# The SFP cage can be an internet port too; here it is a branch port.
+:do { :local f [:parse "/interface list member remove [find interface=sfp1]"]; $f } on-error={}
 :if ([:len [/interface list find name=LAN]] = 0) do={ /interface list add name=LAN }
 :foreach p in={"ether1";"ether2"} do={ /interface list member add list=LAN interface=$p comment="Vela lab link" }
 :do { :local f [:parse "/interface ethernet poe set [find name=ether5] poe-out=off"]; $f; :put "   OK    ether5 gives no PoE power" } on-error={ :put "   OK    No PoE out on this model" }

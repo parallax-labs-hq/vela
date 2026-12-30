@@ -90,10 +90,11 @@ Item "PC maker's driver tool (Dell Command | Update)" @("Dell-Command-Update*.ex
 
 Section "MikroTik"
 $arm = Find @("routeros-*-arm64.npk")
-$mm = Find @("routeros-*-mmips.npk")
+# hEX S: the 2025 model (E60iUGS) takes arm, the earlier one (RB760iGS) mmips
+$mm = Find @("routeros-*-mmips.npk", "routeros-*-arm.npk")
 $qcom = Find @("wifi-qcom-*-arm64.npk")
 if ($arm.Count) { Pass "RouterOS arm64 for RB5009 and cAP ax ($(Show $arm))" } else { Fail "RouterOS arm64 Main package missing. Download: https://mikrotik.com/download" }
-if ($mm.Count) { Pass "RouterOS mmips for hEX S ($(Show $mm))" } else { Fail "RouterOS mmips Main package missing. Download: https://mikrotik.com/download" }
+if ($mm.Count) { Pass "RouterOS for hEX S ($(Show $mm)). E60iUGS on the sticker takes arm, RB760iGS takes mmips" } else { Fail "RouterOS Main package for hEX S missing: arm if the sticker says E60iUGS, mmips if it says RB760iGS. Download: https://mikrotik.com/download" }
 if ($qcom.Count) { Pass "wifi-qcom for cAP ax ($(Show $qcom))" } else { Fail "wifi-qcom arm64 package missing (in the arm64 Extra packages zip). Download: https://mikrotik.com/download" }
 function Ver($f, $prefix) { if ($f.Name -match ("^" + [regex]::Escape($prefix) + "-(\d+(\.\d+)+)-")) { $Matches[1] } }
 $vers = @(@($arm | ForEach-Object { Ver $_ "routeros" }) + @($mm | ForEach-Object { Ver $_ "routeros" }) + @($qcom | ForEach-Object { Ver $_ "wifi-qcom" }) | Where-Object { $_ } | Sort-Object -Unique)

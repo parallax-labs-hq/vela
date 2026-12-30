@@ -471,7 +471,7 @@ small one that downloads the rest during setup.
 | Troubleshooting | nmap and iperf3 for Windows (for fixing the lab network only; adm-01 is never part of an exercise) | https://nmap.org/download, https://iperf.fr/iperf-download.php |
 | Windows | Microsoft Defender offline definitions | https://www.microsoft.com/wdsi/defenderupdates |
 | Windows | The PC maker's driver tool (Dell Command \| Update) and drivers for any USB Ethernet adapter | https://www.dell.com/support/kbdoc/000177325/dell-command-update |
-| MikroTik | RouterOS Main package, current stable: **arm64** (RB5009 rsw-01, cAP ax ap-01) and **mmips** (hEX S sw-01) | https://mikrotik.com/download |
+| MikroTik | RouterOS Main package, current stable: **arm64** (RB5009 rsw-01, cAP ax ap-01) and, for the hEX S (sw-01, rtr-02), the one its sticker calls for: **arm** (E60iUGS, the 2025 model) or **mmips** (RB760iGS) | https://mikrotik.com/download |
 | MikroTik | **wifi-qcom** arm64 package, same version, from the arm64 "Extra packages" zip (cAP ax only; never install the old wireless package with it) | https://mikrotik.com/download |
 | MikroTik | SwOS for the CSS106 (swos-css106-...bin) | https://mikrotik.com/download |
 | MikroTik | Netinstall for Windows (recovers a MikroTik that will not start), plus btest and The Dude if wanted | https://mikrotik.com/download |

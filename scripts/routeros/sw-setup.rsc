@@ -1,5 +1,6 @@
 # sw-setup.rsc: provision a MikroTik hEX S as sw-01, the second switch of a
 # closed Vela lab (the AP Networking bench), once, for every lab.
+# Works on both hEX S models: RB760iGS and the 2025 one, E60iUGS.
 # Guide: docs/setup/provision-sw-01.md
 #
 # Start from the factory default configuration, connected in WinBox by MAC
@@ -55,6 +56,8 @@
 # its DHCP client and joins the bridge as the uplink.
 /ip dhcp-client remove [find interface=ether1]
 /interface list member remove [find interface=ether1]
+# The SFP cage can be an internet port too: the same goes for it, if it is there.
+:do { :local f [:parse "/ip dhcp-client remove [find interface=sfp1]; /interface list member remove [find interface=sfp1]"]; $f } on-error={}
 :foreach p in={"ether1";"ether2";"ether3";"ether4";"ether5"} do={
   :if ([:len [/interface bridge port find interface=$p]] = 0) do={ /interface bridge port add bridge=bridge interface=$p }
 }

@@ -32,7 +32,7 @@ them to sw-01 and run them there.
 |---|---|
 | Name | sw-01 |
 | Lab address | **10.44.0.2**/24 on the bridge; the factory 192.168.88.1 is gone |
-| Ports | All five ports and the SFP cage in one bridge, switched in hardware; see the port map below |
+| Ports | All five ports and the SFP cage in one bridge; see the port map below |
 | DHCP | **No DHCP server** (rsw-01 is the lab's only one) and no DHCP client |
 | Routing | None: no NAT, no default route; answers no DNS lookups |
 | PoE out (ether5) | Off |
@@ -57,10 +57,12 @@ That blind spot is real network behavior, and some labs use it on purpose.
 <details>
 <summary><b>Choosing the hardware.</b> We use a MikroTik hEX S; any managed switch with 5 ports, VLAN support and a management address works.</summary>
 
-We use a MikroTik [hEX S](https://mikrotik.com/product/hex_s)
-(RB760iGS): five gigabit ports, an SFP cage and a MediaTek MT7621 switch
-chip that switches between its ports in hardware. It is sold as a small
-router; this guide turns it into a plain switch. Any managed switch works
+We use a MikroTik hEX S: five gigabit ports, an SFP cage and a switch chip
+that passes traffic between its ports in hardware. Both models work with
+this guide: the [hEX S (2025)](https://mikrotik.com/product/hex_s_2025)
+(E60iUGS) and the earlier [hEX S](https://mikrotik.com/product/hex_s)
+(RB760iGS). It is sold as a small router; this guide turns it into a plain
+switch. Any managed switch works
 if it has at least 5 ports, a management address you can set, and 802.1Q
 VLANs (labs that split the network into zones use them). A larger switch
 with more ports, such as a MikroTik CRS326-24G-2S+RM, takes the same role
@@ -115,14 +117,24 @@ The second line downloads the newest version of both scripts from Parallax Labs.
 
 ### Step 2. Download RouterOS for sw-01
 
-1. In Brave on adm-01, open https://mikrotik.com/download.
-2. In the **RouterOS** table, find the **MMIPS** row (the hEX S is an
-   MMIPS router) and the **Stable** column.
-3. Click **Main package** to download routeros-7.x.x-mmips.npk (the x's are
-   the version) to Downloads.
+1. Turn sw-01 over and read the model on its sticker. It decides which
+   file you need:
 
-**You should see:** a file starting **routeros-7** and ending
-**-mmips.npk** in Downloads.
+   | Sticker says | Model | File to download |
+   |---|---|---|
+   | **E60iUGS** | hEX S (2025) | **arm** |
+   | **RB760iGS** | hEX S, the earlier model | **mmips** |
+
+   Can't read the sticker? Look for a microSD card slot: only the earlier
+   model, RB760iGS, has one.
+2. In Brave on adm-01, open https://mikrotik.com/download.
+3. In the **RouterOS** list, find the row for your file, **ARM** or
+   **MMIPS**, and the **Stable** version. ARM and ARM64 are different: the
+   hEX S never takes the ARM64 file.
+4. Click **Main package** to download it to Downloads.
+
+**You should see:** in Downloads, a file named routeros-7.x.x-arm.npk or
+routeros-7.x.x-mmips.npk (the x's are the version).
 
 ## Set up sw-01
 
@@ -167,8 +179,9 @@ sticker one (or empty) again.
 
 ### Step 4. Update RouterOS and the firmware
 
-1. Click **Files** in the left menu. Drag the routeros-7...-mmips.npk file
-   from Downloads into the Files window and wait for the upload to finish.
+1. Click **Files** in the left menu. Drag the RouterOS file you downloaded
+   (it ends in -arm.npk or -mmips.npk) from Downloads into the Files window
+   and wait for the upload to finish.
 2. Click **New Terminal** and run:
 
 ```
@@ -246,6 +259,9 @@ In **New Terminal**, run:
 One WARN is expected until sw-01 joins the bench: **Uplink (ether1) not
 connected**. A WARN about firmware means step 4, part 3 was skipped.
 
+On a hEX S (2025) you also see a NOTE that the uplink goes through the
+processor. That is how this model is built: there is nothing to fix.
+
 ### Step 8. Save a copy of the settings
 
 In **New Terminal**, run:
@@ -295,8 +311,8 @@ ether7** should read PASS.
 | Problem | Fix |
 |---|---|
 | Step 3: the switch is not in Neighbors | Check the cable is in ether2 and the lights are on. Wait 1 more minute and click **Refresh** |
-| Step 3: "wrong username or password" | Use the sticker password, or an empty password on a hEX S with no sticker. If it was changed and lost, reset it with its reset button as the user manual shows |
-| Step 4: the version did not change | The .npk was for another architecture. Download the **MMIPS** main package and repeat step 4 |
+| Step 3: "wrong username or password" | Use the sticker password, or an empty password on a hEX S with no password sticker. If it was changed and lost, reset it with its reset button as the user manual shows |
+| Step 4: the version did not change | The file was for the other model. In **New Terminal** on sw-01, run /system resource print and read **architecture-name**: arm or mmips. Download that Main package (step 2) and repeat step 4 |
 | Step 3: you clicked **Remove Configuration** | Nothing is broken, but the switch has no address or settings now. In **Neighbors**, connect by its **MAC Address** (password: the one you set, else the sticker one, else empty). Do the "Device used before?" reset in step 3, connect again and click **OK** this time |
 | Step 6: "No bridge named 'bridge'" | The switch is not on the factory default configuration (**Remove Configuration** was clicked, or it was set up by hand). Do the "Device used before?" reset in step 3 |
 | Step 6: WinBox disconnects | Connect again by **MAC Address** in Neighbors and run step 6 again: it is safe to repeat |
@@ -330,8 +346,8 @@ the lab closed: it has no internet port, no default route and no NAT.
 
 ### Updating sw-01 later
 
-On adm-01, on the update network, download the newest MMIPS main package
-(step 2), then repeat step 4 (connect to 10.44.0.2 or by MAC address)
+On adm-01, on the update network, download the newest Main package for
+your model (step 2), then repeat step 4 (connect to 10.44.0.2 or by MAC address)
 and run the check script. Settings stay as they are.
 
 ### Authorization
@@ -341,7 +357,8 @@ port to a school or district wall jack, switch or Wi-Fi.
 
 ### Official links
 
-- hEX S: https://mikrotik.com/product/hex_s
+- hEX S (2025), E60iUGS: https://mikrotik.com/product/hex_s_2025
+- hEX S, RB760iGS: https://mikrotik.com/product/hex_s
 - RouterOS and WinBox downloads: https://mikrotik.com/download
 - WinBox: https://mikrotik.com/download/winbox
 - RouterOS upgrading and installation: https://help.mikrotik.com/docs/spaces/ROS/pages/328142/Upgrading+and+installation

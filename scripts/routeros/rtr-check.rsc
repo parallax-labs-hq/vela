@@ -22,8 +22,15 @@
 :put ""
 
 # Hardware and software
+# Both hEX S models call themselves "hEX S"; the model code tells them apart.
 :local model [/system resource get board-name]
-:if ([:typeof [:find $model "RB760iGS"]] != "nil") do={ :put ("PASS  Model " . $model . " (hEX S)") } else={ :set warns ($warns + 1); :put ("WARN  Model " . $model . ": this check is written for the hEX S (RB760iGS)") }
+:local code ""
+:do { :set code [:tostr [/system routerboard get model]] } on-error={}
+:local new2025 false
+:if ([:typeof [:find $code "E60iUGS"]] != "nil") do={ :set new2025 true }
+:if ($new2025) do={ :put ("PASS  Model " . $model . " 2025 (" . $code . "): takes the arm RouterOS file") } else={
+  :if ([:typeof [:find $code "RB760iGS"]] != "nil") do={ :put ("PASS  Model " . $model . " (" . $code . "): takes the mmips RouterOS file") } else={ :set warns ($warns + 1); :put ("WARN  Model " . $model . " " . $code . ": this check is written for the hEX S (RB760iGS or E60iUGS)") }
+}
 :local ver [/system resource get version]
 :if ([:pick $ver 0 1] = "7") do={ :put ("PASS  RouterOS " . $ver) } else={ :set fails ($fails + 1); :put ("FAIL  RouterOS " . $ver . ": install RouterOS 7 (guide step 4)") }
 :do {
