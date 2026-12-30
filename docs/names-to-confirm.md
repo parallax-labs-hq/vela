@@ -939,3 +939,9 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | `parallax-labs.org/terms/` | The terms of use as a web page |
 | `publish-vela.py`, `build-get.mjs`, `public/vela/` | In the website repo: copy Vela's public files over, pack them at each deploy, and the copy itself |
 | `VELA_GET` | Setting for tests: a different download address for the setup scripts |
+
+## Bring-up order (2026-12-30)
+
+| Name | What it is |
+|---|---|
+| `docs/setup/bring-up-order.md` | Guide: plug an already-built range back in, one device at a time. Site slug `bring-up-order` |

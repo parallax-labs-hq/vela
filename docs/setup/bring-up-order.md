@@ -1,0 +1,358 @@
+# Bring the range up, one device at a time (DRAFT)
+
+> **DRAFT for review (2026-12-30).** Not run on real gear from start to end
+> yet. If what you see differs from a "You should see" line, report it.
+
+Use this when every device is **already built** and everything is unplugged:
+after a move, a new cart or a clean-up. You plug in one device, check it, and
+only then plug in the next. A problem is then always in the last thing you
+touched. Allow about 5 minutes per device.
+
+> **Device names.** Every Vela device is named for its role, such as vela-01,
+> and this guide uses only those names. Running a second set of devices on the
+> same network as a class? Put **px-** in front of the name and add 100 to the
+> address: px-vela-01 is 10.44.0.110.
+
+The lab computers need **no screen and no keyboard**. You check them from
+adm-01. Signed in with another account than **labadmin**? Use yours in every
+line.
+
+## The order
+
+| Stop | Device | Cable | Address |
+|---|---|---|---|
+| 1 | adm-01 | None yet, Wi-Fi only | 10.44.0.51 |
+| 2 | Auto-install USB | None | |
+| 3 | rsw-01 | adm-01 to rsw-01 **ether2** | 10.44.0.1 |
+| 4 | sw-01 | rsw-01 **ether8** to sw-01 **ether1** | 10.44.0.2 |
+| 5 | vela-01 | rsw-01 **ether5** | 10.44.0.10 |
+| 6 | ep-10 | sw-01 **ether5** | 10.44.0.70 |
+| 7 | sen-RT1 | sw-01 **ether4** | 10.44.0.48 |
+| 8 | srv-01 | rsw-01 **SFP cage**, through its RJ45 module | 10.44.0.11 |
+| Later | ep-01 | rsw-01 **ether4** | 10.44.0.61 |
+| Later | sen-N1 | rsw-01 **ether3**, and its capture adapter to **ether7** | 10.44.0.21 |
+| Later | ap-01 | rsw-01 **ether6**, which also powers it | 10.44.0.3 |
+
+- rsw-01 **ether1 stays empty**, always.
+- On a computer, the lab cable goes in the **built-in** port, never in a USB
+  adapter.
+- **Look at the power light before you press a power button.** Some computers
+  start by themselves when they get power, and a press would turn them off.
+- Lights: a good cable lights the small light at the port on **both** ends
+  within 10 seconds. No light: push both ends in until they click, then try
+  another cable.
+
+---
+
+## Stop 1. adm-01
+
+Power and Wi-Fi only. **No lab cable yet.** Open **PowerShell**:
+
+**PowerShell**
+
+```powershell
+cd $env:USERPROFILE\Downloads
+```
+
+**PowerShell**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\adm-check.ps1
+```
+
+**You should see:** **Lab cable not plugged in yet**, and a last line that
+starts with **READY**.
+
+"Does not exist"? Download the scripts, then run the check again:
+
+**PowerShell**
+
+```powershell
+foreach ($s in "adm-setup.ps1","adm-check.ps1") { Invoke-WebRequest "https://parallax-labs.org/get/$s`?nocache=$(Get-Random)" -Headers @{ "Cache-Control" = "no-cache" } -UseBasicParsing -OutFile $s; Unblock-File $s }
+```
+
+## Stop 2. A new auto-install USB
+
+Make it now, while only adm-01 is on:
+[Auto-install USB](auto-install-usb.md). It rebuilds any lab computer that
+fails a later stop.
+
+**You should see:** Rufus says **READY**. Take the USB drive out and label it
+**Vela auto-install: erases disks**.
+
+## Stop 3. rsw-01
+
+1. Plug in rsw-01's **power**. Leave every port empty. Wait 1 minute.
+2. Cable adm-01's wired port to rsw-01 **ether2**.
+
+**Lights:** ether2, at both ends.
+
+3. Ask it to answer:
+
+**PowerShell**
+
+```powershell
+ping 10.44.0.1
+```
+
+**You should see:** four lines that start with **Reply from 10.44.0.1**.
+
+4. Open **WinBox**. In **Connect To** type **10.44.0.1**, log in as
+   **admin**, and click **New Terminal**:
+
+**New Terminal (WinBox)**
+
+```
+/import file-name=rsw-check.rsc
+```
+
+**You should see:** a last line that starts with **READY**.
+
+## Stop 4. sw-01
+
+1. Plug in sw-01's **power**. Wait 1 minute.
+2. Cable rsw-01 **ether8** to sw-01 **ether1**.
+
+**Lights:** rsw-01 ether8 and sw-01 ether1.
+
+3. Ask it to answer:
+
+**PowerShell**
+
+```powershell
+ping 10.44.0.2
+```
+
+**You should see:** four lines that start with **Reply from 10.44.0.2**.
+
+4. In **WinBox**, connect to **10.44.0.2** as **admin**, and click **New
+   Terminal**:
+
+**New Terminal (WinBox)**
+
+```
+/import file-name=sw-check.rsc
+```
+
+**You should see:** **rsw-01 (10.44.0.1) answers through the uplink**, and a
+last line that starts with **READY**.
+
+## Stop 5. vela-01
+
+1. Cable rsw-01 **ether5** to vela-01's **built-in** port.
+2. Plug in its power. Light still off? Press the power button once. Wait 3 minutes.
+
+**Lights:** its power light, and ether5.
+
+3. Sign in to it. Type **yes** if it asks about a fingerprint:
+
+**PowerShell**
+
+```powershell
+ssh labadmin@10.44.0.10
+```
+
+4. Check it:
+
+**Debian (vela-01)**
+
+```
+sudo vela-check
+```
+
+**You should see:** **Lab cable connected**, **Vela health ok**, and a last
+line that starts with **READY**. Vela health failed? Vela needs 2 minutes
+after a start: wait and run it again.
+
+5. Leave it:
+
+**Debian (vela-01)**
+
+```
+exit
+```
+
+6. In adm-01's browser, open http://10.44.0.10:8040
+
+**You should see:** the Vela dashboard.
+
+## Stop 6. ep-10
+
+1. Cable sw-01 **ether5** to ep-10's **built-in** port.
+2. Plug in its power. Light still off? Press the power button once. Wait 3 minutes.
+
+**Lights:** its power light, and sw-01 ether5.
+
+3. Sign in to it:
+
+**PowerShell**
+
+```powershell
+ssh labadmin@10.44.0.70
+```
+
+4. Check it:
+
+**Debian (ep-10)**
+
+```
+sudo vela-check
+```
+
+**You should see:** **Target guard on**, and a last line that starts with
+**READY**.
+
+5. Leave it:
+
+**Debian (ep-10)**
+
+```
+exit
+```
+
+6. In adm-01's browser, open http://10.44.0.70:3000
+
+**You should see:** the practice store.
+
+## Stop 7. sen-RT1
+
+1. Cable sw-01 **ether4** to sen-RT1's **built-in** port. No USB network
+   adapter in it.
+2. Plug in its power. Light still off? Press the power button once. Wait 3 minutes. Don't
+   sign in at its desktop.
+
+**Lights:** its power light, and sw-01 ether4.
+
+3. Sign in to it from adm-01:
+
+**PowerShell**
+
+```powershell
+ssh labadmin@10.44.0.48
+```
+
+4. Check it:
+
+**Debian (sen-RT1)**
+
+```
+sudo vela-check
+```
+
+**You should see:** **Red-team guard starts at boot**, no line that says it
+reached the internet, and a last line that starts with **READY**.
+
+5. Leave it:
+
+**Debian (sen-RT1)**
+
+```
+exit
+```
+
+## Stop 8. srv-01
+
+**Already built?** Start at 1. **Building it again?** Install it first with
+[Provision srv-01](provision-srv-01.md#step-1-install-debian-13-and-run-the-setup).
+The install is the one job here that needs a **screen and a USB keyboard**:
+borrow them until it says **srv-01 is provisioned**.
+
+1. Push the RJ45 module into rsw-01's **SFP cage** until it clicks.
+2. Cable the module to srv-01's **built-in** port. Take out any USB network
+   adapter.
+3. Plug in its power. Light still off? Press the power button once. Wait 2 minutes.
+
+**Lights:** its power light, and the port at srv-01's end.
+
+4. Only after a new install: make adm-01 forget the old one. "Not found" is
+   fine:
+
+**PowerShell**
+
+```powershell
+ssh-keygen -R 10.44.0.11
+```
+
+5. Sign in to it:
+
+**PowerShell**
+
+```powershell
+ssh labadmin@10.44.0.11
+```
+
+6. Check it:
+
+**Debian (srv-01)**
+
+```
+sudo vela-check
+```
+
+**You should see:** **Lab DNS running**, and a last line that starts with
+**READY**.
+
+7. Leave it, then ask it for a name:
+
+**Debian (srv-01)**
+
+```
+exit
+```
+
+**PowerShell**
+
+```powershell
+nslookup vela-01 10.44.0.11
+```
+
+**You should see:** **Address: 10.44.0.10**.
+
+---
+
+## Turn a computer off without a screen
+
+**From adm-01 (always works).** Put the device's address in the line. It asks
+for the password twice: once to sign in, once to turn it off.
+
+**PowerShell**
+
+```powershell
+ssh -t labadmin@10.44.0.10 sudo poweroff
+```
+
+Wait until its **power light is off**. Only then pull the plug.
+
+**With the power button.** Press it once, short, and don't hold it. Then wait
+for the light to go off, usually under a minute.
+
+| Device | A short press |
+|---|---|
+| vela-01, ep-10, srv-01 | Shuts it down cleanly |
+| sen-RT1, nobody signed in at its desktop | Shuts it down cleanly |
+| sen-RT1, someone signed in at its desktop | **Does nothing.** Use the line above from adm-01 |
+
+Holding the button in is the same as pulling the plug.
+
+**Turn the whole range off** in the opposite order: srv-01, sen-RT1, ep-10,
+vela-01. Then pull the plugs of sw-01 and rsw-01: they have no shutdown. Never
+pull them during an update.
+
+**A plug came out by accident?** Turn the computer on again and wait 3
+minutes. Linux repairs small leftovers as it starts. Then run its check, which
+also reads the drive's own health report. A line that starts with
+**Hardware:** names a part that needs attention.
+
+## If a stop fails
+
+| You see | Do this |
+|---|---|
+| No light at a port | Other cable first, then check the port number against the table |
+| **Destination host unreachable** | The new device isn't answering yet. Wait 2 more minutes, then check its cable is in its **built-in** port |
+| **Request timed out** or **General failure** | Check adm-01's own cable first: it belongs in rsw-01 **ether2** |
+| **Connection refused** from ssh | It is still starting: wait 1 minute |
+| **Permission denied** from ssh | Wrong account name or password for that device |
+| **REMOTE HOST IDENTIFICATION HAS CHANGED** | Normal after a rebuild. Run ssh-keygen -R and the device's address, then sign in again |
+| **NOT READY** | Each FAIL line names its fix. Don't go on to the next stop |
+| WinBox: no such file rsw-check.rsc or sw-check.rsc | Upload it again: [Provision rsw-01](provision-rsw-01.md#step-1-download-the-scripts-on-adm-01), steps 1 and 5, or [Provision sw-01](provision-sw-01.md#step-1-download-the-scripts-on-adm-01), steps 1 and 5 |
+| A computer that never answers | Borrow a screen for it, or rebuild it with the auto-install USB |
