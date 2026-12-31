@@ -168,12 +168,20 @@ def create(name, store):
         raise Problem("the store pictures are not on this device yet, so nothing was changed. Run the newest vela-setup on the update network")
     path = store_file(name, store)
     look_dir = "/juice-shop/frontend/dist/frontend/assets/public/look"
+    # The store keeps its web log inside the container (/juice-shop/logs), and the
+    # shipped image has no shell or tail, so the log can only be read from the host.
+    # Bind the log folder out to the host so weblog-forward can tail it (Campaigns
+    # 11 and 15). Juice Shop runs as a non-root user, so the folder must be writable.
+    log_dir = "%s/weblogs/%s" % (TARGETS, container(name))
+    os.makedirs(log_dir, exist_ok=True)
+    os.chmod(log_dir, 0o777)
     docker("rm", "-f", container(name), check=False)
     docker("run", "-d", "--name", container(name), "--restart", "unless-stopped", "--network", "host",
            "--memory", "1g" if name == "store" else "512m", "--security-opt", "no-new-privileges",
            "-e", "NODE_ENV=parallax", "-e", "PORT=%d" % port(name), "-e", "VELA_STORE=" + store,
            "-v", path + ":/juice-shop/config/parallax.yml:ro",
            "-v", "%s/look:%s:ro" % (TARGETS, look_dir),
+           "-v", log_dir + ":/juice-shop/logs",
            JS_IMAGE, look_dir + "/start.js")           # start.js puts the look on, then starts Juice Shop
 
 

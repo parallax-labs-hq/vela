@@ -3,24 +3,27 @@
 # labs: cyb-p11 cyb-p15
 # A setup play (no attack, no traffic of its own). It tails the store's access
 # log and posts each new line to Vela as a web.access event, so ep-10's live web
-# traffic shows in the Event stream (and the Hunt view). The store keeps its log
-# inside the container, so by default this tails it with docker; --file lets you
-# tail any access log instead (and is how the play is tested off a real store).
+# traffic shows in the Event stream (and the Hunt view). The store (OWASP Juice
+# Shop) keeps its log inside its container, and the shipped image has no shell or
+# tail, so vela-setup binds the log folder out to the host; this play tails it
+# there. Juice Shop writes one file per day (access.log.YYYY-MM-DD), so the play
+# follows the newest one and rolls over at midnight on its own. --file lets you
+# tail any single access log instead (and is how the play is tested off a plain file).
 # Each event is tagged host ep-10 and vela.batch "ep-10-web".
-#   sudo vela-play weblog-forward --start                  start forwarding (docker tail of the store)
-#   sudo vela-play weblog-forward --start --file PATH        tail a plain access.log instead of docker
+#   sudo vela-play weblog-forward --start                  start forwarding (the store's host log folder)
+#   sudo vela-play weblog-forward --start --file PATH        tail one plain access.log instead
 #   sudo vela-play weblog-forward --stop
 #   vela-play weblog-forward --status
 # Options:
-#   --file PATH      tail this Combined/Common Log Format file instead of the store container
+#   --file PATH      tail this one Combined/Common Log Format file instead of the store's folder
 #   --vela URL       the Vela server (default http://10.44.0.10:8040)
-#   --container NAME the store container (default vela-juice-shop)
-#   --log PATH       the log path inside the container (default /juice-shop/logs/access.log)
+#   --container NAME the store container, used to find its log folder (default vela-juice-shop)
+#   --logdir DIR     the store's host log folder (default /etc/vela/targets/weblogs/<container>)
 # Paths in the events stay URL-encoded, so the same Hunt searches work as web-week.
 !
 FWD="$STATE_DIR/forward.py"
 CONTAINER=vela-juice-shop
-INLOG=/juice-shop/logs/access.log
+LOGDIR=""
 VELA_URL=http://10.44.0.10:8040
 TAIL_FILE=""
 
@@ -30,7 +33,7 @@ _args() {
       --file) TAIL_FILE="$2"; shift 2;;
       --vela) VELA_URL="$2"; shift 2;;
       --container) CONTAINER="$2"; shift 2;;
-      --log) INLOG="$2"; shift 2;;
+      --logdir) LOGDIR="$2"; shift 2;;
       *) shift;;
     esac
   done
@@ -88,10 +91,29 @@ play_start() {
     bg_start weblog bash -c "tail -n0 -F '$TAIL_FILE' | python3 '$FWD' '$VELA_URL'"
     ok "Forwarding $TAIL_FILE to $VELA_URL (Event stream, host ep-10)."
   else
-    need_tool docker
-    docker ps --format '{{.Names}}' | grep -qx "$CONTAINER" || die "store container $CONTAINER is not running on this endpoint (sudo vela-setup --store)."
-    bg_start weblog bash -c "docker exec '$CONTAINER' tail -n0 -F '$INLOG' | python3 '$FWD' '$VELA_URL'"
-    ok "Forwarding $CONTAINER:$INLOG to $VELA_URL (Event stream, host ep-10)."
+    [ -n "$LOGDIR" ] || LOGDIR="/etc/vela/targets/weblogs/$CONTAINER"
+    [ -d "$LOGDIR" ] || die "no store log folder at $LOGDIR. Start the store first (sudo vela-setup --name ep-10 --targets); it binds the store's log folder out to the host."
+    # Follow the newest access.log* in the folder (audit.json is left alone) and
+    # roll over to the next day's file on its own. The first file is tailed from its
+    # end, so the day's backlog is not replayed; a file we roll over to is read from
+    # the start, since the day's log begins empty and every line of it is new.
+    bg_start weblog bash -c '
+      d="'"$LOGDIR"'"
+      pick() { ls -1 "$d"/access.log* 2>/dev/null | LC_ALL=C sort | tail -1; }
+      from="-n0"
+      while :; do
+        f=$(pick)
+        if [ -z "$f" ]; then sleep 2; continue; fi
+        tail $from -F "$f" & tp=$!
+        from="-n+1"
+        while kill -0 "$tp" 2>/dev/null; do
+          sleep 5
+          n=$(pick)
+          if [ "$n" != "$f" ]; then kill "$tp" 2>/dev/null; wait "$tp" 2>/dev/null; break; fi
+        done
+      done | python3 "'"$FWD"'" "'"$VELA_URL"'"
+    '
+    ok "Forwarding $LOGDIR (newest access.log) to $VELA_URL (Event stream, host ep-10)."
   fi
 }
 
