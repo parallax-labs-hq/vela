@@ -65,7 +65,8 @@ powershell -ExecutionPolicy Bypass -File .\adm-check.ps1
 ```
 
 **You should see:** **Lab cable not plugged in yet**, and a last line that
-starts with **READY**.
+starts with **READY**. One **SKIP** line, **Private-profile task**, is normal:
+only a PowerShell window opened as administrator can check it.
 
 ## Stop 2. A new auto-install USB
 

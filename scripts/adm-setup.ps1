@@ -50,7 +50,7 @@ if (-not $Account) {
 }
 # Version: change it in adm-setup.ps1, adm-check.ps1 and adm-usb-check.ps1
 # together on every change (tests/test_ps1_ascii.py checks they match).
-$VelaVersion = "2026-12-22.4"
+$VelaVersion = "2026-12-30.1"
 Write-Host "adm-setup.ps1 version $VelaVersion" -ForegroundColor DarkGray
 $LabPrefix = "10.44.0"
 $LabCidr = "10.44.0.0/24"

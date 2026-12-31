@@ -2,11 +2,14 @@
 # Confirms a Windows admin console (adm-01) is ready for Vela labs.
 # Read-only: it changes nothing. Guide: docs/setup/provision-adm-01.md
 #
-# Run in PowerShell (Administrator not required):
+# Run in PowerShell. A normal window is enough for everything but one check
+# (the Private-profile task), which it skips and says so. An administrator
+# window checks that too:
 #   powershell -ExecutionPolicy Bypass -File .\adm-check.ps1 -Name px-adm-01
 #
 # Options: -Name, -Address, -Adapter, -Account and -Browser as in adm-setup.ps1.
-# Each line reads PASS, WARN (works, but look at it) or FAIL (fix it).
+# Each line reads PASS, WARN (works, but look at it), FAIL (fix it) or SKIP
+# (this window is not allowed to look, so it is neither good nor bad).
 # The exit code is the number of FAIL lines (0 = ready).
 [CmdletBinding()]
 param(
@@ -24,12 +27,14 @@ if (-not $Account) {
 }
 # Version: change it in adm-setup.ps1, adm-check.ps1 and adm-usb-check.ps1
 # together on every change (tests/test_ps1_ascii.py checks they match).
-$VelaVersion = "2026-12-22.4"
+$VelaVersion = "2026-12-30.1"
 Write-Host "adm-check.ps1 version $VelaVersion" -ForegroundColor DarkGray
 $script:fails = 0
 $script:warns = 0
+$script:skips = 0
 function Pass($t) { Write-Host "PASS  $t" -ForegroundColor Green }
 function Warn($t) { $script:warns++; Write-Host "WARN  $t" -ForegroundColor Yellow }
+function Skip($t) { $script:skips++; Write-Host "SKIP  $t" -ForegroundColor Cyan }
 function Fail($t) { $script:fails++; Write-Host "FAIL  $t" -ForegroundColor Red }
 
 # No -Name: use this PC's own name when it is an admin console name
@@ -145,7 +150,13 @@ if (-not $nic) {
 }
 
 $task = Get-ScheduledTask -TaskName "Vela lab - keep lab network Private" -ErrorAction SilentlyContinue
-if ($task -and $task.State -ne "Disabled") { Pass "Private-profile task is installed" } else { Fail "Private-profile task is missing (run adm-setup.ps1)" }
+# The task runs as SYSTEM, and Windows hides such a task from a window that is
+# not an administrator's: there, "not found" does not mean it is missing.
+$elevated = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if ($task -and $task.State -ne "Disabled") { Pass "Private-profile task is installed" }
+elseif ($task) { Fail "Private-profile task is turned off (run adm-setup.ps1)" }
+elseif ($elevated) { Fail "Private-profile task is missing (run adm-setup.ps1)" }
+else { Skip "Private-profile task: only an administrator window can see it" }
 
 # Other networks
 $wifiUp = Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.NdisPhysicalMedium -eq 9 -and $_.Status -eq "Up" }
@@ -226,6 +237,7 @@ try {
 } catch { Warn "Could not read Microsoft Defender status" }
 
 Write-Host ""
-if ($script:fails -eq 0) { Write-Host "READY: $Name passed with $($script:warns) warning(s)." -ForegroundColor Green }
-else { Write-Host "NOT READY: $($script:fails) FAIL line(s), $($script:warns) warning(s). Fix the FAIL lines and run again." -ForegroundColor Red }
+$skipped = if ($script:skips) { " $($script:skips) check(s) skipped: run this in PowerShell as administrator to include them." } else { "" }
+if ($script:fails -eq 0) { Write-Host "READY: $Name passed with $($script:warns) warning(s).$skipped" -ForegroundColor Green }
+else { Write-Host "NOT READY: $($script:fails) FAIL line(s), $($script:warns) warning(s). Fix the FAIL lines and run again.$skipped" -ForegroundColor Red }
 exit $script:fails

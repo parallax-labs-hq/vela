@@ -18,7 +18,7 @@ Two scripts do most of the work, and a third checks the backup USB:
 | Script | What it does |
 |---|---|
 | [scripts/adm-setup.ps1](../../scripts/adm-setup.ps1) | Names the PC, creates the local administrator account, sets the lab address, keeps the lab network Private, sets the firewall and power, and installs the apps. Safe to run again. |
-| [scripts/adm-check.ps1](../../scripts/adm-check.ps1) | Changes nothing. Prints PASS, WARN or FAIL for every item in this guide and ends with READY or NOT READY. |
+| [scripts/adm-check.ps1](../../scripts/adm-check.ps1) | Changes nothing. Prints PASS, WARN, FAIL or SKIP for every item in this guide and ends with READY or NOT READY. |
 | [scripts/adm-usb-check.ps1](../../scripts/adm-usb-check.ps1) | Changes nothing. Checks the admin console's [backup and extras USB](provision-adm-01.md#the-admin-consoles-backup-and-extras-usb) and ends with READY or NOT READY. |
 
 **What adm-01 ends up with**
@@ -191,7 +191,7 @@ downloaded on an earlier day. A copy of the Vela
 repository on this PC has the same files in its scripts folder.
 
 **You should see:** three lines ending in the same version, such as
-adm-setup.ps1:...:$VelaVersion = "2026-12-22.4". Each script also prints
+adm-setup.ps1:...:$VelaVersion = "2026-12-30.1". Each script also prints
 its version on its first line when it runs, and the check warns if the
 setup script beside it is a different version. A red error instead means
 the download failed: check the update network and run the line again.
@@ -304,7 +304,8 @@ lines, then "Done. Restart now".
 
 adm-01 is still on Wi-Fi with no lab cable, and that is how it should be:
 it is usually the first device built, before any lab gear exists to plug
-a cable into. In PowerShell (administrator not needed), run:
+a cable into. In PowerShell **as administrator** (a normal window works too,
+but skips one check), run:
 
 ```
 cd $env:USERPROFILE\Downloads
@@ -330,8 +331,7 @@ up by itself the first time the lab cable goes in.
    (PowerShell as administrator). It skips everything already done and
    fixes the rest. If it ends with "Restart now", restart and sign in as
    **labadmin**.
-3. **Run the check again** (the line above, in a normal PowerShell
-   window).
+3. **Run the check again** (the line above).
 4. Any FAIL line still there: find it in
    [Troubleshooting](#troubleshooting) below. Each FAIL line also says
    what it expected.
