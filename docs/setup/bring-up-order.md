@@ -436,36 +436,45 @@ Holding the button in is the same as pulling the plug.
 One script on adm-01 turns off every lab computer that is on, one at a time,
 vela-01 last. It skips computers that are off or missing.
 
-1. Get the script:
+**The first time only**, get the script and make its short command, **lab-off**.
+Your account on the lab computers isn't **labadmin**? Put yours in:
 
 **PowerShell**
 
 ```powershell
-cd $HOME\Downloads; Invoke-WebRequest "https://parallax-labs.org/get/adm-range-off.ps1?nocache=$(Get-Random)" -UseBasicParsing -OutFile adm-range-off.ps1
+mkdir $HOME\vela-tools -Force; cd $HOME\vela-tools; Invoke-WebRequest "https://parallax-labs.org/get/adm-range-off.ps1?nocache=$(Get-Random)" -UseBasicParsing -OutFile adm-range-off.ps1
 ```
 
-2. Run it. Your account on the lab computers isn't **labadmin**? Put yours in:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\adm-range-off.ps1 -Setup -Account labadmin
+```
+
+**You should see:** a line that starts with **READY**.
+
+**Every time:**
+
+1. Turn them off:
 
 **PowerShell**
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\adm-range-off.ps1 -Account labadmin
+lab-off
 ```
 
-3. Read the list, type **yes**, and type each computer's password twice when it
-   asks.
-4. Wait. After each **OFF** line it gives that computer 30 seconds to finish,
+2. Type each computer's password twice when it asks: once to sign in, once to
+   turn it off.
+3. Wait. After each **OFF** line it gives that computer 30 seconds to finish,
    then goes on to the next.
 
 **You should see:** a last part that starts with **DONE**. **NOT DONE**? The
 **LEFT ON** lines say why. Fix that and run it again.
 
-5. Check that every computer's fan is quiet and its drive light has stopped.
-6. Unplug the power of sw-01, then rsw-01. They have no shutdown. Leave the lab
+4. Check that every computer's fan is quiet and its drive light has stopped.
+5. Unplug the power of sw-01, then rsw-01. They have no shutdown. Leave the lab
    cables in.
-7. Shut adm-01 down from the Start menu.
+6. Shut adm-01 down from the Start menu.
 
-Only want to see what is on? Add **-List** to the line. It turns nothing off.
+Only want to see what is on? Run **lab-off -List**. It turns nothing off.
 
 ## A plug came out by accident
 

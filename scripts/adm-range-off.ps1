@@ -5,6 +5,11 @@
 #
 #   powershell -ExecutionPolicy Bypass -File .\adm-range-off.ps1
 #
+# Or run it once with -Setup. From then on this is enough, in any PowerShell or
+# Command Prompt window:
+#   lab-off          turn everything off
+#   lab-off -List    only look
+#
 # Each computer asks for its password twice: once to sign in, once to turn it
 # off. This script never sees, keeps or sends a password itself.
 #
@@ -15,6 +20,9 @@
 # Options:
 #   -List      only show which lab computers are on; turns nothing off
 #   -Only      just these, by role: -Only ep-10   or   -Only ep-10,vela-01
+#   -Setup     make the short command lab-off for this Windows account, which
+#              remembers -Name and -Account. It runs this file where it is now,
+#              so a newer copy in the same place needs no new setup
 #   -Account   the account on the lab computers (default: the local account
 #              you are signed in to this PC as, or labadmin)
 #   -Name      this console's name (default: this PC's name). Its lab prefix
@@ -22,12 +30,13 @@
 [CmdletBinding()]
 param(
   [switch]$List,
+  [switch]$Setup,
   [string[]]$Only = @(),
   [string]$Account = "",
   [string]$Name = ""
 )
 $ErrorActionPreference = "Continue"
-Write-Host "adm-range-off.ps1 version 2026-12-31.2" -ForegroundColor DarkGray
+Write-Host "adm-range-off.ps1 version 2026-12-31.3" -ForegroundColor DarkGray
 
 if (-not $Account) {
   $Account = "labadmin"
@@ -44,6 +53,23 @@ if ($Name -notmatch '^(?:([a-z0-9]{1,8})-)?adm-0[1-9]$') {
 $prefix = if ($Matches[1]) { $Matches[1].ToLower() + "-" } else { "" }
 $add = if ($prefix -eq "px-") { 100 } else { 0 }
 if (-not (Get-Command ssh -ErrorAction SilentlyContinue)) { Write-Host "ssh is missing on this PC. Run adm-check.ps1." -ForegroundColor Red; exit 1 }
+
+if ($Setup) {
+  # Windows keeps this folder on every account's PATH, so nothing else changes.
+  $dir = Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps"
+  $cmd = Join-Path $dir "lab-off.cmd"
+  $line = '@powershell -NoProfile -ExecutionPolicy Bypass -File "' + $PSCommandPath + '" -Name ' + $Name.ToLower() + ' -Account ' + $Account + ' %*'
+  try {
+    if (-not (Test-Path -LiteralPath $dir)) { [void](New-Item -ItemType Directory -Path $dir -Force -ErrorAction Stop) }
+    Set-Content -LiteralPath $cmd -Value $line -Encoding Default -ErrorAction Stop
+  } catch { Write-Host "Could not write ${cmd}: $_" -ForegroundColor Red; exit 1 }
+  if (@($env:PATH -split ";" | ForEach-Object { $_.TrimEnd("\") }) -notcontains $dir) {
+    Write-Host "Saved $cmd, but Windows does not look in that folder on this PC. Add it to PATH." -ForegroundColor Yellow; exit 1
+  }
+  Write-Host "READY  Type lab-off to turn the lab computers off, or lab-off -List to only look." -ForegroundColor Green
+  Write-Host "It signs in as $Account and runs $PSCommandPath"
+  exit 0
+}
 
 # Every computer role, in the order they turn off. vela-01 is always last.
 $all = @()
@@ -99,9 +125,8 @@ if ($want.Count -eq 0) { Write-Host "Any other lab computer is off or not plugge
 if ($List) { exit 0 }
 
 Write-Host ""
-Write-Host "Signing in as $Account. Each one asks for its password twice."
-$yes = Read-Host "Turn these off? Type yes"
-if ($yes.Trim() -ne "yes") { Write-Host "Nothing was turned off."; exit 0 }
+Write-Host "Signing in as $Account. Each one asks for its password twice, and stays on until you type it."
+Write-Host "To stop here, press Ctrl+C."
 
 $left = @()
 foreach ($f in $found) {
