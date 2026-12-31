@@ -20,13 +20,13 @@
 #   vela-play zoo --status
 # Options:
 #   --target A   one endpoint (must be in the scope); default is ep-01 and ep-02
-#   --user U     the SSH account on the endpoints (default: lab)
+#   --user U     the SSH account on the endpoints (default: labadmin)
 # The EICAR test file is fetched from the official eicar.org at release time
 # over the update network; it is never stored in this repo.
 !
 ZOODIR='~/zoo-lab'                      # resolved on the endpoint (the SSH account's home)
 ORDER_FILE="$STATE_DIR/order"           # the secret slot -> specimen map
-SSH_USER_DEFAULT=lab
+SSH_USER_DEFAULT=labadmin   # the lab admin account vela-setup makes; "lab" matched no build
 EICAR_URL="https://secure.eicar.org/eicar.com.txt"
 SPECIMENS=(worm trojan ransomware spyware logicbomb eicar)
 
