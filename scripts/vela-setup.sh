@@ -1679,6 +1679,15 @@ command -v vela-ready >/dev/null && cmds+=", vela-ready"
 command -v vela-check >/dev/null && ok "Commands: sudo vela-setup (run again any time), $cmds" \
   || note "vela-check not installed: put vela-check.sh next to vela-setup.sh and run again"
 
+# The login screen's banner comes from the install USB (vela-firstboot). An
+# older USB wrote the tagline used until 2026-12-31: correct it there and in
+# the installed copy, which would write it again.
+for f in /etc/issue.d/vela.issue /usr/local/sbin/vela-firstboot; do
+  if grep -qs 'Parallax Labs Lab Range' "$f"; then
+    sed -i 's/ Parallax Labs Lab Range  */Parallax Labs Cyber Range     /' "$f"
+    [[ "$f" != *.issue ]] || agetty --reload 2>/dev/null || true
+  fi
+done
 # On disk before it says Done: a plug pulled seconds later would leave the files
 # written just now empty (commands, the role record, the red-team guard).
 sync
