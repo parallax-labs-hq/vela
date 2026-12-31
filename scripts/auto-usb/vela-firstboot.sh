@@ -126,7 +126,9 @@ say "running vela-setup"
 bash "$LIB/vela-setup.sh" --name "$NAME" --account "$ACCOUNT" --firstboot $OPTIONS "$@"
 rc=$?
 if [[ $rc -eq 0 ]]; then
+  sync   # on disk before it is switched off, so a power cut here runs it again
   systemctl disable vela-firstboot.service >/dev/null 2>&1
+  sync
   say "DONE: $NAME is provisioned. Check it with: sudo vela-check"
   hw=""; grep -qs '"result": "fail"' /var/lib/vela-hardware/state.json && hw=" HARDWARE PROBLEM found, see: sudo vela-hardware"
   banner "$NAME is provisioned (first-start setup done). Check it with: sudo vela-check$hw"

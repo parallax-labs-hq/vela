@@ -1679,6 +1679,9 @@ command -v vela-ready >/dev/null && cmds+=", vela-ready"
 command -v vela-check >/dev/null && ok "Commands: sudo vela-setup (run again any time), $cmds" \
   || note "vela-check not installed: put vela-check.sh next to vela-setup.sh and run again"
 
+# On disk before it says Done: a plug pulled seconds later would leave the files
+# written just now empty (commands, the role record, the red-team guard).
+sync
 echo ""
 echo "Done. $NAME is provisioned. Check it:  sudo vela-check"
 [[ "$TARGETS" == yes ]] && echo "Practice targets: $STORE_NAME http://$ADDRESS:3000 and DVWA http://$ADDRESS/, speed test server port 5201 (lab port only)."
