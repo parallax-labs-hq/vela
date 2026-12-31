@@ -172,6 +172,9 @@ exit
 
 **You should see:** the Vela dashboard.
 
+**READY?** Update vela-01 now, before the next stop:
+[Update a computer](#update-a-computer-without-a-screen).
+
 ## Stop 6. ep-10
 
 1. Cable sw-01 **ether5** to ep-10's **built-in** port.
@@ -210,6 +213,9 @@ exit
 
 **You should see:** the practice store.
 
+**READY?** Update ep-10 now, before the next stop:
+[Update a computer](#update-a-computer-without-a-screen).
+
 ## Stop 7. sen-RT1
 
 1. Cable sw-01 **ether4** to sen-RT1's **built-in** port. No USB network
@@ -245,6 +251,9 @@ reached the internet, and a last line that starts with **READY**.
 ```
 exit
 ```
+
+**READY?** Update sen-RT1 now, before the next stop:
+[Update a computer](#update-a-computer-without-a-screen).
 
 ## Stop 8. srv-01
 
@@ -306,6 +315,91 @@ nslookup vela-01 10.44.0.11
 **You should see:** **Address: 10.44.0.10**.
 
 ---
+
+## Update a computer without a screen
+
+For vela-01, ep-10 and sen-RT1, one at a time. You need the **USB network
+adapter** and adm-01 on Wi-Fi. Use a home or office network you control, never
+a school one. The lines show vela-01: for another device, change the address.
+
+1. Leave the lab cable in. Plug the USB adapter into the computer, and cable it
+   to your home or office router. Wait 1 minute.
+2. Ask the computer for its addresses:
+
+**PowerShell**
+
+```powershell
+ssh labadmin@10.44.0.10 hostname -I
+```
+
+**You should see:** the lab address and a **second** one. Write the second one
+down. Ignore any that start with **172.17**.
+
+<details>
+<summary><b>Only the lab address?</b> It is not the adapter the computer was installed with.</summary>
+
+Sign in with **ssh labadmin@10.44.0.10**, run the line for that computer, and
+read the second address at the end. Then type **exit**.
+
+**Debian (vela-01 or ep-10)**
+
+```
+for d in /sys/class/net/*; do readlink -f $d | grep -q /usb && P=${d##*/}; done; echo "iface $P inet dhcp" > /tmp/usb; sudo ifup -i /tmp/usb $P; hostname -I
+```
+
+**Debian (sen-RT1)**
+
+```
+for d in /sys/class/net/*; do readlink -f $d | grep -q /usb && P=${d##*/}; done; sudo nmcli device connect $P; hostname -I
+```
+
+</details>
+
+3. Unplug the computer's **lab cable**. Leave the USB adapter in.
+4. Sign in over Wi-Fi, with the second address in place of UPDATE-ADDRESS. Type
+   **yes** if it asks about a fingerprint:
+
+**PowerShell**
+
+```powershell
+ssh labadmin@UPDATE-ADDRESS
+```
+
+5. Run the update. It takes about 5 to 20 minutes.
+
+**Debian (vela-01 or ep-10)**
+
+```
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done; sudo bash vela-setup.sh --update
+```
+
+**Debian (sen-RT1)**: its guard blocks downloads, so it has its own line.
+
+```
+sudo systemctl stop vela-rt-guard; for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done; sudo systemctl start vela-rt-guard; sudo bash vela-setup.sh --update
+```
+
+**You should see:** **Done**, and the device's name, near the end. If the window
+closes, sign in again as in 4 and run the same line again. It is safe to repeat.
+
+6. Type **exit**. Take the USB adapter **out**, then plug the lab cable back
+   in.
+7. Sign in over the lab and check:
+
+**PowerShell**
+
+```powershell
+ssh labadmin@10.44.0.10
+```
+
+**Debian**
+
+```
+sudo vela-check
+```
+
+**You should see:** a last line that starts with **READY**. A restart is
+pending? Run **sudo reboot**, wait 3 minutes and check again.
 
 ## Turn a computer off without a screen
 
