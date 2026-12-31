@@ -9,6 +9,7 @@
 # Command Prompt window:
 #   lab-off          turn everything off
 #   lab-off -List    only look
+#   lab-check        run every device's own check; READY or what is wrong
 #
 # Each computer asks for its password twice: once to sign in, once to turn it
 # off. This script never sees, keeps or sends a password itself.
@@ -17,11 +18,19 @@
 # the one that belongs to its address, or that is in the middle of a Vela
 # setup, backup or restore, is left on. If one stays on, vela-01 stays on too.
 #
+# lab-check is this script with -Check. It turns nothing off. It runs
+# vela-check on each computer and the matching .rsc check on the MikroTik gear,
+# shows only the FAIL and WARN lines, and ends with one line per device. It
+# remembers every device it has checked, so one that is missing later shows as
+# NO ANSWER instead of being skipped.
+#
 # Options:
+#   -Check     check instead of turning off (this is lab-check)
+#   -Forget    lab-check stops expecting this device: lab-check -Forget ep-10
 #   -List      only show which lab computers are on; turns nothing off
 #   -Only      just these, by role: -Only ep-10   or   -Only ep-10,vela-01
-#   -Setup     make the short command lab-off for this Windows account, which
-#              remembers -Name and -Account. It runs this file where it is now,
+#   -Setup     make the short commands lab-off and lab-check for this Windows account.
+#              They remember -Name and -Account, and run this file where it is now,
 #              so a newer copy in the same place needs no new setup
 #   -Account   the account on the lab computers (default: the local account
 #              you are signed in to this PC as, or labadmin)
@@ -31,12 +40,14 @@
 param(
   [switch]$List,
   [switch]$Setup,
+  [switch]$Check,
+  [string]$Forget = "",
   [string[]]$Only = @(),
   [string]$Account = "",
   [string]$Name = ""
 )
 $ErrorActionPreference = "Continue"
-Write-Host "adm-range-off.ps1 version 2026-12-31.3" -ForegroundColor DarkGray
+Write-Host "adm-range-off.ps1 version 2026-12-31.4" -ForegroundColor DarkGray
 
 if (-not $Account) {
   $Account = "labadmin"
@@ -57,24 +68,32 @@ if (-not (Get-Command ssh -ErrorAction SilentlyContinue)) { Write-Host "ssh is m
 if ($Setup) {
   # Windows keeps this folder on every account's PATH, so nothing else changes.
   $dir = Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps"
-  $cmd = Join-Path $dir "lab-off.cmd"
-  $line = '@powershell -NoProfile -ExecutionPolicy Bypass -File "' + $PSCommandPath + '" -Name ' + $Name.ToLower() + ' -Account ' + $Account + ' %*'
   try {
     if (-not (Test-Path -LiteralPath $dir)) { [void](New-Item -ItemType Directory -Path $dir -Force -ErrorAction Stop) }
-    Set-Content -LiteralPath $cmd -Value $line -Encoding Default -ErrorAction Stop
-  } catch { Write-Host "Could not write ${cmd}: $_" -ForegroundColor Red; exit 1 }
+    foreach ($c in @(@("lab-off", ""), @("lab-check", " -Check"))) {
+      $line = '@powershell -NoProfile -ExecutionPolicy Bypass -File "' + $PSCommandPath + '"' + $c[1] + ' -Name ' + $Name.ToLower() + ' -Account ' + $Account + ' %*'
+      Set-Content -LiteralPath (Join-Path $dir ($c[0] + ".cmd")) -Value $line -Encoding Default -ErrorAction Stop
+    }
+  } catch { Write-Host "Could not write in ${dir}: $_" -ForegroundColor Red; exit 1 }
   if (@($env:PATH -split ";" | ForEach-Object { $_.TrimEnd("\") }) -notcontains $dir) {
-    Write-Host "Saved $cmd, but Windows does not look in that folder on this PC. Add it to PATH." -ForegroundColor Yellow; exit 1
+    Write-Host "Saved lab-off and lab-check in $dir, but Windows does not look in that folder on this PC. Add it to PATH." -ForegroundColor Yellow; exit 1
   }
-  Write-Host "READY  Type lab-off to turn the lab computers off, or lab-off -List to only look." -ForegroundColor Green
-  Write-Host "It signs in as $Account and runs $PSCommandPath"
+  Write-Host "READY  Type lab-check to check every device, or lab-off to turn the lab computers off." -ForegroundColor Green
+  Write-Host "They sign in as $Account and run $PSCommandPath"
   exit 0
 }
 
 # Every computer role, in the order they turn off. vela-01 is always last.
 $all = @()
-function Add-Role($role, $last, $port) {
-  $script:all += New-Object PSObject -Property @{ Role = $role; Name = "$prefix$role"; Address = "10.44.0.$($last + $add)"; Port = $port }
+function Add-Role($role, $last, $port, $rsc = "") {
+  $script:all += New-Object PSObject -Property @{ Role = $role; Name = "$prefix$role"; Address = "10.44.0.$($last + $add)"; Port = $port; Rsc = $rsc }
+}
+if ($Check) {
+  # A check starts with what everything else needs: network gear, then vela-01.
+  Add-Role "rsw-01" 1 22 "rsw-check.rsc"
+  Add-Role "sw-01" 2 22 "sw-check.rsc"
+  Add-Role "ap-01" 3 22 "ap-check.rsc"
+  Add-Role "vela-01" 10 22
 }
 Add-Role "srv-01" 11 22
 1..2 | ForEach-Object { Add-Role "sen-RT$_" (47 + $_) 22 }
@@ -84,12 +103,30 @@ Add-Role "srv-01" 11 22
 1..2 | ForEach-Object { Add-Role "sen-S$_" (40 + $_) 22 }
 # A honeypot's port 22 is the fake one that records passwords. Never use it.
 1..2 | ForEach-Object { Add-Role "sen-H$_" (44 + $_) 2222 }
-Add-Role "vela-01" 10 22
+if (-not $Check) { Add-Role "vela-01" 10 22 }
+
+# Devices lab-check has checked before, one name per line.
+$knownFile = Join-Path $env:LOCALAPPDATA "Vela\lab-devices.txt"
+$known = @()
+if ($Check -and (Test-Path -LiteralPath $knownFile)) { $known = @(Get-Content -LiteralPath $knownFile | Where-Object { $_ }) }
+function Save-Known($names) {
+  $dir = Split-Path -Parent $knownFile
+  if (-not (Test-Path -LiteralPath $dir)) { [void](New-Item -ItemType Directory -Path $dir -Force) }
+  Set-Content -LiteralPath $knownFile -Value @($names | Sort-Object -Unique) -Encoding ASCII
+}
+if ($Forget) {
+  if (-not $Check) { Write-Host "-Forget belongs to lab-check." -ForegroundColor Red; exit 1 }
+  $keep = @($known | Where-Object { $_ -ne $Forget -and $_ -ne "$prefix$Forget" })
+  if ($keep.Count -eq $known.Count) { Write-Host "lab-check does not know a device called $Forget."; exit 1 }
+  Save-Known $keep
+  Write-Host "lab-check no longer expects $Forget. It comes back the next time it is on and checked."
+  exit 0
+}
 
 # "powershell -File" hands over a,b as one piece of text, so split it here.
 $want = @($Only | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 foreach ($w in $want) {
-  if (-not @($all | Where-Object { $_.Role -eq $w -or $_.Name -eq $w }).Count) { Write-Host "No lab computer is called $w." -ForegroundColor Red; exit 1 }
+  if (-not @($all | Where-Object { $_.Role -eq $w -or $_.Name -eq $w }).Count) { Write-Host "No lab device is called $w." -ForegroundColor Red; exit 1 }
 }
 if ($want.Count) { $all = @($all | Where-Object { $want -contains $_.Role -or $want -contains $_.Name }) }
 
@@ -110,6 +147,75 @@ function Look($devices, $ms) {
     try { $t.Client.Close() } catch { }
     New-Object PSObject -Property @{ Device = $t.Device; Ssh = [bool]$ssh; On = [bool]($ssh -or $ping) }
   }
+}
+
+if ($Check) {
+  Write-Host "Looking for lab devices..."
+  $seen = @(Look $all 2500 | Where-Object { $_.On -or $known -contains $_.Device.Name })
+  if (-not @($seen | Where-Object { $_.On }).Count) {
+    Write-Host "NOT READY  No lab device answers. Is this PC's lab cable in, and is the router on?" -ForegroundColor Red
+    exit 1
+  }
+  if ($List) {
+    $seen | ForEach-Object { Write-Host ("  {0,-14} {1,-13} {2}" -f $_.Device.Name, $_.Device.Address, $(if ($_.On) { "on" } else { "no answer" })) }
+    exit 0
+  }
+  Write-Host "Each computer asks for its password twice, and MikroTik gear once, for admin."
+  $sum = @()
+  foreach ($f in $seen) {
+    $d = $f.Device; $ok = $false
+    if (-not $f.On) { $sum += ,@($d, $false, "NO ANSWER  Is it on, and is its lab cable in?"); continue }
+    Write-Host ""
+    Write-Host "== $($d.Name) ($($d.Address))" -ForegroundColor Cyan
+    if (-not $f.Ssh) {
+      $say = "NOT CHECKED  It is on, but ssh does not answer. If it just started, wait 1 minute."
+    } elseif ($d.Rsc) {
+      # RouterOS shows no second password question, so its answer can be read here.
+      $out = @(& ssh -p $d.Port -o ConnectTimeout=10 "admin@$($d.Address)" "/import file-name=$($d.Rsc)" | ForEach-Object { "$_".Trim() })
+      $code = $LASTEXITCODE
+      $end = @($out | Where-Object { $_ -match '^(NOT )?READY:' }) | Select-Object -Last 1
+      $out | Where-Object { $_ -match '^(FAIL|WARN)' } | ForEach-Object { Write-Host $_ -ForegroundColor Yellow }
+      if ($end) { Write-Host $end }
+      if ($end -and $end -notmatch "READY: $([regex]::Escape($d.Name)) |^NOT") { $say = "NOT CHECKED  The device at this address calls itself something else." }
+      elseif ($end -match '^READY:') { $ok = $true; $say = "READY" }
+      elseif ($end) { $say = "NOT READY  See its FAIL lines above." }
+      elseif ($code -eq 255) { $say = "NOT CHECKED  The sign-in did not work." }
+      elseif (@($out | Where-Object { $_ -match '^(PASS|FAIL|WARN) ' }).Count) {
+        Write-Host $out[-1]; $say = "NOT READY  Its check stopped early. Run its setup script again."
+      }
+      else { $out | ForEach-Object { Write-Host $_ }; $say = "NOT CHECKED  Is $($d.Rsc) still on it? Its build guide shows how to upload it." }
+    } else {
+      # Filtered over there, not here: the password question has to reach the screen.
+      $remote = 'hostname -s | grep -qix ' + $d.Name + ' || exit 42; ' +
+        'pgrep -f ''[v]ela-(setup|backup|restore)|[a]pt-get|[d]pkg '' >/dev/null && exit 43; ' +
+        'sudo -v || exit 44; sudo test -x /usr/local/bin/vela-check || exit 45; ' +
+        'echo Checking, up to 2 minutes...; set -o pipefail; ' +
+        'sudo /usr/local/bin/vela-check | sed -n ''/^FAIL/p;/^WARN/p;/READY:/p'' || exit 46'
+      & ssh -t -p $d.Port -o ConnectTimeout=10 "$Account@$($d.Address)" $remote
+      $code = $LASTEXITCODE
+      $ok = $code -eq 0
+      $say = switch ($code) {
+        0 { "READY" }
+        42 { "NOT CHECKED  The computer at this address is not $($d.Name)." }
+        43 { "NOT CHECKED  It is busy with an update, a backup or a restore." }
+        44 { "NOT CHECKED  It did not accept the second password." }
+        45 { "NOT CHECKED  vela-check is not on it. Run its build guide's setup step again." }
+        46 { "NOT READY  See its FAIL lines above." }
+        default { "NOT CHECKED  The sign-in did not work, or the connection dropped." }
+      }
+    }
+    if ($say -match '^(NOT )?READY') { $known += $d.Name }
+    $sum += ,@($d, $ok, $say)
+  }
+  if ($known.Count) { Save-Known $known }
+  Write-Host ""
+  Write-Host "Summary" -ForegroundColor Cyan
+  foreach ($x in $sum) { Write-Host ("  {0,-14} {1}" -f $x[0].Name, $x[2]) -ForegroundColor $(if ($x[1]) { "Green" } else { "Yellow" }) }
+  $bad = @($sum | Where-Object { -not $_[1] }).Count
+  Write-Host ""
+  if ($bad) { Write-Host "NOT READY  $bad of $($sum.Count) need attention." -ForegroundColor Yellow }
+  else { Write-Host "READY  All $($sum.Count) devices passed." -ForegroundColor Green }
+  exit $bad
 }
 
 Write-Host "Looking for lab computers..."

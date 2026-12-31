@@ -947,4 +947,5 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | `docs/setup/bring-up-order.md` | Guide: plug an already-built range back in, one device at a time. Site slug `bring-up-order` |
 | `adm-range-off.ps1` | Script on adm-01 that turns off every lab computer in a safe order, vela-01 last (2026-12-31) |
 | `lab-off` | Short command on adm-01 that runs `adm-range-off.ps1`; made once with its `-Setup` option (2026-12-31) |
+| `lab-check` | Short command on adm-01: runs every device's own check, one line per device. Same script, with `-Check`; made by the same `-Setup` (2026-12-31) |
 | `vela-tools` | Folder in the admin's home on adm-01 that holds the script, when there is no copy of the repository |

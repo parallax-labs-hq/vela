@@ -474,12 +474,13 @@ for the same two signs.
 
 Holding the button in is the same as pulling the plug.
 
-## Turn the range off
+## Check the range
 
-One script on adm-01 turns off every lab computer that is on, one at a time,
-vela-01 last. It skips computers that are off or missing.
+One command on adm-01 runs every device's own check, before a class or after a
+move. It changes nothing.
 
-**The first time only**, get the script and make its short command, **lab-off**.
+**The first time only**, get the script and make its two short commands,
+**lab-check** and **lab-off**.
 Your account on the lab computers isn't **labadmin**? Put yours in:
 
 **PowerShell**
@@ -493,6 +494,39 @@ powershell -ExecutionPolicy Bypass -File .\adm-range-off.ps1 -Setup -Account lab
 ```
 
 **You should see:** a line that starts with **READY**.
+
+**Every time:**
+
+1. Check them all:
+
+**PowerShell**
+
+```powershell
+lab-check
+```
+
+2. Type the passwords when it asks: **admin**'s once for each MikroTik device,
+   and yours twice for each computer.
+
+**You should see:** one line per device under **Summary**, and a last line that
+starts with **READY**.
+
+| A device says | Do this |
+|---|---|
+| **NOT READY** | Its FAIL lines, higher up, each name their fix |
+| **NO ANSWER** | It was checked before and is missing now. Check its power and its lab cable |
+| **NOT CHECKED** | The same line says why |
+
+Taken a device out of the range for good? Run **lab-check -Forget ep-10**, with
+its name.
+
+## Turn the range off
+
+One script on adm-01 turns off every lab computer that is on, one at a time,
+vela-01 last. It skips computers that are off or missing.
+
+Its command, **lab-off**, comes with **lab-check**: see
+[Check the range](#check-the-range) for the one-time setup.
 
 **Every time:**
 
