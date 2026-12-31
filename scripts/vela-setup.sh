@@ -323,7 +323,9 @@ save_update_port() {  # save_update_port PORT
   id=$(nmcli -t -g GENERAL.CONNECTION device show "$1" 2>/dev/null || true)
   if [[ -n "$id" ]]; then
     file=$(nmcli -t -f NAME,DEVICE,FILENAME con show --active | sed -nE "s#^.*:$1:(.*)\$#\1#p" | head -1)
-    [[ "$file" != /etc/* ]] || return 0   # a saved profile already
+    # A saved profile for this port already. Debian's installer saves one too
+    # ("Wired connection 1"), but for any port, so step 3 takes it away.
+    [[ "$file" != /etc/* || "$(nmcli -t -g connection.interface-name con show "$id" 2>/dev/null)" != "$1" ]] || return 0
   fi
   [[ "$ROLE" == sensor ]] && auto=no
   nmcli con delete vela-update >/dev/null 2>&1 || true
@@ -500,7 +502,7 @@ CONF
     [[ "$id" == vela-lab || "$id" == vela-mirror ]] && continue
     ifn=$(nmcli -t -g connection.interface-name con show "$uuid")
     [[ -z "$ifn" || "$ifn" == "$IFACE" ]] || continue
-    file=$(nmcli -t -g connection.filename con show "$uuid" 2>/dev/null || true)
+    file=$(nmcli -t -f UUID,FILENAME con show 2>/dev/null | sed -n "s/^$uuid://p" | head -1)
     if [[ "$file" == /run/* || -z "$file" ]]; then
       nmcli con delete "$uuid" >/dev/null 2>&1 && ok "Removed the automatic profile '$id' from $IFACE" && continue
     fi
