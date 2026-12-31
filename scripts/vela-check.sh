@@ -176,7 +176,7 @@ else
   if systemctl is-active --quiet NetworkManager; then
     pass "NetworkManager running"
     state=$(nmcli -t -g GENERAL.STATE device show "$IFACE" 2>/dev/null)
-    [[ "$state" == 10* ]] && fail "NetworkManager does not manage $IFACE ($state). Run: sudo vela-setup"
+    [[ "$state" == "10 "* ]] && fail "NetworkManager does not manage $IFACE ($state). Run: sudo vela-setup"
     if nmcli -t -g connection.id con show vela-lab >/dev/null 2>&1; then
       g() { nmcli -t -g "$1" con show vela-lab 2>/dev/null; }
       [[ "$(g connection.interface-name)" == "$IFACE" ]] && pass "vela-lab profile is on $IFACE" || fail "vela-lab profile is on '$(g connection.interface-name)', not $IFACE"

@@ -480,7 +480,7 @@ if systemctl is-active --quiet NetworkManager; then
 no-auto-default=*
 CONF
   nmcli general reload conf >/dev/null 2>&1 || true
-  [[ "$(nmcli -t -g GENERAL.STATE device show "$IFACE" 2>/dev/null)" == 10* ]] && nmcli device set "$IFACE" managed yes || true
+  [[ "$(nmcli -t -g GENERAL.STATE device show "$IFACE" 2>/dev/null)" == "10 "* ]] && nmcli device set "$IFACE" managed yes || true
   lab_settings=(connection.interface-name "$IFACE" connection.autoconnect yes connection.autoconnect-priority 10
     connection.autoconnect-retries 0 ipv4.method manual ipv4.addresses "$ADDRESS/24" ipv4.gateway ""
     ipv4.dns "" ipv4.ignore-auto-dns yes ipv4.never-default yes ipv6.method disabled)
@@ -1337,7 +1337,7 @@ case "$ROLE" in
         [[ ${#failed[@]} -eq 0 ]] || note "NOT installed (see the WARN lines above): ${failed[*]}"
       fi
       if [[ "$MSF" == yes ]]; then
-        if command -v msfconsole >/dev/null && [[ "$UPDATE" == no ]]; then
+        if command -v msfconsole >/dev/null && [[ "$UPDATE" == no || -f /etc/apt/sources.list.d/metasploit-framework.list ]]; then
           ok "Metasploit Framework already installed (the system update keeps it current)"
         else
           # Rapid7's official installer: adds apt.metasploit.com and installs metasploit-framework.
