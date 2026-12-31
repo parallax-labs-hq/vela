@@ -426,11 +426,44 @@ for the light to go off, usually under a minute.
 
 Holding the button in is the same as pulling the plug.
 
-**Turn the whole range off** in the opposite order: srv-01, sen-RT1, ep-10,
-vela-01. Then pull the plugs of sw-01 and rsw-01: they have no shutdown. Never
-pull them during an update.
+## Turn the range off
 
-**A plug came out by accident?** Turn the computer on again and wait 3
+One script on adm-01 turns off every lab computer that is on, one at a time,
+vela-01 last. It skips computers that are off or missing.
+
+1. Get the script:
+
+**PowerShell**
+
+```powershell
+cd $HOME\Downloads; Invoke-WebRequest "https://parallax-labs.org/get/adm-range-off.ps1?nocache=$(Get-Random)" -UseBasicParsing -OutFile adm-range-off.ps1
+```
+
+2. Run it. Your account on the lab computers isn't **labadmin**? Put yours in:
+
+**PowerShell**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\adm-range-off.ps1 -Account labadmin
+```
+
+3. Read the list, type **yes**, and type each computer's password twice when it
+   asks.
+4. After each **OFF** line, look at that computer's power light. When it is
+   off, press Enter.
+
+**You should see:** a last part that starts with **DONE**. **NOT DONE**? The
+**LEFT ON** lines say why. Fix that and run it again.
+
+5. Unplug the power of sw-01, then rsw-01. They have no shutdown. Leave the lab
+   cables in.
+6. Shut adm-01 down from the Start menu.
+
+Only want to see what is on? Add **-List** to the line. It turns nothing off.
+
+## A plug came out by accident
+
+Turn the computer on again and wait 3
 minutes. Linux repairs small leftovers as it starts. Then run its check, which
 also reads the drive's own health report. A line that starts with
 **Hardware:** names a part that needs attention.

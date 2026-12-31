@@ -945,3 +945,4 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | Name | What it is |
 |---|---|
 | `docs/setup/bring-up-order.md` | Guide: plug an already-built range back in, one device at a time. Site slug `bring-up-order` |
+| `adm-range-off.ps1` | Script on adm-01 that turns off every lab computer in a safe order, vela-01 last (2026-12-31) |
