@@ -122,6 +122,16 @@ guide's install and setup steps by itself. No drive yet? Make it first on
 your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
 **erases ep-10's internal disk**. Doing it by hand instead? Skip to step 1.
 
+> **Rebuilding ep-10?** Everything on its first drive goes: settings,
+> accounts, home folders and saved files. Copy your own files off first, then
+> [make a backup](backup-restore-vela-01.md#make-a-backup) on another USB
+> drive. A second drive with the practice targets is kept if you
+> choose **Keep**.
+
+You need a **screen and a USB keyboard** on ep-10 until the install is done.
+If **starting from USB** is off in its BIOS (**F10** on HP business PCs),
+turn it on for the install.
+
 1. Plug in the **USB adapter** for the update network (USB Ethernet cabled
    to your router, or USB Wi-Fi). Leave the **built-in port empty**: it
    becomes the lab port.

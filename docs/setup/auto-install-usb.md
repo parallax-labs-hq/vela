@@ -13,7 +13,9 @@ on any lab PC by itself. You build it once. Raspberry Pis don't use it.
 > hostname screen; the setup works out the address.
 
 **What you need:** a Windows PC with internet, a USB drive of **16 GB or
-more** (everything on it is erased), and about 4 GB of downloads.
+more** (everything on it is erased), about 4 GB of downloads, and **10 GB
+free** on the PC. The computer you install later needs a **screen and a USB
+keyboard** until it is done, even if it runs without them afterward.
 
 <details>
 <summary>What the scripts do</summary>
@@ -76,7 +78,7 @@ exit
 **PowerShell**
 
 ```powershell
-cd $HOME\Downloads; Invoke-WebRequest "https://parallax-labs.org/get/vela.zip" -UseBasicParsing -OutFile vela.zip; Expand-Archive vela.zip . -Force; cd vela
+cd $HOME\Downloads; Invoke-WebRequest "https://parallax-labs.org/get/vela.zip?nocache=$(Get-Random)" -UseBasicParsing -OutFile vela.zip; Expand-Archive vela.zip . -Force; cd vela
 ```
 
 3. Build the image. Fill in your Windows user folder name. Already have

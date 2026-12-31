@@ -141,6 +141,8 @@ if [[ -z "$ISO" ]]; then
         curl -fL -C - --connect-timeout 30 --speed-limit 1024 --speed-time 60 -o "$ISO" "$CD/$name" || rc=$?
         HASHED=""
         [[ $rc -eq 0 ]] && { ok_dl=yes; break; }
+        # 23: the file cannot be written; trying again would not help.
+        [[ $rc -eq 23 ]] && die "could not write $name to $(winpath "$OUT"). Is the drive full, or the file open in another program? Fix that and run the same line again: it continues where it stopped."
         # 33: the server cannot resume, so start this file again.
         [[ $rc -eq 33 ]] && rm -f "$ISO"
         echo "   Connection dropped (curl error $rc). Resuming in 10 s (try $try of 20) ..."; sleep 10
@@ -359,6 +361,9 @@ fi
 
 NEW="$OUT/vela-auto-$name"
 rm -f "$NEW"
+# The new image is about as big as Debian's: say so now, not halfway through.
+need_mb=$(( $(stat -c %s "$ISO") / 1048576 + 200 )) free_mb=$(df -Pm "$OUT" | awk 'NR == 2 {print $4}')
+[[ -z "$free_mb" || "$free_mb" -ge "$need_mb" ]] || die "not enough room in $(winpath "$OUT"): the image needs $((need_mb / 1024 + 1)) GB free and $((free_mb / 1024)) GB is. Free some space and run the same line again."
 echo "   Writing $(basename "$NEW") (a few minutes) ..."
 xorriso -indev "$ISO" -outdev "$NEW" "${maps[@]}" -boot_image any replay >"$WORK/xorriso.log" 2>&1 \
   || { tail -20 "$WORK/xorriso.log" >&2; die "xorriso could not write the image."; }

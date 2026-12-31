@@ -66,7 +66,18 @@ Choose one way. The auto-install USB does steps 1 and 2 by itself.
 The quickest way: the **auto-install USB** installs Debian and runs this
 guide's install and setup steps by itself. No drive yet? Make it first on
 your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
-**erases srv-01's internal disk**. Doing it by hand instead? Use way B.
+**erases srv-01's internal disk**, with any older system on it. Doing it by
+hand instead? Use way B.
+
+Connect a **screen and a USB keyboard** first: the install asks a few
+questions. After step 3 srv-01 runs without them.
+
+**Set the BIOS once.** Turn the computer on and press the firmware key
+repeatedly (**F10** on HP business PCs) until the settings open. Under
+**Advanced** (names differ by model): check that **starting from USB** is
+allowed, turn the built-in **Wi-Fi card off** if there is one, and set
+**After Power Loss** to **Power On**, so srv-01 starts without anyone pressing
+its button. Save and exit.
 
 1. Plug in the **USB adapter** for the update network (USB Ethernet cabled
    to your router, or USB Wi-Fi). Leave the **built-in port empty**: it
@@ -83,7 +94,7 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
 |---|---|
 | Wireless network and passphrase | USB Wi-Fi only: the update network's name and password |
 | Hostname | Filled in from the menu line you picked: **srv-01**. A USB drive made before 2026-12-27 can show another device's name here: type the right one. Then **Continue** |
-| What should this computer do with its second drive? | Only with a second drive: press **Enter** on **Leave it alone** |
+| What should this computer do with its second drive? | Only with a second drive: press **Enter** on **Leave it alone** (srv-01 doesn't need it, and what is on it stays). To erase an old drive and use it, choose **Extra storage at /srv/data (erases the drive)** |
 | This computer has a hardware problem | Only if the check before the install finds one: a loose or failing drive, or bad memory. Nothing is erased yet. Choose **Turn the computer off to fix it**, do what the screen says, and start again from the USB drive |
 | Write the changes to disks? | Check that it names srv-01's internal disk, then **Yes** (highlighted). Wrong disk? **No**, and turn it off |
 | Installation complete: take the USB drive out now | Before it, the bar can stand still for several minutes: wait. Then pull the USB drive out and choose **Continue** |
@@ -93,10 +104,21 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
    20 to 40 minutes.
 
 **You should see:** at the login prompt, **Vela: srv-01 is provisioned
-(first-start setup done)**. Then go to [step 3](#step-3-close-the-update-path-restart-and-check).
+(first-start setup done)**.
 
 A USB drive built before 2026-12-24 stops at **DONE: srv-01 is provisioned**
 instead. That is finished too: press **Enter** for the login prompt.
+
+6. Optional: give it the name on its sticker. Log in with the USB's account
+   (**labadmin** unless you set **--account**) and run:
+
+| Option | Fill in | What it does |
+|---|---|---|
+| **--asset** | Minerva | The name on the device's sticker. Stored as the pretty hostname; the hostname stays the role name |
+
+```
+sudo vela-setup --asset Minerva
+```
 
 <details>
 <summary><b>It says FAILED.</b> Read the record, fix, run it again.</summary>
@@ -126,6 +148,8 @@ sudo vela-firstboot
 ```
 
 </details>
+
+Then go to [step 3](#step-3-close-the-update-path-restart-and-check).
 
 **B. By hand.** Connect the **update network** with a USB Ethernet
 adapter first (srv-01's built-in port becomes its lab port). Plug the install USB in and turn the computer on. Open the one-time boot
@@ -165,7 +189,7 @@ Skip this step if you used the auto-install USB.
 
 1. **Prompt:** srv-01:~$ (its keyboard, or ssh from adm-01). Log in as
    **labadmin**. Give apt Debian's online package archive and
-   install curl, the download tool the next line uses.:
+   install curl, the download tool the next line uses:
 
 ```
 printf 'Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie trixie-updates\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n\nTypes: deb\nURIs: http://security.debian.org/debian-security\nSuites: trixie-security\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n' | sudo tee /etc/apt/sources.list.d/debian.sources
