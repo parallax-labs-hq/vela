@@ -36,7 +36,11 @@ line.
 - rsw-01 **ether1 stays empty**, always.
 - On a computer, the lab cable goes in the **built-in** port, never in a USB
   adapter.
-- **Look at the power light before you press a power button.** Some computers
+- **Is it on?** Many mini PCs have no clear power light. **On:** you hear the
+  fan, or the drive light blinks. **Off:** the fan is quiet and the drive light
+  has stopped. A lit network port says nothing: it can stay lit when the
+  computer is off.
+- **Check that before you press a power button.** Some computers
   start by themselves when they get power, and a press would turn them off.
 - Lights: a good cable lights the small light at the port on **both** ends
   within 10 seconds. No light: push both ends in until they click, then try
@@ -137,9 +141,9 @@ last line that starts with **READY**.
 ## Stop 5. vela-01
 
 1. Cable rsw-01 **ether5** to vela-01's **built-in** port.
-2. Plug in its power. Light still off? Press the power button once. Wait 3 minutes.
+2. Plug in its power. Still off after 10 seconds? Press the power button once. Wait 3 minutes.
 
-**Lights:** its power light, and ether5.
+**Lights:** its drive light blinks, and ether5.
 
 3. Sign in to it. Type **yes** if it asks about a fingerprint:
 
@@ -179,9 +183,9 @@ exit
 ## Stop 6. ep-10
 
 1. Cable sw-01 **ether5** to ep-10's **built-in** port.
-2. Plug in its power. Light still off? Press the power button once. Wait 3 minutes.
+2. Plug in its power. Still off after 10 seconds? Press the power button once. Wait 3 minutes.
 
-**Lights:** its power light, and sw-01 ether5.
+**Lights:** its drive light blinks, and sw-01 ether5.
 
 3. Sign in to it:
 
@@ -221,10 +225,10 @@ exit
 
 1. Cable sw-01 **ether4** to sen-RT1's **built-in** port. No USB network
    adapter in it.
-2. Plug in its power. Light still off? Press the power button once. Wait 3 minutes. Don't
+2. Plug in its power. Still off after 10 seconds? Press the power button once. Wait 3 minutes. Don't
    sign in at its desktop.
 
-**Lights:** its power light, and sw-01 ether4.
+**Lights:** its drive light blinks, and sw-01 ether4.
 
 3. Sign in to it from adm-01:
 
@@ -267,9 +271,9 @@ screen's cable fits: many mini PCs have only DisplayPort.
 1. Push the RJ45 module into rsw-01's **SFP cage** until it clicks.
 2. Cable the module to srv-01's **built-in** port. Take out any USB network
    adapter.
-3. Plug in its power. Light still off? Press the power button once. Wait 2 minutes.
+3. Plug in its power. Still off after 10 seconds? Press the power button once. Wait 2 minutes.
 
-**Lights:** its power light, and the port at srv-01's end.
+**Lights:** its drive light blinks, and the port at srv-01's end.
 
 4. Only after a new install: make adm-01 forget the old one. "Not found" is
    fine:
@@ -413,10 +417,11 @@ for the password twice: once to sign in, once to turn it off.
 ssh -t labadmin@10.44.0.10 sudo poweroff
 ```
 
-Wait until its **power light is off**. Only then pull the plug.
+Wait until its **fan is quiet and its drive light has stopped**, usually under
+a minute. Only then pull the plug.
 
 **With the power button.** Press it once, short, and don't hold it. Then wait
-for the light to go off, usually under a minute.
+for the same two signs.
 
 | Device | A short press |
 |---|---|
@@ -449,15 +454,16 @@ powershell -ExecutionPolicy Bypass -File .\adm-range-off.ps1 -Account labadmin
 
 3. Read the list, type **yes**, and type each computer's password twice when it
    asks.
-4. After each **OFF** line, look at that computer's power light. When it is
-   off, press Enter.
+4. Wait. After each **OFF** line it gives that computer 30 seconds to finish,
+   then goes on to the next.
 
 **You should see:** a last part that starts with **DONE**. **NOT DONE**? The
 **LEFT ON** lines say why. Fix that and run it again.
 
-5. Unplug the power of sw-01, then rsw-01. They have no shutdown. Leave the lab
+5. Check that every computer's fan is quiet and its drive light has stopped.
+6. Unplug the power of sw-01, then rsw-01. They have no shutdown. Leave the lab
    cables in.
-6. Shut adm-01 down from the Start menu.
+7. Shut adm-01 down from the Start menu.
 
 Only want to see what is on? Add **-List** to the line. It turns nothing off.
 

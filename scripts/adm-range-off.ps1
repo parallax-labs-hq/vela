@@ -27,7 +27,7 @@ param(
   [string]$Name = ""
 )
 $ErrorActionPreference = "Continue"
-Write-Host "adm-range-off.ps1 version 2026-12-31.1" -ForegroundColor DarkGray
+Write-Host "adm-range-off.ps1 version 2026-12-31.2" -ForegroundColor DarkGray
 
 if (-not $Account) {
   $Account = "labadmin"
@@ -148,7 +148,10 @@ foreach ($f in $found) {
   }
   if ($why) { Write-Host "LEFT ON  $why" -ForegroundColor Yellow; $left += $d.Name; continue }
   Write-Host "OFF      It no longer answers." -ForegroundColor Green
-  [void](Read-Host "Look at its power light. When it is off, press Enter")
+  # The network stops a little before the computer does, and many mini PCs
+  # have no clear power light, so give it time instead of asking about one.
+  Write-Host "Giving it 30 seconds to finish..."
+  Start-Sleep -Seconds 30
 }
 
 Write-Host ""
@@ -158,6 +161,8 @@ if ($left.Count) {
 }
 Write-Host "DONE  Every lab computer in the list is off." -ForegroundColor Green
 if (-not $want.Count) {
+  Write-Host "Check each one: the fan is quiet and the drive light has stopped blinking."
+  Write-Host "A network port can stay lit on a computer that is off. That is normal."
   Write-Host "Now:"
   Write-Host "  1. Unplug the power of the switch (${prefix}sw-01), then the router (${prefix}rsw-01)."
   Write-Host "  2. Leave the lab cables where they are."
