@@ -597,7 +597,8 @@ it ends, even after an error.
 
 sen-RT1 needs no screen or keyboard for this. Sit at a computer that is cabled
 to the lab and is also on your **update network** over Wi-Fi, such as adm-01.
-Use a home or office network you control, never a school one.
+Use a home or office network you control, never a school one. Copy and paste
+every line: right-click in the PowerShell window to paste.
 
 1. Leave sen-RT1's lab cable in. Plug the **USB network adapter** into sen-RT1
    and cable it to the update network. Wait a minute.
@@ -621,8 +622,11 @@ hostname -I
    **You should see:** 10.44.0.48 and a second address from your update
    network. Write the second one down. Ignore any that start with **172**.
 
-   **Only 10.44.0.48?** This is not the adapter sen-RT1 was installed with. Run
-   this line, and the second address shows at the end:
+   **Only 10.44.0.48, or one that starts with 169.254?** Common with an
+   adapter sen-RT1 wasn't installed with. Check that the adapter's cable goes
+   to a **LAN** port of your update network's router and has a light at both
+   ends. Then paste this line. The second address shows at the end, after up to
+   a minute.
 
 ```
 for d in /sys/class/net/*; do readlink -f $d | grep -q /usb && P=${d##*/}; done; sudo nmcli device connect $P; hostname -I
@@ -631,14 +635,23 @@ for d in /sys/class/net/*; do readlink -f $d | grep -q /usb && P=${d##*/}; done;
 4. Type **exit**. Now unplug sen-RT1's **lab cable**. Leave the USB adapter in.
 
 5. Sign in again, over the update network. Put the address you wrote down in
-   place of UPDATE-ADDRESS, and answer **yes** if it asks about the
-   fingerprint.
+   place of UPDATE-ADDRESS in both lines. The first line makes your computer
+   forget the last device that used this adapter, because they all get the same
+   address. "Not found" is fine.
 
 **PowerShell**
 
 ```
+ssh-keygen -R UPDATE-ADDRESS
+```
+
+```
 ssh labadmin@UPDATE-ADDRESS
 ```
+
+   Answer **yes** when it asks about the fingerprint.
+
+   **You should see:** a prompt with the name **sen-RT1**.
 
 6. Update. This takes about 5 to 20 minutes.
 

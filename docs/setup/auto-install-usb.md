@@ -1,7 +1,9 @@
 # Auto-install USB: build the drive (DRAFT)
 
-> **DRAFT for review (2026-12-16).** Not run on real hardware yet. If what
-> you see differs from a "You should see" line, report it.
+> **DRAFT for review (2026-12-31).** A drive made this way has installed
+> vela-01 and ep-10 on real mini PCs. The other boot menu entries have run on
+> test machines only. If what you see differs from a "You should see" line,
+> report it.
 
 This guide makes **one USB drive** that installs Debian 13 and Vela's setup
 on any lab PC by itself. You build it once. Raspberry Pis don't use it.
@@ -44,7 +46,8 @@ Open **Windows PowerShell** (Start menu, type PowerShell) and check:
 wsl -l -v
 ```
 
-**Debian is in the list:** close PowerShell and go to step 2.
+**You should see:** a list with **Debian** in it. Then close PowerShell and go
+to step 2.
 
 **Not in the list, or an error:**
 
@@ -57,10 +60,19 @@ wsl -l -v
 wsl --install -d Debian
 ```
 
-2. Restart Windows when it asks.
-3. A **Debian** window opens (or open Debian from the Start menu). Type a
-   username (for example **labadmin**) and a password twice. Remember the
-   password: step 2 asks for it once.
+2. **It asks for a restart?** On a PC that never had WSL, this first run only
+   turns WSL on. Debian is **not** installed yet. Restart Windows, open
+   PowerShell as administrator, and run the same line **again**:
+
+**PowerShell (administrator)**
+
+```powershell
+wsl --install -d Debian
+```
+
+3. Debian asks for a username (for example **labadmin**) and a password twice.
+   Nothing shows while you type the password. Remember it: step 2 asks for it
+   once.
 4. When you see a prompt ending in **$**, type this and press **Enter** to
    close the window. You don't type anything else into Debian.
 
@@ -69,6 +81,17 @@ wsl --install -d Debian
 ```
 exit
 ```
+
+5. Check that Debian is there now:
+
+**PowerShell**
+
+```powershell
+wsl -l -v
+```
+
+**You should see:** **Debian** in the list. Not there? Run the install line
+once more before you go on.
 
 ## Step 2. Build the image
 

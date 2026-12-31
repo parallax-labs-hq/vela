@@ -1,7 +1,9 @@
 # Bring the range up, one device at a time (DRAFT)
 
-> **DRAFT for review (2026-12-30).** Not run on real gear from start to end
-> yet. If what you see differs from a "You should see" line, report it.
+> **DRAFT for review (2026-12-31).** Stops 1 to 7 and the updates ran on real
+> gear on 2026-12-31, and every device ended **READY**. **Stop 8 (srv-01) has
+> not run on real gear yet.** If what you see differs from a "You should see"
+> line, report it.
 
 Use this when every device is **already built** and everything is unplugged:
 after a move, a new cart or a clean-up. You plug in one device, check it, and
@@ -13,9 +15,12 @@ touched. Allow about 5 minutes per device.
 > same network as a class? Put **px-** in front of the name and add 100 to the
 > address: px-vela-01 is 10.44.0.110.
 
-The lab computers need **no screen and no keyboard**. You check them from
-adm-01. Signed in with another account than **labadmin**? Use yours in every
-line.
+**Don't set up a screen or a keyboard.** You do everything from adm-01: sign in
+to each lab computer with ssh, then **copy and paste** every line. Right-click
+in the PowerShell window to paste. Only installing a computer again needs a
+screen.
+
+Signed in with another account than **labadmin**? Use yours in every line.
 
 ## The order
 
@@ -76,7 +81,9 @@ only a PowerShell window opened as administrator can check it.
 
 Make it now, while only adm-01 is on:
 [Auto-install USB](auto-install-usb.md). It rebuilds any lab computer that
-fails a later stop.
+fails a later stop. The first time on this PC, Windows restarts once, and you
+run the Debian install line **again after the restart**. The build then takes
+10 to 30 minutes.
 
 **You should see:** Rufus says **READY**. Take the USB drive out and label it
 **Vela auto-install: erases disks**.
@@ -173,9 +180,11 @@ after a start: wait and run it again.
 exit
 ```
 
-6. In adm-01's browser, open http://10.44.0.10:8040
+6. In adm-01's browser, open https://10.44.0.10:8443. It warns about the
+   certificate once: click **Advanced**, then proceed.
 
-**You should see:** the Vela dashboard.
+**You should see:** the Vela dashboard, or its sign-in page. The page doesn't
+open? A vela-01 that isn't updated yet uses http://10.44.0.10:8040.
 
 **READY?** Update vela-01 now, before the next stop:
 [Update a computer](#update-a-computer-without-a-screen).
@@ -204,7 +213,7 @@ sudo vela-check
 ```
 
 **You should see:** **Target guard on**, and a last line that starts with
-**READY**.
+**READY**. One **WARN** about Docker on the system drive is fine.
 
 5. Leave it:
 
@@ -249,6 +258,10 @@ sudo vela-check
 **You should see:** **Red-team guard starts at boot**, no line that says it
 reached the internet, and a last line that starts with **READY**.
 
+**One FAIL that says NetworkManager does not manage the port, and
+"(connected)"?** That is a mistake in an older check. Go on to the update,
+which fixes it.
+
 5. Leave it:
 
 **Debian (sen-RT1)**
@@ -261,6 +274,8 @@ exit
 [Update a computer](#update-a-computer-without-a-screen).
 
 ## Stop 8. srv-01
+
+> **Not run on real gear yet.** It passed on test machines only.
 
 **Already built?** Start at 1. **Building it again?** Install it first with
 [Provision srv-01](provision-srv-01.md#step-1-install-debian-13-and-run-the-setup).
@@ -326,6 +341,8 @@ nslookup vela-01 10.44.0.11
 For vela-01, ep-10 and sen-RT1, one at a time. You need the **USB network
 adapter** and adm-01 on Wi-Fi. Use a home or office network you control, never
 a school one. The lines show vela-01: for another device, change the address.
+On ep-10, an update keeps solved challenges but erases the accounts and orders
+made in the store.
 
 1. Leave the lab cable in. Plug the USB adapter into the computer, and cable it
    to your home or office router. Wait 1 minute.
@@ -340,16 +357,27 @@ ssh labadmin@10.44.0.10 hostname -I
 **You should see:** the lab address and a **second** one. Write the second one
 down. Ignore any that start with **172**.
 
-<details>
-<summary><b>Only the lab address?</b> It is not the adapter the computer was installed with.</summary>
+**No second address, or one that starts with 169.254?** Common, and easy to
+fix. A computer often gives no address to an adapter it wasn't installed with.
 
-Sign in with **ssh labadmin@10.44.0.10**, run the line for that computer, and
-read the second address at the end. Then type **exit**.
+- Check the adapter's cable: its other end goes in a **LAN** port of your home
+  or office router, not in rsw-01 or sw-01 and not in the port marked Internet.
+  Look for a light at both ends.
+- Sign in over the lab:
+
+**PowerShell**
+
+```powershell
+ssh labadmin@10.44.0.10
+```
+
+- Paste the line for that computer. It can take a minute. A message that the
+  port isn't configured is fine. The second address is at the end:
 
 **Debian (vela-01 or ep-10)**
 
 ```
-for d in /sys/class/net/*; do readlink -f $d | grep -q /usb && P=${d##*/}; done; echo "iface $P inet dhcp" > /tmp/usb; sudo ifup -i /tmp/usb $P; hostname -I
+for d in /sys/class/net/*; do readlink -f $d | grep -q /usb && P=${d##*/}; done; echo "iface $P inet dhcp" > /tmp/usb; sudo ifdown -i /tmp/usb $P; sudo ifup -i /tmp/usb $P; hostname -I
 ```
 
 **Debian (sen-RT1)**
@@ -358,17 +386,29 @@ for d in /sys/class/net/*; do readlink -f $d | grep -q /usb && P=${d##*/}; done;
 for d in /sys/class/net/*; do readlink -f $d | grep -q /usb && P=${d##*/}; done; sudo nmcli device connect $P; hostname -I
 ```
 
-</details>
+- Write the second address down, then type **exit**.
 
 3. Unplug the computer's **lab cable**. Leave the USB adapter in.
-4. Sign in over Wi-Fi, with the second address in place of UPDATE-ADDRESS. Type
-   **yes** if it asks about a fingerprint:
+4. Put the second address in place of UPDATE-ADDRESS in both lines. The address
+   belongs to the adapter, so **every computer gets the same one**. The first
+   line makes adm-01 forget the last computer that had it. "Not found" is fine:
+
+**PowerShell**
+
+```powershell
+ssh-keygen -R UPDATE-ADDRESS
+```
+
+   Then sign in over Wi-Fi, and type **yes** when it asks about a fingerprint:
 
 **PowerShell**
 
 ```powershell
 ssh labadmin@UPDATE-ADDRESS
 ```
+
+**You should see:** a prompt with the name of the computer you are updating.
+Another name? Type **exit** and check which computer has the adapter.
 
 5. Run the update. It takes about 5 to 20 minutes.
 
@@ -405,6 +445,9 @@ sudo vela-check
 
 **You should see:** a last line that starts with **READY**. A restart is
 pending? Run **sudo reboot**, wait 3 minutes and check again.
+
+**Missing from the dashboard's Hardware check panel?** Run **sudo
+vela-hardware** on it, now that the lab cable is back in.
 
 ## Turn a computer off without a screen
 
@@ -490,9 +533,9 @@ also reads the drive's own health report. A line that starts with
 | No light at a port | Other cable first, then check the port number against the table |
 | **Destination host unreachable** | The new device isn't answering yet. Wait 2 more minutes, then check its cable is in its **built-in** port |
 | **Request timed out** or **General failure** | Check adm-01's own cable first: it belongs in rsw-01 **ether2** |
-| **Connection refused** from ssh | It is still starting: wait 1 minute |
+| **Connection refused** or **Connection timed out** from ssh | It is still starting: wait 1 minute and try again. During an update, also check that the adapter's port has a light and adm-01 is on the same home or office network |
 | **Permission denied** from ssh | Wrong account name or password for that device |
-| **REMOTE HOST IDENTIFICATION HAS CHANGED** | Normal after a rebuild. Run ssh-keygen -R and the device's address, then sign in again |
+| **REMOTE HOST IDENTIFICATION HAS CHANGED** | Normal after a rebuild, and when the USB adapter moves to the next computer. Run **ssh-keygen -R** and the address you typed, then sign in again |
 | **NOT READY** | Each FAIL line names its fix. Don't go on to the next stop |
 | WinBox: no such file rsw-check.rsc or sw-check.rsc | Upload it again: [Provision rsw-01](provision-rsw-01.md#step-1-download-the-scripts-on-adm-01), steps 1 and 5, or [Provision sw-01](provision-sw-01.md#step-1-download-the-scripts-on-adm-01), steps 1 and 5 |
-| A computer that never answers | Borrow a screen for it, or rebuild it with the auto-install USB |
+| A computer that never answers | Connect a screen to it, or rebuild it with the auto-install USB |
