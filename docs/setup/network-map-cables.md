@@ -31,17 +31,7 @@ You need rsw-01, vela-01 and adm-01 built and connected. sw-01 is optional.
 
 1. Put vela-01 on the **update network**: unplug the lab cable and plug in
    the USB adapter.
-2. Log in at its keyboard and run the line for the way you installed it.
-
-   Installed with the **auto-install USB**:
-
-**Debian (vela-01)**
-
-```
-sudo vela-firstboot --update
-```
-
-   Installed **by hand**:
+2. Log in at its keyboard and run:
 
 **Debian (vela-01)**
 

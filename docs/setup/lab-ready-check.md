@@ -27,17 +27,7 @@ It changes nothing on any device.
 
 1. Unplug vela-01's lab cable and plug in the USB adapter for the **update
    network**.
-2. Log in at its keyboard and run the line for the way you installed it.
-
-   Installed with the **auto-install USB**:
-
-**Debian (vela-01)**
-
-```
-sudo vela-firstboot --update
-```
-
-   Installed **by hand**:
+2. Log in at its keyboard and run:
 
 **Debian (vela-01)**
 

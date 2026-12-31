@@ -585,16 +585,89 @@ it ends, even after an error.
 
 ### Updating sen-RT1 later
 
-Updates use the update path, never the lab cable: unplug the lab cable,
-plug in the USB Wi-Fi adapter, do step 3, then run:
+sen-RT1 needs no screen or keyboard for this. Sit at a computer that is cabled
+to the lab and is also on your **update network** over Wi-Fi, such as adm-01.
+Use a home or office network you control, never a school one.
+
+1. Leave sen-RT1's lab cable in. Plug the **USB network adapter** into sen-RT1
+   and cable it to the update network. Wait a minute.
+
+2. Sign in over the lab.
+
+**PowerShell**
 
 ```
-sudo vela-setup
+ssh parallax@10.44.0.48
 ```
 
-It updates the system and every tool (Metasploit too, if installed). Then
-do step 5 again and plug the lab cable back in. See
-[Getting software into a closed lab](../closed-lab-updates.md).
+3. Ask for its addresses.
+
+**ssh (sen-RT1)**
+
+```
+hostname -I
+```
+
+   **You should see:** 10.44.0.48 and a second address from your update
+   network. Write the second one down. Ignore any that start with **172.17**.
+
+   **Only 10.44.0.48?** This is not the adapter sen-RT1 was installed with. Run
+   this line, and the second address shows at the end:
+
+```
+for d in /sys/class/net/*; do readlink -f $d | grep -q /usb && P=${d##*/}; done; sudo nmcli device connect $P; hostname -I
+```
+
+4. Type **exit**. Now unplug sen-RT1's **lab cable**. Leave the USB adapter in.
+
+5. Sign in again, over the update network. Put the address you wrote down in
+   place of UPDATE-ADDRESS, and answer **yes** if it asks about the
+   fingerprint.
+
+**PowerShell**
+
+```
+ssh parallax@UPDATE-ADDRESS
+```
+
+6. Update. This takes about 5 to 20 minutes.
+
+**ssh (sen-RT1)**
+
+```
+sudo systemctl stop vela-rt-guard; for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done; sudo systemctl start vela-rt-guard; sudo bash vela-setup.sh --update
+```
+
+   **You should see:** **Done. sen-RT1 is provisioned.** near the end.
+   If the window closes or the network drops, sign in again as in step 5 and
+   run the same line again. It is safe to repeat.
+
+7. Type **exit**. Unplug the **USB adapter** and plug the **lab cable** back in.
+
+8. Sign in over the lab and check.
+
+**PowerShell**
+
+```
+ssh parallax@10.44.0.48
+```
+
+**ssh (sen-RT1)**
+
+```
+sudo vela-check
+```
+
+   **You should see:** a last line that starts with **READY**. If it
+   says a restart is pending, run **sudo reboot** and check again.
+
+The line switches the red-team guard off for the download, because the guard
+blocks it, then straight back on. The setup pauses it again while it runs and
+switches it back on when it ends, even after an error. It updates
+the system and every tool (Metasploit too, if installed). A first check with
+the adapter still plugged in fails on purpose: sen-RT1 must not reach the
+internet in the lab.
+
 
 ### Troubleshooting
 

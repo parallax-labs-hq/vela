@@ -610,25 +610,86 @@ forwarding stays off.
 
 ### Updating ep-10 later
 
-Updates use the update path, never the lab cable: unplug the lab cable,
-cable the USB adapter to your network with internet. Download the newest
-setup script:
+ep-10 needs no screen or keyboard for this. Sit at a computer that is cabled
+to the lab and is also on your **update network** over Wi-Fi, such as adm-01.
+Use a home or office network you control, never a school one.
+
+1. Leave ep-10's lab cable in. Plug the **USB network adapter** into ep-10
+   and cable it to the update network. Wait a minute.
+
+2. Sign in over the lab.
+
+**PowerShell**
 
 ```
-curl -fsSL -o vela-setup.sh https://parallax-labs.org/get/vela-setup.sh
+ssh parallax@10.44.0.70
 ```
 
-Then run it:
+3. Ask for its addresses.
+
+**ssh (ep-10)**
 
 ```
-sudo bash vela-setup.sh
+hostname -I
 ```
+
+   **You should see:** 10.44.0.70 and a second address from your update
+   network. Write the second one down. Ignore any that start with **172.17**.
+
+   **Only 10.44.0.70?** This is not the adapter ep-10 was installed with. Run
+   this line, and the second address shows at the end:
+
+```
+for d in /sys/class/net/*; do readlink -f $d | grep -q /usb && P=${d##*/}; done; echo "iface $P inet dhcp" > /tmp/usb; sudo ifup -i /tmp/usb $P; hostname -I
+```
+
+4. Type **exit**. Now unplug ep-10's **lab cable**. Leave the USB adapter in.
+
+5. Sign in again, over the update network. Put the address you wrote down in
+   place of UPDATE-ADDRESS, and answer **yes** if it asks about the
+   fingerprint.
+
+**PowerShell**
+
+```
+ssh parallax@UPDATE-ADDRESS
+```
+
+6. Update. This takes about 5 to 20 minutes.
+
+**ssh (ep-10)**
+
+```
+for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done; sudo bash vela-setup.sh --update
+```
+
+   **You should see:** **Done. ep-10 is provisioned.** near the end.
+   If the window closes or the network drops, sign in again as in step 5 and
+   run the same line again. It is safe to repeat.
+
+7. Type **exit**. Unplug the **USB adapter** and plug the **lab cable** back in.
+
+8. Sign in over the lab and check.
+
+**PowerShell**
+
+```
+ssh parallax@10.44.0.70
+```
+
+**ssh (ep-10)**
+
+```
+sudo vela-check
+```
+
+   **You should see:** a last line that starts with **READY**. If it
+   says a restart is pending, run **sudo reboot** and check again.
 
 It remembers this device's name and store. It updates the system, downloads
-the newest store look and the newest DVWA and MariaDB
-images, and restarts the targets. The stores keep their progress.
-Then do step 5 again and plug the lab cable back in. See
-[Getting software into a closed lab](../closed-lab-updates.md).
+the newest store look and the newest DVWA and MariaDB images, and restarts
+the targets.
+
 
 ### Adding a second drive later
 

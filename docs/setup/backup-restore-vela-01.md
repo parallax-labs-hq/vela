@@ -58,18 +58,16 @@ One drive can hold every device. It keeps the newest 7 backups of each.
 
 **It says "unknown option --usb" or "command not found"?** The device was
 built before this command existed. Unplug its lab cable, plug in the USB
-adapter for the update network and run the line for how it was built.
-
-Built with the **auto-install USB**:
-
-```
-sudo vela-firstboot --update
-```
-
-Built **by hand**:
+adapter for the update network and run:
 
 ```
 for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done; sudo bash vela-setup.sh --update
+```
+
+   On **sen-RT1**, run this one instead. Its guard blocks downloads:
+
+```
+sudo systemctl stop vela-rt-guard; for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.org/get/$s; done; sudo systemctl start vela-rt-guard; sudo bash vela-setup.sh --update
 ```
 
 Then unplug the adapter, plug the lab cable back in and start at step 1.

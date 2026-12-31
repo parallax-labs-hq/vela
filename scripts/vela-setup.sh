@@ -305,7 +305,8 @@ cleanup() {
   fi
 }
 trap cleanup EXIT
-if [[ "$ROLE" == redteam ]] && systemctl is-active --quiet vela-rt-guard 2>/dev/null; then
+# A guard someone switched off by hand comes back too.
+if [[ "$ROLE" == redteam ]] && { systemctl is-active --quiet vela-rt-guard || systemctl is-enabled --quiet vela-rt-guard; } 2>/dev/null; then
   systemctl stop vela-rt-guard && GUARD_PAUSED=yes && echo "Red-team guard paused while setup runs."
 fi
 
@@ -958,6 +959,7 @@ install_game() {
   local image
   image=$(sed -n 's/^IMAGE = "\(.*\)"$/\1/p' "$TRIALS")
   if [[ "$ONLINE" == yes ]]; then
+    echo "   Building the terminal game: a few minutes with nothing new on the screen ..."
     if docker build -q --pull --network host -t "$image" "$SRC/deploy/trials" >/dev/null; then ok "Image ready: $image (the terminal game)"
     elif docker image inspect "$image" >/dev/null 2>&1; then note "Could not rebuild $image; keeping the copy already here"
     else note "Could not build $image, so the terminal game can't run yet. Run vela-setup again on the update network"; fi
