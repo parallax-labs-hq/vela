@@ -781,7 +781,7 @@ hostname -I
 ```
 
    **You should see:** 10.44.0.10 and a second address from your update
-   network. Write the second one down. Ignore any that start with **172.17**.
+   network. Write the second one down. Ignore any that start with **172**.
 
    **Only 10.44.0.10?** This is not the adapter vela-01 was installed with. Run
    this line, and the second address shows at the end:

@@ -333,7 +333,7 @@ ssh labadmin@10.44.0.10 hostname -I
 ```
 
 **You should see:** the lab address and a **second** one. Write the second one
-down. Ignore any that start with **172.17**.
+down. Ignore any that start with **172**.
 
 <details>
 <summary><b>Only the lab address?</b> It is not the adapter the computer was installed with.</summary>
