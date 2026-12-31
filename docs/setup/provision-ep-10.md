@@ -622,7 +622,7 @@ Use a home or office network you control, never a school one.
 **PowerShell**
 
 ```
-ssh parallax@10.44.0.70
+ssh labadmin@10.44.0.70
 ```
 
 3. Ask for its addresses.
@@ -652,7 +652,7 @@ for d in /sys/class/net/*; do readlink -f $d | grep -q /usb && P=${d##*/}; done;
 **PowerShell**
 
 ```
-ssh parallax@UPDATE-ADDRESS
+ssh labadmin@UPDATE-ADDRESS
 ```
 
 6. Update. This takes about 5 to 20 minutes.
@@ -674,7 +674,7 @@ for s in vela-setup.sh vela-check.sh; do curl -fsSL -o $s https://parallax-labs.
 **PowerShell**
 
 ```
-ssh parallax@10.44.0.70
+ssh labadmin@10.44.0.70
 ```
 
 **ssh (ep-10)**

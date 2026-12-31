@@ -597,7 +597,7 @@ Use a home or office network you control, never a school one.
 **PowerShell**
 
 ```
-ssh parallax@10.44.0.48
+ssh labadmin@10.44.0.48
 ```
 
 3. Ask for its addresses.
@@ -627,7 +627,7 @@ for d in /sys/class/net/*; do readlink -f $d | grep -q /usb && P=${d##*/}; done;
 **PowerShell**
 
 ```
-ssh parallax@UPDATE-ADDRESS
+ssh labadmin@UPDATE-ADDRESS
 ```
 
 6. Update. This takes about 5 to 20 minutes.
@@ -649,7 +649,7 @@ sudo systemctl stop vela-rt-guard; for s in vela-setup.sh vela-check.sh; do curl
 **PowerShell**
 
 ```
-ssh parallax@10.44.0.48
+ssh labadmin@10.44.0.48
 ```
 
 **ssh (sen-RT1)**
