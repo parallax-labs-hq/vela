@@ -1451,7 +1451,8 @@ done
 #   vela-backup, vela-restore  every provisioned device
 #   vela-fault endpoints (plants and clears troubleshooting faults)
 #   vela-hunt  endpoints (builds the Campaign 10 scavenger hunt on ep-02)
-#   vela-play  endpoints (setup plays) and sen-RT (red-team plays), plus the
+#   vela-play  endpoints (setup plays), sen-RT (red-team plays) and sen-H
+#              (the honeypot reset), plus the
 #              setup plays and scope files under /usr/local/share/vela/range
 src_scripts=""; for d in "$here" "${SRC:+$SRC/scripts}" "${BUNDLE:+$BUNDLE/vela/scripts}" /opt/vela/scripts; do [[ -n "$d" && -f "$d/vela-zone.sh" ]] && { src_scripts="$d"; break; }; done
 # Roles whose software does not come from the Vela repository get a copy here.
@@ -1524,7 +1525,7 @@ WantedBy=multi-user.target
 UNIT
                 systemctl daemon-reload >/dev/null 2>&1 || true
               fi ;;
-    redteam)  install -m 755 "$src_scripts/vela-play.sh" /usr/local/bin/vela-play ;;
+    redteam|honeypot) install -m 755 "$src_scripts/vela-play.sh" /usr/local/bin/vela-play ;;
     ops)      [[ -f "$src_scripts/vela-race" ]] && install -m 755 "$src_scripts/vela-race" /usr/local/bin/vela-race ;;
     server|capitolium)
       # A nightly backup to /var/backups/vela (system disk, newest 7 kept).
@@ -1613,7 +1614,7 @@ UNIT
           || note "Could not start vela-mail (systemctl status vela-mail)"
       fi ;;
   esac
-  if [[ "$ROLE" == endpoint || "$ROLE" == redteam ]] && [[ -d "$src_scripts/range" ]]; then
+  if [[ "$ROLE" == @(endpoint|redteam|honeypot) ]] && [[ -d "$src_scripts/range" ]]; then
     install -d -m 755 /usr/local/share/vela/range
     cp -r "$src_scripts/range/." /usr/local/share/vela/range/
     chown -R root:root /usr/local/share/vela/range; chmod -R go-w /usr/local/share/vela/range

@@ -26,7 +26,8 @@
 #     says: an external network (even a Volenti-marked one) is never a play
 #     target (hard rule 2).
 #   setup plays run on an endpoint (made-up accounts, practice services,
-#     background traffic). They listen on the lab address only.
+#     background traffic). They listen on the lab address only. The honeypot
+#     (sen-H1) has one of its own, honeypot --reset.
 #
 # Every run is logged in /var/log/vela/plays.log and the system journal.
 # Status: written 2026-12-15, NOT yet run on lab gear.
@@ -205,6 +206,8 @@ case "$RUNS_ON" in
     fi ;;
   endpoint)
     [[ "$ROLE" == endpoint ]] || die "$PLAY runs on an endpoint (ep-01 ... ep-29) only; this is ${NAME:-an unprovisioned device}." ;;
+  honeypot)
+    [[ "$ROLE" == honeypot ]] || die "$PLAY runs on the honeypot (sen-H1) only; this is ${NAME:-an unprovisioned device}." ;;
   *) die "the play file $FILE has no valid runs-on line." ;;
 esac
 

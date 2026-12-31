@@ -1,5 +1,5 @@
 # summary: reset the sen-H1 honeypot so the next team starts with no recorded touches (Campaign 15 Mission B)
-# runs-on: endpoint
+# runs-on: honeypot
 # labs: cyb-p15 cyb-p16
 # A setup play (no attack). It runs on the honeypot (sen-H1) and clears the
 # touch log, then restarts the fake services, so the next team's "first touch"
@@ -13,8 +13,11 @@ TOUCHLOG=/var/log/vela-honeypot/opencanary.json
 SERVICES=(vela-opencanary vela-honeypot)
 
 _have_honeypot() {
-  systemctl list-unit-files 'vela-opencanary*' 2>/dev/null | grep -q vela-opencanary
+  systemctl cat vela-opencanary >/dev/null 2>&1
 }
+
+# Touches only: OpenCanary also logs its own start-up lines (logtypes 1000 to 1005).
+_touches() { grep -cvE '"logtype": 100[0-5][,}]' "$TOUCHLOG" || true; }
 
 play_reset() {
   _have_honeypot || die "this is not the honeypot (sen-H1). Set it up with sudo vela-setup on sen-H1 first."
@@ -36,7 +39,7 @@ play_status() {
     local s up=0
     for s in "${SERVICES[@]}"; do systemctl is-active --quiet "$s" 2>/dev/null && up=$((up+1)); done
     say "  honeypot services up: $up/${#SERVICES[@]}"
-    if [[ -f "$TOUCHLOG" ]]; then say "  touches logged: $(wc -l <"$TOUCHLOG")"; else say "  no touch log yet"; fi
+    if [[ -f "$TOUCHLOG" ]]; then say "  touches logged: $(_touches)"; else say "  no touch log yet"; fi
   else
     say "  not the honeypot (sen-H1), or it is not set up here"
   fi
