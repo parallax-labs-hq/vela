@@ -961,3 +961,5 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | Level names | First day, Look first, A message from the boss, The shop that wasn't there, The exchange, Two in the morning, Smile As-Is, The rooftops, The loading dock, Locker 12, The room that runs the screens, Seven o'clock, Platform Zero |
 | Course level names | First ticket, First watch, The robot that did as it was told, Launch day, The long way across |
 | Words on signs in the game (2027-01-01) | Lock Shop, on the street by the cafe; WorstBuy banners: Good-ish, As-Is Days, Why Not, Fine Prices |
+| Character creator (2027-01-01) | Eyes: Cool, Angry, Sleepy, Bold, Surprised, Smug, Driven, Steady. Mouths: Smile, Grin, Smirk, Frown, Lips, Braces. Noses: Button, Wide, Dot, Shiny, Ridge. Glasses: Square, Specs, Cat-eye, Retro, Round, Shades, Aviator, Sport |
+| Kestrel Bay High ID | School colors purple and orange, a kestrel on the badge, "Orientation desk" as the speaker, "Smile. This one lasts four years." |
