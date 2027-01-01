@@ -1,9 +1,9 @@
 # Bring the range up, one device at a time (DRAFT)
 
 > **DRAFT for review (2026-12-31).** Stops 1 to 7 and the updates ran on real
-> gear on 2026-12-31, and every device ended **READY**. srv-01's install also
-> ran on real gear that day and passed its check, but **its cable to rsw-01
-> (stop 8) is not confirmed yet.** If what you see differs from a "You should
+> gear on 2026-12-31, and every device ended **READY**. srv-01 (stop 8)
+> was installed and cabled the same day and ended **READY** too; only its
+> **nslookup** line is not confirmed yet. If what you see differs from a "You should
 > see" line, report it.
 
 Use this when every device is **already built** and everything is unplugged:
@@ -276,8 +276,8 @@ exit
 
 ## Stop 8. srv-01
 
-> The install passed on real gear on 2026-12-31. **The cable to rsw-01 is not
-> confirmed yet.**
+> Ran on real gear on 2026-12-31 and ended **READY**. Only the **nslookup**
+> line below is not confirmed yet.
 
 **Already built?** Start at 1. **Building it again?** Install it first with
 [Provision srv-01](provision-srv-01.md#step-1-install-debian-13-and-run-the-setup).

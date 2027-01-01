@@ -1,8 +1,9 @@
 # Provision srv-01: the lab services server (DRAFT)
 
 > **DRAFT for review.** Installed with the auto-install USB on a real HP mini
-> PC on 2026-12-31, and its check passed. Not confirmed on real hardware yet:
-> the cable to rsw-01 ([Join the range](#join-the-range)). If what you see
+> PC on 2026-12-31, cabled to the range, and its check passed with no warnings.
+> Not confirmed on real hardware yet: the **nslookup** line from another
+> device ([Join the range](#join-the-range)). If what you see
 > differs from a "You should see" line, report it, and the guide gets fixed.
 
 srv-01 is the range's **lab services server**. Its one job today is **lab
@@ -261,8 +262,6 @@ the old errors with sudo vela-hardware fixed.
 
 ## Join the range
 
-> Not confirmed on real hardware yet.
-
 srv-01 has its own port on rsw-01: **sfp-sfpplus1**, the router's SFP+
 cage, through a **MikroTik S-RJ01** module (it turns the cage into a normal
 1 Gbit/s RJ45 port). rsw-01 copies that port to the sensor's capture port,
@@ -289,7 +288,8 @@ device on the range, ask srv-01 directly:
 nslookup vela-01 10.44.0.11
 ```
 
-**You should see:** **Address: 10.44.0.10**.
+**You should see:** **Address: 10.44.0.10**. (This line is not confirmed on
+real hardware yet.)
 
 ## Hand out lab DNS for a lab
 
