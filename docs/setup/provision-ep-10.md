@@ -128,7 +128,9 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
 > drive. A second drive with the practice targets is kept if you
 > choose **Keep**.
 
-You need a **screen and a USB keyboard** on ep-10 until the install is done.
+You need a **screen and a wired USB keyboard** on ep-10 until the install is
+done. A wireless one can stay dead until the login screen, so the
+boot menu and BIOS keys do nothing.
 If **starting from USB** is off in its BIOS (**F10** on HP business PCs),
 turn it on for the install.
 

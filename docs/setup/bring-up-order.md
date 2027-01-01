@@ -279,8 +279,9 @@ exit
 
 **Already built?** Start at 1. **Building it again?** Install it first with
 [Provision srv-01](provision-srv-01.md#step-1-install-debian-13-and-run-the-setup).
-The install is the one job here that needs a **screen and a USB keyboard**:
-connect them until it says **srv-01 is provisioned**. Check first that the
+The install is the one job here that needs a **screen and a wired USB
+keyboard** (a wireless one can stay dead until the login screen): connect
+them until it says **srv-01 is provisioned**. Check first that the
 screen's cable fits: many mini PCs have only DisplayPort.
 
 1. Push the RJ45 module into rsw-01's **SFP cage** until it clicks.

@@ -16,8 +16,10 @@ on any lab PC by itself. You build it once. Raspberry Pis don't use it.
 
 **What you need:** a Windows PC with internet, a USB drive of **16 GB or
 more** (everything on it is erased), about 4 GB of downloads, and **10 GB
-free** on the PC. The computer you install later needs a **screen and a USB
-keyboard** until it is done, even if it runs without them afterward.
+free** on the PC. The computer you install later needs a **screen and a wired
+USB keyboard** until it is done, even if it runs without them afterward.
+A wireless one can stay dead until the login screen, so the
+boot menu and BIOS keys do nothing.
 
 <details>
 <summary>What the scripts do</summary>

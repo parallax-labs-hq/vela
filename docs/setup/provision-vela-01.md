@@ -69,7 +69,7 @@ The server keeps the name vela-01 and the address 10.44.0.10 in every range
 - The **update network** itself: a home or office network you control, by
   cable or Wi-Fi. See
   [Getting software into a closed lab](../closed-lab-updates.md), option A.
-- A **keyboard and screen** for vela-01, for steps 1 to 3 and 7.
+- A **wired USB keyboard and a screen** for vela-01, for steps 1 to 3 and 7.
 - **adm-01** on the same update network (on Wi-Fi is fine), to paste the
   long commands over ssh instead of typing them.
 - **Not needed yet:** rsw-01, any other lab device, or a lab cable.

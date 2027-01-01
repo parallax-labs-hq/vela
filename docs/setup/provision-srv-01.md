@@ -1,8 +1,9 @@
 # Provision srv-01: the lab services server (DRAFT)
 
-> **DRAFT for review (2026-12-16).** The srv-01 role in the setup script is
-> new and has not run on real hardware yet. If what you see differs from a
-> "You should see" line, report it, and the guide gets fixed.
+> **DRAFT for review.** Installed with the auto-install USB on a real HP mini
+> PC on 2026-12-31, and its check passed. Not confirmed on real hardware yet:
+> the cable to rsw-01 ([Join the range](#join-the-range)). If what you see
+> differs from a "You should see" line, report it, and the guide gets fixed.
 
 srv-01 is the range's **lab services server**. Its one job today is **lab
 DNS**: it answers "where is this name?" for the lab network, so a device can
@@ -69,8 +70,10 @@ your Windows PC with the [Auto-install USB](auto-install-usb.md) guide. It
 **erases srv-01's internal disk**, with any older system on it. Doing it by
 hand instead? Use way B.
 
-Connect a **screen and a USB keyboard** first: the install asks a few
+Connect a **screen and a wired USB keyboard** first: the install asks a few
 questions. After step 3 srv-01 runs without them.
+A wireless one can stay dead until the login screen, so the
+boot menu and BIOS keys do nothing.
 
 **Set the BIOS once.** Turn the computer on and press the firmware key
 repeatedly (**F10** on HP business PCs) until the settings open. Under
@@ -152,7 +155,8 @@ sudo vela-firstboot
 Then go to [step 3](#step-3-close-the-update-path-restart-and-check).
 
 **B. By hand.** Connect the **update network** with a USB Ethernet
-adapter first (srv-01's built-in port becomes its lab port). Plug the install USB in and turn the computer on. Open the one-time boot
+adapter first (srv-01's built-in port becomes its lab port), and a screen
+and a **wired** USB keyboard. Plug the install USB in and turn the computer on. Open the one-time boot
 menu (HP business PCs: press **F9** right after power-on) and choose the USB
 entry that starts with **UEFI**. Answer each installer screen, in this
 order (a screen that doesn't apply may not show):
@@ -256,6 +260,8 @@ what to do. See every check with sudo vela-hardware. After the repair, clear
 the old errors with sudo vela-hardware fixed.
 
 ## Join the range
+
+> Not confirmed on real hardware yet.
 
 srv-01 has its own port on rsw-01: **sfp-sfpplus1**, the router's SFP+
 cage, through a **MikroTik S-RJ01** module (it turns the cage into a normal
