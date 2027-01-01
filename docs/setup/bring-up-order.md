@@ -506,6 +506,10 @@ lab-check
 2. Type the passwords when it asks: **admin**'s once for each MikroTik device,
    and yours twice for each computer.
 
+**Same password on all of them?** Run **lab-check -Same** and type it once. It
+is kept only while the command runs, never in a file. A device with another
+password asks for its own, and so does one this PC has never signed in to.
+
 **You should see:** one line per device under **Summary**, and a last line that
 starts with **READY**.
 
@@ -537,7 +541,8 @@ lab-off
 ```
 
 2. Type each computer's password twice when it asks: once to sign in, once to
-   turn it off.
+   turn it off. Same password on all of them? Run **lab-off -Same** instead, and
+   type it once.
 3. Wait. After each **OFF** line it gives that computer 30 seconds to finish,
    then goes on to the next.
 

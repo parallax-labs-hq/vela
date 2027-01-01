@@ -11,8 +11,12 @@
 #   lab-off -List    only look
 #   lab-check        run every device's own check; READY or what is wrong
 #
-# Each computer asks for its password twice: once to sign in, once to turn it
-# off. This script never sees, keeps or sends a password itself.
+# Each computer asks for its password twice: once to sign in, once for sudo.
+# With -Same you type one password at the start and it is used everywhere. It
+# stays in this window's memory: never in a file, a command line or the output.
+# ssh gets it through an environment variable that exists only while that ssh
+# runs. It goes only to devices whose ssh key this PC already knows, and a
+# device that does not take it asks for its own.
 #
 # A computer that is off or missing is skipped. A computer whose name is not
 # the one that belongs to its address, or that is in the middle of a Vela
@@ -28,6 +32,7 @@
 #   -Check     check instead of turning off (this is lab-check)
 #   -Forget    lab-check stops expecting this device: lab-check -Forget ep-10
 #   -List      only show which lab computers are on; turns nothing off
+#   -Same      type one password once, for every device (admin on MikroTik too)
 #   -Only      just these, by role: -Only ep-10   or   -Only ep-10,vela-01
 #   -Setup     make the short commands lab-off and lab-check for this Windows account.
 #              They remember -Name and -Account, and run this file where it is now,
@@ -39,6 +44,7 @@
 [CmdletBinding()]
 param(
   [switch]$List,
+  [switch]$Same,
   [switch]$Setup,
   [switch]$Check,
   [string]$Forget = "",
@@ -47,7 +53,7 @@ param(
   [string]$Name = ""
 )
 $ErrorActionPreference = "Continue"
-Write-Host "adm-range-off.ps1 version 2026-12-31.4" -ForegroundColor DarkGray
+Write-Host "adm-range-off.ps1 version 2027-01-01.1" -ForegroundColor DarkGray
 
 if (-not $Account) {
   $Account = "labadmin"
@@ -149,6 +155,76 @@ function Look($devices, $ms) {
   }
 }
 
+# ---------- Signing in ----------
+$script:pw = ""
+function Read-Same {
+  $sec = Read-Host "One password for every device" -AsSecureString
+  $script:pw = (New-Object System.Net.NetworkCredential("", $sec)).Password
+  if (-not $script:pw) { Write-Host "No password typed, so each device asks for its own."; return }
+  if ($script:pw -match '[^\x20-\x7E]') {
+    $script:pw = ""
+    Write-Host "That password has a character this cannot pass on safely, so each device asks for its own." -ForegroundColor Yellow; return
+  }
+  # ssh asks this little helper for the password. The file holds no password:
+  # it only reads the variable that Invoke-Same sets for a moment.
+  $dir = Join-Path $env:LOCALAPPDATA "Vela"
+  if (-not (Test-Path -LiteralPath $dir)) { [void](New-Item -ItemType Directory -Path $dir -Force) }
+  if ($env:OS -eq "Windows_NT") {
+    $script:helper = Join-Path $dir "ask-password.cmd"
+    Set-Content -LiteralPath $script:helper -Encoding ASCII -Value '@powershell -NoProfile -Command "[Console]::Out.Write($env:VELA_LAB_PASSWORD)" <nul'
+  } else {
+    $script:helper = Join-Path $dir "ask-password.sh"
+    Set-Content -LiteralPath $script:helper -Encoding ASCII -Value "#!/bin/sh`nprintf %s `"`$VELA_LAB_PASSWORD`""
+    & chmod 700 $script:helper
+  }
+}
+# Runs one command with the shared password and gives back its code and output.
+function Invoke-Same($target, $port, $remote, $forSudo) {
+  $o = @("-p", $port, "-o", "ConnectTimeout=10", "-o", "StrictHostKeyChecking=yes", "-o", "NumberOfPasswordPrompts=1",
+    "-o", "PubkeyAuthentication=no", $target, $remote)
+  try {
+    $env:VELA_LAB_PASSWORD = $script:pw; $env:SSH_ASKPASS = $script:helper; $env:SSH_ASKPASS_REQUIRE = "force"
+    if ($forSudo) { $out = @($script:pw | & ssh $o 2>&1 | ForEach-Object { "$_".Trim() }) }
+    else { $out = @(& ssh $o 2>&1 | ForEach-Object { "$_".Trim() }) }
+    $code = $LASTEXITCODE
+  } finally {
+    Remove-Item Env:VELA_LAB_PASSWORD, Env:SSH_ASKPASS, Env:SSH_ASKPASS_REQUIRE -ErrorAction SilentlyContinue
+  }
+  # Say in plain words why ssh stopped. 47: never offer a password to it.
+  $why = "The shared password did not work here. Type this device's own:"
+  if ($code -eq 255 -and "$out" -match "IDENTIFICATION HAS CHANGED") { $code = 47; $out = @(); $why = "" }
+  elseif ($code -eq 255 -and "$out" -match "host key is known") { $out = @(); $why = "First sign-in to it from this PC, so type its password this time:" }
+  New-Object PSObject -Property @{ Code = $code; Out = $out; Why = $why }
+}
+# Runs $work on a computer, after the checks that protect it. Leaves the exit
+# code in $script:code: 42 wrong name, 43 busy, 44 sudo refused, 255 no sign-in
+# or cut off. Never catch what this prints: the password questions are in it.
+function Invoke-Computer($d, $work) {
+  # No double quotes in here: Windows PowerShell 5.1 loses them on the way to ssh.
+  # [v]ela keeps the search from finding this very line.
+  $guard = 'hostname -s | grep -qix ' + $d.Name + ' || exit 42; ' +
+    'pgrep -f ''[v]ela-(setup|backup|restore)|[a]pt-get|[d]pkg '' >/dev/null && exit 43; '
+  $target = "$Account@$($d.Address)"
+  if ($script:pw) {
+    $r = Invoke-Same $target $d.Port ('echo vela-signed-in; ' + $guard +
+      'tr -d ''\r'' | sudo -S -p '''' -v 2>/dev/null || exit 44; ' + $work.Replace('sudo ', 'sudo -n ')) $true
+    $r.Out | Where-Object { $_ -and $_ -ne "vela-signed-in" } | ForEach-Object { Write-Host $_ }
+    $script:code = $r.Code
+    if ($r.Out -contains "vela-signed-in" -and $r.Code -ne 44 -or $r.Code -eq 47) { return }
+    Write-Host $r.Why -ForegroundColor Yellow
+  }
+  foreach ($try in 1, 2) {
+    $start = Get-Date
+    & ssh -t -p $d.Port -o ConnectTimeout=10 $target ($guard + 'sudo -v || exit 44; ' + $work)
+    $script:code = $LASTEXITCODE
+    # A computer hangs up when its password question waits 2 minutes.
+    if ($try -eq 2 -or $script:code -ne 255 -or ((Get-Date) - $start).TotalSeconds -lt 100) { return }
+    if (-not @(Look @($d) 1500)[0].Ssh) { return }
+    Write-Host "Its password question waited too long, so it hung up. Once more:" -ForegroundColor Yellow
+  }
+}
+$newKey = "Its ssh key has changed, so no password was sent. Normal after a rebuild: run ssh-keygen -R"
+
 if ($Check) {
   Write-Host "Looking for lab devices..."
   $seen = @(Look $all 2500 | Where-Object { $_.On -or $known -contains $_.Device.Name })
@@ -160,7 +236,11 @@ if ($Check) {
     $seen | ForEach-Object { Write-Host ("  {0,-14} {1,-13} {2}" -f $_.Device.Name, $_.Device.Address, $(if ($_.On) { "on" } else { "no answer" })) }
     exit 0
   }
-  Write-Host "Each computer asks for its password twice, and MikroTik gear once, for admin."
+  if ($Same) { Read-Same }
+  if (-not $script:pw) {
+    Write-Host "Each computer asks for its password twice, and MikroTik gear once, for admin."
+    if (-not $Same) { Write-Host "To type one password once: lab-check -Same" }
+  }
   $sum = @()
   foreach ($f in $seen) {
     $d = $f.Device; $ok = $false
@@ -171,14 +251,23 @@ if ($Check) {
       $say = "NOT CHECKED  It is on, but ssh does not answer. If it just started, wait 1 minute."
     } elseif ($d.Rsc) {
       # RouterOS shows no second password question, so its answer can be read here.
-      $out = @(& ssh -p $d.Port -o ConnectTimeout=10 "admin@$($d.Address)" "/import file-name=$($d.Rsc)" | ForEach-Object { "$_".Trim() })
-      $code = $LASTEXITCODE
+      $target = "admin@$($d.Address)"; $read = "/import file-name=$($d.Rsc)"; $code = 255
+      if ($script:pw) {
+        $r = Invoke-Same $target $d.Port $read $false
+        $out = $r.Out; $code = $r.Code
+        if ($code -eq 255) { Write-Host $r.Why -ForegroundColor Yellow }
+      }
+      if ($code -eq 255) {
+        $out = @(& ssh -p $d.Port -o ConnectTimeout=10 $target $read | ForEach-Object { "$_".Trim() })
+        $code = $LASTEXITCODE
+      }
       $end = @($out | Where-Object { $_ -match '^(NOT )?READY:' }) | Select-Object -Last 1
       $out | Where-Object { $_ -match '^(FAIL|WARN)' } | ForEach-Object { Write-Host $_ -ForegroundColor Yellow }
       if ($end) { Write-Host $end }
       if ($end -and $end -notmatch "READY: $([regex]::Escape($d.Name)) |^NOT") { $say = "NOT CHECKED  The device at this address calls itself something else." }
       elseif ($end -match '^READY:') { $ok = $true; $say = "READY" }
       elseif ($end) { $say = "NOT READY  See its FAIL lines above." }
+      elseif ($code -eq 47) { $say = "NOT CHECKED  $newKey $($d.Address)" }
       elseif ($code -eq 255) { $say = "NOT CHECKED  The sign-in did not work." }
       elseif (@($out | Where-Object { $_ -match '^(PASS|FAIL|WARN) ' }).Count) {
         Write-Host $out[-1]; $say = "NOT READY  Its check stopped early. Run its setup script again."
@@ -186,13 +275,10 @@ if ($Check) {
       else { $out | ForEach-Object { Write-Host $_ }; $say = "NOT CHECKED  Is $($d.Rsc) still on it? Its build guide shows how to upload it." }
     } else {
       # Filtered over there, not here: the password question has to reach the screen.
-      $remote = 'hostname -s | grep -qix ' + $d.Name + ' || exit 42; ' +
-        'pgrep -f ''[v]ela-(setup|backup|restore)|[a]pt-get|[d]pkg '' >/dev/null && exit 43; ' +
-        'sudo -v || exit 44; sudo test -x /usr/local/bin/vela-check || exit 45; ' +
+      $work = 'sudo test -x /usr/local/bin/vela-check || exit 45; ' +
         'echo Checking, up to 2 minutes...; set -o pipefail; ' +
         'sudo /usr/local/bin/vela-check | sed -n ''/^FAIL/p;/^WARN/p;/READY:/p'' || exit 46'
-      & ssh -t -p $d.Port -o ConnectTimeout=10 "$Account@$($d.Address)" $remote
-      $code = $LASTEXITCODE
+      Invoke-Computer $d $work
       $ok = $code -eq 0
       $say = switch ($code) {
         0 { "READY" }
@@ -200,6 +286,7 @@ if ($Check) {
         43 { "NOT CHECKED  It is busy with an update, a backup or a restore." }
         44 { "NOT CHECKED  It did not accept the second password." }
         45 { "NOT CHECKED  vela-check is not on it. Run its build guide's setup step again." }
+        47 { "NOT CHECKED  $newKey $($d.Address)" }
         46 { "NOT READY  See its FAIL lines above." }
         default { "NOT CHECKED  The sign-in did not work, or the connection dropped." }
       }
@@ -231,7 +318,12 @@ if ($want.Count -eq 0) { Write-Host "Any other lab computer is off or not plugge
 if ($List) { exit 0 }
 
 Write-Host ""
-Write-Host "Signing in as $Account. Each one asks for its password twice, and stays on until you type it."
+if ($Same) { Read-Same }
+if ($script:pw) { Write-Host "Signing in as $Account with that password." }
+else {
+  Write-Host "Signing in as $Account. Each one asks for its password twice, and stays on until you type it."
+  if (-not $Same) { Write-Host "To type one password once: lab-off -Same" }
+}
 Write-Host "To stop here, press Ctrl+C."
 
 $left = @()
@@ -247,23 +339,18 @@ foreach ($f in $found) {
     Write-Host "LEFT ON  It is on, but ssh does not answer. If it just started, wait 1 minute and run this again." -ForegroundColor Yellow
     $left += $d.Name; continue
   }
-  # No double quotes in here: Windows PowerShell 5.1 loses them on the way to ssh.
-  # [v]ela keeps the search from finding this very line.
-  $remote = 'hostname -s | grep -qix ' + $d.Name + ' || exit 42; ' +
-    'pgrep -f ''[v]ela-(setup|backup|restore)|[a]pt-get|[d]pkg '' >/dev/null && exit 43; ' +
-    'sudo systemctl poweroff || exit 44'
-  & ssh -t -p $d.Port -o ConnectTimeout=10 "$Account@$($d.Address)" $remote
-  $code = $LASTEXITCODE
+  Invoke-Computer $d 'sudo systemctl poweroff || exit 44'
   $why = switch ($code) {
     42 { "The computer at this address is not $($d.Name). It was not touched." }
     43 { "It is busy with an update, a backup or a restore. Let it finish, then run this again." }
     44 { "It did not accept the password for turning off." }
+    47 { "$newKey $($d.Address)" }
     default { "" }
   }
   if (-not $why) {
     # 255 is either a failed sign-in or ssh cut off by the shutdown: only a
     # computer that stops answering counts as off.
-    $end = (Get-Date).AddSeconds($(if ($code -eq 0) { 150 } else { 20 }))
+    $end = (Get-Date).AddSeconds($(if ($code -eq 0) { 150 } else { 12 }))
     $quiet = 0
     Write-Host "Waiting for it to go off..."
     while ((Get-Date) -lt $end -and $quiet -lt 3) {
@@ -273,7 +360,7 @@ foreach ($f in $found) {
       if ($code -ne 0 -and -not $now.Ssh) { $code = 0; $end = (Get-Date).AddSeconds(150) }
     }
     if ($quiet -lt 3) {
-      if ($code -eq 0) { $why = "It was told to turn off but still answers. Look at its power light." }
+      if ($code -eq 0) { $why = "It was told to turn off but still answers. Listen for its fan." }
       else { $why = "The sign-in did not work. Read the ssh message above." }
     }
   }
