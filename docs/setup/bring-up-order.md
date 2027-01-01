@@ -1,9 +1,10 @@
 # Bring the range up, one device at a time (DRAFT)
 
 > **DRAFT for review (2026-12-31).** Stops 1 to 7 and the updates ran on real
-> gear on 2026-12-31, and every device ended **READY**. **Stop 8 (srv-01) has
-> not run on real gear yet.** If what you see differs from a "You should see"
-> line, report it.
+> gear on 2026-12-31, and every device ended **READY**. srv-01's install also
+> ran on real gear that day and passed its check, but **its cable to rsw-01
+> (stop 8) is not confirmed yet.** If what you see differs from a "You should
+> see" line, report it.
 
 Use this when every device is **already built** and everything is unplugged:
 after a move, a new cart or a clean-up. You plug in one device, check it, and
@@ -275,7 +276,8 @@ exit
 
 ## Stop 8. srv-01
 
-> **Not run on real gear yet.** It passed on test machines only.
+> The install passed on real gear on 2026-12-31. **The cable to rsw-01 is not
+> confirmed yet.**
 
 **Already built?** Start at 1. **Building it again?** Install it first with
 [Provision srv-01](provision-srv-01.md#step-1-install-debian-13-and-run-the-setup).
