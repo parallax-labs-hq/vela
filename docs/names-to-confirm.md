@@ -960,3 +960,4 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | Rover, pager, street creds | The night patrol robots at WorstBuy, the thing that puts them to sleep, and the points |
 | Level names | First day, Look first, A message from the boss, The shop that wasn't there, The exchange, Two in the morning, Smile As-Is, The rooftops, The loading dock, Locker 12, The room that runs the screens, Seven o'clock, Platform Zero |
 | Course level names | First ticket, First watch, The robot that did as it was told, Launch day, The long way across |
+| Words on signs in the game (2027-01-01) | Lock Shop, on the street by the cafe; WorstBuy banners: Good-ish, As-Is Days, Why Not, Fine Prices |
