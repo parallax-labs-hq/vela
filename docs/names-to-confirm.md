@@ -950,11 +950,11 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | `lab-check` | Short command on adm-01: runs every device's own check, one line per device. Same script, with `-Check`; made by the same `-Setup` (2026-12-31) |
 | `vela-tools` | Folder in the admin's home on adm-01 that holds the script, when there is no copy of the repository |
 
-## The Green Light Job (2026-12-31)
+## Kestrel Bay: Zero Trust (2026-12-31)
 
 | Name | What it is |
 |---|---|
-| **The Green Light Job** | The Kestrel Bay game, in the story made by Null Society (named by parallax, 2027-01-01; was "Project: Green Light", which is the name of an old TV show) |
+| **Kestrel Bay: Zero Trust** | The game, in the story made by Null Society (named by parallax, 2027-01-01; was "Project: Green Light", then "The Green Light Job"). The web address and folders stay green-light |
 | **Norm Default** | The player, Temporary Assistant Junior Investigator |
 | **Mei**, **Tevin**, **Kim from Returns** | A cook and a cashier at Bao Down, and a WorstBuy worker |
 | Rover, pager, street creds | The night patrol robots at WorstBuy, the thing that puts them to sleep, and the points |
