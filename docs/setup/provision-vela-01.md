@@ -94,7 +94,7 @@ The server keeps the name vela-01 and the address 10.44.0.10 in every range
 
 | Way | What it does | Go to |
 |---|---|---|
-| **A. Auto-install USB** (draft; least typing) | Installs Debian and runs this guide's steps 2 to 6 by itself | Do the BIOS part below, then [Install with the auto-install USB](#install-with-the-auto-install-usb) right after it |
+| **A. Auto-install USB** (least typing) | Installs Debian and runs this guide's steps 2 to 6 by itself | Do the BIOS part below, then [Install with the auto-install USB](#install-with-the-auto-install-usb) right after it |
 | **B. By hand** | You answer the installer and paste each command | Everything below, in order. The USB is the [Offline Debian install USB](../offline-debian-usb.md), Parts 1 and 2 |
 
 **Set the BIOS once** (both ways), before you install:

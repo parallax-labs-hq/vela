@@ -1,9 +1,9 @@
-# Auto-install USB: build the drive (DRAFT)
+# Auto-install USB: build the drive
 
-> **DRAFT for review (2026-12-31).** A drive made this way has installed
-> vela-01 and ep-10 on real mini PCs. The other boot menu entries have run on
-> test machines only. If what you see differs from a "You should see" line,
-> report it.
+> **Tested on real gear (2026-12-31).** A drive made this way has installed
+> vela-01, ep-10 and srv-01 on real mini PCs. The other boot menu entries
+> have run on test machines only. If what you see differs from a "You should
+> see" line, report it.
 
 This guide makes **one USB drive** that installs Debian 13 and Vela's setup
 on any lab PC by itself. You build it once. Raspberry Pis don't use it.

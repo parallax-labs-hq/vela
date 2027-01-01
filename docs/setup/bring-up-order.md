@@ -1,9 +1,8 @@
-# Bring the range up, one device at a time (DRAFT)
+# Bring the range up, one device at a time
 
-> **DRAFT for review (2026-12-31).** Stops 1 to 7 and the updates ran on real
-> gear on 2026-12-31, and every device ended **READY**. srv-01 (stop 8)
-> was installed and cabled the same day, and ended **READY** too. If what you see differs from a "You should
-> see" line, report it.
+> **Tested on real gear (2026-12-31).** Every stop and the updates ran on a
+> real range, and every device ended **READY**. If what you see differs from
+> a "You should see" line, report it.
 
 Use this when every device is **already built** and everything is unplugged:
 after a move, a new cart or a clean-up. You plug in one device, check it, and

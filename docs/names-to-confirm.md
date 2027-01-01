@@ -516,7 +516,7 @@ words of their day.
 
 | Name | What it is |
 |---|---|
-| "Auto-install USB", guide `docs/setup/auto-install-usb.md` (site slug `#auto-install-usb`, DRAFT) | One USB drive that installs Debian 13 and provisions a PC lab device for its role |
+| "Auto-install USB", guide `docs/setup/auto-install-usb.md` (site slug `#auto-install-usb`) | One USB drive that installs Debian 13 and provisions a PC lab device for its role |
 | `scripts/make-auto-usb.sh` | Builds the drive image from the official Debian 13 DVD 1 image (runs in WSL Debian) |
 | `vela-auto-<Debian image name>.iso` | The image it writes, for example vela-auto-debian-13.2.0-amd64-DVD-1.iso |
 | `scripts/auto-usb/` with `preseed-common.cfg`, `roles.txt`, `pick-disk.sh`, `late.sh`, `vela-firstboot.sh`, `vela-firstboot.service` | Installer answers, the role list, the disk picker, the after-install step and the first-start service. On the drive they sit in `/vela/` with one `role-<key>.cfg` per role |
