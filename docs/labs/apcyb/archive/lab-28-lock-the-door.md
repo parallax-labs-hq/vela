@@ -6,7 +6,7 @@
 > The red-team test uses range play guess-ssh *(to build)*.
 
 Left Coast Boardshop is setting up a **drop-in office computer** for visiting staff.
-Students are the junior system administrators: they configure its
+Students are the junior system administrators Seawall Security sends: they configure its
 password and lockout settings to match Left Coast's written policy, look
 at how the computer stores passwords, and then let the red team try to
 get in, online and offline. Allow three class periods (about 150

@@ -264,7 +264,7 @@ simulated by ep-10's stream ingest.
 
 ### The event
 
-The Harbor Cup final: the **Foundry Forge** from Foundry Tech High against
+The Harbor Cup final: the **Foundry Forge** from Kestrel Bay High against
 the **Eastside Riptide** from Drydock High, at Pier 9 Arena, with
 Glitch & Grind running the event. Two player
 stations compete on stage, the judges' desk keeps the official score and

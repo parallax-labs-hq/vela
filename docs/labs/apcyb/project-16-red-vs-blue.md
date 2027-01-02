@@ -3,7 +3,8 @@
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > Scoring uses the **Red vs blue** view in Vela.
 
-The whole year in one exercise, set in [Kestrel Bay](../kestrel-bay.md). Left Coast Boardshop's network runs on the full
+The whole year in one exercise, set in [Kestrel Bay](../kestrel-bay.md). Left Coast Boardshop has hired
+Seawall Security, the firm you work for, to defend its network for the day. The network runs on the full
 range: staff computers, a file server, the web store, a Wi-Fi network
 and Vela watching it all. The **blue team** has one period to harden and
 watch it. Then a **red team** of classmates, playing one of the year's attacker groups (Null Society, the Static Gulls or Copperhand), gets a **time-boxed,

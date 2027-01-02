@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Passwords are the most attacked control there is, and Left Coast Boardshop, the online skate and snowboard company in [Kestrel Bay](../kestrel-bay.md), wants proof that its accounts can survive Null Society. Your team reads how ep-02 stores passwords, sets the password and lockout policy the written policy asks for, and lets the red cell guess online and crack offline. Then you add a time-based one-time code as a second factor, hand the red cell a real stolen password, and watch it fail.
+Passwords are the most attacked control there is, and Left Coast Boardshop, the online skate and snowboard company in [Kestrel Bay](../kestrel-bay.md), wants proof that its accounts can survive Null Society. It asked Seawall Security, the firm you work for, to get it. Your team reads how ep-02 stores passwords, sets the password and lockout policy the written policy asks for, and lets the red cell guess online and crack offline. Then you add a time-based one-time code as a second factor, hand the red cell a real stolen password, and watch it fail.
 
 | | |
 |---|---|
@@ -107,7 +107,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 4.2.A, 4.2.B, 4.2.C, 4.2.D, 
 ## Mission A: Lock the door (3 days)
 
 Left Coast Boardshop is setting up a **drop-in office computer** for visiting staff.
-Students are the junior system administrators: they configure its
+Students are the junior system administrators Seawall sends: they configure its
 password and lockout settings to match Left Coast's written policy, look
 at how the computer stores passwords, and then let the red team try to
 get in, online and offline. Allow three class periods (about 150

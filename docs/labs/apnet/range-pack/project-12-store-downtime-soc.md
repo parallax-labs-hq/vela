@@ -74,7 +74,7 @@ The same ten-minute outage, at three organizations:
 2. **A food distributor's warehouse** at the Port of Kestrel Bay at 4 AM:
    trucks load for morning delivery from pick lists on handheld scanners;
    the freezer alarms report over the network.
-3. **Foundry Tech High during exam week** at 8:30 AM: students sign in to
+3. **Kestrel Bay High during exam week** at 8:30 AM: students sign in to
    an online exam that starts on a timer for the whole school.
 
 ### Events a crew may stage (Part 3)

@@ -6,7 +6,7 @@
 
 **Harbor Point Clinic** (a made-up clinic) runs a public web portal for
 appointments and bills and an internal file server for patient records.
-Before it buys new firewalls, it borrows Left Coast Boardshop's security team for an
+Before it buys new firewalls, it hires Seawall Security for an
 **authorized vulnerability assessment**. Students scan the clinic's lab
 stand-ins from sen-RT1, turn raw scan output into rated risks, and, in
 the same period, sit on the other side and watch their classmates' scans

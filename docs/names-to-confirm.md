@@ -862,7 +862,7 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | `lock32` down to `lock1`, then `zero` | The accounts students sign in to. It counts down, so the end is Null Society's own slashed zero |
 | "nothing" | The first password, from "You are nothing to them." |
 | Lock titles: The front desk, Lost and found, Rude names, Tide tables, The boat that never signed in, Five hundred envelopes, Wrong year, Not a photo, Inside the machine, Turned away, Two lists, Too much noise, Talk like a machine, Seven letters late, Boxes in boxes, Your own vault, The one you can read, Follow the signs, The forged ticket, The one that fits, The fuel bill, The turnstile, Still running, The night shift, The harbor line, Wrong number, The private line, Ten seconds, What she deleted, Staff only, Two hundred phrases, Build the tool | The 32 locks |
-| Odette Marsh; Ballast; the Kestrel Bay Harbor Office | The night clerk whose notes help the player, her cat, and the office that gave permission for the game |
+| Odette Marsh; Ballast; the Kestrel Bay Harbor Office | The night clerk whose notes help the player, her cat, and the office that gave permission for the game (Odette left the story, parallax 2027-01-02) |
 | `ferry-terminal`, account `tide` | The old computer's name, and the account its harbor services run under |
 
 ## Sandbox install, ep-02 add-ons and game backup (2026-12-29, veto any)
@@ -969,3 +969,6 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | Homework, Grades, Recycling | Icons on the school computer's home screen |
 | Room 127 | The computer lab at Kestrel Bay High, on the class schedule |
 | `story.js`, `parts.js`, `computer.js`, `pc.html`, `parallax.js`, `admin.html`, `town.html` | Files of the game's opening, its admin page and the older town demo |
+| **Seawall Security** | The security firm AP Cybersecurity students work for (parallax picked, 2027-01-02). Domain seawallsecurity.example. A quick web search found no security company with the exact name; not a legal check |
+| Marisol Tran | Head of Seawall Security's SOC (Claude's pick, 2027-01-02, veto any) |
+| **Kestrel Bay High** | New name of Foundry Tech High (parallax picked, 2027-01-02). The team names Foundry Forge and Flag Foundry still come from the Foundry district |

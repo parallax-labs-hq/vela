@@ -5,7 +5,7 @@
 > Range control's cards, setup steps and resets: [range pack](range-pack/project-05-office-upgrade.md).
 
 Glitch & Grind, the gaming café in [Kestrel Bay](../kestrel-bay.md), is adding tables and staff, and
-Ms. Zara Quill, a Foundry Tech High engineering teacher and the café's
+Ms. Zara Quill, a Kestrel Bay High engineering teacher and the café's
 other regular, has emailed Rosa a 40-page Wi-Fi plan for a 12-table café.
 Your Tidewire crew's job is the plan that fits. The café wants an upgrade: better Wi-Fi, new
 devices with addresses that never collide, and a media server so

@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Ms. Zara Quill, a Foundry Tech High engineering teacher, is the most opinionated customer of **Left Coast Boardshop**, the online skate and snowboard company in [Kestrel Bay](../kestrel-bay.md). She has sent in a password policy that needs 32 characters, changed daily. Nobody can log in. Fixing settings once isn't enough; the shop needs rules people will actually follow. Your team writes Left Coast's network device policies and audits the lab gear against them, then applies the policy to the hardest parts of the network: a guest Wi-Fi network that has to welcome strangers safely, and a VPN for an employee who works from Glitch & Grind, the gaming café.
+Ms. Zara Quill, a Kestrel Bay High engineering teacher, is the most opinionated customer of **Left Coast Boardshop**, the online skate and snowboard company in [Kestrel Bay](../kestrel-bay.md). She has sent in a password policy that needs 32 characters, changed daily. Nobody can log in. Fixing settings once isn't enough; the shop needs rules people will actually follow, so it called Seawall Security, the firm you work for. Your team writes Left Coast's network device policies and audits the lab gear against them, then applies the policy to the hardest parts of the network: a guest Wi-Fi network that has to welcome strangers safely, and a VPN for an employee who works from Glitch & Grind, the gaming café.
 
 | | |
 |---|---|

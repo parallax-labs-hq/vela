@@ -7,7 +7,7 @@
 Inspired by the College Board's AP Networking Scenario 1A ([course page](https://apcentral.collegeboard.org/courses/ap-networking/about)). The scenario itself stays with the College Board; this is our own hands-on version.
 
 **Tidewire ticket from Mr. Gary Pendergast:** "Oh no. My computer broke
-again." Mr. Pendergast teaches history at Foundry Tech High and grades
+again." Mr. Pendergast teaches history at Kestrel Bay High and grades
 papers every afternoon at **Glitch & Grind**, the gaming café in [Kestrel Bay](../kestrel-bay.md)
 whose help desk your Tidewire crew runs. He is its most loyal regular.
 The tickets start simple: one computer is painfully slow. Then a new laptop has to join the

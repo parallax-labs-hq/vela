@@ -38,7 +38,7 @@ data. Some cards are arguable: argue them out and write your reason.
 | 2 | The Glitch & Grind menu with prices, posted by the register |
 | 3 | A photo of a customer's credit card number, expiry date and security code, taken "to type in later" |
 | 4 | A fingerprint template the café's new time clock uses to sign staff in |
-| 5 | A Foundry Tech High student's report card, attached to an internship form |
+| 5 | A Kestrel Bay High student's report card, attached to an internship form |
 | 6 | The Wi-Fi name of the café's guest network |
 | 7 | A note from a doctor's office saying a staff member needs two weeks off for surgery |
 | 8 | The café's monthly bank statement, with the account number |

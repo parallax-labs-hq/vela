@@ -107,8 +107,9 @@ plus:
   checks the team's work at the end.
 - **Made-up everything.** Accounts, passwords, messages, staff, files and
   companies are invented. Every campaign happens in
-  [Kestrel Bay](../kestrel-bay.md), a made-up harbor city. The course's
-  lab companies are
+  [Kestrel Bay](../kestrel-bay.md), a made-up harbor city. Students are
+  interns in the SOC at **Seawall Security**, a firm other companies hire.
+  Its main clients are the course's lab companies,
   [Left Coast Boardshop and WorstBuy](https://ap-cybersecurity.parallax-labs.org/start/#our-lab-company);
   College Board settings that fit neither keep their setting with a
   made-up Kestrel Bay name (Harbor Point Clinic, the Eastside Community

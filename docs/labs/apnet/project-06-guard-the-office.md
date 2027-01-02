@@ -4,10 +4,11 @@
 > do not exist yet. Open questions are at the end.
 > Range control's cards, setup steps and resets: [range pack](range-pack/project-06-guard-the-office.md).
 
-Someone set the café's **Glowly** smart lights to "admin / admin". Mr. Gary Pendergast, a Foundry Tech High teacher and Glitch & Grind regular, swears it wasn't him. It was him. At **Glitch & Grind**, the
+Someone set the café's **Glowly** smart lights to "admin / admin". Mr. Gary Pendergast, a Kestrel Bay High teacher and Glitch & Grind regular, swears it wasn't him. It was him. At **Glitch & Grind**, the
 gaming café in [Kestrel Bay](../kestrel-bay.md), gamers, smart devices and staff all share one
 network, and the router has never been touched since the day it was installed.
-Your team audits a home-style router the way an attacker would, shows
+Rosa Vance, the café's owner, calls Tidewire.
+Your Tidewire crew audits a home-style router the way an attacker would, shows
 how one weak device can reach another, closes the gaps, and then builds a
 guarded guest network on the real office router and tests the other
 crew's guard.

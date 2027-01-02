@@ -7,7 +7,7 @@
 Rosa Vance, owner of **Glitch & Grind**, the gaming café in [Kestrel Bay](../kestrel-bay.md),
 just opened **the G&G Shop**, the café's online merch store. She asks
 your Tidewire crew: "What could actually happen to us, and what do we do
-about it?" Behind her, Mr. Gary Pendergast, a Foundry Tech High teacher and Glitch & Grind regular, admits his password is on a sticky
+about it?" Behind her, Mr. Gary Pendergast, a Kestrel Bay High teacher and Glitch & Grind regular, admits his password is on a sticky
 note, "but it's hidden." First you try the classic weak spots yourselves,
 on the lab's practice store and computers. Then you lock down one of the
 store's computers and a Wi-Fi

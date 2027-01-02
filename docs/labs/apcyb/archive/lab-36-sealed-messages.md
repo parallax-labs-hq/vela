@@ -5,8 +5,8 @@
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 > The shared drop server is range play drop-server *(to build)*.
 
-Left Coast Boardshop's security engineers need to send each other incident notes
-across a network they don't fully trust. Students work in pairs to
+Analysts at Seawall Security and engineers at Left Coast Boardshop need to send
+each other incident notes across a network they don't fully trust. Students work in pairs to
 **generate key pairs, swap public keys, and send encrypted files** over
 the lab network, watch what an eavesdropper sees, and then catch a file
 the red team **swapped** on the way by checking its hash and signature.

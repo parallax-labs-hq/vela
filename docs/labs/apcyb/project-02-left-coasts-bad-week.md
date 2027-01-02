@@ -7,7 +7,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-**Left Coast Boardshop** is the online skate and snowboard company headquartered in [Kestrel Bay](../kestrel-bay.md), and its week goes badly. Monday **Null Society**'s phishing message, "You won a free board!", lands in Left Coast staff inboxes, and Mr. Gary Pendergast, a Foundry Tech High teacher and loyal Left Coast customer who has never stood on a board, forwards it to the whole faculty "to be safe". Wednesday someone starts guessing passwords on a staff computer. Friday a second Wi-Fi network with Left Coast's name appears in Glitch & Grind, the gaming café downstairs. Your team runs the SOC for the whole week on the same range: find each attack in Vela, prove what it reached, and put the control in place that stops it next time.
+**Left Coast Boardshop** is the online skate and snowboard company headquartered in [Kestrel Bay](../kestrel-bay.md), and a client of **Seawall Security**, the firm you work for. Its week goes badly. Monday **Null Society**'s phishing message, "You won a free board!", lands in Left Coast staff inboxes, and Mr. Gary Pendergast, a Kestrel Bay High teacher and loyal Left Coast customer who has never stood on a board, forwards it to the whole faculty "to be safe". Wednesday someone starts guessing passwords on a staff computer. Friday a second Wi-Fi network with Left Coast's name appears in Glitch & Grind, the gaming café downstairs. Your team runs Seawall's SOC for the whole week on the same range: find each attack in Vela, prove what it reached, and put the control in place that stops it next time.
 
 | | |
 |---|---|
@@ -117,7 +117,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 1.1.A, 1.1.B, 1.1.C, 1.2.A, 
 
 ## Mission A: Phish in the queue (2 days)
 
-Left Coast Boardshop's help desk forwards a pile of messages staff reported as
+Left Coast Boardshop's help desk sends Seawall a pile of messages staff reported as
 suspicious. Students work the **phishing queue** like a security
 operations center (SOC) analyst: sort real from fake by the evidence in
 each message, then use Vela to answer the question that matters most:

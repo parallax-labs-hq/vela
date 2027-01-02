@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Left Coast Boardshop's office network at its Foundry headquarters in [Kestrel Bay](../kestrel-bay.md) trusts everything that talks on it, and the red cell knows it. Over two weeks the red cell scans the network the way an attacker would, steps into the path with ARP poisoning, hands out wrong answers with a rogue DHCP and DNS server, and floods a switch in an isolated tank. The blue cell catches each attack in Vela and turns on the network control that stops it.
+Left Coast Boardshop's office network at its Foundry headquarters in [Kestrel Bay](../kestrel-bay.md) trusts everything that talks on it. The shop has hired Seawall Security, the firm you work for, to show what that trust could cost. Over two weeks the red cell scans the network the way an attacker would, steps into the path with ARP poisoning, hands out wrong answers with a rogue DHCP and DNS server, and floods a switch in an isolated tank. The blue cell catches each attack in Vela and turns on the network control that stops it.
 
 > **Device names.** Every Vela device is named for its role, such as ep-04, and
 > this guide uses only those names. Running a second set of devices on the same
@@ -197,7 +197,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 3.1, 3.1.A, 3.1.B, 3.1.C, 3.
 
 **Harbor Point Clinic** (a made-up clinic) runs a public web portal for
 appointments and bills and an internal file server for patient records.
-Before it buys new firewalls, it borrows Left Coast Boardshop's security team for an
+Before it buys new firewalls, it hires Seawall Security for an
 **authorized vulnerability assessment**. Students scan the clinic's lab
 stand-ins from sen-RT1, turn raw scan output into rated risks, and, in
 the same period, sit on the other side and watch their classmates' scans

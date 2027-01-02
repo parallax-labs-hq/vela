@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-**WorstBuy**, the electronics chain in [Kestrel Bay](../kestrel-bay.md), hired your team to secure its web store before the holiday rush. The red cell audits the store for broken access control and exposed data while the blue cell writes the store's security policies. Then the team attacks an old web app with injection, reads the attacks in its logs and switches on input handling. Finally the developers fix a small app's flaws in the code itself, by design, and the red cell gets one round to break it.
+**WorstBuy**, the electronics chain in [Kestrel Bay](../kestrel-bay.md), hired Seawall Security, the firm you work for, to secure its web store before the holiday rush, and your team has the job. The red cell audits the store for broken access control and exposed data while the blue cell writes the store's security policies. Then the team attacks an old web app with injection, reads the attacks in its logs and switches on input handling. Finally the developers fix a small app's flaws in the code itself, by design, and the red cell gets one round to break it.
 
 | | |
 |---|---|
@@ -118,7 +118,7 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 5.1.A, 5.1.B, 5.1.C, 5.2.B, 
 
 ## Mission A: Store audit (3 days)
 
-WorstBuy hired the team to audit its web store
+WorstBuy hired Seawall Security to audit its web store
 before the holiday rush. The red cell probes it from sen-RT1 for broken
 access control and exposed data: pages that should need a sign-in, other
 customers' baskets, files left where anyone can download them. The blue
@@ -180,8 +180,8 @@ Review material: the archived lab [Store audit](archive/lab-38-store-audit.md) h
 
 ## Mission B: Clean the inputs (3 days)
 
-Left Coast Boardshop's web team is reviewing an old internal web app before it goes
-back online. Students attack it the way an attacker would, **from the
+Left Coast Boardshop's web team wants an old internal web app checked before it goes
+back online, and sent it to Seawall. Students attack it the way an attacker would, **from the
 red-team workstation, against the lab copy only**, then read the same
 attacks in the **web server's logs** and in Vela, switch the app to its
 secure version, and attack again to prove the fix. Allow three class

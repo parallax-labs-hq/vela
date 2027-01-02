@@ -5,7 +5,7 @@
 > **Status: DRAFT for review (2026-12-15).** Not yet run on real gear.
 
 Left Coast Boardshop is buying a small board design company and moving its team into
-**Left Coast Labs**. Students are the physical security team. First they
+**Left Coast Labs**. Students are the physical security team Seawall Security sends. First they
 walk a real space, the lab itself, the way an assessor walks a building.
 Then they find out that while they were looking, **someone plugged a
 small computer into the network**: a drop box. Students catch it with

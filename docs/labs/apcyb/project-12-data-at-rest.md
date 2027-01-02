@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Gus Moreno, manager of WorstBuy's Gullwing Mall store in [Kestrel Bay](../kestrel-bay.md), left his laptop on the bus. Mr. Gary Pendergast found it and wants to return it, but first he reads the files "to find the owner", and he doesn't need the password. Your team plays the finder, then encrypts files and a whole drive and tries again. A key race shows why real keys are long. Finally the team controls who can read what on Left Coast Labs' shared server, using least privilege and a honeypot file that tells you when someone looks where they shouldn't.
+Gus Moreno, manager of WorstBuy's Gullwing Mall store in [Kestrel Bay](../kestrel-bay.md), left his laptop on the bus. Mr. Gary Pendergast found it and wants to return it, but first he reads the files "to find the owner", and he doesn't need the password. WorstBuy asks Seawall Security, the firm you work for, how bad that is. Your team plays the finder, then encrypts files and a whole drive and tries again. A key race shows why real keys are long. Finally the team controls who can read what on Left Coast Labs' shared server, using least privilege and a honeypot file that tells you when someone looks where they shouldn't.
 
 | | |
 |---|---|

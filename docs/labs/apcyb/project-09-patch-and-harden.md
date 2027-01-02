@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Left Coast Boardshop, the online skate and snowboard company in [Kestrel Bay](../kestrel-bay.md), still runs **Ticket Desk** version 1.0 from **Patchwork Software** on ep-02. ep-02 is out of date and built to be easy, not safe. The red cell finds its outdated software first, from the outside. Your team matches each version to its known flaws, decides what to patch first and patches through the lab's own package shelf. Then you audit the host, close the doors it doesn't need, add a host firewall and prove the machine still does its job.
+Left Coast Boardshop, the online skate and snowboard company in [Kestrel Bay](../kestrel-bay.md), still runs **Ticket Desk** version 1.0 from **Patchwork Software** on ep-02, and has asked Seawall Security, the firm you work for, to fix that. ep-02 is out of date and built to be easy, not safe. The red cell finds its outdated software first, from the outside. Your team matches each version to its known flaws, decides what to patch first and patches through the lab's own package shelf. Then you audit the host, close the doors it doesn't need, add a host firewall and prove the machine still does its job.
 
 | | |
 |---|---|

@@ -6,7 +6,7 @@
 
 **Glitch & Grind**, the gaming café in [Kestrel Bay](../kestrel-bay.md), has opened a second café,
 **Glitch & Grind Eastside**, connected to the first over two
-**Kestrel Fiber** links. Your team makes the sites reach each other, proves which path
+**Kestrel Fiber** links. Your Tidewire crew makes the sites reach each other, proves which path
 traffic takes, breaks the main link on purpose and measures the outage,
 then makes it better: NAT, dynamic routing, IPv6 beside IPv4, a restore
 drill against the clock and an alert that fires before users call.

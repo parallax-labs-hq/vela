@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Prevention will fail eventually; the question is how fast you notice and how well you respond. Your team sets tripwires (a honeypot, honeypot files and a hash baseline) and times them against the red cell, hunts a week of web logs for attacks and turns the best searches into detections, and then runs a full incident response when customer data from **WorstBuy**, the electronics chain in [Kestrel Bay](../kestrel-bay.md), turns up on a paste site and **The Daily Gull**, the city's news site, calls for comment.
+Prevention will fail eventually; the question is how fast you notice and how well you respond. Your team at Seawall Security sets tripwires (a honeypot, honeypot files and a hash baseline) and times them against the red cell, hunts a week of web logs for attacks and turns the best searches into detections, and then runs a full incident response when customer data from **WorstBuy**, the electronics chain in [Kestrel Bay](../kestrel-bay.md) and a Seawall client, turns up on a paste site and **The Daily Gull**, the city's news site, calls for comment.
 
 | | |
 |---|---|
@@ -294,7 +294,7 @@ Review material: the archived lab [Log hunt](archive/lab-42-log-hunt.md) has its
 ## Mission C: Breach response (3 days)
 
 It's Monday morning at WorstBuy. A WorstBuy Perks member emails: "Why is my
-order history on a paste site?" The team runs the response: confirm the
+order history on a paste site?" The store calls Seawall, and your team runs the response: confirm the
 breach, find which data left and which rules cover it, contain it, and
 write the notices to customers, Clamshell Pay, the payment processor, and the
 owner. The clock is running, and some answers won't be certain when the

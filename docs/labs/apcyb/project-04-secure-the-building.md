@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Left Coast Boardshop, the online skate and snowboard company in [Kestrel Bay](../kestrel-bay.md), has bought **Brightloom Research** and renamed it **Left Coast Labs**, home of the secret **Crossover**, one board that takes wheels in summer and bindings in winter. The best firewall doesn't help if someone can walk in and plug in a device. Your team owns the physical security of the lab room for two weeks: run a consented tailgating drill, find the rogue device someone planted, build and place detective controls (a door sensor and motion sensor that report to Vela), train the class to spot physical attacks, and finally investigate a week of badge, door and camera logs to find who got in who shouldn't have.
+Left Coast Boardshop, the online skate and snowboard company in [Kestrel Bay](../kestrel-bay.md), has bought **Brightloom Research** and renamed it **Left Coast Labs**, home of the secret **Crossover**, one board that takes wheels in summer and bindings in winter. It hired Seawall Security, the firm you work for, to make sure nobody walks out with it. The best firewall doesn't help if someone can walk in and plug in a device. Your team owns the physical security of the lab room for two weeks: run a consented tailgating drill, find the rogue device someone planted, build and place detective controls (a door sensor and motion sensor that report to Vela), train the class to spot physical attacks, and finally investigate a week of badge, door and camera logs to find who got in who shouldn't have.
 
 | | |
 |---|---|
@@ -202,7 +202,7 @@ Review material: the archived lab [Tailgate drill](archive/lab-09-tailgate-drill
 ## Mission B: The drop box (2 days)
 
 Left Coast Boardshop is buying Brightloom Research, a small company that designs boards, and moving its team into
-**Left Coast Labs**. Students are the physical security team. First they
+**Left Coast Labs**. Students are the physical security team Seawall sends. First they
 walk a real space, the lab itself, the way an assessor walks a building.
 Then they find out that while they were looking, **someone plugged a
 small computer into the network**: a drop box. Students catch it with

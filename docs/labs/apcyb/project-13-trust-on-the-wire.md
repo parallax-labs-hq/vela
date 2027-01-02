@@ -5,7 +5,7 @@
 > review material. Tools marked *(to build)* don't exist yet; see
 > [Tools to build](README.md#tools-to-build).
 
-Left Coast Boardshop, the online skate and snowboard company in [Kestrel Bay](../kestrel-bay.md), runs on **Nimbus Nest**, a cloud host, and WorstBuy's web store is moving to HTTPS. Encryption on a disk is one thing; encryption between two people who have never met is harder. Your team exchanges public keys, seals files for each other and catches a swapped file by its hash. Then you run your own certificate authority, put WorstBuy's web store on HTTPS and learn to read the browser warning when the red cell steps into the path with a fake certificate.
+Left Coast Boardshop, the online skate and snowboard company in [Kestrel Bay](../kestrel-bay.md), runs on **Nimbus Nest**, a cloud host, and WorstBuy's web store is moving to HTTPS. Both are clients of Seawall Security, the firm you work for. Encryption on a disk is one thing; encryption between two people who have never met is harder. Your team exchanges public keys, seals files for each other and catches a swapped file by its hash. Then you run your own certificate authority, put WorstBuy's web store on HTTPS and learn to read the browser warning when the red cell steps into the path with a fake certificate.
 
 | | |
 |---|---|
@@ -94,8 +94,8 @@ Kept in [labs.json](../labs.json): AP Cybersecurity 5.2.B, 5.3.A, 5.3.B, 5.4.A, 
 
 ## Mission A: Sealed messages (3 days)
 
-Left Coast Boardshop's security engineers need to send each other incident notes
-across a network they don't fully trust. Students work in pairs to
+Seawall's analysts and Left Coast Boardshop's engineers need to send each other
+incident notes across a network they don't fully trust. Students work in pairs to
 **generate key pairs, swap public keys, and send encrypted files** over
 the lab network, watch what an eavesdropper sees, and then catch a file
 the red team **swapped** on the way by checking its hash and signature.
