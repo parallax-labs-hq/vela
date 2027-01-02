@@ -962,5 +962,6 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | Course level names | First ticket, First watch, The robot that did as it was told, Launch day, The long way across |
 | Words on signs in the game (2027-01-01) | Lock Shop, on the street by the cafe; WorstBuy banners: Good-ish, As-Is Days, Why Not, Fine Prices |
 | Character creator (2027-01-01) | Eyes: Cool, Angry, Sleepy, Bold, Surprised, Smug, Driven, Steady. Mouths: Smile, Grin, Smirk, Frown, Lips, Braces. Noses: Button, Wide, Dot, Shiny, Ridge. Glasses: Square, Specs, Cat-eye, Retro, Round, Shades, Aviator, Sport |
-| Kestrel Bay High ID | School colors purple and orange, a kestrel on the badge, "Orientation desk" as the speaker, "Smile. This one lasts four years." |
+| Kestrel Bay High ID | School colors slate blue and copper (parallax picked, 2027-01-02), a kestrel on the badge, "Orientation desk" as the speaker, "Smile. This one lasts four years." |
 | Theo Yoon (Tae-oh at home), Brandon Yoon | Kestrel Bay: Zero Trust story people: the player's second friend (parallax liked Theo / Tae-oh, 2027-01-02) and his senior brother (not confirmed) |
+| Skate pack, with Pack, Deck, Wheels | Kestrel Bay: Zero Trust character creator: backpack with an LCBS skateboard (2027-01-02) |
