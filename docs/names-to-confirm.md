@@ -964,4 +964,4 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | Character creator (2027-01-01) | Eyes: Cool, Angry, Sleepy, Bold, Surprised, Smug, Driven, Steady. Mouths: Smile, Grin, Smirk, Frown, Lips, Braces. Noses: Button, Wide, Dot, Shiny, Ridge. Glasses: Square, Specs, Cat-eye, Retro, Round, Shades, Aviator, Sport |
 | Kestrel Bay High ID | School colors ultramarine and aqua (parallax picked, 2027-01-02), a kestrel on the badge, "Orientation desk" as the speaker, "Smile. This one lasts four years." |
 | Theo Yoon (Tae-oh at home), Brandon Yoon | Kestrel Bay: Zero Trust story people: the player's second friend (parallax liked Theo / Tae-oh, 2027-01-02) and his senior brother (not confirmed) |
-| Skate pack, with Pack, Deck, Wheels | Kestrel Bay: Zero Trust character creator: backpack with an LCBS skateboard (2027-01-02) |
+| Skate pack, with Pack, Deck, Wheels | Kestrel Bay: Zero Trust character creator: backpack with an LCBS skateboard (2027-01-02). Its deck designs: LCBS Logo, Palm Coast, Neon Canyon, Neon Street, Paint Alley, Data Tunnel, Long Exposure, Sticker Pile (names of parallax's boards) |
