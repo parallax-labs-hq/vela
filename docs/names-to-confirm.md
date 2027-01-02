@@ -972,3 +972,6 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | **Seawall Security** | The security firm AP Cybersecurity students work for (parallax picked, 2027-01-02). Domain seawallsecurity.example. A quick web search found no security company with the exact name; not a legal check |
 | Marisol Tran | Head of Seawall Security's SOC (Claude's pick, 2027-01-02, veto any) |
 | **Kestrel Bay High** | New name of Foundry Tech High (parallax picked, 2027-01-02). The team names Foundry Forge and Flag Foundry still come from the Foundry district |
+| coins; Cut 40, Color 20, bright Color 35; 500 to start | Kestrel Bay: Zero Trust money and the Root Access salon's prices (stand-ins, 2027-01-02). All in `creator/money.js` |
+| Your closet, Above your bed; Wear this, Hang it up, Never mind | Titles and buttons of the closet and poster screens (2027-01-02) |
+| Left Coast, Glitch & Grind, Root Access, Lighthouse, Bare wall | Posters for the player's bedroom (2027-01-02); the middle three are stand-in pictures |
