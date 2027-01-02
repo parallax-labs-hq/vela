@@ -966,6 +966,10 @@ Claude picked these under the pick-and-veto rule because the old names were too 
 | Theo Yoon (Tae-oh at home), Brandon Yoon | Kestrel Bay: Zero Trust story people: the player's second friend (parallax liked Theo / Tae-oh, 2027-01-02) and his senior brother (not confirmed) |
 | Skate pack, with Pack, Deck, Wheels | Kestrel Bay: Zero Trust character creator: backpack with an LCBS skateboard (2027-01-02). Its deck designs: LCBS Logo, Palm Coast, Neon Canyon, Neon Street, Paint Alley, Data Tunnel, Long Exposure, Sticker Pile (names of parallax's boards) |
 | Porthole | The web browser on the computers in the game (2027-01-02) |
+| RNG (Ride N Go): Tow truck, Ice cream truck, Hearse, Limousine, Parade float, Regular car; Common to Legendary | The game's rides home (RNG is parallax's pick; the vehicles and how rare they are, Claude's, 2027-01-02) |
+| Hot Fix, Blue Screen, 404 | Drinks at Glitch & Grind in the game (2027-01-02) |
+| Halfway In, Human Keyboard, The Door Is Open | The game's first three achievements (2027-01-02) |
+| `act1.js`, `jobs.js`, `review.js`, `act-one-art.md` | Files of the game's later days, its Platform Zero jobs and the list of placeholder art |
 | Homework, Grades, Recycling | Icons on the school computer's home screen |
 | Room 127 | The computer lab at Kestrel Bay High, on the class schedule |
 | `story.js`, `parts.js`, `computer.js`, `pc.html`, `parallax.js`, `admin.html`, `town.html` | Files of the game's opening, its admin page and the older town demo |
